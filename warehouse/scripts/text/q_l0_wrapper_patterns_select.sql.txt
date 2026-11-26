@@ -1,0 +1,10 @@
+select cik, pat_branch, count(*) as positions
+    , count(*) filter (where pat_issuer <> '' and pat_instr <> '') as pat_two_parts
+    , count(*) filter (where pat_issuer_page) as pat_issuer_eq_page
+    , count(*) filter (where pat_instr_page) as pat_instr_eq_page
+    , count(*) filter (where pat_issuer_page and pat_instr_page) as pat_both_eq_page
+    , count(*) filter (where in_prod) as in_prod
+    , count(*) filter (where in_prod and prod_issuer_page and prod_instr_page) as prod_both_eq_page
+    , count(*) filter (where in_prod and pin = rin and pnn = rnn) as pat_eq_prod
+    , any_value(left(c, 60) || ' => [' || pat_issuer || '] [' || left(pat_instr, 40) || '] page [' || left(coalesce(issuer_cell, ''), 40) || '] [' || left(coalesce(instr_text, ''), 30) || ']') filter (where not (pat_issuer_page and pat_instr_page)) as miss_example
+from judged group by 1, 2 order by 1, 3 desc

@@ -1,0 +1,21 @@
+, fund as (
+    select *
+        , case when cik in ('0001803498', '0001838126') then pat_instr_page else pat_issuer_page and pat_instr_page end as pat_ok
+        , case when cik in ('0001803498', '0001838126') then prod_instr_page else prod_issuer_page and prod_instr_page end as prod_ok
+    from judged
+)
+, d as (
+    select *
+        , case when in_prod and not pat_ok and prod_ok then 'prod_only_page'
+               when not pat_ok and (not in_prod or not prod_ok) then 'pattern_not_page'
+          end as kind
+    from fund
+)
+, r as (
+    select *, row_number() over (partition by cik, kind order by hash(accession || context_id)) as rn from d where kind is not null
+)
+select cik, kind, report_date, left(c, 80) as label
+    , left(pat_issuer, 35) || ' | ' || left(pat_instr, 30) as pattern
+    , left(coalesce(issuer_name, ''), 35) || ' | ' || left(coalesce(instrument_description, ''), 30) as production
+    , left(coalesce(issuer_cell, ''), 35) || ' | ' || left(coalesce(instr_text, ''), 30) as page
+from r where rn <= 4 order by cik, kind, report_date
