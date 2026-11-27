@@ -9,6 +9,8 @@
 -- What each correction sets (field_row, value_column): the field row of int_field_corrected and the column on it.
 --   step filed / converted     field_row = layer_field, value_column 'value'
 --   interest_rate_kind         field_row interest_rate, value_column 'rate_kind' (a column of that row)
+--   step label                 (text slice L task L1: a relabel) field_row 'label', value_column 'value'; the value is
+--                              text, so it is not tested as a number; two relabels with different text conflict
 --   step companion             field_row = companion_of (the main field), value_column = layer_field ('currency' or
 --                              'fx_rate'); a companion with no column here (principal_fx_status) has none
 -- is_withdrawal: kind value or add_row with an empty value (the store withdraws the field).
@@ -21,7 +23,7 @@
 --   rejected  bridge_ambiguous         a production_bridge key whose production rows name several contexts (owner
 --                                      answer 2026-11-24: the bridge must not pick one)
 --   rejected  expected_value_differs   a relabel whose expected label is not the context's identifier label
---   deferred  field_not_held           step deferred (names, classes, industry, relabels, the agent position metadata)
+--   deferred  field_not_held           step deferred (names, classes, industry, the agent position metadata)
 --   deferred  no_companion_column      a companion this layer has no column for
 --   (slice 5 Task 4: rate corrections go on to the value stage; Task 3 held them as deferred rate_reading_not_rerun)
 --   failed    value_not_numeric        an amount, rate or FX rate whose value is not a number
@@ -66,7 +68,7 @@ with target as (
         , case
             when t.step = 'companion' then t.layer_field
             when t.layer_field = 'rate_kind' then 'rate_kind'
-            when t.step in ('filed', 'converted', 'reading_input') then 'value'
+            when t.step in ('filed', 'converted', 'reading_input', 'label') then 'value'
           end as value_column
         , t.kind in ('value', 'add_row') and coalesce(trim(t.value), '') = '' as is_withdrawal
         , try_cast(trim(t.value) as double) as value_number
@@ -96,7 +98,7 @@ with target as (
                  and d.value_date is null then 'failed|value_not_date'
             when d.value_column = 'rate_kind' and not d.is_withdrawal and lower(trim(d.value)) not in ('all_in', 'cash')
                 then 'failed|value_not_known'
-            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and not d.is_withdrawal
+            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and d.step <> 'label' and not d.is_withdrawal
                  and d.value_number is null then 'failed|value_not_numeric'
             when d.value_column = 'currency' and not d.is_withdrawal
                  and d.value_text not in (select currency from known_currency) then 'failed|unit_not_known'
@@ -121,6 +123,7 @@ with target as (
             when is_withdrawal then '<withdrawn>'
             when value_column = 'currency' then value_text
             when value_column = 'rate_kind' then lower(trim(value))
+            when step = 'label' then value
             when field_row = 'maturity_date' then cast(value_date as varchar)
             else cast(value_number as varchar)
           end as value_key
@@ -168,6 +171,7 @@ select
     , value_text
     , value_date
     , printed_cell
+    , identifier_label
     , split_part(coalesce(first_key, conflict_key), '|', 1) as screen_outcome
     , split_part(coalesce(first_key, conflict_key), '|', 2) as screen_reason
 from conflicted

@@ -106,6 +106,36 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['aggregate', 'position']
+  - name: label_part_pattern
+    description: >
+      Text slice L task L1 (2026-11-27): the patterns that locate, in an identifier label, the parts that are not the
+      issuer or the instrument: the affiliation segment (part affiliation) and the trailing row number (part
+      row_number, with row_number_exclude for names that end in a digit that is part of the name). Read by
+      int_label (macro label_parts). Global, the same for the five funds: the shapes are the filers' common
+      habits, measured per fund in docs/baseline_text_label_2026-11-27.md; what differs per fund (a marker
+      phrase) is a fund rule in its wrapper copy. Each pattern has ONE capture group, the located text. grade is
+      the source grade of what the pattern locates: untested (no check accepts a pattern; the page and the label
+      agree or disagree later, in the name models). No fund appears here.
+    columns:
+      - name: pattern_id
+        data_tests:
+          - unique
+          - not_null
+      - name: part
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['affiliation', 'row_number', 'row_number_exclude']
+      - name: pattern
+        data_tests:
+          - not_null
+      - name: grade
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['checked', 'matches_few_rows', 'untested', 'owner']
   - name: field_rule_default
     description: >
       The global defaults of the amount and rate conversion (slice 3 Task 3, slice 4 Task 3; spec 5 and 6.4). One row per
@@ -223,7 +253,8 @@ seeds:
       it at parse time, conversion runs on it); the same field in a row store is converted (production replaces the
       published value). Steps: filed, converted, reading_input (an input of the rate reading, which re-runs),
       companion (travels with the field in companion_of; layer_field is then a column of that field's row: currency,
-      fx_rate), deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
+      fx_rate), label (text slice L task L1: a relabel; the text of the identifier, applied in int_label, no field row),
+      deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
     columns:
@@ -236,7 +267,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -246,7 +277,7 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label')"
   - name: sofr_90day_avg
     description: >
       Text slice R phase 1 (2026-11-26): the SOFR 90-day average in percent, one row per published date. Read by the

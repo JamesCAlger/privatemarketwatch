@@ -4927,7 +4927,7 @@ unit_tests:
       Slice 5 Task 3. One target per screen outcome, in the order the screen reads them: e1 evidence (no_op
       evidence_only); x1 exception (no_op procedure_not_built); n1 no target (rejected target_not_found); b1 a bridge
       with two contexts (rejected bridge_ambiguous); r1 a relabel whose expected label is not the context's (rejected
-      expected_value_differs) and r2 one whose expected label is (deferred field_not_held); d1 a name field (deferred
+      expected_value_differs) and r2 one whose expected label is (passes, step label since text slice L task L1; r3 and r4 two relabels of one context with different text: both rejected conflict); d1 a name field (deferred
       field_not_held); s1 the FX status companion (deferred no_companion_column); t1 a PIK rate (passes since slice
       5 Task 4; it was deferred rate_reading_not_rerun); v1 a cost that is not a number (failed value_not_numeric); u1
       a currency companion 'XYZ' (failed unit_not_known); p1 a fair value at step filed on a context with no fair-value fact whose cell is not
@@ -4949,7 +4949,9 @@ unit_tests:
             ('n1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'not_found', null),
             ('b1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'production_bridge', null),
             ('r1', 'wrapper:relabelled_contexts', 'relabel', 'k1', 'identifier', null, 'deferred', 'context', 'position'),
-            ('r2', 'wrapper:relabelled_contexts', 'relabel', 'k2', 'identifier', null, 'deferred', 'context', 'position'),
+            ('r2', 'wrapper:relabelled_contexts', 'relabel', 'k2', 'identifier', 'label', 'label', 'context', 'position'),
+            ('r3', 'wrapper:relabelled_contexts', 'relabel', 'k9', 'identifier', 'label', 'label', 'context', 'position'),
+            ('r4', 'wrapper:relabelled_contexts', 'relabel', 'k9', 'identifier', 'label', 'label', 'context', 'position'),
             ('d1', 'row_corrections', 'value', 'k1', 'issuer_name', null, 'deferred', 'context', 'position'),
             ('s1', 'row_corrections', 'value', 'k1', 'principal_fx_status', null, 'companion', 'context', 'position'),
             ('t1', 'row_corrections', 'value', 'k1', 'pik_rate', 'pik_rate', 'reading_input', 'context', 'position'),
@@ -4974,7 +4976,8 @@ unit_tests:
           select id as correction_id, val as value, unit as value_unit, expv as expected_value
           from (values
             ('e1', '', null::varchar, null::varchar), ('x1', 'not A c', null, null), ('n1', '5', null, null), ('b1', '5', null, null),
-            ('r1', 'New label', null, 'Old label'), ('r2', 'New label', null, 'Label k2'), ('d1', 'Acme', null, null),
+            ('r1', 'New label', null, 'Old label'), ('r2', 'New label', null, 'Label k2'), ('r3', 'Name one', null, 'Label k9'),
+            ('r4', 'Name two', null, 'Label k9'), ('d1', 'Acme', null, null),
             ('s1', 'converted', null, null), ('t1', '14.0', null, null), ('v1', 'abc', null, null),
             ('u1', 'XYZ', null, null), ('p1', '0', null, null), ('p2', '0', null, null), ('p3', '0', null, null),
             ('c1', '5', null, null), ('c2', '6', null, null), ('c3', '7', null, null), ('c4', '7.0', null, null),
@@ -4995,7 +4998,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, label as identifier_label, n as fair_value_fact_count
           from (values
             ('k1', 'Label k1', 1), ('k2', 'Label k2', 1), ('k3', 'Label k3', 1), ('k4', 'Label k4', 1),
-            ('k5', 'Label k5', 1), ('k6', 'Label k6', 1), ('f1', 'F1', 0), ('f2', 'F2', 0), ('f3', 'F3', 0)
+            ('k5', 'Label k5', 1), ('k6', 'Label k6', 1), ('k9', 'Label k9', 1), ('f1', 'F1', 0), ('f2', 'F2', 0), ('f3', 'F3', 0)
           ) t(ctx, label, n)
       - input: ref('int_correction_fair_value_cell')
         format: sql
@@ -5009,7 +5012,9 @@ unit_tests:
         - {correction_id: n1, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: b1, screen_outcome: rejected, screen_reason: bridge_ambiguous}
         - {correction_id: r1, screen_outcome: rejected, screen_reason: expected_value_differs}
-        - {correction_id: r2, screen_outcome: deferred, screen_reason: field_not_held}
+        - {correction_id: r2, screen_outcome: null, screen_reason: null}
+        - {correction_id: r3, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: r4, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: d1, screen_outcome: deferred, screen_reason: field_not_held}
         - {correction_id: s1, screen_outcome: deferred, screen_reason: no_companion_column}
         - {correction_id: t1, screen_outcome: null, screen_reason: null}
@@ -5096,7 +5101,10 @@ unit_tests:
       Slice 5 Task 4, step reading_input (int_rate_corrected gives the reading after the corrections): r1 a PIK rate 3
       that changes the input (applied; value_before and value_after are the PIK row before and after the reading, 1
       and 3); r2 a kind all_in equal to the kind before (no_op equal_to_normalised); r3 a PIK rate on a row whose
-      corrected reading fails (failed pik_above_rate: never stored).
+      corrected reading fails (failed pik_above_rate: never stored). Text slice L task L1, step label: l1 a relabel whose
+      text differs from the label as filed (applied; value_before the label as filed, value_after the new one); l2 one
+      equal to it (no_op equal_to_normalised); l3 one on a context that is not a position after corrections (rejected
+      target_not_position).
     model: int_correction_application
     given:
       - input: ref('int_correction_screen')
@@ -5106,7 +5114,9 @@ unit_tests:
                  ctx as context_id, fr as field, fr as layer_field, step, 'context' as key_resolution, 1 as target_count,
                  'position' as target_role, date '2026-03-31' as report_date, fr as field_row, vc as value_column,
                  w as is_withdrawal, num as value_number, txt as value_text, so as screen_outcome, sr as screen_reason,
-                 null::date as value_date
+                 null::date as value_date,
+                 case id when 'l1' then 'New A' when 'l2' then 'Same B' when 'l3' then 'New C' end as value,
+                 case id when 'l1' then 'Old A' when 'l2' then 'Same B' when 'l3' then 'Old C' end as identifier_label
           from (values
             ('a1', 'k1', 'cost', 'converted', 'value', false, 200.0, null, null, null),
             ('q1', 'k1', 'cost', 'converted', 'value', false, 100.4, null, null, null),
@@ -5120,14 +5130,18 @@ unit_tests:
             ('s1', 'k1', 'issuer_name', 'deferred', null, false, null, null, 'deferred', 'field_not_held'),
             ('r1', 'k5', 'pik_rate', 'reading_input', 'value', false, 3.0, null, null, null),
             ('r2', 'k5', 'interest_rate', 'reading_input', 'rate_kind', false, null, 'ALL_IN', null, null),
-            ('r3', 'k6', 'pik_rate', 'reading_input', 'value', false, 9.0, null, null, null)
+            ('r3', 'k6', 'pik_rate', 'reading_input', 'value', false, 9.0, null, null, null),
+            ('l1', 'k7', 'label', 'label', 'value', false, null, null, null, null),
+            ('l2', 'k8', 'label', 'label', 'value', false, null, null, null, null),
+            ('l3', 'z8', 'label', 'label', 'value', false, null, null, null, null)
           ) t(id, ctx, fr, step, vc, w, num, txt, so, sr)
       - input: ref('int_row_corrected')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, rr as row_reason
           from (values ('k1', 'filed'), ('k2', 'filed'), ('k3', 'filed'), ('k4', 'filed'),
-                       ('p1', 'correction_supplies_fair_value'), ('k5', 'filed'), ('k6', 'filed')) t(ctx, rr)
+                       ('p1', 'correction_supplies_fair_value'), ('k5', 'filed'), ('k6', 'filed'), ('k7', 'filed'),
+                       ('k8', 'filed')) t(ctx, rr)
       - input: ref('int_field_normalised')
         format: sql
         rows: |
@@ -5181,6 +5195,9 @@ unit_tests:
         - {correction_id: r1, outcome: applied, reason: null, value_before: "1.0", value_after: "3.0", applied_at_step: reading_input}
         - {correction_id: r2, outcome: no_op, reason: equal_to_normalised, value_before: all_in, value_after: all_in, applied_at_step: null}
         - {correction_id: r3, outcome: failed, reason: pik_above_rate, value_before: "1.0", value_after: "9.0", applied_at_step: null}
+        - {correction_id: l1, outcome: applied, reason: null, value_before: Old A, value_after: New A, applied_at_step: label}
+        - {correction_id: l2, outcome: no_op, reason: equal_to_normalised, value_before: Same B, value_after: Same B, applied_at_step: null}
+        - {correction_id: l3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
 
   - name: int_field_corrected_applies_values
     description: >

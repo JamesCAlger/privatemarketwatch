@@ -26,6 +26,11 @@
 --                                     the row's corrected reading fails (int_rate_corrected row_failure; its header says
 --                                     when); every input correction of the row fails with it and nothing is stored
 --   applied   (reason empty)          otherwise
+-- Step label (text slice L task L1: the 202 relabels), in this order after target_not_position:
+--   no_op     equal_to_normalised     the relabel's text equals the label as filed
+--   applied   (reason empty)          otherwise; value_before the label as filed, value_after the corrected label,
+--                                     applied_at_step label. int_label reads these rows; no field row of
+--                                     int_field_corrected holds a label (it is text).
 -- For step reading_input, value_before and value_after are the field row's value (for the kind, the kind) of the
 -- reading before and after the corrections (int_rate_corrected runs before and corrected), not the corrected input: a
 -- corrected rate under kind cash gives an all-in rate of rate plus PIK.
@@ -148,6 +153,10 @@ with screen as (
             when screen_outcome is not null or not is_position_after then null
             when value_column = 'rate_kind' then rate_kind_after
           end as kind_after
+        -- text slice L task L1: the identifier text before (as filed) and after a relabel
+        , case when screen_outcome is null and is_position_after and step = 'label' then identifier_label end
+            as label_before
+        , case when screen_outcome is null and is_position_after and step = 'label' then value end as label_after
     from staged
 )
 
@@ -157,6 +166,9 @@ with screen as (
         , case
             when screen_outcome is not null then screen_outcome || '|' || screen_reason
             when not is_position_after then 'rejected|target_not_position'
+            -- text slice L task L1: a relabel (step label) sets the identifier text, which int_label reads
+            when step = 'label' and value is not distinct from identifier_label then 'no_op|equal_to_normalised'
+            when step = 'label' then 'applied|'
             when step = 'filed' and filed_usd_reason = 'no_fx_rate' then 'failed|no_fx_rate'
             when step = 'filed' and filed_status is distinct from 'normalised' then 'failed|conversion_unresolved'
             -- slice 5 Task 4: corrections of a rate reading input
@@ -204,12 +216,14 @@ select
     , split_part(outcome_key, '|', 1) as outcome
     , nullif(split_part(outcome_key, '|', 2), '') as reason
     , case
+        when step = 'label' then label_before
         when value_column = 'currency' then currency_before
         when value_column = 'rate_kind' then kind_before
         when field_row = 'maturity_date' then cast(date_before as varchar)
         else cast(number_before as varchar)
       end as value_before
     , case
+        when step = 'label' then label_after
         when value_column = 'currency' then currency_after
         when value_column = 'rate_kind' then kind_after
         when field_row = 'maturity_date' then cast(date_after as varchar)

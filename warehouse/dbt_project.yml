@@ -367,6 +367,8 @@ vars:
     # whose table has no column a read_printed_column rule names: 2,272 (Blue Owl 2,271 unfunded-commitment-only rows,
     # Ares 1 in the table without a header).
     int_text_reference_rate_column_not_found: 2272
+    # Text slice L task L1 (2026-11-27): trailing numbers held because the page prints them (int_label), measured 7.
+    int_label_row_number_page_held: 7
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
     # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
     int_text_reference_rate_code_not_mapped: 43437
@@ -658,8 +660,11 @@ vars:
   # failed legs_do_not_add, pik_above_rate, kind_not_decidable, value_not_known: 0, rules.
   # Owner decision 2026-11-25, item c: the Apollo untagged cost (0000950170-24-094137 C_f9b16d68) applies, so applied
   # 1,508 -> 1,509 and failed|conversion_unresolved 1 -> 0, now a rule.
+  # Text slice L task L1 (2026-11-27): the 202 Blue Owl relabels (one filing, 0001812554-26-000027) are applied at step
+  # label (seed correction_field, read by int_label): applied 1,509 -> 1,711 and deferred|field_not_held 2,541 -> 2,339,
+  # both by exactly 202; no other ceiling moves.
   correction_outcome_max:
-    "applied|": 1509
+    "applied|": 1711
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
@@ -676,7 +681,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 2541
+    "deferred|field_not_held": 2339
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -695,6 +700,11 @@ vars:
     pik_rate: 160
     spread: 128
     maturity_date: 9
+  # Text slice L task L1 (2026-11-27): the relabel corrections int_label applies: exactly this many, on this many filings
+  # (tests/int_label_relabels.sql). Measured: 202 relabels (one fund), one filing (0001812554-26-000027), docs/
+  # baseline_text_label_2026-11-27.md section 1. Not a ceiling: a change is a different set of corrections.
+  label_relabels_applied: 202
+  label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67
   # (Ares 6, Blue Owl 21, Apollo 1, HPS 39; one Blue Owl key names two contexts and is rejected): owner decision 2, a
   # NAMED DEBT, these corrections find their row through production's holdings file and must be re-keyed by context

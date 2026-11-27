@@ -5,12 +5,13 @@
 -- Slice 5 Task 4: a maturity date sets value_date (date_after); a kind sets rate_kind (kind_after) and must change it;
 -- a correction of a rate reading input (step reading_input) shows the reading after it (number_after is the field
 -- row's value after the reading ran again, not the corrected input).
+-- Text slice L task L1: a relabel (step label) names no field row; it is tested in tests/int_label_relabels.sql.
 select a.correction_id, a.accession, a.context_id, a.field_row, a.value_column, a.value_after, f.status, f.value,
     f.currency, f.fx_rate
 from {{ ref('int_correction_application') }} a
 left join {{ ref('int_field_corrected') }} f
     on f.accession = a.accession and f.context_id = a.context_id and f.field = a.field_row
-where a.outcome = 'applied'
+where a.outcome = 'applied' and a.step <> 'label'
   and (
     f.field is null
     or f.status not in ('corrected', 'withdrawn')

@@ -1,0 +1,185 @@
+# Baseline: text slice L, the label (2026-11-27)
+
+Branch `warehouse-text-spec`. One section per task. Queries are named SQL files under `warehouse/scripts/text/`
+(prefix `q_l<task>_`), run against `warehouse/target/warehouse.duckdb` after the build of that task.
+
+**Agreement is not correctness.** Label and page are typed by the same filer; where they agree both can be wrong.
+Agreement with the page, production or a correction says nothing more. **No page was read by a person**: "the page"
+means the printed rows and cells of the filed layer (`int_page_*`), matched by code.
+
+## 1. Task L1: the label row (`int_label`)
+
+### What was built
+
+- **`int_label`** (`models/intermediate/int_label.sql`): one row per (accession, context_id) for every context of the
+  parsed filings of the five funds that has an investment identifier label (`int_context_feature.identifier_label`).
+  `label_filed` is the label as filed; `label` is the same except on an applied relabel. The affiliation segment, the
+  trailing row number and the fund's marker phrase are located by character position in `label` (start, end) and not
+  removed. Each located part carries its rule id and grade. Two extra holds beside the row number:
+  `row_number_shape_excluded` (a tranche or series name ending in a digit) and `row_number_held` (the page prints the
+  same number at the end of a text cell of the label's own printed row).
+- **Relabels.** The 202 corrections of kind `relabel` (store `wrapper:relabelled_contexts`, field `identifier`) now
+  act at a new step `label`: seed `correction_field` row `identifier` (step `label`, layer field `label`);
+  `int_correction_screen` and `int_correction_application` handle that step (the value is text, not a number; two
+  relabels of one context with different text conflict). `int_label` reads the applied ones. No other label changes.
+- **Patterns are data.** Seed `label_part_pattern` (one row per part, one capture group): `affiliation`, `row_number`,
+  `row_number_exclude`. They are the same for all five funds, so they are a seed, not five wrapper rules: every
+  affiliation spelling measured (`q_l1_aff_segments.sql`) and the row-number shapes (`q_l1_row_number_shapes.sql`,
+  `q_l1_row_number_odd.sql`) occur across funds, and the one fund-specific thing, the marker phrase, is a fund rule.
+  The marker is a rule in the Apollo wrapper copy `warehouse/wrappers/0001837532.json` (`reading_rules`, target and
+  action `label_marker`, parameter `{"phrase": "Investment Type", "source_grade": "untested"}`, evidence, no dates:
+  the phrase is in the labels of all 15 quarters). New action `label_marker` in seed `reading_action`. Loader
+  unchanged (version 8); `load_readings.ps1` run; production wrappers untouched.
+- **Macro `label_parts`** (`macros/label_parts.sql`) holds the locating logic so a test can run the real seed
+  patterns on invented labels.
+- Grades: every located part is `untested`. No check accepts a pattern; the later name models compare page and label.
+
+### Counts (and the query file for each)
+
+Every context with a label, per fund. Query files: `q_l1_counts_fund.sql`,
+`q_l1_counts_fund_held.sql`, `q_l1_counts_published.sql`, `q_l1_counts_quarter.sql`.
+
+| Fund | Contexts with a label | Relabelled | Affiliation segment | Row number taken | Marker |
+|---|---:|---:|---:|---:|---:|
+| Blue Owl (0001812554) | 23,985 | 202 | 4,889 | 2,389 | 0 |
+| BCRED (0001803498) | 58,501 | 0 | 7,443 | 14,771 | 0 |
+| Apollo (0001837532) | 19,323 | 0 | 0 | 13 | 14,705 |
+| Ares (0001287750) | 55,038 | 0 | 332 | 14,170 | 0 |
+| HPS (0001838126) | 20,335 | 0 | 4,718 | 11,777 | 0 |
+
+(Contexts include comparative-period and aggregate contexts; the baseline's position counts are the published ones,
+below.) Row numbers taken are fewer than the numbers that end a label: see the held and excluded counts.
+
+Published positions only (`q_l1_counts_published.sql`), beside the L0 baseline figures (positions 21,191 / 15,531 /
+10,527 / 8,034 / 8,442):
+
+| Fund | Positions with a label | Affiliation | Row number | Marker | Relabelled |
+|---|---:|---:|---:|---:|---:|
+| Ares | 21,191 | 91 | 7,282 | 0 | 0 |
+| BCRED | 15,531 | 3,792 | 6,698 | 0 | 0 |
+| Blue Owl | 10,527 | 2,694 | 1,048 | 0 | 202 |
+| Apollo | 8,024 | 0 | 0 | 7,738 | 0 |
+| HPS | 8,442 | 2,429 | 6,030 | 0 | 0 |
+
+Against L0: Ares 91 affiliation and HPS 2,429 equal the L0 counts; BCRED 3,792 against 3,793 (one label, "Aerospace
+& Defense | ... No | n-Affiliated Issuer", has a pipe inside "Non-"; not located); Apollo 8,024 labelled positions
+(8,034 less the 10 cash rows with no label) and the marker on 7,738 against 7,737 (L0's test was case sensitive; one
+label spells it "investment Type", `q_l1_held_and_marker_case.sql`). No row number is taken on any published Apollo
+position.
+
+Per fund and quarter: `q_l1_counts_quarter.sql` (every context with a label; affiliation, row number and marker
+counts per fund and filing period end). Format changes show as in L0: affiliation segments begin at 2025-12-31 for
+Blue Owl, BCRED and HPS and at 2026-09-30 for Ares (the 332 Ares contexts of that quarter). Marker counts are
+non-zero in all 15 Apollo quarters.
+
+| Quarter | Blue Owl aff / num | BCRED aff / num | Apollo marker / num | Ares aff / num | HPS aff / num |
+|---|---|---|---|---|---|
+| 2022-09-30 | n/a | 0 / 328 | n/a | 0 / 419 | n/a |
+| 2022-12-31 | n/a | 0 / 778 | n/a | 0 / 449 | n/a |
+| 2023-03-31 | 0 / 106 | 0 / 678 | 367 / 2 | 0 / 539 | 0 / 480 |
+| 2023-06-30 | 0 / 114 | 0 / 671 | 401 / 2 | 0 / 860 | 0 / 496 |
+| 2023-09-30 | 0 / 139 | 0 / 711 | 430 / 2 | 0 / 766 | 0 / 508 |
+| 2023-12-31 | 0 / 199 | 0 / 622 | 470 / 0 | 0 / 768 | 0 / 534 |
+| 2024-03-31 | 0 / 216 | 0 / 775 | 643 / 0 | 0 / 883 | 0 / 617 |
+| 2024-06-30 | 0 / 247 | 0 / 855 | 758 / 0 | 0 / 913 | 0 / 648 |
+| 2024-09-30 | 0 / 200 | 0 / 1,010 | 797 / 1 | 0 / 895 | 0 / 712 |
+| 2024-12-31 | 0 / 129 | 0 / 932 | 873 / 2 | 0 / 931 | 0 / 795 |
+| 2025-03-31 | 0 / 158 | 0 / 1,165 | 1,228 / 4 | 0 / 1,004 | 0 / 1,032 |
+| 2025-06-30 | 0 / 159 | 0 / 1,127 | 1,286 / 0 | 0 / 1,018 | 0 / 1,098 |
+| 2025-09-30 | 0 / 170 | 0 / 1,156 | 1,363 / 0 | 0 / 1,019 | 0 / 1,127 |
+| 2025-12-31 | 1,034 / 152 | 2,361 / 1,228 | 1,379 / 0 | 0 / 886 | 1,463 / 1,151 |
+| 2026-03-31 | 1,057 / 140 | 2,570 / 1,360 | 1,556 / 0 | 0 / 902 | 1,636 / 1,293 |
+| 2026-06-30 | 1,411 / 133 | 2,512 / 1,375 | 1,568 / 0 | 0 / 843 | 1,619 / 1,286 |
+| 2026-09-30 | 1,387 / 127 | not filed | 1,586 / 0 | 332 / 1,075 | not filed |
+
+("aff / num" = contexts with an affiliation segment / contexts with a row number taken. Apollo's row numbers, 13
+contexts in 2023-2025, are discussed below.)
+
+### The relabels: outcome and the slice 5 ceilings
+
+`q_l1_relabel_targets.sql`: 202 relabel corrections, 202 target rows, 202 contexts, 1 filing (0001812554-26-000027),
+all Blue Owl, none with an empty value. Before this task their outcome in `int_correction_application` was
+`deferred | field_not_held` (202). Now it is `applied` (step `label`, value before the filed label, value after the
+corrected label) on all 202. The list is the applied rows of `int_correction_application` where `step = 'label'`
+(and `int_label.relabel_correction_id`); `tests/int_label_relabels.sql` fails if the count is not 202, the filings
+not 1, or an `int_label` label is not the correction's text.
+
+Slice 5 ceilings that moved, both named in `dbt_project.yml` (`correction_outcome_max`): `applied|` 1,509 to 1,711
+(+202) and `deferred|field_not_held` 2,541 to 2,339 (-202). No other ceiling moved. The slice 5 test
+`int_correction_applied_changes_field` (an applied correction names a field row of `int_field_corrected`) now skips
+step `label`, because a label is text with no field row; the label rows are tested in `int_label_relabels`.
+
+### Row numbers not taken, and why (`q_l1_number_not_taken.sql`, `q_l1_held_and_marker_case.sql`)
+
+A trailing number that is part of a name is the main risk. Published positions whose label ends in 1 or 2 digits but
+carries no row number in `int_label`:
+
+| Fund | Why | Positions | Distinct labels |
+|---|---|---:|---:|
+| BCRED | tranche or series name ("Class E1", "Class ER2", "Class E1R3") | 90 | 39 |
+| BCRED | digit after a hyphen ("CLO 2019-1", "Ltd 2020-1") | 20 | 2 |
+| BCRED | **the page prints the number** ("Pikes Peak CLO 3") | 7 | 4 |
+| HPS | tranche or series name | 8 | 6 |
+| HPS | digit after a hyphen | 2 | 1 |
+| Apollo | digit after a slash ("Maturity Date 12/7/29") | 2 | 1 |
+| Apollo | the last 1-2 digits follow a digit (the 4-digit year that ends the rate and maturity text) | 7,769 | 4,440 |
+| Ares | the last 1-2 digits follow a digit (a count at the end of a label) | 3 | 2 |
+
+The real false-positive case: BCRED "Pikes Peak CLO 3", "Pikes Peak CLO 5", "Pikes Peak CLO 8" (and one "Rad CLO 3
+..." label). The number is not a row number: the page prints "Pikes Peak CLO 3" in the issuer cell. By shape alone it is
+indistinguishable from "Kaseya, Inc. 2", so `int_label` asks the page: where the label's own printed row (a published
+position) has a text cell ending in the same number, the number is not taken and is held in `row_number_held`, for
+every context of that filing with that label (7 contexts, 4 labels, all BCRED, all in 2024 and 2026-06-30). Baseline
+test `baseline_int_label_row_number_page_held`, ceiling 7. This is the only place `int_label` reads the page, and
+only to refuse a row number. The issuer and instrument are not read from it here (L4).
+
+Shape exclusions over all contexts: BCRED 124, HPS 12 (`q_l1_counts_fund_held.sql`).
+
+**A known limit, not tuned away.** Apollo takes a row number on 13 contexts (2023-03-31 to 2025-03-31), none of them a
+published position (`q_l1_apollo_row_numbers.sql`): issuer rollup labels such as "... Version 1" and "... IOTA
+Holdings 3", where the number is part of the company name and the page prints no row for them to compare. Apollo's
+labels carry no row numbers. A rule saying so for that fund would clear the 13; none was added, because it would be a
+second new rule kind for a count with no published effect. The shape rule cannot tell, and where the page prints
+nothing the hold cannot apply.
+
+Row-number patterns accept a number after a space, a period, a comma, a bracket or a letter. The letter case
+("...loan2", "LLC2") covers dozens of distinct labels in Ares and BCRED (`q_l1_row_number_odd.sql`). A name that ends in a letter and 1-2 digits and
+that the page does not print (the page prints only the same row's cells) would be taken as a row number. L3 and L5
+(page against label) will show those as disagreements.
+
+### Tests added
+
+| Test | What it checks | Ceiling and why |
+|---|---|---|
+| `int_label_unchanged_without_relabel` | `label = label_filed` on every row without a relabel, and a relabel row differs | 0: a silent rewrite of a label |
+| `int_label_relabels` | the applied relabels are the `int_label` relabels, label is the correction text, 202 of them on 1 filing (vars `label_relabels_applied`, `label_relabels_filings`) | 0 problems, counts exact: a different number is a different set of corrections |
+| `int_label_key_unique` | one row per (accession, context_id) | 0 |
+| `int_label_has_every_labelled_context` | a row for every labelled context, none else, `label_filed` = filed label | 0 |
+| `int_label_part_positions` | `substr(label, start, end - start + 1)` equals the located text (affiliation, row number, marker), positions inside the label, columns all present or all absent, no overlap, held and taken never both | 0: positions that cannot cut the text out are useless |
+| `int_label_marker_one_rule` | at most one marker rule per fund and filing date | 0 |
+| `int_label_pattern_cases` | the real seed patterns on 33 invented labels: 18 positives and 15 false positives (Octagon Investment Partners 41, Ltd.; no row number; Class ER2, Class E1R3, Series B2, Tranche A3; CLO 2019-1; a 4-digit year; a date day; Affiliated Managers Group; Controlled Environment Systems; an affiliation phrase without a pipe) | 0 |
+| unit `int_label_page_prints_number` | "Pikes Peak CLO 3" held (page prints it, footnote mark dropped, other context of the filing too); "Kaseya, Inc. 2" taken at 14; guards: a number cell and another row's text cell do not hold "Acme Co 5" | exact rows |
+| unit `int_label_relabel_and_marker` | relabel applied; rejected relabel and another step's correction change nothing; marker dated by `valid_from`, other fund's filing has none; affiliation and row number together; a non-JSON rule parameter does not break the model | exact rows |
+| unit tests of `int_correction_screen` and `int_correction_application` (extended) | relabel at step label passes the screen, two different relabels of one context conflict; applied with before and after; equal is no_op; a non-position target is rejected | exact rows |
+| `baseline_int_label_row_number_page_held` | numbers held because the page prints them | 7 (measured): a rise means another name ends in a printed number |
+
+### What this cannot show
+
+- That a located part is right. The three patterns and the marker phrase are accepted by no check (grade `untested`);
+  the tests show the patterns do what they say on invented labels and on the data's measured shapes.
+- That a number the page does not print is a row number. A name ending in a number that the page does not print on
+  the label's own row (an unpublished context, or a name split over cells) is taken as a row number.
+- Whether a relabel is right. The 202 are applied because the wrapper lists them and each one's expected label is the
+  filed label; L6/L8 compare them with the page (L0: the corrected label starts with the printed issuer on 199 of 202).
+- That the label names the right position. Agreement of label and page is consistency: the same filer typed both, and
+  no page was read by a person.
+- Anything about the issuer or the instrument: the label is not split here (L3).
+
+### Build and checks
+
+Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1187 WARN=131 ERROR=0 TOTAL=1318` (before the task:
+1,159 / 130 / 0 / 1,289; the one new warning is `baseline_int_label_row_number_page_held`, 7). Python tests: 185 passed.
+CI fixture build passed (`warehouse/ci/run_fixture_build.py`; the fixture's one relabel, c-19, is on a context that is
+not a position, so it is now `rejected | target_not_position` instead of `deferred | field_not_held`:
+`tests/ci_fixture_expected_corrections.sql` updated). The exact relabel counts in `int_label_relabels` are skipped in
+the fixture, which has one invented relabel.

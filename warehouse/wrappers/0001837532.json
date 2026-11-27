@@ -1935,6 +1935,15 @@
         "source_grade": "owner"
       },
       "evidence": "owner 2026-11-26 item 13 (docs/owner_review_text_rates_2026-11-26.md): not a rate code"
+    },
+    {
+      "target": "label_marker",
+      "action": "label_marker",
+      "parameter": {
+        "phrase": "Investment Type",
+        "source_grade": "untested"
+      },
+      "evidence": "text slice L task L1 (2026-11-27): the label of an Apollo position runs the printed parts together (industry, brand, company, then the phrase Investment Type, the instrument, rate and maturity text): 7,737 of 8,034 published positions carry the phrase spelled exactly so (docs/baseline_text_label_inputs_2026-11-26.md section 1, q_l0_label_formats.sql); int_label, case ignored, finds 7,738, in all 15 quarters (one label spells it investment Type; scripts/text/q_l1_counts_published.sql). It is the printed header of the instrument column (section 2). Located by the phrase, not removed. Not accepted by a check: grade untested."
     }
   ]
 }

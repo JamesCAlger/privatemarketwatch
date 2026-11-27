@@ -11,7 +11,9 @@
 --               (equal to c-91's filed cost 100).
 --   rejected    target_not_found: c-99 (no such context); the B2 leaf's three values (keyed by a production row id;
 --               the fixture's production holdings file has no rows); the second fund's identifier row (no such filing).
---   deferred    field_not_held: c-4 issuer name, the c-19 relabel, the add_row metadata fields.
+--   deferred    field_not_held: c-4 issuer name, the add_row metadata fields.
+--   rejected    also: the c-19 relabel (text slice L task L1: it acts at step label now; c-19 is not a position, so it is
+--               target_not_position; it was deferred field_not_held before).
 --   untagged    the wrapper copy's c-27 fair value 0: c-27 has a principal and no fair-value fact (rule 3, not_schedule)
 --               and prints a dash in its fair-value cell, so the correction applies at step filed and makes it a
 --               position (correction_supplies_fair_value). The older c-4 principal 500 applies at step filed too, and its
@@ -33,7 +35,7 @@ with expected_outcome as (
         , ('agent_b2_corrections', '', 'interest_rate_kind', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'pik_rate', 'rejected', 'target_not_found', null, null)
         , ('row_corrections_by_context', 'c-4', 'issuer_name', 'deferred', 'field_not_held', null, null)
-        , ('wrapper:relabelled_contexts', 'c-19', 'identifier', 'deferred', 'field_not_held', null, null)
+        , ('wrapper:relabelled_contexts', 'c-19', 'identifier', 'rejected', 'target_not_position', null, null)
         , ('wrapper:untagged_values', 'c-27', 'fair_value', 'applied', null, 'filed', '0.0')
         , ('wrapper:untagged_values', 'c-4', 'principal_amount', 'applied', null, 'filed', '500.0')
         , ('row_corrections_by_context', 'c-3', 'pik_rate', 'applied', null, 'reading_input', '3.0')

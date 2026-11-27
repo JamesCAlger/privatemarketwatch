@@ -32,7 +32,7 @@ instrument_description,row_corrections|row_corrections_by_context|agent_investig
 reference_rate_type,row_corrections|row_corrections_by_context,,deferred,,"Reference rate text; not held."
 reference_rate_source,row_corrections|row_corrections_by_context,,deferred,,"Same."
 maturity_precision,row_corrections|row_corrections_by_context,,deferred,,"Precision of a maturity (day, month, year); this layer holds the date only."
-identifier,wrapper:relabelled_contexts,,deferred,,"A relabel replaces the identifier text at parse time (pipeline/page_labelled_contexts.py); this layer reads no identifier text into a field yet."
+identifier,wrapper:relabelled_contexts,label,label,,"A relabel replaces the identifier text at parse time (pipeline/page_labelled_contexts.py). Held since text slice L task L1 (2026-11-27): int_label keeps the label as filed and carries the corrected label beside it. The label is text, not a number: it acts at step label, which no field row of int_field_corrected holds."
 pik_margin_reading,wrapper:pik_margin_reading,,deferred,,"Exempts a row from the whole-coupon PIK reading (pipeline/whole_coupon_pik.py apply); that reading is not built here (slice 5 decision 5, a named difference)."
 interest_rate,wrapper:rate_verification_anchors,,deferred,,"Evidence for a check (pipeline/provenance_reverify.py line 420); sets no value."
 pik_rate,wrapper:rate_verification_anchors,,deferred,,"Same."
