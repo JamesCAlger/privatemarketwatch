@@ -14,9 +14,9 @@ REF = re.compile(r"""ref\(\s*['"]([A-Za-z0-9_]+)['"]\s*\)""")
 MACRO_DEF = re.compile(r"""\{%-?\s*macro\s+([A-Za-z0-9_]+)\s*\(""")
 JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
-FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*)$")
-# Text slice L fix round 1 (ruling 10): the label models are covered too, though their names do not start int_text_.
-EXTRA_COVERED = {"int_label"}
+FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application)$")
+# Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
+EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome"}
 
 
 def _covered(name):
@@ -131,3 +131,11 @@ def test_detector_sees_a_known_dependency():
     """Guard against a detector that sees nothing: cmp_rate reads stg_holdings."""
     graph = _graph()
     assert "stg_holdings" in _ancestors(graph, "cmp_rate")
+
+
+def test_the_check_catches_a_path_to_production_through_the_label_split_models():
+    # a model that gained a path (here through a model in between) to stg_holdings, a cmp_ model or int_correction_application
+    graph = {"int_label_part": {"int_label_read"}, "int_label_read": {"int_label", "x"}, "x": {"cmp_amount"}, "int_label_outcome": {"int_label_part"}}
+    assert _ancestors(graph, "int_label_outcome") >= {"cmp_amount"}
+    assert all(FORBIDDEN.match(n) for n in ("cmp_amount", "stg_holdings", "int_correction_application"))
+    assert not FORBIDDEN.match("int_label_read")

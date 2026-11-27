@@ -5,10 +5,14 @@
 --                       with an issuer and decorations only is issuer_only.
 --           issuer_only the label is read as an issuer alone: the global default rule, or a fund rule whose label has
 --                       no instrument (a format whose instrument is optional and absent).
---           unparsed    (part_spans_decoration: a part of the rule's cut had a decoration cut out of its middle) a fund rule covers the label's date but the label does not fit (unparsed_reason no_fit,
---                       ambiguous or head_not_cut), or the core is empty (empty_core). It still gets the whole label
---                       as its issuer, through the default rule; the consumer grades it untested.
--- rule_id, grade   the rule that read the label (the default's for an unparsed label); covering_rule_id the fund rule
+--           unparsed    the label could not be read by the rule that covers its date. unparsed_reason says why:
+--                       no_fit        a fund rule covers the label's date and the core fits none of its patterns;
+--                       ambiguous     two covering rules fit;
+--                       head_not_cut  the rule names a part head and the head does not start with the printed heading;
+--                       part_spans_decoration  a part of the rule's cut had a decoration cut out of its middle;
+--                       empty_core    nothing is left of the label after the decorations are cut out.
+--                       It still gets the whole label as its one issuer part, through the default rule, graded untested.
+-- rule_id, grade   the rule that read the label (the default's, and grade untested, for an unparsed label); covering_rule_id the fund rule
 --                  that covers the date (any, the smallest id), null where none does.
 -- is_published     the label's context has a printed, published position row (int_page_position): the scope of the
 --                  ceilings on unparsed.
@@ -35,7 +39,7 @@ select
     , case when h.status = 'unparsed' then h.unparsed_reason when fb.unparsed then 'part_spans_decoration' end
         as unparsed_reason
     , case when fb.unparsed and h.status = 'fund' then d.rule_id else h.rule_id end as rule_id
-    , case when fb.unparsed and h.status = 'fund' then d.grade else h.grade end as grade
+    , case when fb.unparsed then 'untested' else h.grade end as grade
     , h.covering_rule_id
     , exists (
         select 1 from {{ ref('int_page_position') }} pp

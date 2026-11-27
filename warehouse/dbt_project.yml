@@ -145,9 +145,9 @@ vars:
   # the count rises above the ceiling. A count may fall freely. Raising a ceiling is a deliberate edit.
   # Text slice L task L3 (2026-11-27): published labels per fund that a fund label_split rule covers by date and does not read
   # (scripts/text/q_l3_outcome_fund.sql). Ares 35 (no comma, data dumps, issuer-only, instrument-only labels), BCRED 1 (a tab in
-  # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 95 (10 money
-  # market and bank labels with no lien phrase, 80 whose head does not start with the printed industry heading, 5 whose label
-  # holds the marker phrase twice ('Investment Type Investment Type': int_label cuts the first; L2 fix round 1 cleared the 63 dash cases), HPS 5
+  # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 95 = 80 head_not_cut (the label's industry text is not the printed
+  # level 1 heading) + 10 no_fit (money market fund and bank account labels with no lien phrase) + 5 part_spans_decoration (the label holds the
+  # marker phrase twice, 'Investment Type Investment Type': int_label cuts the first; L2 fix round 1 cleared the 63 dash cases), HPS 5
   # (double pipe). Keys are ciks.
   label_unparsed_max:
     '0001287750': 35
@@ -390,9 +390,13 @@ vars:
     # Text slice L task L1 (2026-11-27): trailing numbers held because the page prints them (int_label), measured 7.
     int_label_row_number_page_held: 7
     label_split_no_fit: 56
-    # Text slice L task L3 (2026-11-27): int_label_part, held numbers a pattern eats. Measured 7 (the 7 held contexts); the L2 fix round
-    # removes the unnamed row-number group and the controller then tightens this to 0.
-    int_label_part_held_number_outside_name: 7
+    # Text slice L task L3 (2026-11-27): a trailing number int_label held (the page prints it as part of the name) is inside a name
+    # part (issuer or instrument_text) of int_label_part. A guard: 0 since L2 fix round 1 (patterns on the core text); a rise is a
+    # pattern that cuts a held number off its name.
+    int_label_part_held_number_outside_name: 0
+    # The rebuild check of int_label_part (tests/int_label_part_rebuild.sql): labels with a gap that holds more than separators.
+    # 0 since L2 fix round 1 (was 19); a rise is a part that drops text.
+    int_label_part_rebuild: 0
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund: label_unparsed_max).
     int_label_unparsed: 141
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,

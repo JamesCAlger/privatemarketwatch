@@ -2,6 +2,8 @@
   Text slice L task L1: locate the affiliation segment and the trailing row number in a label.
   rel: a relation (a CTE name or a ref) with a column `label` (the text to read) and any other columns, which are kept.
   Adds, to every row:
+    affiliation_lead_start                                 where the whole match of the seed's affiliation pattern begins
+                                                            (the pattern's own lead, the pipe before the text; L3 fix round 1)
     affiliation_text, affiliation_start, affiliation_end   the segment, by 1-based character position in `label`
                                                             (null when the label carries none)
     row_number_text, row_number_start, row_number_end      the candidate trailing number, by shape alone (null when
@@ -46,6 +48,7 @@ with seed as (
         , case when aff_text is not null then strpos(label, aff_whole) + length(aff_whole) - length(aff_text) end
             as aff_start
         , case when aff_text is not null then strpos(label, aff_whole) + length(aff_whole) - 1 end as aff_end
+        , case when aff_text is not null then strpos(label, aff_whole) end as aff_lead_start
     from seg
 )
 
@@ -72,7 +75,8 @@ with seed as (
 
 select
     * exclude (num_pattern, excl_pattern, aff_id, num_id, aff_grade, num_grade, aff_whole, aff_text, aff_start, aff_end,
-               tail_text, num_text, excl_hit)
+               aff_lead_start, tail_text, num_text, excl_hit)
+    , aff_lead_start as affiliation_lead_start
     , aff_text as affiliation_text
     , aff_start as affiliation_start
     , aff_end as affiliation_end

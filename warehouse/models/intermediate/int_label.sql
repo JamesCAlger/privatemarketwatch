@@ -125,6 +125,7 @@ select
     , m.label
     , m.relabel_correction_id
     , m.affiliation_text
+    , m.affiliation_lead_start
     , m.affiliation_start
     , m.affiliation_end
     , m.affiliation_rule_id

@@ -164,7 +164,7 @@ with recursive fund_rule as (
     select h.accession, h.context_id, 'issuer' as part, null::integer as level, h.label as text
         , 1 as part_start, length(h.label) as part_end
         , case when s.accession is null then h.rule_id else d.rule_id end as rule_id
-        , case when s.accession is null then h.grade else d.grade end as grade
+        , case when s.accession is null then h.grade else 'untested' end as grade
     from {{ ref('int_label_read') }} h
     cross join {{ ref('label_split_default') }} d
     left join spanning s on s.accession = h.accession and s.context_id = h.context_id

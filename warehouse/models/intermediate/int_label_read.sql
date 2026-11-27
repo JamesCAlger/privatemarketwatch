@@ -3,7 +3,7 @@
 -- rule choice is made once.
 --
 -- core            the label with the decorations int_label TOOK cut out (controller ruling 13): the row number, the
---                 affiliation segment together with the pipe that leads it, and the marker phrase, at the positions
+--                 affiliation segment together with the lead its pattern matches (the pipe; int_label.affiliation_lead_start), and the marker phrase, at the positions
 --                 int_label located them. A row number int_label HELD (the page prints it as part of the name) is not
 --                 cut out, so it stays in the core. The end of the core is trimmed; nothing else is changed.
 -- removed         the cut-out segments as (core_start, len): the removed text sat immediately before core character
@@ -15,7 +15,7 @@
 --   unparsed   a fund rule covers the date and none fits (no_fit) or two fit (ambiguous), or the core is empty and the
 --              default cannot fit (empty_core), or a rule whose pattern names a part `head` fits but the head cannot
 --              be cut at the printed headings (head_not_cut). It is read as the whole label an issuer through the
---              default rule (rule_id is the default's); the consumer grades it untested.
+--              default rule (rule_id is the default's) and graded untested, whatever the default seed says (ruling 2).
 -- The head: a rule that names a part `head` says the label begins with the headings printed above the position. The
 -- head is cut at heading level 1 and then heading level 0 of int_position_heading (exact text, the text must be
 -- followed by white space); what remains is the issuer. Level 0 is optional (a brand left out of the label when it is
@@ -34,11 +34,8 @@ with lab as (
         , l.marker_start
         , l.marker_end
         , l.affiliation_end
-        , case when l.affiliation_start is not null then
-              l.affiliation_start
-              - (length(substr(l.label, 1, l.affiliation_start - 1))
-                 - length(regexp_replace(substr(l.label, 1, l.affiliation_start - 1), '\s*\|\s*$', '')))
-          end as affiliation_cut_start
+        , l.affiliation_lead_start as affiliation_cut_start
+
     from {{ ref('int_label') }} l
 )
 
@@ -194,7 +191,8 @@ select
     , case
         when f.n_cover > 0 and f.n_fit = 1 and (hc.accession is null or coalesce(hc.head_issuer, '') <> '')
             then r.grade
-        else d.grade
+        when f.n_cover = 0 and regexp_full_match(f.core, d.pattern) then d.grade
+        else 'untested'
       end as grade
     , hc.head
     , hc.head_h1
