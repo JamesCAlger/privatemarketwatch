@@ -175,7 +175,8 @@ overrule, not because the build waits on them.
 ### Needed before the build
 
 Owner's answers, 2026-11-27: question 1, the page leads; question 2, as printed ("we can add unique identities
-later"); question 8, option a. Questions 3 to 7 and 9 are not yet answered.
+later"); question 8, option a. Questions 3, 4, 5 and 9: recommendation accepted. Questions 6 and 7 open (the owner
+asked why they are treated differently).
 
 **Question 1. Which source leads for issuer and instrument: the printed page or the label?**
 
