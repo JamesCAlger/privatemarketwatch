@@ -324,3 +324,147 @@ Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1198 WAR
 1,188 / 131 / 0 / 1,319; the one new warning is `baseline_label_split_no_fit`, 51). Python tests: 240 passed (194 before).
 `accepted_rules_to_wrappers.py --check` and `label_split_rules_to_wrappers.py --check` report no change. CI fixture build
 passed (`warehouse/ci/run_fixture_build.py`; its labels are covered by no fund rule, so the default applies).
+
+## 3. Task L3: the label split (`int_label_read`, `int_label_part`, `int_label_outcome`)
+
+### What was built
+
+- **`int_label_read`** (helper, one row per `int_label` row): the core, the rule that reads the label, and the status.
+  **Core (controller ruling 13):** the label with the decorations `int_label` TOOK cut out: the row number, the affiliation
+  segment with the pipe that leads it, and the marker phrase, at `int_label`'s positions. A row number `int_label` HELD
+  (the page prints it as part of the name) stays in the core. The end of the core is trimmed; nothing else changes.
+  Rules are matched to the core in full. `removed` keeps the cut segments as (core_start, len) so a position in the core
+  can be carried back to the label.
+- **Rule choice.** A fund rule covers a label by date. Exactly one covering rule fits: status `fund`. No fund rule covers
+  the date and the global default fits: `default`. Anything else is `unparsed`: no covering rule fits (`no_fit`), two fit
+  (`ambiguous`), the core is empty (`empty_core`), the head cannot be cut (`head_not_cut`), or a cut crosses a decoration
+  (`part_spans_decoration`). An unparsed label is read as the whole label an issuer through the default rule.
+- **The head (Apollo).** A rule that names a part `head` says the label begins with the headings printed above the
+  position. That is the declaration: it is in the rule (a part name), not in SQL, and no model names a fund. The head is cut
+  at heading level 1 then level 0 of `int_position_heading` (exact text, followed by white space); what remains is the
+  issuer. Level 1 is required. Level 0 is optional: where the brand equals the company the label leaves it out. Where the
+  head does not start with the level 1 text, nothing is guessed: `head_not_cut`.
+- **`int_label_part`**: one row per (accession, context_id, part, level). Columns `part_start` and `part_end` (not
+  `start` and `end`, SQL keywords) are 1-based positions in `int_label.label`, end inclusive. Parts: `issuer`,
+  `instrument_text`, `heading_text` (level 1 or 0), `rate_text`, `maturity_text` from the rule's named groups;
+  `affiliation_marker`, `row_number`, `marker` from `int_label`'s own positions (a rule's groups of those names are not
+  used). Every part has `rule_id` and `grade`. Named groups are read with macro `label_group` (DuckDB needs a constant
+  group number, so a case over 1 to 8; `tests/label_split_part_count.sql` fails above 8), and the rule is anchored at both
+  ends (`regexp_extract` searches: a lazy group would stop at one character). Positions are found one part after the other
+  in the core (first occurrence after the end of the part before) and carried back through `removed`. A part that has a
+  decoration cut out of its middle is not a clean cut: the label is read as the whole label an issuer
+  (`part_spans_decoration`).
+- **`int_label_outcome`**: `split` (an issuer and at least one of `instrument_text`, `heading_text`, `rate_text`,
+  `maturity_text`), `issuer_only`, `unparsed`; with `unparsed_reason`, `rule_id`, `grade`, `covering_rule_id`,
+  `is_published`. The row number, the affiliation and the marker are decorations: an issuer with decorations only is
+  `issuer_only` (my ruling; the brief does not say).
+- **How the rebuild is held.** Separators are not rows. A gap is the text between a part's end and the next part's start
+  (before the first and after the last too). A label is rebuilt from, in order, each gap then each part. A gap may hold
+  white space and the separators the label's rule declares (`separators`); the gap before an `affiliation_marker` may also
+  hold a pipe, because the pipe that leads an affiliation segment is cut out with it. The global default declares none.
+
+### Counts (query files in `warehouse/scripts/text`)
+
+Published positions (labels whose context has a published printed row), `q_l3_outcome_fund.sql`:
+
+| Fund | Labels | split | issuer_only | unparsed |
+|---|---:|---:|---:|---:|
+| Ares | 21,191 | 21,156 | 0 | 35 |
+| BCRED | 15,531 | 1,794 | 13,736 | 1 |
+| Blue Owl | 10,527 | 10,467 | 55 | 5 |
+| Apollo | 8,024 | 7,871 | 0 | 153 |
+| HPS | 8,442 | 344 | 8,093 | 5 |
+
+By quarter: `q_l3_outcome_quarter.sql`. Parts per fund (published): `q_l3_parts_fund.sql`. Ares: issuer 21,191, instrument
+21,156, row number 7,278, affiliation 91. BCRED: issuer 15,531, instrument 1,794, row number 6,698, affiliation 3,792.
+Blue Owl: issuer 10,527, instrument 10,467, row number 1,046, affiliation 2,689. Apollo: issuer 8,024, heading level 1
+7,871, heading level 0 7,676, instrument 7,871, marker 7,624, rate text 7,466, maturity text 7,613
+(`q_l3_apollo_cut.sql`). HPS: issuer 8,442, instrument 344, row number 6,030, affiliation 2,424.
+
+**Apollo head cut.** 7,871 of 8,024 published labels are cut at level 1 (7,676 also at level 0; 195 have no level 0 part:
+the brand is left out or has no heading). L0 measured the label head equal to heading 1 + heading 0 on 7,418 of 8,034. The
+two are not the same measure (L0 compared the whole head with the company cell; L3 needs only the level 1 text as a
+prefix and takes the rest as the issuer), so they are not compared.
+
+**Unparsed, published, by reason.** Ares 35 no_fit. BCRED 1 no_fit. Blue Owl 5 no_fit. Apollo 10 no_fit, 80 head_not_cut,
+63 part_spans_decoration. HPS 5 no_fit. Total 199. L2 counted 51 no_fit on the whole label (Ares 35, BCRED 1, Apollo 10,
+HPS 5, Blue Owl 0). The 148 new are Apollo's 80 head_not_cut and 63 part_spans_decoration and Blue Owl's 5. Ceilings:
+`label_unparsed_max` per fund and `baseline_max.int_label_unparsed` 199 in `dbt_project.yml`.
+
+The unparsed list, by shape, up to five examples each (`q_l3_unparsed_list.sql` for the four non-Apollo funds,
+`q_l3_unparsed_apollo.sql` for the head cases; the other Apollo labels in `q_l3_unparsed_apollo_other.sql`):
+
+| Shape | Fund | Examples |
+|---|---|---|
+| No comma before the instrument | Ares | `Doxim Inc. First lien senior secured loan`; `Sport Maska Inc. First lien senior secured revolving loan 1`; `Phoenix Operating LLC First lien senior secured loan`; `Zeppelin US Buyer Inc. and Providence Equity Partners IX-C L.P. Limited partnership interest`; `MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd. Membership interest` |
+| Data dump in the label | Ares | `Gula Buyer Inc. and Gula Co-Invest II, L.P., First lien senior secured loan, 0.0932, SOFR (M), 0.05, 45590, ...` (2025-06-30, 2025-09-30); `Signant Finance One Limited and Bracket Intermediate Holding Corp. , First lien senior secured loan , 63500000 , ...` |
+| Issuer only with a comma, or no instrument word | Ares | `Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.`; `Expereo USA, Inc. and Ristretto Bidco B.V.`; `Dundee Eros, LP, Catalog of premier music intellectual property`; `Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC, First lien senior secured revolving`; `Titan BW Borrower L.P. First lien senior secured loan First lien senior secured loan` |
+| Instrument with no issuer | Ares | `Limited partnership interests`; `Series C-3 preferred shares` |
+| Tab inside the label | BCRED | `NC Ocala Co-Invest Beta, LP - LP Interest \| Aerospace & Defense<tabs>Non-Affiliated Issuer` (1) |
+| Affiliation phrase before the instrument: the core has no separator left | Blue Owl | `VCI Asset Holdings LLC \|Non-Affiliated Issuer First lien senior secured loan`; `Vessco Midco Holdings, LLC \|Non-Affiliated Issuer First lien senior secured loan 1`; `Vessco Midco Holdings, LLC \|Non-Affiliated Issuer First lien senior secured loan 2`; `W.A. Kendall and Company, LLC \|Non-Affiliated Issuer First lien senior secured loan`; `W.A. Kendall and Company, LLC \|Non-Affiliated Issuer First lien senior secured revolving loan` |
+| Double pipe | HPS | `CG Parent Intermediate Holdings, Inc. - Preferred Stock \| \| Non-Affiliated Issuer`; `Club Car Wash Preferred, LLC - Preferred Stock 1 \| \| Non-Affiliated Issuer`; `Club Car Wash Preferred, LLC - Preferred Stock 2 \| \| Non-Affiliated Issuer`; `Rapid Express Preferred, LLC - Preferred Stock 1 \| \| Non-Affiliated Issuer`; `Rapid Express Preferred, LLC - Preferred Stock 2 \| \| Non-Affiliated Issuer` |
+| Head does not start with the printed industry heading (80) | Apollo | `Containers & Packaging Berry Global Vybond Buyer, LLC` under heading `Distributors`; `Energy Equipment & Services Aggreko Holdings Inc ...` under `Electric Utilities`; `Pharmaceuticals ExactCare ExactCare Parent, Inc.` under `Health Care Providers & Services`; `Special Retail Carvana Co.` under `Specialty Retail`; `Electric Equipment International Wire Group IW Buyer LLC` under `Electrical Equipment` (the label's own industry text is garbled or differs from the heading) |
+| Rule cut crosses the marker, `Investment Type - First Lien` (63) | Apollo | `... WC ORS Holdings, L.P. Investment Type - Common Equity - Limited Partnership`; `... One Silver Serve, LLC Investment Type - First Lien Secured Debt - Revolver`; `... Congruex Group LLC Investment Type - First Lien Secured Debt - Term Loan`; `... 2U, Inc. Investment Type - First Lien Secured Debt - Term Loan`; `... Berlin Packaging L.L.C. Investment Type - First Lien Secured Debt - Term Loan` |
+| No fit (10) | Apollo | money market fund and bank account labels with no lien phrase (State Street Institutional US Government Money Market Fund; Goldman Sachs Financial Square Government Fund Institutional; US BANK GCTS0095; State Street Institutional U.S. Government Money Market Fund Opportunity) |
+
+The Blue Owl five are new against L2: L2's pattern consumed the affiliation phrase before the instrument in an unnamed
+group; with the affiliation cut out of the core first, the label has no separator between issuer and instrument
+("VCI Asset Holdings LLC First lien senior secured loan"), which the pipe rule does not fit. The Apollo 63 fit L2's pattern
+on the whole label (the head took `Investment Type -`); with the marker cut out of the core the head runs across it. Both
+are the pattern, not the model: for L6 and the L2 fix round.
+
+**Labels with " - " (BCRED, HPS; `q_l3_dash.sql`).** BCRED: 1,795 of 15,531 published labels contain " - "; the rule cuts
+1,794 of them (the one it does not is the tab label). HPS: 349 of 8,442; cut 344; the five uncut are the double-pipe
+labels. The rule is applied as loaded. Whether a " - " inside a name is a cut cannot be settled from the label
+("Cadence - Southwick, Inc." is cut: `int_label_split_cases`): L5 compares with the page and L6 handles the exceptions.
+
+### Other cuts listed for L6 (not patched)
+
+- The Ares comma rule cuts at the last comma followed by text with an instrument word, so a count with commas is cut
+  inside: the invented `Acme Corp, Warrant to purchase up to 1,088,780 units` gives issuer `Acme Corp, Warrant to purchase
+  up to 1,088` and instrument `780 units`. The test `int_label_split_cases` asserts this outcome. (Whether a real label has
+  this shape was not measured.)
+- Apollo labels whose marker is spelled so that `int_label` does not locate it (`Investment PPL Acquisition LLC Type`) or
+  that hold it twice (`Investment Type Investment Type`): only the located phrase is the part `marker`; the rest sits in a
+  gap (`int_label_part_rebuild`).
+- A row number the pattern eats (next section).
+
+### Controller ruling 13 and the expected failure
+
+L2's patterns consume a trailing row number in an unnamed group. A number `int_label` held stays in the core, so the
+pattern may eat it and the issuer ends before it. `baseline_int_label_part_held_number_outside_name` (ceiling
+`baseline_max.int_label_part_held_number_outside_name` = 7) asserts that each of the 7 held numbers is inside the issuer or
+instrument part. **It fails on all 7 today** (it warns; the ceiling is the count), by design: "Pikes Peak CLO 3" is cut as
+issuer `Pikes Peak CLO`, and the held 2 of "Rad CLO 3 Ltd - Class E2R2 2 | ..." is outside every part. The controller
+tightens the ceiling to 0 after the L2 fix round removes the unnamed group. The same group eats " 10" of "Pikes Peak CLO 10 2"
+(the rebuild test lists it).
+
+### Tests added
+
+| Test | What it checks | Ceiling and why |
+|---|---|---|
+| `int_label_part_rebuild` (severity warn, controller ruling 4) | the parts in order with the gaps rebuild the label; gaps hold only white space and declared separators | 0 wanted; measured 19 (BCRED 8, Apollo 11): the 7 held numbers and the eaten " 10" (BCRED); Apollo marker spellings. All are L2 pattern shapes, listed above |
+| `int_label_part_cuts` | positions inside the label, text equals the substring, no overlap, rule and grade present, part names, level only on heading_text | 0: a part that does not cut its text out is not a part |
+| `int_label_part_key_unique` | one row per (accession, context_id, part, level) | 0 |
+| `int_label_outcome_complete` | one outcome per label, an issuer part on every label, an unparsed label is one issuer part | 0 |
+| `label_split_part_count` | a rule names at most 8 parts | 0: the macro reads groups 1 to 8 |
+| `baseline_int_label_unparsed`, `int_label_unparsed_fund_ceiling` | published unparsed labels, total and per fund (var `label_unparsed_max`) | 199, and 35 / 1 / 5 / 153 / 5 (Ares, BCRED, Blue Owl, Apollo, HPS): measured, reasons in `dbt_project.yml` |
+| `baseline_int_label_part_held_number_outside_name` | held numbers inside a name part | 7 now (expected failure), 0 after the L2 fix |
+| `int_label_split_cases` | the real rules on 14 invented labels. False positives: `Common Spirit Health`, `Loan Depot Inc`, `Preferred Apartment Communities` are not cut by a comma rule; a count with commas (the listed wrong cut is asserted); a heading text alone does not fit | 0 |
+| unit `int_label_read_choice` | rule choice (fund, default, unparsed), core, head cut: both headings, brand left out, no level 1, level 1 not a prefix, level 1 only a word prefix, heading text alone | exact rows |
+| unit `int_label_part_cuts_carried` | decorations as parts at `int_label`'s positions, a part carried over a removed marker, the rule's own marker group not used, an empty group makes no row, a cut across a decoration, unparsed, default | exact rows |
+
+### What this cannot show
+
+- That a cut is in the right place. Two different cuts of one label can both rebuild (the 1,088 / 780 case above). Every
+  part is graded `untested`.
+- That a head cut gives the issuer. The industry and brand texts are the printed headings; the issuer is what is left.
+  Agreement of label and page is consistency: the same filer typed both, and no page was read by a person.
+- Whether an `issuer_only` label has an instrument no pattern names (BCRED and HPS print the instrument in a cell that
+  most labels do not carry).
+- Anything about the labels that are not published positions (comparatives, subtotals): the same rules read them; their
+  unparsed counts are in `q_l3_outcome_fund.sql` and are under no ceiling.
+
+### Build and checks
+
+Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1223 WARN=135 ERROR=0 TOTAL=1358` (start: 1198 / 132 / 0 / 1,330; the three new warnings are `baseline_int_label_unparsed` 199, `baseline_int_label_part_held_number_outside_name` 7 and `int_label_part_rebuild` 19). Python tests: 240 passed (unchanged; no pytest added). CI fixture build passed (`warehouse/ci/run_fixture_build.py`, PASS=84; `int_label_split_cases` is not run there, its wrapper copy holds no label_split rule).

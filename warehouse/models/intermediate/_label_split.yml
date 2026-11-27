@@ -1,0 +1,234 @@
+version: 2
+
+# Text slice L task L3 (2026-11-27): the label split. Counts and what they cannot show:
+# docs/baseline_text_label_2026-11-27.md section 3.
+
+models:
+  - name: int_label_read
+    description: >
+      One row per label of int_label: the core (the label with the decorations int_label took cut out; controller ruling
+      13), the segments cut out (removed), which label_split rule reads it and on what status (fund, default, unparsed),
+      and the head cut at the printed headings for a rule that names a part head. Agreement with the page is
+      consistency, not correctness; no page was read by a person.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: core
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [fund, default, unparsed]
+      - name: rule_id
+        data_tests: [not_null]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+
+  - name: int_label_part
+    description: >
+      One row per (accession, context_id, part, level): the label cut into issuer, instrument_text, heading_text (with
+      its level), rate_text, maturity_text, affiliation_marker, row_number and marker, by position in int_label.label
+      (part_start, part_end). The text between parts is a gap, not a row. Every part carries its rule_id and grade.
+      Agreement with the page is consistency, not correctness; two different cuts can both rebuild the label.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: part
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [issuer, instrument_text, heading_text, rate_text, maturity_text, affiliation_marker, row_number, marker]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+
+  - name: int_label_outcome
+    description: >
+      One row per label of int_label: split (an issuer and at least one other content part), issuer_only, or unparsed (a
+      fund rule covers the label's date and the label does not fit, the head does not cut at the headings, a cut crosses
+      a decoration, or the core is empty; read as the whole label an issuer through the default rule, grade untested).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [split, issuer_only, unparsed]
+      - name: rule_id
+        data_tests: [not_null]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+
+unit_tests:
+  - name: int_label_read_choice
+    description: >
+      Rule 'f1' (fund 1, from 2023-01-01): issuer, optional instrument after a comma that starts with an instrument word.
+      Rule 'h1' (fund 3): a head (industry heading, brand heading, issuer) then a lien phrase. a1 "Common Spirit Health",
+      a2 "Loan Depot Inc", a3 "Preferred Apartment Communities, Common stock": an instrument word inside an issuer is not
+      cut (a1, a2 whole issuer; a3 cut at the comma). a4 row number 18 cut out: core without it, removed. a5 date before
+      the rule: default. a6 fund 2 has no rule: default. a7 a label the covering rule does not fit: unparsed no_fit, default
+      rule id. b1 head cut at both headings; b2 brand left out (level 0 equals the company): issuer is the company; b3 no
+      level 1 heading: head_not_cut; b4 level 1 is not a prefix of the head: head_not_cut; b5 level 1 text is a prefix of a
+      word only ("Softwarex ..."): head_not_cut; b6 a label that is a heading text only: no_fit.
+    model: int_label_read
+    given:
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select * from (values
+            ('A', 'a1', '1', date '2024-03-31', 'Common Spirit Health', null, null, null, null, null, null),
+            ('A', 'a2', '1', date '2024-03-31', 'Loan Depot Inc', null, null, null, null, null, null),
+            ('A', 'a3', '1', date '2024-03-31', 'Preferred Apartment Communities, Common stock', null, null, null, null, null, null),
+            ('A', 'a4', '1', date '2024-03-31', 'Zoro TopCo, Inc. 1', 18, 18, null, null, null, null),
+            ('A', 'a5', '1', date '2022-12-31', 'Zoro TopCo, Inc.', null, null, null, null, null, null),
+            ('A', 'a6', '2', date '2024-03-31', 'Zoro TopCo, Inc.', null, null, null, null, null, null),
+            ('A', 'a7', '1', date '2024-03-31', '| Zoro', null, null, null, null, null, null),
+            ('A', 'b1', '3', date '2024-03-31', 'Software Avetta Artifact Bidco, Inc. First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'b2', '3', date '2024-03-31', 'Software Acme LLC First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'b3', '3', date '2024-03-31', 'Software Avetta Artifact Bidco, Inc. First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'b4', '3', date '2024-03-31', 'Insurance Galway Borrower LLC First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'b5', '3', date '2024-03-31', 'Softwarex Avetta Artifact Bidco, Inc. First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'b6', '3', date '2024-03-31', 'Software', null, null, null, null, null, null)
+          ) t(accession, context_id, cik, report_date, label, row_number_start, row_number_end, marker_start, marker_end,
+              affiliation_start, affiliation_end)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select * from (values
+            ('f1', '1', 'label_split', date '2023-01-01', null::date,
+             '{"pattern":"(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:first lien|common|preferred)\\b[^,|]*?))?","parts":["issuer","instrument_text"],"source_grade":"untested"}'),
+            ('h1', '3', 'label_split', date '2023-01-01', null::date,
+             '{"pattern":"(?P<head>.+?)\\s+(?P<instrument_text>First Lien.*)","parts":["head","instrument_text"],"source_grade":"untested"}'),
+            ('x1', '1', 'concept_is_cost', null::date, null::date, 'plain text, not json')
+          ) t(rule_id, cik, action, valid_from, valid_to, parameter)
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id, 'label_split' as action, '(?s)(?P<issuer>.+)' as pattern, 'issuer' as parts, 'untested' as grade
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select * from (values
+            ('A', 'b1', 1, 'Software'), ('A', 'b1', 0, 'Avetta'),
+            ('A', 'b2', 1, 'Software'), ('A', 'b2', 0, 'Acme LLC'),
+            ('A', 'b3', 0, 'Avetta'),
+            ('A', 'b4', 1, 'Health Care'), ('A', 'b4', 0, 'Galway'),
+            ('A', 'b5', 1, 'Software'), ('A', 'b5', 0, 'Avetta')
+          ) t(accession, context_id, heading_level, text)
+    expect:
+      rows:
+        - {context_id: a1, core: "Common Spirit Health", status: fund, unparsed_reason: null, rule_id: f1, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: a2, core: "Loan Depot Inc", status: fund, unparsed_reason: null, rule_id: f1, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: a3, core: "Preferred Apartment Communities, Common stock", status: fund, unparsed_reason: null, rule_id: f1, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: a4, core: "Zoro TopCo, Inc.", status: fund, unparsed_reason: null, rule_id: f1, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: a5, core: "Zoro TopCo, Inc.", status: default, unparsed_reason: null, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: null}
+        - {context_id: a6, core: "Zoro TopCo, Inc.", status: default, unparsed_reason: null, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: null}
+        - {context_id: a7, core: "| Zoro", status: unparsed, unparsed_reason: no_fit, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: b1, core: "Software Avetta Artifact Bidco, Inc. First Lien Secured Debt", status: fund, unparsed_reason: null, rule_id: h1, head_h1: Software, head_h0: Avetta, head_issuer: "Artifact Bidco, Inc.", covering_rule_id: h1}
+        - {context_id: b2, core: "Software Acme LLC First Lien Secured Debt", status: fund, unparsed_reason: null, rule_id: h1, head_h1: Software, head_h0: null, head_issuer: "Acme LLC", covering_rule_id: h1}
+        - {context_id: b3, core: "Software Avetta Artifact Bidco, Inc. First Lien Secured Debt", status: unparsed, unparsed_reason: head_not_cut, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
+        - {context_id: b4, core: "Insurance Galway Borrower LLC First Lien Secured Debt", status: unparsed, unparsed_reason: head_not_cut, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
+        - {context_id: b5, core: "Softwarex Avetta Artifact Bidco, Inc. First Lien Secured Debt", status: unparsed, unparsed_reason: head_not_cut, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
+        - {context_id: b6, core: "Software", status: unparsed, unparsed_reason: no_fit, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
+
+  - name: int_label_part_cuts_carried
+    description: >
+      Parts are cut from the core and carried back to positions in the label. p1 "CFS Brands, LLC 2 | Non-Affiliated
+      Issuer": issuer [1,15], row_number [17,17] and affiliation_marker [21,41] from int_label's own positions, not from the
+      pattern. p2 "Acme, First lien loan 1": issuer, instrument_text and row_number. p3 a label with the marker "Investment
+      Type" cut out of the middle of its core and a head: heading_text level 1 and 0, issuer, marker, and the instrument text
+      carried over the removed marker to its position in the label. p4 a rule cut that runs across the removed marker: the
+      whole label as issuer under the default rule. p5 status unparsed: the whole label as issuer, default rule. p6 status
+      default: the core is the issuer, the decorations are parts. FALSE-POSITIVE GUARDS: p7 a group of the pattern that
+      matched nothing makes no row; p8 the pattern's own group named marker is not used (the marker comes from int_label).
+    model: int_label_part
+    given:
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select
+            accession, context_id, label, core, status, rule_id, grade, head_h1, head_h0, head_issuer, removed
+          from (values
+            ('A', 'p1', 'CFS Brands, LLC 2 | Non-Affiliated Issuer', 'CFS Brands, LLC', 'fund', 'f1', 'untested', null, null, null,
+             [{'core_start': 17, 'len': 1}, {'core_start': 17, 'len': 24}]::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p2', 'Acme, First lien loan 1', 'Acme, First lien loan', 'fund', 'f1', 'untested', null, null, null,
+             [{'core_start': 23, 'len': 1}]::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p3', 'Software Avetta Artifact Bidco, Inc. Investment Type First Lien Secured Debt',
+             'Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt', 'fund', 'h1', 'untested',
+             'Software', 'Avetta', 'Artifact Bidco, Inc.', [{'core_start': 38, 'len': 15}]::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p4', 'Foo Investment Type - First Lien X', 'Foo  - First Lien X', 'fund', 'f2', 'untested',
+             null, null, null, [{'core_start': 5, 'len': 15}]::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p5', '| Zoro', '| Zoro', 'unparsed', 'gd', 'untested', null, null, null, []::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p6', 'Zoro TopCo, Inc. 1', 'Zoro TopCo, Inc.', 'default', 'gd', 'untested', null, null, null,
+             [{'core_start': 18, 'len': 1}]::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p7', 'Plain Co', 'Plain Co', 'fund', 'f1', 'untested', null, null, null, []::STRUCT(core_start BIGINT, len BIGINT)[]),
+            ('A', 'p8', 'Bar Type First Lien', 'Bar Type First Lien', 'fund', 'f3', 'untested', null, null, null, []::STRUCT(core_start BIGINT, len BIGINT)[])
+          ) t(accession, context_id, label, core, status, rule_id, grade, head_h1, head_h0, head_issuer, removed)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select * from (values
+            ('A', 'p1', '2', 17, 17, 'label_row_number', 'untested', 'Non-Affiliated Issuer', 21, 41, 'label_affiliation_segment', 'untested', null, null, null, null, null),
+            ('A', 'p2', '1', 23, 23, 'label_row_number', 'untested', null, null, null, null, null, null, null, null, null, null),
+            ('A', 'p3', null, null, null, null, null, null, null, null, null, null, 'Investment Type', 38, 52, 'm1', 'untested'),
+            ('A', 'p4', null, null, null, null, null, null, null, null, null, null, 'Investment Type', 5, 19, 'm1', 'untested'),
+            ('A', 'p5', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null),
+            ('A', 'p6', '1', 18, 18, 'label_row_number', 'untested', null, null, null, null, null, null, null, null, null, null),
+            ('A', 'p7', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null),
+            ('A', 'p8', null, null, null, null, null, null, null, null, null, null, null, null, null, null, null)
+          ) t(accession, context_id, row_number, row_number_start, row_number_end, row_number_rule_id, row_number_grade,
+              affiliation_text, affiliation_start, affiliation_end, affiliation_rule_id, affiliation_grade,
+              marker_text, marker_start, marker_end, marker_rule_id, marker_grade)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select * from (values
+            ('f1', 'label_split',
+             '{"pattern":"(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:first lien|common|preferred)\\b[^,|]*?))?","parts":["issuer","instrument_text"]}'),
+            ('h1', 'label_split',
+             '{"pattern":"(?P<head>.+?)\\s+(?P<instrument_text>First Lien.*)","parts":["head","instrument_text"]}'),
+            ('f2', 'label_split',
+             '{"pattern":"(?P<issuer>.+?)\\s+(?P<instrument_text>First Lien.*)","parts":["issuer","instrument_text"]}'),
+            ('f3', 'label_split',
+             '{"pattern":"(?P<issuer>.+?)\\s+(?P<marker>Type)\\s+(?P<instrument_text>First Lien.*)","parts":["issuer","marker","instrument_text"]}')
+          ) t(rule_id, action, parameter)
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id, 'label_split' as action, '(?s)(?P<issuer>.+)' as pattern, 'issuer' as parts, 'untested' as grade
+    expect:
+      rows:
+        - {context_id: p1, part: issuer, level: null, text: "CFS Brands, LLC", part_start: 1, part_end: 15, rule_id: f1}
+        - {context_id: p1, part: row_number, level: null, text: "2", part_start: 17, part_end: 17, rule_id: label_row_number}
+        - {context_id: p1, part: affiliation_marker, level: null, text: "Non-Affiliated Issuer", part_start: 21, part_end: 41, rule_id: label_affiliation_segment}
+        - {context_id: p2, part: issuer, level: null, text: "Acme", part_start: 1, part_end: 4, rule_id: f1}
+        - {context_id: p2, part: instrument_text, level: null, text: "First lien loan", part_start: 7, part_end: 21, rule_id: f1}
+        - {context_id: p2, part: row_number, level: null, text: "1", part_start: 23, part_end: 23, rule_id: label_row_number}
+        - {context_id: p3, part: heading_text, level: 1, text: "Software", part_start: 1, part_end: 8, rule_id: h1}
+        - {context_id: p3, part: heading_text, level: 0, text: "Avetta", part_start: 10, part_end: 15, rule_id: h1}
+        - {context_id: p3, part: issuer, level: null, text: "Artifact Bidco, Inc.", part_start: 17, part_end: 36, rule_id: h1}
+        - {context_id: p3, part: instrument_text, level: null, text: "First Lien Secured Debt", part_start: 54, part_end: 76, rule_id: h1}
+        - {context_id: p3, part: marker, level: null, text: "Investment Type", part_start: 38, part_end: 52, rule_id: m1}
+        - {context_id: p4, part: issuer, level: null, text: "Foo Investment Type - First Lien X", part_start: 1, part_end: 34, rule_id: gd}
+        - {context_id: p5, part: issuer, level: null, text: "| Zoro", part_start: 1, part_end: 6, rule_id: gd}
+        - {context_id: p6, part: issuer, level: null, text: "Zoro TopCo, Inc.", part_start: 1, part_end: 16, rule_id: gd}
+        - {context_id: p6, part: row_number, level: null, text: "1", part_start: 18, part_end: 18, rule_id: label_row_number}
+        - {context_id: p7, part: issuer, level: null, text: "Plain Co", part_start: 1, part_end: 8, rule_id: f1}
+        - {context_id: p8, part: issuer, level: null, text: "Bar", part_start: 1, part_end: 3, rule_id: f3}
+        - {context_id: p8, part: instrument_text, level: null, text: "First Lien", part_start: 10, part_end: 19, rule_id: f3}
