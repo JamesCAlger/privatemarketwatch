@@ -175,8 +175,8 @@ overrule, not because the build waits on them.
 ### Needed before the build
 
 Owner's answers, 2026-11-27: question 1, the page leads; question 2, as printed ("we can add unique identities
-later"); question 8, option a. Questions 3, 4, 5 and 9: recommendation accepted. Questions 6 and 7 open (the owner
-asked why they are treated differently).
+later"); question 8, option a. Questions 3 to 7 and 9: recommendations accepted (6 and 7 after the owner
+asked why they differ: the row number is not printed, Apollo's brand and industry are). Go to build given 2026-11-27.
 
 **Question 1. Which source leads for issuer and instrument: the printed page or the label?**
 
