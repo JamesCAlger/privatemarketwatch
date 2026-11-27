@@ -9,8 +9,8 @@ models:
       One row per (accession, context_id) for every context of the parsed filings of the five funds that has an
       investment identifier label. The label is the name of the XBRL member that identifies a position: the second
       source for an issuer and an instrument (the printed page is the first). label_filed is the label exactly as
-      filed; label is label_filed except where an applied relabel correction (int_correction_application, step label,
-      relabel_correction_id) sets it. The affiliation segment, the trailing row number and the fund's marker phrase
+      filed; label is label_filed except where a relabel correction (kind relabel, expected label equal to the filed one,
+      relabel_correction_id) sets it, read from stg_correction. The affiliation segment, the trailing row number and the fund's marker phrase
       are located by 1-based character position in label (start, end) and not removed; each carries the rule that
       located it and its grade. A trailing number the page prints at the end of a text cell of the label's own printed
       row is part of the printed name and is not taken (row_number_held); a tranche or series designation ending in a
@@ -80,11 +80,11 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, '1' as cik, date '2026-03-31' as document_period_end_date
-      - input: ref('int_correction_application')
+      - input: ref('stg_correction')
         format: sql
         rows: |
-          select 'x' as correction_id, 'label' as step, 'rejected' as outcome, 'Z' as accession, 'z' as context_id,
-                 'none' as value_after
+          select 'x' as correction_id, 'relabel' as kind, 'Z' as accession, 'z' as context_id, 'v' as value,
+                 'e' as expected_value
           where false
       - input: ref('label_part_pattern')
         format: sql
@@ -122,10 +122,10 @@ unit_tests:
 
   - name: int_label_relabel_and_marker
     description: >
-      c1 a relabel applied (int_correction_application, step label, outcome applied): label is the corrected text,
+      c1 a relabel applied (stg_correction, kind relabel, expected label equal to the filed one): label is the corrected text,
       label_filed the filed one, relabel_correction_id the correction, and the parts are located in the corrected
-      label (row number 1). FALSE-POSITIVE GUARDS: c2 has a relabel that was rejected (not applied) and c3 an applied
-      correction of another step (converted): both keep the label as filed, no relabel id. Marker (rule m1, fund 2,
+      label (row number 1). FALSE-POSITIVE GUARDS: c2 a relabel whose expected label is not the filed one, c3 a correction of kind value, c4 two relabels with different text, c5 a relabel equal to the filed label: all
+      keep the label as filed, no relabel id. Marker (rule m1, fund 2,
       valid from 2024-03-31, phrase "Investment Type", case ignored): d1 (fund 2, filing 2024-03-31) has it located at
       9 to 23, with the rule id and grade; d2 (fund 2, filing 2023-12-31, before the rule's first date) and d3 (fund 3,
       same label and date as d1: another fund's filing) have none. e1 "CFS Brands, LLC 2 | Non-Affiliated Issuer"
@@ -137,7 +137,7 @@ unit_tests:
         format: sql
         rows: |
           select acc as accession, ctx as context_id, lbl as identifier_label
-          from (values ('A', 'c1', 'DCCM, LLC'), ('A', 'c2', 'Beta, LLC'), ('A', 'c3', 'Gamma, LLC'),
+          from (values ('A', 'c1', 'DCCM, LLC'), ('A', 'c2', 'Beta, LLC'), ('A', 'c3', 'Gamma, LLC'), ('A', 'c4', 'Delta, LLC'), ('A', 'c5', 'Same, LLC'),
                        ('B', 'd1', 'Tech Co investment type First Lien'), ('C', 'd2', 'Tech Co Investment Type First Lien'),
                        ('D', 'd3', 'Tech Co Investment Type First Lien'),
                        ('A', 'e1', 'CFS Brands, LLC 2 | Non-Affiliated Issuer')) t(acc, ctx, lbl)
@@ -147,15 +147,18 @@ unit_tests:
           select acc as accession, cik, dt as document_period_end_date
           from (values ('A', '1', date '2026-03-31'), ('B', '2', date '2024-03-31'), ('C', '2', date '2023-12-31'),
                        ('D', '3', date '2024-03-31')) t(acc, cik, dt)
-      - input: ref('int_correction_application')
+      - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, step, outcome, 'A' as accession, ctx as context_id, va as value_after
+          select id as correction_id, kind, 'A' as accession, ctx as context_id, val as value, ev as expected_value
           from (values
-            ('k1', 'label', 'applied', 'c1', 'dentalcorp Health Services Ltd. 1'),
-            ('k2', 'label', 'rejected', 'c2', 'Never Applied, LLC'),
-            ('k3', 'converted', 'applied', 'c3', 'Not A Label, LLC')
-          ) t(id, step, outcome, ctx, va)
+            ('k1', 'relabel', 'c1', 'dentalcorp Health Services Ltd. 1', 'DCCM, LLC'),
+            ('k2', 'relabel', 'c2', 'Never Applied, LLC', 'Some Other Label'),
+            ('k3', 'value', 'c3', 'Not A Label, LLC', 'Gamma, LLC'),
+            ('k4', 'relabel', 'c4', 'First Text, LLC', 'Delta, LLC'),
+            ('k5', 'relabel', 'c4', 'Second Text, LLC', 'Delta, LLC'),
+            ('k6', 'relabel', 'c5', 'Same, LLC', 'Same, LLC')
+          ) t(id, kind, ctx, val, ev)
       - input: ref('label_part_pattern')
         format: sql
         rows: |
@@ -184,6 +187,8 @@ unit_tests:
         - {context_id: c1, label_filed: "DCCM, LLC", label: "dentalcorp Health Services Ltd. 1", relabel_correction_id: k1, row_number: "1", row_number_start: 33, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
         - {context_id: c2, label_filed: "Beta, LLC", label: "Beta, LLC", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
         - {context_id: c3, label_filed: "Gamma, LLC", label: "Gamma, LLC", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
+        - {context_id: c4, label_filed: "Delta, LLC", label: "Delta, LLC", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
+        - {context_id: c5, label_filed: "Same, LLC", label: "Same, LLC", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
         - {context_id: d1, label_filed: "Tech Co investment type First Lien", label: "Tech Co investment type First Lien", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: "investment type", marker_start: 9, marker_end: 23, marker_rule_id: m1, marker_grade: untested}
         - {context_id: d2, label_filed: "Tech Co Investment Type First Lien", label: "Tech Co Investment Type First Lien", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}
         - {context_id: d3, label_filed: "Tech Co Investment Type First Lien", label: "Tech Co Investment Type First Lien", relabel_correction_id: null, row_number: null, row_number_start: null, affiliation_text: null, affiliation_start: null, affiliation_end: null, marker_text: null, marker_start: null, marker_end: null, marker_rule_id: null, marker_grade: null}

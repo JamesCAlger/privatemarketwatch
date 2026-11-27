@@ -183,3 +183,18 @@ CI fixture build passed (`warehouse/ci/run_fixture_build.py`; the fixture's one 
 not a position, so it is now `rejected | target_not_position` instead of `deferred | field_not_held`:
 `tests/ci_fixture_expected_corrections.sql` updated). The exact relabel counts in `int_label_relabels` are skipped in
 the fixture, which has one invented relabel.
+
+### Fix round 1 (controller ruling 10): no path to production
+
+`int_label` now reads the 202 relabels straight from `stg_correction` (kind `relabel`, keyed by accession and context;
+applies where its expected label equals the filed label, its text is not empty and differs, and one text per
+context), not from `int_correction_application`. `int_correction_application` keeps recording the outcome on its own
+side. Lineage (`dbt ls --select +int_label --resource-type model`): int_context_feature, int_field_read,
+int_filing_candidate/selected, int_page_* (cell, cell_column, column, position, schedule, table), int_role_*,
+int_source_row, stg_correction, stg_reading_rule, stg_filed_*, stg_v05_scope. No `stg_holdings`, no `cmp_*`, no
+`int_correction_*`. The page cells that refuse a trailing number come from `int_page_position` and
+`int_page_cell_column` only. Held numbers: 7 contexts (BCRED "Pikes Peak CLO 3" 2024-06-30, 2024-09-30, 2024-12-31;
+"Pikes Peak CLO 5" 2024-09-30, 2024-12-31; "Pikes Peak CLO 8" 2024-12-31; one "Rad CLO 3 ..." 2026-06-30).
+`pytests/test_text_models_no_production.py` selected by the prefix `int_text_`; `int_label` is added to what it checks
+(`EXTRA_COVERED`). Counts unchanged: 202 applied, `applied|` 1,711, `deferred|field_not_held` 2,339. Full build
+`PASS=1187 WARN=131 ERROR=0 TOTAL=1318`; 185 pytests; CI fixture passed (PASS=780, step 7 as before).

@@ -7,7 +7,7 @@
 -- label_filed             the label exactly as filed, never changed.
 -- label                   label_filed, except where a relabel correction applies: then the corrected label.
 -- relabel_correction_id   the correction (stg_correction kind relabel, store wrapper:relabelled_contexts) that set it,
---                         where int_correction_application says applied at step label; else null.
+--                         read straight from stg_correction (no path to production; ruling 10); else null.
 -- affiliation_*           the affiliation segment ("Non-Affiliated Issuer") by 1-based character position in `label`;
 --                         pattern: seed label_part_pattern (part affiliation), the same for every fund.
 -- row_number, _start, _end   the trailing number a filer adds to make a member unique ("Kaseya, Inc. 2"), located in
@@ -41,12 +41,21 @@ with filing as (
 )
 
 , relabel as (
-    -- an applied relabel: int_correction_application step label (two applied relabels of one context with different
-    -- text cannot both pass the screen: they conflict)
-    select accession, context_id, min(correction_id) as correction_id, min(value_after) as label_after
-    from {{ ref('int_correction_application') }}
-    where step = 'label' and outcome = 'applied'
+    -- a relabel read straight from stg_correction (the wrapper copy; no production path, controller ruling 10). It
+    -- applies where its expected label is the label as filed on that context and its text is not empty and differs
+    -- from the filed label (the screen's expected_value_differs rule and int_correction_application's equal rule,
+    -- restated here). Two relabels of one context with different text apply neither (the screen's conflict rule).
+    -- int_correction_application records the outcome on its own side; tests/int_label_relabels.sql ties the two.
+    select c.accession, c.context_id, min(c.correction_id) as correction_id, min(c.value) as label_after
+    from {{ ref('stg_correction') }} c
+    join (
+        select accession, context_id, identifier_label from {{ ref('int_context_feature') }}
+        where identifier_label is not null
+    ) f on f.accession = c.accession and f.context_id = c.context_id
+    where c.kind = 'relabel' and c.expected_value = f.identifier_label
+      and trim(coalesce(c.value, '')) <> '' and c.value <> f.identifier_label
     group by 1, 2
+    having count(distinct c.value) = 1
 )
 
 , base as (

@@ -16,7 +16,13 @@ anti join {{ ref('int_label') }} l
 union all
 select 'int_label relabel without an applied correction', l.relabel_correction_id, l.accession, l.context_id
 from {{ ref('int_label') }} l
-anti join applied a
+anti join (
+    select correction_id, accession, context_id from applied
+    union all
+    -- a relabel on a context that is not a position: int_label applies it, the application records it rejected
+    select correction_id, accession, context_id from {{ ref('int_correction_application') }}
+    where step = 'label' and outcome = 'rejected' and reason = 'target_not_position'
+) a
     on a.correction_id = l.relabel_correction_id and a.accession = l.accession and a.context_id = l.context_id
 where l.relabel_correction_id is not null
 union all

@@ -15,6 +15,12 @@ MACRO_DEF = re.compile(r"""\{%-?\s*macro\s+([A-Za-z0-9_]+)\s*\(""")
 JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*)$")
+# Text slice L fix round 1 (ruling 10): the label models are covered too, though their names do not start int_text_.
+EXTRA_COVERED = {"int_label"}
+
+
+def _covered(name):
+    return name.startswith("int_text_") or name in EXTRA_COVERED
 
 
 def _macros():
@@ -59,14 +65,16 @@ def _ancestors(graph, node):
 
 
 def test_text_models_found():
-    assert any(name.startswith("int_text_") for name in _graph())
+    graph = _graph()
+    assert any(name.startswith("int_text_") for name in graph)
+    assert EXTRA_COVERED <= set(graph)
 
 
 def test_no_text_model_reads_production():
     graph = _graph()
     bad = {}
     for name in sorted(graph):
-        if name.startswith("int_text_"):
+        if _covered(name):
             hits = sorted(a for a in _ancestors(graph, name) if FORBIDDEN.match(a))
             if hits:
                 bad[name] = hits
@@ -103,7 +111,7 @@ def test_no_text_model_reads_a_source_or_a_file():
     read_text / read_csv / read_parquet, directly or through a macro."""
     macros = _macros()
     bad = {}
-    for path in sorted((WAREHOUSE / "models").rglob("int_text_*.sql")):
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
         hits = _source_or_read_hits(path.read_text(encoding="utf-8"), macros)
         if hits:
             bad[path.stem] = hits
