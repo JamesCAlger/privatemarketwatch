@@ -136,6 +136,38 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['checked', 'matches_few_rows', 'untested', 'owner']
+  - name: label_split_default
+    description: >
+      Text slice L task L2 (2026-11-27): the global default rule for splitting an identifier label, one row: the whole
+      label is the issuer. A fund's own label_split rules are in its wrapper copy (`reading_rules`, loaded into
+      stg_reading_rule), dated per label format; this default applies only to a label no fund rule covers by date
+      (tests/label_split_one_rule.sql: every published label has exactly one rule after that priority). Same
+      columns as a wrapper rule where they apply: pattern (matched in full), parts (the named groups), priority 10.
+      No fund appears here. Task L3 applies it.
+    config:
+      column_types:
+        priority: integer
+    columns:
+      - name: rule_id
+        data_tests:
+          - unique
+          - not_null
+      - name: action
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('reading_action')
+                field: action
+      - name: pattern
+        data_tests:
+          - not_null
+      - name: grade
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['checked', 'matches_few_rows', 'untested', 'owner']
   - name: field_rule_default
     description: >
       The global defaults of the amount and rate conversion (slice 3 Task 3, slice 4 Task 3; spec 5 and 6.4). One row per

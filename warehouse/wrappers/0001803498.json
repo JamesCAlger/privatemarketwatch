@@ -2085,6 +2085,35 @@
         "source_grade": "owner"
       },
       "evidence": "owner 2026-11-26 (BCRED 2022-09-30, as recommended): on printed rows 826 to 835 of this table each interest-rate tag sits on its printed row but belongs to the investment of the row above (filed layer: docs/baseline_text_rates_phase2_2026-11-26.md section 10.4); the ten rows are the evidence. The printed all-in rate wins over the tag on these rows only. No page read by a person."
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s+-\\s+(?P<instrument_text>[^|]+?))?(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text",
+          "affiliation_marker"
+        ],
+        "separators": [
+          " - ",
+          "|"
+        ],
+        "format": "whole_or_dash",
+        "source_grade": "untested"
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "BCRED's own format: the whole label is the issuer, or the text before ' - ' is the issuer and the text after it the instrument; a trailing row number is consumed; from 2025-12-31 a pipe and an affiliation phrase follow (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, issuer_name_strip_re's row-number alternative). Its JV-label alternatives are not loaded: JV rows are not published. The cut at ' - ' cannot be checked against a printed instrument cell (BCRED prints one cell). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Jayhawk Holdings, LP - A-2 Common Units",
+        "Align Precision Group, LLC - Class A-3 Units | Non-Controlled Affiliated Issuer",
+        "CFS Brands, LLC 2 | Non-Affiliated Issuer"
+      ],
+      "label_examples_no_match": [
+        "Kaseya, Inc. | Hotel | Non-Affiliated Issuer",
+        "Align Precision Group, LLC | Smith and Sons"
+      ]
     }
   ]
 }

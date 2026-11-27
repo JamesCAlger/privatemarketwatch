@@ -1223,6 +1223,65 @@
         "source_grade": "owner"
       },
       "evidence": "owner 2026-11-26 item 2 (docs/owner_review_text_rates_2026-11-26.md): 1 filings' own legends give this code this rate alone"
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:firs?t?[\\s-]lien|second[\\s-]lien|senior|unsecured|subordinated|perpetual preferred|preferred|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common)|class\\s+[a-z0-9-]+|common|lp interest|l\\.p\\. interest|llc interest|limited partner interest|specialty finance|warrants?|partnership units|extended series\\s+[a-z0-9-]+\\s+warrants)\\b[^,|]*?))?(?:\\s*,?\\s*\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          ","
+        ],
+        "format": "comma",
+        "source_grade": "untested"
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2026-03-31",
+      "evidence": "Blue Owl's comma format: the issuer is the text before the first comma that is followed by an instrument starter (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no instrument is the whole issuer, as production reads it ('whole + strip'). Widened by two starters the data needs ('senior', 'unsecured'). First quarter 2023-03-31; last quarter it appears 2026-03-31 (3 labels, q_l2_rule_fit.sql); no label of 2025-12-31 holds it. docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "AlphaSense, Inc., First lien senior secured delayed draw term loan 1",
+        "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan 1",
+        "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
+        "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
+        "Zoro TopCo, Inc. 1"
+      ],
+      "label_examples_no_match": [
+        "Acrisure, LLC | First lien senior secured loan | Non-Affiliated Issuer",
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan"
+      ]
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?:(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))\\s+)?(?P<instrument_text>[^|]+?)(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text",
+          "affiliation_marker"
+        ],
+        "separators": [
+          "|"
+        ],
+        "format": "pipe",
+        "source_grade": "untested"
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Blue Owl's pipe format: issuer, pipe, instrument, then an optional pipe and affiliation phrase (wording changes at 2026-06-30), then an optional row number; five labels of 2026-06-30 put the affiliation phrase before the instrument, which the pattern consumes (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). From 2025-12-31 as the brief says. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
+        "25CXBFS SCSP (dba Xplor) | Limited Partner Interest | Non-Affiliated Issuer",
+        "Advancion Holdings, LLC (fka Aruba Investments Holdings, LLC) | First lien senior secured loan | Non-Affiliated Issuer 1"
+      ],
+      "label_examples_no_match": [
+        "EOS Finco S.A.R.L (dba Netceed), First lien senior secured delayed draw term loan",
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan | Smith and Sons",
+        "Jellyfish US Finco, Inc. (dba JTC)"
+      ]
     }
   ]
 }

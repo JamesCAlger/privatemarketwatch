@@ -692,6 +692,67 @@
         "source_grade": "owner"
       },
       "evidence": "owner 2026-11-26 item 13 (docs/owner_review_text_rates_2026-11-26.md): stored as printed; it names no single benchmark"
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>.+?),\\s*(?P<instrument_text>[^,|]*(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)[^,|]*?)(?:\\s+\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          ","
+        ],
+        "format": "comma",
+        "source_grade": "untested"
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Ares' comma format: the issuer is the text before the last comma, the instrument the text after it, which must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). First quarter 2022-09-30. The format still occurs in the latest quarter (2026-09-30, 35 labels), so the rule has no end date; the brief's 'to 2026-03-31' is not what the data shows (q_l2_rule_fit.sql). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+        "ACAS Equity Holdings Corporation, Common stock",
+        "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
+        "Rawlings Sporting Goods Company, Inc. and SEP Diamond Fund, L.P., First lien senior secured revolving loan",
+        "Nordic Ferry Infrastructure AS, Senior subordinated loan 2"
+      ],
+      "label_examples_no_match": [
+        "ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
+        "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
+        "Doxim Inc. First lien senior secured loan",
+        "Acme Holdings, LLC"
+      ]
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?:(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))\\s+)?(?P<instrument_text>[^|]+?)(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text",
+          "affiliation_marker"
+        ],
+        "separators": [
+          "|"
+        ],
+        "format": "pipe",
+        "source_grade": "untested"
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Ares' pipe format: issuer, pipe, instrument, and from 2026-09-30 a pipe and an affiliation phrase (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). It first appears on one label of 2026-03-31, then fully from 2026-06-30 (the brief's date); the first quarter it appears in is used. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Vista Higher Learning, LLC | First lien senior secured loan 3",
+        "ACAS Equity Holdings Corporation | Common stock",
+        "ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
+        "Adonis Acquisition Holdings LLC and Adonis Acquisition Holdings Parent LLC | First lien senior secured loan 1 | Affiliated Issuer"
+      ],
+      "label_examples_no_match": [
+        "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+        "ACAS Equity Holdings Corporation | Common stock | Smith and Sons",
+        "ACAS Equity Holdings Corporation"
+      ]
     }
   ]
 }

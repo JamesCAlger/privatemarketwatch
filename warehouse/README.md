@@ -134,6 +134,13 @@ views. Spec: `docs/intermediate_spine.md` (section 6.2). Counts: `docs/baseline_
   Quarters production has not been built with are left out and listed (`cmp_excluded_quarter`).
   Agreement shows the two pipelines agree. It does not show either is right.
 
+**Label split rules (text slice L task L2).** A fund rule of action `label_split` says how that fund's identifier
+labels are cut into issuer, instrument and other parts in one format between two dates (`valid_from` required). The
+pattern is matched in full and its named groups are the parts; the rule lists must-match and must-not-match labels. They
+are written by `scripts/text/label_split_rules_to_wrappers.py` and applied by a later task. Seed `label_split_default`
+(the whole label is the issuer) applies only where no fund rule covers a label's date. Counts and what this cannot show:
+`docs/baseline_text_label_2026-11-27.md` section 2.
+
 After editing a wrapper copy:
 
     .\warehouse\load_readings.ps1    # the copy into warehouse\data\readings

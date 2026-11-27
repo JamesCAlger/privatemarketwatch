@@ -25,7 +25,11 @@ import hashlib
 # interest_rate, action adopt_adjacent_rate_context) instead of a not_loaded row. Other rows and ids are unchanged.
 # 8: text slice R phase 3. A `reading_rules` entry's parameter may be an object, stored as canonical JSON (keys sorted,
 # no spaces). Rows and ids of every existing rule are unchanged (their parameters are text).
-LOADER_VERSION = "8"
+# 9: text slice L task L2. A new rule kind `label_split` (target and action label_split) in `reading_rules`: a label
+# pattern with named parts, its separators, its dates (valid_from required) and its must-match / must-not-match label
+# examples (checked here with Python re). The parameter is an object, stored as canonical JSON as in version 8. Rows
+# and ids of every existing rule are unchanged.
+LOADER_VERSION = "9"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

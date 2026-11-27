@@ -1,0 +1,20 @@
+-- Text slice L task L2, 2026-11-27: every published label whose date a fund rule covers but that no covering rule
+-- fits (task L3 gives these the outcome unparsed). One line each. Read-only.
+with rule as (
+    select rule_id, cik, valid_from, valid_to, json_extract_string(parameter, '$.pattern') as pattern
+    from stg_reading_rule where action = 'label_split'
+)
+, lab as (
+    select l.cik, l.report_date, l.accession, l.context_id, l.label from int_label l
+    join int_page_position pp on pp.accession = l.accession and pp.context_id = l.context_id and pp.is_published
+)
+, per as (
+    select l.cik, l.accession, l.context_id, l.report_date, l.label
+        , count(r.rule_id) as covering
+        , count(r.rule_id) filter (where regexp_full_match(l.label, r.pattern)) as fits
+    from lab l left join rule r on r.cik = l.cik
+        and (r.valid_from is null or l.report_date >= r.valid_from) and (r.valid_to is null or l.report_date <= r.valid_to)
+    group by 1, 2, 3, 4, 5
+)
+select right(cik, 4) || ' ' || report_date || ' | ' || label as r
+from per where covering > 0 and fits = 0 order by cik, report_date, label

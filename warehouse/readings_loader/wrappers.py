@@ -114,9 +114,80 @@ def _examples(cik, key, entry, field):
     values = entry[field]
     if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v.strip() for v in values):
         raise LoadError(f"{cik} {key}: {field} must be a non-empty list of labels in {entry!r}")
-    if "label_pattern" not in entry:
+    if "label_pattern" not in entry and entry.get("action") != "label_split":
         raise LoadError(f"{cik} {key}: {field} needs a label_pattern in {entry!r}")
     return [v.strip() for v in values]
+
+
+# Rule kind label_split (loader version 9, text slice L task L2): how one fund's identifier labels are cut into parts,
+# in one format, between two dates. The parameter is an object:
+#   pattern       matched in FULL against the whole label (DuckDB regexp_full_match, case as the pattern says); named
+#                 groups are the parts it cuts out. No look-around, no back-reference (RE2 has none).
+#   parts         the group names, in the order they sit in the label (every one a group of the pattern)
+#   separators    the text that sits between parts (for example "," or "|"); each occurs in some must-match example
+#   format        the format's name; two rules of one fund and format may not overlap in time
+#   source_grade  checked, matches_few_rows, untested or owner (what the rule's cut has been shown to be)
+# `head` stands for text the rule cannot cut further (Apollo: industry, brand and issuer, which task L3 cuts at the
+# printed heading texts). The trailing row number is no part: a rule consumes it with an unnamed group, because
+# int_label locates it (and holds a number that is part of a name).
+LABEL_PARTS = ("head", "issuer", "instrument_text", "rate_text", "maturity_text", "affiliation_marker", "marker")
+_GRADES = ("checked", "matches_few_rows", "untested", "owner")
+_LABEL_SPLIT_KEYS = {"pattern", "parts", "separators", "format", "source_grade"}
+
+
+def _label_split(cik, key, entry, e, listed):
+    """Check one label_split entry (e: its stripped fields). Returns (format, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    if not isinstance(param, dict) or set(param) != _LABEL_SPLIT_KEYS:
+        raise LoadError(f"{cik} {key}: label_split parameter must be an object with exactly "
+                        f"{', '.join(sorted(_LABEL_SPLIT_KEYS))} in {entry!r}")
+    if e["target"] != "label_split":
+        raise LoadError(f"{cik} {key}: a label_split rule has target label_split in {entry!r}")
+    if any(e.get(k) for k in _RULE_SELECTORS):
+        raise LoadError(f"{cik} {key}: a label_split rule has no selector in {entry!r}")
+    pattern, parts, seps = param["pattern"], param["parts"], param["separators"]
+    fmt = param["format"]
+    if not isinstance(fmt, str) or not fmt.strip():
+        raise LoadError(f"{cik} {key}: label_split format is empty in {entry!r}")
+    if param["source_grade"] not in _GRADES:
+        raise LoadError(f"{cik} {key}: label_split source_grade must be one of {', '.join(_GRADES)} in {entry!r}")
+    if not isinstance(pattern, str) or not pattern.strip():
+        raise LoadError(f"{cik} {key}: label_split pattern is empty in {entry!r}")
+    if _RE2_UNSUPPORTED.search(pattern):
+        raise LoadError(f"{cik} {key}: label_split pattern uses look-around or a back-reference (not in RE2): {pattern!r}")
+    try:
+        compiled = re.compile(pattern)
+    except re.error as exc:
+        raise LoadError(f"{cik} {key}: label_split pattern is not a regular expression: {pattern!r} ({exc})") from None
+    if (not isinstance(parts, list) or not parts or len(set(parts)) != len(parts)
+            or any(p not in LABEL_PARTS for p in parts)):
+        raise LoadError(f"{cik} {key}: label_split parts must be a list of distinct names from {', '.join(LABEL_PARTS)}")
+    if "issuer" not in parts and "head" not in parts:
+        raise LoadError(f"{cik} {key}: label_split parts must hold issuer (or head) in {entry!r}")
+    if set(compiled.groupindex) != set(parts) or any(compiled.groupindex[p] != i + 1 for i, p in enumerate(parts)):
+        raise LoadError(f"{cik} {key}: label_split parts must be the pattern's named groups, in order: "
+                        f"{parts} against {sorted(compiled.groupindex)}")
+    if compiled.groups != len(parts):
+        raise LoadError(f"{cik} {key}: label_split pattern has a group that is not a part (use (?:...))")
+    if not isinstance(seps, list) or not seps or any(not isinstance(s, str) or not s for s in seps):
+        raise LoadError(f"{cik} {key}: label_split separators must be a non-empty list of texts in {entry!r}")
+    if not e.get("valid_from"):
+        raise LoadError(f"{cik} {key}: a label_split rule needs valid_from (a format has dates) in {entry!r}")
+    if e.get("valid_to") and e["valid_to"] < e["valid_from"]:
+        raise LoadError(f"{cik} {key}: valid_to is before valid_from in {entry!r}")
+    if not listed["label_examples_match"] or not listed["label_examples_no_match"]:
+        raise LoadError(f"{cik} {key}: a label_split rule needs label_examples_match and label_examples_no_match")
+    for field, expected in _EXAMPLE_KEYS.items():
+        for label in listed[field]:
+            if bool(compiled.fullmatch(label)) is not expected:
+                raise LoadError(f"{cik} {key}: example {label!r} in {field} contradicts the pattern {pattern!r}")
+    for sep in seps:
+        if sep.strip() and not any(sep.strip() in label for label in listed["label_examples_match"]):
+            raise LoadError(f"{cik} {key}: no must-match example holds the separator {sep!r}")
+    return fmt, e["valid_from"], e.get("valid_to", "")
 
 
 def _reading_rules(cik, entries):
@@ -127,7 +198,7 @@ def _reading_rules(cik, entries):
     key = "reading_rules"
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
-    rules, examples = [], []
+    rules, examples, splits = [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -162,6 +233,8 @@ def _reading_rules(cik, entries):
         for d in ("valid_from", "valid_to"):
             if e.get(d) and not re.fullmatch(_DATE, e[d]):
                 raise LoadError(f"{cik} {key}: {d} must read YYYY-MM-DD in {entry!r}")
+        if e["action"] == "label_split" or e["target"] == "label_split":
+            splits.append(_label_split(cik, key, entry, e, listed))
         cols = {col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -170,6 +243,12 @@ def _reading_rules(cik, entries):
         for field, expected in _EXAMPLE_KEYS.items():
             for label in listed[field]:
                 examples.append({"rule_id": row["rule_id"], "cik": cik, "label": label, "expected_match": expected})
+    # two label_split rules of one fund and one format may not be in force at the same time (an open end is unbounded)
+    for i, (fmt, vf, vt) in enumerate(splits):
+        for fmt2, vf2, vt2 in splits[i + 1:]:
+            if fmt == fmt2 and vf <= (vt2 or "9999-12-31") and vf2 <= (vt or "9999-12-31"):
+                raise LoadError(f"{cik} {key}: two label_split rules of format {fmt!r} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
     return rules, examples
 
 

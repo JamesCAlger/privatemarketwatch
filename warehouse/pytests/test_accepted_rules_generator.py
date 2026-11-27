@@ -57,3 +57,13 @@ def test_accept_flag_writes_over_a_contradiction(tmp_path):
                               accept=True)
     assert code == 0
     assert json.loads(path.read_text(encoding="utf-8"))["reading_rules"][0]["parameter"]["rate"] == "CORRA"
+
+
+def test_label_split_entries_survive_a_rate_rule_regeneration(tmp_path):
+    # text slice L task L2: the rate generator replaces rate_text entries and keeps a label_split entry where it is
+    split = {"target": "label_split", "action": "label_split", "evidence": "made up", "parameter": {"format": "x"}}
+    path = _wrapper(tmp_path, [_code("C", "CDOR", "2023-03-31", "2024-03-31"), split])
+    code = gen.write_wrappers({CIK: [_code("C", "CDOR", "2023-03-31", "2024-06-30")]}, str(tmp_path), [CIK])
+    assert code == 0
+    rules = json.loads(path.read_text(encoding="utf-8"))["reading_rules"]
+    assert [r["target"] for r in rules] == ["rate_text", "label_split"] and rules[1] == split

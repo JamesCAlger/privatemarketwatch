@@ -1944,6 +1944,38 @@
         "source_grade": "untested"
       },
       "evidence": "text slice L task L1 (2026-11-27): the label of an Apollo position runs the printed parts together (industry, brand, company, then the phrase Investment Type, the instrument, rate and maturity text): 7,737 of 8,034 published positions carry the phrase spelled exactly so (docs/baseline_text_label_inputs_2026-11-26.md section 1, q_l0_label_formats.sql); int_label, case ignored, finds 7,738, in all 15 quarters (one label spells it investment Type; scripts/text/q_l1_counts_published.sql). It is the printed header of the instrument column (section 2). Located by the phrase, not removed. Not accepted by a check: grade untested."
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<head>.+?)(?:\\s+(?P<marker>(?:Investment|Security)\\s+Type|Type))?\\s+(?P<instrument_text>(?:(?:First|Frist|Second)\\s+Li(?:en|ne)\\s+Secured\\s+Debt|Unsecured\\s+Debt|Subordinated\\s+Debt|Secured\\s+Debt|Common\\s+Equity|Preferred\\s+Equity|First\\s+Lien).*?)(?:\\s+(?P<rate_text>Interest\\s+Rate\\s.*?))?(?:\\s+(?P<maturity_text>Maturity\\s+Date\\s.*))?",
+        "parts": [
+          "head",
+          "marker",
+          "instrument_text",
+          "rate_text",
+          "maturity_text"
+        ],
+        "separators": [
+          " "
+        ],
+        "format": "marker_or_lien",
+        "source_grade": "untested"
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Apollo's one format: the label runs industry, brand, company (the part `head`), the phrase Investment Type (or none, or the last word Type), the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). The head is not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule with an optional marker. First quarter 2023-03-31; every quarter. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Software Avetta Artifact Bidco, Inc. Investment Type First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
+        "Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
+        "Health Care Providers & Services Public Partnerships Investment PPL Acquisition LLC Type First Lien Secured Debt - Revolver Interest Rate S+625, 0.75% Floor Maturity Date 7/1/2028",
+        "Chemicals RMC RMC Topco LLC Investment Type Common Equity - Equity Unit"
+      ],
+      "label_examples_no_match": [
+        "Software Avetta Artifact Bidco, Inc. Investment Type",
+        "Software Avetta Artifact Bidco, Inc.",
+        "Software Avetta Artifact Bidco, Inc. Investment Type Interest Rate S+415, 0.50% Floor"
+      ]
     }
   ]
 }

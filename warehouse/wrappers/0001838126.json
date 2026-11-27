@@ -1264,6 +1264,35 @@
         "source_grade": "checked"
       },
       "evidence": "check legend: the proposal for this code and rate is accepted; 6 filings' own legends"
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s+-\\s+(?P<instrument_text>[^|]+?))?(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "parts": [
+          "issuer",
+          "instrument_text",
+          "affiliation_marker"
+        ],
+        "separators": [
+          " - ",
+          "|"
+        ],
+        "format": "whole_or_dash",
+        "source_grade": "untested"
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "HPS's own format: the whole label is the issuer, or the text before ' - ' is the issuer and the text after it the instrument; a trailing row number is consumed; from 2025-12-31 a pipe and an affiliation phrase follow (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, issuer_name_strip_re's row-number alternative). The cut at ' - ' cannot be checked against a printed instrument cell (HPS prints one cell). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "CG Parent Intermediate Holdings, Inc. - Preferred Shares",
+        "Cobham Holdings Inc. 2",
+        "IXM Holdings, Inc. 1 | Non-Affiliated Issuer"
+      ],
+      "label_examples_no_match": [
+        "Cobham Holdings Inc. | First lien | Non-Affiliated Issuer",
+        "IXM Holdings, Inc. | Smith and Sons"
+      ]
     }
   ]
 }

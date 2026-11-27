@@ -369,6 +369,7 @@ vars:
     int_text_reference_rate_column_not_found: 2272
     # Text slice L task L1 (2026-11-27): trailing numbers held because the page prints them (int_label), measured 7.
     int_label_row_number_page_held: 7
+    label_split_no_fit: 51
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
     # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
     int_text_reference_rate_code_not_mapped: 43437
