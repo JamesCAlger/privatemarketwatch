@@ -6,7 +6,7 @@
 -- rule names (same fund, table_signature and header_signature). column_rule_id, column_holds: that rule.
 -- number_index k >= 1: the k-th number of the text (macro text_numbers, as int_text_rate_proposed). A rate_role rule of
 --   the fund for the same column, the exact shape (case kept) and k gives role, field and value:
---   spread_bps -> spread (number / 100); spread_pct -> spread; floor_pct -> floor; all_in_rate_pct -> all_in_rate;
+--   spread_bps -> spread_cash (number / 100); spread_pct -> spread_cash; floor_pct -> floor; all_in_rate_pct -> all_in_rate;
 --   cash_rate_pct -> cash_rate; pik_rate_pct -> pik_rate; pik_spread_pct -> pik_spread; fixed_rate_pct -> fixed_rate.
 --   status read; no_role_rule when no rule covers the number (unstable, contradicted or unaccepted shapes, a case
 --   variant of an accepted spelling, a role the owner did not accept).
@@ -90,7 +90,7 @@ with column_rule as (
     select accession, context_id, cik, report_date, is_published, table_index, row_index, unit_key, column_rule_id
         , column_holds, text as cell_text, shape, number_index, number_value, role
         , case role
-            when 'spread_bps' then 'spread' when 'spread_pct' then 'spread' when 'floor_pct' then 'floor'
+            when 'spread_bps' then 'spread_cash' when 'spread_pct' then 'spread_cash' when 'floor_pct' then 'floor'
             when 'all_in_rate_pct' then 'all_in_rate' when 'cash_rate_pct' then 'cash_rate'
             when 'pik_rate_pct' then 'pik_rate' when 'pik_spread_pct' then 'pik_spread'
             when 'fixed_rate_pct' then 'fixed_rate'

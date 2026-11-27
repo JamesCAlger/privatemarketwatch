@@ -77,7 +77,7 @@ models:
 
   - name: int_text_rate_read
     description: >
-      Per position: reference rate, spread, floor, all-in, cash, PIK, PIK spread and rate type read with the accepted
+      Per position: reference rate, spread (total), spread_cash, pik_spread, floor, all-in, cash, PIK and rate type read with the accepted
       rules, each with its rule id, source grade and status. Constraints A1 to A3 applied (a reading that breaks them is
       not applied and keeps a constraint_* status); the tag first (differs_from_tag) except where a rate_printed_wins
       rule covers the row.
@@ -99,6 +99,17 @@ models:
               arguments:
                 values: [all_in, fixed, both, pik_coupon]
       - name: spread_status
+        description: >
+          Status of the total spread, from its legs: sum_of_legs, cash_leg_only (the PIK margin was not printed),
+          pik_leg_only, other_leg_not_applied (the other leg was printed but not applied: the total is not written),
+          else the status of the leg that has one (not_printed, conflict, constraint_*, differs_from_tag).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [not_printed, conflict, constraint_spread_needs_reference_rate, differs_from_tag,
+                         read_equals_tag, read_no_tag, sum_of_legs, cash_leg_only, pik_leg_only, other_leg_not_applied]
+      - name: spread_cash_status
         data_tests:
           - not_null
           - accepted_values:
@@ -144,14 +155,14 @@ models:
         data_tests: [not_null]
 
   - name: int_text_rate_constraint
-    description: Constraints A4 (legs) and A5 (base level) on the read model; failures reported, never applied.
+    description: Constraints A4 (legs), A5 (base level) and c6 (spread legs) on the read model; failures reported, never applied.
     columns:
       - name: constraint_name
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [c4_legs, c5_base_level]
+                values: [c4_legs, c5_base_level, c6_spread_legs]
       - name: verdict
         data_tests:
           - not_null
@@ -317,7 +328,7 @@ unit_tests:
     expect:
       rows:
         - {context_id: r1, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, code_step: code_table, rule_id: cS, value: null}
-        - {context_id: r1, number_index: 1, field: spread, reference_rate: null, status: read, code_step: null, rule_id: ro1, value: 5.25}
+        - {context_id: r1, number_index: 1, field: spread_cash, reference_rate: null, status: read, code_step: null, rule_id: ro1, value: 5.25}
         - {context_id: r1, number_index: 2, field: floor, reference_rate: null, status: read, code_step: null, rule_id: ro2, value: 0.5}
         - {context_id: r2, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, code_step: code_table, rule_id: cS, value: null}
         - {context_id: r2, number_index: 1, field: null, reference_rate: null, status: no_role_rule, code_step: null, rule_id: null, value: null}
@@ -332,7 +343,7 @@ unit_tests:
         - {context_id: r7, number_index: 0, field: reference_rate, reference_rate: EURIBOR, status: read, code_step: legend_own, rule_id: cE, value: null}
         - {context_id: r7, number_index: 1, field: null, reference_rate: null, status: no_role_rule, code_step: null, rule_id: null, value: null}
         - {context_id: r8, number_index: 1, field: fixed_rate, reference_rate: null, status: read, code_step: null, rule_id: ro4, value: 8.0}
-        - {context_id: r9, number_index: 1, field: spread, reference_rate: null, status: read, code_step: null, rule_id: ro3, value: 8.0}
+        - {context_id: r9, number_index: 1, field: spread_cash, reference_rate: null, status: read, code_step: null, rule_id: ro3, value: 8.0}
 
   - name: int_text_rate_read_constraints_drop_real_errors
     description: >
@@ -351,19 +362,19 @@ unit_tests:
     given:
       - input: ref('int_text_rate_read_cell')
         rows:
-          - {accession: A, context_id: p1, cik: "1", table_index: 1, row_index: 1, unit_key: u, number_index: 1, field: spread, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: p1, cik: "1", table_index: 1, row_index: 1, unit_key: u, number_index: 1, field: spread_cash, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
           - {accession: A, context_id: p2, cik: "1", table_index: 1, row_index: 2, unit_key: u, number_index: 2, field: floor, value: 0.5, status: read, rule_id: rf, grade_rank: 4}
           - {accession: A, context_id: p3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
-          - {accession: A, context_id: p3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 1, field: spread, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: p3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 1, field: spread_cash, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
           - {accession: A, context_id: p3, cik: "1", table_index: 1, row_index: 3, unit_key: v, number_index: 1, field: fixed_rate, value: 9.0, status: read, rule_id: rx, grade_rank: 1}
           - {accession: A, context_id: p4, cik: "1", table_index: 1, row_index: 4, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
-          - {accession: A, context_id: p4, cik: "1", table_index: 1, row_index: 4, unit_key: u, number_index: 1, field: spread, value: 5.25, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: p4, cik: "1", table_index: 1, row_index: 4, unit_key: u, number_index: 1, field: spread_cash, value: 5.25, status: read, rule_id: rs, grade_rank: 1}
           - {accession: A, context_id: p4, cik: "1", table_index: 1, row_index: 4, unit_key: u, number_index: 2, field: floor, value: 0.5, status: read, rule_id: rf, grade_rank: 4}
           - {accession: A, context_id: p5, cik: "1", table_index: 1, row_index: 5, unit_key: v, number_index: 1, field: fixed_rate, value: 9.0, status: read, rule_id: rx, grade_rank: 1}
           - {accession: A, context_id: p6, cik: "1", table_index: 1, row_index: 6, unit_key: w, number_index: 1, field: all_in_rate, value: 8.0, status: read, rule_id: ra, grade_rank: 1}
           - {accession: A, context_id: p7, cik: "1", table_index: 1, row_index: 7, unit_key: w, number_index: 1, field: all_in_rate, value: 8.0, status: read, rule_id: ra, grade_rank: 1}
           - {accession: A, context_id: p8, cik: "1", table_index: 1, row_index: 8, unit_key: u, number_index: 0, field: reference_rate, status: code_no_rule}
-          - {accession: A, context_id: p8, cik: "1", table_index: 1, row_index: 8, unit_key: u, number_index: 1, field: spread, value: 4.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: p8, cik: "1", table_index: 1, row_index: 8, unit_key: u, number_index: 1, field: spread_cash, value: 4.0, status: read, rule_id: rs, grade_rank: 1}
           - {accession: A, context_id: p9, cik: "1", table_index: 1, row_index: 9, unit_key: w, number_index: 1, field: pik_rate, value: 10.0, status: read, rule_id: rp, grade_rank: 1, whole_coupon: true}
           - {accession: A, context_id: p10, cik: "1", table_index: 1, row_index: 10, unit_key: w, number_index: 1, field: pik_rate, value: 19.0, status: read, rule_id: rp, grade_rank: 1, whole_coupon: true}
       - input: ref('int_field_normalised')
@@ -377,16 +388,16 @@ unit_tests:
           - {rule_id: rw, cik: "1", action: rate_printed_wins, accession: A, field: all_in_rate, table_index: 1, first_row: 7, last_row: 7, grade_rank: 3}
     expect:
       rows:
-        - {context_id: p1, spread: null, spread_status: constraint_spread_needs_reference_rate, spread_detail: no_code, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
-        - {context_id: p2, spread: null, spread_status: not_printed, spread_detail: null, floor_status: constraint_floor_needs_reference_rate, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
-        - {context_id: p3, spread: 5.0, spread_status: read_no_tag, spread_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: floating, all_in_rate_grade: null, reference_rate_status: read_no_tag, pik_rate: null, all_in_source: null, all_in_rate_status: constraint_fixed_with_floating_terms}
-        - {context_id: p4, spread: 5.25, spread_status: read_equals_tag, spread_detail: null, floor_status: read_no_tag, all_in_rate: null, rate_type: floating, all_in_rate_grade: null, reference_rate_status: read_no_tag, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
-        - {context_id: p5, spread: null, spread_status: not_printed, spread_detail: null, floor_status: not_printed, all_in_rate: 9.0, rate_type: fixed, all_in_rate_grade: checked, reference_rate_status: not_printed, pik_rate: null, all_in_source: fixed, all_in_rate_status: read_no_tag}
-        - {context_id: p6, spread: null, spread_status: not_printed, spread_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: all_in, all_in_rate_status: differs_from_tag}
-        - {context_id: p7, spread: null, spread_status: not_printed, spread_detail: null, floor_status: not_printed, all_in_rate: 8.0, rate_type: null, all_in_rate_grade: owner, reference_rate_status: not_printed, pik_rate: null, all_in_source: all_in, all_in_rate_status: printed_wins_over_tag}
-        - {context_id: p8, spread: 4.0, spread_status: read_no_tag, spread_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: code_undecided, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
-        - {context_id: p9, spread: null, spread_status: not_printed, spread_detail: null, floor_status: not_printed, all_in_rate: 10.0, rate_type: null, all_in_rate_grade: checked, reference_rate_status: not_printed, pik_rate: 10.0, all_in_source: pik_coupon, all_in_rate_status: read_no_tag}
-        - {context_id: p10, spread: null, spread_status: not_printed, spread_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: pik_coupon, all_in_rate_status: whole_coupon_pik_not_applied}
+        - {context_id: p1, spread: null, spread_cash_status: constraint_spread_needs_reference_rate, spread_cash_detail: no_code, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
+        - {context_id: p2, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: constraint_floor_needs_reference_rate, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
+        - {context_id: p3, spread: 5.0, spread_cash_status: read_no_tag, spread_cash_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: floating, all_in_rate_grade: null, reference_rate_status: read_no_tag, pik_rate: null, all_in_source: null, all_in_rate_status: constraint_fixed_with_floating_terms}
+        - {context_id: p4, spread: 5.25, spread_cash_status: read_equals_tag, spread_cash_detail: null, floor_status: read_no_tag, all_in_rate: null, rate_type: floating, all_in_rate_grade: null, reference_rate_status: read_no_tag, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
+        - {context_id: p5, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: not_printed, all_in_rate: 9.0, rate_type: fixed, all_in_rate_grade: checked, reference_rate_status: not_printed, pik_rate: null, all_in_source: fixed, all_in_rate_status: read_no_tag}
+        - {context_id: p6, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: all_in, all_in_rate_status: differs_from_tag}
+        - {context_id: p7, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: not_printed, all_in_rate: 8.0, rate_type: null, all_in_rate_grade: owner, reference_rate_status: not_printed, pik_rate: null, all_in_source: all_in, all_in_rate_status: printed_wins_over_tag}
+        - {context_id: p8, spread: 4.0, spread_cash_status: read_no_tag, spread_cash_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: code_undecided, pik_rate: null, all_in_source: null, all_in_rate_status: not_printed}
+        - {context_id: p9, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: not_printed, all_in_rate: 10.0, rate_type: null, all_in_rate_grade: checked, reference_rate_status: not_printed, pik_rate: 10.0, all_in_source: pik_coupon, all_in_rate_status: read_no_tag}
+        - {context_id: p10, spread: null, spread_cash_status: not_printed, spread_cash_detail: null, floor_status: not_printed, all_in_rate: null, rate_type: null, all_in_rate_grade: null, reference_rate_status: not_printed, pik_rate: null, all_in_source: pik_coupon, all_in_rate_status: whole_coupon_pik_not_applied}
 
   - name: int_text_rate_constraint_real_errors_fail
     description: >
@@ -396,6 +407,7 @@ unit_tests:
       (Base Rate) -> not_tested; p6 the all-in TAG equals the spread (5.00): not_tested (the tag holds another leg).
       Fix round 2: p7 all-in 6.00, PIK 8.00, no cash rate read: the implied cash leg is negative -> c4 fail; p8 a
       whole-coupon reading (all-in 10.00 = PIK 10.00) -> c4 pass.
+      Slice L task L0: p9 cash 5.00 + PIK 2.00 = total 7.00 -> c6 pass; p10 total 8.00 -> c6 fail; p11 one leg only: no c6 row.
     model: int_text_rate_constraint
     given:
       - input: ref('int_text_rate_read')
@@ -408,6 +420,9 @@ unit_tests:
           - {accession: A, context_id: p6, cik: "1", report_date: 2026-03-31, reference_rate: SOFR, spread: 5.0, all_in_rate_tag: 5.0}
           - {accession: A, context_id: p7, cik: "1", report_date: 2026-03-31, all_in_rate: 6.0, pik_rate: 8.0, all_in_source: all_in}
           - {accession: A, context_id: p8, cik: "1", report_date: 2026-03-31, all_in_rate: 10.0, pik_rate: 10.0, all_in_source: pik_coupon}
+          - {accession: A, context_id: p9, cik: "1", report_date: 2026-03-31, spread_cash: 5.0, pik_spread: 2.0, spread: 7.0}
+          - {accession: A, context_id: p10, cik: "1", report_date: 2026-03-31, spread_cash: 5.0, pik_spread: 2.0, spread: 8.0}
+          - {accession: A, context_id: p11, cik: "1", report_date: 2026-03-31, spread_cash: 5.0, spread: 5.0}
       - input: ref('int_field_normalised')
         format: sql
         rows: |
@@ -433,6 +448,8 @@ unit_tests:
         - {context_id: p6, constraint_name: c5_base_level, verdict: not_tested}
         - {context_id: p7, constraint_name: c4_legs, verdict: fail}
         - {context_id: p8, constraint_name: c4_legs, verdict: pass}
+        - {context_id: p9, constraint_name: c6_spread_legs, verdict: pass}
+        - {context_id: p10, constraint_name: c6_spread_legs, verdict: fail}
 
   - name: int_text_rate_finding_stable_id
     description: >
@@ -483,3 +500,45 @@ unit_tests:
         - {rule_id: c2, rule_key: e3fe196791d2d455}
         - {rule_id: r1, rule_key: 7b968d0924302971}
         - {rule_id: r2, rule_key: 7b968d0924302971}
+
+  - name: int_text_rate_spread_three_fields
+    description: >
+      Text slice L task L0 (owner 2026-11-27): spread (total), spread_cash and pik_spread, as the rate has all-in, cash
+      and PIK. s1 a cash margin only (S+500): spread 5.00 equals it, pik_spread null (not zero), status cash_leg_only.
+      s2 a PIK margin over a reference rate ("S+# PIK" is read by the role pik_spread_pct): spread 2.00 equals it,
+      spread_cash null, grade matches_few_rows. s3 both margins: spread 7.00, rule ids joined, grade untested (the weaker
+      of checked and untested). s4 FALSE POSITIVE: a fixed rate with no reference rate and no margin: nothing in any
+      spread field. s5 a PIK margin printed but not applied (it differs from the PIK tag 9.00): pik_spread null and the
+      total NOT written (other_leg_not_applied), not the cash margin alone. s6 a margin of 0.00 printed as the cash leg
+      and no PIK margin: spread 0.00, pik_spread null (zero is a value, null is not printed).
+    model: int_text_rate_read
+    given:
+      - input: ref('int_text_rate_read_cell')
+        rows:
+          - {accession: A, context_id: s1, cik: "1", table_index: 1, row_index: 1, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
+          - {accession: A, context_id: s1, cik: "1", table_index: 1, row_index: 1, unit_key: u, number_index: 1, field: spread_cash, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: s2, cik: "1", table_index: 1, row_index: 2, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
+          - {accession: A, context_id: s2, cik: "1", table_index: 1, row_index: 2, unit_key: u, number_index: 1, field: pik_spread, value: 2.0, status: read, rule_id: rp, grade_rank: 2}
+          - {accession: A, context_id: s3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
+          - {accession: A, context_id: s3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 1, field: spread_cash, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: s3, cik: "1", table_index: 1, row_index: 3, unit_key: u, number_index: 2, field: pik_spread, value: 2.0, status: read, rule_id: rp, grade_rank: 4}
+          - {accession: A, context_id: s4, cik: "1", table_index: 1, row_index: 4, unit_key: v, number_index: 1, field: fixed_rate, value: 9.0, status: read, rule_id: rx, grade_rank: 1}
+          - {accession: A, context_id: s5, cik: "1", table_index: 1, row_index: 5, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
+          - {accession: A, context_id: s5, cik: "1", table_index: 1, row_index: 5, unit_key: u, number_index: 1, field: spread_cash, value: 5.0, status: read, rule_id: rs, grade_rank: 1}
+          - {accession: A, context_id: s5, cik: "1", table_index: 1, row_index: 5, unit_key: u, number_index: 2, field: pik_spread, value: 2.0, status: read, rule_id: rp, grade_rank: 1}
+          - {accession: A, context_id: s6, cik: "1", table_index: 1, row_index: 6, unit_key: u, number_index: 0, field: reference_rate, reference_rate: SOFR, status: read, rule_id: rc, grade_rank: 3}
+          - {accession: A, context_id: s6, cik: "1", table_index: 1, row_index: 6, unit_key: u, number_index: 1, field: spread_cash, value: 0.0, status: read, rule_id: rs, grade_rank: 1}
+      - input: ref('int_field_normalised')
+        rows:
+          - {accession: A, context_id: s5, field: pik_rate, value: 9.0, status: normalised, rate_kind: null}
+      - input: ref('int_text_rate_rule')
+        rows:
+          - {rule_id: rw, cik: "1", action: rate_printed_wins, accession: B, field: all_in_rate, table_index: 1, first_row: 1, last_row: 1, grade_rank: 3}
+    expect:
+      rows:
+        - {context_id: s1, spread: 5.0, spread_rule_id: rs, spread_grade: checked, spread_status: cash_leg_only, spread_cash: 5.0, spread_cash_grade: checked, spread_cash_status: read_no_tag, pik_spread: null, pik_spread_rule_id: null, pik_spread_grade: null, pik_spread_status: not_printed}
+        - {context_id: s2, spread: 2.0, spread_rule_id: rp, spread_grade: matches_few_rows, spread_status: pik_leg_only, spread_cash: null, spread_cash_grade: null, spread_cash_status: not_printed, pik_spread: 2.0, pik_spread_rule_id: rp, pik_spread_grade: matches_few_rows, pik_spread_status: read_no_tag}
+        - {context_id: s3, spread: 7.0, spread_rule_id: rs+rp, spread_grade: untested, spread_status: sum_of_legs, spread_cash: 5.0, spread_cash_grade: checked, spread_cash_status: read_no_tag, pik_spread: 2.0, pik_spread_rule_id: rp, pik_spread_grade: untested, pik_spread_status: read_no_tag}
+        - {context_id: s4, spread: null, spread_rule_id: null, spread_grade: null, spread_status: not_printed, spread_cash: null, spread_cash_grade: null, spread_cash_status: not_printed, pik_spread: null, pik_spread_rule_id: null, pik_spread_grade: null, pik_spread_status: not_printed}
+        - {context_id: s5, spread: null, spread_rule_id: null, spread_grade: null, spread_status: other_leg_not_applied, spread_cash: 5.0, spread_cash_grade: checked, spread_cash_status: read_no_tag, pik_spread: null, pik_spread_rule_id: null, pik_spread_grade: null, pik_spread_status: differs_from_tag}
+        - {context_id: s6, spread: 0.0, spread_rule_id: rs, spread_grade: checked, spread_status: cash_leg_only, spread_cash: 0.0, spread_cash_grade: checked, spread_cash_status: read_no_tag, pik_spread: null, pik_spread_rule_id: null, pik_spread_grade: null, pik_spread_status: not_printed}

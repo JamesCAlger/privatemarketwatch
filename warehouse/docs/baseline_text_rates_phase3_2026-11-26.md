@@ -375,3 +375,100 @@ Results (fix round 2):
 - pytests: 185 passed (181 plus the 4 generator tests).
 - CI fixture: step 4 `PASS=3`; build `PASS=747 WARN=5 ERROR=0 TOTAL=752`; empty run `PASS=2`; unit-test and drift step
   `PASS=77`.
+
+
+## 16. Text slice L task L0: the spread is three fields (2026-11-27)
+
+Owner ruling 2026-11-27: "There should be PIK spread, cash spread, and spread which combines them both. This follows
+the same logic as rates." Queries: `scripts/text/q_l0s_*.sql`, run with `warehouse/scripts/slice2/run_sql.py` against
+`warehouse/target/warehouse.duckdb`. Before = the database of the last slice R build (HEAD 125a8615); after = the full
+build of this task. Nothing is published, no page was read by a person. **Agreement with production is consistency,
+not correctness.**
+
+**What was built.** `int_text_rate_read` holds `spread_cash` (the cash margin: what `spread` held before), `pik_spread`
+(unchanged) and `spread` (the total, made from the legs that were applied). Each has `_rule_id`, `_grade`, `_status`.
+`spread_cash_status` is the old `spread_status` logic (tag comparison, constraint A1); `spread_cash_detail` is the old
+`spread_detail`. `int_text_rate_read_cell` names the cell field `spread_cash` (the accepted roles `spread_pct` and
+`spread_bps` are unchanged; no rule was changed or accepted). `spread_status` of the total:
+
+| spread_status | Meaning | spread |
+|---|---|---|
+| sum_of_legs | both legs applied | spread_cash + pik_spread |
+| cash_leg_only | cash margin applied, PIK margin not printed | = spread_cash; pik_spread NULL |
+| pik_leg_only | PIK margin applied, cash margin not printed | = pik_spread; spread_cash NULL |
+| other_leg_not_applied | one leg applied, the other printed but not applied (conflict, differs_from_tag, constraint) | NULL (not the one leg alone: it would understate the margin) |
+| anything else | the status of the leg that has one | NULL |
+
+`spread_grade` is the weaker (higher rank) of the applied legs' grades; `spread_rule_id` joins the legs' rule ids with
+`+`. A row with only a cash margin is told from a row whose PIK margin was not read by `pik_spread_status`:
+`not_printed` means the text prints no PIK margin; any other status (`conflict`, `differs_from_tag`,
+`constraint_spread_needs_reference_rate`) means one was printed and not applied (the total is then not written).
+`pik_rate` is not changed. `rate_type`, constraint 5 and the held model read the legs as before (held field
+`spread_cash`; the total is derived, so nothing is held for it).
+
+**New checks.** `c6_spread_legs` in `int_text_rate_constraint` (all three present: `spread_cash + pik_spread = spread`
+within `text_legs_tolerance` 0.011; by construction 0 failures, listed by `baseline_int_text_rate_constraint_fail`,
+ceiling unchanged). `tests/int_text_rate_spread_fields.sql` (error severity, ceiling 0: the sum, the one-leg cases, the
+legs null when not applied, rule id and grade present, grade the weaker of the legs). Unit tests
+`int_text_rate_spread_three_fields` (s1 cash only, s2 "S+# PIK" PIK only, s3 both, s4 a fixed rate with no reference
+rate and no margin: nothing in any spread field, s5 a printed PIK margin that differs from its tag: total not written,
+s6 a printed 0.00 margin stays 0.00 and the other leg stays NULL) and the c6 rows p9 (pass) and p10 (fail) in
+`int_text_rate_constraint_real_errors_fail`. Ceiling reasons: `int_text_rate_spread_fields` 0 (the fields are built
+from each other, any row is a defect); `c6` rides the existing `int_text_rate_constraint_fail` ceiling (306), 0 new.
+
+**Counts** (`q_l0s_counts.sql`, `q_l0s_after_legs.sql`, `q_l0s_pik_spread_rows.sql`; all positions):
+
+| Fund | Spread read before (cash) | spread_cash after | pik_spread | Total `spread` after |
+|---|---:|---:|---:|---:|
+| Ares | 13,654 | 13,654 | 0 | 13,654 |
+| BCRED | 22,663 | 22,663 | 3 | 22,666 |
+| Blue Owl | 8,272 | 8,272 | 120 | 8,392 |
+| Apollo | 7,190 | 7,190 | 0 | 7,190 |
+| HPS | 6,312 | 6,312 | 188 | 6,500 |
+
+No position reads both a cash and a PIK margin (`both_legs` 0 in every group), so `sum_of_legs` never occurs in the
+data today; it is tested on fixtures only. The 311 positions with `pik_spread` ("L+#% PIK", "S+#% PIK" and the like)
+had no spread before; they now have a total equal to the PIK margin. On those 311, `pik_rate` is NULL (BCRED 3, Blue
+Owl 120, HPS 188: `pik_rate_null` = all): the PIK-margin shapes are not also stored as a PIK rate.
+
+**Against production** (`q_l0s_vs_production.sql`, same basis as section 8: cmp_rate outcome new_empty, field spread,
+published; tolerance 0.005; the file works in both states):
+
+| | Unread (production holds a spread, the spine reads none) | Now read | Equal | Differ |
+|---|---:|---:|---:|---:|
+| Before | 792 | 189 | 37 | 152 |
+| After | 792 | 384 | 232 | 152 |
+
+Per fund after: Blue Owl 485 / 251 / 113 / 138; Apollo 219 / 45 / 31 / 14; HPS 88 / 88 / 88 / 0 (before: Blue Owl 144
+read, 6 equal; Apollo 45, 31; HPS 0, 0). The 195 added reads (Blue Owl 107, HPS 88) are the PIK-margin positions; all 195
+equal production (production's spread there is the PIK margin: its `margin_from_pik`). The 152 that differ are the same
+152 as before: on every one production = spread_cash + the PIK number, and that number is read here as `pik_rate`, not
+`pik_spread` (Blue Owl's "PIK" column cells "#%" 138, Apollo "S+# Cash plus #% PIK" 14). Causes of all 152: 152
+`prod_eq_spread_plus_pik_rate`, `not_yet_explained` 0. Unchanged because L0 does not change `pik_rate` or any rule.
+`cmp_rate` does not read this model (it compares the spine's spread with production); no change was made to it, and
+production holds no cash-margin field, so no `spread_cash` comparison was added.
+
+**For the owner to rule** (not changed here):
+
+1. The 152 above. If a PIK number printed beside a reference rate is a PIK margin, the roles `pik_rate_pct` on those
+   shapes become `pik_spread_pct`, the total reaches production's value, and `pik_rate` on them changes. As rules stand,
+   `pik_spread` is filled on 311 positions and `pik_rate` is empty on all of them (the question for those is only the
+   other direction: should a PIK margin also fill `pik_rate`; today it does not).
+2. Shapes that print "incl." / "includes" a PIK part: "S+#% (incl. #% PIK)" is read by a `spread_pct` or `spread_bps`
+   rule as the margin, so `spread_cash` may hold a margin that already includes the PIK part (`q_l0s_incl_pik_cash_cells.sql`:
+   BCRED 2, Apollo 8, HPS 525 positions, all with a `pik_rate` read too). On those, `spread` (total) equals that printed
+   margin and `spread_cash` is not the cash margin alone. No accepted rule separates the two; this is the same
+   definition question as in section 7.
+
+**What this cannot show.** That any margin is correct (every value is agreement with a tag, a rule or production). That
+the 195 additional equal reads are right rather than the same shared reading. That a PIK margin printed in a shape no
+accepted rule reads is absent (such cells stay in the unread baseline). The c6 and field tests hold by construction:
+they bite on later rules, not on today's data.
+
+Results (task L0):
+
+- Full build (`--threads 2`, log `scratch/2026-11-27_text_slice_l0/full_build.log`): `PASS=1158 WARN=130 ERROR=0
+  TOTAL=1288` (1284 plus the unit test, the field test and two generic tests on `spread_cash_status`).
+- pytests: 185 passed.
+- CI fixture: step 4 `PASS=3`; build `PASS=751 WARN=5 ERROR=0 TOTAL=756`; empty run `PASS=2`; unit-test and drift step
+  `PASS=78`.

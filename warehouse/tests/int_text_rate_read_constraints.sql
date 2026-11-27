@@ -9,7 +9,7 @@
 -- real error of each kind is caught.
 select accession, context_id, 'A1_spread_needs_reference_rate' as constraint_name
 from {{ ref('int_text_rate_read') }}
-where (spread is not null or pik_spread is not null) and reference_rate is null and not coalesce(code_printed, false)
+where (spread is not null or spread_cash is not null or pik_spread is not null) and reference_rate is null and not coalesce(code_printed, false)
 union all
 select accession, context_id, 'A2_floor_needs_reference_rate'
 from {{ ref('int_text_rate_read') }}
@@ -17,5 +17,5 @@ where floor is not null and reference_rate is null and not coalesce(code_printed
 union all
 select accession, context_id, 'A3_fixed_has_no_floating_terms'
 from {{ ref('int_text_rate_read') }}
-where rate_type = 'fixed' and (reference_rate is not null or coalesce(code_printed, false) or spread is not null or floor is not null
+where rate_type = 'fixed' and (reference_rate is not null or coalesce(code_printed, false) or spread is not null or spread_cash is not null or floor is not null
                                or pik_spread is not null)

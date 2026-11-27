@@ -9,6 +9,8 @@
 --                  (fix round 1), the implied cash leg all-in - PIK is not negative (input_state cash_implied, or
 --                  whole_coupon where the all-in rate is the whole-coupon PIK number, cash zero by the rule).
 --                  rule_ids: the fields' rules.
+--   c6_spread_legs where the cash margin, the PIK margin and the total spread are all read: spread_cash + pik_spread =
+--                  spread within var text_legs_tolerance (text slice L task L0). By construction 0 failures today.
 --   c5_base_level  the reference rate has a series (seed reference_rate.series_id; the window is that series' rate in
 --                  seed base_rate_series, so CDOR is judged on the CORRA proxy and BBSY on the BBSW one, by lookup)
 --                  and the window at the report date is usable: implied base = all-in - spread is judged by macro
@@ -52,6 +54,23 @@ with r as (
     where all_in_rate is not null and pik_rate is not null
 )
 
+, c6 as (
+    -- text slice L task L0 (owner 2026-11-27): where the cash margin, the PIK margin and the total are all read, the
+    -- legs add to the total within var text_legs_tolerance. The total is built from the legs, so this holds by
+    -- construction today; it guards later rules (tests/int_text_rate_spread_fields.sql returns the same failures)
+    select accession, context_id, cik, report_date, is_published, 'c6_spread_legs' as constraint_name
+        , reference_rate
+        , spread_cash + pik_spread as lhs, spread as rhs
+        , case when abs(spread_cash + pik_spread - spread) <= {{ var('text_legs_tolerance') }} then 'pass' else 'fail' end
+            as verdict
+        , null::varchar as all_in_source, null::varchar as base_verdict, null::double as implied_base
+        , null::double as range_min, null::double as range_max
+        , [spread_cash_rule_id, pik_spread_rule_id, spread_rule_id] as rule_ids
+        , 'all_three' as input_state
+    from r
+    where spread_cash is not null and pik_spread is not null and spread is not null
+)
+
 , c5_in as (
     select r.*, s.rate_name as window_rate
         , coalesce(r.all_in_rate, r.all_in_rate_tag) as all_in
@@ -90,11 +109,11 @@ with r as (
 select
     accession, context_id, cik, report_date, is_published, constraint_name, reference_rate, lhs, rhs
     , case
-        when constraint_name = 'c4_legs' then verdict
+        when constraint_name in ('c4_legs', 'c6_spread_legs') then verdict
         when base_verdict in ('admissible', 'floor_binding') then 'pass'
         when base_verdict = 'outside' then 'fail'
         else base_verdict
       end as verdict
     , base_verdict, implied_base, range_min, range_max, all_in_source, input_state
     , list_filter(rule_ids, x -> x is not null) as rule_ids
-from (select * from c4 union all by name select * from c5)
+from (select * from c4 union all by name select * from c6 union all by name select * from c5)
