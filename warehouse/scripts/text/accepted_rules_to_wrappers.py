@@ -29,6 +29,7 @@ What is accepted (docs/owner_review_text_rates_2026-11-26.md, "Owner's answers")
 Item 1 (a code that is a rate's own name) is the general rule of seed reference_rate, not a wrapper entry.
 """
 import json
+import re
 import os
 import sys
 
@@ -57,6 +58,36 @@ BASE_RATE_CODES = {"BASERATE": "Base Rate", "CADBASERATE": "CAD Base Rate"}  # i
 NOT_A_CODE = {"EQUITYPLUS": "Equity plus", "VARIABLE": "Variable"}          # item 13
 PRINTED_WINS = {"cik": "0001803498", "accession": "0001803498-22-000021", "table_index": 25, "first_row": 826,
                 "last_row": 835}
+
+# Task L0 fix round 2: the words that say the printed margin contains the PIK part. Whole words only (lower case):
+# "incl" and "includes". "including", "inclusive" and the filer's misspelling "Inlcudes" are NOT matched: they are left
+# unflagged (the number keeps only its pik_rate reading) rather than guessed to mean the same. Today only the misspelling
+# occurs: "STIBOR+# (Inlcudes #% PIK)", 2 Apollo positions, left as they were before the flag existed.
+INCLUDES_WORD = re.compile(r"\b(?:incl|includes)\b")
+CASH_PLUS_WORDS = re.compile(r"\bcash plus\b")
+MARGIN_ROLES = ("spread_pct", "spread_bps")
+
+
+def pik_margin_mode(shape, role, number_index, shape_roles, column_holds, whole_coupon=False):
+    """The `pik_margin` flag of a rate_role rule, or None. Only a `pik_rate_pct` number (not a whole-coupon one) can carry
+    it. `shape_roles` is every (role, number_index) the shape has. The shape text alone cannot tell a margin that
+    includes the PIK part from an all-in rate that does ("S+#% (incl #% PIK)" against "#% (incl #% PIK)" in an all-in
+    column), so the margin role is required, and it must come BEFORE the PIK number:
+      included  the shape says incl/includes and a margin role reads an earlier number of it
+      also      the shape says "cash plus" and a margin role reads an earlier number of it, or the column holds
+                pik_spread_or_rate (a PIK column beside the cash column)
+    Whether a reference rate is read on the row is decided later, by the read model (constraint A1)."""
+    if role != "pik_rate_pct" or whole_coupon:
+        return None
+    low = shape.lower()
+    has_margin_before = any(r in MARGIN_ROLES and i < number_index for r, i in shape_roles)
+    if has_margin_before and "pik" in low and INCLUDES_WORD.search(low):
+        return "included"
+    if has_margin_before and "pik" in low and CASH_PLUS_WORDS.search(low):
+        return "also"
+    if column_holds == "pik_spread_or_rate":
+        return "also"
+    return None
 
 
 def q(con, sql):
@@ -158,25 +189,15 @@ def role_rules(con):
                 # coupon paid in kind: the number is the all-in rate and the PIK rate; no cash rate is written
                 extra["whole_coupon"] = True
                 ev += "; whole coupon paid in kind: also the all-in rate, " + owner(9) + ", controller ruling fix round 1"
-            if role == "pik_rate_pct" and "whole_coupon" not in extra:
-                # task L0 fix round 1 (controller rulings 5 and 6, owner 2026-11-27: the spread is three fields): the
-                # printed PIK number is also the PIK margin (pik_spread) where a cash margin is printed with it over a
-                # reference rate, and pik_rate stays as read. "also": the PIK number sits beside a cash margin
-                # ("S+# Cash plus #% PIK", or a PIK column beside the cash column). "included": the shape prints the
-                # margin and says it includes the PIK part ("S+#% (incl #% PIK)"): the printed margin is then the
-                # total and the cash margin is the difference. Both apply only where a reference rate is read on the
-                # row (constraint A1); a position with none gets no spread field.
-                has_margin = any(x["role"] in ("spread_pct", "spread_bps") for x in rs)
-                low = shape.lower()
-                if has_margin and "incl" in low:
-                    extra["pik_margin"] = "included"
-                elif has_margin and "cash plus" in low:
-                    extra["pik_margin"] = "also"
-                elif u["proposal"].split("|")[0] == "pik_spread_or_rate":
-                    extra["pik_margin"] = "also"
-                if "pik_margin" in extra:
-                    ev += ("; PIK number also the PIK margin (pik_spread), pik_margin " + extra["pik_margin"]
-                           + ", owner 2026-11-27 spread ruling, controller rulings 5 and 6")
+            # task L0 fix round 1 (controller rulings 5 and 6, owner 2026-11-27: the spread is three fields): the printed
+            # PIK number is also the PIK margin (pik_spread) where a cash margin is printed with it; pik_rate stays as
+            # read. See pik_margin_mode for the conditions.
+            mode = pik_margin_mode(shape, role, r["number_index"], [(x["role"], x["number_index"]) for x in rs],
+                                   u["proposal"].split("|")[0], whole_coupon="whole_coupon" in extra)
+            if mode:
+                extra["pik_margin"] = mode
+                ev += ("; PIK number also the PIK margin (pik_spread), pik_margin " + mode
+                       + ", owner 2026-11-27 spread ruling, controller rulings 5 and 6")
             yield r["cik"], {
                 "target": "rate_text", "action": "rate_role",
                 "parameter": dict({"table_signature": u["table_signature"], "header_signature": u["header_signature"],
@@ -309,10 +330,15 @@ def write_wrappers(entries, wrappers_dir, ciks, check=False, accept=False):
         wrapper = json.loads(raw)
         old = [e for e in wrapper.get("reading_rules", []) if e.get("target") == "rate_text"]
         conflicts += legend_conflicts(cik, old, entries.get(cik, []))
-        kept = [e for e in wrapper.get("reading_rules", []) if e.get("target") != "rate_text"]
+        all_rules = wrapper.get("reading_rules", [])
+        first = next((i for i, e in enumerate(all_rules) if e.get("target") == "rate_text"), len(all_rules))
+        # the new rate_text block takes the place of the old one; other entries (for example label_marker, written by
+        # other tasks) keep the positions they have: before the first old rate_text entry or after it
+        before = [e for e in all_rules[:first] if e.get("target") != "rate_text"]
+        after = [e for e in all_rules[first:] if e.get("target") != "rate_text"]
         new = sorted(entries.get(cik, []), key=lambda e: (order[e["action"]],
                                                           json.dumps(e["parameter"], sort_keys=True)))
-        wrapper["reading_rules"] = kept + new
+        wrapper["reading_rules"] = before + new + after
         # keep the file's own escaping: a copy that holds raw non-ASCII text is written so, else everything is escaped
         text = json.dumps(wrapper, indent=2, ensure_ascii=raw.isascii()) + "\n"
         if "\r\n" in raw:

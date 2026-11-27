@@ -164,6 +164,10 @@ with cell as (
                -- would stand for the total, so it is not derived (the number stays in pik_rate)
                when not coalesce(d.has_pik_spread_cell, false) and d.p_spread_cash is null then 'not_printed'
                when not d.has_rate then 'constraint_spread_needs_reference_rate'
+               -- controller ruling 9: where the cash margin is held because it is negative (the printed margin is below
+               -- the PIK part), the PIK part is not a margin on that row: nothing is derived from the "incl" phrase
+               when d.margin_includes_pik and d.p_spread_cash is not null and d.p_spread_cash - d.p_pik_spread < -{{ tol }}
+                    then 'constraint_pik_part_not_margin'
                when d.t_pik is not null and abs(d.p_pik_spread - d.t_pik) > {{ tol }} then 'differs_from_tag'
                when d.t_pik is not null then 'read_equals_tag' else 'read_no_tag' end as pik_spread_status
         , case when d.conflict_floor then 'conflict' when d.p_floor is null then 'not_printed'
@@ -202,7 +206,8 @@ with cell as (
 , legs as (
     select s.*
         -- ruling 6: where the printed margin includes the PIK part the cash margin is the difference, graded untested
-        , case when s.margin_includes_pik then s.p_spread_cash - s.p_pik_spread else s.p_spread_cash end as v_spread_cash
+        -- a difference between -tolerance and 0 is rounding in the printed numbers: floored at zero (stored as 0.00)
+        , case when s.margin_includes_pik then greatest(s.p_spread_cash - s.p_pik_spread, 0) else s.p_spread_cash end as v_spread_cash
         , case when s.margin_includes_pik then 4 else s.rank_spread_cash end as r_spread_cash
         , case
             when s.spread_cash_status {{ applied }} and s.pik_spread_status {{ applied }} then 'sum_of_legs'
