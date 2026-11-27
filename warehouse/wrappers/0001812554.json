@@ -1228,7 +1228,7 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:(?:firs?t?|second)[\\s-]lien\\s+(?:senior\\s+)?secured|senior\\s+(?:secured|convertible\\s+notes?|(?:[a-d]\\s+)?preferred)|unsecured\\s+(?:notes?|facility)|subordinated\\s+(?:floating\\s+rate|notes?|debt)|perpetual\\s+preferred|preferred\\s+(?:stock|equity|units?|shares?)|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common|units?)|extended\\s+series\\s+[a-z0-9-]+\\s+warrants?|class\\s+[a-z0-9-]+\\s+(?:common|preferred|units?|interests?)|common\\s+(?:units?|equity|stock)|(?:lp|l\\.p\\.|llc)\\s+interests?|limited\\s+partner\\s+interests?|specialty\\s+finance\\s+(?:equity|debt)|partnership\\s+units?)\\b[^,|]*|warrants?(?:\\s+(?:to|for)\\s+[^,|]*)?))?",
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:(?:firs?t?|second)[\\s-]lien\\s+(?:senior\\s+)?secured|senior\\s+(?:secured|convertible\\s+notes?|(?:[a-d]\\s+)?preferred)|unsecured\\s+(?:notes?|facility)|subordinated\\s+(?:floating\\s+rate|notes?|debt)|perpetual\\s+preferred|preferred\\s+(?:stock|equity|units?|shares?)|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common|units?)|extended\\s+series\\s+[a-z0-9-]+\\s+warrants?|class\\s+[a-z0-9-]+\\s+(?:common|preferred|units?|interests?)|common\\s+(?:units?|equity|stock)|(?:lp|l\\.p\\.|llc)\\s+interests?|limited\\s+partner\\s+interests?|specialty\\s+finance\\s+(?:equity|debt)|partnership\\s+units?)\\b(?:[^,|]*\\b(?:loans?|units?|interests?|stock|notes?|equity|facility|warrants?|investment|shares?|debt)(?:\\s+[a-d])?)?|warrants?(?:\\s+(?:to|for)\\s+[^,|]*)?))?",
         "parts": [
           "issuer",
           "instrument_text"
@@ -1304,6 +1304,25 @@
             }
           },
           {
+            "label": "Foo, Preferred Stock Holdings LLC",
+            "parts": {
+              "issuer": "Foo, Preferred Stock Holdings LLC"
+            }
+          },
+          {
+            "label": "Foo, Common Units Corp",
+            "parts": {
+              "issuer": "Foo, Common Units Corp"
+            }
+          },
+          {
+            "label": "Foo, First lien senior secured delayed draw term loan B",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "First lien senior secured delayed draw term loan B"
+            }
+          },
+          {
             "label": "Foo Capital, Warrants",
             "parts": {
               "issuer": "Foo Capital",
@@ -1333,6 +1352,9 @@
         "Baz Capital, Common Holdings Inc.",
         "Qux, Class Action Fund LP",
         "Acme, Warrants Holdings Corp",
+        "Foo, Preferred Stock Holdings LLC",
+        "Foo, Common Units Corp",
+        "Foo, First lien senior secured delayed draw term loan B",
         "Foo Capital, Warrants",
         "Quux Holdings, Senior convertible notes"
       ],

@@ -252,3 +252,35 @@ def test_the_generator_changes_no_wrapper():
     done = subprocess.run([sys.executable, str(WAREHOUSE / "scripts" / "text" / "label_split_rules_to_wrappers.py"),
                            "--check"], capture_output=True, text=True, cwd=WAREHOUSE, timeout=60)
     assert done.returncode == 0, done.stdout + done.stderr
+
+
+# L2 fix round 2: the digit-comma guard of Ares' comma rule, and the legal-form tail of Blue Owl's.
+@pytest.mark.parametrize("label, issuer, instrument", [
+    ("Acme Corp 2, First lien senior secured loan", "Acme Corp 2", "First lien senior secured loan"),   # digit then ", "
+    ("Foo 1,2 Holdings, Common stock", "Foo 1,2 Holdings", "Common stock"),                              # comma between digits in the issuer
+    ("Foo, Warrant to purchase 1,088,780 units", "Foo", "Warrant to purchase 1,088,780 units"),         # a count inside the instrument
+    ("Acme Corp, Warrant to purchase up to 1,088,780 units", "Acme Corp", "Warrant to purchase up to 1,088,780 units"),
+])
+def test_ares_comma_digit_guard_cuts_where_it_should(label, issuer, instrument):
+    assert _cut(ARES, "comma", label) == {"issuer": issuer, "instrument_text": instrument}
+
+
+@pytest.mark.parametrize("label", ["Acme 1,088,780 units", "Acme, 1,088,780 units"])
+def test_ares_comma_does_not_cut_a_count_that_ends_or_starts_the_text(label):
+    assert _cut(ARES, "comma", label) is None
+
+
+@pytest.mark.parametrize("label", ["Foo, Preferred Stock Holdings LLC", "Foo, Common Units Corp",
+                                   "Foo, Senior Secured Capital Inc.", "Foo, Class A Units Holdings Ltd."])
+def test_blue_owl_comma_does_not_cut_a_phrase_that_ends_in_a_legal_form(label):
+    assert _cut(BLUE_OWL, "comma", label) == {"issuer": label}
+
+
+@pytest.mark.parametrize("label, instrument", [
+    ("Foo, First lien senior secured delayed draw term loan B", "First lien senior secured delayed draw term loan B"),
+    ("Foo, Common units", "Common units"),
+    ("Foo, Preferred Stock", "Preferred Stock"),
+    ("Foo, Specialty finance equity investment", "Specialty finance equity investment"),
+])
+def test_blue_owl_comma_still_cuts_instruments_that_end_in_an_instrument_noun(label, instrument):
+    assert _cut(BLUE_OWL, "comma", label) == {"issuer": "Foo", "instrument_text": instrument}

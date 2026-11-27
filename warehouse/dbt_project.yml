@@ -157,12 +157,16 @@ vars:
     '0001838126': 5
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
-  # scripts/text/q_l2f_old_new_reason.sql (Ares 97, Blue Owl 108 and 40, HPS 4). A reason with no key has ceiling 0 (unexplained).
+  # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
+  # has ceiling 0, so `unexplained` is 0 (measured 0; scripts/text/q_l2f2_unexplained.sql lists any).
   label_split_old_new_max:
-    old_cut_inside_a_count: 97
-    new_instrument_phrase_old_lacked: 108
-    old_dash_cut_new_keeps_whole: 40
-    number_before_dash_kept: 4
+    '0001287750':
+      old_cut_inside_a_count: 97
+    '0001812554':
+      new_instrument_phrase_old_lacked: 108
+      old_dash_cut_new_keeps_whole: 40
+    '0001838126':
+      number_before_dash_kept: 4
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63

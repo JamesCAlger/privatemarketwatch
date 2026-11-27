@@ -229,14 +229,14 @@ int_source_row, stg_correction, stg_reading_rule, stg_filed_*, stg_v05_scope. No
 
 Dates come from the first and last quarter each format appears in (`q_l2_shapes.sql`, `q_l2_draft_fit.sql`), checked
 against the loaded rules by `q_l2_rule_fit.sql`. "Covers" and "fits" are published labels summed over all quarters;
-one label counts once per rule that covers its date.
+one label counts once per rule that covers its date. Numbers in this section were refreshed in fix round 2 on the core text (scripts/text/q_l2f2_rule_totals.sql); the first build matched whole labels.
 
 | Fund | Format | From | To | Covers | Fits |
 |---|---|---|---|---:|---:|
-| Ares | comma | 2022-09-30 | open | 21,191 | 18,337 |
-| Ares | pipe | 2026-03-31 | open | 4,280 | 2,819 |
+| Ares | comma | 2022-09-30 | open | 21,191 | 18,344 |
+| Ares | pipe | 2026-03-31 | open | 4,280 | 2,812 |
 | Blue Owl | comma | 2023-03-31 | 2026-03-31 | 8,888 | 7,145 |
-| Blue Owl | pipe | 2025-12-31 | open | 3,385 | 3,382 |
+| Blue Owl | pipe | 2025-12-31 | open | 3,385 | 3,377 |
 | BCRED | whole or dash | 2022-09-30 | open | 15,531 | 15,530 |
 | Apollo | marker or lien phrase | 2023-03-31 | open | 8,024 | 8,014 |
 | HPS | whole or dash | 2023-03-31 | open | 8,442 | 8,437 |
@@ -252,12 +252,12 @@ Outcome per published label (`q_l2_rule_outcome.sql`; Ares, BCRED, Blue Owl, Apo
 | Published labels | 21,191 | 15,531 | 10,527 | 8,024 | 8,442 |
 | Covered by no fund rule (default applies) | 0 | 0 | 0 | 0 | 0 |
 | Fit two fund rules | 0 | 0 | 0 | 0 | 0 |
-| Fit exactly one | 21,156 | 15,530 | 10,527 | 8,014 | 8,437 |
-| Covered by date, fit by none | 35 | 1 | 0 | 10 | 5 |
+| Fit exactly one | 21,156 | 15,530 | 10,522 | 8,014 | 8,437 |
+| Covered by date, fit by none | 35 | 1 | 5 | 10 | 5 |
 
 (Apollo's 10 cash rows have no label, so 8,024 and not the 8,034 positions of L0.) The default applies to none of the
-five funds' labels today. The 51 labels covered but not fit are listed one per line by `q_l2_no_fit.sql`; baseline test
-`baseline_label_split_no_fit`, ceiling 51.
+five funds' labels today. The 56 labels covered but not fit (51 when the patterns were first matched to the whole label, 56 on core text: the five Blue Owl labels with the affiliation before the instrument) are listed one per line by `q_l2_no_fit.sql`; baseline test
+`baseline_label_split_no_fit`, ceiling 56.
 
 ### Dates against the brief
 
@@ -272,14 +272,14 @@ five funds' labels today. The 51 labels covered but not fit are listed one per l
 - **Apollo: one rule** with an optional marker (the wrapper's two branches). The marker is `Investment Type`, `Security
   Type` or the last word `Type` (one filed label splits the phrase: `Investment PPL Acquisition LLC Type First Lien ...`).
 
-### Formats the brief's list does not cover (the 51)
+### Formats the brief's list does not cover (the 56 on core text; 51 at the first build)
 
 Ares (35): no comma before the instrument (`Doxim Inc. First lien senior secured loan`, 2025-09-30 and 2025-12-31); labels
 that carry a data dump (`..., First lien senior secured loan, 0.0932, SOFR (M), 0.05, 45590, ...`); an issuer-only label
 with a comma (`Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.`); an instrument with no issuer (`Limited
 partnership interests`); an instrument word the list lacks (`... revolving`). Apollo (10): money market fund and bank
 account labels with no `Investment Type` and no lien phrase. HPS (5): a double pipe (`... - Preferred Stock | | Non-Affiliated
-Issuer`). BCRED (1): a tab inside the label. Blue Owl: none.
+Issuer`). BCRED (1): a tab inside the label. Blue Owl (5, core text): the affiliation phrase before the instrument leaves no separator once int_label cuts it out.
 
 Two more formats the rules cover by shape: Blue Owl comma-era labels with no instrument (42 of 452 labels in 2023-03-31, a
 few per quarter later), which the comma rule reads as a whole issuer by making the instrument optional (production's
@@ -291,11 +291,13 @@ pipe rule consumes unnamed.
 The wrappers' patterns with look-around: BCRED's row-number strip (a look-behind; rewritten as the optional
 `(?:\s+\d{1,2})?` after a lazy issuer), Ares' doubled-instrument strip (a look-ahead that deletes text: not a split, and
 L3 must rebuild the label, so not loaded), BCRED's JV alternatives (JV rows are not published) and Apollo's 733 pairs
-(owner: a test set for L8). `pytests/test_label_split_rules.py` runs the old BCRED form in Python `re` and the new one
-on the same labels: they agree on eight. **They differ on four, each listed in the test with its reason:** the old form
-refuses `CLO 3` (the new consumes the number; `int_label` holds it because the page prints it), and strips a number
-attached to `Inc.` or `LLC` and the comma before a number (the new needs a space; `int_label` locates the number). The
-brief asked for agreement on every example. That is not met for these four; it is stated, not tuned away.
+(owner: a test set for L8). The first build compared the old BCRED form with the new one in a pytest (agree on eight, differ
+on four); SUPERSEDED in fix round 1: the row number left the patterns (ruling 13), so there is no BCRED rewrite left to
+compare. The old-against-new comparison is now `tests/label_split_old_new_cut.sql`, on core text over every context; see fix
+rounds 1 and 2 below. **Not compared: an old pattern with look-around cannot run in RE2, so two funds' `issuer_name_strip_re`
+are skipped. BCRED's (row-number and JV alternatives): 51,411 of its 51,411 contexts, whose old cut is the generic ' - '
+split without the strip. Apollo's (733 brand pairs, a look-ahead): 7,929 of 7,929; its instrument is compared up to the rate
+text and its issuer is not (head cut at the printed headings).**
 
 ### Tests added
 
@@ -303,7 +305,7 @@ brief asked for agreement on every example. That is not met for these four; it i
 |---|---|---|
 | `label_split_one_rule` | every published label fits at most one fund rule; where no fund rule covers the date, the default fits exactly once | 0: a label with two readings is cut by whichever rule is read first |
 | `label_split_examples` | each example agrees with the pattern in DuckDB, a must-match example has a non-empty first part, examples on both sides, `valid_from` set, no overlap per fund and format | 0 |
-| `baseline_label_split_no_fit` | labels a rule covers by date and no rule fits | 51 (measured, listed above) |
+| `baseline_label_split_no_fit` | labels a rule covers by date and no rule fits | 56 (measured on core text, listed above; 51 at the first build) |
 | `fund_rule_label_examples` (edited) | skips `label_split` rules (their pattern is in the parameter) | 0 |
 | pytest `test_label_split_rules.py` | what the loader accepts and refuses; old and new forms of the BCRED row number; the five wrapper copies load and hold no look-around; the generator changes nothing. False positives: a pipe label does not fit a comma rule and the reverse, a third pipe segment that is not an affiliation, a tail with no instrument word | each case |
 | pytest in `test_accepted_rules_generator.py` | a rate regeneration keeps a `label_split` entry | exact |
@@ -321,7 +323,7 @@ brief asked for agreement on every example. That is not met for these four; it i
 ### Build and checks
 
 Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1198 WARN=132 ERROR=0 TOTAL=1330` (before the task:
-1,188 / 131 / 0 / 1,319; the one new warning is `baseline_label_split_no_fit`, 51). Python tests: 240 passed (194 before).
+1,188 / 131 / 0 / 1,319; the one new warning is `baseline_label_split_no_fit`, 51 at the first build, 56 since fix round 1). Python tests: 240 passed (194 before).
 `accepted_rules_to_wrappers.py --check` and `label_split_rules_to_wrappers.py --check` report no change. CI fixture build
 passed (`warehouse/ci/run_fixture_build.py`; its labels are covered by no fund rule, so the default applies).
 
@@ -531,3 +533,31 @@ Full build, fix round 1 (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27, on
   and rebuild tests). 253 pytests. CI fixture passed.
 - **What this cannot show.** An old cut and a new cut that agree can both be wrong; a case asserts the cut I believe is right, written
   by the same hand as the pattern. No page was read by a person.
+
+### Fix round 2 (L2)
+
+- **Reasons test their stated cause** (`tests/label_split_old_new_cut.sql`). `old_cut_inside_a_count`: hierarchy branch, a digit-comma-digit
+  in the core and in the new instrument text, the old issuer differs. `old_dash_cut_new_keeps_whole`: old cut at ' - ', old has an
+  instrument, new none, and the rule in force declares no ' - ' separator. `new_instrument_phrase_old_lacked`: old has no instrument and
+  the new instrument text begins with `Unsecured facility`, `Senior convertible notes`, `Series X units`, `Series X  Preferred|Common`
+  or `LLC  Interest` (two spaces). `number_before_dash_kept` as before. Everything else is `unexplained`. Ceilings are per fund and
+  reason (var `label_split_old_new_max`, keyed by cik): Ares 97 `old_cut_inside_a_count`; Blue Owl 108 `new_instrument_phrase_old_lacked`
+  and 40 `old_dash_cut_new_keeps_whole`; HPS 4 `number_before_dash_kept`. **Unexplained: 0** (`q_l2f2_unexplained.sql` lists none); no reason
+  was widened.
+- **Not compared (look-around).** BCRED's strip: 51,411 of 51,411 contexts; Apollo's strip: 7,929 of 7,929 (issuer not compared, see
+  above). Counts by `q_l2f_old_new_reason.sql` (`strip_skipped_contexts`, `all_contexts`).
+- **Ares digit-comma guard.** The first cases passed but the guard had a hole the new false positives found: "Acme 1,088,780 units" was cut
+  as issuer "Acme 1", instrument "088,780 units". The instrument text now cannot start with a digit or a space, so a comma inside a
+  count at the end of the issuer is not the cut. Cases: "Acme Corp 2, First lien senior secured loan" cuts after "Acme Corp 2"; "Foo
+  1,2 Holdings, Common stock"; "Foo, Warrant to purchase 1,088,780 units"; no-match: "Acme 1,088,780 units", "Acme, 1,088,780 units". Same
+  cases in pytest. The old-against-new counts are unchanged (Ares 97).
+- **Blue Owl tail.** Real instrument texts cut by the comma rule that END in a legal-form word (LLC, Inc, Corp, L.P., Ltd, Limited, Holdings,
+  Company, Co, plc, S.A., B.V., GmbH, Partners, Trust, Fund): **0** of the cut labels (`q_l2f2_bo_legal_tail.sql`).
+  So a guard removes no correct cut and was added: the text after a phrase may be empty or must END in an instrument noun (the last words
+  of every cut instrument text, `q_l2f2_bo_last_word.sql`: loan, units, interest(s), stock, notes, equity, facility, warrants, investment, shares;
+  plus debt and a tranche letter A-D, "term loan B"). "Foo, Preferred Stock Holdings LLC", "Foo, Common Units Corp", "Foo, Senior Secured
+  Capital Inc.", "Foo, Class A Units Holdings Ltd." are one issuer each (cases and pytest). Old-against-new unchanged (108 / 40).
+  A limit: a name that ends in an instrument noun after a phrase ("Foo, Common Units Fund Loan") still cuts.
+- **Sweep.** Ceiling 51 to 56 and the outcome and fit counts of section 2 refreshed on core text (`q_l2f2_rule_totals.sql`, `q_l2_rule_outcome.sql`):
+  Ares comma 18,344 fits, pipe 2,812; Blue Owl pipe 3,377, fit exactly one 10,522, covered but not fit 5; the superseded BCRED look-around
+  comparison is marked.

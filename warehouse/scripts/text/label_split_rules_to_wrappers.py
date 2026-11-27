@@ -37,7 +37,9 @@ ARES, BCRED, BLUE_OWL, APOLLO, HPS = CIKS[0], CIKS[1], CIKS[2], CIKS[3], CIKS[4]
 ARES_WORDS = (r"loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?"
               r"|membership|preferred|common|partnership|participation rights")
 # A comma inside a number ("1,088,780 units") does not end the instrument text. DuckDB has no look-ahead, so the digit
-# on each side of the comma is consumed with it: backtracking gives the same cut as a look-ahead would.
+# on each side of the comma is consumed with it: backtracking gives the same cut as a look-ahead would. The instrument
+# text does not START with a digit, so the comma inside a count at the end of the issuer ("Acme 1,088,780 units") is not
+# the cut comma either; an issuer that ends in a digit before ", " ("Acme Corp 2, First lien ...") is cut as before.
 ARES_CHUNK = r"(?:[^,|]|\d,\d)"
 # Blue Owl's instrument phrases (dispatch.issuer_name_strip_re of its wrapper), each required to be a real instrument
 # phrase (controller ruling 14): a bare "senior", "unsecured", "common", "preferred", "class" or "series" does not cut,
@@ -59,6 +61,13 @@ BLUE_OWL_PHRASES = (
     r"|specialty\s+finance\s+(?:equity|debt)"
     r"|partnership\s+units?"
 )
+# What text after a phrase may follow: nothing (the phrase is the instrument), or text that ENDS in an instrument noun,
+# optionally followed by a tranche letter ("term loan B"). So "Foo, Preferred Stock Holdings LLC" and "Foo, Common Units
+# Corp" are one issuer each: their tail ends in a legal form. The nouns are the last words of every instrument text the
+# rule cut in the labels (q_l2f2_bo_last_word.sql: loan, units, interest(s), stock, notes, equity, facility, warrants,
+# investment, shares) and "debt" (the phrase Specialty finance debt). No real instrument text ended in a legal-form word
+# (q_l2f2_bo_legal_tail.sql: 0), so the guard removes no correct cut.
+BLUE_OWL_END = r"loans?|units?|interests?|stock|notes?|equity|facility|warrants?|investment|shares?|debt"
 # Apollo's lien phrases (staging.hierarchy_instrument_re of its wrapper; "Frist" is a typo the filer made)
 APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured\s+Debt|Subordinated\s+Debt"
                r"|Secured\s+Debt|Common\s+Equity|Preferred\s+Equity|First\s+Lien")
@@ -91,7 +100,7 @@ def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match,
 RULES = {
     ARES: [
         rule("comma", "2022-09-30", "",
-             rf"(?i)(?P<issuer>.+?)\s*,\s*(?P<instrument_text>{ARES_CHUNK}*(?:{ARES_WORDS}){ARES_CHUNK}*)",
+             rf"(?i)(?P<issuer>.+?)\s*,\s*(?P<instrument_text>(?:[^,|\d\s]{ARES_CHUNK}*)?(?:{ARES_WORDS}){ARES_CHUNK}*)",
              ["issuer", "instrument_text"], [","],
              [case("Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
                    issuer="Centric Brands LLC and Centric Brands GP LLC", instrument_text="First lien senior secured loan"),
@@ -105,8 +114,15 @@ RULES = {
               case("Nordic Ferry Infrastructure AS, Senior subordinated loan",
                    issuer="Nordic Ferry Infrastructure AS", instrument_text="Senior subordinated loan"),
               case("Acme Corp, Warrant to purchase up to 1,088,780 units",
-                   issuer="Acme Corp", instrument_text="Warrant to purchase up to 1,088,780 units")],
+                   issuer="Acme Corp", instrument_text="Warrant to purchase up to 1,088,780 units"),
+              # false positives of the digit-comma guard: an issuer that ends in a digit before the comma, a comma
+              # between digits inside the issuer, and a count that begins the instrument
+              case("Acme Corp 2, First lien senior secured loan", issuer="Acme Corp 2",
+                   instrument_text="First lien senior secured loan"),
+              case("Foo 1,2 Holdings, Common stock", issuer="Foo 1,2 Holdings", instrument_text="Common stock"),
+              case("Foo, Warrant to purchase 1,088,780 units", issuer="Foo", instrument_text="Warrant to purchase 1,088,780 units")],
              ["ACAS Equity Holdings Corporation | Common stock",
+              "Acme 1,088,780 units", "Acme, 1,088,780 units",
               "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
               "Doxim Inc. First lien senior secured loan",
               "Acme Holdings, LLC"],
@@ -141,7 +157,7 @@ RULES = {
     ],
     BLUE_OWL: [
         rule("comma", "2023-03-31", "2026-03-31",
-             rf"(?i)(?P<issuer>[^|]+?)(?:\s*,\s*(?P<instrument_text>(?:{BLUE_OWL_PHRASES})\b[^,|]*|warrants?(?:\s+(?:to|for)\s+[^,|]*)?))?",
+             rf"(?i)(?P<issuer>[^|]+?)(?:\s*,\s*(?P<instrument_text>(?:{BLUE_OWL_PHRASES})\b(?:[^,|]*\b(?:{BLUE_OWL_END})(?:\s+[a-d])?)?|warrants?(?:\s+(?:to|for)\s+[^,|]*)?))?",
              ["issuer", "instrument_text"], [","],
              [case("AlphaSense, Inc., First lien senior secured delayed draw term loan", issuer="AlphaSense, Inc.",
                    instrument_text="First lien senior secured delayed draw term loan"),
@@ -158,6 +174,10 @@ RULES = {
               case("Baz Capital, Common Holdings Inc.", issuer="Baz Capital, Common Holdings Inc."),
               case("Qux, Class Action Fund LP", issuer="Qux, Class Action Fund LP"),
               case("Acme, Warrants Holdings Corp", issuer="Acme, Warrants Holdings Corp"),
+              case("Foo, Preferred Stock Holdings LLC", issuer="Foo, Preferred Stock Holdings LLC"),
+              case("Foo, Common Units Corp", issuer="Foo, Common Units Corp"),
+              case("Foo, First lien senior secured delayed draw term loan B", issuer="Foo",
+                   instrument_text="First lien senior secured delayed draw term loan B"),
               case("Foo Capital, Warrants", issuer="Foo Capital", instrument_text="Warrants"),
               case("Quux Holdings, Senior convertible notes", issuer="Quux Holdings",
                    instrument_text="Senior convertible notes")],

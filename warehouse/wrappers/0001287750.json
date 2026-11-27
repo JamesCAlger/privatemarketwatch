@@ -697,7 +697,7 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>.+?)\\s*,\\s*(?P<instrument_text>(?:[^,|]|\\d,\\d)*(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)(?:[^,|]|\\d,\\d)*)",
+        "pattern": "(?i)(?P<issuer>.+?)\\s*,\\s*(?P<instrument_text>(?:[^,|\\d\\s](?:[^,|]|\\d,\\d)*)?(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)(?:[^,|]|\\d,\\d)*)",
         "parts": [
           "issuer",
           "instrument_text"
@@ -749,6 +749,27 @@
               "issuer": "Acme Corp",
               "instrument_text": "Warrant to purchase up to 1,088,780 units"
             }
+          },
+          {
+            "label": "Acme Corp 2, First lien senior secured loan",
+            "parts": {
+              "issuer": "Acme Corp 2",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Foo 1,2 Holdings, Common stock",
+            "parts": {
+              "issuer": "Foo 1,2 Holdings",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo, Warrant to purchase 1,088,780 units",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "Warrant to purchase 1,088,780 units"
+            }
           }
         ]
       },
@@ -760,10 +781,15 @@
         "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
         "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
         "Nordic Ferry Infrastructure AS, Senior subordinated loan",
-        "Acme Corp, Warrant to purchase up to 1,088,780 units"
+        "Acme Corp, Warrant to purchase up to 1,088,780 units",
+        "Acme Corp 2, First lien senior secured loan",
+        "Foo 1,2 Holdings, Common stock",
+        "Foo, Warrant to purchase 1,088,780 units"
       ],
       "label_examples_no_match": [
         "ACAS Equity Holdings Corporation | Common stock",
+        "Acme 1,088,780 units",
+        "Acme, 1,088,780 units",
         "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
         "Doxim Inc. First lien senior secured loan",
         "Acme Holdings, LLC"

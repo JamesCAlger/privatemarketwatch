@@ -1,17 +1,23 @@
--- Text slice L task L2 fix round 1 (controller ruling 13 and the review): the cut of each label_split rule against the cut
--- of the pattern it was restated from. The OLD cut is production's pattern in the wrapper copy (staging.hierarchy_extract,
--- dispatch.issuer_name_strip_re and the generic pipe and ' - ' splits, applied in production's order, as
--- scripts/text/q_l0_wrapper_patterns.sql applied them to the label) run on the label's CORE text; the NEW cut is
--- int_label_part (issuer and instrument_text). Over EVERY context of a fund that a fund rule reads, not only published
--- positions. A label where the two cuts differ is given a reason; each reason has a ceiling (var label_split_old_new_max,
--- keyed by reason; no key is ceiling 0, so `unexplained` is always 0). The test fails if a reason rises over its ceiling.
---   old_cut_inside_a_count            the old last-comma cut splits a count ("124,300 shares"); the new pattern does not
---   old_dash_cut_new_keeps_whole      the old generic split cuts at ' - ' where the new format has no dash cut
---   new_instrument_phrase_old_lacked  the new rule cuts an instrument phrase the old strip did not list (Unsecured facility)
+-- Text slice L task L2 fix rounds 1 and 2: the cut of each label_split rule against the cut of the pattern it was restated
+-- from. The OLD cut is production's pattern in the wrapper copy (staging.hierarchy_extract, dispatch.issuer_name_strip_re and
+-- the generic pipe and ' - ' splits, applied in production's order, as scripts/text/q_l0_wrapper_patterns.sql applied them to
+-- the label) run on the label's CORE text; the NEW cut is int_label_part (issuer and instrument_text). Over EVERY context of a
+-- fund that a fund rule reads, not only published positions. A label where the two cuts differ is given the reason whose
+-- STATED CAUSE it meets; a difference that meets none is `unexplained`. Each (fund, reason) has a ceiling (var
+-- label_split_old_new_max, keyed by cik then reason; no key is ceiling 0, so `unexplained` is 0 unless a measured count is
+-- named in the var and listed by scripts/text/q_l2f2_unexplained.sql). The test fails if a count rises over its ceiling.
+--   old_cut_inside_a_count            the old last-comma cut lands inside a count (a comma between two digits) that the new
+--                                     pattern keeps whole in the instrument text
+--   old_dash_cut_new_keeps_whole      the old cut was at ' - ', old has an instrument, new has none, and the rule in force
+--                                     declares no ' - ' separator
+--   new_instrument_phrase_old_lacked  old has no instrument and the new instrument text begins with a phrase the old strip did not
+--                                     list: Unsecured facility, Senior convertible notes, Series X units, "Series X  Preferred" and
+--                                     "LLC  Interest" with two spaces
 --   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
--- Skipped, by what RE2 cannot run: an old pattern with look-around (one fund's strip, a row-number pattern that is now
--- int_label's) and the industry placeholder in the head rule's issuer pattern (that fund's head is cut at the printed
--- headings, owner 2026-11-27): its issuer is not compared, its instrument is, up to the rate text.
+-- NOT COMPARED (what RE2 cannot run): an old pattern with look-around is skipped: one fund's issuer_name_strip_re (its row
+-- number alternatives and JV labels), so that fund's old cut here is the generic ' - ' split without the strip; the count of
+-- its contexts is in the baseline doc. The industry placeholder in the head rule's issuer pattern is not run either (that
+-- fund's head is cut at the printed headings, owner 2026-11-27): its issuer is not compared, its instrument is, up to the rate text.
 -- What this cannot show: that either cut is right. Two cuts can agree and both be wrong.
 {{ config(enabled=not var('ci_fixture', false)) }}
 with w as (
@@ -26,9 +32,9 @@ with w as (
     where json_valid(content) and json_extract_string(content, '$.cik') is not null
 )
 , c as (
-    select r.accession, r.context_id, r.cik, r.report_date, trim(r.core) as c, w.*
+    select r.accession, r.context_id, r.cik, r.report_date, r.rule_id, trim(r.core) as c, w.*
         , w.strip_re is not null and not regexp_matches(w.strip_re, '\(\?[=!<]') as strip_ok
-    from int_label_read r join w on w.cik = r.cik
+    from {{ ref('int_label_read') }} r join w on w.cik = r.cik
     where r.status = 'fund'
 )
 , b1 as (
@@ -53,7 +59,7 @@ with w as (
     from b2
 )
 , old as (
-    select accession, context_id, cik, report_date, c, branch
+    select accession, context_id, cik, report_date, rule_id, c, branch, strip_re is not null and not strip_ok as strip_skipped
         , case when iss_re like '%MSD_INDUSTRY_LABELS%' and branch = 'hierarchy' then null else nullif(iss2, '') end as old_issuer
         , nullif(case when moved <> '' and ins1 = '' then moved when moved <> '' then moved || ' ' || ins1 else ins1 end, '') as old_instr
         , iss_re like '%MSD_INDUSTRY_LABELS%' and branch = 'hierarchy' as head_rule
@@ -63,22 +69,33 @@ with w as (
     select p.accession, p.context_id
         , max(p.text) filter (where p.part = 'issuer') as new_issuer
         , max(p.text) filter (where p.part = 'instrument_text') as new_instr
-    from int_label_part p
-    join stg_reading_rule s on s.rule_id = p.rule_id and s.action = 'label_split'
+    from {{ ref('int_label_part') }} p
+    join {{ ref('stg_reading_rule') }} s on s.rule_id = p.rule_id and s.action = 'label_split'
     group by 1, 2
 )
 , j as (
     select o.*, n.new_issuer, n.new_instr
+        , json_extract_string(s.parameter, '$.separators') as seps
         , regexp_replace(o.old_instr, '(?i)\s+(?:Interest\s+Rate|Maturity\s+Date)\s.*$', '') as old_instr_cut
     from old o join new n on n.accession = o.accession and n.context_id = o.context_id
+    left join {{ ref('stg_reading_rule') }} s on s.rule_id = o.rule_id and s.action = 'label_split'
 )
 , d as (
     select j.*
         , case
-            when branch = 'hierarchy' and regexp_matches(c, '\d,\d') and new_instr is not null and old_issuer is distinct from new_issuer
+            -- stated cause 1: the old last-comma cut lands inside a count (a comma between two digits) that the new cut keeps whole
+            when branch = 'hierarchy' and regexp_matches(c, '\d,\d') and new_instr is not null
+                 and regexp_matches(new_instr, '\d,\d') and old_issuer is distinct from new_issuer
                 then 'old_cut_inside_a_count'
-            when branch = 'dash' and new_instr is null and old_instr is not null then 'old_dash_cut_new_keeps_whole'
-            when old_instr is null and new_instr is not null then 'new_instrument_phrase_old_lacked'
+            -- stated cause 2: the old cut was at a dash and the rule in force declares no dash separator
+            when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
+                 and strpos(coalesce(seps, ''), ' - ') = 0
+                then 'old_dash_cut_new_keeps_whole'
+            -- stated cause 3: the new instrument text begins with a phrase the old strip did not list (named below)
+            when old_instr is null and new_instr is not null
+                 and regexp_matches(new_instr, '(?i)^(?:unsecured\s+facility|senior\s+convertible\s+notes?|series\s+[a-z0-9-]+\s+units?|series\s+[a-z0-9-]+\s{2,}(?:preferred|common)|llc\s{2,}interest)')
+                then 'new_instrument_phrase_old_lacked'
+            -- stated cause 4: the old strip removed a number before ' - '; int_label locates a trailing number only
             when branch = 'dash' and regexp_replace(new_issuer, '\s+\d{1,2}$', '') = old_issuer and new_instr is not distinct from old_instr
                 then 'number_before_dash_kept'
             else 'unexplained'
@@ -89,10 +106,10 @@ with w as (
 )
 , ceiling as (
     select * from (values
-    {% for k, v in var('label_split_old_new_max').items() %}('{{ k }}', {{ v }}){% if not loop.last %}, {% endif %}{% endfor %}
-    ) t(reason, ceiling)
+    {% set ns = namespace(rows=[]) %}{% for cik, reasons in var('label_split_old_new_max').items() %}{% for k, v in reasons.items() %}{% set ns.rows = ns.rows + ["('" ~ cik ~ "', '" ~ k ~ "', " ~ v ~ ")"] %}{% endfor %}{% endfor %}{{ ns.rows | join(', ') }}
+    ) t(cik, reason, ceiling)
 )
-select d.reason, count(*) as differs, coalesce(any_value(c.ceiling), 0) as ceiling, any_value(d.c) as example
-from d left join ceiling c on c.reason = d.reason
-group by d.reason
+select d.cik, d.reason, count(*) as differs, coalesce(any_value(c.ceiling), 0) as ceiling, any_value(d.c) as example
+from d left join ceiling c on c.cik = d.cik and c.reason = d.reason
+group by d.cik, d.reason
 having count(*) > coalesce(any_value(c.ceiling), 0)
