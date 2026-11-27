@@ -991,6 +991,11 @@ one finding per fund, constraint and rule with a stable id; the decisions table 
 2. Is a PIK dividend on preferred stock an all-in rate (893 Ares rows)? Recommendation: decide in slice C.
 3. Push of the commits after aa94b332.
 
+Owner's answers, 2026-11-27: item 1, three fields as for rates: `spread` (total margin), `spread_cash`,
+`pik_spread`; a PIK margin over a reference rate is `pik_spread`. Not built: it is task L0 of
+`2026-11-26-text-slice-l-plan.md`. Item 2: decide in slice C. Item 3: the slice L plan commit `e7b48323` and this
+record are committed, not pushed.
+
 ### Measured, not built
 
 - Row roles against the printed row label (`scripts/text/q_k_role_page.sql`): no position sits on a row labelled

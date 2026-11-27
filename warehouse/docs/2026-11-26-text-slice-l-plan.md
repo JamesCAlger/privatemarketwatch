@@ -147,7 +147,113 @@ Flag (medium; listed, never block, never change a value):
 N6 and N7 belong to K9 (class against amounts) once slice C supplies the class; in L they run on words only, as a
 count.
 
+## Owner decisions of 2026-11-27 (slice R items, answered before L starts)
+
+| Item | Owner's answer | What it changes |
+|---|---|---|
+| Spread and the PIK margin | Three fields, the same logic as rates: `spread` (the total margin, cash plus PIK), `spread_cash`, `pik_spread` | Task L0 below. Today `int_text_rate_read` holds the cash margin as `spread` and stores a PIK margin over a reference rate as a PIK rate |
+| PIK dividend on preferred stock as an all-in rate (893 Ares rows) | Decide in slice C | Nothing now. The 893 values stay as read, grade as today, and are listed at the opening of slice C |
+
+Task L0 (before L1; a slice R change, built and reviewed as a slice R fix round):
+
+- `spread` = `spread_cash` + `pik_spread` where both are read; where only one margin is printed, `spread` equals it
+  and the other is empty, not zero.
+- New hard constraint beside K1 to K3: the two legs add to the total (as the legs check for rates).
+- A PIK margin printed over a reference rate ("S+# PIK") is `pik_spread`.
+- Measure, do not assume: `cmp_rate` on spread before and after. The 152 differences with production were all
+  attributed to this definition; the count left after the change is reported with a cause each.
+- Not decided by the owner, my reading, to confirm: on a row whose PIK margin sits over a reference rate, `pik_rate`
+  (the PIK leg of the all-in rate) is left as it is read today until the count above is in. Whether the reference
+  rate itself is paid in cash or in kind is not printed on most of these rows.
+
 ## Owner questions
+
+Three change what is built and need an answer before L starts (1, 2, 8). The other six can run on the
+recommendation and be changed later at the cost of one model edit and a rebuild; they are listed so the owner can
+overrule, not because the build waits on them.
+
+### Needed before the build
+
+**Question 1. Which source leads for issuer and instrument: the printed page or the label?**
+
+- The two differ on 646 issuers (Ares 209, BCRED 93, Blue Owl 220, Apollo 102, HPS 22) of about 63,700 positions.
+- Page leads: the published name is the cell printed that quarter. The label value is held beside it and every
+  difference is a finding. Example: BCRED label "Reverb Buyer, Inc.", page "Radnet, Inc."; the page name is
+  published.
+- Label leads: the published name is the XBRL member's name, as production does today, and production's 409 issuer
+  corrections and 202 relabels are still needed each quarter.
+- Evidence: production's own corrections side with the page on 494 of 513; the 202 Blue Owl relabels equal the page
+  on 199.
+- Risk if the page leads: a carried issuer taken from the wrong row above. Measured signal: 151 of 12,463 Ares
+  carried issuers do not match the start of the label; not examined one by one. They would be findings, not silent.
+- What this does not decide: which text matching across quarters uses. L keeps the filed label whole
+  (`label_filed`) and its row number, so a matcher can use either. (A separate check of what production's matcher
+  uses was started 2026-11-27.)
+- Recommendation: the page, for all five funds.
+
+**Question 2. Hold the issuer as printed, or normalised?**
+
+- As printed: "Hercules Borrower, LLC (dba The Vincit Group)" stays exactly so; only footnote marks are removed.
+  A difference with production in case, punctuation or "&" against "and" is counted as `convention`, not an error.
+- Normalised: L would strip legal forms, casing and "dba" text. That is the work position identity already does
+  with its own key, so two normalisations would exist and could disagree.
+- Consequence of "as printed": the same company can appear under two spellings across funds or quarters in this
+  field. Grouping by company must use the identity key, not this text.
+- Recommendation: as printed.
+
+**Question 8. BCRED and HPS print no instrument column. What goes in `instrument_text`?**
+
+- These two funds print the kind of instrument as a section heading ("First Lien Debt"), not on the row. 1,823
+  BCRED and 307 HPS cells print "Issuer - Instrument" in the one cell.
+- Option a (recommended): `instrument_text` holds only the text after " - " where the cell prints it, and is empty
+  on the other rows (about 13,700 BCRED and 8,100 HPS positions). The class and lien come from the heading in
+  slice C.
+- Option b: copy the section heading into `instrument_text` now. The field is then filled, but it mixes two things
+  (a row's own text and a heading whose meaning slice C has not yet decided), and a wrong parent heading would put
+  the wrong instrument on every row beneath it.
+- Consequence of a: until slice C, most BCRED and HPS rows show no instrument in this field. Production shows the
+  same today (instrument filled on 1,805 of 15,499 BCRED rows, 353 of 8,442 HPS rows).
+
+### Can run on the recommendation
+
+**Question 3. A pass mark for agreement between page and label?**
+
+- Recommendation: none. Report the share per fund and quarter; every disagreement is a finding.
+- A fund whose agreement falls by more than 2 points in a quarter is listed for the owner as a sign the filing's
+  format changed. The 2 points is a first setting, not measured; today's shares are 93.0% (Apollo) to 99.7% (HPS).
+- The alternative, a hard bar, would stop a fund's build when a filer renames members, which is the label's fault
+  and not the reading's.
+
+**Question 4. Cases where production's cut is wrong and L's is right.**
+
+- Example: HPS "Cadence - Southwick, Inc." is one company; production cuts it into issuer "Cadence". Blue Owl
+  2026-06-30: production's instrument reads "Non-Affiliated Issuer First lien ...".
+- Recommendation: cause `old_wrong` in the comparison, each case listed with its label and printed cell, so the
+  owner can see them. Nothing is changed in production.
+
+**Question 5. "(fka ...)" and "(dba ...)" inside the printed issuer.**
+
+- Recommendation: keep inside `issuer`, as printed. Splitting the former or trading name into its own field is a
+  later choice and loses nothing if deferred.
+
+**Question 6. The trailing row number in BCRED, HPS, Ares and Blue Owl labels ("Kaseya, Inc. 2").**
+
+- It is the filer's way of telling apart two positions in one issuer. It is not printed on the page.
+- Recommendation: its own part (`row_number`), never compared with the page, never part of the issuer.
+
+**Question 7. Apollo's 733 "brand before legal name" pairs and its industry list in the wrapper.**
+
+- Production needs them to cut Apollo's label. The page prints brand and industry as headings, so the page reading
+  does not need them.
+- Recommendation: do not load them as rules; keep them as a test set (the page reading of the two headings should
+  reproduce them, and the misses are listed).
+
+**Question 9. The 3 relabels the page does not reproduce, and the 213 corrections keyed by label text.**
+
+- Recommendation: examined one by one in task L8. Applied where the printed line supports them, otherwise listed
+  for the owner with the printed line beside the correction.
+
+Short form of the nine, as first written:
 
 | # | Question | Recommendation |
 |---|---|---|
