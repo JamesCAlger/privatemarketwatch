@@ -174,6 +174,9 @@ overrule, not because the build waits on them.
 
 ### Needed before the build
 
+Owner's answers, 2026-11-27: question 1, the page leads; question 2, as printed ("we can add unique identities
+later"); question 8, option a. Questions 3 to 7 and 9 are not yet answered.
+
 **Question 1. Which source leads for issuer and instrument: the printed page or the label?**
 
 - The two differ on 646 issuers (Ares 209, BCRED 93, Blue Owl 220, Apollo 102, HPS 22) of about 63,700 positions.

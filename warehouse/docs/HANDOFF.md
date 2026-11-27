@@ -996,6 +996,12 @@ Owner's answers, 2026-11-27: item 1, three fields as for rates: `spread` (total 
 `2026-11-26-text-slice-l-plan.md`. Item 2: decide in slice C. Item 3: the slice L plan commit `e7b48323` and this
 record are committed, not pushed.
 
+Slice L, owner's answers 2026-11-27 (plan questions 1, 2, 8): the page leads for issuer and instrument; the issuer
+is held as printed (unique identities later); BCRED and HPS `instrument_text` only from the " - " text in the cell.
+Questions 3 to 7 and 9 open; no go to build yet. Production's matcher was read the same day (not measured): the
+label is an exact key within a filing and, through `position_key`, in one cross-quarter tier with no maturity veto;
+the other tiers use the issuer name cut from the label. Raw-label stability across quarters has never been measured.
+
 ### Measured, not built
 
 - Row roles against the printed row label (`scripts/text/q_k_role_page.sql`): no position sits on a row labelled
