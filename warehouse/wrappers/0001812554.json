@@ -1228,7 +1228,7 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:firs?t?[\\s-]lien|second[\\s-]lien|senior|unsecured|subordinated|perpetual preferred|preferred|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common)|class\\s+[a-z0-9-]+|common|lp interest|l\\.p\\. interest|llc interest|limited partner interest|specialty finance|warrants?|partnership units|extended series\\s+[a-z0-9-]+\\s+warrants)\\b[^,|]*?))?(?:\\s*,?\\s*\\d{1,2})?",
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:(?:firs?t?|second)[\\s-]lien\\s+(?:senior\\s+)?secured|senior\\s+(?:secured|convertible\\s+notes?|(?:[a-d]\\s+)?preferred)|unsecured\\s+(?:notes?|facility)|subordinated\\s+(?:floating\\s+rate|notes?|debt)|perpetual\\s+preferred|preferred\\s+(?:stock|equity|units?|shares?)|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common|units?)|extended\\s+series\\s+[a-z0-9-]+\\s+warrants?|class\\s+[a-z0-9-]+\\s+(?:common|preferred|units?|interests?)|common\\s+(?:units?|equity|stock)|(?:lp|l\\.p\\.|llc)\\s+interests?|limited\\s+partner\\s+interests?|specialty\\s+finance\\s+(?:equity|debt)|partnership\\s+units?)\\b[^,|]*|warrants?(?:\\s+(?:to|for)\\s+[^,|]*)?))?",
         "parts": [
           "issuer",
           "instrument_text"
@@ -1237,20 +1237,107 @@
           ","
         ],
         "format": "comma",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "AlphaSense, Inc., First lien senior secured delayed draw term loan",
+            "parts": {
+              "issuer": "AlphaSense, Inc.",
+              "instrument_text": "First lien senior secured delayed draw term loan"
+            }
+          },
+          {
+            "label": "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan",
+            "parts": {
+              "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
+            "parts": {
+              "issuer": "Mario Midco Holdings, Inc. (dba Len the Plumber)",
+              "instrument_text": "Unsecured facility"
+            }
+          },
+          {
+            "label": "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
+            "parts": {
+              "issuer": "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers)",
+              "instrument_text": "Series A  Preferred Stock"
+            }
+          },
+          {
+            "label": "Zoro TopCo, Inc.",
+            "parts": {
+              "issuer": "Zoro TopCo, Inc."
+            }
+          },
+          {
+            "label": "Foo, Senior Holdings LLC",
+            "parts": {
+              "issuer": "Foo, Senior Holdings LLC"
+            }
+          },
+          {
+            "label": "Bar, Unsecured Creditors Trust",
+            "parts": {
+              "issuer": "Bar, Unsecured Creditors Trust"
+            }
+          },
+          {
+            "label": "Baz Capital, Common Holdings Inc.",
+            "parts": {
+              "issuer": "Baz Capital, Common Holdings Inc."
+            }
+          },
+          {
+            "label": "Qux, Class Action Fund LP",
+            "parts": {
+              "issuer": "Qux, Class Action Fund LP"
+            }
+          },
+          {
+            "label": "Acme, Warrants Holdings Corp",
+            "parts": {
+              "issuer": "Acme, Warrants Holdings Corp"
+            }
+          },
+          {
+            "label": "Foo Capital, Warrants",
+            "parts": {
+              "issuer": "Foo Capital",
+              "instrument_text": "Warrants"
+            }
+          },
+          {
+            "label": "Quux Holdings, Senior convertible notes",
+            "parts": {
+              "issuer": "Quux Holdings",
+              "instrument_text": "Senior convertible notes"
+            }
+          }
+        ]
       },
       "valid_from": "2023-03-31",
       "valid_to": "2026-03-31",
-      "evidence": "Blue Owl's comma format: the issuer is the text before the first comma that is followed by an instrument starter (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no instrument is the whole issuer, as production reads it ('whole + strip'). Widened by two starters the data needs ('senior', 'unsecured'). First quarter 2023-03-31; last quarter it appears 2026-03-31 (3 labels, q_l2_rule_fit.sql); no label of 2025-12-31 holds it. docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Blue Owl's comma format on the core text: the issuer is the text before the first comma that is followed by an instrument phrase (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no such phrase is the whole issuer, as production reads it ('whole + strip'). Controller ruling 14: every phrase is a real instrument phrase, so a bare 'Senior', 'Unsecured', 'Common', 'Class' or 'Series' after a comma does not cut. First quarter 2023-03-31; last quarter it appears 2026-03-31. docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
-        "AlphaSense, Inc., First lien senior secured delayed draw term loan 1",
-        "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan 1",
+        "AlphaSense, Inc., First lien senior secured delayed draw term loan",
+        "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan",
         "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
         "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
-        "Zoro TopCo, Inc. 1"
+        "Zoro TopCo, Inc.",
+        "Foo, Senior Holdings LLC",
+        "Bar, Unsecured Creditors Trust",
+        "Baz Capital, Common Holdings Inc.",
+        "Qux, Class Action Fund LP",
+        "Acme, Warrants Holdings Corp",
+        "Foo Capital, Warrants",
+        "Quux Holdings, Senior convertible notes"
       ],
       "label_examples_no_match": [
-        "Acrisure, LLC | First lien senior secured loan | Non-Affiliated Issuer",
+        "Acrisure, LLC | First lien senior secured loan",
         "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan"
       ]
     },
@@ -1258,29 +1345,44 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?:(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))\\s+)?(?P<instrument_text>[^|]+?)(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
         "parts": [
           "issuer",
-          "instrument_text",
-          "affiliation_marker"
+          "instrument_text"
         ],
         "separators": [
           "|"
         ],
         "format": "pipe",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
+            "parts": {
+              "issuer": "Jellyfish US Finco, Inc. (dba JTC)",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "25CXBFS SCSP (dba Xplor) | Limited Partner Interest",
+            "parts": {
+              "issuer": "25CXBFS SCSP (dba Xplor)",
+              "instrument_text": "Limited Partner Interest"
+            }
+          }
+        ]
       },
       "valid_from": "2025-12-31",
-      "evidence": "Blue Owl's pipe format: issuer, pipe, instrument, then an optional pipe and affiliation phrase (wording changes at 2026-06-30), then an optional row number; five labels of 2026-06-30 put the affiliation phrase before the instrument, which the pattern consumes (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). From 2025-12-31 as the brief says. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Blue Owl's pipe format on the core text: issuer, pipe, instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). From 2025-12-31 as the brief says. Five labels of 2026-06-30 put the affiliation phrase before the instrument with no pipe between the issuer and the instrument ('VCI Asset Holdings LLC |Non-Affiliated Issuer First lien ...'): once int_label cuts the segment out, the core has no separator, and a cut on an instrument word alone would be a guess, so they stay unparsed (task L6). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
-        "25CXBFS SCSP (dba Xplor) | Limited Partner Interest | Non-Affiliated Issuer",
-        "Advancion Holdings, LLC (fka Aruba Investments Holdings, LLC) | First lien senior secured loan | Non-Affiliated Issuer 1"
+        "25CXBFS SCSP (dba Xplor) | Limited Partner Interest"
       ],
       "label_examples_no_match": [
         "EOS Finco S.A.R.L (dba Netceed), First lien senior secured delayed draw term loan",
         "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan | Smith and Sons",
-        "Jellyfish US Finco, Inc. (dba JTC)"
+        "Jellyfish US Finco, Inc. (dba JTC)",
+        "VCI Asset Holdings LLC First lien senior secured loan"
       ]
     }
   ]

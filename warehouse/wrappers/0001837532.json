@@ -1949,32 +1949,68 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<head>.+?)(?:\\s+(?P<marker>(?:Investment|Security)\\s+Type|Type))?\\s+(?P<instrument_text>(?:(?:First|Frist|Second)\\s+Li(?:en|ne)\\s+Secured\\s+Debt|Unsecured\\s+Debt|Subordinated\\s+Debt|Secured\\s+Debt|Common\\s+Equity|Preferred\\s+Equity|First\\s+Lien).*?)(?:\\s+(?P<rate_text>Interest\\s+Rate\\s.*?))?(?:\\s+(?P<maturity_text>Maturity\\s+Date\\s.*))?",
+        "pattern": "(?i)(?P<head>.+?)(?:\\s+-)?\\s+(?P<instrument_text>(?:(?:First|Frist|Second)\\s+Li(?:en|ne)\\s+Secured\\s+Debt|Unsecured\\s+Debt|Subordinated\\s+Debt|Secured\\s+Debt|Common\\s+Equity|Preferred\\s+Equity|First\\s+Lien).*?)(?:\\s+(?P<rate_text>Interest\\s+Rate\\s.*?))?(?:\\s+(?P<maturity_text>Maturity\\s+Date\\s.*))?",
         "parts": [
           "head",
-          "marker",
           "instrument_text",
           "rate_text",
           "maturity_text"
         ],
         "separators": [
-          " "
+          " ",
+          "-"
         ],
         "format": "marker_or_lien",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
+            "parts": {
+              "head": "Software Avetta Artifact Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Delayed Draw",
+              "rate_text": "Interest Rate S+415, 0.50% Floor",
+              "maturity_text": "Maturity Date 07/28/2031"
+            }
+          },
+          {
+            "label": "Electric Utilities Westinghouse Brookfield WEC Holdings Inc  - First Lien Secured Debt - Term Loan Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031",
+            "parts": {
+              "head": "Electric Utilities Westinghouse Brookfield WEC Holdings Inc",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "Interest Rate S+275, 0.00% Floor",
+              "maturity_text": "Maturity Date 1/27/2031"
+            }
+          },
+          {
+            "label": "Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
+            "parts": {
+              "head": "Insurance Galway Galway Borrower LLC",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "Interest Rate S+450, 0.75% Floor",
+              "maturity_text": "Maturity Date 9/29/2028"
+            }
+          },
+          {
+            "label": "Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit",
+            "parts": {
+              "head": "Chemicals RMC RMC Topco LLC",
+              "instrument_text": "Common Equity - Equity Unit"
+            }
+          }
+        ]
       },
       "valid_from": "2023-03-31",
-      "evidence": "Apollo's one format: the label runs industry, brand, company (the part `head`), the phrase Investment Type (or none, or the last word Type), the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). The head is not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule with an optional marker. First quarter 2023-03-31; every quarter. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Apollo's one format on the core text (int_label has cut the phrase Investment Type out): industry, brand and company (the part `head`), an optional dash left where the phrase stood ('Investment Type - First Lien'), the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). The head is not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule. First quarter 2023-03-31; every quarter. A marker spelling int_label does not locate ('Investment PPL Acquisition LLC Type First Lien') leaves the word Type in the head. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
-        "Software Avetta Artifact Bidco, Inc. Investment Type First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
+        "Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
+        "Electric Utilities Westinghouse Brookfield WEC Holdings Inc  - First Lien Secured Debt - Term Loan Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031",
         "Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
-        "Health Care Providers & Services Public Partnerships Investment PPL Acquisition LLC Type First Lien Secured Debt - Revolver Interest Rate S+625, 0.75% Floor Maturity Date 7/1/2028",
-        "Chemicals RMC RMC Topco LLC Investment Type Common Equity - Equity Unit"
+        "Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit"
       ],
       "label_examples_no_match": [
-        "Software Avetta Artifact Bidco, Inc. Investment Type",
         "Software Avetta Artifact Bidco, Inc.",
-        "Software Avetta Artifact Bidco, Inc. Investment Type Interest Rate S+415, 0.50% Floor"
+        "Software Avetta Artifact Bidco, Inc.  Interest Rate S+415, 0.50% Floor",
+        "Software Avetta Artifact Bidco, Inc. Investment Type"
       ]
     }
   ]

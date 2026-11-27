@@ -4,19 +4,20 @@ Usage (from warehouse/):  .venv\\Scripts\\python.exe scripts\\text\\label_split_
 
 A label_split rule says how one fund's identifier labels are cut into parts in one format between two dates (see
 readings_loader/wrappers.py, `_label_split`, for the fields). The rules are the patterns the wrappers already held
-(`staging.hierarchy_extract`, `dispatch.issuer_name_strip_re`, `dispatch.instrument_description_strip_re`, production's
-generic ' - ' and pipe splits) restated for DuckDB (RE2: no look-around) and with named parts. They are not applied
-here: task L3 applies them.
+(`staging.hierarchy_extract`, `dispatch.issuer_name_strip_re`, production's generic ' - ' and pipe splits) restated for
+DuckDB (RE2: no look-around) and with named parts. Task L3 applies them.
 
 This script replaces every `reading_rules` entry whose target is `label_split` and keeps every other entry where it is
 (accepted_rules_to_wrappers.py does the same for rate_text and keeps these). Output is deterministic; --check writes
 nothing and exits 1 if a wrapper would change. The wrapper's own escaping and line endings are kept. Each entry is run
-through the loader's own checks (dates, groups, examples) before anything is written.
+through the loader's own checks (dates, groups, examples, cases) before anything is written.
 
-Pattern conventions: matched in FULL against the whole label, case ignored; named groups are the parts, in order; the
-row number a filer adds to make a member unique ("Kaseya, Inc. 2") is consumed by an unnamed group, because
-int_label locates it (and holds the ones that belong to a name); an affiliation phrase after the instrument is the
-part affiliation_marker. Text the rule cannot cut further is the part `head` (Apollo: industry, brand and issuer).
+Pattern conventions (controller ruling 13, fix round 1): a pattern describes the label's CORE text and is matched in
+FULL, case as the pattern says. The core is the label with the row number, the affiliation segment (with the pipe that
+leads it) and the marker phrase cut out by int_label; a trailing number int_label held (it is part of a name, "Pikes Peak
+CLO 3") stays in the core. So no pattern has a group for those decorations, named or unnamed. Text the rule cannot cut
+further is the part `head` (Apollo: industry, brand and issuer). `cases` assert the cut of core texts: the label, and the
+text of every part the pattern names.
 """
 import json
 import os
@@ -32,45 +33,57 @@ WRAPPERS = os.path.join(WAREHOUSE, "wrappers")
 CIKS = ["0001287750", "0001803498", "0001812554", "0001837532", "0001838126"]
 ARES, BCRED, BLUE_OWL, APOLLO, HPS = CIKS[0], CIKS[1], CIKS[2], CIKS[3], CIKS[4]
 
-# The affiliation phrase: the same spellings as seeds/label_part_pattern.csv (part affiliation), without its pipe.
-AFF = (r"(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?"
-       r"|(?:non-|no-)?affiliated (?:issuer|user))")
-ROW = r"(?:\s+\d{1,2})?"                          # a trailing row number, consumed, not a part (int_label locates it)
-TRAILING_AFF = rf"(?:\s*\|\s*(?P<affiliation_marker>{AFF}))?"
-LEADING_AFF = rf"(?:{AFF}\s+)?"                    # Blue Owl 2026-06-30: the phrase before the instrument, consumed
-
-# Ares' instrument words (staging.hierarchy_condition_extra of its wrapper), the tail after the last comma must hold one
+# Ares' instrument words (staging.hierarchy_condition_extra of its wrapper): the text after the cut comma holds one.
 ARES_WORDS = (r"loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?"
               r"|membership|preferred|common|partnership|participation rights")
-# Blue Owl's instrument starters (dispatch.issuer_name_strip_re of its wrapper). Two widened by the data: "senior" for
-# "Senior convertible notes" and "unsecured" for "Unsecured facility" (the wrapper listed "unsecured notes" only), and
-# "series x preferred" allows two spaces ("Series A  Preferred Stock" is a filed label).
-BLUE_OWL_STARTERS = (r"firs?t?[\s-]lien|second[\s-]lien|senior|unsecured|subordinated|perpetual preferred|preferred"
-                     r"|series\s+[a-z0-9-]+\s+(?:convertible\s+)?(?:preferred|common)|class\s+[a-z0-9-]+|common"
-                     r"|lp interest|l\.p\. interest|llc interest|limited partner interest|specialty finance|warrants?"
-                     r"|partnership units|extended series\s+[a-z0-9-]+\s+warrants")
-# Apollo's lien phrases (staging.hierarchy_instrument_re of its wrapper), the spellings it lists ("Frist" is a typo
-# the filer made)
+# A comma inside a number ("1,088,780 units") does not end the instrument text. DuckDB has no look-ahead, so the digit
+# on each side of the comma is consumed with it: backtracking gives the same cut as a look-ahead would.
+ARES_CHUNK = r"(?:[^,|]|\d,\d)"
+# Blue Owl's instrument phrases (dispatch.issuer_name_strip_re of its wrapper), each required to be a real instrument
+# phrase (controller ruling 14): a bare "senior", "unsecured", "common", "preferred", "class" or "series" does not cut,
+# so "Foo, Senior Holdings LLC" is one issuer.  A bare "warrants" cuts only when it is the whole text or "to/for ..." follows. The phrases are the ones the wrapper lists, narrowed to the continuations
+# the labels hold (q_l2f_bo_instr.sql lists the instrument texts the comma rule cuts).
+BLUE_OWL_PHRASES = (
+    r"(?:firs?t?|second)[\s-]lien\s+(?:senior\s+)?secured"
+    r"|senior\s+(?:secured|convertible\s+notes?|(?:[a-d]\s+)?preferred)"
+    r"|unsecured\s+(?:notes?|facility)"
+    r"|subordinated\s+(?:floating\s+rate|notes?|debt)"
+    r"|perpetual\s+preferred"
+    r"|preferred\s+(?:stock|equity|units?|shares?)"
+    r"|series\s+[a-z0-9-]+\s+(?:convertible\s+)?(?:preferred|common|units?)"
+    r"|extended\s+series\s+[a-z0-9-]+\s+warrants?"
+    r"|class\s+[a-z0-9-]+\s+(?:common|preferred|units?|interests?)"
+    r"|common\s+(?:units?|equity|stock)"
+    r"|(?:lp|l\.p\.|llc)\s+interests?"
+    r"|limited\s+partner\s+interests?"
+    r"|specialty\s+finance\s+(?:equity|debt)"
+    r"|partnership\s+units?"
+)
+# Apollo's lien phrases (staging.hierarchy_instrument_re of its wrapper; "Frist" is a typo the filer made)
 APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured\s+Debt|Subordinated\s+Debt"
                r"|Secured\s+Debt|Common\s+Equity|Preferred\s+Equity|First\s+Lien")
 
-PIPE_PATTERN = rf"(?i)(?P<issuer>[^|]+?)\s*\|\s*{LEADING_AFF}(?P<instrument_text>[^|]+?){ROW}{TRAILING_AFF}{ROW}"
-WHOLE_OR_DASH = (rf"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?{ROW}{TRAILING_AFF}{ROW}")
+PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)\s*\|\s*(?P<instrument_text>[^|]+?)"
+WHOLE_OR_DASH = r"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?"
 
 SRC = "docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2"
 NOT_PROVEN = ("Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the "
               "right place; no page was read by a person.")
 
 
-def rule(fmt, valid_from, valid_to, pattern, parts, separators, match, no_match, evidence):
+def case(label, **parts):
+    return {"label": label, "parts": parts}
+
+
+def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match, evidence):
     out = {"target": "label_split", "action": "label_split",
            "parameter": {"pattern": pattern, "parts": parts, "separators": separators, "format": fmt,
-                         "source_grade": "untested"},
+                         "source_grade": "untested", "cases": cases},
            "valid_from": valid_from}
     if valid_to:
         out["valid_to"] = valid_to
     out["evidence"] = evidence + " " + NOT_PROVEN
-    out["label_examples_match"] = match
+    out["label_examples_match"] = [c["label"] for c in cases]
     out["label_examples_no_match"] = no_match
     return out
 
@@ -78,107 +91,138 @@ def rule(fmt, valid_from, valid_to, pattern, parts, separators, match, no_match,
 RULES = {
     ARES: [
         rule("comma", "2022-09-30", "",
-             rf"(?i)(?P<issuer>.+?),\s*(?P<instrument_text>[^,|]*(?:{ARES_WORDS})[^,|]*?){ROW}",
+             rf"(?i)(?P<issuer>.+?)\s*,\s*(?P<instrument_text>{ARES_CHUNK}*(?:{ARES_WORDS}){ARES_CHUNK}*)",
              ["issuer", "instrument_text"], [","],
-             ["Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
-              "ACAS Equity Holdings Corporation, Common stock",
-              "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
-              "Rawlings Sporting Goods Company, Inc. and SEP Diamond Fund, L.P., First lien senior secured revolving loan",
-              "Nordic Ferry Infrastructure AS, Senior subordinated loan 2"],
-             ["ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
+             [case("Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+                   issuer="Centric Brands LLC and Centric Brands GP LLC", instrument_text="First lien senior secured loan"),
+              case("ACAS Equity Holdings Corporation, Common stock",
+                   issuer="ACAS Equity Holdings Corporation", instrument_text="Common stock"),
+              case("AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
+                   issuer="AHR Funding Holdings, Inc. and AHR Parent Holdings, LP", instrument_text="Series A preferred shares"),
+              case("Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
+                   issuer="Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC",
+                   instrument_text="First lien senior secured loan"),
+              case("Nordic Ferry Infrastructure AS, Senior subordinated loan",
+                   issuer="Nordic Ferry Infrastructure AS", instrument_text="Senior subordinated loan"),
+              case("Acme Corp, Warrant to purchase up to 1,088,780 units",
+                   issuer="Acme Corp", instrument_text="Warrant to purchase up to 1,088,780 units")],
+             ["ACAS Equity Holdings Corporation | Common stock",
               "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
               "Doxim Inc. First lien senior secured loan",
               "Acme Holdings, LLC"],
-             f"Ares' comma format: the issuer is the text before the last comma, the instrument the text after it, which "
-             f"must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; {SRC}). First quarter "
-             f"2022-09-30. The format still occurs in the latest quarter (2026-09-30, 35 labels), so the rule has no end "
-             f"date; the brief's 'to 2026-03-31' is not what the data shows (q_l2_rule_fit.sql)."),
-        rule("pipe", "2026-03-31", "", PIPE_PATTERN, ["issuer", "instrument_text", "affiliation_marker"], ["|"],
-             ["Vista Higher Learning, LLC | First lien senior secured loan 3",
-              "ACAS Equity Holdings Corporation | Common stock",
-              "ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
-              "Adonis Acquisition Holdings LLC and Adonis Acquisition Holdings Parent LLC | First lien senior secured loan 1 | Affiliated Issuer"],
+             f"Ares' comma format on the core text: the issuer is the text before the comma that starts the instrument "
+             f"text, which must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; {SRC}). A "
+             f"comma between two digits does not end the instrument text, so a count such as 1,088,780 is not cut (the "
+             f"old last-comma cut did). First quarter 2022-09-30. The format still occurs in the latest quarter, so the "
+             f"rule has no end date."),
+        rule("pipe", "2026-03-31", "", PIPE_PATTERN, ["issuer", "instrument_text"], ["|"],
+             [case("Vista Higher Learning, LLC | First lien senior secured loan",
+                   issuer="Vista Higher Learning, LLC", instrument_text="First lien senior secured loan"),
+              case("ACAS Equity Holdings Corporation | Common stock",
+                   issuer="ACAS Equity Holdings Corporation", instrument_text="Common stock")],
              ["Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
               "ACAS Equity Holdings Corporation | Common stock | Smith and Sons",
               "ACAS Equity Holdings Corporation"],
-             f"Ares' pipe format: issuer, pipe, instrument, and from 2026-09-30 a pipe and an affiliation phrase "
-             f"({SRC}). It first appears on one label of 2026-03-31, then fully from 2026-06-30 (the brief's date); the "
-             f"first quarter it appears in is used."),
+             f"Ares' pipe format on the core text: issuer, pipe, instrument ({SRC}). It first appears on one label of "
+             f"2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used."),
     ],
     BCRED: [
-        rule("whole_or_dash", "2022-09-30", "", WHOLE_OR_DASH,
-             ["issuer", "instrument_text", "affiliation_marker"], [" - ", "|"],
-             ["Jayhawk Holdings, LP - A-2 Common Units",
-              "Align Precision Group, LLC - Class A-3 Units | Non-Controlled Affiliated Issuer",
-              "CFS Brands, LLC 2 | Non-Affiliated Issuer"],
-             ["Kaseya, Inc. | Hotel | Non-Affiliated Issuer",
-              "Align Precision Group, LLC | Smith and Sons"],
-             f"BCRED's own format: the whole label is the issuer, or the text before ' - ' is the issuer and the text "
-             f"after it the instrument; a trailing row number is consumed; from 2025-12-31 a pipe and an affiliation "
-             f"phrase follow ({SRC}; production's generic parser, issuer_name_strip_re's row-number alternative). "
-             f"Its JV-label alternatives are not loaded: JV rows are not published. The cut at ' - ' cannot be checked "
-             f"against a printed instrument cell (BCRED prints one cell)."),
+        rule("whole_or_dash", "2022-09-30", "", WHOLE_OR_DASH, ["issuer", "instrument_text"], [" - "],
+             [case("Jayhawk Holdings, LP - A-2 Common Units", issuer="Jayhawk Holdings, LP",
+                   instrument_text="A-2 Common Units"),
+              case("Kaseya, Inc.", issuer="Kaseya, Inc."),
+              case("Pikes Peak CLO 3", issuer="Pikes Peak CLO 3")],
+             ["Kaseya, Inc. | Hotel", "Align Precision Group, LLC | Smith and Sons"],
+             f"BCRED's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and "
+             f"the text after it the instrument ({SRC}; production's generic parser). Accepted by controller ruling 14 as "
+             f"unable to detect a format change by itself (a name has no shape to test): the page comparison and the drop "
+             f"in agreement do that. The cut at ' - ' cannot be checked against a printed instrument cell (one cell is "
+             f"printed) and cuts a name that holds ' - ' (Cadence - Southwick, Inc.)."),
     ],
     BLUE_OWL: [
         rule("comma", "2023-03-31", "2026-03-31",
-             rf"(?i)(?P<issuer>[^|]+?)(?:\s*,\s*(?P<instrument_text>(?:{BLUE_OWL_STARTERS})\b[^,|]*?))?(?:\s*,?\s*\d{{1,2}})?",
+             rf"(?i)(?P<issuer>[^|]+?)(?:\s*,\s*(?P<instrument_text>(?:{BLUE_OWL_PHRASES})\b[^,|]*|warrants?(?:\s+(?:to|for)\s+[^,|]*)?))?",
              ["issuer", "instrument_text"], [","],
-             ["AlphaSense, Inc., First lien senior secured delayed draw term loan 1",
-              "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan 1",
-              "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
-              "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
-              "Zoro TopCo, Inc. 1"],
-             ["Acrisure, LLC | First lien senior secured loan | Non-Affiliated Issuer",
+             [case("AlphaSense, Inc., First lien senior secured delayed draw term loan", issuer="AlphaSense, Inc.",
+                   instrument_text="First lien senior secured delayed draw term loan"),
+              case("Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan",
+                   issuer="Hercules Borrower, LLC (dba The Vincit Group)", instrument_text="First lien senior secured loan"),
+              case("Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
+                   issuer="Mario Midco Holdings, Inc. (dba Len the Plumber)", instrument_text="Unsecured facility"),
+              case("Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
+                   issuer="Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers)",
+                   instrument_text="Series A  Preferred Stock"),
+              case("Zoro TopCo, Inc.", issuer="Zoro TopCo, Inc."),
+              case("Foo, Senior Holdings LLC", issuer="Foo, Senior Holdings LLC"),
+              case("Bar, Unsecured Creditors Trust", issuer="Bar, Unsecured Creditors Trust"),
+              case("Baz Capital, Common Holdings Inc.", issuer="Baz Capital, Common Holdings Inc."),
+              case("Qux, Class Action Fund LP", issuer="Qux, Class Action Fund LP"),
+              case("Acme, Warrants Holdings Corp", issuer="Acme, Warrants Holdings Corp"),
+              case("Foo Capital, Warrants", issuer="Foo Capital", instrument_text="Warrants"),
+              case("Quux Holdings, Senior convertible notes", issuer="Quux Holdings",
+                   instrument_text="Senior convertible notes")],
+             ["Acrisure, LLC | First lien senior secured loan",
               "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan"],
-             f"Blue Owl's comma format: the issuer is the text before the first comma that is followed by an "
-             f"instrument starter (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no instrument is "
-             f"the whole issuer, as production reads it ('whole + strip'). Widened by two starters the data needs "
-             f"('senior', 'unsecured'). First quarter 2023-03-31; last quarter it appears 2026-03-31 (3 labels, "
-             f"q_l2_rule_fit.sql); no label of 2025-12-31 holds it. {SRC}."),
-        rule("pipe", "2025-12-31", "", PIPE_PATTERN, ["issuer", "instrument_text", "affiliation_marker"], ["|"],
-             ["Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
-              "25CXBFS SCSP (dba Xplor) | Limited Partner Interest | Non-Affiliated Issuer",
-              "Advancion Holdings, LLC (fka Aruba Investments Holdings, LLC) | First lien senior secured loan | Non-Affiliated Issuer 1"],
+             f"Blue Owl's comma format on the core text: the issuer is the text before the first comma that is followed by "
+             f"an instrument phrase (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no such phrase "
+             f"is the whole issuer, as production reads it ('whole + strip'). Controller ruling 14: every phrase is a real "
+             f"instrument phrase, so a bare 'Senior', 'Unsecured', 'Common', 'Class' or 'Series' after a comma does not "
+             f"cut. First quarter 2023-03-31; last quarter it appears 2026-03-31. {SRC}."),
+        rule("pipe", "2025-12-31", "", PIPE_PATTERN, ["issuer", "instrument_text"], ["|"],
+             [case("Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
+                   issuer="Jellyfish US Finco, Inc. (dba JTC)", instrument_text="First lien senior secured loan"),
+              case("25CXBFS SCSP (dba Xplor) | Limited Partner Interest", issuer="25CXBFS SCSP (dba Xplor)",
+                   instrument_text="Limited Partner Interest")],
              ["EOS Finco S.A.R.L (dba Netceed), First lien senior secured delayed draw term loan",
               "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan | Smith and Sons",
-              "Jellyfish US Finco, Inc. (dba JTC)"],
-             f"Blue Owl's pipe format: issuer, pipe, instrument, then an optional pipe and affiliation phrase "
-             f"(wording changes at 2026-06-30), then an optional row number; five labels of 2026-06-30 put the "
-             f"affiliation phrase before the instrument, which the pattern consumes ({SRC}). From 2025-12-31 as the "
-             f"brief says."),
+              "Jellyfish US Finco, Inc. (dba JTC)",
+              "VCI Asset Holdings LLC First lien senior secured loan"],
+             f"Blue Owl's pipe format on the core text: issuer, pipe, instrument ({SRC}). From 2025-12-31 as the brief "
+             f"says. Five labels of 2026-06-30 put the affiliation phrase before the instrument with no pipe between "
+             f"the issuer and the instrument ('VCI Asset Holdings LLC |Non-Affiliated Issuer First lien ...'): once "
+             f"int_label cuts the segment out, the core has no separator, and a cut on an instrument word alone would "
+             f"be a guess, so they stay unparsed (task L6)."),
     ],
     APOLLO: [
         rule("marker_or_lien", "2023-03-31", "",
-             rf"(?i)(?P<head>.+?)(?:\s+(?P<marker>(?:Investment|Security)\s+Type|Type))?\s+"
-             rf"(?P<instrument_text>(?:{APOLLO_LIEN}).*?)(?:\s+(?P<rate_text>Interest\s+Rate\s.*?))?"
-             rf"(?:\s+(?P<maturity_text>Maturity\s+Date\s.*))?",
-             ["head", "marker", "instrument_text", "rate_text", "maturity_text"], [" "],
-             ["Software Avetta Artifact Bidco, Inc. Investment Type First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
-              "Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
-              "Health Care Providers & Services Public Partnerships Investment PPL Acquisition LLC Type First Lien Secured Debt - Revolver Interest Rate S+625, 0.75% Floor Maturity Date 7/1/2028",
-              "Chemicals RMC RMC Topco LLC Investment Type Common Equity - Equity Unit"],
-             ["Software Avetta Artifact Bidco, Inc. Investment Type",
-              "Software Avetta Artifact Bidco, Inc.",
-              "Software Avetta Artifact Bidco, Inc. Investment Type Interest Rate S+415, 0.50% Floor"],
-             f"Apollo's one format: the label runs industry, brand, company (the part `head`), the phrase Investment "
-             f"Type (or none, or the last word Type), the instrument (a lien phrase, then its own text up to the rate "
-             f"text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' ({SRC}). The head is "
-             f"not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and "
-             f"the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien "
-             f"phrase, are one rule with an optional marker. First quarter 2023-03-31; every quarter."),
+             rf"(?i)(?P<head>.+?)(?:\s+-)?\s+(?P<instrument_text>(?:{APOLLO_LIEN}).*?)"
+             rf"(?:\s+(?P<rate_text>Interest\s+Rate\s.*?))?(?:\s+(?P<maturity_text>Maturity\s+Date\s.*))?",
+             ["head", "instrument_text", "rate_text", "maturity_text"], [" ", "-"],
+             [case("Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
+                   head="Software Avetta Artifact Bidco, Inc.", instrument_text="First Lien Secured Debt - Delayed Draw",
+                   rate_text="Interest Rate S+415, 0.50% Floor", maturity_text="Maturity Date 07/28/2031"),
+              case("Electric Utilities Westinghouse Brookfield WEC Holdings Inc  - First Lien Secured Debt - Term Loan Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031",
+                   head="Electric Utilities Westinghouse Brookfield WEC Holdings Inc",
+                   instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="Interest Rate S+275, 0.00% Floor", maturity_text="Maturity Date 1/27/2031"),
+              case("Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
+                   head="Insurance Galway Galway Borrower LLC", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="Interest Rate S+450, 0.75% Floor", maturity_text="Maturity Date 9/29/2028"),
+              case("Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit", head="Chemicals RMC RMC Topco LLC",
+                   instrument_text="Common Equity - Equity Unit")],
+             ["Software Avetta Artifact Bidco, Inc.",
+              "Software Avetta Artifact Bidco, Inc.  Interest Rate S+415, 0.50% Floor",
+              "Software Avetta Artifact Bidco, Inc. Investment Type"],
+             f"Apollo's one format on the core text (int_label has cut the phrase Investment Type out): industry, brand and "
+             f"company (the part `head`), an optional dash left where the phrase stood ('Investment Type - First Lien'), "
+             f"the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' "
+             f"and the maturity text from 'Maturity Date' ({SRC}). The head is not cut here: task L3 cuts it at the "
+             f"printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a "
+             f"test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule. First quarter "
+             f"2023-03-31; every quarter. A marker spelling int_label does not locate ('Investment PPL Acquisition LLC "
+             f"Type First Lien') leaves the word Type in the head."),
     ],
     HPS: [
-        rule("whole_or_dash", "2023-03-31", "", WHOLE_OR_DASH,
-             ["issuer", "instrument_text", "affiliation_marker"], [" - ", "|"],
-             ["CG Parent Intermediate Holdings, Inc. - Preferred Shares",
-              "Cobham Holdings Inc. 2",
-              "IXM Holdings, Inc. 1 | Non-Affiliated Issuer"],
-             ["Cobham Holdings Inc. | First lien | Non-Affiliated Issuer",
-              "IXM Holdings, Inc. | Smith and Sons"],
-             f"HPS's own format: the whole label is the issuer, or the text before ' - ' is the issuer and the text "
-             f"after it the instrument; a trailing row number is consumed; from 2025-12-31 a pipe and an affiliation "
-             f"phrase follow ({SRC}; production's generic parser, issuer_name_strip_re's row-number alternative). The "
-             f"cut at ' - ' cannot be checked against a printed instrument cell (HPS prints one cell)."),
+        rule("whole_or_dash", "2023-03-31", "", WHOLE_OR_DASH, ["issuer", "instrument_text"], [" - "],
+             [case("CG Parent Intermediate Holdings, Inc. - Preferred Shares",
+                   issuer="CG Parent Intermediate Holdings, Inc.", instrument_text="Preferred Shares"),
+              case("Cobham Holdings Inc.", issuer="Cobham Holdings Inc."),
+              case("Pikes Peak CLO 3", issuer="Pikes Peak CLO 3")],
+             ["Cobham Holdings Inc. | First lien", "IXM Holdings, Inc. | Smith and Sons"],
+             f"HPS's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and "
+             f"the text after it the instrument ({SRC}; production's generic parser). Accepted by controller ruling 14 as "
+             f"unable to detect a format change by itself; the page comparison does that. The cut at ' - ' cannot be "
+             f"checked against a printed instrument cell (one cell is printed)."),
     ],
 }
 

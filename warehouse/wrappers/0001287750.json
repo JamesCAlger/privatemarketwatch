@@ -697,7 +697,7 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>.+?),\\s*(?P<instrument_text>[^,|]*(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)[^,|]*?)(?:\\s+\\d{1,2})?",
+        "pattern": "(?i)(?P<issuer>.+?)\\s*,\\s*(?P<instrument_text>(?:[^,|]|\\d,\\d)*(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)(?:[^,|]|\\d,\\d)*)",
         "parts": [
           "issuer",
           "instrument_text"
@@ -706,19 +706,64 @@
           ","
         ],
         "format": "comma",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+            "parts": {
+              "issuer": "Centric Brands LLC and Centric Brands GP LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "ACAS Equity Holdings Corporation, Common stock",
+            "parts": {
+              "issuer": "ACAS Equity Holdings Corporation",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
+            "parts": {
+              "issuer": "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP",
+              "instrument_text": "Series A preferred shares"
+            }
+          },
+          {
+            "label": "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
+            "parts": {
+              "issuer": "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Nordic Ferry Infrastructure AS, Senior subordinated loan",
+            "parts": {
+              "issuer": "Nordic Ferry Infrastructure AS",
+              "instrument_text": "Senior subordinated loan"
+            }
+          },
+          {
+            "label": "Acme Corp, Warrant to purchase up to 1,088,780 units",
+            "parts": {
+              "issuer": "Acme Corp",
+              "instrument_text": "Warrant to purchase up to 1,088,780 units"
+            }
+          }
+        ]
       },
       "valid_from": "2022-09-30",
-      "evidence": "Ares' comma format: the issuer is the text before the last comma, the instrument the text after it, which must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). First quarter 2022-09-30. The format still occurs in the latest quarter (2026-09-30, 35 labels), so the rule has no end date; the brief's 'to 2026-03-31' is not what the data shows (q_l2_rule_fit.sql). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Ares' comma format on the core text: the issuer is the text before the comma that starts the instrument text, which must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). A comma between two digits does not end the instrument text, so a count such as 1,088,780 is not cut (the old last-comma cut did). First quarter 2022-09-30. The format still occurs in the latest quarter, so the rule has no end date. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
         "ACAS Equity Holdings Corporation, Common stock",
         "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
-        "Rawlings Sporting Goods Company, Inc. and SEP Diamond Fund, L.P., First lien senior secured revolving loan",
-        "Nordic Ferry Infrastructure AS, Senior subordinated loan 2"
+        "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
+        "Nordic Ferry Infrastructure AS, Senior subordinated loan",
+        "Acme Corp, Warrant to purchase up to 1,088,780 units"
       ],
       "label_examples_no_match": [
-        "ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
+        "ACAS Equity Holdings Corporation | Common stock",
         "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
         "Doxim Inc. First lien senior secured loan",
         "Acme Holdings, LLC"
@@ -728,25 +773,38 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?:(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))\\s+)?(?P<instrument_text>[^|]+?)(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
         "parts": [
           "issuer",
-          "instrument_text",
-          "affiliation_marker"
+          "instrument_text"
         ],
         "separators": [
           "|"
         ],
         "format": "pipe",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Vista Higher Learning, LLC | First lien senior secured loan",
+            "parts": {
+              "issuer": "Vista Higher Learning, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "ACAS Equity Holdings Corporation | Common stock",
+            "parts": {
+              "issuer": "ACAS Equity Holdings Corporation",
+              "instrument_text": "Common stock"
+            }
+          }
+        ]
       },
       "valid_from": "2026-03-31",
-      "evidence": "Ares' pipe format: issuer, pipe, instrument, and from 2026-09-30 a pipe and an affiliation phrase (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). It first appears on one label of 2026-03-31, then fully from 2026-06-30 (the brief's date); the first quarter it appears in is used. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Ares' pipe format on the core text: issuer, pipe, instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). It first appears on one label of 2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
-        "Vista Higher Learning, LLC | First lien senior secured loan 3",
-        "ACAS Equity Holdings Corporation | Common stock",
-        "ACAS Equity Holdings Corporation | Common stock | Affiliated Issuer",
-        "Adonis Acquisition Holdings LLC and Adonis Acquisition Holdings Parent LLC | First lien senior secured loan 1 | Affiliated Issuer"
+        "Vista Higher Learning, LLC | First lien senior secured loan",
+        "ACAS Equity Holdings Corporation | Common stock"
       ],
       "label_examples_no_match": [
         "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",

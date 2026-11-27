@@ -2090,28 +2090,47 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s+-\\s+(?P<instrument_text>[^|]+?))?(?:\\s+\\d{1,2})?(?:\\s*\\|\\s*(?P<affiliation_marker>(?:(?:non-|no-)?controlled[ /-]*(?:non-|no-)?affiliat(?:ed|es)(?: issuer| user)?|(?:non-|no-)?affiliated (?:issuer|user))))?(?:\\s+\\d{1,2})?",
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s+-\\s+(?P<instrument_text>[^|]+?))?",
         "parts": [
           "issuer",
-          "instrument_text",
-          "affiliation_marker"
+          "instrument_text"
         ],
         "separators": [
-          " - ",
-          "|"
+          " - "
         ],
         "format": "whole_or_dash",
-        "source_grade": "untested"
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Jayhawk Holdings, LP - A-2 Common Units",
+            "parts": {
+              "issuer": "Jayhawk Holdings, LP",
+              "instrument_text": "A-2 Common Units"
+            }
+          },
+          {
+            "label": "Kaseya, Inc.",
+            "parts": {
+              "issuer": "Kaseya, Inc."
+            }
+          },
+          {
+            "label": "Pikes Peak CLO 3",
+            "parts": {
+              "issuer": "Pikes Peak CLO 3"
+            }
+          }
+        ]
       },
       "valid_from": "2022-09-30",
-      "evidence": "BCRED's own format: the whole label is the issuer, or the text before ' - ' is the issuer and the text after it the instrument; a trailing row number is consumed; from 2025-12-31 a pipe and an affiliation phrase follow (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, issuer_name_strip_re's row-number alternative). Its JV-label alternatives are not loaded: JV rows are not published. The cut at ' - ' cannot be checked against a printed instrument cell (BCRED prints one cell). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "BCRED's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and the text after it the instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser). Accepted by controller ruling 14 as unable to detect a format change by itself (a name has no shape to test): the page comparison and the drop in agreement do that. The cut at ' - ' cannot be checked against a printed instrument cell (one cell is printed) and cuts a name that holds ' - ' (Cadence - Southwick, Inc.). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Jayhawk Holdings, LP - A-2 Common Units",
-        "Align Precision Group, LLC - Class A-3 Units | Non-Controlled Affiliated Issuer",
-        "CFS Brands, LLC 2 | Non-Affiliated Issuer"
+        "Kaseya, Inc.",
+        "Pikes Peak CLO 3"
       ],
       "label_examples_no_match": [
-        "Kaseya, Inc. | Hotel | Non-Affiliated Issuer",
+        "Kaseya, Inc. | Hotel",
         "Align Precision Group, LLC | Smith and Sons"
       ]
     }

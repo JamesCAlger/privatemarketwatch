@@ -1,4 +1,4 @@
-"""Text slice L task L2: the loader's label_split rule kind, the lookaround rewrite, and the wrapper copies' rules."""
+"""Text slice L task L2 (and fix round 1): the loader's label_split rule kind and the wrapper copies' rules, by the cut."""
 import json
 import re
 from pathlib import Path
@@ -9,10 +9,13 @@ from readings_loader.wrappers import LoadError, flatten, label_examples
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 CIK = "0000000001"
-PATTERN = r"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?(?:\s+\d{1,2})?"
+PATTERN = r"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?"
 RULE = {"target": "label_split", "action": "label_split", "evidence": "made up",
         "parameter": {"pattern": PATTERN, "parts": ["issuer", "instrument_text"], "separators": [" - "],
-                      "format": "dash", "source_grade": "untested"},
+                      "format": "dash", "source_grade": "untested",
+                      "cases": [{"label": "Acme, LP - Class A Units",
+                                 "parts": {"issuer": "Acme, LP", "instrument_text": "Class A Units"}},
+                                {"label": "Acme Holdings 2", "parts": {"issuer": "Acme Holdings 2"}}]},
         "valid_from": "2023-03-31",
         "label_examples_match": ["Acme, LP - Class A Units", "Acme Holdings 2"],
         "label_examples_no_match": ["Acme | Hotel"]}
@@ -112,51 +115,124 @@ def test_a_rate_rule_still_needs_a_label_pattern_for_examples():
         _load(rate)
 
 
-# The lookaround rewrite. Production's BCRED wrapper strips a trailing row number with a look-behind pattern (the third
-# alternative of dispatch.issuer_name_strip_re). RE2 has no look-around, so the label_split rule consumes the number
-# with `(?:\s+\d{1,2})?` after a lazy issuer. The old form is run here in Python re, the new in the same rule's pattern.
-OLD_BCRED = (r"(?<!CLO)\s*,?(?:\s+|(?<=[.,])|(?<=LLC)|(?<=LP)|(?<=Inc)|(?<=Ltd)|(?<=Corp))\d{1,2}$")
+# Controller ruling 13 (L2 fix round 1): the patterns describe the label's core text and have no group for the row number,
+# the affiliation text or the marker. The old BCRED look-behind row-number test is gone with the row number: int_label
+# owns it. What replaces it is the cut asserted per rule (the cases) and the old-against-new test in dbt
+# (tests/label_split_old_new_cut.sql).
+@pytest.mark.parametrize("part", ["row_number", "affiliation_marker", "marker"])
+def test_a_decoration_part_is_refused(part):
+    rule = _with(parameter={"pattern": r"(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?(?P<%s>x)?" % part,
+                            "parts": ["issuer", "instrument_text", part]})
+    with pytest.raises(LoadError, match="int_label"):
+        _load(rule)
 
 
-def _bcred_rule():
-    wrapper = json.loads((WAREHOUSE / "wrappers" / "0001803498.json").read_text(encoding="utf-8"))
-    rules = [r for r in wrapper["reading_rules"] if r["action"] == "label_split"]
-    assert len(rules) == 1
-    return rules[0], wrapper
+def test_a_case_with_the_wrong_cut_stops_the_load():
+    rule = _with()
+    rule["parameter"]["cases"] = [{"label": "Acme, LP - Class A Units", "parts": {"issuer": "Acme", "instrument_text": "Class A Units"}}]
+    with pytest.raises(LoadError, match="is cut"):
+        _load(rule)
 
 
-def _new_issuer(label):
-    rule, _ = _bcred_rule()
-    m = re.fullmatch(rule["parameter"]["pattern"], label)
-    return m.group("issuer") if m else None
+def test_a_case_that_names_a_part_the_pattern_leaves_empty_stops_the_load():
+    rule = _with()
+    rule["parameter"]["cases"] = [{"label": "Acme Holdings", "parts": {"issuer": "Acme Holdings", "instrument_text": "x"}}]
+    with pytest.raises(LoadError, match="is cut"):
+        _load(rule)
 
 
-def _old_issuer(label):
-    return re.sub(OLD_BCRED, "", label).strip()
+def test_a_case_that_does_not_fit_stops_the_load():
+    rule = _with()
+    rule["parameter"]["cases"] = [{"label": "Acme | Hotel", "parts": {"issuer": "Acme"}}]
+    with pytest.raises(LoadError, match="does not fit"):
+        _load(rule)
 
 
-def test_the_old_lookbehind_form_is_the_one_the_wrapper_holds():
-    _, wrapper = _bcred_rule()
-    assert OLD_BCRED in wrapper["dispatch"]["issuer_name_strip_re"]
+def test_a_rule_needs_cases():
+    rule = _with()
+    rule["parameter"]["cases"] = []
+    with pytest.raises(LoadError, match="cases"):
+        _load(rule)
+
+
+def _wrapper_rules(cik):
+    wrapper = json.loads((WAREHOUSE / "wrappers" / f"{cik}.json").read_text(encoding="utf-8"))
+    return [(r, json.loads(json.dumps(r["parameter"]))) for r in wrapper["reading_rules"] if r["action"] == "label_split"]
+
+
+def _cut(cik, fmt, label):
+    """The parts the wrapper copy's rule of one format cuts from a core text (None when it does not fit)."""
+    (rule, param), = [(r, p) for r, p in _wrapper_rules(cik) if p["format"] == fmt]
+    m = re.fullmatch(param["pattern"], label)
+    return None if not m else {p: m.group(p) for p in param["parts"] if m.group(p) is not None}
+
+
+BLUE_OWL = "0001812554"
+ARES = "0001287750"
 
 
 @pytest.mark.parametrize("label", [
-    "Kaseya, Inc. 2", "Cornerstone Building Brands, Inc. 2", "CFS Brands, LLC 2", "Cobham Holdings Inc. 12",
-    "Octagon Investment Partners 41, Ltd.", "Gannett Fleming Inc", "Magneto Components BuyCo, LLC",
-    "Acme Corp 1",
+    "Foo, Senior Holdings LLC", "Bar, Unsecured Creditors Trust", "Baz Capital, Common Holdings Inc.",
+    "Qux, Class Action Fund LP", "Quux, Preferred Capital Partners", "Acme, Series Investments LLC",
+    "Acme, Warrants Holdings Corp",
 ])
-def test_old_and_new_forms_agree_on_the_issuer(label):
-    assert _new_issuer(label) == _old_issuer(label)
+def test_blue_owl_comma_needs_a_real_instrument_phrase(label):
+    # controller ruling 14: a bare starter word after a comma is part of the name, not an instrument
+    assert _cut(BLUE_OWL, "comma", label) == {"issuer": label}
 
 
-@pytest.mark.parametrize("label, reason", [
-    ("Pikes Peak CLO 3", "old form refuses CLO n; the new one consumes the number and int_label holds it (page prints it)"),
-    ("Name, Inc.1", "old form strips a number attached to Inc.; the new one needs a space, int_label locates it"),
-    ("Name, LLC2", "old form strips a number attached to LLC; the new one needs a space, int_label locates it"),
-    ("Acme, 3", "old form also strips the comma before the number; the new one keeps it in the issuer"),
+@pytest.mark.parametrize("label, instrument", [
+    ("Foo, Senior secured notes", "Senior secured notes"),
+    ("Foo, Senior convertible notes", "Senior convertible notes"),
+    ("Foo, Unsecured notes", "Unsecured notes"),
+    ("Foo, Class A units", "Class A units"),
+    ("Foo, Series B preferred stock", "Series B preferred stock"),
+    ("Foo, First lien senior secured loan", "First lien senior secured loan"),
 ])
-def test_the_known_differences_between_the_forms(label, reason):
-    assert _new_issuer(label) != _old_issuer(label), reason
+def test_blue_owl_comma_still_cuts_a_real_instrument_phrase(label, instrument):
+    assert _cut(BLUE_OWL, "comma", label) == {"issuer": "Foo", "instrument_text": instrument}
+
+
+def test_blue_owl_comma_cuts_at_the_first_comma_before_a_phrase():
+    assert _cut(BLUE_OWL, "comma", "Acme, Inc., First lien senior secured loan") == {
+        "issuer": "Acme, Inc.", "instrument_text": "First lien senior secured loan"}
+
+
+def test_ares_comma_does_not_cut_inside_a_count_and_keeps_the_last_comma_cut_elsewhere():
+    assert _cut(ARES, "comma", "Acme Corp, Warrant to purchase up to 1,088,780 units") == {
+        "issuer": "Acme Corp", "instrument_text": "Warrant to purchase up to 1,088,780 units"}
+    assert _cut(ARES, "comma", "Rawlings, Inc. and SEP Fund, L.P., First lien senior secured loan") == {
+        "issuer": "Rawlings, Inc. and SEP Fund, L.P.", "instrument_text": "First lien senior secured loan"}
+    assert _cut(ARES, "comma", "Acme Holdings, LLC") is None          # no instrument word: not read
+    assert _cut(ARES, "comma", "Acme, LLC , First lien senior secured loan") == {
+        "issuer": "Acme, LLC", "instrument_text": "First lien senior secured loan"}    # a space before the comma
+
+
+def test_a_pipe_rule_does_not_fit_a_comma_label_and_the_reverse():
+    assert _cut(ARES, "pipe", "Acme, LLC, First lien senior secured loan") is None
+    assert _cut(ARES, "comma", "Acme, LLC | First lien senior secured loan") is None
+
+
+def test_apollo_cuts_the_dash_the_marker_phrase_leaves_and_the_rate_and_maturity_text():
+    cut = _cut("0001837532", "marker_or_lien",
+               "Electric Utilities Westinghouse WEC Holdings Inc  - First Lien Secured Debt - Term Loan "
+               "Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031")
+    assert cut == {"head": "Electric Utilities Westinghouse WEC Holdings Inc",
+                   "instrument_text": "First Lien Secured Debt - Term Loan",
+                   "rate_text": "Interest Rate S+275, 0.00% Floor", "maturity_text": "Maturity Date 1/27/2031"}
+
+
+def test_a_held_number_stays_in_the_issuer():
+    # int_label held the 3 (the page prints it as part of the name), so it is in the core and in the issuer
+    assert _cut("0001803498", "whole_or_dash", "Pikes Peak CLO 3") == {"issuer": "Pikes Peak CLO 3"}
+    assert _cut("0001838126", "whole_or_dash", "Pikes Peak CLO 3") == {"issuer": "Pikes Peak CLO 3"}
+
+
+def test_no_wrapper_pattern_has_a_group_for_the_row_number_or_the_affiliation():
+    for cik in ["0001287750", "0001803498", "0001812554", "0001837532", "0001838126"]:
+        for _, param in _wrapper_rules(cik):
+            assert not re.search(r"row_number|affiliation|marker|non-?\|no-|\(\?:\\s\+\\d\{1,2\}\)", param["pattern"], re.I)
+            assert not re.search(r"\\d\{1,2\}", param["pattern"]), (cik, param["pattern"])
 
 
 # The wrapper copies' rules: every fund has them, none uses look-around, and the generator leaves the file as it is.

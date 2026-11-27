@@ -468,3 +468,52 @@ tightens the ceiling to 0 after the L2 fix round removes the unnamed group. The 
 ### Build and checks
 
 Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1223 WARN=135 ERROR=0 TOTAL=1358` (start: 1198 / 132 / 0 / 1,330; the three new warnings are `baseline_int_label_unparsed` 199, `baseline_int_label_part_held_number_outside_name` 7 and `int_label_part_rebuild` 19). Python tests: 240 passed (unchanged; no pytest added). CI fixture build passed (`warehouse/ci/run_fixture_build.py`, PASS=84; `int_label_split_cases` is not run there, its wrapper copy holds no label_split rule).
+
+### Fix round 1 (rulings 13 and 14; the section above describes the first build and is kept as it was)
+
+- **Patterns describe core text only (ruling 13).** No pattern, the default seed or the generator has a group for the row
+  number, the affiliation text or the marker, named or unnamed; the loader refuses those part names. A number `int_label`
+  held stays in the core and in the issuer ("Pikes Peak CLO 3" is the issuer; cases for BCRED and HPS assert it). The old
+  BCRED look-behind row-number pytest is gone with the row number it tested: there is no rewrite left to compare.
+- **Tests assert the cut.** Every rule carries `cases` (a core text and the text of every part it names), checked in the
+  loader (Python `re`), in pytest and in dbt (`tests/label_split_cases.sql`, RE2). The first run of the loader check caught a
+  real defect: Ares' issuer kept a trailing space before " , First lien" (pattern `.+?,`, fixed to `.+?\s*,`).
+- **Old against new (`tests/label_split_old_new_cut.sql`, ceiling per reason in `label_split_old_new_max`).** Production's pattern
+  in the wrapper copy (hierarchy extract, strip, generic pipe and ' - ' split, in production's order) is run on the core text
+  of every context of the fund, and its issuer and instrument are compared with `int_label_part`. Apollo's issuer is not
+  compared (its head is cut at the printed headings; the industry placeholder cannot run in RE2); its instrument is, up to the
+  rate text. The one old pattern with look-around (BCRED's strip) cannot run in RE2 and is skipped. Differences,
+  `q_l2f_old_new_reason.sql`: **Ares 97** `old_cut_inside_a_count` (the old last-comma cut splits "124,300 shares"; the new one
+  does not), **Blue Owl 108** `new_instrument_phrase_old_lacked` (Unsecured facility, which the old strip did not list) and **40**
+  `old_dash_cut_new_keeps_whole` ("ABF - Specialty finance", "Total controlled/affiliated - equity commitments": the old generic
+  split cut at ' - '; the Blue Owl format has no dash cut), **HPS 4** `number_before_dash_kept` ("Navacord ... Inc 2 - Preferred
+  Stock": the old strip removed the 2, `int_label` locates a trailing number only). Unexplained: 0. Where the brief names Blue Owl
+  comma and Ares last-comma as lookaround rewrites: neither old pattern had look-around (Blue Owl's uses `\b`, Ares' is plain);
+  the replaced forms were BCRED's strip (now `int_label`'s) and Ares' doubled-instrument strip (not loaded).
+- **Blue Owl comma tightened (ruling 14).** A comma cut needs a real instrument phrase after it: `First/Second lien (senior)
+  secured`, `Senior secured | convertible notes | (A-D) preferred`, `Unsecured notes | facility`, `Subordinated floating rate |
+  notes | debt`, `Perpetual preferred`, `Preferred stock | equity | units | shares`, `Series X (convertible) preferred | common |
+  units`, `Extended Series X warrants`, `Class X common | preferred | units | interests`, `Common units | equity | stock`, `LP | L.P. |
+  LLC interest`, `Limited partner interest`, `Specialty finance equity | debt`, `Partnership units`, and `Warrant(s)` only as the whole
+  text or followed by `to` or `for`. Cases: "Foo, Senior Holdings LLC", "Bar, Unsecured Creditors Trust", "Baz Capital, Common
+  Holdings Inc.", "Qux, Class Action Fund LP", "Acme, Warrants Holdings Corp" are one issuer each. BCRED and HPS whole-or-dash stay as
+  they are (ruling 14: a name has no shape to test); each rule's note says so.
+- **Pattern-side causes of L3's new unparsed labels.** Apollo `part_spans_decoration` 63 to 5: the dash `int_label`'s marker cut
+  leaves ("Investment Type - First Lien") is now consumed between the head and the instrument as an unnamed dash (declared
+  separator `-`). The 5 left hold the marker phrase twice ("Investment Type Investment Type"); `int_label` cuts the first, and a
+  pattern group for the second would be a marker group (ruling 13): left unparsed for L6. Blue Owl 5 (`VCI Asset Holdings LLC
+  |Non-Affiliated Issuer First lien ...`): with the segment cut out the core has no separator, and a cut on an instrument word
+  alone is a guess: left unparsed for L6. Ares' count with commas: fixed by a pattern that does not end the instrument text at a
+  comma between two digits; L3's case row updated.
+- **Counts.** Published unparsed (`q_l3_outcome_fund.sql`): Ares 35, BCRED 1, Blue Owl 5, Apollo 95 (80 `head_not_cut`, 10 `no_fit`, 5
+  doubled marker), HPS 5 = 141 (was 35 / 1 / 5 / 153 / 5 = 199). `baseline_label_split_no_fit` (core text) 51 to 56: the five Blue
+  Owl labels, which L2 first counted on the full label. L3's `baseline_int_label_part_held_number_outside_name`: 0 rows (ceiling left
+  at 7 for the controller). L3's rebuild warning: 19 to 0 (BCRED 8 held numbers, Apollo 11 cases); no case remains.
+- **Touched outside L2's files:** `dbt_project.yml` (`label_unparsed_max` Apollo 153 to 95, `int_label_unparsed` 199 to 141, new
+  `label_split_old_new_max`, `label_split_no_fit` 51 to 56) and L3's `tests/int_label_split_cases.sql` (the Ares count row now asserts
+  issuer "Acme Corp" and the whole phrase). No L3 model was changed. L2's `label_split_one_rule` and `baseline_label_split_no_fit` now run
+  on the core text (`int_label_read.core`), as the patterns do.
+- **Build.** Full build `PASS=1228 WARN=133 ERROR=0 TOTAL=1361` (L3: 1223 / 135 / 0 / 1358; the two warnings that went are the held-number
+  and rebuild tests). 253 pytests. CI fixture passed.
+- **What this cannot show.** An old cut and a new cut that agree can both be wrong; a case asserts the cut I believe is right, written
+  by the same hand as the pattern. No page was read by a person.

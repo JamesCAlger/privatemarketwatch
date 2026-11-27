@@ -128,11 +128,17 @@ def _examples(cik, key, entry, field):
 #   format        the format's name; two rules of one fund and format may not overlap in time
 #   source_grade  checked, matches_few_rows, untested or owner (what the rule's cut has been shown to be)
 # `head` stands for text the rule cannot cut further (Apollo: industry, brand and issuer, which task L3 cuts at the
-# printed heading texts). The trailing row number is no part: a rule consumes it with an unnamed group, because
-# int_label locates it (and holds a number that is part of a name).
-LABEL_PARTS = ("head", "issuer", "instrument_text", "rate_text", "maturity_text", "affiliation_marker", "marker")
+# printed heading texts). The pattern is matched to the label's CORE text: the row number, the affiliation text and the
+# marker phrase are cut out first by int_label (and a number int_label holds stays in the core), so a pattern has no
+# group for them (controller ruling 13). `cases` (below) assert the cut of invented or real core texts.
+LABEL_PARTS = ("head", "issuer", "instrument_text", "rate_text", "maturity_text")
+# Controller ruling 13: the row number, the affiliation text and the marker belong to int_label alone. A rule's pattern
+# describes the label's CORE text (those decorations already cut out) and has no group for them, named or unnamed digits.
+_DECORATION_PARTS = ("row_number", "affiliation_marker", "marker")
 _GRADES = ("checked", "matches_few_rows", "untested", "owner")
-_LABEL_SPLIT_KEYS = {"pattern", "parts", "separators", "format", "source_grade"}
+_LABEL_SPLIT_KEYS = {"pattern", "parts", "separators", "format", "source_grade", "cases"}
+# cases: [{"label": core text, "parts": {part: its text}}]. The label must fit the pattern and every part the pattern
+# names must equal the case's text (a part the group did not match is left out of "parts"): the cut is asserted, not the fit.
 
 
 def _label_split(cik, key, entry, e, listed):
@@ -164,7 +170,10 @@ def _label_split(cik, key, entry, e, listed):
         raise LoadError(f"{cik} {key}: label_split pattern is not a regular expression: {pattern!r} ({exc})") from None
     if (not isinstance(parts, list) or not parts or len(set(parts)) != len(parts)
             or any(p not in LABEL_PARTS for p in parts)):
-        raise LoadError(f"{cik} {key}: label_split parts must be a list of distinct names from {', '.join(LABEL_PARTS)}")
+        bad = [p for p in (parts if isinstance(parts, list) else []) if p in _DECORATION_PARTS]
+        why = f" ({', '.join(bad)} belong to int_label, ruling 13)" if bad else ""
+        raise LoadError(f"{cik} {key}: label_split parts must be a list of distinct names from "
+                        f"{', '.join(LABEL_PARTS)}{why}")
     if "issuer" not in parts and "head" not in parts:
         raise LoadError(f"{cik} {key}: label_split parts must hold issuer (or head) in {entry!r}")
     if set(compiled.groupindex) != set(parts) or any(compiled.groupindex[p] != i + 1 for i, p in enumerate(parts)):
@@ -187,6 +196,19 @@ def _label_split(cik, key, entry, e, listed):
     for sep in seps:
         if sep.strip() and not any(sep.strip() in label for label in listed["label_examples_match"]):
             raise LoadError(f"{cik} {key}: no must-match example holds the separator {sep!r}")
+    cases = param["cases"]
+    if not isinstance(cases, list) or not cases:
+        raise LoadError(f"{cik} {key}: label_split cases must be a non-empty list in {entry!r}")
+    for case in cases:
+        if (not isinstance(case, dict) or set(case) != {"label", "parts"} or not isinstance(case["label"], str)
+                or not isinstance(case["parts"], dict)):
+            raise LoadError(f"{cik} {key}: a label_split case is {{label, parts}}: {case!r}")
+        m = compiled.fullmatch(case["label"])
+        if not m:
+            raise LoadError(f"{cik} {key}: case {case['label']!r} does not fit the pattern")
+        cut = {p: m.group(p) for p in parts if m.group(p) is not None}
+        if cut != case["parts"]:
+            raise LoadError(f"{cik} {key}: case {case['label']!r} is cut {cut}, the case says {case['parts']}")
     return fmt, e["valid_from"], e.get("valid_to", "")
 
 

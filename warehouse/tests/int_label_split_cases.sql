@@ -8,10 +8,11 @@
 -- Apartment Communities") is not cut: the first comma rule has no comma to cut at and does not fit (unparsed in the
 -- model), the second keeps the whole name as the issuer. A label that is a heading text only does not fit the
 -- marker_or_lien rule.
--- LISTED WRONG CUT (not patched here; task L6): the first comma rule cuts at the LAST comma that is followed by a text with
--- an instrument word, so "Acme Corp, Warrant to purchase up to 1,088,780 units" is cut inside the count: issuer "Acme Corp,
--- Warrant to purchase up to 1,088" and instrument "780 units". The expected row asserts that listed outcome; if the rule is
--- repaired the row must be changed with it. Ceiling 0. Not run in the CI fixture (its wrapper copy holds no label_split rule).
+-- FORMER WRONG CUT (repaired in L2 fix round 1): the first comma rule used to cut at the LAST comma that is followed by a
+-- text with an instrument word, so "Acme Corp, Warrant to purchase up to 1,088,780 units" was cut inside the count (issuer
+-- "Acme Corp, Warrant to purchase up to 1,088", instrument "780 units"). A comma between two digits no longer ends the
+-- instrument text; the row now asserts issuer "Acme Corp" and the whole phrase. Ceiling 0. Not run in the CI fixture (its
+-- wrapper copy holds no label_split rule).
 {{ config(enabled=not var('ci_fixture', false)) }}
 with expected as (
     select * from (values
@@ -19,7 +20,7 @@ with expected as (
         ('comma', date '2022-09-30', 'Loan Depot Inc', false, null, null),
         ('comma', date '2022-09-30', 'Preferred Apartment Communities, Common stock', true, 'Preferred Apartment Communities', 'Common stock'),
         ('comma', date '2022-09-30', 'Loan Depot Inc, First lien senior secured loan', true, 'Loan Depot Inc', 'First lien senior secured loan'),
-        ('comma', date '2022-09-30', 'Acme Corp, Warrant to purchase up to 1,088,780 units', true, 'Acme Corp, Warrant to purchase up to 1,088', '780 units'),
+        ('comma', date '2022-09-30', 'Acme Corp, Warrant to purchase up to 1,088,780 units', true, 'Acme Corp', 'Warrant to purchase up to 1,088,780 units'),
         ('comma', date '2023-03-31', 'Common Spirit Health', true, 'Common Spirit Health', null),
         ('comma', date '2023-03-31', 'Preferred Apartment Communities', true, 'Preferred Apartment Communities', null),
         ('comma', date '2023-03-31', 'Loan Depot Inc, First lien senior secured loan', true, 'Loan Depot Inc', 'First lien senior secured loan'),

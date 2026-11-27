@@ -1,11 +1,11 @@
--- Text slice L task L2, 2026-11-27: every published label whose date a fund rule covers but that no covering rule
+-- Text slice L task L2, 2026-11-27 (fix round 1: on the core text, ruling 13): every published label whose date a fund rule covers but that no covering rule
 -- fits (task L3 gives these the outcome unparsed). One line each. Read-only.
 with rule as (
     select rule_id, cik, valid_from, valid_to, json_extract_string(parameter, '$.pattern') as pattern
     from stg_reading_rule where action = 'label_split'
 )
 , lab as (
-    select l.cik, l.report_date, l.accession, l.context_id, l.label from int_label l
+    select l.cik, l.report_date, l.accession, l.context_id, l.core as label from int_label_read l
     join int_page_position pp on pp.accession = l.accession and pp.context_id = l.context_id and pp.is_published
 )
 , per as (
