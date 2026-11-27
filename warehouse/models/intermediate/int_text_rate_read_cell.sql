@@ -30,6 +30,8 @@
 -- Fix round 1: a rate_role rule with a condition (condition_header_signature, condition_text) applies only where the
 -- same row's cell in that column of the same table prints that text, and then wins over an unconditional rule for the
 -- same number. whole_coupon: the rule says the number (a PIK rate) is also the all-in rate (owner item 9).
+-- pik_margin (task L0 fix round 1): the rule says the number (a PIK rate) is also the PIK margin: also (beside a cash
+-- margin) or included (the printed margin on the row includes it). The read model then fills pik_spread from it too.
 with column_rule as (
     select rule_id, cik, table_signature, header_signature, column_holds, source_grade, grade_rank
     from {{ ref('int_text_rate_rule') }}
@@ -62,7 +64,7 @@ with column_rule as (
 , role_candidate as (
     -- a conditional rule applies only where its condition holds; where it holds it wins over an unconditional rule
     select n.accession, n.context_id, n.unit_key, n.number_index, r.rule_id, r.role, r.source_grade, r.grade_rank
-        , r.whole_coupon, r.condition_text is not null as conditional
+        , r.whole_coupon, r.pik_margin, r.condition_text is not null as conditional
     from number_row n
     join {{ ref('int_text_rate_rule') }} r
         on r.action = 'rate_role' and r.cik = n.cik and r.table_signature = n.table_signature
@@ -78,7 +80,7 @@ with column_rule as (
 )
 
 , number_read as (
-    select n.*, r.rule_id, r.role, r.source_grade, r.grade_rank, coalesce(r.whole_coupon, false) as whole_coupon
+    select n.*, r.rule_id, r.role, r.source_grade, r.grade_rank, coalesce(r.whole_coupon, false) as whole_coupon, r.pik_margin
         , r.conditional
     from number_row n
     left join role_candidate r
@@ -101,6 +103,7 @@ with column_rule as (
         , null::varchar as code_step
         , rule_id, source_grade, grade_rank
         , whole_coupon and rule_id is not null as whole_coupon
+        , case when rule_id is not null then pik_margin end as pik_margin
     from number_read
 )
 

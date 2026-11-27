@@ -389,13 +389,13 @@ not correctness.**
 (unchanged) and `spread` (the total, made from the legs that were applied). Each has `_rule_id`, `_grade`, `_status`.
 `spread_cash_status` is the old `spread_status` logic (tag comparison, constraint A1); `spread_cash_detail` is the old
 `spread_detail`. `int_text_rate_read_cell` names the cell field `spread_cash` (the accepted roles `spread_pct` and
-`spread_bps` are unchanged; no rule was changed or accepted). `spread_status` of the total:
+`spread_bps` are unchanged; no rule was accepted or dropped; fix round 1 adds a flag `pik_margin` to some PIK-number rules, below). `spread_status` of the total:
 
 | spread_status | Meaning | spread |
 |---|---|---|
 | sum_of_legs | both legs applied | spread_cash + pik_spread |
 | cash_leg_only | cash margin applied, PIK margin not printed | = spread_cash; pik_spread NULL |
-| pik_leg_only | PIK margin applied, cash margin not printed | = pik_spread; spread_cash NULL |
+| pik_leg_only | PIK margin applied (printed as a margin, e.g. "S+# PIK"), cash margin not printed | = pik_spread; spread_cash NULL |
 | other_leg_not_applied | one leg applied, the other printed but not applied (conflict, differs_from_tag, constraint) | NULL (not the one leg alone: it would understate the margin) |
 | anything else | the status of the leg that has one | NULL |
 
@@ -403,7 +403,7 @@ not correctness.**
 `+`. A row with only a cash margin is told from a row whose PIK margin was not read by `pik_spread_status`:
 `not_printed` means the text prints no PIK margin; any other status (`conflict`, `differs_from_tag`,
 `constraint_spread_needs_reference_rate`) means one was printed and not applied (the total is then not written).
-`pik_rate` is not changed. `rate_type`, constraint 5 and the held model read the legs as before (held field
+`pik_rate` is not changed by L0 (fix round 1 fills pik_spread from the same printed number on some rows; pik_rate keeps it too). `rate_type`, constraint 5 and the held model read the legs as before (held field
 `spread_cash`; the total is derived, so nothing is held for it).
 
 **New checks.** `c6_spread_legs` in `int_text_rate_constraint` (all three present: `spread_cash + pik_spread = spread`
@@ -416,59 +416,95 @@ s6 a printed 0.00 margin stays 0.00 and the other leg stays NULL) and the c6 row
 `int_text_rate_constraint_real_errors_fail`. Ceiling reasons: `int_text_rate_spread_fields` 0 (the fields are built
 from each other, any row is a defect); `c6` rides the existing `int_text_rate_constraint_fail` ceiling (306), 0 new.
 
-**Counts** (`q_l0s_counts.sql`, `q_l0s_after_legs.sql`, `q_l0s_pik_spread_rows.sql`; all positions):
 
-| Fund | Spread read before (cash) | spread_cash after | pik_spread | Total `spread` after |
+### Fix round 1 (controller rulings 5 and 6, 2026-11-27)
+
+**Ruling 5: a PIK number printed beside a cash margin is also the PIK margin.** On a row with a reference rate, where a
+cash margin and a PIK number are printed, `spread_cash` = the cash margin, `pik_spread` = the PIK number, `spread` = the
+sum. `pik_rate` is exactly as read before: both fields are filled from the one printed number (for example Apollo "S+250
+Cash plus 4.75% PIK": spread_cash 2.50, pik_spread 4.75, pik_rate 4.75, spread 7.25). The mechanism is the existing rule
+mechanism: a `rate_role` rule for a `pik_rate_pct` number may carry `pik_margin: also` (new parameter, a column of
+`int_text_rate_rule` and `int_text_rate_read_cell`). `scripts/text/accepted_rules_to_wrappers.py` writes the flag where the
+PIK number's shape has an accepted cash-margin role and says "Cash plus", or its column holds `pik_spread_or_rate` (Blue
+Owl's PIK column beside the cash column); wrapper copies regenerated and reloaded (`pik_margin` on: BCRED 2, Blue Owl 2,
+Apollo 21, HPS 11 rules; no other change to a rule except the evidence text and the ordering of Apollo's file). No fund
+name or CIK is in SQL. The read model derives `pik_spread` from such a cell only (a) where a reference rate or printed
+code is read on the row (constraint A1, as for any spread) and (b) where a cash margin is read on the row: with no cash
+margin the PIK margin alone would stand for the total, so it is not derived and the number stays in `pik_rate`. A fixed
+cash rate with a PIK number gets no spread field and keeps its fixed rate (a derived PIK margin does not break the fixed
+reading; only an explicit `pik_spread` cell does, as before).
+
+**Ruling 6: "(incl. #% PIK)".** Where the cell is, by the printed shape (`q_l0s_fix1_incl_where.sql`; every position
+with an incl/includes cell):
+
+| Fund | On the margin, margin read (rule flag `included`) | On the margin, margin not read | On the all-in rate |
+|---|---:|---:|---:|
+| BCRED | 2 | 0 | 824 |
+| Apollo | 8 | 49 (33 flagged `included`, margin not read, so nothing derived) | 7 |
+| HPS | 525 | 0 | 17 |
+
+Where it sits on the margin and the margin is read (`pik_margin: included`, generator: the shape has an accepted margin
+role and says "incl"): `spread` = the printed margin, `pik_spread` = the PIK number, `spread_cash` = the difference,
+`spread_cash` and `spread` graded `untested` (no existing check accepts the difference), `pik_rate` unchanged. 535
+positions: BCRED 2, HPS 525 and Apollo 4 are stored; **Apollo 4 are held** (`int_text_rate_held`, constraint
+`A4_cash_margin_not_negative`): the printed margin is below the PIK part ("E+475 (Includes 5.00% PIK)": 4.75 < 5.00,
+which suggests the PIK part belongs to the all-in rate, not the margin); their `spread_cash` and total are empty
+(`spread_status` other_leg_not_applied) and `pik_spread` stands. Where it sits on the all-in rate (848 positions: BCRED
+824, Apollo 7, HPS 17) or the margin number is not read by any rule (Apollo 49): nothing changed, rows listed by
+`q_l0s_fix1_incl_rows.sql`.
+
+**Counts** (`q_l0s_after_legs.sql`, `q_l0s_pik_spread_rows.sql`; all positions, after fix round 1):
+
+| Fund | spread read before L0 (cash) | spread_cash | pik_spread | Total `spread` |
 |---|---:|---:|---:|---:|
 | Ares | 13,654 | 13,654 | 0 | 13,654 |
-| BCRED | 22,663 | 22,663 | 3 | 22,666 |
-| Blue Owl | 8,272 | 8,272 | 120 | 8,392 |
-| Apollo | 7,190 | 7,190 | 0 | 7,190 |
-| HPS | 6,312 | 6,312 | 188 | 6,500 |
+| BCRED | 22,663 | 22,663 | 5 | 22,666 |
+| Blue Owl | 8,272 | 8,272 | 284 | 8,392 |
+| Apollo | 7,190 | 7,186 | 28 | 7,186 (4 held) |
+| HPS | 6,312 | 6,312 | 713 | 6,500 |
 
-No position reads both a cash and a PIK margin (`both_legs` 0 in every group), so `sum_of_legs` never occurs in the
-data today; it is tested on fixtures only. The 311 positions with `pik_spread` ("L+#% PIK", "S+#% PIK" and the like)
-had no spread before; they now have a total equal to the PIK margin. On those 311, `pik_rate` is NULL (BCRED 3, Blue
-Owl 120, HPS 188: `pik_rate_null` = all): the PIK-margin shapes are not also stored as a PIK rate.
+Both legs are now read on 715 positions (`sum_of_legs`: BCRED 2, Blue Owl 164, Apollo 24, HPS 525). `pik_rate` on the
+`pik_spread` positions: equal to `pik_spread` on 164 (Blue Owl), 28 (Apollo), 525 (HPS), 2 (BCRED); empty on 120 (Blue
+Owl), 188 (HPS), 3 (BCRED): those print the PIK margin only ("S+# PIK"), and the number is not also a PIK rate.
 
-**Against production** (`q_l0s_vs_production.sql`, same basis as section 8: cmp_rate outcome new_empty, field spread,
-published; tolerance 0.005; the file works in both states):
+**Against production** (`q_l0s_vs_production.sql`, unchanged basis; the same file for every row):
 
-| | Unread (production holds a spread, the spine reads none) | Now read | Equal | Differ |
+| | Unread | Now read | Equal | Differ |
 |---|---:|---:|---:|---:|
-| Before | 792 | 189 | 37 | 152 |
-| After | 792 | 384 | 232 | 152 |
+| Before L0 | 792 | 189 | 37 | 152 |
+| After the first L0 build | 792 | 384 | 232 | 152 |
+| After fix round 1 | 792 | 380 | 371 | 9 |
 
-Per fund after: Blue Owl 485 / 251 / 113 / 138; Apollo 219 / 45 / 31 / 14; HPS 88 / 88 / 88 / 0 (before: Blue Owl 144
-read, 6 equal; Apollo 45, 31; HPS 0, 0). The 195 added reads (Blue Owl 107, HPS 88) are the PIK-margin positions; all 195
-equal production (production's spread there is the PIK margin: its `margin_from_pik`). The 152 that differ are the same
-152 as before: on every one production = spread_cash + the PIK number, and that number is read here as `pik_rate`, not
-`pik_spread` (Blue Owl's "PIK" column cells "#%" 138, Apollo "S+# Cash plus #% PIK" 14). Causes of all 152: 152
-`prod_eq_spread_plus_pik_rate`, `not_yet_explained` 0. Unchanged because L0 does not change `pik_rate` or any rule.
-`cmp_rate` does not read this model (it compares the spine's spread with production); no change was made to it, and
-production holds no cash-margin field, so no `spread_cash` comparison was added.
+Per fund after fix round 1: Blue Owl 485 / 251 / 247 / 4; Apollo 219 / 41 / 36 / 5; HPS 88 / 88 / 88 / 0. The 152
+differences of the first build are gone but 9: the 143 that now agree are the rows where production's spread is the cash
+margin plus the PIK number. Every one of the 9 has a cause: `prod_eq_spread_cash_only`: both margins are read here and
+production holds the cash margin alone (Blue Owl 4: cash 2.75, PIK 3.25, production 2.75; Apollo 5, for example
+"SARON+475 Cash plus 5.46% PIK": production 4.75, here 10.21). `not_yet_explained` 0. The 4 Apollo rows held under
+ruling 6 are no longer read (read 384 to 380); they had been equal to production before the hold. In a first attempt at
+ruling 5 (no condition on a cash margin) 142 Apollo rows differed with `not_yet_explained` (the PIK margin alone as the
+total where the cash margin role has no accepted rule); condition (b) above is the result.
 
-**For the owner to rule** (not changed here):
+**Constraint baseline.** `baseline_int_text_rate_constraint_dropped` 5 to 9 (ceiling 9): the 4 held negative cash margins.
+No Blue Owl row is held for lack of a reference rate: a PIK number on a fixed cash rate has no cash margin read, so no
+margin is derived.
 
-1. The 152 above. If a PIK number printed beside a reference rate is a PIK margin, the roles `pik_rate_pct` on those
-   shapes become `pik_spread_pct`, the total reaches production's value, and `pik_rate` on them changes. As rules stand,
-   `pik_spread` is filled on 311 positions and `pik_rate` is empty on all of them (the question for those is only the
-   other direction: should a PIK margin also fill `pik_rate`; today it does not).
-2. Shapes that print "incl." / "includes" a PIK part: "S+#% (incl. #% PIK)" is read by a `spread_pct` or `spread_bps`
-   rule as the margin, so `spread_cash` may hold a margin that already includes the PIK part (`q_l0s_incl_pik_cash_cells.sql`:
-   BCRED 2, Apollo 8, HPS 525 positions, all with a `pik_rate` read too). On those, `spread` (total) equals that printed
-   margin and `spread_cash` is not the cash margin alone. No accepted rule separates the two; this is the same
-   definition question as in section 7.
+**For the owner to rule.** (1) The 9 positions where production's spread is the cash margin alone while this layer's is
+the total: production's convention differs from the owner's ruling on exactly these rows. (2) The 4 Apollo "(Includes
+#% PIK)" rows held (the PIK part exceeds the printed margin); the reading that the PIK part sits on the all-in rate is
+a guess from the numbers. (3) The 848 all-in-rate "(incl. ...)" positions and Apollo's 49 margin-not-read positions are
+unchanged.
 
 **What this cannot show.** That any margin is correct (every value is agreement with a tag, a rule or production). That
-the 195 additional equal reads are right rather than the same shared reading. That a PIK margin printed in a shape no
-accepted rule reads is absent (such cells stay in the unread baseline). The c6 and field tests hold by construction:
-they bite on later rules, not on today's data.
+the 371 equal reads are right rather than the same shared reading; the cash margin on `included` rows is a difference of
+two printed numbers, graded `untested`, and no check tests it. That a PIK margin printed in a shape no accepted rule
+reads is absent. The c6 and field tests hold by construction: they bite on later rules, not on today's data.
 
-Results (task L0):
+Results (task L0 and fix round 1):
 
-- Full build (`--threads 2`, log `scratch/2026-11-27_text_slice_l0/full_build.log`): `PASS=1158 WARN=130 ERROR=0
-  TOTAL=1288` (1284 plus the unit test, the field test and two generic tests on `spread_cash_status`).
+- Full build (`--threads 2`, log `scratch/2026-11-27_text_slice_l0/fix1_full_build.log`): `PASS=1159 WARN=130 ERROR=0
+  TOTAL=1289`.
 - pytests: 185 passed.
-- CI fixture: step 4 `PASS=3`; build `PASS=751 WARN=5 ERROR=0 TOTAL=756`; empty run `PASS=2`; unit-test and drift step
-  `PASS=78`.
+- CI fixture: step 4 `PASS=3`; build `PASS=752 WARN=5 ERROR=0 TOTAL=757`; empty run `PASS=2`; unit-test and drift step
+  `PASS=79`. The fixture has no rate-text rules, so `pik_margin` is exercised by the unit test
+  `int_text_rate_pik_number_is_pik_margin` (m1 to m6) only.
+- `accepted_rules_to_wrappers.py --check`: exit 0 (wrappers equal what the generator writes).

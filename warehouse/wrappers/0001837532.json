@@ -967,6 +967,300 @@
       "parameter": {
         "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
         "header_signature": "interestrate",
+        "shape": "BBSW+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (4 positions); 4 of 4 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 8900b6883e84a32c)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "BBSW+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "E+# Cash plus #% PIK",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "E+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 10 of 10 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 8900b6883e84a32c)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "E+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (4 positions); 4 of 4 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "L+# Cash plus #% PIK",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# Cash plus #% PIK",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 7 of 7 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# Cash plus #% PIK, # Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 62 of 62 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 8900b6883e84a32c)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 35 of 35 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "SARON+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "SONIA+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 18 of 18 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 8900b6883e84a32c)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "SONIA+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 5 of 5 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "STIBOR+# Cash plus #% PIK, #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "also"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "E+# (Includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "L+# Cash (includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# (Includes #% PIK), #% Floor",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "included"
+      },
+      "evidence": "check number_tag: 10 of 10 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# (includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "included"
+      },
+      "evidence": "check number_tag: 15 of 15 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "S+# Cash (includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "included"
+      },
+      "evidence": "check number_tag: 8 of 8 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "SARON+# (Includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "header_signature": "interestrate",
+        "shape": "SONIA+# (Includes #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit b4ee1994c58b2d08)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
+        "header_signature": "interestrate",
         "shape": "BBSW+#, #% Floor",
         "number_index": 2,
         "role": "floor_pct",
@@ -1316,282 +1610,9 @@
       "target": "rate_text",
       "action": "rate_role",
       "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "BBSW+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (4 positions); 4 of 4 tagged rows match, under the 5-row bar (unit 8900b6883e84a32c)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "BBSW+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "E+# (Includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "E+# Cash plus #% PIK",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "E+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 10 of 10 compared rows equal (unit 8900b6883e84a32c)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "E+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (4 positions); 4 of 4 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "L+# Cash (includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "L+# Cash plus #% PIK",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# (Includes #% PIK), #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 10 of 10 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# (includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 15 of 15 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# Cash (includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 8 of 8 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# Cash plus #% PIK",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 7 of 7 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# Cash plus #% PIK, # Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 62 of 62 compared rows equal (unit 8900b6883e84a32c)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "S+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 35 of 35 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "SARON+# (Includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "SARON+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "SONIA+# (Includes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "SONIA+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 18 of 18 compared rows equal (unit 8900b6883e84a32c)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "SONIA+# Cash plus #% PIK, #% Floor",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 5 of 5 compared rows equal (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
         "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
         "header_signature": "interestrate",
         "shape": "STIBOR+# (Inlcudes #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
-      },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit b4ee1994c58b2d08)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
-        "header_signature": "interestrate",
-        "shape": "STIBOR+# Cash plus #% PIK, #% Floor",
         "number_index": 2,
         "role": "pik_rate_pct",
         "source_grade": "matches_few_rows"

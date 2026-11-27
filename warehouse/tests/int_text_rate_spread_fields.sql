@@ -13,10 +13,10 @@ select accession, context_id, 'sum_of_legs' as problem from r
 where spread_cash is not null and pik_spread is not null and (spread is null or abs(spread - (spread_cash + pik_spread)) > {{ var('text_legs_tolerance') }})
 union all
 select accession, context_id, 'cash_only_total_differs' from r
-where spread_cash is not null and pik_spread is null and spread is distinct from spread_cash
+where spread_cash is not null and pik_spread is null and spread is distinct from spread_cash and spread_status <> 'other_leg_not_applied'
 union all
 select accession, context_id, 'pik_only_total_differs' from r
-where pik_spread is not null and spread_cash is null and spread is distinct from pik_spread
+where pik_spread is not null and spread_cash is null and spread is distinct from pik_spread and spread_status <> 'other_leg_not_applied'
 union all
 select accession, context_id, 'total_without_legs' from r
 where spread is not null and spread_cash is null and pik_spread is null

@@ -1885,9 +1885,10 @@
         "shape": "L+#% (incl. #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit fc9493acdb2c4a08)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit fc9493acdb2c4a08)"
     },
     {
       "target": "rate_text",
@@ -1898,9 +1899,10 @@
         "shape": "L+#% (incl. #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 4911badeb7733932)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 4911badeb7733932)"
     },
     {
       "target": "rate_text",

@@ -68,6 +68,9 @@ select
     -- condition_header_signature / condition_text (the role applies only where the same row's cell in that column of
     -- the same table prints that text, upper case and trimmed: a "Ref. Rate" cell printing N/A, owner item 11)
     , coalesce(try_cast(json_extract_string(parameter, '$.whole_coupon') as boolean), false) as whole_coupon
+    -- task L0 fix round 1 (controller rulings 5 and 6): the PIK number of a pik_rate_pct rule is also the PIK margin; also =
+    -- beside a cash margin, included = the printed margin includes it (the cash margin is the difference); null = neither
+    , json_extract_string(parameter, '$.pik_margin') as pik_margin
     , json_extract_string(parameter, '$.condition_header_signature') as condition_header_signature
     , json_extract_string(parameter, '$.condition_text') as condition_text
     , json_extract_string(parameter, '$.code') as code

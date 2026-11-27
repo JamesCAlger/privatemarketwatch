@@ -1104,9 +1104,10 @@
         "shape": "#%",
         "number_index": 1,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "also"
       },
-      "evidence": "check number_tag: 217 of 217 compared rows equal (unit c9749b02a5674651)"
+      "evidence": "check number_tag: 217 of 217 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit c9749b02a5674651)"
     },
     {
       "target": "rate_text",
@@ -1117,9 +1118,10 @@
         "shape": "#%",
         "number_index": 1,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "also"
       },
-      "evidence": "check number_tag: 177 of 177 compared rows equal (unit 297c4b02f602dca3)"
+      "evidence": "check number_tag: 177 of 177 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 297c4b02f602dca3)"
     },
     {
       "target": "rate_text",

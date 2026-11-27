@@ -158,6 +158,25 @@ def role_rules(con):
                 # coupon paid in kind: the number is the all-in rate and the PIK rate; no cash rate is written
                 extra["whole_coupon"] = True
                 ev += "; whole coupon paid in kind: also the all-in rate, " + owner(9) + ", controller ruling fix round 1"
+            if role == "pik_rate_pct" and "whole_coupon" not in extra:
+                # task L0 fix round 1 (controller rulings 5 and 6, owner 2026-11-27: the spread is three fields): the
+                # printed PIK number is also the PIK margin (pik_spread) where a cash margin is printed with it over a
+                # reference rate, and pik_rate stays as read. "also": the PIK number sits beside a cash margin
+                # ("S+# Cash plus #% PIK", or a PIK column beside the cash column). "included": the shape prints the
+                # margin and says it includes the PIK part ("S+#% (incl #% PIK)"): the printed margin is then the
+                # total and the cash margin is the difference. Both apply only where a reference rate is read on the
+                # row (constraint A1); a position with none gets no spread field.
+                has_margin = any(x["role"] in ("spread_pct", "spread_bps") for x in rs)
+                low = shape.lower()
+                if has_margin and "incl" in low:
+                    extra["pik_margin"] = "included"
+                elif has_margin and "cash plus" in low:
+                    extra["pik_margin"] = "also"
+                elif u["proposal"].split("|")[0] == "pik_spread_or_rate":
+                    extra["pik_margin"] = "also"
+                if "pik_margin" in extra:
+                    ev += ("; PIK number also the PIK margin (pik_spread), pik_margin " + extra["pik_margin"]
+                           + ", owner 2026-11-27 spread ruling, controller rulings 5 and 6")
             yield r["cik"], {
                 "target": "rate_text", "action": "rate_role",
                 "parameter": dict({"table_signature": u["table_signature"], "header_signature": u["header_signature"],

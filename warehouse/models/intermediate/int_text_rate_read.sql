@@ -60,12 +60,14 @@ with cell as (
 , num as (
     select accession, context_id
     {%- for f in num_fields %}
-        {%- set cond = "(field = 'all_in_rate' or (field = 'pik_rate' and whole_coupon))" if f == 'all_in_rate' else "field = '" ~ f ~ "'" %}
+        {%- set cond = "(field = 'all_in_rate' or (field = 'pik_rate' and whole_coupon))" if f == 'all_in_rate' else ("(field = 'pik_spread' or (field = 'pik_rate' and pik_margin is not null))" if f == 'pik_spread' else "field = '" ~ f ~ "'") %}
         , min(value) filter (where {{ cond }} and status = 'read') as min_{{ f }}
         , max(value) filter (where {{ cond }} and status = 'read') as max_{{ f }}
         , arg_min(rule_id, grade_rank::varchar || rule_id) filter (where {{ cond }} and status = 'read') as rule_{{ f }}
         , min(grade_rank) filter (where {{ cond }} and status = 'read') as rank_{{ f }}
     {%- endfor %}
+        , bool_or(field = 'pik_spread' and status = 'read') as has_pik_spread_cell
+        , coalesce(bool_or(field = 'pik_rate' and status = 'read' and pik_margin = 'included'), false) as margin_includes_pik
         , count(*) filter (where field = 'all_in_rate' and status = 'read') as n_all_in_printed
         , count(distinct reference_rate) filter (where field = 'reference_rate' and status = 'read') as n_rates
         , min(reference_rate) filter (where field = 'reference_rate' and status = 'read') as reference_rate
@@ -84,7 +86,7 @@ with cell as (
     {%- endfor %}
         , case when n.n_rates = 1 then n.reference_rate end as p_reference_rate
         , n.n_rates > 1 as conflict_reference_rate
-        , n.rule_reference_rate, n.rank_reference_rate, n.n_all_in_printed
+        , n.rule_reference_rate, n.rank_reference_rate, n.n_all_in_printed, n.has_pik_spread_cell, n.margin_includes_pik
     from num n
 )
 
@@ -97,7 +99,7 @@ with cell as (
         , p.p_reference_rate is not null or coalesce(pos.code_printed, false) as has_rate
         , p.p_fixed_rate is not null
             and (p.p_reference_rate is not null or coalesce(pos.code_printed, false) or p.p_spread_cash is not null or p.p_floor is not null
-                 or p.p_pik_spread is not null) as fixed_broken
+                 or (p.p_pik_spread is not null and coalesce(p.has_pik_spread_cell, false))) as fixed_broken
     from printed p
     join position pos on pos.accession = p.accession and pos.context_id = p.context_id
 )
@@ -150,9 +152,17 @@ with cell as (
                else 'read_no_tag' end as reference_rate_status
         , case when d.conflict_spread_cash then 'conflict' when d.p_spread_cash is null then 'not_printed'
                when not d.has_rate then 'constraint_spread_needs_reference_rate'
+               -- controller ruling 6: the printed margin includes the PIK part; the cash margin is the difference
+               when d.margin_includes_pik and d.p_pik_spread is null then 'includes_pik_leg_unread'
+               when d.margin_includes_pik and d.p_spread_cash - d.p_pik_spread < -{{ tol }}
+                    then 'constraint_cash_margin_negative'
                when d.t_spread is not null and abs(d.p_spread_cash - d.t_spread) > {{ tol }} then 'differs_from_tag'
                when d.t_spread is not null then 'read_equals_tag' else 'read_no_tag' end as spread_cash_status
         , case when d.conflict_pik_spread then 'conflict' when d.p_pik_spread is null then 'not_printed'
+               -- controller ruling 5: a PIK number that is also the PIK margin (a pik_margin rule, no pik_spread cell of its
+               -- own) is a margin only beside a cash margin that is read on the row; with none, the PIK margin alone
+               -- would stand for the total, so it is not derived (the number stays in pik_rate)
+               when not coalesce(d.has_pik_spread_cell, false) and d.p_spread_cash is null then 'not_printed'
                when not d.has_rate then 'constraint_spread_needs_reference_rate'
                when d.t_pik is not null and abs(d.p_pik_spread - d.t_pik) > {{ tol }} then 'differs_from_tag'
                when d.t_pik is not null then 'read_equals_tag' else 'read_no_tag' end as pik_spread_status
@@ -191,6 +201,9 @@ with cell as (
 -- spread_grade is the weaker of the legs' grades (higher rank); spread_rule_id joins the legs' rules with '+'.
 , legs as (
     select s.*
+        -- ruling 6: where the printed margin includes the PIK part the cash margin is the difference, graded untested
+        , case when s.margin_includes_pik then s.p_spread_cash - s.p_pik_spread else s.p_spread_cash end as v_spread_cash
+        , case when s.margin_includes_pik then 4 else s.rank_spread_cash end as r_spread_cash
         , case
             when s.spread_cash_status {{ applied }} and s.pik_spread_status {{ applied }} then 'sum_of_legs'
             when s.spread_cash_status {{ applied }} and s.pik_spread_status = 'not_printed' then 'cash_leg_only'
@@ -217,20 +230,20 @@ select
     , reference_rate_status
     , code_printed
     , case when reference_rate_status = 'code_undecided' then code_statuses end as reference_rate_detail
-    , case spread_status when 'sum_of_legs' then p_spread_cash + p_pik_spread when 'cash_leg_only' then p_spread_cash
+    , case spread_status when 'sum_of_legs' then v_spread_cash + p_pik_spread when 'cash_leg_only' then v_spread_cash
                          when 'pik_leg_only' then p_pik_spread end as spread
     , case when spread_status in ('sum_of_legs', 'cash_leg_only', 'pik_leg_only')
            then concat_ws('+', case when spread_cash_status {{ applied }} then rule_spread_cash end,
                                case when pik_spread_status {{ applied }} then rule_pik_spread end) end as spread_rule_id
     , case when spread_status in ('sum_of_legs', 'cash_leg_only', 'pik_leg_only')
-           then {{ grade_of.format('greatest(case when spread_cash_status ' ~ applied ~ ' then rank_spread_cash end, case when pik_spread_status ' ~ applied ~ ' then rank_pik_spread end)') }} end
+           then {{ grade_of.format('greatest(case when spread_cash_status ' ~ applied ~ ' then r_spread_cash end, case when pik_spread_status ' ~ applied ~ ' then rank_pik_spread end)') }} end
         as spread_grade
     , spread_status
-    , case when spread_cash_status {{ applied }} then p_spread_cash end as spread_cash
+    , case when spread_cash_status {{ applied }} then v_spread_cash end as spread_cash
     , case when spread_cash_status {{ applied }} then rule_spread_cash end as spread_cash_rule_id
-    , case when spread_cash_status {{ applied }} then {{ grade_of.format('rank_spread_cash') }} end as spread_cash_grade
+    , case when spread_cash_status {{ applied }} then {{ grade_of.format('r_spread_cash') }} end as spread_cash_grade
     , spread_cash_status
-    , case when spread_cash_status like 'constraint%' then case when code_printed_unread then 'code_printed_unread'
+    , case when spread_cash_status = 'constraint_spread_needs_reference_rate' then case when code_printed_unread then 'code_printed_unread'
                                                              else 'no_code' end end as spread_cash_detail
     , t_spread as spread_tag
     , case when floor_status {{ applied }} then p_floor end as floor

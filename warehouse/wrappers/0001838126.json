@@ -909,25 +909,13 @@
       "parameter": {
         "table_signature": "company|referencerateandspread|interestrate|maturitydate|paramount/units|amortizedcost|fairvalue|percentageofnetassets",
         "header_signature": "referencerateandspread",
-        "shape": "#% (incl #% PIK)",
-        "number_index": 2,
-        "role": "pik_rate_pct",
-        "source_grade": "checked"
-      },
-      "evidence": "check number_tag: 13 of 13 compared rows equal (unit 83609702e29b9631)"
-    },
-    {
-      "target": "rate_text",
-      "action": "rate_role",
-      "parameter": {
-        "table_signature": "company|referencerateandspread|interestrate|maturitydate|paramount/units|amortizedcost|fairvalue|percentageofnetassets",
-        "header_signature": "referencerateandspread",
         "shape": "B+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit 83609702e29b9631)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -938,9 +926,10 @@
         "shape": "E+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 93 of 93 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 93 of 93 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -951,9 +940,10 @@
         "shape": "L+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 9 of 9 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 9 of 9 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -964,9 +954,10 @@
         "shape": "N+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 6 of 6 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 6 of 6 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -977,9 +968,10 @@
         "shape": "P+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit 83609702e29b9631)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -990,9 +982,10 @@
         "shape": "SF+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 364 of 364 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 364 of 364 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -1003,9 +996,10 @@
         "shape": "SF+#% (incl #%PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit 83609702e29b9631)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -1016,9 +1010,10 @@
         "shape": "SF+#% (incl. #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "matches_few_rows"
+        "source_grade": "matches_few_rows",
+        "pik_margin": "included"
       },
-      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar (unit 83609702e29b9631)"
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -1029,9 +1024,10 @@
         "shape": "SN+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 33 of 33 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 33 of 33 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -1042,9 +1038,10 @@
         "shape": "SORA+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
-        "source_grade": "checked"
+        "source_grade": "checked",
+        "pik_margin": "included"
       },
-      "evidence": "check number_tag: 6 of 6 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 6 of 6 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",
@@ -1055,9 +1052,23 @@
         "shape": "ST+#% (incl #% PIK)",
         "number_index": 2,
         "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "included"
+      },
+      "evidence": "check number_tag: 6 of 6 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin included, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 83609702e29b9631)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|referencerateandspread|interestrate|maturitydate|paramount/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "referencerateandspread",
+        "shape": "#% (incl #% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
         "source_grade": "checked"
       },
-      "evidence": "check number_tag: 6 of 6 compared rows equal (unit 83609702e29b9631)"
+      "evidence": "check number_tag: 13 of 13 compared rows equal (unit 83609702e29b9631)"
     },
     {
       "target": "rate_text",

@@ -401,7 +401,9 @@ vars:
     # rows named in the doc's fix round 1 section): 5 (Ares 1 spread with no code, Apollo 4 floors with no code); a
     # printed code that no rule resolves now counts as a reference rate, and Blue Owl's N/A rows and BCRED [7bedc6] are
     # read as fixed rates.
-    int_text_rate_constraint_dropped: 5
+    # task L0 fix round 1 (ruling 6): 9 = the 5 above + 4 Apollo "(Includes #% PIK)" cells whose margin is below the PIK
+    # part (negative cash margin, held).
+    int_text_rate_constraint_dropped: 9
     # Fix round 1: rows the fix 1a mechanism takes out of a check (leg d 8, base level 5, constraint 5 5), all Apollo: 18.
     int_text_all_in_tag_is_leg: 18
   # Comparison of amounts with production (cmp_amount, slice 3 Task 4), one ceiling per basis, field and cause
