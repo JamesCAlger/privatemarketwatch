@@ -1,0 +1,35 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>US BANK GCTS\\d+|(?:State Street|Goldman Sachs)\\s.*)",
+ "parts": [
+  "issuer"
+ ],
+ "separators": [
+  " "
+ ],
+ "match_cases": [
+  {
+   "label": "US BANK GCTS0095",
+   "parts": {
+    "issuer": "US BANK GCTS0095"
+   }
+  },
+  {
+   "label": "Goldman Sachs Financial Square Government Fund Institutional",
+   "parts": {
+    "issuer": "Goldman Sachs Financial Square Government Fund Institutional"
+   }
+  },
+  {
+   "label": "State Street Treasury Money Market Fund",
+   "parts": {
+    "issuer": "State Street Treasury Money Market Fund"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Software Instem Ichor Management Limited  First Lien Secured Debt Interest Rate S+550, 1.00% Floor Maturity Date 12/8/2029"
+ ],
+ "note": "Labels are bare names with no stated instrument, so the whole core is the issuer. The pattern is anchored on the observed name prefixes to avoid fitting must_not_fit labels, so it will not read other fund names."
+}

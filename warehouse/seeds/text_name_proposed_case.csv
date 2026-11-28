@@ -1,1 +1,70 @@
 run_id,unit_key,run_order,case_kind,case_index,label,parts_json
+2026-11-27_labels_run1,00fecd97903c3835,fwd,match,001,"Club Car Wash Preferred, LLC - Preferred Stock 2 |","{""instrument_text"": ""Preferred Stock 2"", ""issuer"": ""Club Car Wash Preferred, LLC""}"
+2026-11-27_labels_run1,00fecd97903c3835,fwd,match,002,"CG Parent Intermediate Holdings, Inc. - Preferred Stock |","{""instrument_text"": ""Preferred Stock"", ""issuer"": ""CG Parent Intermediate Holdings, Inc.""}"
+2026-11-27_labels_run1,00fecd97903c3835,fwd,match,003,"Rapid Express Preferred, LLC - Preferred Stock 1 |","{""instrument_text"": ""Preferred Stock 1"", ""issuer"": ""Rapid Express Preferred, LLC""}"
+2026-11-27_labels_run1,00fecd97903c3835,fwd,no_match,001,"Advarra Holdings, Inc.",
+2026-11-27_labels_run1,00fecd97903c3835,fwd,no_match,002,"QBS Parent, Inc., 1st Lien Senior Secured Revolving Loan",
+2026-11-27_labels_run1,00fecd97903c3835,rev,match,001,"Club Car Wash Preferred, LLC - Preferred Stock 2 |","{""instrument_text"": ""Preferred Stock 2"", ""issuer"": ""Club Car Wash Preferred, LLC""}"
+2026-11-27_labels_run1,00fecd97903c3835,rev,match,002,"CG Parent Intermediate Holdings, Inc. - Preferred Stock |","{""instrument_text"": ""Preferred Stock"", ""issuer"": ""CG Parent Intermediate Holdings, Inc.""}"
+2026-11-27_labels_run1,00fecd97903c3835,rev,match,003,"Rapid Express Preferred, LLC - Preferred Stock 1 |","{""instrument_text"": ""Preferred Stock 1"", ""issuer"": ""Rapid Express Preferred, LLC""}"
+2026-11-27_labels_run1,00fecd97903c3835,rev,no_match,001,"Advarra Holdings, Inc.",
+2026-11-27_labels_run1,00fecd97903c3835,rev,no_match,002,"QBS Parent, Inc., 1st Lien Senior Secured Revolving Loan",
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,match,001,Doxim Inc. First lien senior secured revolving loan,"{""instrument_text"": ""First lien senior secured revolving loan"", ""issuer"": ""Doxim Inc.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,match,002,Nordic Ferry Infrastructure AS Senior subordinated loan,"{""instrument_text"": ""Senior subordinated loan"", ""issuer"": ""Nordic Ferry Infrastructure AS""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,match,003,MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.Z1 preferred shares,"{""instrument_text"": ""Z1 preferred shares"", ""issuer"": ""MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,match,004,Titan BW Borrower L.P. First lien senior secured loan First lien senior secured loan,"{""instrument_text"": ""First lien senior secured loan First lien senior secured loan"", ""issuer"": ""Titan BW Borrower L.P.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,match,005,Acme Holdings LLC Second lien senior secured loan,"{""instrument_text"": ""Second lien senior secured loan"", ""issuer"": ""Acme Holdings LLC""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,no_match,001,"Pike Corporation , First lien senior secured loan",
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,no_match,002,"Bamboo Purchaser, Inc. | First lien senior secured loan",
+2026-11-27_labels_run1,3ea6f7e78c2303aa,fwd,no_match,003,Series C-3 preferred shares,
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,match,001,Doxim Inc. First lien senior secured revolving loan,"{""instrument_text"": ""First lien senior secured revolving loan"", ""issuer"": ""Doxim Inc.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,match,002,MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.Z1 preferred shares,"{""instrument_text"": ""Z1 preferred shares"", ""issuer"": ""MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,match,003,Nordic Ferry Infrastructure AS Senior subordinated loan,"{""instrument_text"": ""Senior subordinated loan"", ""issuer"": ""Nordic Ferry Infrastructure AS""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,match,004,Titan BW Borrower L.P. First lien senior secured loan First lien senior secured loan,"{""instrument_text"": ""First lien senior secured loan First lien senior secured loan"", ""issuer"": ""Titan BW Borrower L.P.""}"
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,no_match,001,"Pike Corporation , First lien senior secured loan",
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,no_match,002,"Bamboo Purchaser, Inc. | First lien senior secured loan",
+2026-11-27_labels_run1,3ea6f7e78c2303aa,rev,no_match,003,Series C-3 preferred shares,
+2026-11-27_labels_run1,4d0ca742c2eebe2b,fwd,match,001,"W.A. Kendall and Company, LLC  First lien senior secured revolving loan","{""instrument_text"": ""First lien senior secured revolving loan"", ""issuer"": ""W.A. Kendall and Company, LLC""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,fwd,match,002,"Vessco Midco Holdings, LLC  First lien senior secured loan","{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""Vessco Midco Holdings, LLC""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,fwd,match,003,"Acme Holdings, Inc.  Second lien senior secured loan","{""instrument_text"": ""Second lien senior secured loan"", ""issuer"": ""Acme Holdings, Inc.""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,fwd,no_match,001,"Databricks, Inc. | First lien senior secured loan",
+2026-11-27_labels_run1,4d0ca742c2eebe2b,rev,match,001,"W.A. Kendall and Company, LLC  First lien senior secured revolving loan","{""instrument_text"": ""First lien senior secured revolving loan"", ""issuer"": ""W.A. Kendall and Company, LLC""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,rev,match,002,"Vessco Midco Holdings, LLC  First lien senior secured loan","{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""Vessco Midco Holdings, LLC""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,rev,match,003,"Acme Holdings, Inc.  Second lien senior secured loan","{""instrument_text"": ""Second lien senior secured loan"", ""issuer"": ""Acme Holdings, Inc.""}"
+2026-11-27_labels_run1,4d0ca742c2eebe2b,rev,no_match,001,"Databricks, Inc. | First lien senior secured loan",
+2026-11-27_labels_run1,4d0ca742c2eebe2b,rev,no_match,002,"Color Intermediate, LLC (dba ClaimsXten) | First lien senior secured loan",
+2026-11-27_labels_run1,4d4972ef999c0d7d,fwd,match,001,VCI Asset Holdings LLC  First lien senior secured loan,"{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""VCI Asset Holdings LLC""}"
+2026-11-27_labels_run1,4d4972ef999c0d7d,fwd,match,002,Acme Holdings Inc.  Second lien senior secured term loan,"{""instrument_text"": ""Second lien senior secured term loan"", ""issuer"": ""Acme Holdings Inc.""}"
+2026-11-27_labels_run1,4d4972ef999c0d7d,fwd,no_match,001,"Victors Purchaser, LLC (dba Service Express) | First lien senior secured delayed draw term loan",
+2026-11-27_labels_run1,4d4972ef999c0d7d,rev,match,001,VCI Asset Holdings LLC  First lien senior secured loan,"{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""VCI Asset Holdings LLC""}"
+2026-11-27_labels_run1,4d4972ef999c0d7d,rev,match,002,"Acme Holdings, Inc.  Second lien senior secured loan","{""instrument_text"": ""Second lien senior secured loan"", ""issuer"": ""Acme Holdings, Inc.""}"
+2026-11-27_labels_run1,4d4972ef999c0d7d,rev,no_match,001,"Victors Purchaser, LLC (dba Service Express) | First lien senior secured delayed draw term loan",
+2026-11-27_labels_run1,743aae0e5c584c1a,fwd,match,001,"Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.","{""issuer"": ""Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.""}"
+2026-11-27_labels_run1,743aae0e5c584c1a,fwd,match,002,"Expereo USA, Inc. and Ristretto Bidco B.V.","{""issuer"": ""Expereo USA, Inc. and Ristretto Bidco B.V.""}"
+2026-11-27_labels_run1,743aae0e5c584c1a,fwd,match,003,"Acme Corp, Inc. and Beta Holdings Ltd.","{""issuer"": ""Acme Corp, Inc. and Beta Holdings Ltd.""}"
+2026-11-27_labels_run1,743aae0e5c584c1a,fwd,no_match,001,"Research Now Group, LLC and Dynata, LLC and New Insight Holdings, Inc., Warrants to purchase shares of common stock",
+2026-11-27_labels_run1,743aae0e5c584c1a,fwd,no_match,002,"King Risk Partners, LLC, First lien senior secured loan",
+2026-11-27_labels_run1,743aae0e5c584c1a,rev,match,001,"Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.","{""issuer"": ""Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.""}"
+2026-11-27_labels_run1,743aae0e5c584c1a,rev,match,002,"Expereo USA, Inc. and Ristretto Bidco B.V.","{""issuer"": ""Expereo USA, Inc. and Ristretto Bidco B.V.""}"
+2026-11-27_labels_run1,743aae0e5c584c1a,rev,no_match,001,"Databricks, Inc., First lien senior secured loan",
+2026-11-27_labels_run1,743aae0e5c584c1a,rev,no_match,002,"Research Now Group, LLC and Dynata, LLC and New Insight Holdings, Inc., Warrants to purchase shares of common stock",
+2026-11-27_labels_run1,780757dd23c39f04,fwd,match,001,"Dundee Eros, LP, Catalog of premier music intellectual property","{""instrument_text"": ""Catalog of premier music intellectual property"", ""issuer"": ""Dundee Eros, LP""}"
+2026-11-27_labels_run1,780757dd23c39f04,fwd,match,002,"Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC, First lien senior secured revolving","{""instrument_text"": ""First lien senior secured revolving"", ""issuer"": ""Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC""}"
+2026-11-27_labels_run1,780757dd23c39f04,fwd,match,003,"Signant Finance One Limited and Bracket Intermediate Holding Corp. , First lien senior secured loan , 63500000 , 62900000 , 62900000","{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""Signant Finance One Limited and Bracket Intermediate Holding Corp."", ""rate_text"": ""63500000 , 62900000 , 62900000""}"
+2026-11-27_labels_run1,780757dd23c39f04,fwd,match,004,"Acme Buyer Inc. and Acme Holdings, L.P., Second lien senior secured loan, 0.1, SOFR (M), 0.06","{""instrument_text"": ""Second lien senior secured loan"", ""issuer"": ""Acme Buyer Inc. and Acme Holdings, L.P."", ""rate_text"": ""0.1, SOFR (M), 0.06""}"
+2026-11-27_labels_run1,780757dd23c39f04,fwd,no_match,001,"Everspin Technologies, Inc., Warrant to purchase shares of common stock",
+2026-11-27_labels_run1,780757dd23c39f04,rev,match,001,"Dundee Eros, LP, Catalog of premier music intellectual property","{""instrument_text"": ""Catalog of premier music intellectual property"", ""issuer"": ""Dundee Eros, LP""}"
+2026-11-27_labels_run1,780757dd23c39f04,rev,match,002,"Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC, First lien senior secured revolving","{""instrument_text"": ""First lien senior secured revolving"", ""issuer"": ""Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC""}"
+2026-11-27_labels_run1,780757dd23c39f04,rev,match,003,"Gula Buyer Inc. and Gula Co-Invest II, L.P., First lien senior secured loan, 0.0932, SOFR (M), 0.05, 45590, 48122, 125200000, 125200000, 125200000","{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""Gula Buyer Inc. and Gula Co-Invest II, L.P."", ""rate_text"": ""0.0932, SOFR (M), 0.05, 45590, 48122, 125200000, 125200000, 125200000""}"
+2026-11-27_labels_run1,780757dd23c39f04,rev,match,004,"Signant Finance One Limited and Bracket Intermediate Holding Corp. , First lien senior secured loan , 63500000 , 62900000 , 62900000","{""instrument_text"": ""First lien senior secured loan"", ""issuer"": ""Signant Finance One Limited and Bracket Intermediate Holding Corp."", ""rate_text"": ""63500000 , 62900000 , 62900000""}"
+2026-11-27_labels_run1,780757dd23c39f04,rev,no_match,001,"Everspin Technologies, Inc., Warrant to purchase shares of common stock",
+2026-11-27_labels_run1,e8d14d3747e63917,fwd,match,001,US BANK GCTS0095,"{""issuer"": ""US BANK GCTS0095""}"
+2026-11-27_labels_run1,e8d14d3747e63917,fwd,match,002,Goldman Sachs Financial Square Government Fund Institutional,"{""issuer"": ""Goldman Sachs Financial Square Government Fund Institutional""}"
+2026-11-27_labels_run1,e8d14d3747e63917,fwd,match,003,State Street Treasury Money Market Fund,"{""issuer"": ""State Street Treasury Money Market Fund""}"
+2026-11-27_labels_run1,e8d14d3747e63917,fwd,no_match,001,"Software Instem Ichor Management Limited  First Lien Secured Debt Interest Rate S+550, 1.00% Floor Maturity Date 12/8/2029",
+2026-11-27_labels_run1,e8d14d3747e63917,rev,match,001,US BANK GCTS0095,"{""issuer"": ""US BANK GCTS0095""}"
+2026-11-27_labels_run1,e8d14d3747e63917,rev,match,002,State Street Institutional US Government Money Market Fund,"{""issuer"": ""State Street Institutional US Government Money Market Fund""}"
+2026-11-27_labels_run1,e8d14d3747e63917,rev,match,003,Goldman Sachs Financial Square Government Fund Institutional,"{""issuer"": ""Goldman Sachs Financial Square Government Fund Institutional""}"
+2026-11-27_labels_run1,e8d14d3747e63917,rev,match,004,State Street Institutional U.S. Government Money Market Fund Opportunity,"{""issuer"": ""State Street Institutional U.S. Government Money Market Fund Opportunity""}"
+2026-11-27_labels_run1,e8d14d3747e63917,rev,no_match,001,"Software Instem Ichor Management Limited  First Lien Secured Debt Interest Rate S+550, 1.00% Floor Maturity Date 12/8/2029",
+2026-11-27_labels_run1,e8d14d3747e63917,rev,no_match,002,"Construction & Engineering ASC Engineered Solutions Tailwind Fire Flow Investor, LP Common Equity - Membership Interest",

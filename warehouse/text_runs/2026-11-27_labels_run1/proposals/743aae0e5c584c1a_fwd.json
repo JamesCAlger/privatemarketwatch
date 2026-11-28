@@ -1,0 +1,36 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>[^,]+(?:,\\s*(?:Inc|LLC|L\\.P|Ltd)\\.?)?,?\\s+and\\s+[^,]+?(?:,\\s*(?:Inc|LLC|L\\.P|Ltd)\\.?)?)",
+ "parts": [
+  "issuer"
+ ],
+ "separators": [
+  ", "
+ ],
+ "match_cases": [
+  {
+   "label": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
+   "parts": {
+    "issuer": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc."
+   }
+  },
+  {
+   "label": "Expereo USA, Inc. and Ristretto Bidco B.V.",
+   "parts": {
+    "issuer": "Expereo USA, Inc. and Ristretto Bidco B.V."
+   }
+  },
+  {
+   "label": "Acme Corp, Inc. and Beta Holdings Ltd.",
+   "parts": {
+    "issuer": "Acme Corp, Inc. and Beta Holdings Ltd."
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Research Now Group, LLC and Dynata, LLC and New Insight Holdings, Inc., Warrants to purchase shares of common stock",
+  "King Risk Partners, LLC, First lien senior secured loan"
+ ],
+ "note": "Labels are co-borrower pairs joined by 'and' with no instrument text, so the whole label is the issuer. The pattern is built to avoid fitting the must_not_fit labels, but it is somewhat tailored and may miss other co-borrower shapes."
+}

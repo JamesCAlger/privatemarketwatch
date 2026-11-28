@@ -1,0 +1,9 @@
+run_id	unit_key	verdict	unit_cores	unit_positions	cases_ok	cores_not_rebuilt_fwd	cores_not_rebuilt_rev	page_issuer_rows	page_differ_rows	quarters_page_differ	broken_labels	cores_cut_differently	owner_acceptance	pattern
+2026-11-27_labels_run1	00fecd97903c3835	page_disagrees	5	5	True	0	0	5	8	2025-12-31	0	0		^(?P<issuer>.+?) - (?P<instrument_text>(?:Preferred|Common|Class|Series|Units?|Membership|Equity|Warrants?)[^|]*?)\s*\|$
+2026-11-27_labels_run1	3bd17321202ef46c	cannot_tell	1	1	False	0	0	0	0		0	0		
+2026-11-27_labels_run1	3ea6f7e78c2303aa	rebuild_fails	15	24	True	3	3	24	14	2025-09-30,2025-12-31,2026-03-31,2026-06-30	0	0		(?P<issuer>[^,|]+?)\s*(?P<instrument_text>(?:First lien|Second lien|Senior subordinated|Z\d+ preferred|Membership interest).*)
+2026-11-27_labels_run1	4d0ca742c2eebe2b	accepted_by_check	3	4	True	0	0	4	0		0	0	needed	(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First|Second) lien.*)
+2026-11-27_labels_run1	4d4972ef999c0d7d	accepted_by_check	1	1	True	0	0	1	0		0	0	needed	(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First|Second)\s+lien.*)
+2026-11-27_labels_run1	743aae0e5c584c1a	would_break_other_labels	2	6	True	0	0	6	0		2	0		(?P<issuer>[^,]+(?:,\s*(?:Inc|LLC|L\.P|Ltd)\.?)?,?\s+and\s+[^,]+?(?:,\s*(?:Inc|LLC|L\.P|Ltd)\.?)?)
+2026-11-27_labels_run1	780757dd23c39f04	page_disagrees	4	5	True	0	0	5	4	2023-03-31,2024-12-31	38751	0		^(?P<issuer>.+?)\s*,\s*(?P<instrument_text>(?:First|Second) lien[^,]*?|Catalog.*?)(?:\s*,\s*(?P<rate_text>\d.*))?$
+2026-11-27_labels_run1	e8d14d3747e63917	page_disagrees	4	10	True	0	0	10	2	2025-03-31	0	0		(?P<issuer>US BANK GCTS\d+|(?:State Street|Goldman Sachs)\s.*)

@@ -1,0 +1,10 @@
+{
+ "answer": "cannot_tell",
+ "confidence": 0.6,
+ "pattern": "",
+ "parts": [],
+ "separators": [],
+ "match_cases": [],
+ "no_match_cases": [],
+ "note": "The label carries an industry text and a tab-separated 'Non-Affiliated Issuer' tail after the instrument that no allowed part can take without corrupting the instrument cut. Only one label is shown, so the tail's structure cannot be confirmed."
+}
