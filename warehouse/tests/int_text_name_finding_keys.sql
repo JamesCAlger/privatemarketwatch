@@ -10,10 +10,11 @@
 select h.accession, h.context_id, 'page rule fallback' as problem
 from {{ ref('int_text_name_held') }} h
 anti join {{ ref('int_page_name_rule') }} r on r.rule_id = h.page_rule_id
+where h.page_rule_id is not null
 union all
 select h.accession, h.context_id, 'label rule fallback'
 from {{ ref('int_text_name_held') }} h
-where h.rule_id not in (select rule_id from {{ ref('stg_reading_rule') }} where action = 'label_split')
+where h.rule_id is not null and h.rule_id not in (select rule_id from {{ ref('stg_reading_rule') }} where action = 'label_split')
   and h.rule_id not in (select rule_id from {{ ref('label_split_default') }})
 union all
 select rule_id, 'all', 'page rule fan-out'

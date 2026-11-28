@@ -175,6 +175,53 @@ vars:
     '0001812554': 5
     '0001837532': 189
     '0001838126': 5
+  # Text slice L task L7 (2026-11-28): the name flags N6 to N10, failures per fund over all quarters (scripts/text/q_l7_constraint_by_fund.sql),
+  # tested by tests/baseline_int_text_name_flags_within_ceiling.sql. A flag blocks nothing and changes no value; a ceiling is the measured
+  # count, so a rise is a failure that is new and to be looked at. Keys are constraint names, then ciks.
+  #   N6 (debt words, no principal, rate or spread): Blue Owl 2,240 = its unfunded-commitment lines (fair value at or below zero, in the
+  #      commitment table: kept, listed); Ares 41 (35 of them fair value not above zero) and BCRED 18 (Blocker Note 14, Subordinated Notes 4).
+  #   N7 (equity words only, a spread on the row): preferred stock, shares and units that carry a spread: Blue Owl 21, BCRED 17, Ares 69, HPS 6.
+  #   N8 (carried issuer: label issuer differs): Ares 368 and Apollo 164, the N4 differences on carried positions (listed under N4).
+  #   N9 (head is not the headings above): Apollo 180 = head_not_cut 80 + head_brand_not_found 94 + over_cut 6.
+  #   N10 (issuer text clean): 0 in every fund.
+  name_flag_max:
+    N6_debt_instrument_facts:
+      '0001287750': 41
+      '0001803498': 18
+      '0001812554': 2240
+      '0001837532': 0
+      '0001838126': 0
+    N7_equity_instrument_no_spread:
+      '0001287750': 69
+      '0001803498': 17
+      '0001812554': 21
+      '0001837532': 0
+      '0001838126': 6
+    N8_carried_issuer_label:
+      '0001287750': 368
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 164
+      '0001838126': 0
+    N9_head_is_headings:
+      '0001287750': 0
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 180
+      '0001838126': 0
+    N10_issuer_text_clean:
+      '0001287750': 0
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 0
+      '0001838126': 0
+  # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/baseline_int_text_name_constraint_n1.sql, _n2, _n3).
+  # Each warns on any failure and fails the build above its ceiling. Measured 0 each (controller ruling 4: these do not block in this slice).
+  # A ceiling above zero needs a reason written here.
+  name_hard_max:
+    N1_label_rebuild: 0
+    N2_issuer_present: 0
+    N3_page_part_source: 0
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key

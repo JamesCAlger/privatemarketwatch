@@ -601,6 +601,29 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['checked', 'matches_few_rows', 'untested', 'owner']
+  - name: name_word
+    description: >
+      Text slice L task L7 (2026-11-28): the ONE word seed of the name flags N6, N7 and N10, the same for every fund. list debt: an
+      instrument text that holds one of these words names a debt claim (N6: it should have a principal, a rate or a spread). list equity:
+      an instrument text that holds one and no debt word names only equity (N7: it should have no spread). list affiliation: words that are
+      the fund's own affiliation or control text and so do not belong in an issuer text (N10). Each word is matched whole, case ignored,
+      so a plural is its own row. Each row has the reason the word is in the list. Not the same list as the page cut's instrument_words
+      (a rule parameter that says which text after a separator is an instrument, so where to cut a cell; these words say what kind of
+      claim an instrument text names). Words are flags, never gates and never change a value: a false match is listed and judged by a
+      person. No fund appears here.
+    columns:
+      - name: word_id
+        data_tests: [unique, not_null]
+      - name: word_list
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['debt', 'equity', 'affiliation']
+      - name: word
+        data_tests: [not_null]
+      - name: reason
+        data_tests: [not_null]
   - name: text_name_proposed_rule
     description: >
       Text slice L task L6 (2026-11-28). PROPOSALS, NOT RULES: nothing downstream may publish from this seed, and no model may feed it into a

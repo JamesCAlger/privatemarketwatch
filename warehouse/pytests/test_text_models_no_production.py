@@ -23,7 +23,9 @@ EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_out
                  "int_text_name_worklist", "int_text_name_unit_member", "int_text_name_unit_label", "int_text_name_bundle",
                  "int_text_name_proposal_rule", "int_text_name_proposal_case", "int_text_name_proposal_fit",
                  "int_text_name_proposal_page", "int_text_name_proposal_break", "int_text_name_proposal_ladder",
-                 "int_text_name_proposal_verdict"}
+                 "int_text_name_proposal_verdict",
+                 # text slice L task L7 (same: covered by their names, listed so that a rename cannot drop one)
+                 "int_text_name_word", "int_text_name_constraint"}
 
 
 def _covered(name):
