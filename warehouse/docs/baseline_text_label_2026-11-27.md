@@ -1738,3 +1738,119 @@ conflict key collapses white space but does not strip marks, so `X` and `X (1)` 
 **Ceilings (`correction_outcome_max`):** `applied|` 1,789 -> 1,765 (-24 moved to the reason), new `applied|page_rule_gives_no_instrument` 24, `applied|label_text_over_page` 0, `rejected|value_is_only_a_mark` 0 (and `applied|instrument_withheld` 0 as before).
 `name_correction_outcome_max`: the two BCRED instrument entries split into `applied|` (1 and 1) and `page_rule_gives_no_instrument` (4 and 20).
 `l8_export_list.py` refuses an output path outside `warehouse/docs` and imports `csv` at the top.
+
+### Fix round 1 (2026-11-28; this replaces the cause list, cause table, ceilings and `old_wrong` list above where they differ)
+Agreement with production is consistency, not correctness. A cause says which test a row meets, not which side is right.
+
+#### What changed in the tests (order now: convention, warehouse_from_correction, production_corrected, row number or marker, heading, rate text, keeps_label, label tail, old_wrong, refused cut, withheld label, malformed_label, not_yet_explained)
+1. `malformed_label` is last of the causes and needs a relation to production's value: the label is unparsed, the warehouse value is the whole-label fallback (or empty), and production's value (at least 4 letters or digits, loose form)
+   is a contiguous part of the whole label (`int_label_read.core`). An unparsed label with an unrelated production value is `not_yet_explained`; `label_unparsed_reason` stays in the row. Unit cases m3 and y3.
+2. `production_cuts_where_page_rule_refuses` (ruling 31): the two `old_wrong` cut patterns where `int_page_name_cell.cut_refusal` is not null. `old_wrong` keeps only rows where the page cut was made, and the affiliation pattern.
+   Listed row by row in `warehouse/docs/l9_refused_cut.csv` (one row per position: cell text, refusal, held tail, production's issuer and instrument, warehouse instrument; query `q_l9_refusal_list.sql`).
+3. `production_instrument_keeps_label_tail`: only for a label with no `rate_text` or `maturity_text` part; the remainder must reach the floor (var `cmp_name_min_chars` = 4) and the label core must END with the warehouse
+   instrument followed by that remainder, not just any suffix. `production_keeps_label` needs a label part of at least the floor. Unit cases t3 ("Term Loan A" against "Term Loan") and k3 / kb.
+4. `production_corrected` also needs production's value to differ from the read value. Unit case p3.
+5. Ceilings are per fund, field and cause, zero included (`cmp_name_max` in `dbt_project.yml`, the fund key only there). `baseline_cmp_name_above` is an error above the number; `baseline_cmp_name_moved` is a warning on any
+   difference, so a fall is seen too. The earlier comment that said a fall warns was wrong for the old tests (they warned on any count above 0 and never on a fall).
+6. The row-number test no longer uses `replace()`: the rest of production's text, in the loose form, must be exactly the label's row number, marker or affiliation text, or two of them one after the other, each once. "11" against the
+   row number "1" is not it (unit cases r6, rn2). The seed footnote-mark pattern is no longer used here: only the label's own marker counts (r3 and r5).
+7. `label_part` takes one text per part by `arg_min(text, part_start)`; `tests/cmp_name_label_part_once.sql` fails if a part repeats (0 today). Warehouse values are `nullif(trim(...), '')` on both sides.
+
+#### Basis (query `q_l9_basis.sql`): why 19,779 positions per field for Ares
+Positions published in the warehouse (`int_row_corrected`, role position, `is_published`), those in `cmp_name` (published, on both sides, quarter not excluded) and the difference by reason.
+| Fund | Published in the warehouse | In the comparison | Published on one side only | In an excluded quarter | Other |
+|---|---|---|---|---|---|
+| Ares | 21,201 | 19,779 | 0 | 1,422 | 0 |
+| BCRED | 15,531 | 15,499 | 32 | 0 | 0 |
+| Blue Owl | 10,527 | 9,719 | 1 | 807 | 0 |
+| Apollo | 8,084 | 7,298 | 0 | 786 | 0 |
+| HPS | 8,442 | 8,442 | 0 | 0 | 0 |
+| Total | 63,785 | 60,737 | 33 | 3,015 | 0 |
+An excluded quarter is one where production has no rows for the fund and date (`cmp_excluded_quarter`); it has no row in `cmp_row_set`. Production positions on one side only on the published basis: 0 (query `q_l9_basis_prod.sql`).
+(The brief's 21,191 for Ares was not reproduced: 21,201 is measured.)
+
+#### Results per fund and field: unchanged (the equal / differ / empty_here / empty_in_production / both_empty table above)
+
+#### Causes per fund and field after the fix round (query `q_l9_causes.sql`; the lines of the ceilings `q_l9_ceiling_yaml.sql`)
+Causes not listed are 0 for that fund and field. I = issuer, N = instrument.
+| Fund | Field | Cause | Result | Rows |
+|---|---|---|---|---|
+| Ares | I | `convention` | differ | 213 |
+| Ares | I | `production_keeps_label` | differ | 140 |
+| Ares | I | `not_yet_explained` | differ | 2 |
+| Ares | N | `production_keeps_row_number_or_marker` | differ | 6,724 |
+| Ares | N | `production_keeps_label` | differ | 249 |
+| Ares | N | `convention` | differ | 19 |
+| Ares | N | `production_instrument_keeps_label_tail` | differ | 3 |
+| Ares | N | `not_yet_explained` | differ | 1 |
+| BCRED | I | `convention` | differ | 89 |
+| BCRED | I | `production_keeps_label` | differ | 34 |
+| BCRED | I | `production_cuts_where_page_rule_refuses` | differ | 22 |
+| BCRED | I | `old_wrong` | differ | 17 |
+| BCRED | I | `not_yet_explained` | differ | 1 |
+| BCRED | N | `production_cuts_where_page_rule_refuses` | empty_here | 22 |
+| BCRED | N | `old_wrong` | differ | 16 |
+| BCRED | N | `production_keeps_row_number_or_marker` | differ | 13 |
+| BCRED | N | `production_keeps_label` | differ | 10 |
+| BCRED | N | `production_instrument_is_withheld_label` | empty_here | 2 |
+| BCRED | N | `production_instrument_keeps_label_tail` | differ | 1 |
+| BCRED | N | `empty_in_production` (no cause) | empty_in_production | 22 |
+| Blue Owl | I | `convention` | differ | 121 |
+| Blue Owl | I | `production_keeps_label` | differ | 9 |
+| Blue Owl | N | `production_keeps_row_number_or_marker` | differ | 986 |
+| Blue Owl | N | `convention` | differ | 5 |
+| Blue Owl | N | `old_wrong` | differ | 5 |
+| Blue Owl | N | `production_corrected` | differ | 1 |
+| Blue Owl | N | `production_instrument_keeps_label_tail` | differ | 1 |
+| Blue Owl | N | `not_yet_explained` | differ | 1 |
+| Apollo | I | `convention` | differ | 56 |
+| Apollo | I | `malformed_label` | differ | 50 |
+| Apollo | I | `production_keeps_heading_text` | differ | 47 |
+| Apollo | I | `production_keeps_label` | differ | 10 |
+| Apollo | I | `not_yet_explained` | differ | 2 |
+| Apollo | N | `production_instrument_keeps_rate_text` | differ | 6,823 |
+| Apollo | N | `production_instrument_keeps_label_tail` | differ | 147 |
+| Apollo | N | `malformed_label` | empty_here | 49 |
+| Apollo | N | `production_keeps_label` | differ | 17 |
+| Apollo | N | `convention` | differ | 9 |
+| Apollo | N | `not_yet_explained` | differ | 1 |
+| HPS | I | `convention` | differ | 129 |
+| HPS | I | `production_cuts_where_page_rule_refuses` | differ | 37 |
+| HPS | I | `production_keeps_label` | differ | 4 |
+| HPS | N | `production_cuts_where_page_rule_refuses` | empty_here | 37 |
+| HPS | N | `production_keeps_row_number_or_marker` | differ | 44 |
+| HPS | N | `production_instrument_is_withheld_label` | empty_here | 9 |
+| HPS | N | `convention` | differ | 1 |
+| HPS | N | `production_keeps_label` | differ | 1 |
+
+`old_wrong`: 38 rows (BCRED 17 issuer + 16 instrument, Blue Owl 5 instrument), file `l9_old_wrong.csv` (was 156). Neutral cause `production_cuts_where_page_rule_refuses`: 118 rows = 59 positions (BCRED 22 positions: 22 issuer + 22 instrument rows;
+HPS 37 positions: 37 + 37), file `l9_refused_cut.csv`. 156 = 38 + 118. The 59 are the 59 of ruling 31.
+`not_yet_explained`: **8 rows** (issuer 5: Ares 2, BCRED 1, Apollo 2; instrument 3: Ares 1, Blue Owl 1, Apollo 1), every row in `l9_not_yet_explained.csv`; it was 6. The two new rows are the Ares issuers that keep a footnote
+mark "(15)": the label's own marker field does not hold it, so they no longer pass as a marker (the test now strips only the label's own marker). No cause was widened to keep the count at 6. The ceilings are the measured counts.
+Overlaps (query `q_l9_overlap_check.sql`; the first test in the order wins): 17 instrument rows meet `production_keeps_label` and the label tail; 2 BCRED issuers meet `production_keeps_label` and `old_wrong`. The 6,759 Apollo
+rate-text / label-tail overlap is gone because the label-tail test now excludes labels that declare a rate or maturity part.
+
+#### `empty_in_production`
+22 rows, all BCRED instruments read by the page cut (source page, status read) where production has none; list `q_l9_empty_in_production_list.sql`. The ceiling is recorded per fund (BCRED 22, every other fund 0). My earlier
+count was right: the one reported as "no row today" by the L8 fix round was not reproduced (cmp_name on the current tree: 22 for BCRED instrument; the test shows 22 on the L9 build too).
+
+#### Examples, five per cause (query `q_l9_examples.sql`)
+The rows of the earlier example table still stand for `convention`, `production_keeps_row_number_or_marker`, `production_keeps_heading_text`, `production_keeps_label`, `production_instrument_keeps_rate_text`,
+`production_instrument_keeps_label_tail`, `production_corrected`, `production_instrument_is_withheld_label` and `malformed_label` (same rows). New or changed:
+| Cause | Field | Fund | Warehouse | Production | Note |
+|---|---|---|---|---|---|
+| `old_wrong` | issuer | BCRED | Box Co-Invest Blocker, LLC - (BP Alpha Holdings, LP) | Box Co-Invest Blocker, LLC | the page cut at the last separator (no refusal) |
+| `old_wrong` | instrument | BCRED | Class A Units | (BP Alpha Holdings, LP) - Class A Units | the same cell |
+| `old_wrong` | instrument | Blue Owl | First lien senior secured loan | Non-Affiliated Issuer First lien senior secured loan 1 | affiliation text first |
+| `old_wrong` | instrument | Blue Owl | First lien senior secured loan | Non-Affiliated Issuer First lien senior secured loan | |
+| `old_wrong` | instrument | Blue Owl | First lien senior secured loan | Non-Affiliated Issuer First lien senior secured loan 2 | |
+| `production_cuts_where_page_rule_refuses` | issuer | HPS | Cadence - Southwick, Inc. | Cadence | refusal `no_instrument_word` |
+| `production_cuts_where_page_rule_refuses` | instrument | HPS | (empty) | Southwick, Inc. 1 | the held tail is the same text |
+| `production_cuts_where_page_rule_refuses` | issuer | BCRED | GSO DL CoInvest CI LP (CustomInk, LLC - Series A Preferred Units) | GSO DL CoInvest CI LP (CustomInk, LLC | refusal `tail_is_name` |
+| `not_yet_explained` | issuer | Ares | WCI-BXC Purchaser, LLC and WCI-BXC Investment Holdings, L.P. | the same text followed by " (15)" | the mark is not the label's marker |
+(See the lists for every row; the refused-cut file has the HPS and BCRED rows.)
+
+#### What this cannot show (added)
+- The refused-cut rows are an owner question on the page rule: neither production nor the warehouse is shown wrong there.
+- The floor (4) is a stated choice; a true explanation shorter than four letters or digits is `not_yet_explained`.
+- A production value that is part of an unparsed label is `malformed_label` by containment: a short or common part could match by chance (the floor limits this; every such row is in the table above: Apollo 99).

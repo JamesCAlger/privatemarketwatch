@@ -25,3 +25,13 @@ trim(regexp_replace({{ expr }}, '\s+', ' ', 'g'))
 {% macro name_decorated(p, y, rn, mk, af) %}
 ({{ p }} in ({{ y }}, {{ y }} || {{ rn }}, {{ y }} || {{ mk }}, {{ y }} || {{ af }}, {{ y }} || {{ rn }} || {{ af }}, {{ y }} || {{ rn }} || {{ mk }}))
 {% endmacro %}
+
+{#
+  name_rest_is_decoration(rest, row_number, marker, affiliation): all arguments are SQL expressions in the loose form (null read as
+  empty). True where the rest is not empty and is exactly one of the three decorations of the label (row number, marker, affiliation
+  text) or two of them one after the other, each once. A rest "11" is not the row number "1": nothing is removed from the middle of the
+  rest and no decoration is taken twice.
+#}
+{% macro name_rest_is_decoration(rest, rn, mk, af) %}
+({{ rest }} <> '' and {{ rest }} in ({{ rn }}, {{ mk }}, {{ af }}, {{ rn }} || {{ mk }}, {{ mk }} || {{ rn }}, {{ rn }} || {{ af }}, {{ af }} || {{ rn }}, {{ mk }} || {{ af }}, {{ af }} || {{ mk }}))
+{% endmacro %}

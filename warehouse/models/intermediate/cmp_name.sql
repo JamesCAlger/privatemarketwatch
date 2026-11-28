@@ -1,30 +1,33 @@
--- Text slice L task L9 (2026-11-28): this layer's issuer and instrument text against production's, on the published basis, with one cause
--- for every difference. One row per (accession, context_id, field) for field issuer and instrument_text.
+-- Text slice L task L9 (2026-11-28; fix round 1 the same day): this layer's issuer and instrument text against production's, on the
+-- published basis, with one cause for every difference. One row per (accession, context_id, field) for field issuer and instrument_text.
 --
--- Rows: cmp_row_set side = 'both' on the published basis, quarters in cmp_excluded_quarter left out; joined on accession and context id
--- (production's row on cmp_row_set.production_context_id, as cmp_rate does). Production is the comparison side only: nothing here changes
--- a value of the text read. This model sits OUTSIDE the text read (it reads production through stg_holdings); no model of the read may
--- depend on it (tests: pytests/test_text_models_no_production.py).
+-- Basis. Rows: cmp_row_set side = 'both' on the published basis (positions published in the warehouse that production also has), quarters in
+-- cmp_excluded_quarter left out; joined on accession and context id (production's row on cmp_row_set.production_context_id, as cmp_rate
+-- does). The positions published in the warehouse and not here are of three kinds: published on one side only (cmp_row_set side new_only),
+-- in a quarter production has no rows for (cmp_excluded_quarter), and other (0 today). Counts per fund: scripts/text/q_l9_basis.sql and
+-- baseline section 9 (over the five funds, 2026-11-28: 63,785 positions published in the warehouse, 60,737 in the
+-- comparison, 33 published on one side only, 3,015 in excluded quarters, 0 other). Production is the comparison side only: nothing here changes a value of the text read. This model sits
+-- OUTSIDE the text read (it reads production through stg_holdings); no model of the read may depend on it
+-- (tests: pytests/test_text_models_no_production.py).
 -- Field pairs (this layer, int_name_corrected.value -> production, stg_holdings):
 --   issuer           -> issuer_name
 --   instrument_text  -> instrument_description
--- Production's text is trimmed and an empty text is empty. Nothing else is done to it for `equal`: equal means the same characters.
+-- Both values are trimmed and an empty text is empty (null). Nothing else is done for `equal`: equal means the same characters.
 -- result  equal | differ | empty_here (production has a value, this layer none) | empty_in_production | both_empty
 --
 -- cause is set on a `differ` and on an `empty_here` row by TESTS on features of the row, never by a list of ids. Closed list, applied in
 -- this order, the first test that holds gives the cause. The column tests_matched names every test that holds, so an overlap is visible
 -- and is counted in the baseline. "Loose form" is macro name_loose (case, punctuation, white space ignored, "&" read as "and"); it
--- exists ONLY in this comparison and changes no stored value. "Decorations" are the label's row number, footnote mark and
--- affiliation text (int_label), which this layer's label step takes off and production keeps in a name.
+-- exists ONLY in this comparison and changes no stored value. "Decorations" are the label's row number, marker and affiliation text
+-- (int_label), which this layer's label step takes off and production keeps in a name. "Floor" is var cmp_name_min_chars: a text shorter
+-- than that (in the loose form) cannot explain a difference.
 --   convention                  the two texts are equal in the loose form.
 --   warehouse_from_correction   this layer's value comes from an applied name correction (int_name_corrected.status corrected) and
 --                               production's value is another. Evidence kept: production_equals_page, correction_id.
---   production_corrected        production's corrected_fields names this field: production applied a correction of its own, and this
---                               layer's value does not equal it.
---   malformed_label             the label could not be read (int_label_outcome unparsed) and this layer's value is the whole-label
---                               fallback (source label) or, for an `empty_here` row, this layer has no value to give.
---   production_keeps_row_number_or_marker  production's text is this layer's text followed only by decorations (row number, marker,
---                               affiliation text, or a trailing footnote mark of the seed pattern).
+--   production_corrected        production's corrected_fields names this field and production's value differs from the value the read
+--                               gave (value_read) and from this layer's: production applied a correction of its own.
+--   production_keeps_row_number_or_marker  production's text is this layer's text followed by a rest that, in the loose form, is the
+--                               label's row number, marker or affiliation text, or two of them (one occurrence each, nothing else).
 --   production_keeps_heading_text  production's text is the industry or brand heading text of the label (int_label_part heading_text),
 --                               or both, followed by this layer's text: production does not cut the heading.
 --   production_instrument_keeps_rate_text  instrument only: production's instrument is this layer's instrument, or the label's
@@ -32,10 +35,13 @@
 --                               maturity_text), in the loose form.
 --   production_keeps_label      production's text equals the label's part of this field (loose form, optionally followed by
 --                               decorations) while the printed page gives a text that is not equal to the label's part (loose form).
---   production_instrument_keeps_label_tail  instrument only: production's instrument is this layer's instrument followed by text that
---                               is the END of the label (int_label_read.core), in the loose form: the label's trailing facts (rates,
---                               dates, amounts) kept in the instrument.
---   old_wrong                   production's cut is wrong, each row listed (owner question 4). Three patterns only:
+--                               The label part must reach the floor.
+--   production_instrument_keeps_label_tail  instrument only, for a label that declares no rate_text or maturity_text part: production's
+--                               instrument is this layer's instrument followed by a remainder of at least the floor that is exactly
+--                               what follows this layer's instrument at the END of the label (int_label_read.core): the loose form of
+--                               the core ends with the loose form of this layer's instrument followed by the remainder.
+--   old_wrong                   production's cut is wrong, each row listed (owner question 4), only where this layer's page cut was made
+--                               (the page cell has no cut_refusal). Three patterns:
 --                               issuer: the page cell has a separator, this layer's issuer is the printed text and production's issuer
 --                               is a strict prefix of it, the next non-blank character after the prefix being a punctuation
 --                               character (production cut inside the printed name);
@@ -43,15 +49,26 @@
 --                               the cut-off rest of the issuer followed by this layer's instrument (decorations allowed);
 --                               instrument (affiliation): production's instrument begins with the label's affiliation text followed
 --                               by this layer's instrument (decorations allowed).
+--   production_cuts_where_page_rule_refuses  the two cut patterns above hold but the page rule REFUSED to cut this cell
+--                               (int_page_name_cell.cut_refusal is not null). Neither side is shown wrong (ruling 31): an owner
+--                               question on the page rule. Every row is listed with the cell, the refusal, the held tail and
+--                               production's two values (scripts/text/q_l9_refusal_list.sql).
 --   production_instrument_is_withheld_label  empty_here only: this layer holds no instrument (the page rule has no instrument column and
 --                               the cell gives none, owner Q8) and production's instrument equals the label's instrument that
 --                               int_text_name_withheld holds beside the field (decorations allowed).
---   not_yet_explained           anything else. Ceiling per field (dbt_project.yml var cmp_name_max), every row listed in the baseline.
+--   malformed_label             the label could not be read (int_label_outcome unparsed), this layer's value is the whole-label
+--                               fallback (source label) or, for an `empty_here` row, it has none, AND production's value (at least the
+--                               floor) is a contiguous part of the whole label (loose form contained in the loose form of
+--                               int_label_read.core). A row whose label is unparsed and whose production value is unrelated is not
+--                               this cause: it is not_yet_explained and the unparsed reason stays in label_unparsed_reason.
+--   not_yet_explained           anything else. Ceiling per fund, field and cause (dbt_project.yml var cmp_name_max), every row listed
+--                               in the baseline.
 -- Null cause on equal, empty_in_production and both_empty rows. empty_in_production for an instrument is expected where the fund has no
 -- instrument column and production fills the field only from the label (the owner decided those instruments are withheld).
 -- Agreement with production is consistency, not correctness: a name both pipelines cut wrongly in the same way is `equal` here, and
 -- `old_wrong` is a pattern decided by the printed cell, which the owner chose to lead; no page was read by a person.
 {% set mark = name_mark_pattern() %}
+{% set floor = var('cmp_name_min_chars') %}
 with base as (
     select c.accession, c.context_id, coalesce(c.production_context_id, c.context_id) as production_context_id, c.cik, c.report_date
     from {{ ref('cmp_row_set') }} c
@@ -74,15 +91,17 @@ with base as (
 )
 
 , label_part as (
+    -- one text per (position, part, level): where a part repeats (not today; tests/cmp_name_label_part_once.sql counts it) the first by
+    -- position in the label is taken, so the choice is the same on every build
     select
         p.accession
         , p.context_id
-        , max(nullif({{ name_norm('p.text', mark) }}, '')) filter (where p.part = 'issuer') as label_issuer
-        , max(nullif({{ name_norm('p.text', mark) }}, '')) filter (where p.part = 'instrument_text') as label_instrument
-        , max({{ name_collapse('p.text') }}) filter (where p.part = 'heading_text' and p.level = 0) as heading_0
-        , max({{ name_collapse('p.text') }}) filter (where p.part = 'heading_text' and p.level = 1) as heading_1
-        , max({{ name_collapse('p.text') }}) filter (where p.part = 'rate_text') as rate_text
-        , max({{ name_collapse('p.text') }}) filter (where p.part = 'maturity_text') as maturity_text
+        , arg_min(nullif({{ name_norm('p.text', mark) }}, ''), p.part_start) filter (where p.part = 'issuer') as label_issuer
+        , arg_min(nullif({{ name_norm('p.text', mark) }}, ''), p.part_start) filter (where p.part = 'instrument_text') as label_instrument
+        , arg_min({{ name_collapse('p.text') }}, p.part_start) filter (where p.part = 'heading_text' and p.level = 0) as heading_0
+        , arg_min({{ name_collapse('p.text') }}, p.part_start) filter (where p.part = 'heading_text' and p.level = 1) as heading_1
+        , arg_min({{ name_collapse('p.text') }}, p.part_start) filter (where p.part = 'rate_text') as rate_text
+        , arg_min({{ name_collapse('p.text') }}, p.part_start) filter (where p.part = 'maturity_text') as maturity_text
     from {{ ref('int_label_part') }} p
     group by 1, 2
 )
@@ -104,7 +123,7 @@ with base as (
 
 , issuer_pair as (
     -- the same position's issuer on both sides, carried on both fields' rows (the instrument patterns of old_wrong read it)
-    select b.accession, b.context_id, n.value as issuer_new, n.source_read as issuer_source, p.issuer as issuer_production
+    select b.accession, b.context_id, nullif(trim(n.value), '') as issuer_new, n.source_read as issuer_source, p.issuer as issuer_production
     from base b
     left join prod p on p.accession = b.accession and p.context_id = b.production_context_id
     left join {{ ref('int_name_corrected') }} n on n.accession = b.accession and n.context_id = b.context_id and n.field = 'issuer'
@@ -118,9 +137,9 @@ with base as (
         , f.production_field
         , b.cik
         , b.report_date
-        , n.value as value_new
+        , nullif(trim(n.value), '') as value_new
         , case f.field when 'issuer' then p.issuer else p.instrument_text end as value_production
-        , n.value_read
+        , nullif(trim(n.value_read), '') as value_read
         , n.source_read
         , n.status as new_status
         , n.correction_id
@@ -138,6 +157,7 @@ with base as (
         , li.label_outcome
         , li.label_unparsed_reason
         , pg.cut_refusal
+        , pg.cell_instrument_tail
         , pg.cell_has_separator
         , w.value as withheld_value
         , ip.issuer_new
@@ -196,19 +216,12 @@ with base as (
         p.*
         , coalesce(lo_new <> '' and value_new <> value_production and lo_new = lo_production, false) as t_convention
         , coalesce(new_status = 'corrected' and value_new is distinct from value_production, false) as t_warehouse_correction
-        , coalesce(list_contains(string_split(coalesce(production_corrected_fields, ''), ';'), production_field), false)
+        , coalesce(list_contains(string_split(coalesce(production_corrected_fields, ''), ';'), production_field)
+                   and value_production is distinct from value_read and value_production is distinct from value_new, false)
             as t_production_corrected
-        , coalesce(label_outcome = 'unparsed' and (source_read = 'label' or value_new is null), false) as t_malformed_label
         , coalesce(
             production_rest is not null
-            and length(replace(replace(replace(regexp_replace(production_rest, {{ mark }}, '')
-                                               , coalesce(label_row_number, chr(1)), '')
-                                       , coalesce(label_marker, chr(1)), ''), coalesce(label_affiliation, chr(1)), ''))
-                < length(production_rest)
-            and regexp_replace(replace(replace(replace(regexp_replace(production_rest, {{ mark }}, '')
-                                                       , coalesce(label_row_number, chr(1)), '')
-                                               , coalesce(label_marker, chr(1)), ''), coalesce(label_affiliation, chr(1)), '')
-                               , '[^\p{L}\p{N}]', '', 'g') = ''
+            and {{ name_rest_is_decoration(name_loose('production_rest'), 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
           , false) as t_row_number_or_marker
         , coalesce(
             value_new is not null and value_production is not null
@@ -230,73 +243,87 @@ with base as (
                 , lo_label || {{ name_loose('maturity_text') }} || {{ name_loose('rate_text') }})
           , false) as t_rate_text
         , coalesce(
-            result = 'differ' and page_value is not null and lo_label <> '' and lo_label <> lo_new
+            result = 'differ' and page_value is not null and length(lo_label) >= {{ floor }} and lo_label <> lo_new
             and {{ name_decorated('lo_production', 'lo_label', 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
           , false) as t_keeps_label
         , coalesce(
-            field = 'instrument_text' and result = 'differ' and length(lo_production) > length(lo_new)
+            field = 'instrument_text' and result = 'differ' and rate_text is null and maturity_text is null
+            and length(lo_new) > 0 and length(lo_production) - length(lo_new) >= {{ floor }}
             and starts_with(lo_production, lo_new)
-            and ends_with(lo_core, substr(lo_production, length(lo_new) + 1))
+            and ends_with(lo_core, lo_production)
           , false) as t_label_tail
         , coalesce(
             field = 'issuer' and result = 'differ' and source_read = 'page' and cell_has_separator
             and starts_with(lower(value_new), lower(value_production)) and length(value_new) > length(value_production)
             and regexp_matches(substr(value_new, length(value_production) + 1), '^\s*[^\p{L}\p{N}\s]')
-          , false) as t_old_wrong_issuer
+          , false) as t_cut_issuer
         , coalesce(
             field = 'instrument_text' and result in ('differ', 'empty_here') and issuer_source = 'page' and cell_has_separator
             and issuer_cut_off is not null
             and {{ name_decorated('lo_production', name_loose('issuer_cut_off') ~ " || lo_new", 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
-          , false) as t_old_wrong_instrument_cut
+          , false) as t_cut_instrument
         , coalesce(
             field = 'instrument_text' and result in ('differ', 'empty_here') and lo_affiliation <> ''
             and {{ name_decorated('lo_production', "lo_affiliation || lo_new", 'lo_row_number', 'lo_marker', "''") }}
-          , false) as t_old_wrong_instrument_affiliation
+          , false) as t_old_wrong_affiliation
         , coalesce(
             field = 'instrument_text' and result = 'empty_here' and withheld_value is not null
             and {{ name_decorated('lo_production', name_loose('withheld_value'), 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
           , false) as t_withheld_label
+        , coalesce(
+            label_outcome = 'unparsed' and (source_read = 'label' or value_new is null)
+            and length(lo_production) >= {{ floor }} and contains(lo_core, lo_production)
+          , false) as t_malformed_label
     from parts p
 )
 
 , caused as (
     select
         t.*
+        , (t_cut_issuer or t_cut_instrument) and cut_refusal is not null as t_refused_cut
+        , (t_cut_issuer or t_cut_instrument) and cut_refusal is null as t_old_wrong_cut
+    from tests t
+)
+
+, listed as (
+    select
+        c.*
         , array_to_string(list_filter([
             case when t_convention then 'convention' end
             , case when t_warehouse_correction then 'warehouse_from_correction' end
             , case when t_production_corrected then 'production_corrected' end
-            , case when t_malformed_label then 'malformed_label' end
             , case when t_row_number_or_marker then 'production_keeps_row_number_or_marker' end
             , case when t_heading_text then 'production_keeps_heading_text' end
             , case when t_rate_text then 'production_instrument_keeps_rate_text' end
             , case when t_keeps_label then 'production_keeps_label' end
             , case when t_label_tail then 'production_instrument_keeps_label_tail' end
-            , case when t_old_wrong_issuer or t_old_wrong_instrument_cut or t_old_wrong_instrument_affiliation then 'old_wrong' end
+            , case when t_old_wrong_cut or t_old_wrong_affiliation then 'old_wrong' end
+            , case when t_refused_cut then 'production_cuts_where_page_rule_refuses' end
             , case when t_withheld_label then 'production_instrument_is_withheld_label' end
+            , case when t_malformed_label then 'malformed_label' end
           ], x -> x is not null), ',') as tests_matched
         , case
             when result not in ('differ', 'empty_here') then null
             when t_convention then 'convention'
             when t_warehouse_correction then 'warehouse_from_correction'
             when t_production_corrected then 'production_corrected'
-            when t_malformed_label then 'malformed_label'
             when t_row_number_or_marker then 'production_keeps_row_number_or_marker'
             when t_heading_text then 'production_keeps_heading_text'
             when t_rate_text then 'production_instrument_keeps_rate_text'
             when t_keeps_label then 'production_keeps_label'
             when t_label_tail then 'production_instrument_keeps_label_tail'
-            when t_old_wrong_issuer or t_old_wrong_instrument_cut or t_old_wrong_instrument_affiliation then 'old_wrong'
+            when t_old_wrong_cut or t_old_wrong_affiliation then 'old_wrong'
+            when t_refused_cut then 'production_cuts_where_page_rule_refuses'
             when t_withheld_label then 'production_instrument_is_withheld_label'
+            when t_malformed_label then 'malformed_label'
             else 'not_yet_explained'
           end as cause
         , case
-            when result <> 'differ' and result <> 'empty_here' then null
-            when t_old_wrong_issuer then 'issuer_cut_inside_printed_name'
-            when t_old_wrong_instrument_cut then 'instrument_cut_early'
-            when t_old_wrong_instrument_affiliation then 'instrument_begins_with_affiliation'
+            when t_old_wrong_cut and field = 'issuer' then 'issuer_cut_inside_printed_name'
+            when t_old_wrong_cut then 'instrument_cut_early'
+            when t_old_wrong_affiliation then 'instrument_begins_with_affiliation'
           end as old_wrong_pattern_held
-    from tests t
+    from caused c
 )
 
 select
@@ -329,9 +356,10 @@ select
     , rate_text
     , maturity_text
     , cut_refusal
+    , cell_instrument_tail
     , cell_has_separator
     , withheld_value
     , issuer_new
     , issuer_production
     , production_corrected_fields
-from caused
+from listed

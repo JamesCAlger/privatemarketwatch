@@ -42,37 +42,18 @@ models:
                          'production_keeps_row_number_or_marker', 'production_keeps_heading_text',
                          'production_instrument_keeps_rate_text', 'production_keeps_label',
                          'production_instrument_keeps_label_tail', 'old_wrong',
+                         'production_cuts_where_page_rule_refuses',
                          'production_instrument_is_withheld_label', 'not_yet_explained']
       - name: old_wrong_pattern
         data_tests:
           - accepted_values:
               arguments:
                 values: ['issuer_cut_inside_printed_name', 'instrument_cut_early', 'instrument_begins_with_affiliation']
-    # One baseline per field and cause (ceilings var cmp_name_max in dbt_project.yml), and per field the empty_in_production
-    # rows (no cause). The ceilings are the totals over the five funds measured on 2026-11-28; the reason is in dbt_project.yml.
+    # Ceilings per fund, field and cause: var cmp_name_max in dbt_project.yml (the fund key lives there only). The first test is an
+    # error when a count is above its recorded number; the second is a warning when a count differs from it in either direction.
     data_tests:
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: convention}, name: baseline_cmp_name_issuer_convention}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: warehouse_from_correction}, name: baseline_cmp_name_issuer_warehouse_from_correction}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: production_corrected}, name: baseline_cmp_name_issuer_production_corrected}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: malformed_label}, name: baseline_cmp_name_issuer_malformed_label}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: production_keeps_row_number_or_marker}, name: baseline_cmp_name_issuer_production_keeps_row_number_or_marker}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: production_keeps_heading_text}, name: baseline_cmp_name_issuer_production_keeps_heading_text}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: production_keeps_label}, name: baseline_cmp_name_issuer_production_keeps_label}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: old_wrong}, name: baseline_cmp_name_issuer_old_wrong}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, cause: not_yet_explained}, name: baseline_cmp_name_issuer_not_yet_explained}
-      - baseline_cmp_name_cause: {arguments: {field: issuer, result: empty_in_production}, name: baseline_cmp_name_issuer_empty_in_production}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: convention}, name: baseline_cmp_name_instrument_convention}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: warehouse_from_correction}, name: baseline_cmp_name_instrument_warehouse_from_correction}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_corrected}, name: baseline_cmp_name_instrument_production_corrected}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: malformed_label}, name: baseline_cmp_name_instrument_malformed_label}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_keeps_row_number_or_marker}, name: baseline_cmp_name_instrument_production_keeps_row_number_or_marker}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_instrument_keeps_rate_text}, name: baseline_cmp_name_instrument_production_instrument_keeps_rate_text}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_keeps_label}, name: baseline_cmp_name_instrument_production_keeps_label}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_instrument_keeps_label_tail}, name: baseline_cmp_name_instrument_production_instrument_keeps_label_tail}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: old_wrong}, name: baseline_cmp_name_instrument_old_wrong}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: production_instrument_is_withheld_label}, name: baseline_cmp_name_instrument_production_instrument_is_withheld_label}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, cause: not_yet_explained}, name: baseline_cmp_name_instrument_not_yet_explained}
-      - baseline_cmp_name_cause: {arguments: {field: instrument_text, result: empty_in_production}, name: baseline_cmp_name_instrument_empty_in_production}
+      - baseline_cmp_name_cause: {arguments: {direction: above}, name: baseline_cmp_name_above}
+      - baseline_cmp_name_cause: {arguments: {direction: moved}, name: baseline_cmp_name_moved}
 
 unit_tests:
   - name: cmp_name_issuer_causes
@@ -81,18 +62,22 @@ unit_tests:
       (case), v2 convention (punctuation and "&" against "and"). FALSE POSITIVES for convention: v3 two different companies
       that differ by one word ("Alpha Capital Partners" against "Alpha Capital Management") and v4 one letter of a word
       ("Beta Holdings LLC" against "Beta Holding LLC") are NOT convention (not_yet_explained). w1 warehouse_from_correction
-      (status corrected); w2 the same texts with status read are not (not_yet_explained). p1 production_corrected
-      (production's corrected_fields names issuer_name); p2 a corrected field that is another one is not. m1
-      malformed_label (the label is unparsed and the value is the whole-label fallback); m2 an unparsed label whose value
-      comes from the page is not. r1 production keeps the label's row number; r2 production's number is not the label's
-      (not_yet_explained); r3 a trailing footnote mark; r4 a longer name (not a decoration, not_yet_explained). h1 production
-      keeps the brand heading; h2 a prefix that is not the label's heading is not. k1 production keeps the label's
-      shorter name while the page prints a longer one; k2 production's text is not the label's (not_yet_explained). o1
-      old_wrong issuer: the page cell has a separator and production's issuer is a strict prefix ending at a punctuation
-      character; o2 a longer name that continues with another word is NOT old_wrong; o3 the cell has no separator: not
-      old_wrong. x1 empty_in_production: no cause. y1 empty_here with no label problem: not_yet_explained; y2 empty_here
-      where the label is unparsed: malformed_label. The instrument rows are both_empty. z1 a row that is on this side only,
-      z2 an unpublished row and z3 a row of an excluded quarter are not compared.
+      (status corrected); w2 the same texts with status read are not. p1 production_corrected (production's corrected_fields
+      names issuer_name and its value is not the read value); p2 a corrected field that is another one is not; p3 production
+      names the field but its value IS the read value: not. m1 malformed_label (label unparsed, the value is the whole-label
+      fallback and production's value is a part of the whole label); m2 an unparsed label whose value comes from the page is not;
+      m3 an unparsed label with a whole-label value and a production value UNRELATED to it is not (not_yet_explained). r1
+      production keeps the label's row number; r2 production's number is not the label's; r3 production keeps the label's own
+      marker; r4 a longer name; r5 another marker than the label's; r6 "11" against the row number "1" is NOT the row number
+      (the number must be the whole rest). h1 production keeps the brand heading; h2 another prefix is not. k1 production keeps
+      the label's shorter name while the page prints a longer one; k2 production's text is not the label's; k3 a label part
+      below the floor (two characters) explains nothing. o1 old_wrong issuer: the page cell has a separator, the cut was made
+      and production's issuer is a strict prefix ending at a punctuation character; o2 a longer name that continues with another
+      word is NOT old_wrong; o3 the cell has no separator: not old_wrong; o4 the same as o1 but the page rule REFUSED the cut:
+      production_cuts_where_page_rule_refuses, not old_wrong. x1 empty_in_production: no cause. y1 empty_here with no label
+      problem: not_yet_explained; y2 empty_here where the label is unparsed and production's value is a part of it:
+      malformed_label; y3 the same with an unrelated production value: not_yet_explained. The instrument rows are both_empty.
+      z1 a row on this side only, z2 an unpublished row and z3 a row of an excluded quarter are not compared.
     model: cmp_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -106,11 +91,12 @@ unit_tests:
           from (values
             ('published', 'e1', '1', 'both'), ('published', 'v1', '1', 'both'), ('published', 'v2', '1', 'both'), ('published', 'v3', '1', 'both'),
             ('published', 'v4', '1', 'both'), ('published', 'w1', '1', 'both'), ('published', 'w2', '1', 'both'), ('published', 'p1', '1', 'both'),
-            ('published', 'p2', '1', 'both'), ('published', 'm1', '1', 'both'), ('published', 'm2', '1', 'both'), ('published', 'r1', '1', 'both'),
-            ('published', 'r2', '1', 'both'), ('published', 'r3', '1', 'both'), ('published', 'r4', '1', 'both'), ('published', 'h1', '1', 'both'),
-            ('published', 'h2', '1', 'both'), ('published', 'k1', '1', 'both'), ('published', 'k2', '1', 'both'), ('published', 'o1', '1', 'both'),
-            ('published', 'o2', '1', 'both'), ('published', 'o3', '1', 'both'), ('published', 'x1', '1', 'both'), ('published', 'y1', '1', 'both'),
-            ('published', 'y2', '1', 'both'),
+            ('published', 'p2', '1', 'both'), ('published', 'p3', '1', 'both'), ('published', 'm1', '1', 'both'), ('published', 'm2', '1', 'both'),
+            ('published', 'm3', '1', 'both'), ('published', 'r1', '1', 'both'), ('published', 'r2', '1', 'both'), ('published', 'r3', '1', 'both'),
+            ('published', 'r4', '1', 'both'), ('published', 'r5', '1', 'both'), ('published', 'r6', '1', 'both'), ('published', 'h1', '1', 'both'),
+            ('published', 'h2', '1', 'both'), ('published', 'k1', '1', 'both'), ('published', 'k2', '1', 'both'), ('published', 'k3', '1', 'both'),
+            ('published', 'o1', '1', 'both'), ('published', 'o2', '1', 'both'), ('published', 'o3', '1', 'both'), ('published', 'o4', '1', 'both'),
+            ('published', 'x1', '1', 'both'), ('published', 'y1', '1', 'both'), ('published', 'y2', '1', 'both'), ('published', 'y3', '1', 'both'),
             ('published', 'z1', '1', 'new_only'), ('unpublished', 'z2', '1', 'both'), ('published', 'z3', '2', 'both')
           ) t(basis, ctx, cik, side)
       - input: ref('cmp_excluded_quarter')
@@ -126,57 +112,75 @@ unit_tests:
             ('e1', 'Alpha Corp', null::varchar), ('v1', 'Acme Corp', null), ('v2', 'Smith and Sons Inc', null),
             ('v3', 'Alpha Capital Management', null), ('v4', 'Beta Holding LLC', null), ('w1', 'Gamma Incorporated', null),
             ('w2', 'Gamma Incorporated', null), ('p1', 'Delta Corporation', 'issuer_name;fair_value'), ('p2', 'Delta Corporation', 'fair_value'),
-            ('m1', 'Foo Fund LP', null), ('m2', 'Iris Fund LP II', null), ('r1', 'Delta Co 3', null), ('r2', 'Delta Co 7', null),
-            ('r3', 'Echo LLC (15)', null), ('r4', 'Echo LLC Holdings', null), ('h1', 'SAVA CI', null), ('h2', 'Acme CI', null),
-            ('k1', 'Cradle', null), ('k2', 'Cradle X', null), ('o1', 'Cadence', null), ('o2', 'Acme', null), ('o3', 'Cadence', null),
-            ('x1', null, null), ('y1', 'Ghost LLC', null), ('y2', 'Ghost2 LLC', null), ('z1', 'Zed', null), ('z2', 'Zed', null),
-            ('z3', 'Zed', null)
+            ('p3', 'Delta Corporation', 'issuer_name'),
+            ('m1', 'Foo Fund LP', null), ('m2', 'Iris Fund LP II', null), ('m3', 'Unrelated Holdings', null),
+            ('r1', 'Delta Co 3', null), ('r2', 'Delta Co 7', null),
+            ('r3', 'Echo LLC (15)', null), ('r4', 'Echo LLC Holdings', null), ('r5', 'Echo LLC (16)', null), ('r6', 'Delta Co 11', null),
+            ('h1', 'SAVA CI', null), ('h2', 'Acme CI', null),
+            ('k1', 'Cradle', null), ('k2', 'Cradle X', null), ('k3', 'Cr', null), ('o1', 'Cadence', null), ('o2', 'Acme', null),
+            ('o3', 'Cadence', null), ('o4', 'Cadence', null),
+            ('x1', null, null), ('y1', 'Ghost LLC', null), ('y2', 'Ghost2 LLC', null), ('y3', 'Ghost3 LLC', null), ('z1', 'Zed', null),
+            ('z2', 'Zed', null), ('z3', 'Zed', null)
           ) t(ctx, iss, cf)
       - input: ref('int_name_corrected')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, v as value_read, src as source_read, st as status,
+          select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, vr as value_read, src as source_read, st as status,
                  null::varchar as correction_id, pv as page_value, null::boolean as differs_from_page
           from (values
-            ('e1', 'Alpha Corp', 'page', 'read', 'Alpha Corp'), ('v1', 'ACME Corp', 'page', 'read', 'ACME Corp'),
-            ('v2', 'Smith & Sons, Inc.', 'page', 'read', 'Smith & Sons, Inc.'), ('v3', 'Alpha Capital Partners', 'page', 'read', 'Alpha Capital Partners'),
-            ('v4', 'Beta Holdings LLC', 'page', 'read', 'Beta Holdings LLC'), ('w1', 'Gamma Inc', 'page', 'corrected', 'Gamma Incorporated'),
-            ('w2', 'Gamma Inc', 'page', 'read', 'Gamma Inc'), ('p1', 'Delta Corp', 'page', 'read', 'Delta Corp'),
-            ('p2', 'Delta Corp', 'page', 'read', 'Delta Corp'),
-            ('m1', 'Hotel X Investment Type Foo Fund LP', 'label', 'read', null), ('m2', 'Iris Fund LP', 'page', 'read', 'Iris Fund LP'),
-            ('r1', 'Delta Co', 'page', 'read', 'Delta Co'), ('r2', 'Delta Co', 'page', 'read', 'Delta Co'),
-            ('r3', 'Echo LLC', 'page', 'read', 'Echo LLC'), ('r4', 'Echo LLC', 'page', 'read', 'Echo LLC'), ('h1', 'CI', 'page', 'read', 'CI'),
-            ('h2', 'CI', 'page', 'read', 'CI'), ('k1', 'Cradle and Hamilton Inc', 'page', 'read', 'Cradle and Hamilton Inc'),
-            ('k2', 'Cradle and Hamilton Inc', 'page', 'read', 'Cradle and Hamilton Inc'),
-            ('o1', 'Cadence - Southwick, Inc.', 'page', 'read', 'Cadence - Southwick, Inc.'), ('o2', 'Acme Holdings', 'page', 'read', 'Acme Holdings'),
-            ('o3', 'Cadence - Southwick, Inc.', 'page', 'read', 'Cadence - Southwick, Inc.'), ('x1', 'Solo LLC', 'page', 'read', 'Solo LLC'),
-            ('z1', 'Zed', 'page', 'read', 'Zed'), ('z2', 'Zed', 'page', 'read', 'Zed'), ('z3', 'Zed', 'page', 'read', 'Zed')
-          ) t(ctx, v, src, st, pv)
+            ('e1', 'Alpha Corp', 'Alpha Corp', 'page', 'read', 'Alpha Corp'), ('v1', 'ACME Corp', 'ACME Corp', 'page', 'read', 'ACME Corp'),
+            ('v2', 'Smith & Sons, Inc.', 'Smith & Sons, Inc.', 'page', 'read', 'Smith & Sons, Inc.'),
+            ('v3', 'Alpha Capital Partners', 'Alpha Capital Partners', 'page', 'read', 'Alpha Capital Partners'),
+            ('v4', 'Beta Holdings LLC', 'Beta Holdings LLC', 'page', 'read', 'Beta Holdings LLC'),
+            ('w1', 'Gamma Inc', 'Gamma Incorporated', 'page', 'corrected', 'Gamma Incorporated'),
+            ('w2', 'Gamma Inc', 'Gamma Inc', 'page', 'read', 'Gamma Inc'),
+            ('p1', 'Delta Corp', 'Delta Corp', 'page', 'read', 'Delta Corp'), ('p2', 'Delta Corp', 'Delta Corp', 'page', 'read', 'Delta Corp'),
+            ('p3', 'Delta Corp', 'Delta Corporation', 'page', 'read', 'Delta Corp'),
+            ('m1', 'Hotel X Investment Type Foo Fund LP', 'Hotel X Investment Type Foo Fund LP', 'label', 'read', null),
+            ('m2', 'Iris Fund LP', 'Iris Fund LP', 'page', 'read', 'Iris Fund LP'),
+            ('m3', 'Hotel Y Whole Label', 'Hotel Y Whole Label', 'label', 'read', null),
+            ('r1', 'Delta Co', 'Delta Co', 'page', 'read', 'Delta Co'), ('r2', 'Delta Co', 'Delta Co', 'page', 'read', 'Delta Co'),
+            ('r3', 'Echo LLC', 'Echo LLC', 'page', 'read', 'Echo LLC'), ('r4', 'Echo LLC', 'Echo LLC', 'page', 'read', 'Echo LLC'),
+            ('r5', 'Echo LLC', 'Echo LLC', 'page', 'read', 'Echo LLC'), ('r6', 'Delta Co', 'Delta Co', 'page', 'read', 'Delta Co'),
+            ('h1', 'CI', 'CI', 'page', 'read', 'CI'), ('h2', 'CI', 'CI', 'page', 'read', 'CI'),
+            ('k1', 'Cradle and Hamilton Inc', 'Cradle and Hamilton Inc', 'page', 'read', 'Cradle and Hamilton Inc'),
+            ('k2', 'Cradle and Hamilton Inc', 'Cradle and Hamilton Inc', 'page', 'read', 'Cradle and Hamilton Inc'),
+            ('k3', 'Cradle Inc', 'Cradle Inc', 'page', 'read', 'Cradle Inc'),
+            ('o1', 'Cadence - Southwick, Inc.', 'Cadence - Southwick, Inc.', 'page', 'read', 'Cadence - Southwick, Inc.'),
+            ('o2', 'Acme Holdings', 'Acme Holdings', 'page', 'read', 'Acme Holdings'),
+            ('o3', 'Cadence - Southwick, Inc.', 'Cadence - Southwick, Inc.', 'page', 'read', 'Cadence - Southwick, Inc.'),
+            ('o4', 'Cadence - Southwick, Inc.', 'Cadence - Southwick, Inc.', 'page', 'read', 'Cadence - Southwick, Inc.'),
+            ('x1', 'Solo LLC', 'Solo LLC', 'page', 'read', 'Solo LLC'),
+            ('z1', 'Zed', 'Zed', 'page', 'read', 'Zed'), ('z2', 'Zed', 'Zed', 'page', 'read', 'Zed'), ('z3', 'Zed', 'Zed', 'page', 'read', 'Zed')
+          ) t(ctx, v, vr, src, st, pv)
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, lvl as level, text
+          select 'A' as accession, ctx as context_id, part, lvl as level, text, 1 as part_start
           from (values ('h1', 'heading_text', 0, 'SAVA'), ('h2', 'heading_text', 0, 'Other'), ('k1', 'issuer', null::integer, 'Cradle'),
-                       ('k2', 'issuer', null, 'Cradle')) t(ctx, part, lvl, text)
+                       ('k2', 'issuer', null, 'Cradle'), ('k3', 'issuer', null, 'Cr')) t(ctx, part, lvl, text)
       - input: ref('int_label')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, rn as row_number, null::varchar as marker_text, null::varchar as affiliation_text
-          from (values ('r1', '3'), ('r2', '3'), ('m1', null::varchar), ('m2', null), ('y2', null)) t(ctx, rn)
+          select 'A' as accession, ctx as context_id, rn as row_number, mk as marker_text, null::varchar as affiliation_text
+          from (values ('r1', '3', null::varchar), ('r2', '3', null), ('r3', null, '(15)'), ('r5', null, '(15)'), ('r6', '1', null),
+                       ('m1', null, null), ('m2', null, null), ('m3', null, null), ('y2', null, null), ('y3', null, null)) t(ctx, rn, mk)
       - input: ref('int_label_read')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, 'x' as core from (values ('r1'), ('r2')) t(ctx)
+          select 'A' as accession, ctx as context_id, core
+          from (values ('m1', 'Hotel X Investment Type Foo Fund LP'), ('m2', 'Iris Fund LP'), ('m3', 'Hotel Y Whole Label'),
+                       ('y2', 'Hotel Ghost2 LLC Thing'), ('y3', 'Whole label only')) t(ctx, core)
       - input: ref('int_label_outcome')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, 'unparsed' as outcome, 'no_fit' as unparsed_reason
-          from (values ('m1'), ('m2'), ('y2')) t(ctx)
+          from (values ('m1'), ('m2'), ('m3'), ('y2'), ('y3')) t(ctx)
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, null::varchar as cut_refusal, sep as cell_has_separator
-          from (values ('o1', true), ('o2', true), ('o3', false)) t(ctx, sep)
+          select 'A' as accession, ctx as context_id, ref as cut_refusal, null::varchar as cell_instrument_tail, sep as cell_has_separator
+          from (values ('o1', null::varchar, true), ('o2', null, true), ('o3', null, false), ('o4', 'tail_is_name', true)) t(ctx, ref, sep)
       - input: ref('int_text_name_withheld')
         format: sql
         rows: |
@@ -192,22 +196,29 @@ unit_tests:
         - {accession: A, context_id: w2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: p1, field: issuer, result: differ, cause: production_corrected}
         - {accession: A, context_id: p2, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: p3, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: m1, field: issuer, result: differ, cause: malformed_label}
         - {accession: A, context_id: m2, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: m3, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: r1, field: issuer, result: differ, cause: production_keeps_row_number_or_marker}
         - {accession: A, context_id: r2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: r3, field: issuer, result: differ, cause: production_keeps_row_number_or_marker}
         - {accession: A, context_id: r4, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: r5, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: r6, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: h1, field: issuer, result: differ, cause: production_keeps_heading_text}
         - {accession: A, context_id: h2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: k1, field: issuer, result: differ, cause: production_keeps_label}
         - {accession: A, context_id: k2, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: k3, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: o1, field: issuer, result: differ, cause: old_wrong}
         - {accession: A, context_id: o2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: o3, field: issuer, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: o4, field: issuer, result: differ, cause: production_cuts_where_page_rule_refuses}
         - {accession: A, context_id: x1, field: issuer, result: empty_in_production, cause: null}
         - {accession: A, context_id: y1, field: issuer, result: empty_here, cause: not_yet_explained}
         - {accession: A, context_id: y2, field: issuer, result: empty_here, cause: malformed_label}
+        - {accession: A, context_id: y3, field: issuer, result: empty_here, cause: not_yet_explained}
         - {accession: A, context_id: e1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: v1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: v2, field: instrument_text, result: both_empty, cause: null}
@@ -217,36 +228,47 @@ unit_tests:
         - {accession: A, context_id: w2, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: p1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: p2, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: p3, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: m1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: m2, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: m3, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: r1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: r2, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: r3, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: r4, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: r5, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: r6, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: h1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: h2, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: k1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: k2, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: k3, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: o1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: o2, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: o3, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: o4, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: x1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: y1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: y2, field: instrument_text, result: both_empty, cause: null}
+        - {accession: A, context_id: y3, field: instrument_text, result: both_empty, cause: null}
 
   - name: cmp_name_instrument_causes
     description: >
       The instrument causes, one position each, with a false-positive case for every test. c1 convention (case). i1
-      production_instrument_keeps_rate_text: production's instrument is the label's instrument followed by the label's rate and
-      maturity text (the characters that are not letters or digits are ignored); i2 a continuation that is not the label's rate
-      or maturity text is NOT (not_yet_explained). t1 production_instrument_keeps_label_tail: production's instrument is this
-      layer's followed by the END of the label (trailing facts); t2 a continuation that is not the end of the label is NOT.
-      ow1 old_wrong instrument cut early: production cut the printed issuer at its first separator and kept the rest in the
-      instrument (the issuer row is old_wrong too); ow2 another text before the separator is NOT. ow3 old_wrong instrument begins
-      with the label's affiliation phrase (and the row number); ow4 the same affiliation phrase with another instrument is NOT.
-      wh1 production_instrument_is_withheld_label (empty_here, the label's instrument is held beside the field, production
-      adds the row number); wh2 production's instrument is another text: NOT (not_yet_explained). mi1 empty_here with an
-      unparsed label: malformed_label. em1 empty_in_production: no cause. The issuer rows are equal ("Co"), except ow1 and ow2.
+      production_instrument_keeps_rate_text (the label's instrument followed by the label's rate and maturity text; characters
+      that are not letters or digits are ignored); i2 a continuation that is not the label's rate or maturity text is NOT.
+      rn1 production keeps the label's row number; rn2 "11" against the row number "1" is NOT (the rest must be the whole
+      number); rn3 another number is NOT. hd1 production keeps the label's industry heading; hd2 another prefix is NOT. ka
+      production keeps the label's longer instrument while the page prints a shorter one; kb a label part below the floor explains
+      nothing. t1 production_instrument_keeps_label_tail (a label with no rate or maturity part: production's instrument is the
+      instrument followed by what the label's end holds); t2 a continuation that is not the label's end is NOT; t3 production
+      "Term Loan A" against "Term Loan" with a label core ending in "A" is NOT (the remainder is below the floor). ow1 old_wrong
+      instrument cut early (the issuer row is old_wrong too); ow2 another text before the separator is NOT; ow5 the same shape as
+      ow1 but the page rule REFUSED the cut: production_cuts_where_page_rule_refuses on both rows. ow3 old_wrong instrument begins
+      with the label's affiliation phrase (and the row number); ow4 the same phrase with another instrument is NOT. wh1
+      production_instrument_is_withheld_label (empty_here); wh2 another text is NOT. mi1 empty_here with an unparsed label and a
+      production value that is part of the whole label: malformed_label; mi2 an unrelated production value is NOT. em1
+      empty_in_production: no cause. The issuer rows are equal ("Co"), except ow1, ow2 and ow5.
     model: cmp_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -258,7 +280,8 @@ unit_tests:
         rows: |
           select 'published' as basis, 'A' as accession, ctx as context_id, null::varchar as production_context_id, '1' as cik,
                  date '2026-03-31' as report_date, 'both' as side
-          from (values ('c1'), ('i1'), ('i2'), ('t1'), ('t2'), ('ow1'), ('ow2'), ('ow3'), ('ow4'), ('wh1'), ('wh2'), ('mi1'), ('em1')) t(ctx)
+          from (values ('c1'), ('i1'), ('i2'), ('t1'), ('t2'), ('t3'), ('ow1'), ('ow2'), ('ow3'), ('ow4'), ('ow5'), ('wh1'), ('wh2'), ('mi1'),
+                       ('mi2'), ('em1'), ('rn1'), ('rn2'), ('rn3'), ('hd1'), ('hd2'), ('ka'), ('kb')) t(ctx)
       - input: ref('cmp_excluded_quarter')
         format: sql
         rows: |
@@ -272,11 +295,14 @@ unit_tests:
             ('c1', 'Co', 'Common Equity'),
             ('i1', 'Co', 'First Lien Debt � Revolver Interest Rate S+500 Maturity Date 4/1/2029'),
             ('i2', 'Co', 'First Lien Debt - Revolver Floor 1%'),
-            ('t1', 'Co', 'First lien loan, 0.09, SOFR'), ('t2', 'Co', 'First lien loan, 0.10, X'),
+            ('t1', 'Co', 'First lien loan, 0.09, SOFR'), ('t2', 'Co', 'First lien loan, 0.10, X'), ('t3', 'Co', 'Term Loan A'),
             ('ow1', 'Box', '(BP Alpha) - Class A Units'), ('ow2', 'Box', '(Other) - Class A Units'),
             ('ow3', 'Co', 'Non-Affiliated Issuer First lien loan 1'), ('ow4', 'Co', 'Non-Affiliated Issuer Second lien loan 1'),
-            ('wh1', 'Co', 'Preferred Shares 1'), ('wh2', 'Co', 'Common Shares'), ('mi1', 'Co', 'Some instrument'),
-            ('em1', 'Co', null::varchar)
+            ('ow5', 'Box2', '(BP Alpha)'),
+            ('wh1', 'Co', 'Preferred Shares 1'), ('wh2', 'Co', 'Common Shares'), ('mi1', 'Co', 'Some instrument'), ('mi2', 'Co', 'Other thing'),
+            ('em1', 'Co', null::varchar), ('rn1', 'Co', 'First lien loan 1'), ('rn2', 'Co', 'First lien loan 11'),
+            ('rn3', 'Co', 'First lien loan 7'), ('hd1', 'Co', 'Software Common stock'), ('hd2', 'Co', 'Hardware Common stock'),
+            ('ka', 'Co', 'Class A common units'), ('kb', 'Co', 'A')
           ) t(ctx, iss, ins)
       - input: ref('int_name_corrected')
         format: sql
@@ -285,44 +311,55 @@ unit_tests:
                  null::varchar as correction_id, v as page_value, null::boolean as differs_from_page
           from (values
             ('c1', 'issuer', 'Co'), ('i1', 'issuer', 'Co'), ('i2', 'issuer', 'Co'), ('t1', 'issuer', 'Co'), ('t2', 'issuer', 'Co'),
-            ('ow1', 'issuer', 'Box - (BP Alpha)'), ('ow2', 'issuer', 'Box - (BP Alpha)'), ('ow3', 'issuer', 'Co'), ('ow4', 'issuer', 'Co'),
-            ('wh1', 'issuer', 'Co'), ('wh2', 'issuer', 'Co'), ('mi1', 'issuer', 'Co'), ('em1', 'issuer', 'Co'),
+            ('t3', 'issuer', 'Co'), ('ow1', 'issuer', 'Box - (BP Alpha)'), ('ow2', 'issuer', 'Box - (BP Alpha)'), ('ow3', 'issuer', 'Co'),
+            ('ow4', 'issuer', 'Co'), ('ow5', 'issuer', 'Box2 - (BP Alpha)'), ('wh1', 'issuer', 'Co'), ('wh2', 'issuer', 'Co'),
+            ('mi1', 'issuer', 'Co'), ('mi2', 'issuer', 'Co'), ('em1', 'issuer', 'Co'), ('rn1', 'issuer', 'Co'), ('rn2', 'issuer', 'Co'),
+            ('rn3', 'issuer', 'Co'), ('hd1', 'issuer', 'Co'), ('hd2', 'issuer', 'Co'), ('ka', 'issuer', 'Co'), ('kb', 'issuer', 'Co'),
             ('c1', 'instrument_text', 'Common equity'), ('i1', 'instrument_text', 'First Lien Debt - Revolver'),
             ('i2', 'instrument_text', 'First Lien Debt - Revolver'), ('t1', 'instrument_text', 'First lien loan'),
-            ('t2', 'instrument_text', 'First lien loan'), ('ow1', 'instrument_text', 'Class A Units'), ('ow2', 'instrument_text', 'Class A Units'),
+            ('t2', 'instrument_text', 'First lien loan'), ('t3', 'instrument_text', 'Term Loan'),
+            ('ow1', 'instrument_text', 'Class A Units'), ('ow2', 'instrument_text', 'Class A Units'),
             ('ow3', 'instrument_text', 'First lien loan'), ('ow4', 'instrument_text', 'First lien loan'),
-            ('em1', 'instrument_text', 'Units')
+            ('em1', 'instrument_text', 'Units'), ('rn1', 'instrument_text', 'First lien loan'), ('rn2', 'instrument_text', 'First lien loan'),
+            ('rn3', 'instrument_text', 'First lien loan'), ('hd1', 'instrument_text', 'Common stock'),
+            ('hd2', 'instrument_text', 'Common stock'), ('ka', 'instrument_text', 'Class A units'), ('kb', 'instrument_text', 'Units')
           ) t(ctx, fld, v)
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, 0 as level, text
+          select 'A' as accession, ctx as context_id, part, lvl as level, text, 1 as part_start
           from (values
-            ('i1', 'instrument_text', 'First Lien Debt � Revolver'), ('i1', 'rate_text', 'Interest Rate S+500'),
-            ('i1', 'maturity_text', 'Maturity Date 4/1/2029'),
-            ('i2', 'instrument_text', 'First Lien Debt � Revolver'), ('i2', 'rate_text', 'Interest Rate S+500'),
-            ('i2', 'maturity_text', 'Maturity Date 4/1/2029')) t(ctx, part, text)
+            ('i1', 'instrument_text', null::integer, 'First Lien Debt � Revolver'), ('i1', 'rate_text', null, 'Interest Rate S+500'),
+            ('i1', 'maturity_text', null, 'Maturity Date 4/1/2029'),
+            ('i2', 'instrument_text', null, 'First Lien Debt � Revolver'), ('i2', 'rate_text', null, 'Interest Rate S+500'),
+            ('i2', 'maturity_text', null, 'Maturity Date 4/1/2029'),
+            ('hd1', 'heading_text', 1, 'Software'), ('hd2', 'heading_text', 1, 'Software'),
+            ('ka', 'instrument_text', null, 'Class A common units'), ('kb', 'instrument_text', null, 'A')) t(ctx, part, lvl, text)
       - input: ref('int_label')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, rn as row_number, null::varchar as marker_text, aff as affiliation_text
           from (values ('ow3', '1', 'Non-Affiliated Issuer'), ('ow4', '1', 'Non-Affiliated Issuer'), ('wh1', '1', null::varchar),
-                       ('t1', null, null), ('t2', null, null), ('i2', null, null), ('mi1', null, null)) t(ctx, rn, aff)
+                       ('t1', null, null), ('t2', null, null), ('t3', null, null), ('i2', null, null), ('mi1', null, null), ('mi2', null, null),
+                       ('rn1', '1', null), ('rn2', '1', null), ('rn3', '1', null)) t(ctx, rn, aff)
       - input: ref('int_label_read')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, core
           from (values ('t1', 'Acme Co, First lien loan, 0.09, SOFR'), ('t2', 'Acme Co, First lien loan, 0.09, SOFR'),
-                       ('i2', 'Co, First Lien Debt � Revolver Interest Rate S+500 Maturity Date 4/1/2029')) t(ctx, core)
+                       ('t3', 'Acme, Term Loan A'),
+                       ('i2', 'Co, First Lien Debt � Revolver Interest Rate S+500 Maturity Date 4/1/2029'),
+                       ('mi1', 'Whole Some instrument label'), ('mi2', 'Whole label')) t(ctx, core)
       - input: ref('int_label_outcome')
         format: sql
         rows: |
-          select 'A' as accession, 'mi1' as context_id, 'unparsed' as outcome, 'no_fit' as unparsed_reason
+          select 'A' as accession, ctx as context_id, 'unparsed' as outcome, 'no_fit' as unparsed_reason
+          from (values ('mi1'), ('mi2')) t(ctx)
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, null::varchar as cut_refusal, true as cell_has_separator
-          from (values ('ow1'), ('ow2')) t(ctx)
+          select 'A' as accession, ctx as context_id, ref as cut_refusal, null::varchar as cell_instrument_tail, true as cell_has_separator
+          from (values ('ow1', null::varchar), ('ow2', null), ('ow5', 'tail_is_name')) t(ctx, ref)
       - input: ref('int_text_name_withheld')
         format: sql
         rows: |
@@ -330,29 +367,49 @@ unit_tests:
           from (values ('wh1', 'Preferred Shares'), ('wh2', 'Preferred Shares')) t(ctx, v)
     expect:
       rows:
-        - {accession: A, context_id: c1, field: instrument_text, result: differ, cause: convention}
-        - {accession: A, context_id: i1, field: instrument_text, result: differ, cause: production_instrument_keeps_rate_text}
-        - {accession: A, context_id: i2, field: instrument_text, result: differ, cause: not_yet_explained}
-        - {accession: A, context_id: t1, field: instrument_text, result: differ, cause: production_instrument_keeps_label_tail}
-        - {accession: A, context_id: t2, field: instrument_text, result: differ, cause: not_yet_explained}
-        - {accession: A, context_id: ow1, field: instrument_text, result: differ, cause: old_wrong}
-        - {accession: A, context_id: ow1, field: issuer, result: differ, cause: old_wrong}
-        - {accession: A, context_id: ow2, field: instrument_text, result: differ, cause: not_yet_explained}
-        - {accession: A, context_id: ow2, field: issuer, result: differ, cause: old_wrong}
-        - {accession: A, context_id: ow3, field: instrument_text, result: differ, cause: old_wrong}
-        - {accession: A, context_id: ow4, field: instrument_text, result: differ, cause: not_yet_explained}
-        - {accession: A, context_id: wh1, field: instrument_text, result: empty_here, cause: production_instrument_is_withheld_label}
-        - {accession: A, context_id: wh2, field: instrument_text, result: empty_here, cause: not_yet_explained}
-        - {accession: A, context_id: mi1, field: instrument_text, result: empty_here, cause: malformed_label}
-        - {accession: A, context_id: em1, field: instrument_text, result: empty_in_production, cause: null}
         - {accession: A, context_id: c1, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: i1, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: i2, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: t1, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: t2, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: t3, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: ow3, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: ow4, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: wh1, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: wh2, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: mi1, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: mi2, field: issuer, result: equal, cause: null}
         - {accession: A, context_id: em1, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: rn1, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: rn2, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: rn3, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: hd1, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: hd2, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: ka, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: kb, field: issuer, result: equal, cause: null}
+        - {accession: A, context_id: ow1, field: issuer, result: differ, cause: old_wrong}
+        - {accession: A, context_id: ow2, field: issuer, result: differ, cause: old_wrong}
+        - {accession: A, context_id: ow5, field: issuer, result: differ, cause: production_cuts_where_page_rule_refuses}
+        - {accession: A, context_id: c1, field: instrument_text, result: differ, cause: convention}
+        - {accession: A, context_id: i1, field: instrument_text, result: differ, cause: production_instrument_keeps_rate_text}
+        - {accession: A, context_id: i2, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: t1, field: instrument_text, result: differ, cause: production_instrument_keeps_label_tail}
+        - {accession: A, context_id: t2, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: t3, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: ow1, field: instrument_text, result: differ, cause: old_wrong}
+        - {accession: A, context_id: ow2, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: ow5, field: instrument_text, result: empty_here, cause: production_cuts_where_page_rule_refuses}
+        - {accession: A, context_id: ow3, field: instrument_text, result: differ, cause: old_wrong}
+        - {accession: A, context_id: ow4, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: wh1, field: instrument_text, result: empty_here, cause: production_instrument_is_withheld_label}
+        - {accession: A, context_id: wh2, field: instrument_text, result: empty_here, cause: not_yet_explained}
+        - {accession: A, context_id: mi1, field: instrument_text, result: empty_here, cause: malformed_label}
+        - {accession: A, context_id: mi2, field: instrument_text, result: empty_here, cause: not_yet_explained}
+        - {accession: A, context_id: em1, field: instrument_text, result: empty_in_production, cause: null}
+        - {accession: A, context_id: rn1, field: instrument_text, result: differ, cause: production_keeps_row_number_or_marker}
+        - {accession: A, context_id: rn2, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: rn3, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: hd1, field: instrument_text, result: differ, cause: production_keeps_heading_text}
+        - {accession: A, context_id: hd2, field: instrument_text, result: differ, cause: not_yet_explained}
+        - {accession: A, context_id: ka, field: instrument_text, result: differ, cause: production_keeps_label}
+        - {accession: A, context_id: kb, field: instrument_text, result: differ, cause: not_yet_explained}
