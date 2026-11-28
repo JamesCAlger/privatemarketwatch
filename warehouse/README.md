@@ -378,6 +378,61 @@ positions with no printed row, rows whose width is not the table's, tables with 
 where one tagged field's facts sit under two columns. Nothing here says a value is correct, and no page
 was read by a person.
 
+## Names: issuer and instrument (text slice L)
+
+These models read the issuer name and the instrument text of each position from two places: the printed
+page (it leads) and the identifier label of the filing's XBRL (it is the check). They change no number.
+No spine, staging, `cmp_` or mart model reads them. Every value carries a rule id and a grade (`checked`,
+`matches_few_rows`, `untested`, `owner`). Agreement of page and label, and agreement with production, is
+consistency, not correctness: no page was read by a person. Counts and decisions:
+`docs/baseline_text_label_2026-11-27.md`. State and open questions: `docs/HANDOFF.md`, last section.
+
+What differs per fund is a rule row in the fund's wrapper copy (`wrappers/<cik>.json`, `reading_rules`),
+loaded by `readings_loader/` (loader version 13). No model holds a CIK or a fund name. Rule kinds:
+
+- `label_split`: how a label is cut into parts in one format between two dates. The parameter holds a
+  pattern with named groups, or a `cut` (cut the issuer at a separator where the tail holds an instrument
+  word), or a `head_cut` (cut the head at the printed headings). `label_marker` names a phrase to cut out.
+- `label_source`: where one table signature prints the issuer and the instrument (a column, a carry from
+  the row above, or a cut of the issuer cell at " - ").
+
+| Model | Grain | What it decides |
+|---|---|---|
+| `int_label` | one row per labelled context | The label as filed and as corrected (a relabel), the affiliation segment, the trailing row number (held when the page prints it as part of the name), the marker |
+| `int_label_read` | one row per labelled context | Which `label_split` rule reads the label, on what core text; the head cut |
+| `int_label_part` | one row per context, part, level | The parts: issuer, instrument_text, heading_text, rate_text, maturity_text, row_number, affiliation_marker, marker |
+| `int_label_outcome` | one row per labelled context | `split`, `issuer_only` or `unparsed` (and why) |
+| `int_page_name_rule` | one row per `label_source` rule | The rule as typed columns |
+| `int_page_name_cell` | one row per published position | The printed issuer and instrument: own cell, carried cell, cut, refused cut with its held tail |
+| `int_text_name_read` | one row per context, part, level | The published value (page first), its source, rule and grade; agree, differ, page_only, label_only |
+| `int_text_name_held` | one row per context and constraint | The label value or the failed text, held beside the field |
+| `int_text_name_withheld` | one row per context | The label's instrument where the page rule has no instrument column: never published |
+| `int_text_name_finding` | one row per finding id | One finding per fund, constraint and rule pair; the id is a function of the rules |
+| `int_text_name_agreement` | one row per fund, quarter, part | Share of positions where page and label agree (reported, not gated) |
+| `int_text_name_constraint`, `int_text_name_word` | one row per context and constraint; one per published text | Constraints N1 to N10 and the word flags they use |
+| `int_text_name_unit_member`, `_unit_label`, `_worklist`, `_bundle` | per label, per unit | The residue: labels no rule reads, grouped into units, with the bundle an agent is given |
+| `int_text_name_proposal_*` | per run and unit | Proposed rules and the checks on them; a measurement the owner reads, nothing is published |
+| `int_correction_name`, `int_name_corrected` | per correction target; per position and field | Name corrections decided against the read; the corrected text beside the read text |
+| `cmp_name` | per context and field | This layer against production, one cause per difference (not built in CI, like `cmp_rate`) |
+
+How to run the residue chain (from the repository root; the run folder is `text_runs/<run id>/`):
+
+1. `.\warehouse\dbt.ps1 build --select int_text_name_bundle+` to build the worklist, the bundle and the checks.
+2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\export_bundles.py <run folder>\bundles 100 --kind name`
+   writes the bundles.
+3. `propose_rules.py <run folder>\bundles <run folder> <env file> --kind name --model <model>` sends one
+   request per bundle (a paid call; `--dry-run` sends nothing). Run it only with the owner's go.
+4. `proposals_to_seeds.py <run folder> warehouse\seeds --kind name`.
+5. `.\warehouse\dbt.ps1 build --threads 2 --select "text_name_proposed_rule+ text_name_proposed_case+"`, then
+   `evaluate_proposals.py <run folder> --kind name`. It writes `verdicts.tsv`, the owner's list.
+6. `accepted_rules_to_wrappers.py --kind name --run-dir <run folder>` (`--freeze --units <key>`, then `--check`,
+   then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
+   `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
+
+The CI fixture exercises the label models, the page models, the read, the held, withheld and finding
+models, the constraints and the name corrections (`ci/README.md`; `tests/ci_fixture_expected_names.sql`).
+It does not build `cmp_name`, and it has no rate rule, so rate finding ids are not tested across builds.
+
 ## Where this work lives (since 2026-11-23)
 
 The warehouse work moved from branch `ensemble-fp-experiment` in the main checkout to branch

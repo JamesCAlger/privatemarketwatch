@@ -1854,3 +1854,148 @@ The rows of the earlier example table still stand for `convention`, `production_
 - The refused-cut rows are an owner question on the page rule: neither production nor the warehouse is shown wrong there.
 - The floor (4) is a stated choice; a true explanation shorter than four letters or digits is `not_yet_explained`.
 - A production value that is part of an unparsed label is `malformed_label` by containment: a short or common part could match by chance (the floor limits this; every such row is in the table above: Apollo 99).
+
+## 10. Task L10: the CI fixture, the sweep of the slice's tests and the final counts (2026-11-28)
+
+Run 2026-11-28 on the tree after task L9 fix round 1 plus the L10 changes (test files, fixture, records). L10 changes no model: the
+full build has the same 1,545 nodes and the same line as before it. Queries: `warehouse/scripts/text/q_l10_final_counts.sql` and
+`q_l10_corrections_cmp.sql` (run against `warehouse/target/warehouse.duckdb` after the full build). Fund keys are the CIKs: 1287750 Ares,
+1803498 BCRED, 1812554 Blue Owl, 1837532 Apollo, 1838126 HPS.
+
+**Agreement is not correctness.** Page and label are typed by the same filer. Agreement with production or with a correction is
+consistency too. No page was read by a person. The residue run accepted no rule, so the agent method is unproven for names.
+
+### 10.1 Results
+
+| Check | Result |
+|---|---|
+| Full build (`.\warehouse\dbt.ps1 build --threads 2`, log `scratch/2026-11-28_l10/full_build.log`) | `PASS=1407 WARN=138 ERROR=0 SKIP=0 TOTAL=1545` |
+| Python tests (`warehouse/pytests`) | 378 passed |
+| CI fixture (`warehouse\ci\run_fixture_build.py`) | see 10.2 and `warehouse/ci/README.md` |
+
+### 10.2 The CI fixture
+
+Before L10 the fixture had one fund with no name rule: the name models ran on 25 labels with the global default, and one position had no
+issuer (c-10, which broke N2). Now:
+
+- Fund 1 (the old fund) has three `label_split` rules (pipe, comma, whole-or-dash with a `cut`), two `label_source` rules (its schedule with a
+  `cut` and a carry; a second schedule with an instrument column) and eleven more positions, c-31 to c-42. Four printed issuer cells (c-7, c-8,
+  c-24, c-25: they printed instrument words) are now empty, so the issuer is carried from the row above.
+- Fund 3 (new, `0000000003`) has the head format (industry, brand, company, instrument), two heading rows printed above its three positions, a
+  `label_split` rule with a `head_cut` and a `label_source` rule with an instrument column.
+- Fund 2 is unchanged: no label rule and no page rule, so the global default reads its label and the page gives no issuer.
+- New test `tests/ci_fixture_expected_names.sql` (enabled only by the fixture): 17 label outcomes, 31 label parts, 3 label decorations (a row number
+  taken, one held, a relabel), 19 page cells, 25 reads, 4 held rows, 3 findings, 15 withheld instruments, the failures of the ten constraints, 5
+  agreement rows, 4 corrected names, that every model of the chain has rows and that every rule kind (label_split pattern, cut and head_cut;
+  label_source cut and instrument column) is in the fixture. Shown to bite: three changed expectations each returned one row.
+- Corrections: c-4's issuer correction is now `no_op reproduced_by_read` (it was `applied`); three name corrections were added (c-32 issuer,
+  c-36 and c-35 instrument): applied, the last two with the reasons `instrument_withheld` and `page_rule_gives_no_instrument`.
+- Finding ids across two builds: step 8 of `warehouse/ci/run_fixture_build.py` builds `+int_text_name_finding` a second time from the fixture
+  (parse, load, a new database) and compares the sorted ids. Three ids, identical. Not done for rates: the fixture has no rate text rule, so
+  `int_text_rate_finding` has no rows, and no cheap rate rule exists.
+- The fund-3 label that is unparsed on purpose needs a ceiling: the script passes `label_unparsed_max` as a command-line var, `{"0000000003": 1}`.
+- Observation, no value is wrong: c-3's printed row has six cells in a table five cells wide, so it gets no column and no page issuer. The model
+  names that case `no_issuer_cell`; the label gives the issuer. The expected-names test records it as it is.
+
+### 10.3 The `baseline_*` tests that were renamed during the slice
+
+| Test | Why it was renamed | Decision |
+|---|---|---|
+| `baseline_int_text_name_constraint_n1`, `_n2`, `_n3` (task L7) | The invented fund had one position with no issuer, so N2 failed in CI | Now plain tests (`int_text_name_constraint_n1`, `_n2`, `_n3`). The fixture's first fund reads that position from the page, so all three pass in CI (0 failures). They stay `severity warn` above ceiling 0 (controller rulings 4 and 28) |
+| `baseline_int_page_name_rule_covers_signature` (task L4) | It lists a table signature with a published position and no `label_source` rule | Stays `baseline_`: the fixture has such a table on purpose (fund 2), to test "no page rule, the label is read" (`issuer_reason no_rule`, expected in `ci_fixture_expected_names.sql`). Giving fund 2 a rule would make the test run and lose that case |
+| `baseline_int_text_name_worklist_no_table_without_source` (task L6) | Same: the worklist unit `table_no_label_source` is fund 2's table | Stays `baseline_`, the same reason |
+
+The other `baseline_*` tests of the slice were never renamed; their ceilings are counts of the five funds (59 refused cuts, 235 unparsed
+labels, 6 over-cut issuers, 7 held numbers, 56 no-fit labels, the flag and correction ceilings, the run-1 pair test, which reads one committed
+run) and cannot hold on invented rows. `baseline_int_page_name_cell_mark_inside_text` (ceiling 0) could run in CI; it was left as it is.
+
+### 10.4 Sweep of the slice's tests
+
+- Every ceiling of the slice has a number and a reason in `dbt_project.yml` or in the test (read through the diff of `dbt_project.yml` from
+  125a8615: each var has a comment above it).
+- Two tests were `severity='warn'` with no number in the config: `int_page_name_carry_source` (N3) and `int_text_name_issuer_every_position`
+  (N2). Both now warn above the var of their constraint (`name_hard_max`, 0). They never fail the build: controller ruling 28 (the owner decides
+  whether N1 to N3 block).
+- The generic `baseline_cmp_name_cause` (direction moved) warns on any difference from the recorded count, so the recorded count is its ceiling.
+- WARN count: 130 before the slice (brief), 138 after. Added, 8: `baseline_int_label_row_number_page_held` (7: a trailing number the page prints as
+  part of the name), `baseline_label_split_no_fit` (56: labels a rule covers by date and does not fit), `baseline_int_label_unparsed` (235: labels read
+  as a whole issuer), `baseline_int_page_name_cell_cut_refused` (59: cuts of the issuer cell the guard refuses), `baseline_int_label_head_cut_over_cut`
+  (6: issuers cut too much), `baseline_int_correction_no_op_reproduced_by_read` (549: corrections the read reproduces), `baseline_int_correction_rejected_target_not_position`
+  (2: Ares instrument corrections on contexts that are not positions), `baseline_int_correction_applied_page_rule_gives_no_instrument` (24: BCRED
+  instrument corrections). Removed: none of the 130. Added and removed inside the slice: `int_label_part_rebuild` (19 to 0),
+  `baseline_int_label_part_held_number_outside_name` (7 to 0), and the 18 per-cause warnings of `cmp_name` (replaced by the moved test, silent at the recorded
+  counts). The 8 are counted from the ledger and the build log (138 warning names listed); the list of the 130 at the base was not rebuilt.
+- CI fixture warnings: 5 before and after (the generic unresolved-field baselines). Before L10 the fixture had 6: the sixth was
+  `int_text_name_issuer_every_position` (N2), now clean.
+
+### 10.5 Final counts on the five funds (all quarters, published positions; `q_l10_final_counts.sql`)
+
+Published positions 63,725 (Ares 21,191; BCRED 15,531; Blue Owl 10,527; Apollo 8,034; HPS 8,442). Every one has an issuer (N2: 0 failures).
+
+| Model | Rows |
+|---|---|
+| `int_label` / `int_label_read` / `int_label_outcome` | 177,182 each (every labelled context) |
+| `int_label_part` | 349,638 |
+| `int_page_name_rule` / `int_page_name_cell` | 13 rules / 63,725 positions |
+| `int_text_name_read` | 349,940 |
+| `int_text_name_held` / `_withheld` / `_finding` | 5,631 / 11 / 39 |
+| `int_text_name_constraint` | 750,707 |
+| `int_text_name_worklist` | 22 units |
+| `int_correction_name` / `int_name_corrected` | 629 / 117,265 |
+| `cmp_name` | 121,474 (60,737 positions, two fields) |
+
+Page against label, over all quarters (agree means equal after the footnote marks and white space are normalised; every difference is held):
+
+| Fund | Part | Positions | Compared | Agree | Differ | Agree % | Page only | Label only |
+|---|---|---|---|---|---|---|---|---|
+| Ares | issuer | 21,191 | 21,188 | 20,515 | 673 | 96.82 | 0 | 3 |
+| BCRED | issuer | 15,531 | 15,531 | 15,407 | 124 | 99.20 | 0 | 0 |
+| Blue Owl | issuer | 10,527 | 10,527 | 10,448 | 79 | 99.25 | 0 | 0 |
+| Apollo | issuer | 8,034 | 8,022 | 7,587 | 435 | 94.58 | 10 | 2 |
+| HPS | issuer | 8,442 | 8,442 | 8,383 | 59 | 99.30 | 0 | 0 |
+| Ares | instrument | 21,191 | 21,147 | 20,819 | 328 | 98.45 | 35 | 9 |
+| BCRED | instrument | 1,801 | 1,770 | 1,758 | 12 | 99.32 | 31 | 0 |
+| Blue Owl | instrument | 10,527 | 10,478 | 10,466 | 12 | 99.89 | 49 | 0 |
+| Apollo | instrument | 8,014 | 7,835 | 6,523 | 1,312 | 83.25 | 179 | 0 |
+| HPS | instrument | 307 | 298 | 293 | 5 | 98.32 | 9 | 0 |
+
+Latest quarter of each fund, issuer agree %: Ares 99.86 (2026-09-30), BCRED 99.76 (2026-06-30), Blue Owl 97.89 (2026-09-30), Apollo 97.07 (2026-09-30),
+HPS 98.74 (2026-06-30). The BCRED and HPS instrument rows count only the positions where the page cell gives an instrument (1,801 of 15,531 and 307
+of 8,442).
+
+Value source of the published issuer and instrument (`int_text_name_read`, published, level null): issuer from the page 63,720 (checked 62,340, untested
+1,380), from the label 5; instrument from the page 41,831 (checked 39,859, untested 1,972), from the label 9 (Ares, which has an instrument column).
+Every page rule is graded `untested`, so `checked` means only that the label's part equals the printed text.
+
+Held, withheld, findings: held rows 5,631 = N4 issuer 1,370 + N5 instrument 1,669 + N6 2,299 + N7 113 + N9 180 (the 532 N8 failures are listed under N4).
+Findings 39: N4 19, N5 10, N6 4, N7 5, N9 1; by fund Ares 7, BCRED 11, Blue Owl 10, Apollo 7, HPS 4. Withheld label instruments 11 (BCRED 2, HPS 9: the label
+has an instrument, the page rule has no instrument column and the cell gives none). Refused cuts, tail held beside the field: 59 positions (BCRED 22, HPS 37).
+
+Labels no rule reads, published, 235: Ares 35 (no_fit), BCRED 1 (no_fit), Blue Owl 5 (no_fit), Apollo 189 (head_brand_not_found 94, head_not_cut 80,
+no_fit 10, part_spans_decoration 5), HPS 5 (no_fit). Each is read as the whole label an issuer, grade untested. Published labels by outcome: split 41,548,
+issuer_only 21,932, unparsed 235.
+
+Constraints, rows evaluated: N1 177,182 pass; N2 63,725 pass; N3 63,724 pass and 1 not applicable; N4 fail 1,370; N5 fail 1,669; N6 fail 2,299; N7 fail 113;
+N8 fail 532; N9 fail 180; N10 63,725 pass. N1 to N3 have 0 failures (they run as warnings; N1 is true by construction except for a part that drops text; N3
+checks the issuer's origin and the instrument's presence in the printed row).
+
+Name corrections, 629 (`q_l10_corrections_cmp.sql`): issuer 409 = no_op reproduced_by_read 372 + applied 37; instrument 220 = reproduced 177 + applied 41
+(page_rule_gives_no_instrument 24, no reason 17) + rejected target_not_position 2. None deferred.
+
+Comparison with production (`cmp_name`, 60,737 positions): issuer equal 59,754, with a cause 983 (convention 608, production_keeps_label 197,
+production_cuts_where_page_rule_refuses 59, malformed_label 50, production_keeps_heading_text 47, old_wrong 17, not_yet_explained 5); instrument equal 23,739,
+both empty 21,779, with a cause 15,197 (production_keeps_row_number_or_marker 7,767, production_instrument_keeps_rate_text 6,823, production_keeps_label 277,
+production_instrument_keeps_label_tail 152, production_cuts_where_page_rule_refuses 59, malformed_label 49, convention 34, empty_in_production 22, old_wrong 21,
+production_instrument_is_withheld_label 11, not_yet_explained 3, production_corrected 1). `old_wrong` 38 (BCRED 33, Blue Owl 5); `not_yet_explained` 8.
+
+Residue run `2026-11-27_labels_run1` (task L6, run by the controller on 2026-11-28): 8 units, 16 requests (forward and reversed options), input 40,870 and
+output 19,378 tokens, 0.28 USD. Verdicts: accepted_by_check 0; conflicts_with_accepted 2 (two Blue Owl units, 5 positions; each rule fits the other's labels);
+page_disagrees 4 (26 positions); rebuild_fails 1 (24 positions); cannot_tell 1. Nothing was written to a wrapper.
+
+### What this cannot show
+
+- Whether any name is right. A fixture that passes shows the rules run as stated on invented rows. Agreement of page and label, and agreement with production, is
+  consistency between two readings of text the same filer typed. No page was read by a person.
+- That the residue method works: no proposed rule was accepted by its checks, so it has not yet produced a rule that a check accepted.
+- Stability of finding ids across real quarters: the fixture shows the id does not depend on the build, for names only.
+- The fixture's main schedule has no instrument column, as BCRED and HPS have none: the funds with a column are tested by the second schedule and fund 3.

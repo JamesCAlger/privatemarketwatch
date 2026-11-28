@@ -6,5 +6,7 @@
 -- q_l4_carry_heading.sql), which are refused, not carried: measured 0. Fix round 1 adds the total-row check (problem 5).
 -- Text slice L task L7: the query is now the macro page_name_carry_problems (macros/name_constraint.sql), shared with the
 -- constraint model int_text_name_constraint, so N3 is defined once.
-{{ config(severity='warn') }}
+-- Text slice L task L10: the ceiling is written as a number, the var of the same constraint (name_hard_max.N3_page_part_source, 0 and its
+-- reason in dbt_project.yml), as in tests/int_text_name_constraint_n3.sql. The test warns above it and never fails (ruling 28).
+{{ config(severity='warn', warn_if='>' ~ var('name_hard_max')['N3_page_part_source']) }}
 {{ page_name_carry_problems() }}

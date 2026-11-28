@@ -1025,3 +1025,155 @@ the other tiers use the issuer name cut from the label. Raw-label stability acro
 
 Slice L (the label), then C (class and lien), I (industry; open it with the subtotal check and the 111 unresolved
 rows), F (footnotes; the Ares note belongs here). Plan: `2026-11-26-text-plan.md`.
+
+## State after text slice L (issuer and instrument), 2026-11-27 - READ THIS FOR THE TEXT WORK
+
+Branch `warehouse-text-spec`, pull request 23 into `dev`. The slice ran from `125a8615` (plan `2026-11-26-text-slice-l-plan.md`) to the
+task L10 commit; task L9's last commit is `d3c5c98c`. Nothing is pushed: the branch is local past `origin` at `a06df921`.
+Last results (2026-11-28): full build (`--threads 2`) `PASS=1407 WARN=138 ERROR=0 TOTAL=1545`; 378 Python tests; CI fixture build
+`PASS=972 WARN=5 ERROR=0 TOTAL=977`, unit step `PASS=105`, second build `PASS=66`. WARN was 130 before the slice.
+
+**What this slice does not show.** Agreement of page and label is consistency between two readings of text the same filer typed. Agreement
+with production, and with a correction, is consistency too. No person read a page. The residue run accepted no rule, so the agent method is
+unproven for names. A passing fixture shows the rules run as stated on invented rows. None of this says a name is right.
+
+### What is built
+
+Account of each task: `baseline_text_label_2026-11-27.md`, one section per task (section 10: the final counts and this task). Fund-specific
+facts are rule rows in the wrapper copies (`reading_rules`), loaded by `readings_loader/` (loader versions 9 to 13); no model holds a CIK.
+
+| Task | What | Models (grain) |
+|---|---|---|
+| L0 | The spread is three fields: `spread` (total), `spread_cash`, `pik_spread`, each with rule and grade | `int_text_rate_read` (one row per position; gained columns), `int_text_rate_constraint` (check c6) |
+| L1 | The label row; relabels applied | `int_label` (one row per labelled context) |
+| L2 | The label split patterns as rules (`label_split`), each with cases | wrapper rules, seed `label_split_default`, `label_part_pattern` |
+| L3 | The label cut into parts, one reading per label | `int_label_read` (per labelled context), `int_label_part` (per context, part, level), `int_label_outcome` (per labelled context: split, issuer_only, unparsed) |
+| L4 | The printed page read for issuer and instrument (`label_source` rules) | `int_page_name_rule` (per rule), `int_page_name_cell` (per published position) |
+| L5 | The read: the page leads, the label checks | `int_text_name_read` (per context, part, level), `int_text_name_held` (per context and constraint), `int_text_name_withheld` (per context), `int_text_name_finding` (per finding id), `int_text_name_agreement` (per fund, quarter, part) |
+| L6 | The residue: labels no rule reads, units, bundles, proposals and the checks on them | `int_text_name_unit_member`, `_unit_label`, `_worklist` (per unit), `_bundle` (per proposable unit), `int_text_name_proposal_rule`, `_case`, `_fit`, `_page`, `_break`, `_ladder`, `_verdict` (per run and unit); seeds `text_name_proposed_rule`, `_case` |
+| L7 | Constraints N1 to N10 and word flags | `int_text_name_constraint` (per context and constraint), `int_text_name_word` (per published text); seed `name_word` |
+| L8 | Name corrections as a test set, then applied | `int_correction_name` (per correction target), `int_name_corrected` (per position and field) |
+| L9 | This layer against production, one cause per difference | `cmp_name` (per context and field; not built in CI) |
+| L10 | The CI fixture, the sweep of the tests, the records | `warehouse/ci/`, `tests/ci_fixture_expected_names.sql`, `warehouse/README.md` section "Names" |
+
+Rule kinds: `label_split` (a pattern with named parts, or a `cut` at a separator, or a `head_cut` at the printed headings), `label_marker`,
+`label_source` (a column, a carry from the row above, or a cut of the issuer cell at " - "). A published value carries `rule_id` and a grade
+(`checked`, `matches_few_rows`, `untested`, `owner`). Every page rule in the data is `untested`, so `checked` means only that the label's part
+equals the printed text.
+
+### Owner decisions of 2026-11-27 and how each was built
+
+| Decision | How it is built |
+|---|---|
+| The printed page leads for issuer and instrument; the label is the check | `int_text_name_read` takes the page value where the page has one. Where the label differs, the label value is held beside the field (`int_text_name_held`) and the finding says so |
+| The issuer is held as printed (unique identities later) | `name_norm` removes footnote marks at the end and makes white-space runs one space. No case change, no legal-form stripping, no normalisation of names. "(fka ...)" and "(dba ...)" stay in the issuer |
+| BCRED and HPS: `instrument_text` only from the text after " - " in the cell, otherwise empty | Their page rules have no instrument column and a `cut` at " - ". The label's instrument is never published there: `int_text_name_withheld` holds it |
+| No pass mark for agreement | `int_text_name_agreement` reports the share; every disagreement is a held row and a finding. A fall of more than 2 points sets `changed` (a measurement; the 2 is a first setting, not calibrated) |
+| `row_number` is its own part | `int_label_part` part `row_number`; never in the issuer, unless the page prints the number as part of the name (held: "Pikes Peak CLO 3") |
+| Apollo's 733 brand pairs and industry list are a test set, not rules | The Apollo head is cut at the printed headings (`head_cut`). L8 tested the pairs and the list against that cut and listed the misses |
+| Questions 3 to 7 and 9 of the plan: recommendations accepted | Cause `old_wrong` in the comparison (question 4); relabels and the 213 label-keyed corrections examined one by one in L8 (question 9) |
+| From L0: three spread fields; a PIK margin over a reference rate is `pik_spread` | Built in L0 (rulings 5, 6 and 9 below) |
+
+### Counts (full tables in baseline section 10.5)
+
+Published positions 63,725. Every one has an issuer.
+
+| Fund | Issuer agree % | Instrument agree % | Issuer differ | Instrument differ |
+|---|---|---|---|---|
+| Ares | 96.82 | 98.45 | 673 | 328 |
+| BCRED | 99.20 | 99.32 (1,801 positions have a cell instrument) | 124 | 12 |
+| Blue Owl | 99.25 | 99.89 | 79 | 12 |
+| Apollo | 94.58 | 83.25 | 435 | 1,312 |
+| HPS | 99.30 | 98.32 (307 positions) | 59 | 5 |
+
+| Count | Value |
+|---|---|
+| Held rows | 5,631: N4 issuer 1,370, N5 instrument 1,669, N6 2,299, N7 113, N9 180 |
+| Findings | 39 (N4 19, N5 10, N6 4, N7 5, N9 1) |
+| Withheld label instruments | 11 (BCRED 2, HPS 9) |
+| Refused cuts (tail held) | 59 positions (BCRED 22, HPS 37) |
+| Labels no rule reads (published) | 235: Ares 35, BCRED 1, Blue Owl 5, Apollo 189, HPS 5 |
+| Name corrections | 629: reproduced by the read 549 (retirable, nothing deleted), applied 78 (instrument reasons: page_rule_gives_no_instrument 24), rejected 2 |
+| Against production (`cmp_name`, 60,737 positions) | `old_wrong` 38 (BCRED 33, Blue Owl 5); `production_cuts_where_page_rule_refuses` 59 positions; `not_yet_explained` 8; the rest are conventions and kept decorations, each with a cause |
+| N1, N2, N3 | 0 failures each (warnings with ceiling 0) |
+
+### The residue run (task L6)
+
+Run `2026-11-27_labels_run1`, controller, 2026-11-28: 8 units, 16 requests (options forward and reversed), 40,870 tokens in, 19,378 out, 0.28 USD.
+Verdicts: accepted by check 0; `conflicts_with_accepted` 2 (two Blue Owl units, 5 positions); `page_disagrees` 4; `rebuild_fails` 1; `cannot_tell` 1. Nothing was
+written to a wrapper. Files: `warehouse/text_runs/2026-11-27_labels_run1/` (`verdicts.tsv`, `owner_acceptance.md`).
+
+### Rulings made without the owner, with the cost if wrong
+
+Group A: rulings that change a published value or what is held.
+
+- Ruling 5. A PIK number printed beside a cash margin on a row with a reference rate (152 rows, Blue Owl and Apollo) is also the PIK spread; `spread` is cash plus PIK; `pik_rate` stays as read. Cost if wrong: 152 totals overstate the margin by the PIK number. Both legs stay visible.
+- Ruling 6. "(incl. #% PIK)" on a printed margin (BCRED 2, Apollo 8, HPS 525): `spread` is the printed margin, `pik_spread` the PIK number, `spread_cash` the difference, grade untested. Cost if wrong (the "incl." belongs to the all-in rate): 535 cash margins are understated.
+- Ruling 9. On a row held for a negative cash margin, `pik_spread` is held too. Cost if wrong: 4 Apollo PIK margins are missing; they are listed as held.
+- Ruling 11. `int_label` reads the page's own-row text cells only to refuse a trailing number the page also prints (7 contexts of one fund). Cost if wrong: 7 names keep or lose a digit; they are listed.
+- Ruling 18. In the " - " funds the page cut reads the cell alone, not the label. A refused cut keeps the tail beside the field. Cost if wrong: up to 229 rows take a cut the label does not confirm; each is an N4 or N5 row.
+- Ruling 19. Where a page rule has no instrument column, the label's instrument is held, never published. Cost if wrong: 11 rows lose an instrument text the label had.
+- Ruling 20. The Apollo labels that lost their head are fixed in the label split, not listed as page-against-label findings. Where no stated rule fixes one, the label is unparsed. Cost if wrong: 94 Apollo labels give a weaker check until the owner decides.
+- Ruling 22. The dash label rules of BCRED and HPS get the same instrument-word guard as the page cut. Cost if wrong: page and label share one heuristic, so agreement there proves less.
+- Ruling 30. Applied name corrections get distinct reasons: `label_text_over_page` (0 rows) and `page_rule_gives_no_instrument` (24). The owner is asked to retire the first class and keep the second. Cost if wrong: until the owner rules, 7 positions show the label's spelling over the printed one.
+
+Group B: rulings on rules and checks.
+
+- Ruling 1. The default rule applies only where no fund rule covers the label's date and format. Cost if wrong: a label could match a fund rule and the default and be counted twice; a test would show it.
+- Ruling 2. `unparsed` means a fund rule covers the date and the label does not fit it. Such a label still gets the whole label as its issuer, grade untested. Cost if wrong: some issuers carry instrument text until the residue is handled (235 labels).
+- Ruling 3. L3 reads `int_position_heading` directly for Apollo's cut points. Cost if wrong: a heading miss shows as N9.
+- Rulings 4 and 28. N1 to N3 run as warnings with ceiling 0; none blocks. Cost if wrong: a build passes with a rebuild failure; the count is in the reports.
+- Ruling 13. The row number, the affiliation text and the marker belong to `int_label` alone. A `label_split` pattern is matched to the core text and has no group for them. Cost if wrong: a row number `int_label` misses stays in the issuer; N4 lists it.
+- Ruling 14. The whole-or-dash rules of BCRED and HPS cannot detect a format change by themselves; the page comparison and the agreement drop do. Cost if wrong: a format change shows one step later. Amended by ruling 22.
+- Ruling 24. The two rules the first reading accepted were not written to wrappers (accepting a name pattern is the owner's). Cost: 5 Blue Owl positions stay unparsed on the label side.
+- Ruling 25. Recommendation: do not accept the Blue Owl double-space rule; it reads an artifact of our own cut. Cost: the same 5 positions.
+- Ruling 26. The would-break count leaves out the labels of other proposable units of the same fund; such a pair is caught by `conflicts_with_accepted`, which the owner resolves by naming one unit. Cost if wrong: a rule could be accepted that also fits an unrelated unparsed unit; the conflict rung and the owner's naming stand between that and a wrapper.
+- Ruling 27. N6 and N7 read the instrument text only; the instrument kind from headings is slice C. Cost: N6 and N7 say almost nothing about the two funds with no instrument column until slice C.
+- Ruling 31. Where production cuts a cell the page rule refused to cut, the cause is neutral (`production_cuts_where_page_rule_refuses`), not `old_wrong`. Cost: `old_wrong` is lower by 59 and the owner's list is longer by the same.
+
+Implementer rulings that change a value or a rule: the page cut and the label cut take the last separator (18 cells of one fund have two, owner item 2);
+`tail_is_name` refuses a tail that ends in a legal form or has a closing bracket with no opening one (an instrument that ends "LP" is refused and held);
+the head cut's `not_a_name` word list decides whether a brand heading is cut off (6 known over-cut issuers, listed); an accepted residue rule would be
+dated from the first to the last report date of its unit (no carry-forward without a new run); a corrected text is normalised as the read writes a name (0 of 629 changed);
+the read collapses runs of spaces (owner item 1); `int_name_corrected` is its own model, not rows of `int_field_corrected`.
+
+Process rulings (one line): reviewers read while the next implementer builds; fix rounds wait for the build in progress; the others are in the ledger
+`.superpowers/sdd/2026-11-26-text-slice-l-plan/progress.md` (rulings 7, 8, 10, 12, 15, 16, 17, 21, 23, 29, 32).
+
+### Open for the owner, in order
+
+1. White space. The read collapses runs of spaces in names (112 label values, 0 page values). The owner said "as printed". Kept; please confirm.
+2. Two separators in one cell. The page and label cut at the last one (18 cells of one fund). Please confirm.
+3. 179 Apollo labels (80 `head_not_cut`, 94 `head_brand_not_found`, 5 `part_spans_decoration`) get no proposal by design; fixing them is a change to that fund's rule. Recommendation: leave them unparsed and listed; the page leads.
+4. The residue run: 0 accepted by check; two Blue Owl units are `conflicts_with_accepted`. Recommendation: accept neither (`warehouse/text_runs/2026-11-27_labels_run1/owner_acceptance.md`).
+5. N1 to N3 (counts 0, 0, 0; they run as warnings): may they block from the next slice? Caveats: N1 is true by construction except for the gap check; N2 now passes in the CI fixture too; N3 checks the issuer's origin only.
+6. Corrections. 7 corrections of one fund put the label's spelling over the printed page (recommend retire). 24 instrument corrections supply an instrument where the page rule gives none (recommend keep). 549 of 629 name corrections are reproduced by the read and can be retired; nothing is deleted.
+7. 59 positions where production cuts a cell that the page rule refuses to cut (BCRED 22, HPS 37). Which side is right is a question on the page rule's guard.
+8. From L0: `pik_rate` on rows where the PIK number is read as a PIK margin (ruling 5) stays as read; the 848 "(incl.)" on the all-in rate are left unchanged.
+9. Slice A's recommendation (do not fold the earlier label grammar in as a source of values) is still marked as waiting for the owner in the text plan.
+10. Nothing is pushed. The branch is local past `origin` at `a06df921`.
+
+### Not done
+
+- Parked minors of the tasks, for the final fix wave (ledger `progress.md`, rulings 16, 17, 23, 29 and the "minors" lines of tasks 0 to 8): L3, the pipe literal at `macros/label_parts.sql:63`, a stray space
+  inside a core after a mid-label affiliation cut (a count: Blue Owl 10, HPS 44 published cores with doubled white space), literal "\n" in two test comments and one pytest, a lost newline in
+  `int_label_outcome_complete.sql`; split the ceiling of `old_dash_cut_new_guard_refuses` (BCRED 284, HPS 95) by its two causes, with a known-wrong case for a tail that ends in "LP"; L2, measure Ares
+  labels whose instrument starts with a digit after the comma, name both skipped funds in the old-against-new test header; L4, one definition of a footnote mark; L5, the withheld count per fund and
+  quarter beside the agree and differ figures, the "changed" signal for quarter ends that are not month ends; L6, an accepted unit cannot be upgraded after the freeze, the fund name in a comment of
+  `scripts/text/q_l6_ladder_check.sql`; L7, the 407 N6 passes that rest on a tagged zero principal (list those whose fair value is not above zero), exact equality for N3's instrument check, stale
+  numbers in the N3 test header; L1 and L0: stale prose after ruling 10, an uncited `q_l0s_` file, long rows in a few yml files.
+- The label rule of the head format is not changed for the 179 Apollo labels (open item 3).
+- Task L9's scoped re-review and task L8's fix round (ruling 32) have no review of their own; the final whole-branch review reads them.
+- Rate finding ids across two builds: the fixture has no rate text rule.
+- Stability of raw labels across quarters has never been measured.
+- No change to production, `pipeline/`, `data/` or `AGENTS.md`.
+
+### Next
+
+Slice C (class and lien). It opens with the 893 Ares preferred-dividend rows (is a PIK dividend an all-in rate?) and the decision on N1 to N3 (open item 5). N6 and N7 are near-blind for the two
+funds with no instrument column until slice C reads the headings. Then I (industry), F (footnotes). Plan: `2026-11-26-text-plan.md`.
+
+### After the final review
+
+(To be appended by the agent that closes the slice: what the whole-branch review found, what the fix wave changed, which parked items it closed, and the final build line. Until then the
+items under "Not done" are open.)

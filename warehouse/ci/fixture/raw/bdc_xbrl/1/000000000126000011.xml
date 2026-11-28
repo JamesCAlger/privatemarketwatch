@@ -131,6 +131,55 @@
     <context id="c-91"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
         <xbrldi:explicitMember dimension="ffx:IssuerAxis">ffx:GammaIncMember</xbrldi:explicitMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- text slice L task L10, names (ci_fixture_expected_names.sql): eleven positions, each with a principal and a fair
+         value (rule 9 position), each there to show one name case. Labels are in three formats of the fund's
+         label_split rules: pipe (issuer | instrument), comma (issuer, instrument) and whole-or-dash (no pipe or comma) -->
+    <!-- dash label cut at " - " (the tail holds an instrument word) -->
+    <context id="c-31"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Rowan Holdings - Class A units</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- comma label: the page prints the issuer alone, so the label's instrument is withheld -->
+    <context id="c-32"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Pavo Corp, First lien term loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- pipe label with a trailing row number (before the segment) and an affiliation segment -->
+    <context id="c-33"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Quill Corp | Second lien loan 2 | Non-Affiliated Issuer</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- the page prints no issuer on this row: carried from the row above (c-33), which has facts -->
+    <context id="c-34"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Quill Corp | Senior note</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- a trailing number the page prints as part of the name: held, not a row number -->
+    <context id="c-35"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Rune CLO 3</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- the printed row directly above is a heading row (no facts): it must not become the issuer -->
+    <context id="c-36"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Sable Health | First lien term loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- a cell the page rule refuses to cut: the tail ends in a legal form (tail_is_name); the tail is held -->
+    <context id="c-37"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Ember Holdings - Common Stock Holdings LLC</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- a one-name cell printed with a dash: the tail holds no instrument word, no cut; the tail is held. The label is
+         a pipe form whose instrument (Term loan) the cell does not print: withheld, beside the held tail -->
+    <context id="c-38"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Ash - Birch Partners | Term loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- a second schedule (another table signature): its first row prints no issuer and a carry must not cross the
+         boundary from the first schedule; its rule has an instrument column -->
+    <context id="c-40"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Tau Corp | Bridge loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- the page prints the instrument "Term loan"; the label spells it "Term Loan" (case only) -->
+    <context id="c-41"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Upsilon Corp | Term Loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- the page prints the instrument "Revolver"; the label says "Revolving credit facility" (a different text) -->
+    <context id="c-42"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Upsilon Corp | Revolving credit facility</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -207,4 +256,28 @@
     <!-- slice 5 Task 6, corrections: c-27's principal (no fair-value fact) and c-91's cost -->
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-27" unitRef="usd" decimals="0" id="f-52">300</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtCost contextRef="c-91" unitRef="usd" decimals="0" id="f-53">100</us-gaap:InvestmentOwnedAtCost>
+    <!-- text slice L task L10: a principal and a fair value for each of the eleven name positions (values are the ones in
+         ci_fixture_expected_amounts.sql) -->
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-31" unitRef="usd" decimals="0" id="f-60">81</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-31" unitRef="usd" decimals="0" id="f-61">80</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-32" unitRef="usd" decimals="0" id="f-62">71</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-32" unitRef="usd" decimals="0" id="f-63">70</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-33" unitRef="usd" decimals="0" id="f-64">61</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-33" unitRef="usd" decimals="0" id="f-65">60</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-34" unitRef="usd" decimals="0" id="f-66">51</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-34" unitRef="usd" decimals="0" id="f-67">50</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-35" unitRef="usd" decimals="0" id="f-68">41</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-35" unitRef="usd" decimals="0" id="f-69">40</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-36" unitRef="usd" decimals="0" id="f-70">31</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-36" unitRef="usd" decimals="0" id="f-71">30</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-37" unitRef="usd" decimals="0" id="f-72">21</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-37" unitRef="usd" decimals="0" id="f-73">20</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-38" unitRef="usd" decimals="0" id="f-74">11</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-38" unitRef="usd" decimals="0" id="f-75">10</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-40" unitRef="usd" decimals="0" id="f-76">91</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-40" unitRef="usd" decimals="0" id="f-77">90</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-41" unitRef="usd" decimals="0" id="f-78">121</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-41" unitRef="usd" decimals="0" id="f-79">120</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-42" unitRef="usd" decimals="0" id="f-80">131</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-42" unitRef="usd" decimals="0" id="f-81">130</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>

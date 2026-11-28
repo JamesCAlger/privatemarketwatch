@@ -215,7 +215,7 @@ vars:
       '0001812554': 0
       '0001837532': 0
       '0001838126': 0
-  # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/baseline_int_text_name_constraint_n1.sql, _n2, _n3).
+  # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
   # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
   # A ceiling above zero needs a reason written here.
   name_hard_max:

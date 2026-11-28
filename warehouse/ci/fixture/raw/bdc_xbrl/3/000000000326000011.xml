@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invented filing of a third invented fund (cik 0000000003) for the CI fixture build (warehouse/ci/README.md).
+     Text slice L task L10: one 10-Q at 2026-03-31 with three positions whose labels run the industry, the brand, the
+     company and the instrument together (the head format). Two industry and brand headings are printed above the
+     positions (ci_fixture_expected_names.sql). The inline document of the same name places every numeric fact. -->
+<xbrl
+  xmlns="http://www.xbrl.org/2003/instance"
+  xmlns:dei="http://xbrl.sec.gov/dei/2025"
+  xmlns:iso4217="http://www.xbrl.org/2003/iso4217"
+  xmlns:link="http://www.xbrl.org/2003/linkbase"
+  xmlns:us-gaap="http://fasb.org/us-gaap/2025"
+  xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+  xmlns:xbrli="http://www.xbrl.org/2003/instance"
+  xmlns:xlink="http://www.w3.org/1999/xlink">
+    <link:schemaRef xlink:href="tfx-20260331.xsd" xlink:type="simple"/>
+    <unit id="usd"><measure>iso4217:USD</measure></unit>
+    <!-- duration for dei: no member, rule 1 not_schedule -->
+    <context id="c-1"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier></entity>
+        <period><startDate>2026-01-01</startDate><endDate>2026-03-31</endDate></period></context>
+    <!-- head label: industry Software, brand Zephyr, company Zephyr Holdings LLC; cut at the printed headings -->
+    <context id="c-2"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Software Zephyr Zephyr Holdings LLC First Lien Secured Debt - Term Loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- head label whose brand is not the printed brand (the label says nothing of Zephyr): head_brand_not_found, read whole -->
+    <context id="c-3"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Software Nimbus Holdings LLC First Lien Secured Debt - Term Loan</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- head label of a second line of the same company: the page prints no company on the row, carried -->
+    <context id="c-4"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier><segment>
+        <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Software Zephyr Zephyr Holdings LLC First Lien Secured Debt - Revolver</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+
+    <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
+    <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
+    <dei:AmendmentFlag contextRef="c-1" id="d-3">false</dei:AmendmentFlag>
+    <dei:EntityRegistrantName contextRef="c-1" id="d-4">Third Fixture Fund (invented)</dei:EntityRegistrantName>
+    <dei:EntityCentralIndexKey contextRef="c-1" id="d-5">0000000003</dei:EntityCentralIndexKey>
+
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-2" unitRef="usd" decimals="0" id="f-1">201</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-2" unitRef="usd" decimals="0" id="f-2">200</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-3" unitRef="usd" decimals="0" id="f-3">151</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-3" unitRef="usd" decimals="0" id="f-4">150</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-4" unitRef="usd" decimals="0" id="f-5">101</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-4" unitRef="usd" decimals="0" id="f-6">100</us-gaap:InvestmentOwnedAtFairValue>
+</xbrl>

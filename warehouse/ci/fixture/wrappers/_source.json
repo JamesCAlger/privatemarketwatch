@@ -4,6 +4,7 @@
  "note": "CI fixture counterpart of warehouse/wrappers/_source.json: the SHA-256 of the invented production wrapper each fixture copy stands beside (the second fund since slice 5 Task 1). The bytes must not change on checkout: warehouse/ci/.gitattributes turns off line-ending conversion for the fixture.",
  "funds": {
   "0000000001": {"sha256": "ce6935d5b5e24ea7783f89ecfeed93a7cc3ec03229964922d6cc438812f219d4", "git_blob": "193417dd41f98b8e1944d2fd3ab74b8b3e90556d"},
-  "0000000002": {"sha256": "0ddc68ff58f56b4c45a1e6d781844cf208d522e735d7df56fdd4eb27b65f2242", "git_blob": "a3ed4fe7f6a106b94e6408380b013edea698797b"}
+  "0000000002": {"sha256": "0ddc68ff58f56b4c45a1e6d781844cf208d522e735d7df56fdd4eb27b65f2242", "git_blob": "a3ed4fe7f6a106b94e6408380b013edea698797b"},
+  "0000000003": {"sha256": "6ab8d46c7b32e1b1699359467a0fad0e80892207c817a51a4f675ea0f68b8841", "git_blob": "ea6e2f292ca0f8fa8b69efcb025f49b4e56045e8"}
  }
 }
