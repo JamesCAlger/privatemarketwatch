@@ -31,6 +31,13 @@
 --   applied   (reason empty)          otherwise; value_before the label as filed, value_after the corrected label,
 --                                     applied_at_step label. int_label reads these rows; no field row of
 --                                     int_field_corrected holds a label (it is text).
+-- Step text (text slice L task L8: issuer_name and instrument_description; field_row issuer or instrument_text), after
+-- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the READ value of the
+-- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; the correction is retirable), no_op
+-- already_absent, applied (reason empty; the correction differs from the read or the read has none), applied
+-- instrument_withheld (the read withholds the instrument and the correction supplies one). value_before the read value,
+-- value_after the corrected text, applied_at_step text. int_name_corrected holds the corrected name; no field row of
+-- int_field_corrected does (a name is text).
 -- For step reading_input, value_before and value_after are the field row's value (for the kind, the kind) of the
 -- reading before and after the corrections (int_rate_corrected runs before and corrected), not the corrected input: a
 -- corrected rate under kind cash gives an all-in rate of rate plus PIK.
@@ -40,7 +47,7 @@
 -- after the correction, as text: step filed, the value the conversion rules give on the corrected read
 -- (int_field_reread run filed_corrected); step converted, the number as corrected; a companion, its value. Empty
 -- (null) for a withdrawal. Both are null on a target that stops at the screen or at target_not_position.
--- applied_at_step: the step of an applied correction (filed, converted, companion), else null.
+-- applied_at_step: the step of an applied correction (filed, converted, companion, label, text), else null.
 -- Agreement with production is not correctness: applying production's corrections makes the two pipelines agree, it
 -- does not check a correction against the filing.
 with screen as (
@@ -94,6 +101,10 @@ with screen as (
             when b.currency is not null then b.currency
             when b.status = 'normalised' then regexp_extract(b.read_unit, '^iso4217:([A-Z]{3})$', 1)
           end as currency_before
+        -- text slice L task L8: the decision of a name correction (int_correction_name)
+        , nd.outcome_key as name_outcome_key
+        , nd.value_before as name_before
+        , nd.value_after as name_after
         , case when s.step = 'filed' then fa.value end as filed_value
         , case when s.step = 'filed' then fa.status end as filed_status
         , case when s.step = 'filed' then fa.reason end as filed_reason
@@ -128,6 +139,8 @@ with screen as (
     left join filed_after fa on fa.accession = s.accession and fa.context_id = s.context_id and fa.field = s.field_row
     left join filed_usd fu on fu.accession = s.accession and fu.context_id = s.context_id
     left join rate_after ra on ra.accession = s.accession and ra.context_id = s.context_id and ra.field = s.field_row
+    left join {{ ref('int_correction_name') }} nd
+        on nd.correction_id = s.correction_id and nd.accession = s.accession and nd.context_id = s.context_id
 )
 
 , valued as (
@@ -157,6 +170,9 @@ with screen as (
         , case when screen_outcome is null and is_position_after and step = 'label' then identifier_label end
             as label_before
         , case when screen_outcome is null and is_position_after and step = 'label' then value end as label_after
+        -- text slice L task L8: the read value before and the value after a name correction
+        , case when screen_outcome is null and is_position_after and step = 'text' then name_before end as text_before
+        , case when screen_outcome is null and is_position_after and step = 'text' then name_after end as text_after
     from staged
 )
 
@@ -169,6 +185,8 @@ with screen as (
             -- text slice L task L1: a relabel (step label) sets the identifier text, which int_label reads
             when step = 'label' and value is not distinct from identifier_label then 'no_op|equal_to_normalised'
             when step = 'label' then 'applied|'
+            -- text slice L task L8: a name correction is decided against the name read (int_correction_name)
+            when step = 'text' then name_outcome_key
             when step = 'filed' and filed_usd_reason = 'no_fx_rate' then 'failed|no_fx_rate'
             when step = 'filed' and filed_status is distinct from 'normalised' then 'failed|conversion_unresolved'
             -- slice 5 Task 4: corrections of a rate reading input
@@ -217,6 +235,7 @@ select
     , nullif(split_part(outcome_key, '|', 2), '') as reason
     , case
         when step = 'label' then label_before
+        when step = 'text' then text_before
         when value_column = 'currency' then currency_before
         when value_column = 'rate_kind' then kind_before
         when field_row = 'maturity_date' then cast(date_before as varchar)
@@ -224,6 +243,7 @@ select
       end as value_before
     , case
         when step = 'label' then label_after
+        when step = 'text' then text_after
         when value_column = 'currency' then currency_after
         when value_column = 'rate_kind' then kind_after
         when field_row = 'maturity_date' then cast(date_after as varchar)

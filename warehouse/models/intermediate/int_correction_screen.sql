@@ -11,6 +11,10 @@
 --   interest_rate_kind         field_row interest_rate, value_column 'rate_kind' (a column of that row)
 --   step label                 (text slice L task L1: a relabel) field_row 'label', value_column 'value'; the value is
 --                              text, so it is not tested as a number; two relabels with different text conflict
+--   step text                  (text slice L task L8: a name correction, issuer_name or instrument_description) field_row
+--                              issuer or instrument_text, value_column 'value'; the value is text, so it is not tested as a
+--                              number; two corrections of one name with different text (white space made one space)
+--                              conflict. A name field is no longer deferred.
 --   step companion             field_row = companion_of (the main field), value_column = layer_field ('currency' or
 --                              'fx_rate'); a companion with no column here (principal_fx_status) has none
 -- is_withdrawal: kind value or add_row with an empty value (the store withdraws the field).
@@ -68,7 +72,7 @@ with target as (
         , case
             when t.step = 'companion' then t.layer_field
             when t.layer_field = 'rate_kind' then 'rate_kind'
-            when t.step in ('filed', 'converted', 'reading_input', 'label') then 'value'
+            when t.step in ('filed', 'converted', 'reading_input', 'label', 'text') then 'value'
           end as value_column
         , t.kind in ('value', 'add_row') and coalesce(trim(t.value), '') = '' as is_withdrawal
         , try_cast(trim(t.value) as double) as value_number
@@ -98,7 +102,7 @@ with target as (
                  and d.value_date is null then 'failed|value_not_date'
             when d.value_column = 'rate_kind' and not d.is_withdrawal and lower(trim(d.value)) not in ('all_in', 'cash')
                 then 'failed|value_not_known'
-            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and d.step <> 'label' and not d.is_withdrawal
+            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and d.step not in ('label', 'text') and not d.is_withdrawal
                  and d.value_number is null then 'failed|value_not_numeric'
             when d.value_column = 'currency' and not d.is_withdrawal
                  and d.value_text not in (select currency from known_currency) then 'failed|unit_not_known'
@@ -124,6 +128,9 @@ with target as (
             when value_column = 'currency' then value_text
             when value_column = 'rate_kind' then lower(trim(value))
             when step = 'label' then value
+            -- text slice L task L8: a name is compared as text with white space made one space (the mark removal and the
+            -- comparison with the read are int_correction_name's)
+            when step = 'text' then trim(regexp_replace(value, '\s+', ' ', 'g'))
             when field_row = 'maturity_date' then cast(value_date as varchar)
             else cast(value_number as varchar)
           end as value_key

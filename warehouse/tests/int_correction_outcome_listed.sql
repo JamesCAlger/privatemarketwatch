@@ -16,7 +16,9 @@ with listed as (
         ('failed', 'unit_not_known'), ('failed', 'no_fx_rate'), ('failed', 'conversion_unresolved'),
         ('failed', 'legs_do_not_add'), ('failed', 'pik_above_rate'), ('failed', 'kind_not_decidable'),
         ('failed', 'rate_reading_unresolved'),
-        ('deferred', 'field_not_held'), ('deferred', 'no_companion_column')
+        ('deferred', 'field_not_held'), ('deferred', 'no_companion_column'),
+        -- text slice L task L8: a name correction against the name read (int_correction_name)
+        ('no_op', 'reproduced_by_read'), ('applied', 'instrument_withheld')
     ) t(outcome, reason)
 )
 

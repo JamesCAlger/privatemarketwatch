@@ -11,7 +11,10 @@
 --               (equal to c-91's filed cost 100).
 --   rejected    target_not_found: c-99 (no such context); the B2 leaf's three values (keyed by a production row id;
 --               the fixture's production holdings file has no rows); the second fund's identifier row (no such filing).
---   deferred    field_not_held: c-4 issuer name, the add_row metadata fields.
+--   deferred    field_not_held: the add_row metadata fields.
+--   text        (text slice L task L8) the issuer name corrections are decided against the name read: c-4 'Beta LLC' where the
+--               read gives the whole label 'Beta LLC | Second lien loan' (the fixture has no printed split: applied, step text) and
+--               the agent rule's c-91 issuer 'Gamma Inc' (the read has none: applied). They were deferred field_not_held before.
 --   rejected    also: the c-19 relabel (text slice L task L1: it acts at step label now; c-19 is not a position, so it is
 --               target_not_position; it was deferred field_not_held before).
 --   untagged    the wrapper copy's c-27 fair value 0: c-27 has a principal and no fair-value fact (rule 3, not_schedule)
@@ -34,7 +37,7 @@ with expected_outcome as (
         , ('agent_b2_corrections', '', 'interest_rate_cash', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'interest_rate_kind', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'pik_rate', 'rejected', 'target_not_found', null, null)
-        , ('row_corrections_by_context', 'c-4', 'issuer_name', 'deferred', 'field_not_held', null, null)
+        , ('row_corrections_by_context', 'c-4', 'issuer_name', 'applied', null, 'text', 'Beta LLC')
         , ('wrapper:relabelled_contexts', 'c-19', 'identifier', 'rejected', 'target_not_position', null, null)
         , ('wrapper:untagged_values', 'c-27', 'fair_value', 'applied', null, 'filed', '0.0')
         , ('wrapper:untagged_values', 'c-4', 'principal_amount', 'applied', null, 'filed', '500.0')
@@ -46,7 +49,7 @@ with expected_outcome as (
         , ('agent_investigate_rules', 'c-91', 'cost', 'no_op', 'equal_to_normalised', null, '100.0')
         , ('agent_investigate_rules', 'c-91', 'bdc_dimensions_raw', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'bdc_investment_identifier', 'deferred', 'field_not_held', null, null)
-        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'deferred', 'field_not_held', null, null)
+        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'applied', null, 'text', 'Gamma Inc')
         , ('agent_investigate_rules', 'c-91', 'source', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'source_row_id', 'deferred', 'field_not_held', null, null)
     ) v(store, context_id, field, outcome, reason, applied_at_step, value_after)

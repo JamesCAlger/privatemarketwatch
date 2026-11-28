@@ -16,3 +16,10 @@ from {{ ref('int_row_corrected') }} group by 2 having count(*) > 1
 union all
 select 'int_field_corrected', accession || '|' || context_id || '|' || field, count(*)
 from {{ ref('int_field_corrected') }} group by 2 having count(*) > 1
+union all
+-- text slice L task L8
+select 'int_name_corrected', accession || '|' || context_id || '|' || field, count(*)
+from {{ ref('int_name_corrected') }} group by 2 having count(*) > 1
+union all
+select 'int_correction_name', correction_id || '|' || accession || '|' || context_id, count(*)
+from {{ ref('int_correction_name') }} group by 2 having count(*) > 1

@@ -1111,6 +1111,8 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|pik_above_rate", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_pik_above_rate}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|kind_not_decidable", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_kind_not_decidable}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|rate_reading_unresolved", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_rate_reading_unresolved}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|reproduced_by_read", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_reproduced_by_read}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|instrument_withheld", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_instrument_withheld}
 
   # Slice 5 Task 4: corrections on rates, and the adjacent rate-only context rule.
   - name: int_rate_adjacent
@@ -4935,7 +4937,13 @@ unit_tests:
       p3 one whose cell prints a dash (passes); c1 and c2 set cost 5 and 6 on one target (both rejected conflict); c3
       and c4 set cost 7 and 7.0 on another (no conflict, both pass); w1 a withdrawal (passes; is_withdrawal). Slice 5
       Task 4: m1 a maturity date '31/12/2029' (failed value_not_date); q1 a kind 'pik' (failed value_not_known); q2
-      and q3 kinds cash and all_in on one target (both rejected conflict: a kind is compared as text).
+      and q3 kinds cash and all_in on one target (both rejected conflict: a kind is compared as text). Text slice L task
+      L8, step text (a name): y1 an issuer 'Acme Corp' (passes: a name is not tested as a number; field_row issuer); y2
+      and y3 an instrument 'First lien  term loan' and 'First lien term loan' on one target (both pass: they differ in
+      white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both rejected conflict);
+      y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text whose production
+      rows name several contexts (rejected bridge_ambiguous: never applied to one of them) and y8 one whose key finds no context
+      (rejected target_not_found): neither reaches the name model.
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
@@ -4968,7 +4976,15 @@ unit_tests:
             ('m1', 'row_corrections', 'value', 'k1', 'maturity_date', 'maturity_date', 'converted', 'context', 'position'),
             ('q1', 'row_corrections', 'value', 'k2', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position'),
             ('q2', 'row_corrections', 'value', 'k6', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position'),
-            ('q3', 'row_corrections_by_context', 'value', 'k6', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position')
+            ('q3', 'row_corrections_by_context', 'value', 'k6', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position'),
+            ('y1', 'row_corrections', 'value', 'k11', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('y2', 'row_corrections', 'value', 'k12', 'instrument_description', 'instrument_text', 'text', 'context', 'position'),
+            ('y3', 'row_corrections_by_context', 'value', 'k12', 'instrument_description', 'instrument_text', 'text', 'context', 'position'),
+            ('y4', 'row_corrections', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('y5', 'row_corrections_by_context', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('y6', 'row_corrections', 'value', 'k14', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'production_bridge', null),
+            ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null)
           ) t(id, store, kind, ctx, field, lf, step, kr, role)
       - input: ref('stg_correction')
         format: sql
@@ -4982,7 +4998,9 @@ unit_tests:
             ('u1', 'XYZ', null, null), ('p1', '0', null, null), ('p2', '0', null, null), ('p3', '0', null, null),
             ('c1', '5', null, null), ('c2', '6', null, null), ('c3', '7', null, null), ('c4', '7.0', null, null),
             ('w1', '', null, null), ('m1', '31/12/2029', null, null), ('q1', 'pik', null, null), ('q2', 'cash', null, null),
-            ('q3', 'all_in', null, null)
+            ('q3', 'all_in', null, null), ('y1', 'Acme Corp', null, null), ('y2', 'First lien  term loan', null, null),
+            ('y3', 'First lien term loan', null, null), ('y4', 'Acme One', null, null), ('y5', 'Acme Two', null, null),
+            ('y6', '', null, null), ('y7', 'Acme Corp', null, null), ('y8', 'First lien term loan', null, null)
           ) t(id, val, unit, expv)
       - input: ref('correction_field')
         rows:
@@ -5032,6 +5050,14 @@ unit_tests:
         - {correction_id: q1, screen_outcome: failed, screen_reason: value_not_known}
         - {correction_id: q2, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: q3, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y1, screen_outcome: null, screen_reason: null}
+        - {correction_id: y2, screen_outcome: null, screen_reason: null}
+        - {correction_id: y3, screen_outcome: null, screen_reason: null}
+        - {correction_id: y4, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y5, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y6, screen_outcome: null, screen_reason: null}
+        - {correction_id: y7, screen_outcome: rejected, screen_reason: bridge_ambiguous}
+        - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
 
   - name: int_row_corrected_row_rules
     description: >
@@ -5104,7 +5130,10 @@ unit_tests:
       corrected reading fails (failed pik_above_rate: never stored). Text slice L task L1, step label: l1 a relabel whose
       text differs from the label as filed (applied; value_before the label as filed, value_after the new one); l2 one
       equal to it (no_op equal_to_normalised); l3 one on a context that is not a position after corrections (rejected
-      target_not_position).
+      target_not_position). Text slice L task L8, step text (a name correction; the decision is int_correction_name's): t1 applied
+      (value_before the read value, value_after the corrected text, applied_at_step text); t2 no_op reproduced_by_read; t3 a name
+      correction on a context that is not a position after corrections (rejected target_not_position: the name model's row is
+      not used, value_before and value_after null); t4 applied instrument_withheld; t5 a withdrawal (applied, value_after null).
     model: int_correction_application
     given:
       - input: ref('int_correction_screen')
@@ -5133,8 +5162,24 @@ unit_tests:
             ('r3', 'k6', 'pik_rate', 'reading_input', 'value', false, 9.0, null, null, null),
             ('l1', 'k7', 'label', 'label', 'value', false, null, null, null, null),
             ('l2', 'k8', 'label', 'label', 'value', false, null, null, null, null),
-            ('l3', 'z8', 'label', 'label', 'value', false, null, null, null, null)
+            ('l3', 'z8', 'label', 'label', 'value', false, null, null, null, null),
+            ('t1', 'k1', 'issuer', 'text', 'value', false, null, null, null, null),
+            ('t2', 'k2', 'issuer', 'text', 'value', false, null, null, null, null),
+            ('t3', 'z7', 'issuer', 'text', 'value', false, null, null, null, null),
+            ('t4', 'k3', 'instrument_text', 'text', 'value', false, null, null, null, null),
+            ('t5', 'k4', 'issuer', 'text', 'value', false, null, null, null, null)
           ) t(id, ctx, fr, step, vc, w, num, txt, so, sr)
+      - input: ref('int_correction_name')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, oc as outcome_key, vb as value_before, va as value_after
+          from (values
+            ('t1', 'k1', 'applied|', 'Old Name', 'New Name'),
+            ('t2', 'k2', 'no_op|reproduced_by_read', 'Same Name', 'Same Name'),
+            ('t3', 'z7', 'applied|', 'Old Name', 'New Name'),
+            ('t4', 'k3', 'applied|instrument_withheld', null::varchar, 'First lien term loan'),
+            ('t5', 'k4', 'applied|', 'Old Name', null)
+          ) t(id, ctx, oc, vb, va)
       - input: ref('int_row_corrected')
         format: sql
         rows: |
@@ -5198,6 +5243,11 @@ unit_tests:
         - {correction_id: l1, outcome: applied, reason: null, value_before: Old A, value_after: New A, applied_at_step: label}
         - {correction_id: l2, outcome: no_op, reason: equal_to_normalised, value_before: Same B, value_after: Same B, applied_at_step: null}
         - {correction_id: l3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
+        - {correction_id: t1, outcome: applied, reason: null, value_before: Old Name, value_after: New Name, applied_at_step: text}
+        - {correction_id: t2, outcome: no_op, reason: reproduced_by_read, value_before: Same Name, value_after: Same Name, applied_at_step: null}
+        - {correction_id: t3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
+        - {correction_id: t4, outcome: applied, reason: instrument_withheld, value_before: null, value_after: First lien term loan, applied_at_step: text}
+        - {correction_id: t5, outcome: applied, reason: null, value_before: Old Name, value_after: null, applied_at_step: text}
 
   - name: int_field_corrected_applies_values
     description: >

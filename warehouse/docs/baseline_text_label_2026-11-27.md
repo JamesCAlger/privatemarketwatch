@@ -1374,3 +1374,142 @@ Each change one at a time (`q_l7f_gap_causes.sql`, `q_l7f_gap_causes_built_facts
 | N1 labels rebuild | 0 of 177,182 labels | true by construction except the gap check; a wrongly placed cut passes | Can block: it costs nothing today and stops a part that drops text. Its value is small, so blocking is a choice, not a safeguard of correctness. |
 | N2 issuer present | 0 of 63,725 positions (5 have no page issuer and take the label's) | the CI fixture has one position without an issuer: its test is a baseline test, so a build that blocks on N2 needs that fixture position fixed first | Can block after the fixture is fixed. |
 | N3 page part source | 0 of 63,725 (1 not applicable) | checks the origin only: the issuer's row and schedule and, since fix round 1, the instrument's row; not that the text is right | Can block with the ceiling kept at 0, on those terms. |
+
+## 8. Task L8: name corrections as a test set, then applied (`int_correction_name`, `int_name_corrected`)
+
+Run 2026-11-28 on the five funds. Fund keys: Ares 7750, BCRED 3498, Blue Owl 2554, Apollo 7532, HPS 8126.
+**Agreement with the read is consistency, not correctness.** A typed correction and the page-led read can both be wrong; where they differ the page
+decides only because the owner chose the page. No page was read by a person.
+
+### What was built
+- Seed `correction_field`: `issuer_name` and `instrument_description` (stores `row_corrections`, `row_corrections_by_context`, `agent_investigate_rules`) are
+  no longer step `deferred`. They are step `text`, layer field `issuer` / `instrument_text`. (The step list of `_seeds.yml` is extended.)
+- `int_correction_screen`: step `text` is not tested as a number; two corrections of one name with different text (white space made one space) conflict.
+- `int_correction_name` (new, one row per correction target that passes the screen at step `text`): the correction against the READ value
+  (`int_text_name_read`, page-led) with macro `name_difference` on both sides after `name_norm`. Outcomes: `no_op|reproduced_by_read` (agree: the read gives it;
+  the correction is retirable), `applied|` (differs, or the read has no value), `applied|instrument_withheld` (the read withholds this instrument by owner decision,
+  `int_text_name_withheld`; the correction is applied with a distinct reason), withdrawals `no_op|already_absent` / `applied|`. Only `agree` counts as
+  reproduced: case and punctuation differences are classified (`difference_kind`) and are NOT reproduced.
+- `int_correction_application` takes the outcome of a step-`text` row from `int_correction_name` (after `target_not_position`); `value_before` is the read value,
+  `value_after` the corrected text, `applied_at_step` `text`.
+- `int_name_corrected` (new, downstream of the read): the corrected issuer and instrument text of each position after corrections, beside the read's value (the text
+  analogue of `int_field_corrected`: never erase; a name is text, and `int_field_corrected` holds numbers in eleven fixed fields). 74,555 issuer rows (37 corrected) and
+  42,710 instrument rows (41 corrected). `differs_from_page` is set on applied rows.
+- Boundary: the read (`int_text_name_read` and everything it reads) still has no path to production or to `int_correction_application`. The two new models are
+  downstream; pytest `test_text_models_no_production.py` now also forbids the read from depending on `int_correction_name` or `int_name_corrected` (and one test says the
+  direction), with a false-positive guard.
+- Tests: unit tests `int_correction_name_decisions` (12 cases incl. a case-only and a punctuation-only difference that are not reproduced, an instrument equal to the
+  ISSUER the read gives, two targets of one label text decided each on its own context), `int_name_corrected_values`, screen cases for text (incl. a bridge naming several
+  contexts and a key finding none, both refused), application cases for text; data tests `int_name_corrected_applies`, `baseline_int_correction_name_outcomes`
+  (ceilings by field, store, fund, outcome|reason; a combination with no entry has ceiling 0; deferred has none, so a name correction deferred again fails) and the two new
+  keys of `correction_outcome_max`.
+
+### Key resolution of the label-text corrections (`q_l8_key_resolution.sql`, `q_l8_keys.sql`, `q_l8_keys_agent.sql`)
+197 name corrections are keyed by label text, not by context (store `row_corrections`: 157 issuer, 40 instrument; the brief's 165 and 48 also count the 16
+`agent_investigate_rules` rows, which are keyed by context: they add positions). Resolved by slice 5's route (`int_correction_target`, `identifier_native`: exact label text, within the
+correction's filing, among the positions of the filing). Production applies a label-text correction to every row of the filing with that text and sets every match
+(`pipeline/unified_holdings.py` lines 2399-2405 warn and apply to all matches; line 2452 `df.loc[mask, field] = value`), so several contexts would each be applied.
+- Among positions: one context 196, several 0, none 1. The one with no native position is an HPS issuer correction located only through production's holdings (route
+  `production_bridge`, slice 5 owner decision 2, a named debt); its context is one; the read reproduces it (no value change).
+- Through `int_label.label_filed` over every role (exact text, within the filing): one context 152, several 44, none 1. The 44 "several" are a position plus other
+  contexts of the filing that carry the same label text (not positions); they resolve to exactly one position each, so nothing is applied to a non-position. Trimmed
+  text gives the same classes. No correction has more than one target row.
+
+### Outcomes by store, fund and field (`q_l8_outcomes.sql`; ceilings in `name_correction_outcome_max`)
+R = reproduced by the read (no_op), A = applied (reason empty), X = rejected `target_not_position`. None deferred (0); none failed.
+
+| Field | Store | Ares | BCRED | Blue Owl | Apollo | HPS | Total |
+|---|---|---|---|---|---|---|---|
+| issuer | `row_corrections` (label text) | | A 5 | R 13 | R 135 | R 4 | R 152, A 5 |
+| issuer | `row_corrections_by_context` | R 133, A 1 | R 29, A 20 | R 1 | R 52 | R 5, A 3 | R 220, A 24 |
+| issuer | `agent_investigate_rules` (add_row) | A 8 | | | | | A 8 |
+| issuer | all 409 | R 133, A 9 | R 29, A 25 | R 14 | R 187 | R 9, A 3 | **R 372, A 37** |
+| instrument | `row_corrections` (label text) | R 7 | A 5 | R 26 | R 2 | | R 35, A 5 |
+| instrument | `row_corrections_by_context` | R 44, A 6, X 2 | R 7, A 21 | R 34 | R 50, A 1 | R 7 | R 142, A 28, X 2 |
+| instrument | `agent_investigate_rules` (add_row) | A 8 | | | | | A 8 |
+| instrument | all 220 | R 51, A 14, X 2 | R 7, A 26 | R 60 | R 52, A 1 | R 7 | **R 177, A 41, X 2** |
+
+Totals: 629 = **549 reproduced (retirable)** + **78 applied** + **2 rejected**. The HPS issuer R 4 includes the one bridge correction.
+- **Corrections on an instrument the read withholds (`int_text_name_withheld`, 70 rows): 0.** None is applied with the reason `instrument_withheld`; the pair has a ceiling of 0
+  (`q_l8_summary.sql`, last rows). The 70 withheld instruments carry no correction today.
+- **Rejected 2 (`target_not_position`, `q_l8_rejected.sql`):** two Ares instrument corrections ("First lien senior secured loan", filings 2025-03-31 and 2025-06-30) on the context
+  of "Expereo USA, Inc. and Ristretto Bidco B.V.": a context of role `not_schedule` (rule 3: no fair-value fact), not a position after corrections. Not applied; the
+  ceiling `rejected|target_not_position` moved 0 -> 2.
+- The 16 `agent_investigate_rules` rows (8 issuer, 8 instrument) are positions an agent rule adds (promoted contexts) for which the read has no value: applied.
+
+### The test set: reproduced by the read (`q_l8_summary.sql`, `q_l8_gap.sql`; older figure `q_l0_relabels.sql`)
+- Issuer, context-keyed store: **220 of 244 reproduced** (brief: 212 of 244). Cause of the gap, exactly: +6 BCRED and +3 HPS where the page cell holds "Issuer - Class A Units"
+  and the page cut (task L4) now reads the head as the issuer, which equals the correction (the older comparison was against the whole cell); -1 Ares where the correction differs from the
+  page only in punctuation (`PCG-TAC-CV, LP` against `PCG-TAC-CV, LP.`), equal under the old letters-and-digits comparison and not equal under strict equality. 212 + 6 + 3 - 1 = 220.
+- Instrument, context-keyed store: **142 of 149** where the read has an instrument; for the three funds with an instrument column **128 of 134** (brief: 132 of 134). The gap is 4 Ares
+  corrections that are not equal under strict equality: 3 `label_longer` (the correction keeps a row number, "Senior subordinated loan 1", against the page's "Senior subordinated loan") and
+  1 `punctuation_only` ("Series A-2preferred shares" against "Series A-2 preferred shares"). Blue Owl 34 of 34 and Apollo 50 of 50 as in the brief. BCRED adds 7 of 8 and HPS 7 of 7 (the
+  cut instruments); 23 corrections have no read value (BCRED 20 whose cell has no separator, one Apollo row with no page row, 2 Ares not positions).
+- **How strict equality changes the count:** corrections that differ only in punctuation or case, not reproduced and applied: issuer 1, instrument 1, case-only 0. Under the
+  letters-and-digits comparison those 2 would be reproduced (551 instead of 549). All other applied corrections with a read value differ in more than that (issuer: 24 `page_longer`,
+  4 `different`; instrument: 3 `different`, 3 `label_longer`, 1 `page_longer`).
+- Label-text store: issuer 152 of 157 reproduced, instrument 35 of 40; the 10 not reproduced are BCRED (5 and 5).
+
+### Retirable corrections (reproduced by the read): 549
+File `warehouse/docs/l8_retirable_name_corrections.csv` (`q_l8_retirable_list.sql`, `l8_export_list.py`): correction id, store, fund, field, filing, context, key resolution, read value,
+corrected value. **Retirable means the read gives the value today**; it is not a reason to delete a store row before another quarter shows the read still gives it. Nothing is deleted.
+
+### Applied corrections whose value is not the read value: 78 (`q_l8_applied_list.sql`, file `warehouse/docs/l8_applied_name_corrections.csv`)
+Each row: field, store, fund, correction id, filing, context, difference kind, read source, page status, label as filed, printed cell, read value, corrected value, the correction's reason.
+- **Differs from a printed page value: 37** (issuer 29, instrument 8). `int_name_corrected.differs_from_page` is true on these.
+  - BCRED 27: the printed cell has no separator (`Zoro Common Equity`, `Shelf Holdco Ltd Common Equity`, `RSC Topco, Inc.- Preferred Shares`, `Pigments LP Int`); the correction splits it into an issuer (`Zoro`) and an
+    instrument (`Common Equity`). 24 issuer `page_longer`, 1 issuer `different` (Pigments Holdings LP against Pigments LP), 2 instrument (`LP Interest` against read `LP Interests`; `(BP Alpha Holdings, L.P.) - Class C Preferred Units`
+    against read `Class C Preferred Units`). These look like splits the page cut cannot make (no separator), not a wrong page. A candidate for a rule, not decided here.
+  - HPS 3: the printed cell says `NP Kaba Megersub, Inc.`; the correction writes `NP Kaba Mergersub, Inc.` (a typo in the filing corrected by an agent). The filed label of these three is another issuer.
+  - Ares 7: instrument 6 (the 3 `label_longer` and the 1 `punctuation_only` above, and 2 `different`: `First lien senior secured Loans` against the page's `First lien senior secured loan`) and issuer 1
+    (punctuation). These Ares corrections equal the label's text, not the page's; the page leads, so they publish the label's spelling over the page: the owner may wish to look at them.
+- **Page silent: 41** (issuer 8, instrument 33): no page value at that position. Issuer 8: the Ares add_row positions. Instrument 33: BCRED 24 (printed cell with no separator, the read has no instrument; the
+  correction supplies "Common Equity" and similar), Ares add_row 8, and 1 Apollo instrument on a context that is not a published position (no printed row, no read value).
+
+### The 3 relabels the page does not reproduce (`q_l8_relabels.sql`, `q_l8_relabels_chars.sql`)
+199 of 202 relabels (all Blue Owl, filing 0001812554-26-000027) equal the page: the corrected label starts with the printed issuer (letters and digits, case ignored); the filed label does on 1. The 3 that do not
+differ from the printed cell by ONE accented letter (the corrected label is ASCII, the cell has the accent), so they equal the page once accents are removed:
+
+| Correction | Filed label | Corrected label | Printed cell |
+|---|---|---|---|
+| 16bd9a13805e5605 (c-749) | `Maple Acquisition, LLC (dba Medicus) \| First lien senior secured delayed draw term loan` | `NELIPAK EUROPEAN HOLDINGS COOPERATIEF U.A. \| First lien senior secured EUR delayed draw term loan` | `NELIPAK EUROPEAN HOLDINGS CO` + U+00D6 + `PERATIEF U.A.` (instrument `First lien senior secured EUR delayed draw term loan`) |
+| ffcbe38145928bb2 (c-887) | `Hercules Borrower, LLC (dba The Vincit Group) \| First lien senior secured revolving loan` | `H&F Opportunities LUX III S.A R.L (dba Checkmarx) \| First lien senior secured revolving loan` | `H&F Opportunities LUX III S.` + U+00C0 + ` R.L (dba Checkmarx)` |
+| e2862cf3def22466 (c-929) | `Monotype Imaging Holdings Inc. \| First lien senior secured revolving loan` | `NELIPAK EUROPEAN HOLDINGS COOPERATIEF U.A. \| First lien senior secured EUR revolving loan` | `NELIPAK EUROPEAN HOLDINGS CO` + U+00D6 + `PERATIEF U.A.` |
+
+The relabels act in `int_label` (the label check), not on the page-led value, so the published issuer for these three is the printed cell. Nothing is changed; the owner decides (owner question 9).
+
+### Apollo's brand pairs and industry list as a test set, not rules (`q_l8_apollo_pairs.sql`, `_pair_misses.sql`, `q_l8_apollo_industry.sql`, `_industry_misses.sql`)
+No model reads the pairs or the list to produce a value. Both are read from the wrapper copy by path in the diagnostic queries only.
+- **Pairs: 733 pairs** (`dispatch.issuer_name_strip_re`, "Brand (?=Legal name$)"). 659 are found in the filed label of at least one published position (74 are in no published label); 6,922 pair/position
+  matches on 6,919 positions. On those: heading level 0 equals the brand and the page issuer equals the legal name on **6,768** (97.8%); brand heading differs, issuer equal 113; brand equal, issuer differs 19; neither 22;
+  with punctuation ignored 6,815 are equal on both. Pairs with at least one miss: 66 (file `warehouse/docs/l8_apollo_pair_misses.csv`); 630 pairs have at least one position where both are equal.
+  The misses fall into patterns seen in the list: a trailing comma in the pair's brand ("Astound Broadband," against heading "Astound Broadband"), a spelling that differs from the heading ("Sketchers" and "Skechers", "R. R. Donnelley" and
+  "R.R. Donnelley", "Special Retail" against "Carvana"), and a label that holds the pair while the position's heading and issuer are another company ("Alpha FMC" + "Actium Midco 3" on a position headed "Evelyn"): a reused member
+  label. Not examined one by one; the file lists each pair with a miss, its counts and one example.
+- **Industry list: 69 names** (50 in `dispatch.industry_from_identifier_re` and 19 in `staging.extra_industry_labels`). Of 8,024 published positions, 7,947 have a filed label that starts with a listed name; on **7,933** (99.8%)
+  the printed heading level 1 equals that name; 14 do not (7 names; file `warehouse/docs/l8_apollo_industry_misses.csv`, e.g. a label that starts "Diversified Telecommunication Services" under the heading "Diversified Consumer Services"):
+  the label's own industry text is another position's. 77 positions are not tested (no listed name starts the label). Equality ignores case and white space.
+
+### Slice 5 ceilings that moved (`correction_outcome_max`, `dbt_project.yml`)
+| Key | Old | New | Reason |
+|---|---|---|---|
+| `applied\|` | 1,711 | 1,789 | +78: 37 issuer and 41 instrument corrections not reproduced by the read |
+| `deferred\|field_not_held` | 2,339 | 1,710 | -629: every issuer and instrument correction now has an outcome (the 1,710 left are classes, metadata and other fields) |
+| `rejected\|target_not_position` | 0 | 2 | the two Ares instrument corrections on a `not_schedule` context |
+| `no_op\|reproduced_by_read` | (new) | 549 | the retirable corrections |
+| `applied\|instrument_withheld` | (new) | 0 | no correction on a withheld instrument today |
+
+549 + 78 + 2 = 629. No other ceiling in `dbt_project.yml` changed. New: `name_correction_outcome_max` (by field, store, fund, outcome|reason).
+Two CI fixture expectations changed (`ci_fixture_expected_corrections`): the fixture's issuer corrections c-4 and c-91 were `deferred field_not_held`, now `applied` at step text.
+
+### Build
+Full build `PASS=1388 WARN=137 ERROR=0 TOTAL=1525` (start 1372 / 135 / 0 / 1507: +16 PASS, +2 WARN, +18 nodes). The 2 new WARN are the ceilings that now sit at a count (`no_op|reproduced_by_read` 549 and
+`rejected|target_not_position` 2). pytest 372 passed (370 + 2). CI fixture PASS=103.
+
+### What this cannot show
+- Whether a correction typed by an agent was right. 549 corrections agree with the read: that is two sources agreeing, not a source check. The 78 that differ are applied because a correction is an explicit
+  instruction for that position; the page decides where they differ only because the owner chose the page, and for 37 of them the published value is NOT the printed page value.
+- That a correction reproduced today will be reproduced after a change to a page rule or to the filing: retiring waits for a later quarter.
+- Production also re-derives the instrument type and the lien from a corrected instrument text (`_rederive_class_after_text_correction`, line 2467); classes are not held in this layer, so nothing is
+  derived here from a corrected text.
+- The Apollo pairs and industry list were tested only where a position has a printed row and a filed label; a pair that appears in no label (74) is untested.

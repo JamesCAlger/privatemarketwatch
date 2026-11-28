@@ -286,6 +286,8 @@ seeds:
       published value). Steps: filed, converted, reading_input (an input of the rate reading, which re-runs),
       companion (travels with the field in companion_of; layer_field is then a column of that field's row: currency,
       fx_rate), label (text slice L task L1: a relabel; the text of the identifier, applied in int_label, no field row),
+      text (text slice L task L8: issuer_name and instrument_description; layer_field issuer or instrument_text, decided against
+      the name read in int_correction_name and held in int_name_corrected, no field row of int_field_corrected),
       deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
@@ -299,7 +301,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -309,7 +311,7 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input', 'label')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text')"
   - name: sofr_90day_avg
     description: >
       Text slice R phase 1 (2026-11-26): the SOFR 90-day average in percent, one row per published date. Read by the

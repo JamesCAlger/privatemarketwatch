@@ -14,7 +14,9 @@ REF = re.compile(r"""ref\(\s*['"]([A-Za-z0-9_]+)['"]\s*\)""")
 MACRO_DEF = re.compile(r"""\{%-?\s*macro\s+([A-Za-z0-9_]+)\s*\(""")
 JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
-FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application)$")
+# Text slice L task L8: the name correction models (int_correction_name, int_name_corrected) are downstream of the read, so the read may not
+# depend on them either (nor on int_correction_screen, which reads stg_correction's name rows only through them).
+FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
                  "int_page_name_cell", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
@@ -214,3 +216,29 @@ def test_every_task_l6_model_is_covered():
     assert {"int_text_name_worklist", "int_text_name_bundle", "int_text_name_proposal_verdict"} <= models
     assert {m for m in models if m.startswith(("int_text_name_unit", "int_text_name_proposal", "int_text_name_worklist",
                                               "int_text_name_bundle"))} <= EXTRA_COVERED
+
+
+# Text slice L task L8: the corrected value is a step DOWNSTREAM of the read. The name correction models read the read; the read and the
+# models it reads do not read them (the covered-model test above fails on a path in the other direction).
+NAME_CORRECTION_MODELS = {"int_correction_name", "int_name_corrected"}
+
+
+def test_name_corrections_are_downstream_of_the_read():
+    graph = _graph()
+    assert NAME_CORRECTION_MODELS <= set(graph)
+    assert "int_text_name_read" in _ancestors(graph, "int_correction_name")
+    assert "int_text_name_withheld" in _ancestors(graph, "int_correction_name")
+    assert {"int_text_name_read", "int_correction_application"} <= _ancestors(graph, "int_name_corrected")
+    # the application takes its name outcomes from the name model, which reads the read
+    assert "int_correction_name" in _ancestors(graph, "int_correction_application")
+    # and the read has none of them above it
+    assert _ancestors(graph, "int_text_name_read") & ({"int_correction_application", "int_correction_screen"} | NAME_CORRECTION_MODELS) == set()
+
+
+def test_the_downstream_check_sees_a_path_back_into_the_read():
+    # false-positive guards: a read that gained the name model above it is caught by the forbidden pattern, and the label models alone
+    # (which read stg_correction for the relabels) are not
+    assert FORBIDDEN.match("int_correction_name") and FORBIDDEN.match("int_name_corrected")
+    assert not FORBIDDEN.match("int_label") and not FORBIDDEN.match("int_text_name_read")
+    toy = {"int_text_name_read": {"x"}, "x": {"int_correction_name"}}
+    assert _ancestors(toy, "int_text_name_read") & NAME_CORRECTION_MODELS == {"int_correction_name"}
