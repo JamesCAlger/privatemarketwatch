@@ -3,6 +3,8 @@ evidence in the bundle. Evidence used: tag_profile (which tagged field sits in t
 number equals which tagged value), legend (the filer's own code definitions). Nothing here accepts a rule.
 
 Usage: python evaluate_proposals.py <run_dir>   (run_dir holds bundles/ and proposals/). ASCII output.
+       python evaluate_proposals.py <run_dir> --kind name   (text slice L task L6: the verdicts of the proposed label rules, from the
+       warehouse; needs the warehouse venv for duckdb; writes <run_dir>/verdicts.tsv)
 """
 import json
 import sys
@@ -10,6 +12,37 @@ from collections import Counter
 from pathlib import Path
 
 run = Path(sys.argv[1])
+
+
+def name_main():
+    """Kind name (text slice L task L6): print what the checks say about each proposed label_split rule (model
+    int_text_name_proposal_verdict, read-only) and write <run_dir>/verdicts.tsv. Run `dbt seed` and `dbt build --select
+    int_text_name_proposal_verdict+` first. The verdicts are measurements; nothing is accepted here."""
+    import os
+
+    import duckdb
+
+    db = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "target", "warehouse.duckdb")
+    con = duckdb.connect(db, read_only=True)
+    try:
+        cols = ["run_id", "unit_key", "verdict", "unit_cores", "unit_positions", "cases_ok", "cores_not_rebuilt_fwd", "cores_not_rebuilt_rev",
+                "page_issuer_rows", "page_differ_rows", "quarters_page_differ", "broken_labels", "cores_cut_differently", "owner_acceptance",
+                "pattern"]
+        rows = con.execute("select %s from int_text_name_proposal_verdict where run_id = ? order by unit_key" % ", ".join(cols),
+                           [run.name]).fetchall()
+    finally:
+        con.close()
+    lines = ["\t".join(cols)] + ["\t".join("" if v is None else str(v) for v in r) for r in rows]
+    (run / "verdicts.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+    print("\n".join(l[:240] for l in lines))
+    counts = Counter(r[2] for r in rows)
+    print("units %d, by verdict %s; accepted_by_check still need the owner's acceptance (once per fund and format)" % (len(rows), dict(counts)))
+
+
+if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "name":
+    name_main()
+    sys.exit(0)
+
 TAG_TO_COLUMN = {"spread": {"spread", "rate_terms"}, "interest_rate": {"all_in_rate", "rate_terms"}, "interest_rate_tag": {"all_in_rate", "rate_terms"}, "interest_rate_cash_tag": {"cash_rate", "rate_terms"},
                  "interest_rate_cash": {"cash_rate", "rate_terms"}, "pik_rate": {"pik_spread_or_rate", "rate_terms"},
                  "pct_of_net_assets": {"pct_of_net_assets"}}

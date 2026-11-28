@@ -3,11 +3,14 @@
 The seeds hold proposals, not rules. Nothing downstream may publish from them; the dbt models that read them measure
 them against checks (int_text_rate_proposed, int_text_check_*, int_text_proposal_verdict).
 
-Usage: python proposals_to_seeds.py <run_dir> <seeds_dir>
+Usage: python proposals_to_seeds.py <run_dir> <seeds_dir> [--kind rate|name]
   run_dir    a run folder of text_runs/ holding proposals/<unit_key>_{fwd,rev}.json (scripts/text/propose_rules.py)
-  seeds_dir  where to write text_proposed_column.csv, text_proposed_shape_role.csv, text_proposed_code.csv
+  seeds_dir  where to write text_proposed_column.csv, text_proposed_shape_role.csv, text_proposed_code.csv (kind rate, the default) or
+             text_name_proposed_rule.csv and text_name_proposed_case.csv (kind name, text slice L task L6: needs the warehouse venv
+             for duckdb and the readings loader, which check that a proposed rule compiles and loads; a rule that does not gets
+             loader_ok false and an empty pattern)
 
-Standard library only. Deterministic: rows sorted, LF line ends, no time stamp. run_id = the run folder's name.
+Kind rate: standard library only. Deterministic: rows sorted, LF line ends, no time stamp. run_id = the run folder's name.
 
 text_proposed_column      one row per unit: column_holds in each order, same_in_both_orders.
 text_proposed_shape_role  one row per (unit, shape, number_index): the role of the k-th number in each order. A shape
@@ -75,6 +78,72 @@ def compare_key(raw):
 def load(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
+
+def name_main(run_dir, seeds_dir):
+    """Kind name (text slice L task L6): the proposed label_split rules of one run into seeds text_name_proposed_rule and
+    text_name_proposed_case. Before a rule goes into a seed it is made to pass what the build would otherwise fail on: the pattern must
+    compile in DuckDB (RE2) and the readings loader (readings_loader.wrappers._label_split) must accept it as a wrapper entry with its
+    cases. A rule that does not gets loader_ok false, the loader's message, and an EMPTY pattern (so no check ever runs it). The dates the
+    loader needs are placeholders: the dates of an accepted rule are the unit's (int_text_name_proposal_rule). Nothing is accepted here."""
+    import duckdb
+
+    here = Path(__file__).resolve().parent
+    sys.path.insert(0, str(here.parent.parent))
+    from readings_loader.wrappers import LoadError, flatten  # noqa: E402
+
+    con = duckdb.connect(":memory:")
+    run_id = run_dir.name
+    units = sorted({p.stem.rsplit("_", 1)[0] for p in (run_dir / "proposals").glob("*_*.json")
+                    if p.stem.rsplit("_", 1)[1] in ("fwd", "rev")})
+    rule_rows, case_rows = [], []
+    for unit in units:
+        for order in ("fwd", "rev"):
+            p = load(run_dir / "proposals" / f"{unit}_{order}.json")
+            if p is None:
+                rule_rows.append([run_id, unit, order, "missing", "", "", "", "false", "no valid reply for this order", "", ""])
+                continue
+            answer = p.get("answer") or ""
+            pattern = p.get("pattern") or ""
+            parts, seps = list(p.get("parts") or []), list(p.get("separators") or [])
+            ok, message = True, ""
+            if answer == "rule":
+                try:
+                    con.execute("select regexp_full_match('x', ?)", [pattern])
+                    cases = [{"label": c["label"], "parts": c["parts"]} for c in p.get("match_cases") or []]
+                    entry = {"target": "label_split", "action": "label_split", "evidence": "proposed rule, checked for loading only",
+                             "parameter": {"pattern": pattern, "parts": parts, "separators": seps, "format": "proposed_" + unit,
+                                           "source_grade": "untested", "cases": cases},
+                             "valid_from": "2000-01-01", "label_examples_match": [c["label"] for c in cases],
+                             "label_examples_no_match": list(p.get("no_match_cases") or [])}
+                    flatten("0000000000", {"reading_rules": [entry]})
+                except (LoadError, duckdb.Error, KeyError, TypeError) as exc:
+                    ok, message = False, (type(exc).__name__ + ": " + str(exc)).replace("\n", " ")[:300]
+            rule_rows.append([run_id, unit, order, answer, pattern if ok else "", json.dumps(parts), json.dumps(seps, ensure_ascii=False),
+                              str(ok).lower(), message, str(p.get("confidence", "")), (p.get("note") or "").replace("\n", " ")])
+            for i, c in enumerate(p.get("match_cases") or [], 1):
+                case_rows.append([run_id, unit, order, "match", f"{i:03d}", c.get("label", ""),
+                                  json.dumps(c.get("parts") or {}, sort_keys=True, ensure_ascii=False)])
+            for i, label in enumerate(p.get("no_match_cases") or [], 1):
+                case_rows.append([run_id, unit, order, "no_match", f"{i:03d}", label, ""])
+    write_seed("text_name_proposed_rule.csv",
+          ["run_id", "unit_key", "run_order", "answer", "pattern", "parts_json", "separators_json", "loader_ok", "loader_message",
+           "confidence", "note"], rule_rows, seeds_dir)
+    write_seed("text_name_proposed_case.csv",
+          ["run_id", "unit_key", "run_order", "case_kind", "case_index", "label", "parts_json"], case_rows, seeds_dir)
+
+
+def write_seed(name, header, rows, seeds_dir):
+    rows = sorted(rows, key=lambda r: [str(x) if not isinstance(x, int) else f"{x:06d}" for x in r])
+    with open(seeds_dir / name, "w", newline="\n", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(header)
+        w.writerows(rows)
+    print(f"{name}: {len(rows)} rows")
+
+
+if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "name":
+    name_main(Path(sys.argv[1]), Path(sys.argv[2]))
+    sys.exit(0)
 
 run_dir, seeds_dir = Path(sys.argv[1]), Path(sys.argv[2])
 run_id = run_dir.name

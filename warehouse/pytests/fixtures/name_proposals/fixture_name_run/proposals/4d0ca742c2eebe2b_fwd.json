@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.9,
+ "pattern": "(?P<issuer>.+?)\\s{2}(?P<instrument_text>First lien senior secured(?: revolving)? loan)",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "W.A. Kendall and Company, LLC  First lien senior secured revolving loan",
+   "parts": {"issuer": "W.A. Kendall and Company, LLC", "instrument_text": "First lien senior secured revolving loan"}},
+  {"label": "Vessco Midco Holdings, LLC  First lien senior secured loan",
+   "parts": {"issuer": "Vessco Midco Holdings, LLC", "instrument_text": "First lien senior secured loan"}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel", "Acme, First lien senior secured loan"],
+ "note": "FIXTURE: hand-written for the dry run of text slice L task L6, not a model answer. The cut is at the double space the label keeps where its affiliation text was cut out."
+}

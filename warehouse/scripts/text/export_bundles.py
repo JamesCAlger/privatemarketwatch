@@ -1,17 +1,20 @@
-"""Write the rate-column bundles of int_text_bundle to one JSON file each (text slice R phase 1, 2026-11-26).
+"""Write the bundles of one kind of unit to one JSON file each (text slice R phase 1, 2026-11-26; kind name added in text slice L task L6).
 
 Read-only on the warehouse: opens target/warehouse.duckdb with read_only=True and writes nothing to it.
 
 Usage (from the repository root or from warehouse/):
-  warehouse\\.venv\\Scripts\\python.exe warehouse\\scripts\\text\\export_bundles.py <out_dir> <max_rows> [--state STATE]
+  warehouse\\.venv\\Scripts\\python.exe warehouse\\scripts\\text\\export_bundles.py <out_dir> <max_rows> [--state STATE] [--kind rate|name]
 
   out_dir    folder to write <unit_key>.json files into (created if missing). Must not be under data/ or
              warehouse/target/.
   max_rows   stop after this many bundles (a guard; bundles are taken in unit_key order).
-  --state    only bundles whose worklist_state equals STATE (e.g. uncovered); default all.
+  --state    only bundles whose state equals STATE: for kind rate the worklist state (e.g. uncovered), for kind name the unit
+             kind (e.g. label_unparsed); default all.
+  --kind     rate (default): the rate-column bundles of int_text_bundle. name: the name-unit bundles of int_text_name_bundle
+             (proposable units of int_text_name_worklist; no printed cell, no production value).
 
 Each file holds bundle_json exactly as the model built it (UTF-8, no re-formatting), so the same build gives the same
-bytes. A manifest _manifest.tsv lists unit_key, worklist_state, bundle_chars and the file's sha256. Progress is ASCII.
+bytes. A manifest _manifest.tsv lists unit_key, state, bundle_chars and the file's sha256. Progress is ASCII.
 """
 import argparse
 import hashlib
@@ -23,12 +26,16 @@ import duckdb
 WAREHOUSE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 REPO = os.path.dirname(WAREHOUSE)
 
+# kind -> (model, the column that holds the state the --state option filters on)
+KINDS = {"rate": ("int_text_bundle", "worklist_state"), "name": ("int_text_name_bundle", "unit_kind")}
+
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("out_dir")
     parser.add_argument("max_rows", type=int)
     parser.add_argument("--state", default=None)
+    parser.add_argument("--kind", default="rate", choices=sorted(KINDS))
     args = parser.parse_args()
 
     out_dir = os.path.abspath(args.out_dir)
@@ -38,12 +45,13 @@ def main():
             return 2
     os.makedirs(out_dir, exist_ok=True)
 
+    model, state_col = KINDS[args.kind]
     con = duckdb.connect(os.path.join(WAREHOUSE, "target", "warehouse.duckdb"), read_only=True)
     try:
-        sql = "select unit_key, worklist_state, bundle_chars, bundle_json from int_text_bundle"
+        sql = "select unit_key, %s, bundle_chars, bundle_json from %s" % (state_col, model)
         params = []
         if args.state:
-            sql += " where worklist_state = ?"
+            sql += " where %s = ?" % state_col
             params.append(args.state)
         sql += " order by unit_key limit ?"
         params.append(args.max_rows)

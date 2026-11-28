@@ -314,6 +314,15 @@ RULES = {
 }
 
 
+# Task L6: the evidence of a rule an agent proposed and the checks accepted starts with this text (scripts/text/accepted_rules_to_wrappers.py
+# AGENT_RULE_MARK; pytests/test_name_rules_accepted.py checks the two are equal). This script keeps such entries and replaces all others.
+AGENT_RULE_MARK = "Agent-proposed rule (text slice L task L6)."
+
+
+def is_agent_rule(entry):
+    return str(entry.get("evidence", "")).startswith(AGENT_RULE_MARK)
+
+
 def main():
     check = "--check" in sys.argv
     changed = False
@@ -326,8 +335,9 @@ def main():
         rules = wrapper.get("reading_rules", [])
         new = RULES.get(cik, [])
         # the loader's own checks, on the whole list as it will be written
-        kept = [e for e in rules if e.get("target") != "label_split"]
-        first = next((i for i, e in enumerate(rules) if e.get("target") == "label_split"), len(kept))
+        # an entry an agent proposed and the checks accepted (task L6, accepted_rules_to_wrappers.py --kind name) is kept
+        kept = [e for e in rules if e.get("target") != "label_split" or is_agent_rule(e)]
+        first = next((i for i, e in enumerate(rules) if e.get("target") == "label_split" and not is_agent_rule(e)), len(kept))
         wrapper["reading_rules"] = kept[:first] + new + kept[first:]
         flatten(cik, wrapper)
         text = json.dumps(wrapper, indent=2, ensure_ascii=raw.isascii()) + "\n"

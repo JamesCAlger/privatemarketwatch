@@ -1,0 +1,227 @@
+version: 2
+
+# Text slice L task L6 (2026-11-28): unit tests of the name worklist keys and of the verdict ladder on proposed label rules.
+
+unit_tests:
+  - name: int_text_name_unit_member_keys_and_scope
+    description: >
+      The unit key is the first 16 hex characters of md5(kind | fund | reason | covering rule | family), so it is the same on every build:
+      c1 (no_fit, core "Acme, Foo First lien loan", family W,W) is unit 3e26446fb72cdaa2 and c2 (head_not_cut, family empty: the family
+      is made for no_fit only) is unit 74ccbb3d6e7b6018. A published split label (c3) and an UNPUBLISHED unparsed label (c4) are not members
+      (false positives). Presence of a principal and the cut decorations are carried; no value.
+    model: int_text_name_unit_member
+    given:
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'a1' as accession, 'c1' as context_id, '0000000001' as cik, date '2026-06-30' as report_date, 'unparsed' as outcome, 'no_fit' as unparsed_reason, 'rule_a' as covering_rule_id, true as is_published
+          union all select 'a1', 'c2', '0000000001', date '2026-06-30', 'unparsed', 'head_not_cut', 'rule_a', true
+          union all select 'a1', 'c3', '0000000001', date '2026-06-30', 'split', null, 'rule_a', true
+          union all select 'a1', 'c4', '0000000001', date '2026-06-30', 'unparsed', 'no_fit', 'rule_a', false
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'a1' as accession, 'c1' as context_id, 'Acme, Foo First lien loan' as core
+          union all select 'a1', 'c2', 'Zed Co'
+          union all select 'a1', 'c3', 'Fine, Co'
+          union all select 'a1', 'c4', 'Hidden, Co'
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'a1' as accession, 'c1' as context_id, null::varchar as row_number, 'x' as affiliation_text, null::varchar as marker_text
+          union all select 'a1', 'c2', null, null, null
+          union all select 'a1', 'c3', null, null, null
+          union all select 'a1', 'c4', null, null, null
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'a1' as accession, 'c1' as context_id, true as has_principal, false as has_shares, false as has_spread
+    expect:
+      rows:
+        - {unit_key: 3e26446fb72cdaa2, context_id: c1, family: "W,W", reason: no_fit, has_principal: true, has_shares: false, decorations: ["affiliation"]}
+        - {unit_key: 74ccbb3d6e7b6018, context_id: c2, family: "", reason: head_not_cut, has_principal: false, has_shares: false, decorations: []}
+
+  - name: int_text_name_proposal_verdict_ladder
+    description: >
+      The verdict ladder on ten units (one run, both orders). u1 passes every check: accepted_by_check, owner acceptance needed. u2 rebuilds but
+      its issuer differs from the printed issuer on two positions of one quarter: page_disagrees (a rule that rebuilds and disagrees with the
+      page is rejected). u3 passes every check in both orders but the two patterns cut a core differently: runs_differ. u4: the forward order
+      proposes a rule, the reversed order cannot_tell: unstable. u5: the rule would make 3 labels the fund already reads ambiguous in each order:
+      would_break_other_labels. u6: the printed page has an issuer for 5 of 10 positions, under the 0.8 share: page_covers_too_few. u7: one core
+      does not rebuild: rebuild_fails. u8: one of its own match cases does not behave: cases_fail. u9: the loader refused it: loader_refused. u10:
+      both orders cannot_tell: cannot_tell (false positive: a unit with no rule is not unstable).
+    model: int_text_name_proposal_verdict
+    given:
+      - input: ref('int_text_name_proposal_rule')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u' || i as unit_key, o as run_order
+              , case when i = 10 or (i = 4 and o = 'rev') then 'cannot_tell' else 'rule' end as answer
+              , not (i = 10 or (i = 4 and o = 'rev')) and i <> 9 as usable
+              , i <> 9 as loader_ok
+              , 'p' || i as pattern, ['issuer', 'instrument_text'] as parts, [' '] as separators
+              , 'c' as cik, date '2026-03-31' as valid_from, date '2026-06-30' as valid_to, 'proposed_u' || i as format_name
+          from range(1, 11) t(i) cross join (values ('fwd'), ('rev')) v(o)
+      - input: ref('int_text_name_proposal_case')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u' || i as unit_key, o as run_order
+              , 2::bigint as n_match, (case when i = 8 and o = 'fwd' then 1 else 2 end)::bigint as n_match_ok, 1::bigint as n_no_match, 1::bigint as n_no_match_ok
+          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+      - input: ref('int_text_name_unit_member')
+        format: sql
+        rows: |
+          select 'u' || i as unit_key, 'core' || (j % 2) as core
+          from range(1, 11) t(i) cross join range(0, 10) s(j)
+      - input: ref('int_text_name_proposal_fit')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u' || i as unit_key, o as run_order, 'core' || j as core, true as fits
+              , not (i = 7 and j = 1) as rebuilds
+              , case when i = 3 and o = 'rev' then 'other' else 'x' end as p_issuer
+              , 'y' as p_instrument_text, null::varchar as p_rate_text, null::varchar as p_maturity_text
+          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o) cross join range(0, 2) s(j)
+      - input: ref('int_text_name_proposal_page')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u' || i as unit_key, o as run_order, date '2026-06-30' as report_date
+              , 10::bigint as positions, (case when i = 6 then 5 else 10 end)::bigint as page_issuer_rows
+              , 10::bigint as issuer_agree, (case when i = 2 then 2 else 0 end)::bigint as issuer_differ
+              , 0::bigint as instrument_compared, 0::bigint as instrument_differ
+          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+      - input: ref('int_text_name_proposal_break')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u' || i as unit_key, o as run_order
+              , 0::bigint as ambiguous_cores, (case when i = 5 then 3 else 0 end)::bigint as ambiguous_labels
+              , 0::bigint as new_no_fit_cores, 0::bigint as new_no_fit_labels
+          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+    expect:
+      rows:
+        - {unit_key: u1, verdict: accepted_by_check, owner_acceptance: needed, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u2, verdict: page_disagrees, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 4}
+        - {unit_key: u3, verdict: runs_differ, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 2, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u4, verdict: unstable, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u5, verdict: would_break_other_labels, owner_acceptance: null, broken_labels: 6, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u6, verdict: page_covers_too_few, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u7, verdict: rebuild_fails, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 1, page_differ_rows: 0}
+        - {unit_key: u8, verdict: cases_fail, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u9, verdict: loader_refused, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u10, verdict: cannot_tell, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+
+  - name: int_text_name_proposal_break_counts
+    description: >
+      The rule `.+?\s{2}First lien` for fund 1 between 2026-03-31 and 2026-06-30. "Acme  First lien" is read by a fund rule today (status fund) on
+      two contexts and fits: ambiguous, 1 core and 2 labels. False positives, not counted: "Acme, First lien" (read by a fund rule, does not fit),
+      "Beta  First lien" dated 2025-12-31 (outside the rule's dates), the same text of fund 2, and "Delta  First lien" read by the default (it fits,
+      so it stays read). "Gamma Inc" is read by the default and does not fit: it would become unparsed, 1 core and 1 label.
+    model: int_text_name_proposal_break
+    given:
+      - input: ref('int_text_name_proposal_rule')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, '.+?\s{2}First lien' as pattern, '1' as cik
+              , date '2026-03-31' as valid_from, date '2026-06-30' as valid_to, true as usable
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select '1' as cik, date '2026-06-30' as report_date, 'fund' as status, 'Acme  First lien' as core
+          union all select '1', date '2026-06-30', 'fund', 'Acme  First lien'
+          union all select '1', date '2026-06-30', 'fund', 'Acme, First lien'
+          union all select '1', date '2025-12-31', 'fund', 'Beta  First lien'
+          union all select '2', date '2026-06-30', 'fund', 'Acme  First lien'
+          union all select '1', date '2026-06-30', 'default', 'Delta  First lien'
+          union all select '1', date '2026-03-31', 'default', 'Gamma Inc'
+    expect:
+      rows:
+        - {run_id: r, unit_key: u1, run_order: fwd, ambiguous_cores: 1, ambiguous_labels: 2, new_no_fit_cores: 1, new_no_fit_labels: 1}
+
+  - name: int_text_name_proposal_fit_rebuild
+    description: >
+      Rule u1 `(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)` (separator a space): "Acme  First lien" fits and rebuilds with issuer Acme and
+      instrument First lien; "Acme, First lien" does not fit (false positive for the pattern). Rule u2 `(?P<issuer>\w+)\s+(?:\d+\s+)?(?P<instrument_text>Loan)`
+      drops the number of "Acme 1 Loan": it fits but does not rebuild (the gap holds a digit), while "Acme Loan" rebuilds. A pattern that drops
+      characters is not accepted.
+    model: int_text_name_proposal_fit
+    given:
+      - input: ref('int_text_name_proposal_rule')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, '(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)' as pattern
+              , ['issuer', 'instrument_text'] as parts, [' '] as separators, true as usable
+          union all select 'r', 'u2', 'fwd', '(?P<issuer>\w+)\s+(?:\d+\s+)?(?P<instrument_text>Loan)', ['issuer', 'instrument_text'], [' '], true
+      - input: ref('int_text_name_unit_member')
+        format: sql
+        rows: |
+          select 'u1' as unit_key, 'Acme  First lien' as core
+          union all select 'u1', 'Acme, First lien'
+          union all select 'u2', 'Acme 1 Loan'
+          union all select 'u2', 'Acme Loan'
+    expect:
+      rows:
+        - {unit_key: u1, core: "Acme  First lien", fits: true, rebuilds: true, p_issuer: Acme, p_instrument_text: First lien}
+        - {unit_key: u1, core: "Acme, First lien", fits: false, rebuilds: false, p_issuer: null, p_instrument_text: null}
+        - {unit_key: u2, core: "Acme 1 Loan", fits: true, rebuilds: false, p_issuer: Acme, p_instrument_text: Loan}
+        - {unit_key: u2, core: "Acme Loan", fits: true, rebuilds: true, p_issuer: Acme, p_instrument_text: Loan}
+
+  - name: int_text_name_proposal_case_behaviour
+    description: >
+      Rule u1 `(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)`. Three match cases: one behaves, one has the right fit but the wrong text for the
+      issuer, one does not fit. Two no_match cases: one fits (it must not), one does not. So 3 match cases of which 1 is ok, and 2 no_match of which 1 is ok.
+    model: int_text_name_proposal_case
+    given:
+      - input: ref('int_text_name_proposal_rule')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, '(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)' as pattern
+              , ['issuer', 'instrument_text'] as parts, true as usable
+      - input: ref('text_name_proposed_case')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, 'match' as case_kind, '001' as case_index, 'Acme  First lien' as label
+              , '{"issuer": "Acme", "instrument_text": "First lien"}' as parts_json
+          union all select 'r', 'u1', 'fwd', 'match', '002', 'Beta  First lien', '{"issuer": "Bet", "instrument_text": "First lien"}'
+          union all select 'r', 'u1', 'fwd', 'match', '003', 'Gamma, First lien', '{"issuer": "Gamma"}'
+          union all select 'r', 'u1', 'fwd', 'no_match', '001', 'Delta  First lien', ''
+          union all select 'r', 'u1', 'fwd', 'no_match', '002', 'Delta, First lien', ''
+    expect:
+      rows:
+        - {run_id: r, unit_key: u1, run_order: fwd, n_match: 3, n_match_ok: 1, n_no_match: 2, n_no_match_ok: 1}
+
+  - name: int_text_name_proposal_page_by_quarter
+    description: >
+      Rule u1 `(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)` against the printed page, one row per quarter. 2026-03-31: "Acme  First lien" with the
+      printed issuer "Acme (1)" (the footnote mark is removed, so it agrees) and the instrument First lien (agrees); "Beta  First lien" with the printed
+      issuer "Beta Inc." (differs); "Gamma, First lien" does not fit the pattern, so it has no proposed issuer and counts as differ; "Delta  First lien" has
+      no printed issuer (not counted). 2026-06-30: "Eps  First lien" agrees on the issuer and the printed instrument "First lien II" differs.
+    model: int_text_name_proposal_page
+    given:
+      - input: ref('int_text_name_proposal_rule')
+        format: sql
+        rows: |
+          select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, '(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)' as pattern
+              , ['issuer', 'instrument_text'] as parts, true as usable
+      - input: ref('int_text_name_unit_member')
+        format: sql
+        rows: |
+          select 'u1' as unit_key, 'a' as accession, 'c1' as context_id, date '2026-03-31' as report_date, 'Acme  First lien' as core
+          union all select 'u1', 'a', 'c2', date '2026-03-31', 'Beta  First lien'
+          union all select 'u1', 'a', 'c3', date '2026-03-31', 'Gamma, First lien'
+          union all select 'u1', 'a', 'c4', date '2026-03-31', 'Delta  First lien'
+          union all select 'u1', 'b', 'c5', date '2026-06-30', 'Eps  First lien'
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'a' as accession, 'c1' as context_id, 'Acme (1)' as issuer_text, 'First lien' as instrument_text
+          union all select 'a', 'c2', 'Beta Inc.', 'First lien'
+          union all select 'a', 'c3', 'Gamma', null
+          union all select 'a', 'c4', null, null
+          union all select 'b', 'c5', 'Eps', 'First lien II'
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+    expect:
+      rows:
+        - {unit_key: u1, report_date: 2026-03-31, positions: 4, page_issuer_rows: 3, issuer_agree: 1, issuer_differ: 2, instrument_compared: 2, instrument_differ: 0}
+        - {unit_key: u1, report_date: 2026-06-30, positions: 1, page_issuer_rows: 1, issuer_agree: 1, issuer_differ: 0, instrument_compared: 1, instrument_differ: 1}

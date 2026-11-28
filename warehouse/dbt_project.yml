@@ -80,6 +80,21 @@ vars:
   # previous quarter sets int_text_name_agreement.changed. 2 points is the plan's figure (task L5 item 5), not calibrated on data;
   # q_l5_changed.sql lists what exceeds it. A measurement only, no test fails on it.
   name_agreement_drop_points: 2
+  # Text slice L task L6. The characters that split a label core into pieces when the labels no rule reads are grouped into units
+  # (macro label_family). A grouping only: a unit is the set of such labels of one fund, one reason and one family, so one proposed
+  # pattern has one structure to describe. Not calibrated: q_l6_families.sql lists the families.
+  name_family_separators: ",;|&/"
+  # Text slice L task L6: how many distinct label texts a name bundle shows (12: the plan's figure, enough to show a family, few enough
+  # for one request), and how many labels of the same fund that rules already read are shown as texts the rule must NOT fit (6: a
+  # pattern that fits them would make them ambiguous). The sentence cap is text_chars of the rate bundle: 300 here because a core may
+  # hold a long instrument text and a pattern must be written on the whole text.
+  name_bundle_labels: 12
+  name_bundle_negatives: 6
+  name_bundle_text_chars: 300
+  # Text slice L task L6: a proposed label rule is accepted by check only if the printed page has an issuer for at least this share of
+  # the unit's positions (so the page check covers most of the unit; 0.8 is a judgement, not calibrated). Below it the verdict is
+  # page_covers_too_few and the owner sees it.
+  name_verdict_min_page_share: 0.8
   text_number_tolerance: 0.005
   text_legs_tolerance: 0.011
   text_floor_match: 0.05
@@ -417,6 +432,14 @@ vars:
     int_label_head_cut_over_cut: 6
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund: label_unparsed_max).
     int_label_unparsed: 235
+    # Text slice L task L6 (2026-11-28): the listing kinds of the name worklist (tests/baseline_int_text_name_listings.sql), positions per kind,
+    # measured by scripts/text/q_l6_worklist.sql: page cuts refused 59 (BCRED 22, HPS 37), published positions of a cutting page rule whose page
+    # and label instruments differ 17 (BCRED 12, HPS 5), over-cut issuers 6, known-wrong rule cases 1 (cases, not positions). A rise is a new
+    # refusal or a new disagreement to look at; none of them is a rule the agent can propose.
+    int_text_name_cut_refused: 59
+    int_text_name_instrument_differs: 17
+    int_text_name_head_over_cut: 6
+    int_text_name_known_wrong_case: 1
     # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source
     # rules by date (tests/baseline_int_page_name_rule_covers_signature.sql). Measured 0: a new header is a change to look at.
     int_page_name_rule_covers_signature: 0

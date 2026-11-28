@@ -1050,3 +1050,129 @@ New or changed tests: units `int_text_name_read_agree_definition` (cases x1, x2)
 pytest `test_page_name_cell_does_not_read_the_label` and its false-positive guard.
 What this cannot show, in addition: a withheld instrument is not shown to be wrong, only not published; and whether the page's name or the label's is
 correct in the 78 Apollo and 9 HPS spelling differences.
+
+## 6. Task L6, part A: the residue (worklist, bundles, proposal contract, acceptance checks)
+
+Part A only: the worklist, the bundles, the prompt and reply schema, the checks, and a dry run of the whole chain on FIXTURE proposals. No model or API call
+was made. Part B (the paid run) is run by the controller with the commands in the task report. The rate chain (slice R) is extended by a parameter
+(`--kind name`), not copied: same scripts, same order (bundles, proposals, seeds, verdicts, wrappers), new models for the name units.
+
+Agreement with the page, the label, production or a correction is consistency, not correctness. A rule the checks accept is a rule that fits and agrees
+with the printed page on the rows of its own unit; no page was read by a person.
+
+### 6.1 The worklist (`int_text_name_worklist`)
+
+One row per unit. A unit is what one proposal, or one listing, is about. `unit_key` is the first 16 hex characters of the md5 of the sorted keys (kind,
+fund, key a, key b, family), the same on every build (unit test `int_text_name_unit_member_keys_and_scope` fixes two keys; data test
+`int_text_name_worklist_keys`, ceiling 0). Counts by `scripts/text/q_l6_worklist.sql`, 2026-11-28, build base 3ac53864:
+
+| Kind | Units | Positions | By fund | Does a rule proposal make sense? |
+|---|---:|---:|---|---|
+| `label_unparsed`, reason `no_fit` | 8 | 56 | Ares 3 units (35 positions), Blue Owl 2 (5), Apollo 1 (10), BCRED 1 (1), HPS 1 (5) | YES: a `label_split` rule. The only proposable units. |
+| `label_unparsed`, reason `head_not_cut` | 1 | 80 | Apollo | No (listing). A fund rule covers the date and also fits the label; a second rule that fits would make it ambiguous. Only a change to the Apollo head rule reads these. |
+| `label_unparsed`, reason `head_brand_not_found` | 1 | 94 | Apollo | No (listing), same reason. The 94 are listed by `q_l3f3_brand_not_found.sql`. |
+| `label_unparsed`, reason `part_spans_decoration` | 1 | 5 | Apollo | No (listing), same reason. |
+| `cut_refused` | 3 | 59 | BCRED 2 units (22: two bracketed cells "A (B - Class A Common Units)"), HPS 1 (37: "Cadence - Southwick, Inc.") | No (listing). The cut object (separator, occurrence, instrument words, tail pattern) cannot tell these cells from a company name or a bracketed instrument without naming it. The HPS refusal is a correct one (a company name). |
+| `instrument_differs` | 6 | 17 | BCRED 4 units (12), HPS 2 (5) | No (listing). A difference in the instrument's name between page and label is a finding (N5), not a rule. |
+| `head_over_cut` | 1 | 6 | Apollo | No (listing). The six over-cut issuers of `baseline_int_label_head_cut_over_cut`; no stated rule tells them from a brand followed by a distinct company name without reading the page. |
+| `known_wrong_case` | 1 | 1 (case) | Apollo | No (listing). The rule case "Media Smile Brands Inc." recorded as known wrong. |
+| `table_no_label_source` | 0 | 0 | | In principle (a `label_source` rule), but no bundle is built: measured 0, and `baseline_int_text_name_worklist_no_table_without_source` fails above 0. |
+
+Total 22 units. The `label_unparsed` kind holds the 235 published unparsed labels (35 + 1 + 5 + 189 + 5, as the controller's recount). Not on the worklist: a label that
+differs from the page in the ISSUER name (a finding, owner 2026-11-27). Ceilings for the listing kinds: `baseline_int_text_name_listings_within_ceiling`
+(59, 17, 6, 1: measured, so a rise is something new to look at). The 8 proposable units give 8 bundles and 16 requests.
+
+Unit grouping. A first plan was one unit per fund, reason and covering rule. Ares' 21 distinct `no_fit` cores are of three structures, so one pattern could not
+describe them; a unit is therefore also split by a SHAPE FAMILY (macro `label_family`, the characters in var `name_family_separators`, `,;|&/`): every run of text
+is W and a run of two or more further pieces is `,W+`. Ares has families `W` (15 cores), `W,W` (2) and `W,W+` (4). The families are a grouping, not a
+reading (`q_l6_families.sql`). Not calibrated; a different set of separators is one line in `dbt_project.yml`.
+
+Why the 179 Apollo head labels are listings and not proposals (a choice the owner should see, ruling 1 in the task report): their covering rule FITS them (that is why the head
+cannot be cut), so a proposed second rule that fits too gives each of them two fitting rules, which `int_label_read` calls ambiguous and leaves unparsed. A
+proposal could only help by replacing the Apollo rule, which reads thousands of other labels and is not an agent's to replace.
+
+### 6.2 The bundle (`int_text_name_bundle`)
+
+One JSON per proposable unit (2.6 to 4.8 thousand characters each; `q_l6_bundle_sizes.sql`; test `int_text_name_bundle_size`, ceiling 15,000 characters: the
+caps allow about 12,000 and one request must stay small). It holds: up to 12 distinct label cores of the unit (a core is the label with its row number,
+affiliation text and marker phrase cut out: the text a `label_split` pattern is matched to), for each the positions, dates, which decorations were cut, and
+whether a principal, a share count and a spread were tagged (PRESENCE only, no value); the unit's shape family; the printed headings above the unit's positions
+(level, text, positions: "the heading above"); the fund's own `label_split` rules in force during the unit's dates (rules, not values); and up to 6 cores
+those rules read today (`must_not_fit`).
+
+What is NOT in it, and a decision. The brief says the bundle shows "the printed cells of those rows". For a `label_split` unit I left the printed ISSUER and
+INSTRUMENT cell OUT: the acceptance check compares the proposed label part with the page AFTER the proposal (check c), so page text in the bundle would let a
+proposal copy the answer. The page is used only in the verdict (ruling 2). Nothing from production, no corrections, no numbers. Proof: the models read the
+label models, `int_position_heading`, `int_context_feature` (presence flags) and the rule table only; pytest
+`test_name_bundle_has_no_page_or_production_column` asserts that no ancestor of the bundle models holds a page-name model or production, and that no code line of
+them names a printed cell column; `test_the_name_bundle_check_sees_a_page_dependency` is its false-positive guard. The units are read from
+`int_text_name_unit_label`, not from the worklist, because the worklist reads the page for its other kinds.
+
+### 6.3 The proposal contract (`name_proposal_contract.py`, `propose_rules.py --kind name`)
+
+The model answers with `rule` or `cannot_tell`; never a row's answer. A rule is: `pattern` (RE2, matched in full to the core; named groups are the parts),
+`parts` (from `issuer`, `instrument_text`, `rate_text`, `maturity_text`, in group order), `separators`, `match_cases` (cores with the exact text of every part) and
+`no_match_cases`, plus `confidence` and `note`. The schema is `NAME_SCHEMA` in the contract module and is checked in code (`valid_name_reply`: every key,
+types, the closed lists, and for `rule` a pattern, parts and both kinds of case); a reply that does not pass is kept as `.raw.txt` and counts as missing. Two requests per
+unit with the answer options and the part names listed forward and reversed (pytest: the two prompts differ only in the order of the lists). The page is not
+described beyond one sentence: the model is told the rule is also checked against the printed page, which it does not see.
+
+### 6.4 Acceptance checks (`int_text_name_proposal_*`; a measurement, nothing is accepted by a model)
+
+`proposals_to_seeds.py --kind name` turns the proposals of a run into seeds `text_name_proposed_rule` and `text_name_proposed_case` (header only until a run).
+Before a rule is written to a seed it must compile in DuckDB (RE2) and the readings loader must accept it as a wrapper entry with its cases; a rule that does
+not has `loader_ok` false, the message, and an EMPTY pattern (so no check ever runs it and a bad pattern cannot stop the build). Then, per unit and run:
+
+| Check | Model | Rejects when |
+|---|---|---|
+| (a) its own cases behave | `int_text_name_proposal_case` | a match case does not fit or cuts differently, a no_match case fits, or a kind of case is missing |
+| (b) every label of the unit rebuilds | `int_text_name_proposal_fit` | a core of the unit does not fit, or the text between parts holds more than white space and the declared separators (a part drops characters). The macro is the one of `int_label_part_rebuild` |
+| (c) the page, each quarter apart | `int_text_name_proposal_page` | the proposed issuer differs from the printed issuer on any position of the unit (a core that does not fit counts as differs), or the proposed instrument differs from the printed one where both exist |
+| (c') coverage | verdict | the page has an issuer for less than 0.8 of the unit's positions (var `name_verdict_min_page_share`, a judgement) |
+| (e) the other labels of the fund | `int_text_name_proposal_break` | inside the rule's dates it also fits a label a fund rule already reads (ambiguous) or does not fit a label the default reads (it would become unparsed) |
+| (d) both runs agree | verdict | the orders do not both answer `rule`, or the two patterns cut some core of the unit differently (the patterns themselves may differ) |
+
+Verdict ladder (`int_text_name_proposal_verdict`): cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails, page_disagrees, page_covers_too_few,
+would_break_other_labels, runs_differ, accepted_by_check. An accepted rule always shows `owner_acceptance = needed`: name patterns need the owner's acceptance once
+per fund and format; the grade of a rule written to a wrapper is `untested`, and only `--owner-accepted` (unit keys) makes it `owner`. The accepted rule is dated
+from the unit's first to its last report date (bounded on purpose: a later quarter needs a new unit and a new check; ruling 3). Unit tests
+(`_text_name_proposed_tests.yml`): the ladder on ten made-up units (accepted; rebuilds but disagrees with the page; two runs that cut differently; unstable; would break
+other labels; too little page; does not rebuild; a case fails; loader refused; cannot_tell), and each check on its own: the break counts (with four false positives), the
+rebuild (a rule that drops a digit), the cases, the page by quarter (a footnote mark removed; a core that does not fit counts as differs; quarters apart).
+
+### 6.5 Dry run on fixture proposals
+
+Twelve hand-written files in `pytests/fixtures/name_proposals/fixture_name_run/` (each says FIXTURE; not model answers) on six real unit keys, put through the
+real chain: `proposals_to_seeds.py --kind name` into the warehouse seeds (temporarily), `dbt build` of the check models, `evaluate_proposals.py --kind name`, then the seeds put
+back to header only. Verdicts:
+
+| Unit | Fixture | Verdict |
+|---|---|---|
+| Blue Owl 4d0ca742c2eebe2b (3 cores, 4 positions) | cut at the double space the label keeps where its affiliation text was cut out | accepted_by_check (agrees with the printed issuer on 4 of 4, 0 other labels broken) |
+| HPS 00fecd97903c3835 | a pattern that drops the digit of "Preferred Stock 1 \|" | rebuild_fails |
+| Blue Owl 4d4972ef999c0d7d | fits and rebuilds the unit's one label, cuts the issuer in the wrong place | page_disagrees (a rule that rebuilds but disagrees with the page is rejected) |
+| Ares 743aae0e5c584c1a | forward a rule, reversed cannot_tell | unstable |
+| BCRED 3bd17321202ef46c | cannot_tell in both orders | cannot_tell |
+| Apollo e8d14d3747e63917 | a look-ahead (RE2 has none) | loader_refused |
+
+Two lessons from the dry run, both real: a first, generic pattern for the Blue Owl unit (`.+?\s+First lien ...`) would have made 2,298 labels the fund already
+reads ambiguous (check e), and a pattern for the HPS unit has to take the trailing digit into a part or the rebuild fails: the checks bite.
+The accepted fixture rule was written to a SCRATCH copy of the five wrappers by `accepted_rules_to_wrappers.py --kind name --run-id fixture_name_run --wrappers-dir <scratch>`: the Blue Owl copy
+gained one `label_split` entry (grade untested, dates 2026-06-30 to 2026-06-30, evidence starting with the agent mark); the other four copies and the real `warehouse/wrappers/` did
+not change; the same call with `--check` exits 0. A rejected unit is not written (pytest `test_an_accepted_rule_is_written_to_a_copy_and_a_rejected_one_is_not`).
+`label_split_rules_to_wrappers.py` keeps entries whose evidence starts with that mark (pytest `test_the_label_split_generator_keeps_an_agent_rule`).
+
+### 6.6 The owner's list
+
+For every `accepted_by_check` unit the owner sees, once per fund and format: fund, unit, pattern, parts, dates, the unit's positions and cores (`int_text_name_proposal_verdict`,
+written to `<run>/verdicts.tsv` by `evaluate_proposals.py --kind name`). The rule stays `untested` until the owner says so (`--owner-accepted`). The list is empty today (seeds are header only).
+
+### 6.7 What this cannot show
+
+- A proposal that agrees with the page on every row of its unit shows consistency, not that the cut is right: page and label are typed by the same filer. A pattern can
+  agree on the unit and be wrong on a later quarter's labels; the dates it carries stop at the unit's last quarter.
+- 56 positions in 8 units are in scope for the agent. The 179 Apollo head labels, the 59 refused cuts and the 17 instrument differences are listed, not proposed: they need a change to a
+  stated rule or are findings. Nothing in Part A shows that a proposal can help the Ares unit of 15 cores: several of its labels (for example "Limited partnership interests")
+  carry no issuer at all, so no pattern on the label can agree with the printed issuer there; the verdict will then say page_disagrees, which is the right answer.
+- The token and cost figures are estimates from character counts (3.2 characters a token), not measured.
+- The 0.8 page share, the bundle caps (12 and 6) and the family separators are judgements, not calibrated.

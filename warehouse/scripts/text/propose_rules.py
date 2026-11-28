@@ -1,11 +1,15 @@
-"""Text slice R, agent step: one API request per rate-column bundle, twice (answer options forward and reversed).
+"""Text slice R, agent step: one API request per bundle, twice (answer options forward and reversed).
 
-The model proposes a rule for the column as data: what the column holds, what each number of each text shape is,
-and what each rate code stands for. It writes no code and fills in no rows. Nothing here accepts a rule.
+Kind rate (default): the model proposes a rule for a rate column as data: what the column holds, what each number of each text
+shape is, and what each rate code stands for. Kind name (text slice L task L6): the model proposes a label_split RULE for one
+unit of identifier labels no rule reads: a pattern with named parts, the part names, the separators and cases. In both kinds it
+writes no code and fills in no rows, and nothing here accepts a rule.
 
-Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--limit N]
+Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--kind rate|name] [--model NAME] [--limit N] [--dry-run]
 Writes <out_dir>/proposals/<unit_key>_<order>.json, <out_dir>/usage.csv. ASCII progress output.
-Needs the `anthropic` package (a throwaway venv; not the warehouse venv). Paid: uses the API key in <env_file>.
+--dry-run: sends NOTHING, needs neither the key nor the `anthropic` package; prints the requests it WOULD send (count, characters
+of each request, an estimate of input tokens) and stops.
+Otherwise needs the `anthropic` package (a throwaway venv; not the warehouse venv). Paid: uses the API key in <env_file>.
 """
 import concurrent.futures as cf
 import csv
@@ -15,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-import anthropic
+anthropic = None  # imported only when a request is really sent (not in --dry-run)
 
 MODEL = "claude-sonnet-5-5"
 EFFORT = "medium"
@@ -49,13 +53,26 @@ NUMBER_ROLES = {
 
 bundle_dir, out, env_file = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
-key = None
-for line in env_file.read_text(encoding="utf-8").splitlines():
-    if line.startswith("ANTHROPIC_API_KEY="):
-        key = line.split("=", 1)[1].strip().strip('"').strip("'")
-if not key:
-    sys.exit("no ANTHROPIC_API_KEY in env file")
-client = anthropic.Anthropic(api_key=key, max_retries=4, timeout=300.0)
+KIND = sys.argv[sys.argv.index("--kind") + 1] if "--kind" in sys.argv else "rate"
+if "--model" in sys.argv:
+    MODEL = sys.argv[sys.argv.index("--model") + 1]
+DRY_RUN = "--dry-run" in sys.argv
+if KIND not in ("rate", "name"):
+    sys.exit("--kind is rate or name")
+client = None
+if not DRY_RUN:
+    key = None
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("ANTHROPIC_API_KEY="):
+            key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if not key:
+        sys.exit("no ANTHROPIC_API_KEY in env file")
+    import anthropic  # noqa: E402  (only here: a dry run needs no package and sends nothing)
+    client = anthropic.Anthropic(api_key=key, max_retries=4, timeout=300.0)
+
+# Kind name (text slice L task L6): the contract (prompt, reply schema and its check) is in name_proposal_contract.py, which has no
+# dependency, so a test can import it.
+from name_proposal_contract import name_system_prompt, valid_name_reply  # noqa: E402
 
 
 def listing(d, order):
@@ -130,15 +147,57 @@ def call(path, order):
     return row
 
 
-(out / "proposals").mkdir(parents=True, exist_ok=True)
+def call_name(path, order):
+    bundle = path.read_text(encoding="utf-8")
+    t0 = time.time()
+    row = {"unit_key": path.stem, "order": order, "in": 0, "out": 0, "secs": 0.0, "stop": "", "ok": False}
+    try:
+        r = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=name_system_prompt(order),
+                                   output_config={"effort": EFFORT},
+                                   messages=[{"role": "user", "content": bundle}])
+    except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
+        row.update(stop="error:" + type(e).__name__, secs=time.time() - t0)
+        return row
+    text = "".join(b.text for b in r.content if b.type == "text")
+    row.update({"in": r.usage.input_tokens, "out": r.usage.output_tokens, "secs": time.time() - t0, "stop": r.stop_reason})
+    parsed = None
+    for start in [m.start() for m in re.finditer(r'\{\s*"answer"', text)][::-1]:  # the last object wins if the model wrote two
+        try:
+            parsed = json.JSONDecoder().raw_decode(text[start:])[0]
+            break
+        except ValueError:
+            parsed = None
+    if parsed is None or valid_name_reply(parsed) is not None:
+        (out / "proposals" / f"{path.stem}_{order}.raw.txt").write_text(text, encoding="utf-8")
+        return row
+    (out / "proposals" / f"{path.stem}_{order}.json").write_text(json.dumps(parsed, indent=1, ensure_ascii=False), encoding="utf-8")
+    row["ok"] = True
+    return row
+
+
 paths = sorted(p for p in bundle_dir.glob("*.json"))
 if limit:
     paths = paths[:limit]
 jobs = [(p, o) for p in paths for o in ("fwd", "rev")]
+if DRY_RUN:
+    # what WOULD be sent: nothing is sent, nothing is written
+    make_system = name_system_prompt if KIND == "name" else system_prompt
+    sizes = []
+    for p, o in jobs:
+        n = len(make_system(o)) + len(p.read_text(encoding="utf-8"))
+        sizes.append(n)
+        print(f"would send: kind {KIND} unit {p.stem} order {o} model {MODEL} chars {n}")
+    est = [round(n / 3.2) for n in sizes]
+    print(f"DRY RUN: {len(jobs)} requests ({len(paths)} bundles x 2 orders), nothing sent. input characters: min {min(sizes)} "
+          f"max {max(sizes)} total {sum(sizes)}; estimated input tokens (characters / 3.2): min {min(est)} max {max(est)} total {sum(est)}; "
+          f"output allowed per request: {MAX_TOKENS}")
+    sys.exit(0)
+(out / "proposals").mkdir(parents=True, exist_ok=True)
 rows = []
 t0 = time.time()
+call_one = call if KIND == "rate" else call_name
 with cf.ThreadPoolExecutor(WORKERS) as ex:
-    for i, r in enumerate(ex.map(lambda j: call(*j), jobs), 1):
+    for i, r in enumerate(ex.map(lambda j: call_one(*j), jobs), 1):
         rows.append(r)
         if i % 10 == 0 or i == len(jobs):
             print(f"{i}/{len(jobs)} done, {time.time() - t0:.0f}s", flush=True)

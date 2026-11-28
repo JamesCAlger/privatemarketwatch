@@ -300,7 +300,102 @@ def printed_wins_rules():
                      "evidence. The printed all-in rate wins over the tag on these rows only. No page read by a person.")}
 
 
+# Text slice L task L6: the label_split rules an agent proposed and the checks accepted (kind name). Each carries this text at the start of
+# its evidence; scripts/text/label_split_rules_to_wrappers.py keeps entries that start with it (it replaces every other label_split entry),
+# and this script replaces only these. The text is one definition in two files: pytests/test_name_rules_accepted.py checks they are equal.
+AGENT_RULE_MARK = "Agent-proposed rule (text slice L task L6)."
+
+
+def name_rules(con, run_id, owner_accepted=()):
+    """(cik, wrapper entry) for each unit of run_id whose verdict is accepted_by_check (int_text_name_proposal_verdict). The rule is the
+    forward run's pattern with its cases; grade untested, or owner for a unit key listed in owner_accepted (the owner's acceptance once
+    per fund and format). Nothing else is written: a unit whose verdict is anything else gets no rule."""
+    rows = con.execute(
+        "select cik, unit_key, format_name, cast(valid_from as varchar), cast(valid_to as varchar), pattern, parts_json, separators_json, "
+        "unit_positions, unit_cores from int_text_name_proposal_verdict where run_id = ? and verdict = 'accepted_by_check' "
+        "order by cik, unit_key", [run_id]).fetchall()
+    for cik, unit_key, fmt, vfrom, vto, pattern, parts_json, seps_json, positions, cores in rows:
+        cases = con.execute(
+            "select case_kind, label, parts_json from text_name_proposed_case where run_id = ? and unit_key = ? and run_order = 'fwd' "
+            "order by case_kind, case_index", [run_id, unit_key]).fetchall()
+        match = [{"label": label, "parts": json.loads(pj)} for kind, label, pj in cases if kind == "match"]
+        no_match = [label for kind, label, pj in cases if kind == "no_match"]
+        grade = "owner" if unit_key in set(owner_accepted) else "untested"
+        evidence = (AGENT_RULE_MARK + f" Run {run_id}, unit {unit_key}: proposed twice (answer options forward and reversed); the two "
+                    f"patterns cut every one of the unit's {cores} distinct labels ({positions} positions) the same way; its own cases hold; "
+                    f"every label rebuilds; it agrees with the printed issuer on every position of every quarter; it makes no other label of "
+                    f"the fund ambiguous or unparsed inside its dates. Agreement with the page is consistency, not correctness; no page was "
+                    f"read by a person. Grade {grade}: a name pattern needs the owner's acceptance once per fund and format.")
+        entry = {"target": "label_split", "action": "label_split",
+                 "parameter": {"pattern": pattern, "parts": json.loads(parts_json), "separators": json.loads(seps_json), "format": fmt,
+                               "source_grade": grade, "cases": match},
+                 "valid_from": vfrom, "valid_to": vto, "evidence": evidence,
+                 "label_examples_match": [c["label"] for c in match], "label_examples_no_match": no_match}
+        yield cik, entry
+
+
+def write_name_wrappers(entries, wrappers_dir, ciks, check=False):
+    """Replace the agent-proposed label_split entries (evidence starts with AGENT_RULE_MARK) of each <cik>.json in wrappers_dir with
+    entries[cik]; every other entry is kept where it is, and the new ones go after the last label_split entry. Each wrapper is run
+    through the readings loader before anything is written. Returns 0 when done (or nothing to do), 1 in check mode when a wrapper
+    would change; with 1 nothing is written."""
+    sys.path.insert(0, WAREHOUSE)
+    from readings_loader.wrappers import flatten
+
+    changed, pending = False, []
+    for cik in ciks:
+        path = os.path.join(wrappers_dir, f"{cik}.json")
+        with open(path, encoding="utf-8", newline="") as f:
+            raw = f.read()
+        wrapper = json.loads(raw)
+        rules = wrapper.get("reading_rules", [])
+        kept = [e for e in rules if not str(e.get("evidence", "")).startswith(AGENT_RULE_MARK)]
+        at = max([i for i, e in enumerate(kept) if e.get("target") == "label_split"], default=len(kept) - 1) + 1
+        new = sorted(entries.get(cik, []), key=lambda e: e["parameter"]["format"])
+        wrapper["reading_rules"] = kept[:at] + new + kept[at:]
+        flatten(cik, wrapper)  # the loader's own checks: dates, groups, examples, cases, no overlap of one format
+        text = json.dumps(wrapper, indent=2, ensure_ascii=raw.isascii()) + "\n"
+        if "\r\n" in raw:
+            text = text.replace("\n", "\r\n")
+        print(cik, f"agent label_split {len(new)}")
+        if text != raw:
+            changed = True
+            pending.append((path, text))
+    if check:
+        if changed:
+            print("wrappers would change")
+            return 1
+        return 0
+    for path, text in pending:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    return 0
+
+
+def name_main():
+    """Kind name: python accepted_rules_to_wrappers.py --kind name --run-id RUN [--check] [--owner-accepted KEY[,KEY]] [--db FILE]
+    [--wrappers-dir DIR]. --wrappers-dir and --db exist for a dry run on a scratch copy; the default is warehouse/wrappers."""
+    def opt(name, default=None):
+        return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+    run_id = opt("--run-id")
+    if not run_id:
+        sys.exit("--run-id RUN is required with --kind name")
+    owner = [k for k in (opt("--owner-accepted", "") or "").split(",") if k]
+    con = duckdb.connect(opt("--db", DB), read_only=True)
+    try:
+        entries = {}
+        for cik, e in name_rules(con, run_id, owner):
+            entries.setdefault(cik, []).append(e)
+    finally:
+        con.close()
+    code = write_name_wrappers(entries, opt("--wrappers-dir", WRAPPERS), CIKS, check="--check" in sys.argv)
+    if code:
+        sys.exit(code)
+
+
 def main():
+    if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "name":
+        return name_main()
     check = "--check" in sys.argv
     con = duckdb.connect(DB, read_only=True)
     try:

@@ -601,3 +601,41 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['checked', 'matches_few_rows', 'untested', 'owner']
+  - name: text_name_proposed_rule
+    description: >
+      Text slice L task L6 (2026-11-28). PROPOSALS, NOT RULES: nothing downstream may publish from this seed, and no model may feed it into a
+      field, a wrapper or a mart. The label_split rule an agent proposed for each proposable name unit of int_text_name_worklist, asked
+      twice with the answer options in forward and reversed order (run_order fwd and rev). Written by scripts/text/proposals_to_seeds.py
+      --kind name from a run folder of text_runs/ (deterministic; run_id is the folder name). Header only until a run is made (part B of the task).
+      answer: rule or cannot_tell. pattern: a regular expression matched in full to the core of a label, named groups are the parts.
+      parts_json and separators_json: JSON lists (the group names in order, the texts between parts). loader_ok: true when the readings loader
+      accepted the rule as a wrapper entry (loader_message otherwise). confidence and note are the agent's own. Key (run_id, unit_key,
+      run_order). Judged by int_text_name_proposal_verdict, a measurement the owner reads.
+    config:
+      column_types:
+        run_id: varchar
+        unit_key: varchar
+        run_order: varchar
+        answer: varchar
+        pattern: varchar
+        parts_json: varchar
+        separators_json: varchar
+        loader_ok: varchar
+        loader_message: varchar
+        confidence: varchar
+        note: varchar
+  - name: text_name_proposed_case
+    description: >
+      Text slice L task L6 (2026-11-28). PROPOSALS, NOT RULES (same run and script as text_name_proposed_rule): the cases an agent gave beside
+      its proposed rule, one row per case. case_kind match (a core the pattern must fit, parts_json the text of every part it must cut) or
+      no_match (a core it must not fit). case_index orders the cases of one kind. Key (run_id, unit_key, run_order, case_kind, case_index).
+      Header only until a run is made.
+    config:
+      column_types:
+        run_id: varchar
+        unit_key: varchar
+        run_order: varchar
+        case_kind: varchar
+        case_index: varchar
+        label: varchar
+        parts_json: varchar

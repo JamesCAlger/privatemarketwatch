@@ -18,7 +18,11 @@ FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
                  "int_page_name_cell", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
-                 "int_text_name_agreement", "int_text_name_withheld"}
+                 "int_text_name_agreement", "int_text_name_withheld",
+                 # text slice L task L6 (their names start int_text_, so they are covered anyway; listed so that a rename cannot drop one)
+                 "int_text_name_worklist", "int_text_name_unit_member", "int_text_name_unit_label", "int_text_name_bundle",
+                 "int_text_name_proposal_rule", "int_text_name_proposal_case", "int_text_name_proposal_fit",
+                 "int_text_name_proposal_page", "int_text_name_proposal_break", "int_text_name_proposal_verdict"}
 
 
 def _covered(name):
@@ -162,3 +166,48 @@ def test_the_independence_check_sees_a_label_dependency():
     assert {"int_label_part", "int_page_name_cell"} <= _ancestors(graph, "int_text_name_read")
     toy = {"int_page_name_cell": {"x"}, "x": {"int_label_part"}}
     assert _ancestors(toy, "int_page_name_cell") & LABEL_MODELS == {"int_label_part"}
+
+
+# Text slice L task L6: the name bundle (the text an agent is given) must hold no printed issuer or instrument cell (the acceptance check compares
+# the proposal with the page AFTER the proposal) and no production value. The page text of the issuer and the instrument lives in these models and
+# in everything that reads them.
+PAGE_NAME_MODELS = {"int_page_name_cell", "int_page_name_rule", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
+                    "int_text_name_withheld", "int_text_name_agreement", "int_text_name_worklist", "int_text_name_proposal_page",
+                    "int_text_name_proposal_verdict", "int_text_name_proposal_rule"}
+BUNDLE_MODELS = ("int_text_name_bundle", "int_text_name_unit_label", "int_text_name_unit_member")
+
+
+def _code_lines(model):
+    """The SQL lines of a model that are not comments (a comment may say what the model does not hold)."""
+    text = (WAREHOUSE / "models" / "intermediate" / f"{model}.sql").read_text(encoding="utf-8")
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("--"))
+
+
+def test_name_bundle_has_no_page_or_production_column():
+    graph = _graph()
+    for model in BUNDLE_MODELS:
+        ancestors = _ancestors(graph, model)
+        assert ancestors & PAGE_NAME_MODELS == set(), (model, sorted(ancestors & PAGE_NAME_MODELS))
+        assert not any(FORBIDDEN.match(a) for a in ancestors), model
+        # and no column of the printed issuer or instrument is named in its code
+        for word in ("issuer_text", "instrument_text", "cell_instrument_tail", "page_value"):
+            assert word not in _code_lines(model), (model, word)
+
+
+def test_the_name_bundle_check_sees_a_page_dependency():
+    # false-positive guards. The verdict model DOES read the page (it must), so the detector finds the page models there; a bundle that gained a
+    # path to a page model, directly or through a model in between, is caught; and the check is not so wide that the bundle itself fails it today
+    graph = _graph()
+    assert {"int_page_name_cell"} <= _ancestors(graph, "int_text_name_proposal_page")
+    assert _ancestors(graph, "int_text_name_proposal_verdict") & PAGE_NAME_MODELS
+    toy = {"int_text_name_bundle": {"x"}, "x": {"int_page_name_cell"}}
+    assert _ancestors(toy, "int_text_name_bundle") & PAGE_NAME_MODELS == {"int_page_name_cell"}
+    assert "issuer_text" in _code_lines("int_page_name_cell")  # the word detector sees a column of the page model where it is used
+    assert "issuer_text" not in _code_lines("int_text_name_bundle")
+
+
+def test_every_task_l6_model_is_covered():
+    models = {p.stem for p in (WAREHOUSE / "models").rglob("int_text_name_*.sql")}
+    assert {"int_text_name_worklist", "int_text_name_bundle", "int_text_name_proposal_verdict"} <= models
+    assert {m for m in models if m.startswith(("int_text_name_unit", "int_text_name_proposal", "int_text_name_worklist",
+                                              "int_text_name_bundle"))} <= EXTRA_COVERED
