@@ -1191,6 +1191,7 @@ Not done:
 - L1 and L0 minors: stale prose after ruling 10, an uncited `q_l0s_` file, long rows in a few yml files.
 - Review history (corrected): task L9's fix round had a scoped re-review (ledger `progress.md`, the line after ruling 33's task L9 entries), which carried two items to this wave (the basis, N1; `malformed_label`, N2), both closed here. Task L8's fix round (ruling 32) and task L10 (ruling 33) had no review of their own; the final whole-branch review read them.
 - Three implementations of the dash cut remain (`int_page_name_cell`, macro `label_dash_cut`, the loader's `_source_cut`); they share one guard definition, not one code path. Noted by the final review for later.
+- From the re-check of the final fix wave (2026-11-28, read-only, `final-rereview.md` in the same workspace folder; all ten fix items confirmed, eight handoff numbers matched the database): three minors left open. (a) The 8 Ares positions whose name comes only from a correction have no listing or finding; only the column `has_page_row` marks them (open item 12). (b) No pytest names the three models after `int_name_corrected`; they are covered indirectly because each reads it. (c) The label-side independence pytest checks a fixed list of label models; a new label model must be added to it by hand.
 - Rate finding ids across two builds: the fixture has no rate text rule.
 - Stability of raw labels across quarters has never been measured.
 - No change to production, `pipeline/`, `data/` or `AGENTS.md`.
