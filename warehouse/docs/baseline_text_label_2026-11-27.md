@@ -1176,3 +1176,43 @@ written to `<run>/verdicts.tsv` by `evaluate_proposals.py --kind name`). The rul
   carry no issuer at all, so no pattern on the label can agree with the printed issuer there; the verdict will then say page_disagrees, which is the right answer.
 - The token and cost figures are estimates from character counts (3.2 characters a token), not measured.
 - The 0.8 page share, the bundle caps (12 and 6) and the family separators are judgements, not calibrated.
+
+### 6.8 The run (2026-11-28)
+
+Run folder `warehouse/text_runs/2026-11-27_labels_run1/` (bundles, proposals, `usage.csv`, `verdicts.tsv`, `evaluation.txt`, `owner_acceptance.md`). Model `claude-sonnet-5-5`, 8 units, 16 requests (forward and reversed
+option order), input 40,870 tokens, output 19,378 tokens, 0.28 USD, all stops `end_turn`, all 16 replies passed the schema. Seeds `text_name_proposed_rule` (16 rows) and `text_name_proposed_case` (69 rows).
+Verdicts: accepted_by_check 2, page_disagrees 3, rebuild_fails 1, would_break_other_labels 1, cannot_tell 1. Ruling 24 (controller): the two accepted rules are NOT written to the wrappers; they wait for the owner
+(`owner_acceptance.md`). Queries: `q_l6_run_rows.sql`, `q_l6_run_rows2.sql`, `q_l6_run_overlap.sql`.
+
+| Unit | Fund, shape | Cores / positions | Verdict | Forward pattern | Why (numbers of `verdicts.tsv`) |
+|---|---|---:|---|---|---|
+| 4d0ca742c2eebe2b | Blue Owl, issuer and "First lien ..." split by a double space | 3 / 4 | accepted_by_check | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second) lien.*)` | passes: 4 of 4 issuers agree, 0 broken |
+| 4d4972ef999c0d7d | Blue Owl, the same shape, one label | 1 / 1 | accepted_by_check | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second)\s+lien.*)` | passes: 1 of 1 agrees, 0 broken |
+| 00fecd97903c3835 | HPS, `Issuer - Preferred Stock N \|` | 5 / 5 | page_disagrees | `^(?P<issuer>.+?) - (?P<instrument_text>(?:Preferred\|Common\|Class\|...)[^\|]*?)\s*\|$` | 8 differing rows (4 positions x 2 orders) at 2025-12-31: the label instrument ends in a number ("Preferred Stock 1"), the printed one does not |
+| 3ea6f7e78c2303aa | Ares, a name then an instrument, no comma | 15 / 24 | rebuild_fails | `(?P<issuer>[^,\|]+?)\s*(?P<instrument_text>(?:First lien\|Second lien\|Senior subordinated\|Z\d+ preferred\|Membership interest).*)` | 3 of 15 cores do not fit in each order (cores_not_rebuilt 3 and 3) and 14 differing page rows over four quarters |
+| 780757dd23c39f04 | Ares, comma lists with an instrument | 4 / 5 | page_disagrees | `^(?P<issuer>.+?)\s*,\s*(?P<instrument_text>(?:First\|Second) lien[^,]*?\|Catalog.*?)(?:\s*,\s*(?P<rate_text>\d.*))?$` | 4 differing rows (2 positions x 2 orders; quarters 2023-03-31, 2024-12-31) and 38,751 labels the fund already reads would become ambiguous |
+| 743aae0e5c584c1a | Ares, two co-borrowers joined by "and", no instrument | 2 / 6 | would_break_other_labels | `(?P<issuer>[^,]+(?:,\s*(?:Inc\|LLC\|L\.P\|Ltd)\.?)?,?\s+and\s+[^,]+?(...)?)` | agrees with the page on 6 of 6, but 2 labels the fund already reads also fit |
+| e8d14d3747e63917 | Apollo, bare money-market fund names | 4 / 10 | page_disagrees | `(?P<issuer>US BANK GCTS\d+\|(?:State Street\|Goldman Sachs)\s.*)` | 2 differing rows (1 position x 2 orders, 2025-03-31) |
+| 3bd17321202ef46c | BCRED, one label with an industry and an affiliation tail | 1 / 1 | cannot_tell | (none) | both orders said cannot_tell: no allowed part can hold the tail |
+
+Did the two orders give the same rule? Of the 7 units with a rule in both orders, the two patterns cut every core of the unit identically in all 7 (`cores_cut_differently` = 0 for each), but the pattern TEXT was equal in 0 of 7
+(they differ in spelling, for example `\s{2,}` and `[^|]+?`); the BCRED unit was cannot_tell in both orders. So 8 of 8 units were consistent between orders. The `runs_differ` rung of the ladder did not decide any unit.
+
+Is each rejection right, or is the check too strict? Rows read in `q_l6_run_rows.sql` and `q_l6_run_rows2.sql`. No check was loosened.
+- 00fecd97903c3835 (HPS): right. The page prints "Preferred Stock" where the label says "Preferred Stock 1" and "... 2" (two positions of one issuer). Both orders cut the number into the instrument, which differs from the page; no allowed part holds a bare number, so a pattern that drops it fails the rebuild instead. A real difference between label and page, not a bad pattern.
+- 3ea6f7e78c2303aa (Ares): right, for two reasons. Two labels carry no issuer at all ("Limited partnership interests", "Series C-3 preferred shares"; the page prints "PumpTech, LLC and Impel CV-B, LP" and "Symplr Software Inc. and ..."), so no label pattern can agree with the page there. A third, "Zeppelin US Buyer Inc. and Providence Equity Partners IX-C L.P. Limited partnership interest" (2 positions), is a gap of the pattern's word list ("Limited partnership" is not in it). Also one label ends "Z2 preferred shares" where the page prints "Z1 preferred shares" (a label-against-page difference). So most of the rejection is real, one part is a fixable pattern.
+- 780757dd23c39f04 (Ares): right on both counts. Dundee Eros (2024-12-31): the label says "Catalog of premier music intellectual property", the page "Limited partnership interest": a real disagreement. Pegasus (2023-03-31): the pattern's lazy instrument group stops at "First lien senior secured revolving" and leaves "loan" for the rate part, the page has "revolving loan": a pattern fault. The 38,751 broken labels are what check (e) is for (item below).
+- 743aae0e5c584c1a (Ares): right and narrow. The pattern agrees with the page on all 6 positions but also fits 2 labels (2025-03 to 2025-09) that a fund rule already reads, which would then match two rules. Not too strict: a rule that makes an existing reading ambiguous must not be accepted.
+- e8d14d3747e63917 (Apollo): right. The label "US BANK GCTS0095" against the page "US Bank GCTS0095" differs in case, a disagreement by the definition of the name read (a difference in case is not excused). Not a bad pattern: no pattern can make the label's text equal the page's.
+
+Check (e) works as intended. A pattern that is generic enough to read the unit also fits labels the fund's existing rules read; at the dates of the rule each of those would match two rules and become unparsed. 780757dd23c39f04's pattern
+(`.+?\s*,\s*(First|Second lien ...)`) fits almost every comma label of Ares in its dates: 38,751 labels broken. 743aae0e5c584c1a's is narrow and breaks 2. The count is the number of contexts, not of distinct labels.
+
+New finding for the owner (not a failure of a check): the checks compare each proposal with the fund's existing rules and not with the other proposals of the same run. The two accepted rules fit each other's cores (3 of 3 and 1 of 1 each way, `q_l6_run_overlap.sql`), so writing both would make their 4 labels
+ambiguous. `owner_acceptance.md` says to accept one rule only (4d0ca742c2eebe2b covers all 5 positions). `accepted_rules_to_wrappers.py` has no unit filter yet. Not changed here: a cross-proposal check or a filter is a change for the controller to decide.
+
+What the run does NOT show.
+- 16 requests on 8 units is no measure of the model's stability or of how often it finds a good rule. Eight units, one run per order, 2 acceptances: a sample for the pipeline, not an estimate of anything.
+- The checks test rebuild and page agreement, not whether a name is right. An accepted rule shows consistency with the printed page on its own unit's rows, one quarter.
+- The rejected units were not shown to need no rule; the 3 page_disagrees and the rebuild_fails mix real label-against-page differences with pattern faults, and the split above is by reading 30 rows, not a measure.
+- Nothing was written to a wrapper. The page text of the units was not in the bundles the model saw.
