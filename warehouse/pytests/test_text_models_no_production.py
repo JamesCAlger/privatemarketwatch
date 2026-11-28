@@ -242,3 +242,20 @@ def test_the_downstream_check_sees_a_path_back_into_the_read():
     assert not FORBIDDEN.match("int_label") and not FORBIDDEN.match("int_text_name_read")
     toy = {"int_text_name_read": {"x"}, "x": {"int_correction_name"}}
     assert _ancestors(toy, "int_text_name_read") & NAME_CORRECTION_MODELS == {"int_correction_name"}
+
+
+# Text slice L task L9: cmp_name compares the corrected text with production's, so it reads production and sits OUTSIDE the text read. No model
+# of the read may depend on it (the FORBIDDEN pattern covers every cmp_ model; this names the new one so that a rename cannot drop it).
+def test_cmp_name_is_outside_the_read():
+    graph = _graph()
+    assert "stg_holdings" in _ancestors(graph, "cmp_name")
+    assert not _covered("cmp_name")
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "cmp_name" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_a_read_model_that_gained_cmp_name_is_caught():
+    # false-positive guard: a covered model with a path to cmp_name must be found; one without a path must not
+    toy = {"int_text_name_read": {"x"}, "x": {"cmp_name"}, "int_label": {"stg_filed_fact"}}
+    assert "cmp_name" in _ancestors(toy, "int_text_name_read")
+    assert "cmp_name" not in _ancestors(toy, "int_label")

@@ -240,6 +240,19 @@ vars:
     '0001838126':
       number_before_dash_kept: 4
       old_dash_cut_new_guard_refuses: 95
+  # Text slice L task L9 (cmp_name): ceilings per field and cause, totals over the five funds, measured 2026-11-28 (query
+  # scripts/text/q_l9_totals.sql). Each is the measured count, so any rise fails the build and a fall is a warning to lower it.
+  # not_yet_explained 3 + 3 = 6 rows, every one listed in docs/l9_not_yet_explained.csv: two Apollo issuers whose label doubles the
+  # brand into the name, one issuer cut at a dash without spaces, and three instruments production writes differently from the
+  # printed cell. old_wrong 76 + 80 rows are listed in docs/l9_old_wrong.csv (three patterns, named in cmp_name's header).
+  # warehouse_from_correction and production_corrected (issuer) are 0 today: every published position whose value
+  # comes from an applied correction equals production's value (production applies the same ones); the causes are defined and unit
+  # tested, not assumed. (production_corrected is 1 for the instrument: a Blue Owl row where production's own correction differs.)
+  # empty_in_production: 22 BCRED instruments that the page cut reads from the cell (after the separator) and production leaves empty.
+  # The 78 published positions whose value comes from an applied correction (26 + 14 + 25 + 9 + 1 + 3) are all equal to production.
+  cmp_name_max:
+    issuer: {convention: 608, warehouse_from_correction: 0, production_corrected: 0, malformed_label: 50, production_keeps_row_number_or_marker: 2, production_keeps_heading_text: 47, production_keeps_label: 197, old_wrong: 76, not_yet_explained: 3, empty_in_production: 0}
+    instrument_text: {convention: 34, warehouse_from_correction: 0, production_corrected: 1, malformed_label: 49, production_keeps_row_number_or_marker: 7767, production_instrument_keeps_rate_text: 6823, production_keeps_label: 277, production_instrument_keeps_label_tail: 152, old_wrong: 80, production_instrument_is_withheld_label: 11, not_yet_explained: 3, empty_in_production: 22}
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63

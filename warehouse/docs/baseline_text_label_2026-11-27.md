@@ -1513,3 +1513,183 @@ Full build `PASS=1388 WARN=137 ERROR=0 TOTAL=1525` (start 1372 / 135 / 0 / 1507:
 - Production also re-derives the instrument type and the lien from a corrected instrument text (`_rederive_class_after_text_correction`, line 2467); classes are not held in this layer, so nothing is
   derived here from a corrected text.
 - The Apollo pairs and industry list were tested only where a position has a printed row and a filed label; a pair that appears in no label (74) is untested.
+
+## 9. Task L9: compare with production (`cmp_name`)
+Agreement with production is consistency, not correctness. A name that both pipelines cut wrongly in the same way is `equal` here. A cause says which test the row meets; it does not say which
+side is right (except where a pattern is named `old_wrong`, which follows the printed cell the owner chose to lead). No page was read by a person.
+
+### What was built
+- `cmp_name` (new, `models/intermediate/cmp_name.sql`, a `cmp_` model: it reads production and sits outside the text read). One row per (accession, context_id, field), field `issuer` or `instrument_text`, for each position
+  that `cmp_row_set` has on both sides on the published basis, quarters in `cmp_excluded_quarter` left out. The warehouse value is `int_name_corrected.value` (after corrections); production's is `stg_holdings.issuer_name` /
+  `instrument_description`, trimmed, empty is empty. Result `equal` (same characters), `differ`, `empty_here`, `empty_in_production`, `both_empty`.
+- Every `differ` and every `empty_here` row has one cause from a closed list. Each cause is a stated test (the model header). The tests are applied in one order and the first that holds gives the cause. The column `tests_matched`
+  names every test that holds, so an overlap is counted below. Nothing is assumed: a cause with no row shows 0.
+- Macros (`macros/name_loose.sql`): `name_loose` (case, punctuation, white space ignored, "&" read as "and"), `name_collapse`, `name_decorated`. The loose form exists ONLY inside this comparison; it changes no stored value.
+- Tests: `tests/cmp_name_key_and_cause.sql` (key, two fields per position, closed lists, cause among the tests that hold, `not_yet_explained` only where no test holds, `old_wrong` has its pattern, the value equals
+  `int_name_corrected`'s, `equal` is the same text); 22 ceiling tests `baseline_cmp_name_*` (var `cmp_name_max`, totals per field and cause); two unit tests `cmp_name_issuer_causes` (25 positions) and
+  `cmp_name_instrument_causes` (13 positions); pytests `test_cmp_name_is_outside_the_read`, `test_a_read_model_that_gained_cmp_name_is_caught` and `test_cmp_name_ceilings.py` (3).
+
+### Causes, in the order they are applied
+| # | Cause | Test (all on this row) | Fields |
+|---|---|---|---|
+| 1 | `convention` | equal in the loose form (and not already equal). Two companies that differ by one word are NOT convention (unit cases v3, v4) | both |
+| 2 | `warehouse_from_correction` | the warehouse value comes from an applied correction (`status corrected`) and production's value is another | both |
+| 3 | `production_corrected` | production's `corrected_fields` names this field (production applied a correction of its own) and the values differ | both |
+| 4 | `malformed_label` | the label is `unparsed` and the warehouse value is the whole-label fallback (source label), or, for `empty_here`, the warehouse has no value to give | both |
+| 5 | `production_keeps_row_number_or_marker` | production = the warehouse text followed only by the label's row number, footnote mark or affiliation text (removing them leaves no letter or digit) | both |
+| 6 | `production_keeps_heading_text` | production = the label's industry and/or brand heading text followed by the warehouse text | both |
+| 7 | `production_instrument_keeps_rate_text` | production's instrument = the warehouse instrument (or the label's instrument part) followed by the label's rate text and/or maturity text, loose form | instrument |
+| 8 | `production_keeps_label` | production = the label's part of this field (loose form, optionally followed by the decorations) and the printed page gives a text that is not the label's (loose form) | both |
+| 9 | `production_instrument_keeps_label_tail` | production's instrument = the warehouse instrument followed by text that is the END of the label (`int_label_read.core`), loose form | instrument |
+| 10 | `old_wrong` | three patterns, listed below | both |
+| 11 | `production_instrument_is_withheld_label` | `empty_here`: the warehouse holds no instrument and production's instrument = the label instrument held in `int_text_name_withheld` (decorations allowed) | instrument |
+| 12 | `not_yet_explained` | none of the above | both |
+
+`old_wrong` patterns (column `old_wrong_pattern`): `issuer_cut_inside_printed_name` (the page cell has a separator, the warehouse issuer is the printed text, production's issuer is a strict prefix of it and the next non-blank
+character is a punctuation mark: production cut inside the printed name); `instrument_cut_early` (the same position's issuer has that shape and production's instrument is the cut-off rest of the issuer followed by the warehouse
+instrument, decorations allowed; also when the warehouse instrument is empty); `instrument_begins_with_affiliation` (production's instrument = the label's affiliation text followed by the warehouse instrument, decorations allowed).
+Every `old_wrong` row is in `warehouse/docs/l9_old_wrong.csv` (156 rows: label affiliation, row number, printed cell, both issuers). It is a pattern, not a verdict on the filing: the page leads because the owner chose it.
+
+`production_corrected` was in the brief as "production's value equals the page reading and differs from the label". With the page leading, the warehouse value IS the page reading except where a correction changes it, so that
+wording cannot hold for a row that differs. The test that can be stated is the one used: production's own `corrected_fields` names the field.
+
+### Results (query `q_l9_results.sql`; 5 funds, published basis)
+| Fund (CIK) | Field | Positions | equal | differ | empty_here | empty_in_production | both_empty |
+|---|---|---|---|---|---|---|---|
+| Ares (0001287750) | issuer | 19,779 | 19,424 | 355 | 0 | 0 | 0 |
+| Ares | instrument | 19,779 | 12,783 | 6,996 | 0 | 0 | 0 |
+| BCRED (0001803498) | issuer | 15,499 | 15,336 | 163 | 0 | 0 | 0 |
+| BCRED | instrument | 15,499 | 1,741 | 40 | 24 | 22 | 13,672 |
+| Blue Owl (0001812554) | issuer | 9,719 | 9,589 | 130 | 0 | 0 | 0 |
+| Blue Owl | instrument | 9,719 | 8,720 | 999 | 0 | 0 | 0 |
+| Apollo (0001837532) | issuer | 7,298 | 7,133 | 165 | 0 | 0 | 0 |
+| Apollo | instrument | 7,298 | 234 | 6,997 | 49 | 0 | 18 |
+| HPS (0001838126) | issuer | 8,442 | 8,272 | 170 | 0 | 0 | 0 |
+| HPS | instrument | 8,442 | 261 | 46 | 46 | 0 | 8,089 |
+
+Quarters that production has no rows for are not here (`cmp_excluded_quarter`). BCRED and HPS instruments are mostly `both_empty`: production fills 1,805 of 15,499 and 353 of 8,442 (section 5 of the inputs
+record) and the warehouse reads an instrument only from the text after the separator in the cell (owner Q8). BCRED `empty_in_production` 22: the page cut reads an instrument after the separator and production leaves it empty.
+
+### Causes per fund and field (query `q_l9_causes.sql`; totals `q_l9_totals.sql`)
+Only causes with rows are shown; every other cause is 0 for that fund and field. The `old_wrong` instrument rows include the `empty_here` ones (BCRED 22, HPS 37).
+| Fund | Field | Cause | Result | Rows |
+|---|---|---|---|---|
+| Ares | issuer | `convention` | differ | 213 |
+| Ares | issuer | `production_keeps_label` | differ | 140 |
+| Ares | issuer | `production_keeps_row_number_or_marker` | differ | 2 |
+| Ares | instrument | `production_keeps_row_number_or_marker` | differ | 6,724 |
+| Ares | instrument | `production_keeps_label` | differ | 249 |
+| Ares | instrument | `convention` | differ | 19 |
+| Ares | instrument | `production_instrument_keeps_label_tail` | differ | 3 |
+| Ares | instrument | `not_yet_explained` | differ | 1 |
+| BCRED | issuer | `convention` | differ | 89 |
+| BCRED | issuer | `old_wrong` | differ | 39 |
+| BCRED | issuer | `production_keeps_label` | differ | 34 |
+| BCRED | issuer | `not_yet_explained` | differ | 1 |
+| BCRED | instrument | `old_wrong` | differ 16, empty_here 22 | 38 |
+| BCRED | instrument | `production_keeps_row_number_or_marker` | differ | 13 |
+| BCRED | instrument | `production_keeps_label` | differ | 10 |
+| BCRED | instrument | `production_instrument_is_withheld_label` | empty_here | 2 |
+| BCRED | instrument | `production_instrument_keeps_label_tail` | differ | 1 |
+| Blue Owl | issuer | `convention` | differ | 121 |
+| Blue Owl | issuer | `production_keeps_label` | differ | 9 |
+| Blue Owl | instrument | `production_keeps_row_number_or_marker` | differ | 986 |
+| Blue Owl | instrument | `convention` | differ | 5 |
+| Blue Owl | instrument | `old_wrong` | differ | 5 |
+| Blue Owl | instrument | `production_corrected` | differ | 1 |
+| Blue Owl | instrument | `production_instrument_keeps_label_tail` | differ | 1 |
+| Blue Owl | instrument | `not_yet_explained` | differ | 1 |
+| Apollo | issuer | `convention` | differ | 56 |
+| Apollo | issuer | `malformed_label` | differ | 50 |
+| Apollo | issuer | `production_keeps_heading_text` | differ | 47 |
+| Apollo | issuer | `production_keeps_label` | differ | 10 |
+| Apollo | issuer | `not_yet_explained` | differ | 2 |
+| Apollo | instrument | `production_instrument_keeps_rate_text` | differ | 6,823 |
+| Apollo | instrument | `production_instrument_keeps_label_tail` | differ | 147 |
+| Apollo | instrument | `malformed_label` | empty_here | 49 |
+| Apollo | instrument | `production_keeps_label` | differ | 17 |
+| Apollo | instrument | `convention` | differ | 9 |
+| Apollo | instrument | `not_yet_explained` | differ | 1 |
+| HPS | issuer | `convention` | differ | 129 |
+| HPS | issuer | `old_wrong` | differ | 37 |
+| HPS | issuer | `production_keeps_label` | differ | 4 |
+| HPS | instrument | `old_wrong` | empty_here | 37 |
+| HPS | instrument | `production_keeps_row_number_or_marker` | differ | 44 |
+| HPS | instrument | `production_instrument_is_withheld_label` | empty_here | 9 |
+| HPS | instrument | `convention` | differ | 1 |
+| HPS | instrument | `production_keeps_label` | differ | 1 |
+
+Totals over the funds (the ceilings of `cmp_name_max`): issuer `convention` 608, `malformed_label` 50, `production_keeps_row_number_or_marker` 2, `production_keeps_heading_text` 47, `production_keeps_label` 197, `old_wrong` 76,
+`not_yet_explained` 3. Instrument `convention` 34, `malformed_label` 49, `production_keeps_row_number_or_marker` 7,767, `production_instrument_keeps_rate_text` 6,823, `production_keeps_label` 277,
+`production_instrument_keeps_label_tail` 152, `old_wrong` 80, `production_instrument_is_withheld_label` 11, `production_corrected` 1, `not_yet_explained` 3. `warehouse_from_correction` is 0 for both fields: the 78 published
+positions whose value comes from an applied correction are all `equal` to production (26 + 14 BCRED / Ares instruments, 25 + 9 + 3 issuers, 1 Apollo instrument; query `q_l9_corrected_and_empty.sql`). The cause is defined and unit
+tested, not assumed.
+
+Overlap (query `q_l9_overlap_check.sql`; the first test in the order gave the cause): 6,759 Apollo instruments meet both `production_instrument_keeps_rate_text` and `production_instrument_keeps_label_tail` (the rate text is the end of
+the label); 21 instruments meet `production_keeps_label` and the label tail; 2 BCRED issuers meet `production_keeps_label` and `old_wrong` (production's issuer is the label's, and also a strict prefix of the printed cell; the
+cause stays `production_keeps_label`). No other pair.
+
+### not_yet_explained: 6 rows, ceiling 3 (issuer) + 3 (instrument), file `warehouse/docs/l9_not_yet_explained.csv`
+- Ares instrument 1: production "First lien senior secured revolving", the label is unparsed, the page prints "... revolving loan". Production dropped "loan"; no test covers it.
+- BCRED issuer 1: "Penta CLO Beacon DAC -Units": the page prints the name and the instrument with no spaces around the dash; the cell has no separator by the page rule, so the `old_wrong` pattern (separator in the cell) does not hold.
+- Blue Owl instrument 1: production "... delayed draw term loan, E, 0.055, 46472," (the start of the label's fact list, cut short); the label's end is longer, so the label-tail test does not hold.
+- Apollo instrument 1: production "Convertible Bond" where the page prints "Corporate Bond" (and keeps the rate text); a different word, not a decoration.
+- Apollo issuer 2: production "CoreTruCoretrust Purchasing Group LLC": the filed label doubles a brand fragment into the name and the label is unparsed; the printed cell says "Coretrust Purchasing Group LLC".
+The ceiling is 3 + 3 because each is the measured count; any new row fails the build and needs a stated test or a listed reason. No test was tuned to a figure: the tests were written from a read of sample rows (row number glued
+to the text, footnote mark, label tail, affiliation phrase, label with decorations). The first pass of the tests left 560 `differ` rows and 110 `empty_here` rows unexplained; the tests above were added for the
+patterns seen in those rows, and each has a false-positive unit case.
+
+### Five examples per cause (query `q_l9_examples.sql`)
+| Cause | Field | Fund | Warehouse | Production | Label part |
+|---|---|---|---|---|---|
+| `convention` | issuer | Blue Owl | ConAir Holdings LLC | Conair Holdings LLC | ConAir Holdings LLC |
+| `convention` | instrument | Blue Owl | Common equity | Common Equity | Common Equity |
+| `convention` | issuer | BCRED | CFCo, LLC (Benefytt Technologies, Inc.) | CFCo LLC (Benefytt Technologies, Inc.) | CFCo LLC (Benefytt Technologies, Inc.) |
+| `convention` | issuer | BCRED | Barings CLO Ltd 2019-IV | Barings Clo Ltd 2019-IV | Barings CLO Ltd 2019-IV |
+| `convention` | issuer | HPS | The One Group Hospitality, Inc. | The ONE Group Hospitality, Inc. | The ONE Group Hospitality, Inc. |
+| `production_keeps_row_number_or_marker` | instrument | Blue Owl | First lien senior secured loan | First lien senior secured loan 1 | First lien senior secured loan |
+| `production_keeps_row_number_or_marker` | instrument | Ares | Senior subordinated loan | Senior subordinated loan 2 | Senior subordinated loan |
+| `production_keeps_row_number_or_marker` | instrument | Blue Owl | First lien senior secured delayed draw term loan | First lien senior secured delayed draw term loan 1 | (same) |
+| `production_keeps_row_number_or_marker` | instrument | Ares | First lien senior secured loan | First lien senior secured loan 2 | (same) |
+| `production_keeps_row_number_or_marker` | issuer | Ares | WCI-BXC Purchaser, LLC and WCI-BXC Investment Holdings, L.P. | the same text followed by " (15)" | (same) |
+| `production_keeps_heading_text` | issuer | Apollo | CI | SAVATREE CI | CI (heading "SAVATREE") |
+| `production_keeps_heading_text` | issuer | Apollo | CI | Mariani CI | CI (heading "Mariani") |
+| `production_keeps_label` | issuer | Ares | Cradle Lux Bidco S.A.R.L. and Hamilton Thorne Inc. | Cradle Lux Bidco S.A.R.L. | Cradle Lux Bidco S.A.R.L. |
+| `production_keeps_label` | issuer | Ares | Storm Investment S.a.r.l. and Atletico Holdco, S.L. | Storm Investment S.a.r.l. | Storm Investment S.a.r.l. |
+| `production_keeps_label` | instrument | Ares | Warrant to purchase Class A units | Warrant to purchase up to 7,422 078 Class A units | Warrant to purchase up to 7,422,078 Class A units |
+| `production_keeps_label` | instrument | Ares | Class A units | Class A common units | Class A common units |
+| `production_instrument_keeps_rate_text` | instrument | Apollo | First Lien Secured Debt - Revolver | First Lien Secured Debt - Revolver Interest Rate S+450, 1.00% Floor Maturity Date 4/1/2030 | First Lien Secured Debt - Revolver |
+| `production_instrument_keeps_rate_text` | instrument | Apollo | First Lien Secured Debt - Delayed Draw | First Lien Secured Debt - Delayed Draw Interest Rate S+450, 1.00% Floor Maturity Date 10/2/2028 | (same) |
+| `production_instrument_keeps_label_tail` | instrument | Apollo | First Lien Secured Debt | First Lien Secured Debt Interest Rate S+725, 0.75% Floor Maturity Date 3/17/2028 | (label unparsed) |
+| `production_instrument_keeps_label_tail` | instrument | Ares | First lien senior secured loan | First lien senior secured loan, 0.0932, SOFR (M), 0.05, 45590, 48122, 125200000, ... | (label unparsed) |
+| `production_corrected` | instrument | Blue Owl | First lien senior secured loan | First lien senior secured delayed draw term loan First lien senior secured loan | First lien senior secured delayed draw term loan |
+| `malformed_label` | issuer | Apollo | (whole label) "Health Care Providers & Services Public Partnerships Investment PPL Equity LP Type Preferred Equity - Preferred Unit" | PPL Equity LP | (label unparsed) |
+| `malformed_label` | instrument | Apollo | (empty) | First Lien Secured Debt - Term Loan Interest Rate S+385, 0.50% Floor Maturity Date 5/12/2028 | (label unparsed) |
+| `production_instrument_is_withheld_label` | instrument | HPS | (empty) | Warrants 2 | Warrants |
+| `production_instrument_is_withheld_label` | instrument | BCRED | (empty) | Class A Units | Class A Units |
+| `old_wrong` (issuer cut inside the name) | issuer | HPS | Cadence - Southwick, Inc. | Cadence | Cadence - Southwick, Inc. |
+| `old_wrong` (issuer cut inside the name) | issuer | BCRED | Box Co-Invest Blocker, LLC - (BP Alpha Holdings, LP) | Box Co-Invest Blocker, LLC | the same as the warehouse |
+| `old_wrong` (instrument cut early) | instrument | BCRED | Class A Units | (BP Alpha Holdings, LP) - Class A Units | Class A Units |
+| `old_wrong` (instrument cut early) | instrument | HPS | (empty) | Southwick, Inc. 1 | (none) |
+| `old_wrong` (affiliation) | instrument | Blue Owl | First lien senior secured loan | Non-Affiliated Issuer First lien senior secured loan 1 | (label unparsed) |
+`warehouse_from_correction` has no row to show. The `not_yet_explained` rows are all in the file above.
+
+### Counts by pattern for old_wrong (query `q_l9_old_wrong_counts.sql`)
+BCRED issuer `issuer_cut_inside_printed_name` 39 (22 where the page refused the cut with `tail_is_name`, 17 where the page cut at a later separator); BCRED instrument `instrument_cut_early` 16 differ + 22 empty_here; HPS issuer 37 (all
+`no_instrument_word`, "Cadence - Southwick, Inc."); HPS instrument `instrument_cut_early` 37 empty_here; Blue Owl instrument `instrument_begins_with_affiliation` 5. Total 156 (76 issuer + 80 instrument).
+The 22 BCRED rows whose printed cell reads like "GSO DL CoInvest CI LP (CustomInk, LLC - Series A Preferred Units)" are a judgement: the cell has an unclosed bracket, the warehouse keeps it as one name (the page rule refused the
+cut), production cut at the dash and left "Series A Preferred Units)" as the instrument. The cut is `old_wrong` by the stated pattern; whether the right reading is one name or a cut before the bracket is an owner question for
+the page rule, not decided here.
+
+### Build
+Start line `PASS=1388 WARN=137 ERROR=0 TOTAL=1525`. The full build with `cmp_name` read `PASS=1405 WARN=155 ERROR=1 TOTAL=1561`: the one error was a fault in my key test (a null cause compared with a pattern), fixed
+afterwards; `dbt test --select cmp_name` then gave `PASS=17 WARN=18 ERROR=0 TOTAL=35`. So the full build is `PASS=1406 WARN=155 ERROR=0 TOTAL=1561` (derived, the fixed test was not re-run inside a second full build).
+The +18 WARN are the ceiling tests that sit at a non-zero count. pytest 377 passed (372 + 5). CI fixture PASS=105 (103 + the 2 unit tests).
+
+### What this cannot show
+- That a cause names the reason production wrote what it wrote. The tests describe the text: production's value is the warehouse's value plus a row number, or the label's part, and so on. They do not read production's code.
+- That a row counted `equal` or `convention` is correct: both sides could share one error.
+- Cases where two causes hold: only the first in the order is given; `tests_matched` lists the others (overlaps above).
+- Positions production has no rows for (the excluded quarters) and unpublished positions: not compared.
+- `production_keeps_label` and `production_instrument_keeps_label_tail` read the label's parts, which a fund's rule cut; if the label rule cut wrongly, a production value equal to that cut still gets `production_keeps_label`.
+- The `convention` test ignores every case, punctuation and white-space difference, including a hyphen or a missing separator that changes the meaning of a name. Digits are kept.
