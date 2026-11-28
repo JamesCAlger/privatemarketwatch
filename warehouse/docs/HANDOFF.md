@@ -1166,7 +1166,7 @@ Process rulings (one line): reviewers read while the next implementer builds; fi
 
 ### Open for the owner, in order
 
-1. White space. The read collapses runs of spaces in names (112 label values, 0 page values). The owner said "as printed". Kept; please confirm.
+1. White space. The read collapses runs of spaces in names (112 label values, 0 page values). The owner said "as printed". Kept. CONFIRMED by the owner 2026-11-28 (in session): collapse them.
 2. Two separators in one cell. The page and label cut at the last one (18 cells of one fund). Please confirm.
 3. 179 Apollo labels of positions with a printed row (80 `head_not_cut`, 94 `head_brand_not_found`, 5 `part_spans_decoration`) get no proposal by design; fixing them is a change to that fund's rule. Recommendation: leave them unparsed and listed; the page leads. (The 50 Apollo positions with no printed row are item 11: there the page cannot lead.)
 4. The residue run: 0 accepted by check; two Blue Owl units are `conflicts_with_accepted`. Recommendation: accept neither (`warehouse/text_runs/2026-11-27_labels_run1/owner_acceptance.md`).
@@ -1178,6 +1178,20 @@ Process rulings (one line): reviewers read while the next implementer builds; fi
 10. Nothing is pushed. The branch is local past `origin` at `a06df921`.
 11. (Final fix wave.) 50 Apollo positions that a correction made published have no printed row, and their labels cannot be cut at headings, so the issuer is the whole label (for example "Chemicals Heubach SK Neptune Husky Group Sarl  First Lien Secured Debt - Term Loan Interest Rate 10.75% Maturity Date 01/03/2029"), graded untested. Choose: publish the whole label (today's state, owner 2026-11-26: an untested reading is preferred to a missing one), or leave the name empty until that fund's rule is changed to read these labels. Listed: `int_name_corrected_finding`, `int_name_corrected_listing`, `tests/baseline_int_name_corrected_whole_label_no_page_row.sql`.
 12. (Final fix wave.) 8 Ares positions (added rows) take their name only from a correction: no printed row and no label read. Their issuer and instrument are the corrections' values (status `corrected`, `has_page_row` false). Nothing in this layer can check them against the filing. Keep as they are, or ask for a check.
+
+### Owner answers on the list above (2026-11-28, in session)
+
+Recorded only; nothing below is built yet, and no correction store was changed.
+
+- Item 1 (white space): confirmed, collapse.
+- Item 3 (179 Apollo labels): approved as recommended, leave them unparsed and listed.
+- Item 4 (residue run): approved, accept neither Blue Owl rule.
+- Item 5 (N1 to N3): approved, they may block from the next slice. To build in slice C; the caveats in item 5 stand.
+- Item 6 (corrections): approved, retire the 7 corrections of one fund that put the label's spelling over the page, keep the 24 that supply an instrument. The stores are production's (`data/`); retiring them is a production change, not made here.
+- Item 8 (L0 spread readings, rulings 5 and 6): approved as built.
+- Item 9 (slice A): approved, the earlier label grammar is not folded in as a source of values.
+- Item 10 (push): approved; pushed to `origin/warehouse-text-spec` (pull request 23 into `dev`) on 2026-11-28.
+- Still open, being investigated at the owner's request (reports under `scratch/2026-11-28_owner_q/`): item 2 (two separators, the owner asked for examples), item 7 (the 59 refused cuts, one by one), item 11 (why the 50 positions have no printed row), item 12 (the 8 names from a correction, to be checked against the filing), and the agreement with production with the causes of the residual.
 
 ### Not done
 
