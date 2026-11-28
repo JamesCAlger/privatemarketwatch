@@ -18,7 +18,7 @@ FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
                  "int_page_name_cell", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
-                 "int_text_name_agreement"}
+                 "int_text_name_agreement", "int_text_name_withheld"}
 
 
 def _covered(name):
@@ -141,3 +141,24 @@ def test_the_check_catches_a_path_to_production_through_the_label_split_models()
     assert _ancestors(graph, "int_label_outcome") >= {"cmp_amount"}
     assert all(FORBIDDEN.match(n) for n in ("cmp_amount", "stg_holdings", "int_correction_application"))
     assert not FORBIDDEN.match("int_label_read")
+
+
+LABEL_MODELS = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_text_name_read"}
+
+
+def test_page_name_cell_does_not_read_the_label():
+    """L5 fix round 1 item 2: `checked` is not circular. A value is `checked` where the page's reading equals the label's part; that
+    holds only if the page reading cannot see the label. int_page_name_cell has no label model among its ancestors, directly or
+    through any chain of models or macros (ruling 18: the page cut reads the cell alone)."""
+    graph = _graph()
+    assert _ancestors(graph, "int_page_name_cell") & LABEL_MODELS == set()
+    assert _ancestors(graph, "int_page_name_rule") & LABEL_MODELS == set()
+
+
+def test_the_independence_check_sees_a_label_dependency():
+    # false-positive guard: the name read DOES read both sources, so the detector must find the label models there; and a page model
+    # that gained a path to a label model must be caught
+    graph = _graph()
+    assert {"int_label_part", "int_page_name_cell"} <= _ancestors(graph, "int_text_name_read")
+    toy = {"int_page_name_cell": {"x"}, "x": {"int_label_part"}}
+    assert _ancestors(toy, "int_page_name_cell") & LABEL_MODELS == {"int_label_part"}

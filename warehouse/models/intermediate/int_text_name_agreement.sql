@@ -3,8 +3,10 @@
 --   compared       positions with both a page value and a label value; agree, share_agree = agree / compared (percent)
 --   case_only .. different   the disagreements by kind
 --   page_only, label_only    positions with one source only
---   prev_share_agree, drop_points   the previous quarter's share of the fund and part, and the fall in points
---   changed        drop_points > 2 (the "changed" signal: a measurement only, no test fails on it)
+--   prev_share_agree, drop_points   the share of the same fund and part in the PREVIOUS QUARTER (the quarter end three months earlier,
+--                    last_day(report_date - 3 months)), and the fall in points. If that quarter is not in the data both are null and
+--                    changed is false: a missing quarter is never bridged to an older one.
+--   changed        drop_points > var name_agreement_drop_points (the "changed" signal: a measurement only, no test fails on it)
 -- Agreement is consistency, not correctness.
 with base as (
     select cik, report_date, part
@@ -35,7 +37,9 @@ with base as (
 
 select
     s.*
-    , lag(share_agree) over (partition by cik, part order by report_date) as prev_share_agree
-    , lag(share_agree) over (partition by cik, part order by report_date) - share_agree as drop_points
-    , coalesce(lag(share_agree) over (partition by cik, part order by report_date) - share_agree > 2, false) as changed
+    , p.share_agree as prev_share_agree
+    , p.share_agree - s.share_agree as drop_points
+    , coalesce(p.share_agree - s.share_agree > {{ var('name_agreement_drop_points') }}, false) as changed
 from shared s
+left join shared p
+    on p.cik = s.cik and p.part = s.part and p.report_date = last_day(s.report_date - interval 3 month)

@@ -76,6 +76,10 @@ vars:
   # have two decimals, tags are exact). legs_tolerance: the leg identities on printed values (two numbers rounded to
   # 0.01 each can be 0.01 apart; 0.011 leaves float room). floor_match: an implied base this close to the printed floor
   # is the floor binding.
+  # Text slice L task L5: a fund's page-against-label agreement share (percent) that falls by MORE than this many points from the
+  # previous quarter sets int_text_name_agreement.changed. 2 points is the plan's figure (task L5 item 5), not calibrated on data;
+  # q_l5_changed.sql lists what exceeds it. A measurement only, no test fails on it.
+  name_agreement_drop_points: 2
   text_number_tolerance: 0.005
   text_legs_tolerance: 0.011
   text_floor_match: 0.05

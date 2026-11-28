@@ -820,10 +820,13 @@ Published positions 63,725 (one issuer row each; 0 with no issuer from either so
 | 7750 | issuer | 21,191 | 21,188 | 3 | 20,515 | 673 | 15 | 361 | 44 | 119 | 134 | 0 | 3 |
 | 8126 | issuer | 8,442 | 8,442 | 0 | 8,346 | 96 | 17 | 17 | 12 | 41 | 9 | 0 | 0 |
 | 2554 | instrument | 10,527 | 10,527 | 0 | 10,466 | 12 | 2 | 0 | 0 | 0 | 10 | 49 | 0 |
-| 3498 | instrument | 1,825 | 1,801 | 24 | 1,741 | 29 | 0 | 1 | 1 | 1 | 26 | 31 | 24 |
+| 3498 | instrument | 1,801 | 1,801 | 0 | 1,741 | 29 | 0 | 1 | 1 | 1 | 26 | 31 | 0 |
 | 7532 | instrument | 8,014 | 8,014 | 0 | 6,523 | 1,312 | 3 | 1,036 | 177 | 10 | 86 | 179 | 0 |
 | 7750 | instrument | 21,191 | 21,182 | 9 | 20,819 | 328 | 17 | 13 | 4 | 7 | 287 | 35 | 9 |
-| 8126 | instrument | 353 | 307 | 46 | 293 | 5 | 0 | 1 | 0 | 0 | 4 | 9 | 46 |
+| 8126 | instrument | 307 | 307 | 0 | 293 | 5 | 0 | 1 | 0 | 0 | 4 | 9 | 0 |
+
+(Fix round 1, ruling 19: the BCRED and HPS instrument rows above are after the label's instrument was withheld: BCRED 1,825 to 1,801 rows
+(24 label-only rows gone), HPS 353 to 307 (46 gone). They are held in `int_text_name_withheld`. All other cells are unchanged.)
 
 Grades (issuer and instrument together): checked = agree rows (every page rule in the data is graded untested, so no value keeps
 matches_few_rows or owner yet); every other row is untested. Held rows 3,131 (issuer 1,445, instrument 1,686; were 3,194, 1,485, 1,709 before L3 fix round 2, and 3,159, 1,484, 1,675 before L4 fix round 1); findings 29 (were 26) over those 3,194
@@ -833,11 +836,9 @@ Since L4 fix round 1 the BCRED and HPS cut rows come from the cell alone (ruling
 agree and differ counts above are the compared ones (section 4 fix round 1 and the end of this section).
 
 ### Gap against the brief's 646
-The brief expected 646 issuer disagreements (Ares 209, BCRED 93, Blue Owl 220 of which 199 relabelled, Apollo 102, HPS 22). Measured: 1,485
-(Ares 673, BCRED 162, Blue Owl 79, Apollo 475, HPS 96) across all quarters; at 2026-03-31 alone Ares 38, BCRED 4, Blue Owl 9, Apollo 41, HPS 13
-(`q_l5_issuer_by_quarter.sql`). Not tuned. Blue Owl fell by about the relabels (220 to 79) and its remaining 79 are 48 punctuation, 22 different.
-I could not find the basis of the earlier figure, and the all-quarters scope may differ. Where the earlier measure ignored punctuation and prefixes,
-`different` is the comparable column: Ares 134, BCRED 42, Blue Owl 22, Apollo 340, HPS 9. The gap is explained only in part.
+SUPERSEDED by "Fix round 1, item 3" at the end of this section, which gives the basis of the plan's 646 and the comparison per fund. The
+earlier text here said the gap was "explained only in part" and that Blue Owl "fell as expected" to 79; both were wrong (the plan counted
+something else, and the 79 includes 48 punctuation-only rows).
 
 ### Examples of `different` (issuer, five per fund; `q_l5_different_examples.sql`; more kinds in `q_l5_examples.sql`)
 - Blue Owl: page "Engage Debtco Ltd." label "Engage Debtco Limited"; "Phoenix Newco, Inc. (dba Parexel)" against "Parexel International, Inc. (dba Parexel)"; "Adenza Group, Inc." against "AxiomSL Group, Inc." (2023-03-31).
@@ -853,6 +854,8 @@ Eleven fund-quarter-parts fell by over 2 points (three new after L4 fix round 1:
 (32.8: 62.9 percent, a label format change the Apollo rule did not follow, not examined further here).
 
 ### Instruments from the label only (`q_l5_label_instrument_only.sql`; refreshed after L4 fix round 1)
+SUPERSEDED for BCRED and HPS by L5 fix round 1 item 1: their label instruments are now withheld, not published (see the end of this section).
+Ares keeps 9 label-sourced instruments (its page rule has an instrument column). The text below is the state before the fix.
 BCRED 24 (was 26), HPS 46 (was 59), Ares 9 instrument values come from the label because the page read none. 59 of the 79 (BCRED 22, HPS 37) sit
 on a cell that holds the rule's separator where the cut was refused (BCRED 22 with the separator inside a bracket, HPS 37 "Cadence - Southwick, Inc.");
 the text after the separator is held in `int_page_name_cell.cell_instrument_tail`. The published value is the label's, source `label`, grade
@@ -886,3 +889,99 @@ untested. L5's models are not changed: they read `issuer_text` and `instrument_t
 - Labels with a stray pipe or doubled space left by parked L3 minor (b): HPS "Club Car Wash ... Preferred Stock 2 |" appears as `label_longer`.
 - Agreement of the cut rows (BCRED, HPS) is no longer by construction since L4 fix round 1: the page cut reads the cell alone and the label is compared with it.
 - No page was read by a person.
+
+### Fix round 1 (L5, 2026-11-28; base ec82aa3e)
+Agreement is consistency, not correctness; no page was read by a person. Where this subsection and the text above differ, this subsection holds.
+
+**Item 1, ruling 19 (owner Q8): the label's instrument is not published where the page rule has no instrument column.**
+Driven by `int_page_name_rule.instrument_column is null` for the rule that read the position, not by a fund (macro `name_two_source`). The label's
+instrument is held in the new model `int_text_name_withheld` (value, label rule, page rule, `cell_tail` from `int_page_name_cell.cell_instrument_tail`,
+`tail_equals_label`); it is not a disagreement (the page has no value), so it has no finding and is not in `int_text_name_held`. A position that no
+page rule read keeps the label fallback; funds with an instrument column keep it (Ares 9 label-sourced instruments, unchanged).
+Rows changed (`q_l5f_withheld.sql`): BCRED 24 and HPS 46 label-sourced instruments are no longer published (70 rows; they were exactly L4's 24 and 46).
+22 of the 24 BCRED and 37 of the 46 HPS carry a held cell tail, and each of those tails equals the label's instrument. The other 2 and 9 have no
+refused cut: the cell prints no separator text at all, and the label's instrument is held without a tail. Test: `int_text_name_withheld_complete` (0).
+
+**Item 2: `checked` is not circular.** `checked` means the page reading equals the label's part. That is informative only if the page reading cannot
+see the label. Evidence: (a) pytest `test_page_name_cell_does_not_read_the_label`: `int_page_name_cell` and `int_page_name_rule` have no label model among
+their ancestors, directly or through macros (with a false-positive guard that the detector does find the label models behind `int_text_name_read`);
+(b) `q_l5f_checked_independent.sql`: on the page-cut rows the page and label disagree in some places, so the cut does not copy the label. BCRED instrument
+1,770 cut rows compared, 1,741 agree, 29 differ; BCRED issuer 1,801, 1,761, 40; HPS instrument 298, 293, 5; HPS issuer 307, 291, 16.
+Counts after the fix round (`q_l5_by_fund.sql`; the issuer and instrument agree / differ and grade counts per fund; checked = agree; every other row
+untested; no row is `matches_few_rows` or `owner` because every page rule is graded untested):
+
+| Fund | Part | Agree (= checked) | Differ | Other grade rows (untested) |
+|---|---|---|---|---|
+| 2554 | issuer | 10,448 | 79 | 79 |
+| 3498 | issuer | 15,369 | 162 | 162 |
+| 7532 | issuer | 7,587 | 435 | 447 |
+| 7750 | issuer | 20,515 | 673 | 676 |
+| 8126 | issuer | 8,346 | 96 | 96 |
+| 2554 | instrument | 10,466 | 12 | 61 |
+| 3498 | instrument | 1,741 | 29 | 60 |
+| 7532 | instrument | 6,523 | 1,312 | 1,491 |
+| 7750 | instrument | 20,819 | 328 | 372 |
+| 8126 | instrument | 293 | 5 | 14 |
+
+(untested = differ + page_only + label_only.) Held rows 3,131 (issuer 1,445, instrument 1,686), findings 29, unchanged by this round.
+
+**Item 3: the basis of the plan's 646.** The plan counted "printed issuer, lowercased and stripped to letters and digits, NOT found as a substring of the
+whole label" (`q_l0_constraints.sql`), all quarters. Recomputed on today's page values against the label as filed (`q_l5f_plan_basis.sql`) it gives
+Blue Owl 220 (the plan's number exactly), Ares 208 (plan 209), Apollo 92 (102), BCRED 57 (93), HPS 13 (22). So the plan's figure is reproduced for the
+funds whose page read has not changed; BCRED and HPS fell because L4 now cuts the dash text out of the issuer. The comparable L5 figure is
+`different` + `page_longer`; it counts more, because a label whose issuer part is a shorter or longer cut of the printed name still contains the printed
+name as a substring and the plan's test could not see it.
+
+| Fund | Plan | Plan measure now (label as filed) | L5 different + page_longer | of which different | All L5 disagreements |
+|---|---|---|---|---|---|
+| Ares 7750 | 209 | 208 | 253 | 134 | 673 |
+| BCRED 3498 | 93 | 57 | 97 | 42 | 162 |
+| Blue Owl 2554 | 220 (199 relabelled) | 220 as filed; 22 after relabels | 23 | 22 | 79 |
+| Apollo 7532 | 102 | 92 | 290 (342 before L3 fix round 2) | 288 | 435 |
+| HPS 8126 | 22 | 13 | 50 (64 before L4 and L3 rounds, 47 of them page_longer) | 9 | 96 |
+
+Blue Owl: the relabels remove 198 of the plan's 220, leaving 22 of the plan's kind (`different` 22). The 79 all-disagreement figure includes 48
+punctuation-only rows and 8 label_longer; it is not a like-for-like fall from 220.
+Apollo (largest gap, 102 against 342 before L3's fix, 290 now; `q_l5f_apollo_groups.sql`): 177 are labels read as a whole because the split could
+not read them (94 `head_brand_not_found`, 78 `head_not_cut`, 5 `part_spans_decoration`); the printed name is a substring of that whole label, so the plan's test
+could not count them. 27 are a label issuer with extra front text (the printed name is the end of it; also invisible to the plan), 6 the front of the
+issuer lost in the label cut (Finco Germany GmbH), 2 the end lost (Gainwell Acquisition), and 78 spelled differently (the plan-comparable kind).
+After removing the 204 the plan could not count, 86 remain against the plan's 102 (92 by the plan's own measure now). The cause is mostly the label split
+(an upstream fault, L6 worklist), not disagreeing names; the 78 spelling differences are real disagreements between the page and the label.
+HPS (22 against 50, of which 41 `page_longer`; `q_l5f_hps_groups.sql`, `q_l5f_hps_small.sql`): 37 rows (18 positions over quarters) are
+"Cadence - Southwick, Inc.": the page refuses the cut (`no_instrument_word`) and prints the whole name as the issuer; the label split cuts the same cell
+at the dash and gives "Cadence". This is an UPSTREAM FAULT in the label split rule (its dash cut has no instrument-word guard, the page cut has one); not
+fixed here. 4 rows are "Aspen Dental Management Inc. (ADMI Corp)" against the label "Aspen Dental Management Inc.": a real disagreement (the page prints a
+bracket the label lacks); not the parked stray-space item. The other 9 are `different` (for example "Global Service GmbH" against "Chartis Group LLC/The"):
+real disagreements between the two sources. None of the 50 is the stray-space item.
+
+**Item 4: one definition of a footnote mark.** `name_norm` now takes the pattern from the seed row `footnote_digit_mark_trailing` through the macro
+`name_mark_pattern()`, on both sides; the older any-position row is no longer used by L5. A bracket inside a name ("Fund (2) Holdings LLC") is kept in the
+published value on both sides and cannot make the page and the label agree. Unit cases x1 (the bracket is kept and agrees) and x2 (page "Fund Holdings
+LLC" against label "Fund (2) Holdings LLC": `different`). Count changes: none (every agree, differ, held and finding count is the same as before the change).
+
+**Item 5: finding ids.** `int_text_name_finding_ids_stable` is structural: it recomputes the id formula, so it shows the id is that function of the group's
+columns and one to one with the group. The evidence that rule rows differing only in id, evidence or dates share one key is the unit test
+`int_text_name_finding_groups_by_rule_key`. New test `int_text_name_finding_keys` (ceiling 0): no held row takes the raw-rule-id fallback of
+the `coalesce` in `int_text_name_finding` (page rule id absent from `int_page_name_rule`, or label rule id absent from the label_split rules and the default).
+Measured 0, so no stable key had to be made for fallback rows.
+
+**Item 6: fan-out.** The same test checks that a page rule id occurs once in `int_page_name_rule` and a label rule id once in the key source (label_split
+rows plus the default, and no rule id is both): 0 duplicates. Positions in findings add up to the held rows (3,131 = 3,131).
+
+**Item 7: the "changed" signal.** The threshold is a var, `name_agreement_drop_points` = 2 (dbt_project.yml, with the reason: the plan's figure, not calibrated).
+The previous quarter is the quarter end three months earlier of the same fund and part (`last_day(report_date - 3 months)`), not the previous row present.
+If that quarter is missing, `prev_share_agree` is null and `changed` is false: a missing quarter is never bridged and a large fall across it is not signalled
+(documented in the model). Unit test `int_text_name_agreement_changed_signal`: a fall of exactly 2.0 is not changed, 2.1 is changed, a missing previous
+quarter is not changed, a rise of 2.1 is not changed. The list (`q_l5_changed.sql`) still has 11 entries (no quarter is missing in the data).
+
+**Item 8: white space, an open owner question.** `name_norm` still makes runs of white space one space, on both sides ("as printed" against collapsing).
+Count of published values it changes (`q_l5f_whitespace.sql`): 112 label parts of issuer or instrument text on published positions contain a run of two
+or more white-space characters, a tab or a line break; 0 page issuer cells (the cell table the page model reads holds none). If the owner wants "as printed",
+those 112 label values would keep the spaces and would then differ from the page's collapsed text. Left as it is.
+
+New or changed tests: units `int_text_name_read_agree_definition` (cases x1, x2), `int_text_name_read_page_has_value_label_has_none` (cases u4, w1, w2),
+`int_text_name_withheld_by_rule_row`, `int_text_name_agreement_changed_signal`; data tests `int_text_name_withheld_complete`, `int_text_name_finding_keys`;
+pytest `test_page_name_cell_does_not_read_the_label` and its false-positive guard.
+What this cannot show, in addition: a withheld instrument is not shown to be wrong, only not published; and whether the page's name or the label's is
+correct in the 78 Apollo and 9 HPS spelling differences.
