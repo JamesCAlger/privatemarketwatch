@@ -33,10 +33,16 @@ with recursive fund_rule as (
         rule_id
         , json_extract_string(parameter, '$.pattern') as pattern
         , from_json(json_extract(parameter, '$.parts'), '["VARCHAR"]') as parts
+        , json_extract_string(parameter, '$.cut.separator') as cut_separator
+        , json_extract_string(parameter, '$.cut.occurrence') as cut_occurrence
+        , json_extract_string(parameter, '$.cut.instrument_words') as cut_words
+        , json_extract_string(parameter, '$.cut.tail_is_name') as cut_tail_is_name
     from {{ ref('stg_reading_rule') }}
     where action = 'label_split'
     union all
-    select rule_id, pattern, ['issuer'] as parts from {{ ref('label_split_default') }}
+    select rule_id, pattern, ['issuer'] as parts, null::varchar as cut_separator, null::varchar as cut_occurrence
+        , null::varchar as cut_words, null::varchar as cut_tail_is_name
+    from {{ ref('label_split_default') }}
 )
 
 , slot as (
@@ -52,6 +58,7 @@ with recursive fund_rule as (
         , h.head_issuer
         , r.pattern
         , r.parts
+        , r.cut_separator, r.cut_occurrence, r.cut_words, r.cut_tail_is_name
         , unnest(range(1, len(r.parts) + 1)) as idx
     from {{ ref('int_label_read') }} h
     join fund_rule r on r.rule_id = h.rule_id
@@ -66,11 +73,19 @@ with recursive fund_rule as (
     from (select *, parts[idx] as r_part from slot) s
 )
 
+, cut_text as (
+    -- a rule with a cut (parameter cut) cuts its issuer text at the separator, with the guard (macro label_dash_cut)
+    {{ label_dash_cut("(select *, grp as txt from group_text)") }}
+)
+
 , named as (
-    -- one row per part before positions: ord keeps the order of the groups; a head becomes up to three rows
-    select accession, context_id, core, rule_id, grade, removed, idx * 10 as ord, part, null::integer as level, grp as text
-    from group_text
+    -- one row per part before positions: ord keeps the order of the groups; a head becomes up to three rows; a cut issuer two
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 as ord, part, null::integer as level, cut_head as text
+    from cut_text
     where part in ('issuer', 'instrument_text', 'rate_text', 'maturity_text') and grp <> ''
+    union all
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 1, 'instrument_text', null::integer, cut_tail
+    from cut_text where part = 'issuer' and cut_tail is not null
     union all
     select accession, context_id, core, rule_id, grade, removed, idx * 10, 'heading_text', 1, head_h1
     from group_text where part = 'head' and head_h1 is not null

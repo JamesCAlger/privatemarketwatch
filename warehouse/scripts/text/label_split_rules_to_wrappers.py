@@ -29,6 +29,10 @@ sys.path.insert(0, WAREHOUSE)
 
 from readings_loader.wrappers import flatten  # noqa: E402
 
+sys.path.insert(0, HERE)
+# One definition of the dash cut guard for the page rule (label_source) and the label rule (label_split): ruling 22.
+from label_source_rules_to_wrappers import CUT_WORDS, TAIL_IS_NAME  # noqa: E402
+
 WRAPPERS = os.path.join(WAREHOUSE, "wrappers")
 CIKS = ["0001287750", "0001803498", "0001812554", "0001837532", "0001838126"]
 ARES, BCRED, BLUE_OWL, APOLLO, HPS = CIKS[0], CIKS[1], CIKS[2], CIKS[3], CIKS[4]
@@ -73,7 +77,10 @@ APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured
                r"|Secured\s+Debt|Common\s+Equity|Preferred\s+Equity|First\s+Lien")
 
 PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)\s*\|\s*(?P<instrument_text>[^|]+?)"
-WHOLE_OR_DASH = r"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?"
+# BCRED, HPS (ruling 22): the pattern is the whole core; the issuer is cut at the separator by the rule's `cut`, with the SAME
+# guard as the page rule: the LAST separator, the tail must hold an instrument word and must not end a company name.
+WHOLE_CORE = r"(?i)(?P<issuer>[^|]+)"
+DASH_CUT = {"separator": " - ", "occurrence": "last", "instrument_words": CUT_WORDS, "tail_is_name": TAIL_IS_NAME}
 
 SRC = "docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2"
 NOT_PROVEN = ("Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the "
@@ -84,17 +91,22 @@ def case(label, **parts):
     return {"label": label, "parts": parts}
 
 
-def head_case(head, h1, h0, issuer, h0_cut):
-    return {"head": head, "h1": h1, "h0": h0, "issuer": issuer, "h0_cut": h0_cut}
+def head_case(head, h1, h0, issuer, h0_cut, known_wrong=False):
+    out = {"head": head, "h1": h1, "h0": h0, "issuer": issuer, "h0_cut": h0_cut}
+    if known_wrong:
+        out["known_wrong"] = True
+    return out
 
 
-def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match, evidence, head_cut=None):
+def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match, evidence, head_cut=None, cut=None):
     out = {"target": "label_split", "action": "label_split",
            "parameter": {"pattern": pattern, "parts": parts, "separators": separators, "format": fmt,
                          "source_grade": "untested", "cases": cases},
            "valid_from": valid_from}
     if head_cut:
         out["parameter"]["head_cut"] = head_cut
+    if cut:
+        out["parameter"]["cut"] = cut
     if valid_to:
         out["valid_to"] = valid_to
     out["evidence"] = evidence + " " + NOT_PROVEN
@@ -102,6 +114,27 @@ def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match,
     out["label_examples_no_match"] = no_match
     return out
 
+
+def _dash_cases():
+    return [
+        case("Jayhawk Holdings, LP - A-2 Common Units", issuer="Jayhawk Holdings, LP", instrument_text="A-2 Common Units"),
+        case("Hercules Borrower, LLC (dba The Vincit Group) - Class A Units",
+             issuer="Hercules Borrower, LLC (dba The Vincit Group)", instrument_text="Class A Units"),
+        case("Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units",
+             issuer="Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)", instrument_text="Class A Units"),
+        case("Kaseya, Inc.", issuer="Kaseya, Inc."),
+        case("Pikes Peak CLO 3", issuer="Pikes Peak CLO 3"),
+        # false positives of the cut: a company name printed with a dash
+        case("Cadence - Southwick, Inc.", issuer="Cadence - Southwick, Inc."),
+        case("Foo - Mezzanine Tranche", issuer="Foo - Mezzanine Tranche"),
+        case("Foo - Common Cause Inc.", issuer="Foo - Common Cause Inc."),
+        case("Foo (Bar - Class A Units)", issuer="Foo (Bar - Class A Units)"),
+        # KNOWN WRONG CUT (a limit, not a pass): a company name with a list word that does not end in a legal form is cut
+        case("Foo - Common Cause", issuer="Foo", instrument_text="Common Cause"),
+    ]
+
+
+DASH_CASES = _dash_cases()
 
 RULES = {
     ARES: [
@@ -149,18 +182,15 @@ RULES = {
              f"2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used."),
     ],
     BCRED: [
-        rule("whole_or_dash", "2022-09-30", "", WHOLE_OR_DASH, ["issuer", "instrument_text"], [" - "],
-             [case("Jayhawk Holdings, LP - A-2 Common Units", issuer="Jayhawk Holdings, LP",
-                   instrument_text="A-2 Common Units"),
-              case("Kaseya, Inc.", issuer="Kaseya, Inc."),
-              case("Pikes Peak CLO 3", issuer="Pikes Peak CLO 3")],
+        rule("whole_or_dash", "2022-09-30", "", WHOLE_CORE, ["issuer"], [" - "], DASH_CASES,
              ["Kaseya, Inc. | Hotel", "Align Precision Group, LLC | Smith and Sons"],
-             f"BCRED's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and "
-             f"the text after it the instrument ({SRC}; production's generic parser). Accepted by controller ruling 14 as "
-             f"unable to detect a format change by itself (a name has no shape to test): the page comparison and the drop "
-             f"in agreement do that. The cut at ' - ' cannot be checked against a printed instrument cell (one cell is "
-             f"printed) and cuts a name that holds ' - ' (Cadence - Southwick, Inc.)."),
-    ],
+             f"BCRED's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer "
+             f"and the text after it the instrument, where that text holds an instrument word and does not end a company name "
+             f"({SRC}; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling "
+             f"14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in "
+             f"label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves "
+             f"less. It cannot detect a format change by itself.",
+             cut=DASH_CUT),    ],
     BLUE_OWL: [
         rule("comma", "2023-03-31", "2026-03-31",
              rf"(?i)(?P<issuer>[^|]+?)(?:\s*,\s*(?P<instrument_text>(?:{BLUE_OWL_PHRASES})\b(?:[^,|]*\b(?:{BLUE_OWL_END})(?:\s+[a-d])?)?|warrants?(?:\s+(?:to|for)\s+[^,|]*)?))?",
@@ -261,23 +291,26 @@ RULES = {
                      # a comma after the brand heading is a separator
                      head_case("Media Astound Broadband, Radiate Holdco, LLC", "Media", "Astound Broadband", "Radiate Holdco, LLC", True),
                      head_case("Software CohnReznick", "Software", "CohnReznick", "CohnReznick", False),
+                     # KNOWN WRONG CUT (the opposite failure of not_a_name, a limit and not a pass): a brand heading shorter than the legal
+                     # name, whose remainder holds an unlisted word, is cut although it begins the name. The case asserts the wrong
+                     # cut. Measured on real labels: tests/baseline_int_label_head_cut_over_cut.sql (6 positions: ODA LLC, Finco
+                     # Germany GmbH, Parent Company LLC).
+                     head_case("Media Smile Brands Inc.", "Media", "Smile", "Brands Inc.", True, known_wrong=True),
                      # the label prints a brand the heading does not, or a different industry: no cut is guessed
                      head_case("Specialty Retail Sketchers Beach Acquisition Bidco LLC", "Specialty Retail", "Skechers", None, False),
                      head_case("Insurance Galway Borrower LLC", "Health Care", "Galway", None, False),
                  ]}),
     ],
     HPS: [
-        rule("whole_or_dash", "2023-03-31", "", WHOLE_OR_DASH, ["issuer", "instrument_text"], [" - "],
-             [case("CG Parent Intermediate Holdings, Inc. - Preferred Shares",
-                   issuer="CG Parent Intermediate Holdings, Inc.", instrument_text="Preferred Shares"),
-              case("Cobham Holdings Inc.", issuer="Cobham Holdings Inc."),
-              case("Pikes Peak CLO 3", issuer="Pikes Peak CLO 3")],
-             ["Cobham Holdings Inc. | First lien", "IXM Holdings, Inc. | Smith and Sons"],
-             f"HPS's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and "
-             f"the text after it the instrument ({SRC}; production's generic parser). Accepted by controller ruling 14 as "
-             f"unable to detect a format change by itself; the page comparison does that. The cut at ' - ' cannot be "
-             f"checked against a printed instrument cell (one cell is printed)."),
-    ],
+        rule("whole_or_dash", "2023-03-31", "", WHOLE_CORE, ["issuer"], [" - "], DASH_CASES,
+             ["Kaseya, Inc. | Hotel", "Align Precision Group, LLC | Smith and Sons"],
+             f"HPS's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer "
+             f"and the text after it the instrument, where that text holds an instrument word and does not end a company name "
+             f"({SRC}; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling "
+             f"14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in "
+             f"label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves "
+             f"less. It cannot detect a format change by itself.",
+             cut=DASH_CUT),    ],
 }
 
 

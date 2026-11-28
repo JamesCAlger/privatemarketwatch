@@ -1269,10 +1269,9 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s+-\\s+(?P<instrument_text>[^|]+?))?",
+        "pattern": "(?i)(?P<issuer>[^|]+)",
         "parts": [
-          "issuer",
-          "instrument_text"
+          "issuer"
         ],
         "separators": [
           " - "
@@ -1281,16 +1280,30 @@
         "source_grade": "untested",
         "cases": [
           {
-            "label": "CG Parent Intermediate Holdings, Inc. - Preferred Shares",
+            "label": "Jayhawk Holdings, LP - A-2 Common Units",
             "parts": {
-              "issuer": "CG Parent Intermediate Holdings, Inc.",
-              "instrument_text": "Preferred Shares"
+              "issuer": "Jayhawk Holdings, LP",
+              "instrument_text": "A-2 Common Units"
             }
           },
           {
-            "label": "Cobham Holdings Inc.",
+            "label": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units",
             "parts": {
-              "issuer": "Cobham Holdings Inc."
+              "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "instrument_text": "Class A Units"
+            }
+          },
+          {
+            "label": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units",
+            "parts": {
+              "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+              "instrument_text": "Class A Units"
+            }
+          },
+          {
+            "label": "Kaseya, Inc.",
+            "parts": {
+              "issuer": "Kaseya, Inc."
             }
           },
           {
@@ -1298,19 +1311,63 @@
             "parts": {
               "issuer": "Pikes Peak CLO 3"
             }
+          },
+          {
+            "label": "Cadence - Southwick, Inc.",
+            "parts": {
+              "issuer": "Cadence - Southwick, Inc."
+            }
+          },
+          {
+            "label": "Foo - Mezzanine Tranche",
+            "parts": {
+              "issuer": "Foo - Mezzanine Tranche"
+            }
+          },
+          {
+            "label": "Foo - Common Cause Inc.",
+            "parts": {
+              "issuer": "Foo - Common Cause Inc."
+            }
+          },
+          {
+            "label": "Foo (Bar - Class A Units)",
+            "parts": {
+              "issuer": "Foo (Bar - Class A Units)"
+            }
+          },
+          {
+            "label": "Foo - Common Cause",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "Common Cause"
+            }
           }
-        ]
+        ],
+        "cut": {
+          "separator": " - ",
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
+        }
       },
       "valid_from": "2023-03-31",
-      "evidence": "HPS's own format on the core text: the whole core is the issuer, or the text before ' - ' is the issuer and the text after it the instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser). Accepted by controller ruling 14 as unable to detect a format change by itself; the page comparison does that. The cut at ' - ' cannot be checked against a printed instrument cell (one cell is printed). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "HPS's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer and the text after it the instrument, where that text holds an instrument word and does not end a company name (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling 14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves less. It cannot detect a format change by itself. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
-        "CG Parent Intermediate Holdings, Inc. - Preferred Shares",
-        "Cobham Holdings Inc.",
-        "Pikes Peak CLO 3"
+        "Jayhawk Holdings, LP - A-2 Common Units",
+        "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units",
+        "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units",
+        "Kaseya, Inc.",
+        "Pikes Peak CLO 3",
+        "Cadence - Southwick, Inc.",
+        "Foo - Mezzanine Tranche",
+        "Foo - Common Cause Inc.",
+        "Foo (Bar - Class A Units)",
+        "Foo - Common Cause"
       ],
       "label_examples_no_match": [
-        "Cobham Holdings Inc. | First lien",
-        "IXM Holdings, Inc. | Smith and Sons"
+        "Kaseya, Inc. | Hotel",
+        "Align Precision Group, LLC | Smith and Sons"
       ]
     },
     {

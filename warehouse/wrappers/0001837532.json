@@ -2096,6 +2096,14 @@
               "h0_cut": false
             },
             {
+              "head": "Media Smile Brands Inc.",
+              "h1": "Media",
+              "h0": "Smile",
+              "issuer": "Brands Inc.",
+              "h0_cut": true,
+              "known_wrong": true
+            },
+            {
               "head": "Specialty Retail Sketchers Beach Acquisition Bidco LLC",
               "h1": "Specialty Retail",
               "h0": "Skechers",

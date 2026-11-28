@@ -139,11 +139,17 @@ _GRADES = ("checked", "matches_few_rows", "untested", "owner")
 _LABEL_SPLIT_KEYS = {"pattern", "parts", "separators", "format", "source_grade", "cases"}
 # Optional key head_cut (loader version 12, text slice L task L3 fix round 2), allowed only where the parts hold `head`:
 #   {"not_a_name": [lower case words], "cases": [{"head": text, "h1": level 1 heading, "h0": level 0 heading or null,
-#                                              "issuer": the issuer the cut gives or null, "h0_cut": whether level 0 is cut off}]}
+#                                              "issuer": the issuer the cut gives or null, "h0_cut": whether level 0 is cut off,
+#                                              optionally "known_wrong": true, the case asserts a cut known to be wrong}]}
 # not_a_name: words (legal forms, generic words) that do not make a company name by themselves; the text left after a level 0
 # heading is cut off only if it holds a word outside the list (macro label_head_cut). The cases are run by the dbt test
 # label_head_cut_cases on the same macro; the loader checks their shape only.
 _HEAD_CUT_KEYS = {"not_a_name", "cases"}
+# Optional key cut (loader version 13, text slice L task L3 fix round 3, controller ruling 22): {separator, occurrence, instrument_words,
+# tail_is_name}, the same object as the label_source cut. The rule's pattern is then the whole core (parts: issuer only); the
+# issuer text is cut at the separator (first or last occurrence) into issuer and instrument_text where the tail holds an instrument
+# word and does not match tail_is_name, and left whole otherwise (a refused cut leaves the tail in the issuer). The cases assert
+# both: they need a case it cuts, one refused for no_instrument_word, one for tail_is_name and one with no separator.
 # cases: [{"label": core text, "parts": {part: its text}}]. The label must fit the pattern and every part the pattern
 # names must equal the case's text (a part the group did not match is left out of "parts"): the cut is asserted, not the fit.
 
@@ -154,9 +160,9 @@ def _label_split(cik, key, entry, e, listed):
         param = json.loads(e.get("parameter") or "")
     except ValueError:
         param = None
-    if not isinstance(param, dict) or (set(param) != _LABEL_SPLIT_KEYS and set(param) != _LABEL_SPLIT_KEYS | {"head_cut"}):
+    if not isinstance(param, dict) or not (_LABEL_SPLIT_KEYS <= set(param) <= _LABEL_SPLIT_KEYS | {"head_cut", "cut"}):
         raise LoadError(f"{cik} {key}: label_split parameter must be an object with exactly "
-                        f"{', '.join(sorted(_LABEL_SPLIT_KEYS))} (and optionally head_cut) in {entry!r}")
+                        f"{', '.join(sorted(_LABEL_SPLIT_KEYS))} (and optionally head_cut, cut) in {entry!r}")
     if e["target"] != "label_split":
         raise LoadError(f"{cik} {key}: a label_split rule has target label_split in {entry!r}")
     if any(e.get(k) for k in _RULE_SELECTORS):
@@ -203,6 +209,10 @@ def _label_split(cik, key, entry, e, listed):
     for sep in seps:
         if sep.strip() and not any(sep.strip() in label for label in listed["label_examples_match"]):
             raise LoadError(f"{cik} {key}: no must-match example holds the separator {sep!r}")
+    if "cut" in param:
+        _check_cut_object(cik, key, entry, param["cut"], "label_split")
+        if parts != ["issuer"]:
+            raise LoadError(f"{cik} {key}: a label_split rule with a cut has the parts [issuer] (the pattern is the whole core) in {entry!r}")
     if "head_cut" in param:
         hc = param["head_cut"]
         if "head" not in parts:
@@ -214,13 +224,15 @@ def _label_split(cik, key, entry, e, listed):
             raise LoadError(f"{cik} {key}: head_cut is {{not_a_name: distinct lower case words, cases}} in {entry!r}")
         hcases = hc["cases"]
         if not isinstance(hcases, list) or not hcases or any(
-                not isinstance(c, dict) or set(c) != {"head", "h1", "h0", "issuer", "h0_cut"}
+                not isinstance(c, dict) or (set(c) - {"known_wrong"}) != {"head", "h1", "h0", "issuer", "h0_cut"}
+                or not isinstance(c.get("known_wrong", False), bool)
                 or not isinstance(c["head"], str) or not isinstance(c["h1"], str) or not isinstance(c["h0_cut"], bool)
                 for c in hcases):
             raise LoadError(f"{cik} {key}: head_cut cases are {{head, h1, h0, issuer, h0_cut}} in {entry!r}")
     cases = param["cases"]
     if not isinstance(cases, list) or not cases:
         raise LoadError(f"{cik} {key}: label_split cases must be a non-empty list in {entry!r}")
+    cut_seen = set()
     for case in cases:
         if (not isinstance(case, dict) or set(case) != {"label", "parts"} or not isinstance(case["label"], str)
                 or not isinstance(case["parts"], dict)):
@@ -229,8 +241,16 @@ def _label_split(cik, key, entry, e, listed):
         if not m:
             raise LoadError(f"{cik} {key}: case {case['label']!r} does not fit the pattern")
         cut = {p: m.group(p) for p in parts if m.group(p) is not None}
+        if "cut" in param:
+            head, tail, refusal, _held = _source_cut(param["cut"], cut["issuer"])
+            if tail is not None:
+                cut = {"issuer": head, "instrument_text": tail}
+            cut_seen.add("cut" if tail is not None else refusal or "no_separator")
         if cut != case["parts"]:
             raise LoadError(f"{cik} {key}: case {case['label']!r} is cut {cut}, the case says {case['parts']}")
+    if "cut" in param and not {"cut", "no_instrument_word", "tail_is_name", "no_separator"} <= cut_seen:
+        raise LoadError(f"{cik} {key}: a label_split rule with a cut needs a case it cuts, a case refused for "
+                        f"no_instrument_word, one refused for tail_is_name and one with no separator (has {sorted(cut_seen)})")
     return fmt, e["valid_from"], e.get("valid_to", "")
 
 
@@ -283,6 +303,29 @@ def _source_cut(cut, text):
     return text, None, refusal, tail
 
 
+def _check_cut_object(cik, key, entry, cut, kind):
+    """The shape of a cut object {separator, occurrence, instrument_words, tail_is_name} (label_source and label_split)."""
+    if not isinstance(cut, dict) or set(cut) != _SOURCE_CUT_KEYS:
+        raise LoadError(f"{cik} {key}: {kind} cut is null or {{{', '.join(sorted(_SOURCE_CUT_KEYS))}}}: {cut!r}")
+    if cut["occurrence"] not in ("first", "last"):
+        raise LoadError(f"{cik} {key}: {kind} cut occurrence must be first or last: {cut['occurrence']!r}")
+    name = cut["tail_is_name"]
+    if not isinstance(name, str) or not name.strip() or _RE2_UNSUPPORTED.search(name):
+        raise LoadError(f"{cik} {key}: {kind} tail_is_name is empty or uses look-around: {name!r}")
+    try:
+        re.compile(name)
+    except re.error as exc:
+        raise LoadError(f"{cik} {key}: {kind} tail_is_name is not a regular expression ({exc})") from None
+    if not isinstance(cut["separator"], str) or not cut["separator"].strip():
+        raise LoadError(f"{cik} {key}: {kind} cut separator is empty in {entry!r}")
+    words = cut["instrument_words"]
+    if not isinstance(words, str) or not words.strip() or _RE2_UNSUPPORTED.search(words):
+        raise LoadError(f"{cik} {key}: {kind} instrument_words is empty or uses look-around: {words!r}")
+    try:
+        re.compile(words)
+    except re.error as exc:
+        raise LoadError(f"{cik} {key}: {kind} instrument_words is not a regular expression ({exc})") from None
+
 def _label_source(cik, key, entry, e):
     """Check one label_source entry (e: its stripped fields). Returns (table_signature, valid_from, valid_to)."""
     try:
@@ -311,28 +354,9 @@ def _label_source(cik, key, entry, e):
         raise LoadError(f"{cik} {key}: label_source source_grade must be one of {', '.join(_GRADES)} in {entry!r}")
     cut = param["cut"]
     if cut is not None:
-        if not isinstance(cut, dict) or set(cut) != _SOURCE_CUT_KEYS:
-            raise LoadError(f"{cik} {key}: label_source cut is null or {{{', '.join(sorted(_SOURCE_CUT_KEYS))}}}: {cut!r}")
-        if cut["occurrence"] not in ("first", "last"):
-            raise LoadError(f"{cik} {key}: label_source cut occurrence must be first or last: {cut['occurrence']!r}")
-        name = cut["tail_is_name"]
-        if not isinstance(name, str) or not name.strip() or _RE2_UNSUPPORTED.search(name):
-            raise LoadError(f"{cik} {key}: label_source tail_is_name is empty or uses look-around: {name!r}")
-        try:
-            re.compile(name)
-        except re.error as exc:
-            raise LoadError(f"{cik} {key}: label_source tail_is_name is not a regular expression ({exc})") from None
+        _check_cut_object(cik, key, entry, cut, "label_source")
         if instr_col is not None:
             raise LoadError(f"{cik} {key}: a label_source rule with a cut has no instrument_column (one cell is printed)")
-        if not isinstance(cut["separator"], str) or not cut["separator"].strip():
-            raise LoadError(f"{cik} {key}: label_source cut separator is empty in {entry!r}")
-        words = cut["instrument_words"]
-        if not isinstance(words, str) or not words.strip() or _RE2_UNSUPPORTED.search(words):
-            raise LoadError(f"{cik} {key}: label_source instrument_words is empty or uses look-around: {words!r}")
-        try:
-            re.compile(words)
-        except re.error as exc:
-            raise LoadError(f"{cik} {key}: label_source instrument_words is not a regular expression ({exc})") from None
     if not e.get("valid_from"):
         raise LoadError(f"{cik} {key}: a label_source rule needs valid_from (a table signature has dates) in {entry!r}")
     if e.get("valid_to") and e["valid_to"] < e["valid_from"]:

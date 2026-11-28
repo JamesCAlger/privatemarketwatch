@@ -163,15 +163,21 @@ vars:
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
-  # has ceiling 0, so `unexplained` is 0 (measured 0; scripts/text/q_l2f2_unexplained.sql lists any).
+  # has ceiling 0, so `unexplained` is 0 (measured 0; scripts/text/q_l2f2_unexplained.sql lists any). L3 fix round 3 (ruling 22): the two dash
+  # funds' rules now cut with the page rule's guard and at the LAST separator: old_dash_cut_new_guard_refuses (BCRED 284, HPS 95, every context,
+  # scripts/text/q_l3f3_old_new.sql) and old_first_dash_new_last_dash (BCRED 30); number_before_dash_kept (HPS) unchanged at its ceiling 4.
   label_split_old_new_max:
     '0001287750':
       old_cut_inside_a_count: 97
     '0001812554':
       new_instrument_phrase_old_lacked: 108
       old_dash_cut_new_keeps_whole: 40
+    '0001803498':
+      old_dash_cut_new_guard_refuses: 284
+      old_first_dash_new_last_dash: 30
     '0001838126':
       number_before_dash_kept: 4
+      old_dash_cut_new_guard_refuses: 95
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -406,6 +412,9 @@ vars:
     # The rebuild check of int_label_part (tests/int_label_part_rebuild.sql): labels with a gap that holds more than separators.
     # 0 since L2 fix round 1 (was 19); a rise is a part that drops text.
     int_label_part_rebuild: 0
+    # The head cut's known wrong issuers (tests/baseline_int_label_head_cut_over_cut.sql): the brand heading begins the legal name but the
+    # remainder holds an unlisted word. Measured 6 (ODA LLC 4, Finco Germany GmbH 1, Parent Company LLC 1; scripts/text/q_l3f3_over_cut.sql).
+    int_label_head_cut_over_cut: 6
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund: label_unparsed_max).
     int_label_unparsed: 235
     # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source

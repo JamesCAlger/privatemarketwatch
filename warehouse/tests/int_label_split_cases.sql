@@ -26,7 +26,11 @@ with expected as (
         ('comma', date '2023-03-31', 'Loan Depot Inc, First lien senior secured loan', true, 'Loan Depot Inc', 'First lien senior secured loan'),
         ('comma', date '2023-03-31', 'Acme Corp, Warrant to purchase up to 1,088,780 units', true, 'Acme Corp, Warrant to purchase up to 1,088,780 units', null),
         ('whole_or_dash', date '2022-09-30', 'Common Spirit Health', true, 'Common Spirit Health', null),
-        ('whole_or_dash', date '2022-09-30', 'Cadence - Southwick, Inc.', true, 'Cadence', 'Southwick, Inc.'),
+        -- ruling 22: the dash rules cut with the page rule's guard: a company name with a dash stays whole, an instrument is cut
+        ('whole_or_dash', date '2022-09-30', 'Cadence - Southwick, Inc.', true, 'Cadence - Southwick, Inc.', null),
+        ('whole_or_dash', date '2023-03-31', 'Cadence - Southwick, Inc.', true, 'Cadence - Southwick, Inc.', null),
+        ('whole_or_dash', date '2023-03-31', 'Hercules Borrower, LLC (dba The Vincit Group) - Class A Units', true, 'Hercules Borrower, LLC (dba The Vincit Group)', 'Class A Units'),
+        ('whole_or_dash', date '2023-03-31', 'Foo - Mezzanine Tranche', true, 'Foo - Mezzanine Tranche', null),
         ('whole_or_dash', date '2023-03-31', 'Loan Depot Inc', true, 'Loan Depot Inc', null),
         ('marker_or_lien', date '2023-03-31', 'Software', false, null, null),
         ('marker_or_lien', date '2023-03-31', 'Software Avetta Artifact Bidco, Inc.', false, null, null)
@@ -36,17 +40,27 @@ with expected as (
     select rule_id, valid_from, json_extract_string(parameter, '$.format') as fmt
         , json_extract_string(parameter, '$.pattern') as pattern
         , from_json(json_extract(parameter, '$.parts'), '["VARCHAR"]') as parts
+        , json_extract_string(parameter, '$.cut.separator') as cut_separator
+        , json_extract_string(parameter, '$.cut.occurrence') as cut_occurrence
+        , json_extract_string(parameter, '$.cut.instrument_words') as cut_words
+        , json_extract_string(parameter, '$.cut.tail_is_name') as cut_tail_is_name
     from {{ ref('stg_reading_rule') }} where action = 'label_split'
 )
-, got as (
+, got0 as (
     select
-        e.*
+        e.*, r.cut_separator, r.cut_occurrence, r.cut_words, r.cut_tail_is_name
         , r.rule_id
         , regexp_full_match(e.label, r.pattern) as got_fits
         , nullif({{ label_group('e.label', 'r.pattern', "coalesce(list_position(r.parts, 'issuer'), 0)") }}, '') as got_issuer
         , nullif({{ label_group('e.label', 'r.pattern', "coalesce(list_position(r.parts, 'instrument_text'), 0)") }}, '') as got_instrument
     from expected e
     left join rule r on r.fmt = e.fmt and r.valid_from = e.valid_from
+)
+, got as (
+    select * exclude (got_issuer, got_instrument, cut_head, cut_tail, txt)
+        , case when cut_separator is not null then cut_head else got_issuer end as got_issuer
+        , case when cut_separator is not null then cut_tail else got_instrument end as got_instrument
+    from ({{ label_dash_cut('(select *, got_issuer as txt from got0)') }})
 )
 select fmt, valid_from, label, fits, got_fits, issuer, got_issuer, instrument, got_instrument
 from got

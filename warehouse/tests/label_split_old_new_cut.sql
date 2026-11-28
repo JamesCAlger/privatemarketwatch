@@ -13,7 +13,7 @@
 --   new_instrument_phrase_old_lacked  old has no instrument and the new instrument text begins with a phrase the old strip did not
 --                                     list: Unsecured facility, Senior convertible notes, Series X units, "Series X  Preferred" and
 --                                     "LLC  Interest" with two spaces
---   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
+--   old_dash_cut_new_guard_refuses    (ruling 22) the old cut at the first ' - ' gave an instrument, the rule's guard (instrument word on the tail,\n--                                     tail not the end of a company name) refuses it: the new issuer is the whole core\n--   old_first_dash_new_last_dash      (ruling 22) the core holds two or more ' - ': the old cut is at the first, the new at the last\n--   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
 -- NOT COMPARED (what RE2 cannot run): an old pattern with look-around is skipped: one fund's issuer_name_strip_re (its row
 -- number alternatives and JV labels), so that fund's old cut here is the generic ' - ' split without the strip; the count of
 -- its contexts is in the baseline doc. The industry placeholder in the head rule's issuer pattern is not run either (that
@@ -91,6 +91,15 @@ with w as (
             when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
                  and strpos(coalesce(seps, ''), ' - ') = 0
                 then 'old_dash_cut_new_keeps_whole'
+            -- stated cause 2b (ruling 22): the old cut was at the first ' - ' and the rule's guard refuses it: the tail holds no instrument word
+            -- or ends a company name, so the new issuer is the whole core and there is no instrument (a name printed with a dash)
+            when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
+                 and strpos(coalesce(seps, ''), ' - ') > 0
+                then 'old_dash_cut_new_guard_refuses'
+            -- stated cause 2c (ruling 22): the core holds two or more ' - '; the old cut is at the first, the new cut at the last
+            when branch = 'dash' and old_instr is not null and new_instr is not null and len(string_split(c, ' - ')) >= 3
+                 and old_issuer is distinct from new_issuer
+                then 'old_first_dash_new_last_dash'
             -- stated cause 3: the new instrument text begins with a phrase the old strip did not list (named below)
             when old_instr is null and new_instr is not null
                  and regexp_matches(new_instr, '(?i)^(?:unsecured\s+facility|senior\s+convertible\s+notes?|series\s+[a-z0-9-]+\s+units?|series\s+[a-z0-9-]+\s{2,}(?:preferred|common)|llc\s{2,}interest)')

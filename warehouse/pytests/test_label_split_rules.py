@@ -324,3 +324,66 @@ def test_head_cut_is_refused_without_a_head_part():
     rule = _with(parameter={"head_cut": HEAD_RULE["parameter"]["head_cut"]})
     with pytest.raises(LoadError):
         _load(rule)
+
+
+# Text slice L task L3 fix round 3 (controller ruling 22): the optional label_split `cut` (loader version 13).
+CUT = {"separator": " - ", "occurrence": "last", "instrument_words": r"(?i)\b(?:class|units?|common)\b",
+       "tail_is_name": r"(?i)\b(?:inc|llc)\.?$"}
+CUT_RULE = {"target": "label_split", "action": "label_split", "evidence": "made up",
+            "parameter": {"pattern": r"(?i)(?P<issuer>[^|]+)", "parts": ["issuer"], "separators": [" - "], "format": "dash",
+                          "source_grade": "untested", "cut": CUT,
+                          "cases": [{"label": "Acme, LP - Class A Units",
+                                     "parts": {"issuer": "Acme, LP", "instrument_text": "Class A Units"}},
+                                    {"label": "Cadence - Southwick, Inc.", "parts": {"issuer": "Cadence - Southwick, Inc."}},
+                                    {"label": "Foo - Common Cause Inc.", "parts": {"issuer": "Foo - Common Cause Inc."}},
+                                    {"label": "Acme Holdings", "parts": {"issuer": "Acme Holdings"}}]},
+            "valid_from": "2023-03-31",
+            "label_examples_match": ["Acme, LP - Class A Units", "Acme Holdings"],
+            "label_examples_no_match": ["Acme | Hotel"]}
+
+
+def test_a_label_split_cut_loads_and_its_cases_assert_the_cut_and_the_refusals():
+    rules, _, _ = _load(CUT_RULE)
+    assert json.loads(rules[0]["parameter"])["cut"]["occurrence"] == "last"
+
+
+@pytest.mark.parametrize("change", [
+    {"cut": dict(CUT, occurrence="middle")},                       # not first or last
+    {"cut": dict(CUT, tail_is_name="")},                           # no name pattern
+    {"cut": dict(CUT, instrument_words=r"(?<!x)Class")},           # look-around
+    {"cut": {k: v for k, v in CUT.items() if k != "separator"}},   # a key missing
+    {"parts": ["issuer", "instrument_text"], "pattern": r"(?i)(?P<issuer>[^|]+?)(?:\s+-\s+(?P<instrument_text>[^|]+?))?"},  # a cut needs the parts [issuer]
+])
+def test_a_label_split_cut_is_refused_when_wrong(change):
+    with pytest.raises(LoadError):
+        _load(_with_cut(**change))
+
+
+def _with_cut(**changes):
+    out = json.loads(json.dumps(CUT_RULE))
+    out["parameter"].update(changes)
+    return out
+
+
+def test_a_label_split_cut_case_must_state_the_cut():
+    rule = _with_cut()
+    rule["parameter"]["cases"][1] = {"label": "Cadence - Southwick, Inc.", "parts": {"issuer": "Cadence", "instrument_text": "Southwick, Inc."}}
+    with pytest.raises(LoadError):
+        _load(rule)
+
+
+def test_a_label_split_cut_needs_a_case_for_each_refusal():
+    rule = _with_cut()
+    rule["parameter"]["cases"] = rule["parameter"]["cases"][:1] + rule["parameter"]["cases"][3:]
+    with pytest.raises(LoadError):
+        _load(rule)
+
+
+def test_the_dash_guard_is_one_definition_for_the_label_rule_and_the_page_rule():
+    # BCRED and HPS: the label_split cut and the label_source cut carry the same words, tail pattern, separator and occurrence
+    for cik in ("0001803498", "0001838126"):
+        wrapper = json.loads((WAREHOUSE / "wrappers" / f"{cik}.json").read_text(encoding="utf-8"))
+        rules = [e for e in wrapper["reading_rules"] if e.get("action") in ("label_split", "label_source")]
+        cuts = {e["action"]: e["parameter"]["cut"] for e in rules if e["parameter"].get("cut")}
+        assert set(cuts) == {"label_split", "label_source"}, cik
+        assert cuts["label_split"] == cuts["label_source"], cik

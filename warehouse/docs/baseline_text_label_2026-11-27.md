@@ -327,6 +327,9 @@ Full build (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27): `PASS=1198 WAR
 `accepted_rules_to_wrappers.py --check` and `label_split_rules_to_wrappers.py --check` report no change. CI fixture build
 passed (`warehouse/ci/run_fixture_build.py`; its labels are covered by no fund rule, so the default applies).
 
+
+**L3 fix round 3 (ruling 22): the dash rules of BCRED and HPS.** Their `label_split` rule no longer cuts at the first ' - ' with no guard (the cut described under `Cadence - Southwick, Inc.` above). It now carries the page rule's guard as data (parameter `cut`: the last separator, an instrument word on the tail, the tail not the end of a company name), one definition shared with the `label_source` rule. Page and label therefore share one heuristic for this cut, so their agreement on it proves less. Counts and cases: section 3, fix round 3.
+
 ## 3. Task L3: the label split (`int_label_read`, `int_label_part`, `int_label_outcome`)
 
 ### What was built
@@ -628,6 +631,66 @@ under `head_brand_not_found` or stay in the issuer; the dash character in the in
 LLC" after a brand) keeps the brand in its issuer; "ODA LLC" and the like are still cut wrong. Agreement with the printed issuer cell
 is consistency, not correctness: no page was read by a person.
 
+### Fix round 3 (2026-11-28): the known over-cuts listed, the opposite failure, the 94, and the dash guard (controller rulings 21 and 22)
+
+**1. The six known wrong issuers are listed by row.** `tests/baseline_int_label_head_cut_over_cut.sql` returns every published position
+whose label was cut at a level 0 (brand) heading although the printed issuer is the brand and the label's issuer put together; ceiling
+`baseline_max.int_label_head_cut_over_cut` = 6 (the reason is in `dbt_project.yml`). The six (`q_l3f3_over_cut.sql`): "Relativity" +
+"ODA LLC" (4 positions, 2023-03-31 and 2023-06-30), "Delivery Hero" + "Finco Germany GmbH" (2024-03-31), "Transportation Insight" +
+"Parent Company, LLC" (2026-06-30). No stated rule tells them from "Verscend" + "Cotiviti, Inc." without reading the page, so they stay
+cut and listed, not unparsed. The test reads the page only to count; the label side still does not.
+
+**2. The opposite failure of the `not_a_name` heuristic, stated and tested.** A brand heading that is shorter than the legal name, with a
+remainder that holds a word the list does not know, is cut although it begins the name. Invented example, now a rule case marked
+`known_wrong` (the case asserts the wrong cut): heading "Smile", label "Media Smile Brands Inc." gives issuer "Brands Inc.". Measured on
+real labels (the brand heading is the front of the printed issuer, the remainder is the label's issuer): **6 positions**, the six above;
+none of the six has a legal-form-only remainder, all hold an unlisted word ("ODA", "Finco", "Parent"). **The heuristic is untested in
+its own right:** its word list is tuned to the remainders measured in `q_l3f2_remainders.sql`, there is no held-out sample, and the
+count above is the only real-label check. A real company name made of listed words only keeps its brand in the issuer (the first
+failure); a real name with an unlisted word after a brand it begins loses its front (this one).
+
+**3. The cost of `head_brand_not_found`, all 94 positions.** The label's issuer for these is the whole core (industry, brand and
+company text together), graded untested; that is weaker than before as a check value: before fix round 2 these labels gave an issuer with
+the brand left in it (usually right up to the brand), now they give nothing that can agree with the printed issuer. The page leads for the
+published issuer, so no published value changed; L5 shows them as label-longer or different, and 94 Apollo labels check nothing until L6
+proposes a rule. Listed in `q_l3f3_brand_not_found.sql` (one row per label) and counted by shape in `q_l3f3_brand_shapes.sql`: 57
+positions (50 distinct labels) where the brand heading is absent from the head ("Health Care Technology eResearchTechnology, Inc." under
+brand "Clario"), 22 (20) where the first word of the heading is in the head and the rest is spelled differently ("Valor VCI Asset Holdings
+2 LLC" under "Valor 2"), 15 (14) where the heading text is in the head but not right after the industry ("Entertainment Chernin
+Entertainment Jagex Janus Bidco Limited" under "Jagex"). The 94 stay unparsed (ruling 21).
+
+**4. The dash rules of BCRED and HPS carry the page rule's guard (ruling 22, amending ruling 14).** Their `label_split` rule is now: the
+pattern is the whole core (parts: issuer), and a new optional parameter `cut` ({separator, occurrence, instrument_words, tail_is_name}, loader
+version 13, the same object as the page rule's `cut`) cuts the issuer at the separator into issuer and instrument only where the tail holds
+an instrument word and does not end a company name. The occurrence is **last**, as in the page rule. The words and the tail pattern are one
+definition in the generator scripts (`CUT_WORDS`, `TAIL_IS_NAME` in `label_source_rules_to_wrappers.py`, imported by
+`label_split_rules_to_wrappers.py`); a pytest (`test_the_dash_guard_is_one_definition_for_the_label_rule_and_the_page_rule`) fails if the two
+wrapper rules differ. The general SQL is macro `label_dash_cut` (no fund literal); the loader checks the cases with the same cut function as
+the page rule. Cases (all in the rule): "Cadence - Southwick, Inc." is one issuer; "Hercules Borrower, LLC (dba The Vincit Group) - Class A
+Units" cuts; "Foo - Mezzanine Tranche", "Foo - Common Cause Inc." and "Foo (Bar - Class A Units)" stay whole; "Box Co-Invest Blocker, LLC -
+(BP Alpha Holdings, L.P.) - Class A Units" cuts at the last dash; "Foo - Common Cause" is a KNOWN WRONG CUT (a list word, no legal-form ending).
+Which dash (`q_l3f3_two_separators.sql`): BCRED 18 published labels hold two or more separators and **first and last give different cuts on
+all 18** ("Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class C Preferred Units": first gives issuer "Box Co-Invest Blocker, LLC"
+and instrument "(BP Alpha Holdings, L.P.) - Class C Preferred Units", which passes the guard but puts the bracketed name in the instrument; last gives the right split); HPS 0.
+
+Labels cut at the dash, published (`q_l3_dash.sql`): BCRED 1,794 of 1,795 to **1,772** of 1,795 (22 refused, plus the tab label);
+HPS 344 of 349 to **307** of 349 (37 refused; the five double-pipe labels are unparsed). The old-against-new test
+(`label_split_old_new_cut`, over every context of the fund, not only published) moves by two new stated reasons: `old_dash_cut_new_guard_refuses`
+(BCRED 284, HPS 95) and `old_first_dash_new_last_dash` (BCRED 30); `number_before_dash_kept` (HPS, ceiling 4) is unchanged; unexplained stays 0.
+Ceilings in `label_split_old_new_max`. L5 for the two funds (before / after; `q_l5_by_fund.sql`): issuer agree / differ BCRED
+15,369 / 162 to **15,407 / 124**, HPS 8,346 / 96 to **8,383 / 59**; instrument BCRED 1,741 / 29 to **1,758 / 12**, HPS 293 / 5 to **293 / 5**;
+held rows 3,131 to 3,039 (issuer 1,445 to 1,370, instrument 1,686 to 1,669); findings 29 (same). Unparsed counts (published) did not move:
+35 / 1 / 5 / 189 / 5. **Page and label now share one heuristic for this cut** (the same words, the same tail pattern, the same separator and
+occurrence), so their agreement on it proves less: a wrong guard is wrong on both sides.
+
+**5.** `pytests/test_label_split_rules.py` now ends with a newline.
+
+**Tests and build.** Full build `PASS=1296 WARN=135 ERROR=0 TOTAL=1431` (start 1296 / 134 / 0 / 1430; the one new warning is
+`baseline_int_label_head_cut_over_cut`, 6); pytest 340 (331 plus nine); CI fixture passed (PASS=91, run before the build). Files touched
+outside L3's own: `label_split_cases` and `int_label_split_cases` (they apply the cut), `label_split_old_new_cut` (two reasons),
+`readings_loader/wrappers.py` (version 13: `cut`, `known_wrong`), the generator script, the two wrapper copies. No L4 or L5 model, test or
+query file was changed.
+
 ## 4. Task L4: the page reading (`int_page_name_rule`, `int_page_name_cell`)
 
 **Agreement with the page is consistency, not correctness. No page was read by a person.** Nothing here shows the printed
@@ -790,6 +853,8 @@ same filer and no page was read by a person.
 
 > **L3 fix round 2 (2026-11-28) moved the Apollo rows of this section** (the label split lost the front of the issuer on 47 positions, and 94 labels whose brand the label does not repeat are now unparsed, see section 3 'Fix round 2'): issuer agree 7,547 to 7,587, differ 475 to 435, different 340 to 288; instrument agree 6,594 to 6,523, differ 1,335 to 1,312, page_only 85 to 179 (94 unparsed labels give no instrument); held 3,194 to 3,131; findings 29 (same). The other four funds did not move. No L4 or L5 model, test or query file was changed; the files read are q_l5_by_fund.sql, q_l5_totals.sql, q_l5_findings.sql, q_l5_latest.sql, q_l5_label_instrument_only.sql and q_l5_changed.sql. Text below this note that quotes the earlier Apollo numbers (the 340 and the examples) is the state before the fix.
 
+> **L3 fix round 3 (2026-11-28, controller ruling 22) moved the BCRED and HPS rows of this section.** The label rule of the two dash funds now cuts with the same guard as the page rule (section 3, fix round 3): issuer agree / differ BCRED 15,369 / 162 to 15,407 / 124, HPS 8,346 / 96 to 8,383 / 59; instrument BCRED 1,741 / 29 to 1,758 / 12, HPS 293 / 5 (same); held 3,131 to 3,039; findings 29 (same). **Page and label now share one heuristic for this cut (the same words, tail pattern, separator and occurrence), so their agreement on it proves less than before.** Files read: `q_l5_by_fund.sql`, `q_l5_totals.sql`, `q_l5_findings.sql`, `q_l5_latest.sql`, `q_l5_label_instrument_only.sql`; no L4 or L5 model, test or query file was changed. Section 4's numbers (the page side) did not move. The sentences below that quote the upstream fault of "Cadence - Southwick, Inc." describe the state before this fix.
+
 ### What was built
 - `int_text_name_read`: one row per (accession, context_id, part, level). Parts `issuer` and `instrument_text` from two sources, the page first;
   the label-only parts (heading_text, rate_text, maturity_text, affiliation_marker, row_number, marker) carried through with source `label`.
@@ -815,12 +880,12 @@ Published positions 63,725 (one issuer row each; 0 with no issuer from either so
 | Fund | Part | Positions | Page source | Label source | Agree | Differ | case | punct | label_longer | page_longer | different | page_only | label_only |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2554 | issuer | 10,527 | 10,527 | 0 | 10,448 | 79 | 0 | 48 | 8 | 1 | 22 | 0 | 0 |
-| 3498 | issuer | 15,531 | 15,531 | 0 | 15,369 | 162 | 10 | 48 | 7 | 55 | 42 | 0 | 0 |
+| 3498 | issuer | 15,531 | 15,531 | 0 | 15,407 | 124 | 10 | 50 | 7 | 15 | 42 | 0 | 0 |
 | 7532 | issuer | 8,034 | 8,032 | 2 | 7,587 | 435 | 20 | 106 | 19 | 2 | 288 | 10 | 2 |
 | 7750 | issuer | 21,191 | 21,188 | 3 | 20,515 | 673 | 15 | 361 | 44 | 119 | 134 | 0 | 3 |
-| 8126 | issuer | 8,442 | 8,442 | 0 | 8,346 | 96 | 17 | 17 | 12 | 41 | 9 | 0 | 0 |
+| 8126 | issuer | 8,442 | 8,442 | 0 | 8,383 | 59 | 17 | 17 | 12 | 4 | 9 | 0 | 0 |
 | 2554 | instrument | 10,527 | 10,527 | 0 | 10,466 | 12 | 2 | 0 | 0 | 0 | 10 | 49 | 0 |
-| 3498 | instrument | 1,801 | 1,801 | 0 | 1,741 | 29 | 0 | 1 | 1 | 1 | 26 | 31 | 0 |
+| 3498 | instrument | 1,801 | 1,801 | 0 | 1,758 | 12 | 0 | 1 | 1 | 1 | 9 | 31 | 0 |
 | 7532 | instrument | 8,014 | 8,014 | 0 | 6,523 | 1,312 | 3 | 1,036 | 177 | 10 | 86 | 179 | 0 |
 | 7750 | instrument | 21,191 | 21,182 | 9 | 20,819 | 328 | 17 | 13 | 4 | 7 | 287 | 35 | 9 |
 | 8126 | instrument | 307 | 307 | 0 | 293 | 5 | 0 | 1 | 0 | 0 | 4 | 9 | 0 |
@@ -829,9 +894,9 @@ Published positions 63,725 (one issuer row each; 0 with no issuer from either so
 (24 label-only rows gone), HPS 353 to 307 (46 gone). They are held in `int_text_name_withheld`. All other cells are unchanged.)
 
 Grades (issuer and instrument together): checked = agree rows (every page rule in the data is graded untested, so no value keeps
-matches_few_rows or owner yet); every other row is untested. Held rows 3,131 (issuer 1,445, instrument 1,686; were 3,194, 1,485, 1,709 before L3 fix round 2, and 3,159, 1,484, 1,675 before L4 fix round 1); findings 29 (were 26) over those 3,194
+matches_few_rows or owner yet); every other row is untested. Held rows 3,039 (issuer 1,370, instrument 1,669; were 3,131, 1,445, 1,686 before L3 fix round 3, and 3,194, 1,485, 1,709 before L3 fix round 2, and 3,159, 1,484, 1,675 before L4 fix round 1); findings 29 (were 26) over those 3,194
 positions, each held row in exactly one (`q_l5_findings.sql`: Blue Owl 5+2, BCRED 5+3, Apollo 4+2, Ares 3+2, HPS 2+1). Agreement at 2026-03-31
-(`q_l5_latest.sql`): issuer 98.96 (Blue Owl), 99.69 (BCRED), 95.32 (Apollo), 97.32 (Ares), 98.40 (HPS); instrument 99.65, 99.13, 81.37, 98.38, 98.28 (Apollo were 94.67 and 81.49 before L3 fix round 2).
+(`q_l5_latest.sql`): issuer 98.96 (Blue Owl), 100.00 (BCRED), 95.32 (Apollo), 97.32 (Ares), 98.77 (HPS); instrument 99.65, 100.00, 81.37, 98.38, 98.28 (BCRED and HPS issuer were 99.69 and 98.40, BCRED instrument 99.13, before L3 fix round 3; Apollo were 94.67 and 81.49 before L3 fix round 2).
 Since L4 fix round 1 the BCRED and HPS cut rows come from the cell alone (ruling 18), so they no longer agree with the label by construction; the
 agree and differ counts above are the compared ones (section 4 fix round 1 and the end of this section).
 
