@@ -169,24 +169,32 @@ vars:
   # before, the brand stayed in the issuer on these labels) + 10 no_fit (money market fund and bank account labels with no lien phrase) + 5 part_spans_decoration (the label holds the
   # marker phrase twice, 'Investment Type Investment Type': int_label cuts the first; L2 fix round 1 cleared the 63 dash cases), HPS 5
   # (double pipe). Keys are ciks.
+  # Final fix wave (2026-11-28, ruling 34): counted on the one published basis, after corrections (int_row_corrected is_published), and by
+  # reason: keyed by cik, then unparsed reason; a position with no printed row adds the suffix _no_page_row to its reason. Old 235 (page
+  # basis, per fund) -> new 285: Apollo 189 -> 239, the 50 head_not_cut_no_page_row being the positions a correction made published whose
+  # label cannot be cut at headings because they have no printed row (their issuer is the whole label: an owner question). A reason with no
+  # key has ceiling 0 (tests/int_label_unparsed_fund_ceiling.sql).
   label_unparsed_max:
-    '0001287750': 35
-    '0001803498': 1
-    '0001812554': 5
-    '0001837532': 189
-    '0001838126': 5
+    '0001287750': {no_fit: 35}
+    '0001803498': {no_fit: 1}
+    '0001812554': {no_fit: 5}
+    '0001837532': {head_not_cut: 80, head_not_cut_no_page_row: 50, head_brand_not_found: 94, no_fit: 10, part_spans_decoration: 5}
+    '0001838126': {no_fit: 5}
   # Text slice L task L7 (2026-11-28): the name flags N6 to N10, failures per fund over all quarters (scripts/text/q_l7_constraint_by_fund.sql),
   # tested by tests/baseline_int_text_name_flags_within_ceiling.sql. A flag blocks nothing and changes no value; a ceiling is the measured
   # count, so a rise is a failure that is new and to be looked at. Keys are constraint names, then ciks.
   #   N6 (debt words, no principal, rate or spread): Blue Owl 2,240 = fair value not above zero (consistent with unfunded commitment lines, not proven: 2,180 of 2,240 have a funded sibling line, 60 do not; in the
   #      commitment table: kept, listed); Ares 41 (35 of them fair value not above zero) and BCRED 18 (Blocker Note 14, Subordinated Notes 4).
+  #      Final fix wave (ruling 29a): a row whose principal, rate and spread facts are all ZERO and whose fair value is not above zero now
+  #      fails (reason only_zero_facts_fair_value_not_positive; listed with the possibly unfunded rows, consistent with, not proven): Ares
+  #      41 -> 448 (+407, all with fair value at or below zero, final review B4). A zero fact on a row with a positive fair value still passes.
   #   N7 (equity words only, a spread on the row): preferred stock, shares and units that carry a spread: Blue Owl 21, BCRED 17, Ares 69, HPS 6.
   #   N8 (carried issuer: label issuer differs): Ares 368 and Apollo 164, the N4 differences on carried positions (listed under N4).
   #   N9 (head is not the headings above): Apollo 180 = head_not_cut 80 + head_brand_not_found 94 + over_cut 6.
   #   N10 (issuer text clean): 0 in every fund.
   name_flag_max:
     N6_debt_instrument_facts:
-      '0001287750': 41
+      '0001287750': 448
       '0001803498': 18
       '0001812554': 2240
       '0001837532': 0
@@ -218,16 +226,32 @@ vars:
   # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
   # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
   # A ceiling above zero needs a reason written here.
+  # Final fix wave (ruling 35): ONE test per hard constraint, each warn with ceiling 0: N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
+  # labels), N2 tests/int_name_corrected_n2.sql on the published basis after corrections (0 of 63,785 positions; it replaces the two page-basis N2
+  # tests), N3 tests/int_text_name_constraint_n3.sql (0 of 63,724 positions with a page issuer or instrument, 1 not applicable). The duplicates
+  # int_label_part_rebuild (it errored: severity error above baseline_max 0), int_text_name_issuer_every_position and int_page_name_carry_source
+  # are removed; the case tests that show each check can fail stay (int_label_part_rebuild_cases, int_text_name_constraint_cases).
   name_hard_max:
     N1_label_rebuild: 0
     N2_issuer_present: 0
     N3_page_part_source: 0
+  # Final fix wave (2026-11-28, ruling 34): positions published after corrections with NO printed row, per fund (int_name_corrected
+  # has_page_row false; tests/int_name_corrected_no_page_row_fund_ceiling.sql). This is the whole gap between the two bases: 63,785 published
+  # after corrections = 63,725 with a printed row + 60. Ares 10 (8 take the issuer from a correction and have no label read; 2 have a label
+  # read, the label typo "Cehntric", equal to production); Apollo 50 (all whole-label issuers, 28 labels). A fund with no key has ceiling 0.
+  name_no_page_row_max:
+    '0001287750': 10
+    '0001837532': 50
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
   # has ceiling 0, so `unexplained` is 0 (measured 0; scripts/text/q_l2f2_unexplained.sql lists any). L3 fix round 3 (ruling 22): the two dash
   # funds' rules now cut with the page rule's guard and at the LAST separator: old_dash_cut_new_guard_refuses (BCRED 284, HPS 95, every context,
   # scripts/text/q_l3f3_old_new.sql) and old_first_dash_new_last_dash (BCRED 30); number_before_dash_kept (HPS) unchanged at its ceiling 4.
+  # Final fix wave (ruling 23 D1): old_dash_cut_new_guard_refuses is split by the guard's two causes (scripts/text/q_lf_label_refusals.sql):
+  # _no_instrument_word (the tail after the last ' - ' holds no instrument word) BCRED 13, HPS 95; _tail_is_name (the tail ends a company
+  # name) BCRED 271, of which 229 contexts (52 labels) are real instruments ending in a legal form ("... Units Emerald JV LP"): a known wrong
+  # non-cut, all 229 unpublished, 0 published (case in tests/int_label_split_cases.sql). Old 284 + 95 = new 13 + 271 + 95.
   label_split_old_new_max:
     '0001287750':
       old_cut_inside_a_count: 97
@@ -235,11 +259,12 @@ vars:
       new_instrument_phrase_old_lacked: 108
       old_dash_cut_new_keeps_whole: 40
     '0001803498':
-      old_dash_cut_new_guard_refuses: 284
+      old_dash_cut_new_guard_refuses_no_instrument_word: 13
+      old_dash_cut_new_guard_refuses_tail_is_name: 271
       old_first_dash_new_last_dash: 30
     '0001838126':
       number_before_dash_kept: 4
-      old_dash_cut_new_guard_refuses: 95
+      old_dash_cut_new_guard_refuses_no_instrument_word: 95
   # cmp_name floor (text slice L task L9): a text shorter than this many letters and digits cannot explain a difference. Four keeps
   # "Units" and "SOFR"-length parts and refuses a one-letter remainder ("Term Loan A" against "Term Loan") or a two-letter label part.
   cmp_name_min_chars: 4
@@ -249,22 +274,24 @@ vars:
   # number lowered with a reason. Every number is the measured count: nothing was widened to keep not_yet_explained small. The rows of
   # not_yet_explained, old_wrong and production_cuts_where_page_rule_refuses are listed in docs/l9_*.csv. empty_in_production counts the
   # rows with a warehouse value and no production value (no cause).
+  # Final fix wave (2026-11-28, ruling 34): the cause malformed_label is renamed warehouse_whole_label_no_page_row (the position has no
+  # printed row and this layer's issuer is the whole label); same rows, same numbers (one fund 50 issuer + 49 instrument rows).
   cmp_name_max:
     '0001287750':
-      issuer: {convention: 213, empty_in_production: 0, malformed_label: 0, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 140, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 19, empty_in_production: 0, malformed_label: 0, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 3, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 249, production_keeps_row_number_or_marker: 6724, warehouse_from_correction: 0}
+      issuer: {convention: 213, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 140, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 19, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 3, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 249, production_keeps_row_number_or_marker: 6724, warehouse_from_correction: 0}
     '0001803498':
-      issuer: {convention: 89, empty_in_production: 0, malformed_label: 0, not_yet_explained: 1, old_wrong: 17, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 34, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 0, empty_in_production: 22, malformed_label: 0, not_yet_explained: 0, old_wrong: 16, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 2, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 10, production_keeps_row_number_or_marker: 13, warehouse_from_correction: 0}
+      issuer: {convention: 89, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 17, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 34, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 0, empty_in_production: 22, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 16, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 2, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 10, production_keeps_row_number_or_marker: 13, warehouse_from_correction: 0}
     '0001812554':
-      issuer: {convention: 121, empty_in_production: 0, malformed_label: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 9, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 5, empty_in_production: 0, malformed_label: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
+      issuer: {convention: 121, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 9, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 5, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
     '0001837532':
-      issuer: {convention: 56, empty_in_production: 0, malformed_label: 50, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 47, production_keeps_label: 10, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 9, empty_in_production: 0, malformed_label: 49, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 147, production_instrument_keeps_rate_text: 6823, production_keeps_heading_text: 0, production_keeps_label: 17, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      issuer: {convention: 56, empty_in_production: 0, warehouse_whole_label_no_page_row: 50, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 47, production_keeps_label: 10, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 9, empty_in_production: 0, warehouse_whole_label_no_page_row: 49, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 147, production_instrument_keeps_rate_text: 6823, production_keeps_heading_text: 0, production_keeps_label: 17, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
     '0001838126':
-      issuer: {convention: 129, empty_in_production: 0, malformed_label: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 1, empty_in_production: 0, malformed_label: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
+      issuer: {convention: 129, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 1, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -496,14 +523,16 @@ vars:
     # part (issuer or instrument_text) of int_label_part. A guard: 0 since L2 fix round 1 (patterns on the core text); a rise is a
     # pattern that cuts a held number off its name.
     int_label_part_held_number_outside_name: 0
-    # The rebuild check of int_label_part (tests/int_label_part_rebuild.sql): labels with a gap that holds more than separators.
-    # 0 since L2 fix round 1 (was 19); a rise is a part that drops text.
-    int_label_part_rebuild: 0
     # The head cut's known wrong issuers (tests/baseline_int_label_head_cut_over_cut.sql): the brand heading begins the legal name but the
     # remainder holds an unlisted word. Measured 6 (ODA LLC 4, Finco Germany GmbH 1, Parent Company LLC 1; scripts/text/q_l3f3_over_cut.sql).
     int_label_head_cut_over_cut: 6
-    # Published labels a fund rule covers and no rule reads, total over the five funds (per fund: label_unparsed_max).
-    int_label_unparsed: 235
+    # Published labels a fund rule covers and no rule reads, total over the five funds (per fund and reason: label_unparsed_max).
+    # Final fix wave: on the published basis after corrections, 235 -> 285 (+50 positions with no printed row, see label_unparsed_max).
+    int_label_unparsed: 285
+    # Final fix wave (ruling 34): positions a correction made published, with no printed row, whose issuer is the whole label
+    # (tests/baseline_int_name_corrected_whole_label_no_page_row.sql). Measured 50 (one fund, 28 labels, 2023-03-31 to 2026-06-30). An owner
+    # question: publish the whole label, or leave the name empty until that fund's rule reads the label.
+    int_name_corrected_whole_label_no_page_row: 50
     # Text slice L task L6 (2026-11-28): the listing kinds of the name worklist (tests/baseline_int_text_name_listings.sql), positions per kind,
     # measured by scripts/text/q_l6_worklist.sql: page cuts refused 59 (BCRED 22, HPS 37), published positions of a cutting page rule whose page
     # and label instruments differ 17 (BCRED 12, HPS 5), over-cut issuers 6, known-wrong rule cases 1 (cases, not positions). A rise is a new

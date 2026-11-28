@@ -3,7 +3,9 @@
 -- loader checks them with Python re; this test checks them with DuckDB (RE2), the engine that runs: the label fits, and every
 -- part the rule names equals the case's text. Core texts are what int_label_read hands the rule: the label with the row number,
 -- affiliation segment and marker already cut out (controller ruling 13), so a held number such as "Pikes Peak CLO 3" is in the
--- issuer. A rule with a cut (parameter cut, ruling 22) has its issuer cut at the separator with the guard (macro label_dash_cut, the same\n-- as int_label_part) before the parts are compared, so its cases assert the cut and the refusals. A rule with no case fails here\n-- (also in the loader). Ceiling 0.
+-- issuer. A rule with a cut (parameter cut, ruling 22) has its issuer cut at the separator with the guard (macro label_dash_cut, the same
+-- as int_label_part) before the parts are compared, so its cases assert the cut and the refusals. A rule with no case fails here
+-- (also in the loader). Ceiling 0.
 with r as (
     select rule_id, cik, json_extract_string(parameter, '$.pattern') as pattern
         , json_extract_string(parameter, '$.cut.separator') as cut_separator

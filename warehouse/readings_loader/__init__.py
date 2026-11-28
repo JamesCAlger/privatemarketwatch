@@ -35,6 +35,15 @@ import hashlib
 # JSON. Rows and ids of every existing rule are unchanged.
 # 11: text slice L task L4 fix round 1. The label_source cut parameter gains occurrence and tail_is_name (the cut reads the cell alone,
 # controller ruling 18) and a cut rule's cases gain tail and refusal. Only label_source rule rows change (their parameter, so their ids).
+# 12: text slice L task L3 fix round 2 (controller ruling 20). A label_split parameter may hold the optional key head_cut ({not_a_name,
+# cases}), allowed only where the rule's parts hold `head`: the head is cut at the printed headings (macro label_head_cut); the loader
+# checks the shape of the cases, the dbt test label_head_cut_cases runs them. Only the rule that gains head_cut changes (its parameter, so
+# its id).
+# 13: text slice L task L3 fix round 3 (controller ruling 22). A label_split parameter may hold the optional key cut ({separator,
+# occurrence, instrument_words, tail_is_name}, the same object as the label_source cut, checked by one function); a rule with a cut has
+# the parts [issuer] and its cases must show a cut, a refusal for no_instrument_word, one for tail_is_name and one with no separator.
+# head_cut cases may carry known_wrong: true (the case asserts a cut known to be wrong). Only the rules that gain a cut change (their
+# parameter, so their ids).
 LOADER_VERSION = "13"
 
 RULE_COLUMNS = [

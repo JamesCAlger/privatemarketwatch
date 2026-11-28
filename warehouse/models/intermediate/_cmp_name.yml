@@ -38,7 +38,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['convention', 'warehouse_from_correction', 'production_corrected', 'malformed_label',
+                values: ['convention', 'warehouse_from_correction', 'production_corrected', 'warehouse_whole_label_no_page_row',
                          'production_keeps_row_number_or_marker', 'production_keeps_heading_text',
                          'production_instrument_keeps_rate_text', 'production_keeps_label',
                          'production_instrument_keeps_label_tail', 'old_wrong',
@@ -64,9 +64,10 @@ unit_tests:
       ("Beta Holdings LLC" against "Beta Holding LLC") are NOT convention (not_yet_explained). w1 warehouse_from_correction
       (status corrected); w2 the same texts with status read are not. p1 production_corrected (production's corrected_fields
       names issuer_name and its value is not the read value); p2 a corrected field that is another one is not; p3 production
-      names the field but its value IS the read value: not. m1 malformed_label (label unparsed, the value is the whole-label
-      fallback and production's value is a part of the whole label); m2 an unparsed label whose value comes from the page is not;
-      m3 an unparsed label with a whole-label value and a production value UNRELATED to it is not (not_yet_explained). r1
+      names the field but its value IS the read value: not. m1 warehouse_whole_label_no_page_row (final fix wave: the position has
+      no printed row, status no_page_row, and its issuer is the whole label, reason no_page_row_whole_label); m2 an unparsed label
+      whose value comes from the page is not; m3 FALSE POSITIVE: an unparsed label read whole on a position WITH a printed row
+      (status read, no such reason) is not (not_yet_explained). r1
       production keeps the label's row number; r2 production's number is not the label's; r3 production keeps the label's own
       marker; r4 a longer name; r5 another marker than the label's; r6 "11" against the row number "1" is NOT the row number
       (the number must be the whole rest). h1 production keeps the brand heading; h2 another prefix is not. k1 production keeps
@@ -75,8 +76,9 @@ unit_tests:
       and production's issuer is a strict prefix ending at a punctuation character; o2 a longer name that continues with another
       word is NOT old_wrong; o3 the cell has no separator: not old_wrong; o4 the same as o1 but the page rule REFUSED the cut:
       production_cuts_where_page_rule_refuses, not old_wrong. x1 empty_in_production: no cause. y1 empty_here with no label
-      problem: not_yet_explained; y2 empty_here where the label is unparsed and production's value is a part of it:
-      malformed_label; y3 the same with an unrelated production value: not_yet_explained. The instrument rows are both_empty.
+      problem: not_yet_explained; y2 FALSE POSITIVE: empty_here where the label is unparsed and production's value is a part of
+      it is NOT warehouse_whole_label_no_page_row (this layer publishes no whole label there; the old malformed_label took it):
+      not_yet_explained; y3 the same with an unrelated production value: not_yet_explained. The instrument rows are both_empty.
       z1 a row on this side only, z2 an unpublished row and z3 a row of an excluded quarter are not compared.
     model: cmp_name
     given:
@@ -126,7 +128,8 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, vr as value_read, src as source_read, st as status,
-                 null::varchar as correction_id, pv as page_value, null::boolean as differs_from_page
+                 null::varchar as correction_id, pv as page_value, null::boolean as differs_from_page,
+                 case when st = 'no_page_row' then 'no_page_row_whole_label' end as reason
           from (values
             ('e1', 'Alpha Corp', 'Alpha Corp', 'page', 'read', 'Alpha Corp'), ('v1', 'ACME Corp', 'ACME Corp', 'page', 'read', 'ACME Corp'),
             ('v2', 'Smith & Sons, Inc.', 'Smith & Sons, Inc.', 'page', 'read', 'Smith & Sons, Inc.'),
@@ -136,7 +139,7 @@ unit_tests:
             ('w2', 'Gamma Inc', 'Gamma Inc', 'page', 'read', 'Gamma Inc'),
             ('p1', 'Delta Corp', 'Delta Corp', 'page', 'read', 'Delta Corp'), ('p2', 'Delta Corp', 'Delta Corp', 'page', 'read', 'Delta Corp'),
             ('p3', 'Delta Corp', 'Delta Corporation', 'page', 'read', 'Delta Corp'),
-            ('m1', 'Hotel X Investment Type Foo Fund LP', 'Hotel X Investment Type Foo Fund LP', 'label', 'read', null),
+            ('m1', 'Hotel X Investment Type Foo Fund LP', 'Hotel X Investment Type Foo Fund LP', 'label', 'no_page_row', null),
             ('m2', 'Iris Fund LP', 'Iris Fund LP', 'page', 'read', 'Iris Fund LP'),
             ('m3', 'Hotel Y Whole Label', 'Hotel Y Whole Label', 'label', 'read', null),
             ('r1', 'Delta Co', 'Delta Co', 'page', 'read', 'Delta Co'), ('r2', 'Delta Co', 'Delta Co', 'page', 'read', 'Delta Co'),
@@ -197,7 +200,7 @@ unit_tests:
         - {accession: A, context_id: p1, field: issuer, result: differ, cause: production_corrected}
         - {accession: A, context_id: p2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: p3, field: issuer, result: differ, cause: not_yet_explained}
-        - {accession: A, context_id: m1, field: issuer, result: differ, cause: malformed_label}
+        - {accession: A, context_id: m1, field: issuer, result: differ, cause: warehouse_whole_label_no_page_row}
         - {accession: A, context_id: m2, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: m3, field: issuer, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: r1, field: issuer, result: differ, cause: production_keeps_row_number_or_marker}
@@ -217,7 +220,7 @@ unit_tests:
         - {accession: A, context_id: o4, field: issuer, result: differ, cause: production_cuts_where_page_rule_refuses}
         - {accession: A, context_id: x1, field: issuer, result: empty_in_production, cause: null}
         - {accession: A, context_id: y1, field: issuer, result: empty_here, cause: not_yet_explained}
-        - {accession: A, context_id: y2, field: issuer, result: empty_here, cause: malformed_label}
+        - {accession: A, context_id: y2, field: issuer, result: empty_here, cause: not_yet_explained}
         - {accession: A, context_id: y3, field: issuer, result: empty_here, cause: not_yet_explained}
         - {accession: A, context_id: e1, field: instrument_text, result: both_empty, cause: null}
         - {accession: A, context_id: v1, field: instrument_text, result: both_empty, cause: null}
@@ -266,8 +269,9 @@ unit_tests:
       instrument cut early (the issuer row is old_wrong too); ow2 another text before the separator is NOT; ow5 the same shape as
       ow1 but the page rule REFUSED the cut: production_cuts_where_page_rule_refuses on both rows. ow3 old_wrong instrument begins
       with the label's affiliation phrase (and the row number); ow4 the same phrase with another instrument is NOT. wh1
-      production_instrument_is_withheld_label (empty_here); wh2 another text is NOT. mi1 empty_here with an unparsed label and a
-      production value that is part of the whole label: malformed_label; mi2 an unrelated production value is NOT. em1
+      production_instrument_is_withheld_label (empty_here); wh2 another text is NOT. mi1 empty_here on a position with no printed
+      row whose issuer is the whole label (issuer row reason no_page_row_whole_label): warehouse_whole_label_no_page_row; mi2 FALSE
+      POSITIVE: the same unparsed label on a position whose issuer row has no such reason is NOT (not_yet_explained). em1
       empty_in_production: no cause. The issuer rows are equal ("Co"), except ow1, ow2 and ow5.
     model: cmp_name
     given:
@@ -307,8 +311,11 @@ unit_tests:
       - input: ref('int_name_corrected')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, fld as field, v as value, v as value_read, 'page' as source_read, 'read' as status,
-                 null::varchar as correction_id, v as page_value, null::boolean as differs_from_page
+          select 'A' as accession, ctx as context_id, fld as field, v as value, v as value_read,
+                 case when ctx = 'mi1' then 'label' else 'page' end as source_read,
+                 case when ctx = 'mi1' then 'no_page_row' else 'read' end as status,
+                 null::varchar as correction_id, case when ctx <> 'mi1' then v end as page_value, null::boolean as differs_from_page,
+                 case when ctx = 'mi1' and fld = 'issuer' then 'no_page_row_whole_label' end as reason
           from (values
             ('c1', 'issuer', 'Co'), ('i1', 'issuer', 'Co'), ('i2', 'issuer', 'Co'), ('t1', 'issuer', 'Co'), ('t2', 'issuer', 'Co'),
             ('t3', 'issuer', 'Co'), ('ow1', 'issuer', 'Box - (BP Alpha)'), ('ow2', 'issuer', 'Box - (BP Alpha)'), ('ow3', 'issuer', 'Co'),
@@ -403,7 +410,7 @@ unit_tests:
         - {accession: A, context_id: ow4, field: instrument_text, result: differ, cause: not_yet_explained}
         - {accession: A, context_id: wh1, field: instrument_text, result: empty_here, cause: production_instrument_is_withheld_label}
         - {accession: A, context_id: wh2, field: instrument_text, result: empty_here, cause: not_yet_explained}
-        - {accession: A, context_id: mi1, field: instrument_text, result: empty_here, cause: malformed_label}
+        - {accession: A, context_id: mi1, field: instrument_text, result: empty_here, cause: warehouse_whole_label_no_page_row}
         - {accession: A, context_id: mi2, field: instrument_text, result: empty_here, cause: not_yet_explained}
         - {accession: A, context_id: em1, field: instrument_text, result: empty_in_production, cause: null}
         - {accession: A, context_id: rn1, field: instrument_text, result: differ, cause: production_keeps_row_number_or_marker}

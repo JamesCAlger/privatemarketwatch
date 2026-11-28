@@ -31,7 +31,9 @@
 --   no_op     already_absent         a withdrawal of a name the read does not hold
 --   applied   (reason empty)         a withdrawal of a name the read holds
 --   no_op     reproduced_by_read     the correction agrees with the read value (difference_kind agree). The correction changes nothing
---                                    and is retirable: the page-led read gives its value without it
+--                                    here: the page-led read gives its value without it. Reproduced is consistency, not a reason to
+--                                    retire the correction (final fix wave, F4): on 2026-11-28 only 49 of the 549 rest on a checked read
+--                                    (page and label agree); 500 rest on untested page reads only. Production still applies them.
 --   A correction the read does not reproduce is applied (a correction is an explicit instruction for that position); it carries ONE
 --   reason, the first that holds in this order (owner ruling 30 and the owner decision on withheld instruments):
 --   applied   instrument_withheld    the read withholds the instrument of this position (the label has one, the page rule has no
@@ -45,6 +47,10 @@
 --                                    correction is not this class
 --   applied   (reason empty)         any other: the correction differs from the read value, or the read has none
 --   The corrected value of every applied row can differ from the page (int_name_corrected lists each one).
+-- outcome_key on a rejected application (final fix wave, F8): int_correction_application can reject a correction this model decided
+-- (reason target_not_position: 2 on 2026-11-28, the target context is not a position after corrections). This model, which does not see
+-- the position set, still shows applied| for those 2. Not a value error: int_name_corrected takes only applications with outcome applied,
+-- so neither sets a name; read the application's outcome, not this key, for what was applied.
 -- Several targets of one correction (a label text that names several contexts of the filing): each is decided on its own
 -- context, as production sets every matching row (pipeline/unified_holdings.py lines 2399-2405 and 2452).
 -- Agreement with the read or the label is consistency, not correctness: they and a typed correction can all be wrong, and no page was

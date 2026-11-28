@@ -17,7 +17,8 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # Text slice L task L8: the name correction models (int_correction_name, int_name_corrected) are downstream of the read, so the read may not
 # depend on them either (nor on int_correction_screen, which reads stg_correction's name rows only through them).
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected)$")
-# Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
+# Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
+# too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
                  "int_page_name_cell", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
                  "int_text_name_agreement", "int_text_name_withheld",
@@ -162,6 +163,74 @@ def test_page_name_cell_does_not_read_the_label():
     graph = _graph()
     assert _ancestors(graph, "int_page_name_cell") & LABEL_MODELS == set()
     assert _ancestors(graph, "int_page_name_rule") & LABEL_MODELS == set()
+
+
+# Final fix wave (F3): the LABEL side's independence from the page. `checked` means the page's reading equals the label's part; the page
+# side cannot see the label (test above). The label side reads page data in exactly three places, each a ruling, and never the page NAME
+# models (the printed issuer or instrument):
+#   int_label          int_page_position, int_page_cell_column  ruling 11: the own row's text cells, only to keep a trailing number the page
+#                                                               prints ("Pikes Peak CLO 3"); int_page_position for the printed row
+#   int_label_read     int_position_heading                     ruling 3: the printed headings above the position are the head rule's cut
+#                                                               points. So a `checked` issuer of a fund whose labels are cut at headings is
+#                                                               not independent of the page: the cut point came from it
+#   int_label_outcome  int_page_position                        is_published (the scope of the unparsed ceilings)
+#   int_label_part     none
+PAGE_PREFIXES = ("int_page_", "int_position_heading")
+LABEL_SIDE_ALLOWED = {
+    "int_label": {"int_page_position", "int_page_cell_column"},
+    "int_label_read": {"int_position_heading"},
+    "int_label_outcome": {"int_page_position"},
+    "int_label_part": set(),
+}
+
+
+def _is_page(name):
+    return name.startswith(PAGE_PREFIXES)
+
+
+def _label_side_problems(graph):
+    """For each label model: a direct parent that is a page model, or that has a page model above it (a model in between), and is not on
+    the model's allow-list; and any int_page_name_* model among all its ancestors."""
+    label_side = set(LABEL_SIDE_ALLOWED)
+    problems = []
+    for model, allowed in sorted(LABEL_SIDE_ALLOWED.items()):
+        for parent in sorted(graph.get(model, ())):
+            if parent in label_side:
+                continue
+            reaches_page = _is_page(parent) or any(_is_page(a) for a in _ancestors(graph, parent))
+            if reaches_page and parent not in allowed:
+                problems.append((model, parent))
+        for a in sorted(_ancestors(graph, model)):
+            if a.startswith("int_page_name_"):
+                problems.append((model, a))
+    return problems
+
+
+def test_label_side_reads_the_page_only_where_a_ruling_allows():
+    graph = _graph()
+    assert set(LABEL_SIDE_ALLOWED) <= set(graph)
+    assert _label_side_problems(graph) == []
+    # the allow-list is not wider than the code: every allowed page model is really read
+    for model, allowed in LABEL_SIDE_ALLOWED.items():
+        assert allowed <= graph[model], (model, sorted(allowed - graph[model]))
+
+
+def test_the_label_side_check_bites():
+    # toy graphs: a label model that reads a page name model directly, one that reaches the page through a model in between, and one that
+    # reads an allowed page model (no problem); a page name model two steps up is caught too
+    toy = {
+        "int_label": {"int_page_position", "int_page_cell_column"},
+        "int_label_read": {"int_label", "int_position_heading", "int_page_name_cell"},
+        "int_label_part": {"int_label_read", "x"},
+        "x": {"int_page_cell"},
+        "int_label_outcome": {"int_label_part", "int_page_position"},
+    }
+    found = _label_side_problems(toy)
+    assert ("int_label_read", "int_page_name_cell") in found
+    assert ("int_label_part", "x") in found
+    assert ("int_label_part", "int_page_name_cell") in found  # through int_label_read
+    assert not any(m == "int_label" for m, _ in found)
+    assert not any(p in ("int_page_position", "int_position_heading", "int_page_cell_column") for _, p in found)
 
 
 def test_the_independence_check_sees_a_label_dependency():

@@ -1,4 +1,4 @@
--- Text slice L task L3: the real label_split rules (stg_reading_rule, from the wrapper copies) on 14 invented labels, to
+-- Text slice L task L3: the real label_split rules (stg_reading_rule, from the wrapper copies) on 18 labels (invented, and one real known-wrong case), to
 -- show what they cut and what they do not. A rule is named by its format and first date (no fund is named in a test):
 -- 'comma' from 2022-09-30 (the one whose instrument must hold an instrument word), 'comma' from 2023-03-31 (instrument
 -- starts with a listed word, optional), 'whole_or_dash' from 2022-09-30 and from 2023-03-31, 'marker_or_lien' from
@@ -32,6 +32,10 @@ with expected as (
         ('whole_or_dash', date '2023-03-31', 'Hercules Borrower, LLC (dba The Vincit Group) - Class A Units', true, 'Hercules Borrower, LLC (dba The Vincit Group)', 'Class A Units'),
         ('whole_or_dash', date '2023-03-31', 'Foo - Mezzanine Tranche', true, 'Foo - Mezzanine Tranche', null),
         ('whole_or_dash', date '2023-03-31', 'Loan Depot Inc', true, 'Loan Depot Inc', null),
+        -- KNOWN WRONG NON-CUT (final fix wave, ruling 23 D1; a limit, not a pass): a real instrument that ends in a legal form ("A2 Units
+        -- Emerald JV LP") is refused by tail_is_name, so the whole label stays the issuer. Measured 229 such contexts of one rule, all
+        -- unpublished, 0 published (scripts/text/q_lf_label_refusals.sql). The row asserts the wrong reading so that a change shows.
+        ('whole_or_dash', date '2022-09-30', 'AGI Group Holdings LP - A2 Units Emerald JV LP', true, 'AGI Group Holdings LP - A2 Units Emerald JV LP', null),
         ('marker_or_lien', date '2023-03-31', 'Software', false, null, null),
         ('marker_or_lien', date '2023-03-31', 'Software Avetta Artifact Bidco, Inc.', false, null, null)
     ) t(fmt, valid_from, label, fits, issuer, instrument)

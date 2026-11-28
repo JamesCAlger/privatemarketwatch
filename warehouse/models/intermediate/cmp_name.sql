@@ -6,7 +6,8 @@
 -- does). The positions published in the warehouse and not here are of three kinds: published on one side only (cmp_row_set side new_only),
 -- in a quarter production has no rows for (cmp_excluded_quarter), and other (0 today). Counts per fund: scripts/text/q_l9_basis.sql and
 -- baseline section 9 (over the five funds, 2026-11-28: 63,785 positions published in the warehouse, 60,737 in the
--- comparison, 33 published on one side only, 3,015 in excluded quarters, 0 other). Production is the comparison side only: nothing here changes a value of the text read. This model sits
+-- comparison, 33 published on one side only, 3,015 in excluded quarters, 0 other). 63,785 is the one published basis for names (after
+-- corrections, final fix wave): 63,725 positions with a printed row plus 60 a correction made published with none. Production is the comparison side only: nothing here changes a value of the text read. This model sits
 -- OUTSIDE the text read (it reads production through stg_holdings); no model of the read may depend on it
 -- (tests: pytests/test_text_models_no_production.py).
 -- Field pairs (this layer, int_name_corrected.value -> production, stg_holdings):
@@ -56,11 +57,12 @@
 --   production_instrument_is_withheld_label  empty_here only: this layer holds no instrument (the page rule has no instrument column and
 --                               the cell gives none, owner Q8) and production's instrument equals the label's instrument that
 --                               int_text_name_withheld holds beside the field (decorations allowed).
---   malformed_label             the label could not be read (int_label_outcome unparsed), this layer's value is the whole-label
---                               fallback (source label) or, for an `empty_here` row, it has none, AND production's value (at least the
---                               floor) is a contiguous part of the whole label (loose form contained in the loose form of
---                               int_label_read.core). A row whose label is unparsed and whose production value is unrelated is not
---                               this cause: it is not_yet_explained and the unparsed reason stays in label_unparsed_reason.
+--   warehouse_whole_label_no_page_row  (final fix wave, controller ruling 34; it was malformed_label, a wrong name: the labels are well
+--                               formed and the head cut had no printed headings to cut at) the position has no printed row and this
+--                               layer's issuer is the whole label (int_name_corrected reason no_page_row_whole_label on the position's
+--                               issuer row), on the issuer row or the instrument row of that position. Production's value is not
+--                               tested: the fault named is this layer's (a whole label published as the issuer), whatever production
+--                               holds. A whole-label value on a position WITH a printed row, or an empty value, is not this cause.
 --   not_yet_explained           anything else. Ceiling per fund, field and cause (dbt_project.yml var cmp_name_max), every row listed
 --                               in the baseline.
 -- Null cause on equal, empty_in_production and both_empty rows. empty_in_production for an instrument is expected where the fund has no
@@ -124,6 +126,7 @@ with base as (
 , issuer_pair as (
     -- the same position's issuer on both sides, carried on both fields' rows (the instrument patterns of old_wrong read it)
     select b.accession, b.context_id, nullif(trim(n.value), '') as issuer_new, n.source_read as issuer_source, p.issuer as issuer_production
+        , n.reason as issuer_reason
     from base b
     left join prod p on p.accession = b.accession and p.context_id = b.production_context_id
     left join {{ ref('int_name_corrected') }} n on n.accession = b.accession and n.context_id = b.context_id and n.field = 'issuer'
@@ -163,6 +166,7 @@ with base as (
         , ip.issuer_new
         , ip.issuer_source
         , ip.issuer_production
+        , ip.issuer_reason
         , p.corrected_fields as production_corrected_fields
     from base b
     cross join (values ('issuer', 'issuer_name'), ('instrument_text', 'instrument_description')) f(field, production_field)
@@ -270,10 +274,7 @@ with base as (
             field = 'instrument_text' and result = 'empty_here' and withheld_value is not null
             and {{ name_decorated('lo_production', name_loose('withheld_value'), 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
           , false) as t_withheld_label
-        , coalesce(
-            label_outcome = 'unparsed' and (source_read = 'label' or value_new is null)
-            and length(lo_production) >= {{ floor }} and contains(lo_core, lo_production)
-          , false) as t_malformed_label
+        , coalesce(issuer_reason = 'no_page_row_whole_label', false) as t_whole_label_no_page_row
     from parts p
 )
 
@@ -300,7 +301,7 @@ with base as (
             , case when t_old_wrong_cut or t_old_wrong_affiliation then 'old_wrong' end
             , case when t_refused_cut then 'production_cuts_where_page_rule_refuses' end
             , case when t_withheld_label then 'production_instrument_is_withheld_label' end
-            , case when t_malformed_label then 'malformed_label' end
+            , case when t_whole_label_no_page_row then 'warehouse_whole_label_no_page_row' end
           ], x -> x is not null), ',') as tests_matched
         , case
             when result not in ('differ', 'empty_here') then null
@@ -315,7 +316,7 @@ with base as (
             when t_old_wrong_cut or t_old_wrong_affiliation then 'old_wrong'
             when t_refused_cut then 'production_cuts_where_page_rule_refuses'
             when t_withheld_label then 'production_instrument_is_withheld_label'
-            when t_malformed_label then 'malformed_label'
+            when t_whole_label_no_page_row then 'warehouse_whole_label_no_page_row'
             else 'not_yet_explained'
           end as cause
         , case
@@ -361,5 +362,6 @@ select
     , withheld_value
     , issuer_new
     , issuer_production
+    , issuer_reason
     , production_corrected_fields
 from listed

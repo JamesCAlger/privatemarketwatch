@@ -2,12 +2,14 @@
   Text slice L task L7: the pieces of the name constraints N1 to N10 that two models or a model and a test must share.
 
   label_part_rebuild_all(): the labels whose parts do not rebuild the label (constraint N1). Runs macro label_part_rebuild_problems
-    on the real labels and parts; the test int_label_part_rebuild and the constraint model int_text_name_constraint both call it, so
+    on the real labels and parts; the constraint model int_text_name_constraint calls it (and the test of N1 reads that model), so
     the constraint is defined once. One row per failing label: accession, context_id, label, problem.
 
   page_name_carry_problems(): the positions whose page issuer breaks constraint N3 (a carried issuer comes from a row above, in the
-    same schedule, with tagged facts; an own issuer comes from the position's own row). The test int_page_name_carry_source and the
-    constraint model both call it. One row per problem: accession, context_id, problem.
+    same schedule, with tagged facts; an own issuer comes from the position's own row). The constraint model calls it (and the test of
+    N3 reads that model). One row per problem: accession, context_id, problem.
+  Final fix wave (ruling 35): the tests int_label_part_rebuild and int_page_name_carry_source, which ran these macros a second time, are
+  removed; one test per hard constraint remains.
 #}
 {% macro label_part_rebuild_all() %}
 {% set lab_sql %}
@@ -59,17 +61,58 @@ from {{ ref('int_page_name_cell') }} n
 where n.issuer_origin = 'carried' and regexp_matches(n.issuer_text, '(?i)^\s*(sub-?)?total\b')
 union all
 -- the instrument text, where one was read (from a column or cut from the issuer cell), is found in a cell of the position's OWN printed row of
--- the page cell table (text slice L task L7 fix round 1, item 7). Measured 0 not found (q_l7f_instrument_own_row.sql)
+-- the page cell table (text slice L task L7 fix round 1, item 7). Final fix wave (ruling 29b): an instrument from its own column must EQUAL
+-- a cell after trimming; a cut is only CONTAINED, which is true by construction (macro name_instrument_in_row). Measured 0 not found of
+-- 41,831 (39,723 from a column, 2,108 cut; scripts/text/q_lf_n3_instrument.sql)
 select n.accession, n.context_id, 'instrument text not in the position row'
 from {{ ref('int_page_name_cell') }} n
 where n.instrument_origin is not null
   and not exists (select 1 from {{ ref('int_page_cell_column') }} cc
-                  where cc.accession = n.accession and cc.row_index = n.row_index and contains(cc.text, n.instrument_text))
+                  where cc.accession = n.accession and cc.row_index = n.row_index
+                    and {{ name_instrument_in_row('n.instrument_origin', 'n.instrument_text', 'cc.text') }})
 {% endmacro %}
 
 {#
-  name_constraint_fails(name): the failed rows of one constraint of int_text_name_constraint, for the tests of N1 to N3.
+  name_constraint_fails(name): the failed rows of one constraint of int_text_name_constraint, for the tests of N1 and N3 (N2 is tested on
+  the published basis after corrections since the final fix wave: tests/int_name_corrected_n2.sql).
+
+  Final fix wave (2026-11-28):
+  name_n6_result(has_debt_word, has_fact, has_nonzero_fact, fair_value_not_positive) and name_n6_reason(...): constraint N6 on one row.
+    not_applicable  no debt word in the instrument text
+    fail            no principal, rate or spread on the row (reason 'debt words and no principal, rate or spread'); or (ruling 29a) every
+                    such fact on the row is ZERO and the fair value is not above zero (reason 'debt words and only zero principal, rate
+                    or spread; fair value not above zero'): listed with the possibly unfunded rows (consistent with an unfunded
+                    commitment line, not proven), no longer passed
+    pass            otherwise: a non-zero fact, or zero facts on a row whose fair value is above zero (a zero still counts as present there)
+    Cases: tests/int_text_name_constraint_cases.sql.
+  name_instrument_in_row(origin, instrument, cell_text): constraint N3's instrument check on one cell (ruling 29b). An instrument read from
+    its own column (origin 'column') must EQUAL a cell of the position's own row after trimming, the cell taken as the page rule takes it
+    (macro name_norm: trailing footnote marks removed, white space runs made one space, ends trimmed). Any other origin (a cut from the issuer
+    cell) needs only to be CONTAINED in a cell: true by construction, since the cut text is a piece of the issuer cell of that row, so for
+    a cut the check shows only that the cut came from the own row's issuer cell. Cases: tests/int_text_name_constraint_cases.sql.
 #}
+{% macro name_n6_result(has_debt_word, has_fact, has_nonzero_fact, fair_value_not_positive) %}
+case
+    when not coalesce({{ has_debt_word }}, false) then 'not_applicable'
+    when not coalesce({{ has_fact }}, false) then 'fail'
+    when not coalesce({{ has_nonzero_fact }}, false) and coalesce({{ fair_value_not_positive }}, false) then 'fail'
+    else 'pass'
+end
+{% endmacro %}
+
+{% macro name_n6_reason(has_debt_word, has_fact, has_nonzero_fact, fair_value_not_positive) %}
+case
+    when not coalesce({{ has_debt_word }}, false) then null
+    when not coalesce({{ has_fact }}, false) then 'debt words and no principal, rate or spread'
+    when not coalesce({{ has_nonzero_fact }}, false) and coalesce({{ fair_value_not_positive }}, false)
+        then 'debt words and only zero principal, rate or spread; fair value not above zero'
+end
+{% endmacro %}
+
+{% macro name_instrument_in_row(origin, instrument, cell_text) %}
+case when {{ origin }} = 'column' then {{ name_norm(cell_text, name_mark_pattern()) }} = trim({{ instrument }})
+     else contains({{ cell_text }}, {{ instrument }}) end
+{% endmacro %}
 {% macro name_constraint_fails(name) %}
 select accession, context_id, cik, report_date, reason
 from {{ ref('int_text_name_constraint') }}

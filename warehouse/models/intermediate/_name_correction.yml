@@ -7,7 +7,8 @@ models:
     description: >
       The decision of each name correction (issuer_name, instrument_description; seed correction_field step text) that passes
       int_correction_screen, against the READ value of the name (int_text_name_read). One row per correction target. outcome_key is
-      outcome|reason: no_op|reproduced_by_read (the read already gives the corrected value: retirable), applied| (the correction
+      outcome|reason: no_op|reproduced_by_read (the read already gives the corrected value; consistency, not a reason to retire it:
+      49 of 549 rest on a checked read, 500 on untested page reads only), applied| (the correction
       differs from the read or the read has none), applied|instrument_withheld (the read withholds the instrument of the position),
       no_op|already_absent and applied| for withdrawals. int_correction_application takes its outcomes from here. The read does not
       read this model (pytest test_text_models_no_production.py).
@@ -36,8 +37,10 @@ models:
   - name: int_name_corrected
     description: >
       The corrected issuer and instrument text of each position after corrections, beside the read's value (the text analogue of
-      int_field_corrected; never erase). status read, corrected or withdrawn; differs_from_page says whether an applied correction
-      differs from a printed page value. Downstream of the read: it reads int_text_name_read and int_correction_application.
+      int_field_corrected; never erase). status read, corrected, withdrawn or no_page_row (final fix wave: published after corrections,
+      no printed row, no correction; reason no_page_row_label_read, no_page_row_whole_label or no_page_row_no_value); has_page_row;
+      differs_from_page says whether an applied correction differs from a printed page value. Downstream of the read: it reads
+      int_text_name_read and int_correction_application. The one published basis for names is this model's (after corrections).
     columns:
       - name: field
         data_tests:
@@ -50,7 +53,55 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [read, corrected, withdrawn]
+                values: [read, corrected, withdrawn, no_page_row]
+      - name: has_page_row
+        data_tests:
+          - not_null
+
+  - name: int_name_corrected_constraint
+    description: >
+      Final fix wave (controller ruling 34): the name checks on the published basis after corrections, one row per published position and
+      check. N2_issuer_present_corrected (hard; tested by tests/int_name_corrected_n2.sql, warn, ceiling 0) and whole_label_no_page_row
+      (flag: no printed row and the issuer is the whole label). Downstream of the corrections; the read does not read it.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N2_issuer_present_corrected, whole_label_no_page_row]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, not_applicable]
+
+  - name: int_name_corrected_finding
+    description: >
+      Final fix wave: one finding per (fund, constraint, page rule key, label rule key) over the failures of int_name_corrected_constraint,
+      in the form of int_text_name_finding (the id is a function of the group key alone).
+    columns:
+      - name: finding_id
+        data_tests:
+          - not_null
+          - unique
+
+  - name: int_name_corrected_listing
+    description: >
+      Final fix wave: the residue units only the corrected basis can see (label_unparsed_no_page_row), in the columns and key form of
+      int_text_name_worklist; listings, never proposals.
+    columns:
+      - name: unit_key
+        data_tests:
+          - not_null
+          - unique
+      - name: proposable
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [false]
+                quote: false
 
 unit_tests:
   - name: int_correction_name_decisions
@@ -162,20 +213,40 @@ unit_tests:
       null). c6 two applied corrections of one name: the one from row_corrections_by_context wins. c7 a correction the application
       did not apply (no_op reproduced_by_read) leaves the read's value. c8 a context that is not a position after corrections has no
       row. A correction on a context with no read row gets a row (c3, c4).
+      Final fix wave (controller ruling 34; c1 to c10 and c15 have a printed row): c11 published, no printed row, the label read by a
+      rule (status no_page_row, reason no_page_row_label_read; the instrument has an explicit empty row, no_page_row_no_value). c12 the
+      same with an unparsed label read whole (no_page_row_whole_label, label_unparsed_reason kept). c13 no printed row, no read, an
+      issuer correction (status corrected, has_page_row false; the instrument row is explicit and empty). FALSE POSITIVES: c14 has no
+      printed row but is NOT published (status read, no explicit rows); c15 is published with an unparsed label read whole and HAS a
+      printed row (status read: the whole-label class is for positions with no printed row only).
     model: int_name_corrected
     given:
       - input: ref('int_row_corrected')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
-          from (values ('c1'), ('c2'), ('c3'), ('c4'), ('c5'), ('c6'), ('c7'), ('c9'), ('c10')) t(ctx)
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+          from (values ('c1', true), ('c2', true), ('c3', true), ('c4', true), ('c5', true), ('c6', true), ('c7', true), ('c9', true),
+                       ('c10', true), ('c11', true), ('c12', true), ('c13', true), ('c14', false), ('c15', true)) t(ctx, pub)
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id
+          from (values ('c1'), ('c2'), ('c3'), ('c4'), ('c5'), ('c6'), ('c7'), ('c8'), ('c9'), ('c10'), ('c15')) t(ctx)
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, oc as outcome, ur as unparsed_reason
+          from (values ('c11', 'split', null::varchar), ('c12', 'unparsed', 'head_not_cut'), ('c14', 'unparsed', 'no_fit'),
+                       ('c15', 'unparsed', 'no_fit')) t(ctx, oc, ur)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, part, null::integer as level, value, source, 'r1' as rule_id, 'checked' as grade
           from (values
             ('c1', 'issuer', 'Acme', 'page'), ('c2', 'issuer', 'Page Co', 'page'), ('c5', 'issuer', 'Gone Co', 'page'),
-            ('c6', 'issuer', 'Six Co', 'label'), ('c7', 'issuer', 'Seven Co', 'page'), ('c8', 'issuer', 'Eight Co', 'page'), ('c9', 'issuer', 'Page Nine', 'page')
+            ('c6', 'issuer', 'Six Co', 'label'), ('c7', 'issuer', 'Seven Co', 'page'), ('c8', 'issuer', 'Eight Co', 'page'), ('c9', 'issuer', 'Page Nine', 'page'),
+            ('c11', 'issuer', 'Eleven Co', 'label'), ('c12', 'issuer', 'Whole Label Twelve Term Loan', 'label'),
+            ('c14', 'issuer', 'Fourteen Whole', 'label'), ('c15', 'issuer', 'Fifteen Whole', 'label')
           ) t(ctx, part, value, source)
       - input: ref('int_correction_application')
         format: sql
@@ -192,21 +263,71 @@ unit_tests:
             ('k7', 'row_corrections', 'c7', 'issuer', 'no_op', 'reproduced_by_read', false, 'Seven Co'),
             ('k8', 'row_corrections', 'c8', 'issuer', 'applied', null, false, 'Eight Corp'),
             ('k9', 'row_corrections', 'c9', 'issuer', 'applied', 'label_text_over_page', false, 'Label Nine'),
-            ('k10', 'row_corrections', 'c10', 'instrument_text', 'applied', 'page_rule_gives_no_instrument', false, 'Common equity')
+            ('k10', 'row_corrections', 'c10', 'instrument_text', 'applied', 'page_rule_gives_no_instrument', false, 'Common equity'),
+            ('k13', 'row_corrections', 'c13', 'issuer', 'applied', null, false, 'Thirteen Co')
           ) t(id, st, ctx, fr, oc, rs, w, va)
       - input: ref('stg_correction')
         format: sql
         rows: |
           select id as correction_id, 'Typed reason ' || id as reason
-          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8'), ('k9'), ('k10')) t(id)
+          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8'), ('k9'), ('k10'), ('k13')) t(id)
     expect:
       rows:
-        - {context_id: c1, field: issuer, value_read: Acme, value: Acme, status: read, reason: null, correction_id: null, differs_from_page: null, correction_note: null}
-        - {context_id: c2, field: issuer, value_read: Page Co, value: Other Co, status: corrected, reason: correction_applied, correction_id: k2, differs_from_page: true, correction_note: Typed reason k2}
-        - {context_id: c3, field: instrument_text, value_read: null, value: First lien term loan, status: corrected, reason: correction_applied, correction_id: k3, differs_from_page: false, correction_note: Typed reason k3}
-        - {context_id: c4, field: instrument_text, value_read: null, value: Term loan, status: corrected, reason: correction_applied_instrument_withheld, correction_id: k4, differs_from_page: false, correction_note: Typed reason k4}
-        - {context_id: c5, field: issuer, value_read: Gone Co, value: null, status: withdrawn, reason: correction_withdrawn, correction_id: k5, differs_from_page: true, correction_note: Typed reason k5}
-        - {context_id: c6, field: issuer, value_read: Six Co, value: Six Corp, status: corrected, reason: correction_applied, correction_id: k6b, differs_from_page: false, correction_note: Typed reason k6b}
-        - {context_id: c7, field: issuer, value_read: Seven Co, value: Seven Co, status: read, reason: null, correction_id: null, differs_from_page: null, correction_note: null}
-        - {context_id: c9, field: issuer, value_read: Page Nine, value: Label Nine, status: corrected, reason: correction_applied_label_text_over_page, correction_id: k9, differs_from_page: true, correction_note: Typed reason k9}
-        - {context_id: c10, field: instrument_text, value_read: null, value: Common equity, status: corrected, reason: correction_applied_page_rule_gives_no_instrument, correction_id: k10, differs_from_page: false, correction_note: Typed reason k10}
+        - {context_id: c1, field: issuer, has_page_row: true, value_read: Acme, value: Acme, status: read, reason: null, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c2, field: issuer, has_page_row: true, value_read: Page Co, value: Other Co, status: corrected, reason: correction_applied, label_unparsed_reason: null, correction_id: k2, differs_from_page: true, correction_note: Typed reason k2}
+        - {context_id: c3, field: instrument_text, has_page_row: true, value_read: null, value: First lien term loan, status: corrected, reason: correction_applied, label_unparsed_reason: null, correction_id: k3, differs_from_page: false, correction_note: Typed reason k3}
+        - {context_id: c4, field: instrument_text, has_page_row: true, value_read: null, value: Term loan, status: corrected, reason: correction_applied_instrument_withheld, label_unparsed_reason: null, correction_id: k4, differs_from_page: false, correction_note: Typed reason k4}
+        - {context_id: c5, field: issuer, has_page_row: true, value_read: Gone Co, value: null, status: withdrawn, reason: correction_withdrawn, label_unparsed_reason: null, correction_id: k5, differs_from_page: true, correction_note: Typed reason k5}
+        - {context_id: c6, field: issuer, has_page_row: true, value_read: Six Co, value: Six Corp, status: corrected, reason: correction_applied, label_unparsed_reason: null, correction_id: k6b, differs_from_page: false, correction_note: Typed reason k6b}
+        - {context_id: c7, field: issuer, has_page_row: true, value_read: Seven Co, value: Seven Co, status: read, reason: null, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c9, field: issuer, has_page_row: true, value_read: Page Nine, value: Label Nine, status: corrected, reason: correction_applied_label_text_over_page, label_unparsed_reason: null, correction_id: k9, differs_from_page: true, correction_note: Typed reason k9}
+        - {context_id: c10, field: instrument_text, has_page_row: true, value_read: null, value: Common equity, status: corrected, reason: correction_applied_page_rule_gives_no_instrument, label_unparsed_reason: null, correction_id: k10, differs_from_page: false, correction_note: Typed reason k10}
+        - {context_id: c11, field: issuer, has_page_row: false, value_read: Eleven Co, value: Eleven Co, status: no_page_row, reason: no_page_row_label_read, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c11, field: instrument_text, has_page_row: false, value_read: null, value: null, status: no_page_row, reason: no_page_row_no_value, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c12, field: issuer, has_page_row: false, value_read: Whole Label Twelve Term Loan, value: Whole Label Twelve Term Loan, status: no_page_row, reason: no_page_row_whole_label, label_unparsed_reason: head_not_cut, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c12, field: instrument_text, has_page_row: false, value_read: null, value: null, status: no_page_row, reason: no_page_row_no_value, label_unparsed_reason: head_not_cut, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c13, field: issuer, has_page_row: false, value_read: null, value: Thirteen Co, status: corrected, reason: correction_applied, label_unparsed_reason: null, correction_id: k13, differs_from_page: false, correction_note: Typed reason k13}
+        - {context_id: c13, field: instrument_text, has_page_row: false, value_read: null, value: null, status: no_page_row, reason: no_page_row_no_value, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c14, field: issuer, has_page_row: false, value_read: Fourteen Whole, value: Fourteen Whole, status: read, reason: null, label_unparsed_reason: no_fit, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c15, field: issuer, has_page_row: true, value_read: Fifteen Whole, value: Fifteen Whole, status: read, reason: null, label_unparsed_reason: no_fit, correction_id: null, differs_from_page: null, correction_note: null}
+
+  - name: int_name_corrected_constraint_cases
+    description: >
+      Final fix wave (rulings 34 and 35): the checks on the published basis after corrections. q1 a printed position with an issuer: N2
+      passes, whole_label_no_page_row not applicable. q2 a published position with no issuer row at all: N2 FAILS (the check can fail).
+      q3 no printed row and no value (no_page_row_no_value): N2 FAILS with that reason; the whole-label flag passes. q4 no printed row and
+      the whole label as issuer: N2 passes (an issuer is there), the whole-label flag FAILS. q5 FALSE POSITIVE: no printed row and a label
+      read by a rule: the flag passes. q6 an unpublished position has no row.
+    model: int_name_corrected_constraint
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+          from (values ('q1', true), ('q2', true), ('q3', true), ('q4', true), ('q5', true), ('q6', false)) t(ctx, pub)
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, rs as reason, hp as has_page_row,
+                 null::varchar as correction_id, 'label' as source_read, 'r1' as rule_id_read, lur as label_unparsed_reason
+          from (values ('q1', 'One Co', null::varchar, true, null::varchar),
+                       ('q3', null, 'no_page_row_no_value', false, null),
+                       ('q4', 'Whole Label Four', 'no_page_row_whole_label', false, 'head_not_cut'),
+                       ('q5', 'Five Co', 'no_page_row_label_read', false, null),
+                       ('q6', 'Six Co', null, true, null)) t(ctx, v, rs, hp, lur)
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, 'q4' as context_id, 'cov1' as covering_rule_id
+    expect:
+      rows:
+        - {context_id: q1, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q2, constraint_name: N2_issuer_present_corrected, result: fail}
+        - {context_id: q3, constraint_name: N2_issuer_present_corrected, result: fail}
+        - {context_id: q4, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q5, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q1, constraint_name: whole_label_no_page_row, result: not_applicable}
+        - {context_id: q2, constraint_name: whole_label_no_page_row, result: not_applicable}
+        - {context_id: q3, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q4, constraint_name: whole_label_no_page_row, result: fail}
+        - {context_id: q5, constraint_name: whole_label_no_page_row, result: pass}

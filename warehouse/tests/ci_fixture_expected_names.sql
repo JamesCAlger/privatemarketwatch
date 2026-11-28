@@ -25,7 +25,9 @@
 --                   (the page gives none: c-3, c-36, c-40, fund 2 c-2). A page rule with no instrument column withholds the label's
 --                   instrument (c-3, c-4, c-7, ...; c-38 with the cell's held tail), it is never published.
 --   corrections     c-4 reproduced by the read, c-32 applied (the read gives 'Pavo Corp'), c-36 instrument_withheld, c-35
---                   page_rule_gives_no_instrument, c-91 applied (the read has none). The class label_text_over_page is not shown: it
+--                   page_rule_gives_no_instrument, c-91 applied (the read has none). Final fix wave (ruling 34): c-27 and c-91 are
+--                   published only after corrections and have no printed row: c-27 status no_page_row with the label's values, c-91 an
+--                   explicit empty instrument row. The class label_text_over_page is not shown: it
 --                   needs a published position whose page and label differ and a correction equal to the label, and the fixture has
 --                   none that a correction can reach (the position that differs is in fund 3 and has no correction).
 -- A passing fixture shows the rules run as stated on invented rows. It does not show that any name is right: agreement of page and
@@ -310,6 +312,12 @@ with rule_format as (
         , ('0000000001', 'c-35', 'instrument_text', cast(null as varchar), 'Class A notes', 'correction_applied_page_rule_gives_no_instrument', false)
         , ('0000000001', 'c-36', 'instrument_text', null, 'First lien term loan', 'correction_applied_instrument_withheld', false)
         , ('0000000001', 'c-91', 'issuer', null, 'Gamma Inc', 'correction_applied', false)
+        -- final fix wave (ruling 34): positions a correction made published, with no printed row. c-27 (a correction supplies its fair
+        -- value) has its label read by the fund rule: status no_page_row, the label's values; c-91 (an added row) has a corrected issuer
+        -- and an explicit empty instrument row
+        , ('0000000001', 'c-27', 'issuer', 'Sigma Corp', 'Sigma Corp', 'no_page_row_label_read', null)
+        , ('0000000001', 'c-27', 'instrument_text', 'Delayed draw term loan', 'Delayed draw term loan', 'no_page_row_label_read', null)
+        , ('0000000001', 'c-91', 'instrument_text', null, null, 'no_page_row_no_value', null)
     ) v(cik, context_id, field, value_read, value, reason, differs_from_page)
 )
 
@@ -441,13 +449,13 @@ select 'agreement with no expectation', a.cik, a.part, cast(a.agree as varchar)
 from actual_agreement a
 anti join expected_agreement e on e.cik = a.cik and e.part = a.part
 union all
-select 'corrected name expected, not found or different', e.cik, e.context_id, e.field || ' ' || e.value
+select 'corrected name expected, not found or different', e.cik, e.context_id, e.field || ' ' || coalesce(e.value, '(empty)')
 from expected_corrected e
 anti join actual_corrected a
     on a.cik = e.cik and a.context_id = e.context_id and a.field = e.field and a.value_read is not distinct from e.value_read
-    and a.value = e.value and a.reason = e.reason and a.differs_from_page = e.differs_from_page
+    and a.value is not distinct from e.value and a.reason = e.reason and a.differs_from_page is not distinct from e.differs_from_page
 union all
-select 'corrected name with no expectation', a.cik, a.context_id, a.field || ' ' || a.value
+select 'corrected name with no expectation', a.cik, a.context_id, a.field || ' ' || coalesce(a.value, '(empty)')
 from actual_corrected a
 anti join expected_corrected e on e.cik = a.cik and e.context_id = a.context_id and e.field = a.field
 union all

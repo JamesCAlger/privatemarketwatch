@@ -6,13 +6,18 @@
 -- published position of int_page_name_cell (one row each, so a constraint that does not apply is a row with result not_applicable).
 --
 -- Hard constraints (controller ruling 4: dbt severity warn with a stated ceiling in this slice; none blocks anything yet):
---   N1_label_rebuild         the parts of a label in order, with the gaps, rebuild the label (macro label_part_rebuild_all, the query of
---                            the test int_label_part_rebuild; true by construction except that a part that drops characters leaves them
---                            in a gap). Not re-implemented here.
---   N2_issuer_present        every published position has an issuer from some source, page or label (int_text_name_read has an issuer row).
+--   (Final fix wave, ruling 35: one test per hard constraint, warn, ceiling 0: N1 tests/int_text_name_constraint_n1.sql, N2
+--   tests/int_name_corrected_n2.sql on the published basis after corrections, N3 tests/int_text_name_constraint_n3.sql.)
+--   N1_label_rebuild         the parts of a label in order, with the gaps, rebuild the label (macro label_part_rebuild_all; true by
+--                            construction except that a part that drops characters leaves them in a gap; the case test
+--                            int_label_part_rebuild_cases shows the check can fail). Not re-implemented here.
+--   N2_issuer_present        every published position WITH A PRINTED ROW has an issuer from some source, page or label (int_text_name_read
+--                            has an issuer row). This row feeds the held and finding models; the test of N2 runs on the published basis
+--                            after corrections (int_name_corrected_constraint), which also holds the positions with no printed row.
 --   N3_page_part_source      a page-read issuer comes from the position's own row, or from a row with facts above it in the same
 --                            schedule; and (fix round 1) an instrument text read from the page (origin column or cut) is found in a cell of
---                            the position's own printed row (macro page_name_carry_problems, the query of the test int_page_name_carry_source).
+--                            the position's own printed row (macro page_name_carry_problems): equal to a cell for an instrument from its own
+--                            column, contained in one for a cut (true by construction for a cut; ruling 29b).
 --                            Not applicable where the page gives neither an issuer nor an instrument (the issuer is then the label's).
 -- Flags (listed, never block, never change a value):
 --   N4_issuer_page_label     page issuer and label issuer agree (the status of int_text_name_read). N5_instrument_page_label: the same
@@ -23,8 +28,10 @@
 --       Facts on the row are the TAGGED facts: int_field_normalised (principal_amount, principal_amount_usd, interest_rate,
 --       interest_rate_cash, pik_rate, spread; status normalised, value not null) and the read rate terms of int_text_rate_read (all_in_rate,
 --       cash_rate, pik_rate; spread, spread_cash, pik_spread). The fields the slice R constraints use. Never production.
---       A tagged or read ZERO counts as present (a principal of 0 passes N6; a spread of 0 fails N7). Measured: 407 N6 passes of one fund are
---       decided by a zero and no N7 failure is (q_l7f_zero_facts.sql).
+--       A tagged or read ZERO counts as present (a spread of 0 fails N7; a principal of 0 passes N6 on a row with a fair value above zero).
+--       Final fix wave (ruling 29a, macro name_n6_result): a row whose facts are ALL zero and whose fair value is not above zero FAILS N6,
+--       listed with the possibly unfunded rows (consistent with an unfunded commitment line, not proven): the 407 such rows of one fund,
+--       passes before, are failures now (scripts/text/q_lf_n6_zero.sql). No N7 failure is decided by a zero (q_l7f_zero_facts.sql).
 --       COVERAGE (controller ruling 27): N6 and N7 read the instrument TEXT only. Where a fund has no instrument column the kind is printed as a
 --       heading, and the text is empty or short, so the constraint evaluates few rows there; "no failure" for such a fund is not a clean result.
 --       Widening to headings is slice C (class and lien), not done here.
@@ -74,6 +81,8 @@ with pos as (
         , bool_or(n.field in ('interest_rate', 'interest_rate_cash', 'pik_rate') and n.status = 'normalised' and n.value is not null)
             as tag_rate
         , bool_or(n.field = 'spread' and n.status = 'normalised' and n.value is not null) as tag_spread
+        , bool_or(n.field in ('principal_amount', 'principal_amount_usd', 'interest_rate', 'interest_rate_cash', 'pik_rate', 'spread')
+                  and n.status = 'normalised' and n.value is not null and n.value <> 0) as tag_nonzero
         , max(n.value) filter (where n.field = 'fair_value' and n.status = 'normalised') as fair_value
     from {{ ref('int_field_normalised') }} n
     group by 1, 2
@@ -84,6 +93,11 @@ with pos as (
         , coalesce(t.tag_principal, false) as has_principal
         , coalesce(t.tag_rate, false) or coalesce(coalesce(r.all_in_rate, r.cash_rate, r.pik_rate) is not null, false) as has_rate
         , coalesce(t.tag_spread, false) or coalesce(coalesce(r.spread, r.spread_cash, r.pik_spread) is not null, false) as has_spread
+        -- final fix wave (ruling 29a): a principal, rate or spread fact that is not zero, tagged or read
+        , coalesce(t.tag_nonzero, false)
+          or coalesce(coalesce(r.all_in_rate, 0) <> 0 or coalesce(r.cash_rate, 0) <> 0 or coalesce(r.pik_rate, 0) <> 0
+                      or coalesce(r.spread, 0) <> 0 or coalesce(r.spread_cash, 0) <> 0 or coalesce(r.pik_spread, 0) <> 0, false)
+            as has_nonzero_fact
         , coalesce(t.fair_value <= 0, false) as fair_value_not_positive
     from pos p
     left join tag t on t.accession = p.accession and t.context_id = p.context_id
@@ -175,10 +189,10 @@ with pos as (
 , n6 as (
     select p.accession, p.context_id, p.cik, p.report_date, true as is_published
         , 'N6_debt_instrument_facts' as constraint_name, 'flag' as kind
-        , case when not coalesce(x.has_debt_word, false) then 'not_applicable'
-               when f.has_principal or f.has_rate or f.has_spread then 'pass' else 'fail' end as result
-        , case when coalesce(x.has_debt_word, false) and not (f.has_principal or f.has_rate or f.has_spread)
-               then 'debt words and no principal, rate or spread' end as reason
+        , {{ name_n6_result('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact',
+                            'f.fair_value_not_positive') }} as result
+        , {{ name_n6_reason('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact',
+                            'f.fair_value_not_positive') }} as reason
         , 'instrument_text' as part, x.value
         , x.source as value_source, x.rule_id as value_rule_id, null::varchar as other_rule_id
         , null::varchar as listed_in, f.fair_value_not_positive

@@ -28,6 +28,7 @@ where o.outcome = 'unparsed'
             select 1 from {{ ref('int_label_part') }} p
             where p.accession = o.accession and p.context_id = o.context_id and p.part = 'issuer'
               and p.text = l.label and p.part_start = 1 and p.part_end = length(l.label)
-              and p.rule_id = (select rule_id from {{ ref('label_split_default') }}) and p.grade = 'untested'))union all
+              and p.rule_id = (select rule_id from {{ ref('label_split_default') }}) and p.grade = 'untested'))
+union all
 select o.accession, o.context_id, 'outcome not in the three'
 from {{ ref('int_label_outcome') }} o where o.outcome not in ('split', 'issuer_only', 'unparsed')

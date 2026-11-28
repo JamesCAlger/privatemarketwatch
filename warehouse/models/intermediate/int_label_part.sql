@@ -12,7 +12,7 @@
 -- is a GAP, not a row. Gaps are held as positions: the gap after a part is substr(label, part_end + 1, next_start -
 -- part_end - 1). A label is rebuilt by taking, in order of part_start, each gap and then each part's text. A gap may
 -- hold only white space and the separators the label's rule declares (parameter `separators`); the global default
--- declares none (tests/int_label_part_rebuild.sql).
+-- declares none (constraint N1: macro label_part_rebuild_all in int_text_name_constraint, tested by tests/int_text_name_constraint_n1.sql).
 --
 -- How a label is cut (controller ruling 13):
 --  1. int_label_read cuts the decorations int_label TOOK (row number, affiliation segment with its leading pipe,

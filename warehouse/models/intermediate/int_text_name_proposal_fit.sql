@@ -2,7 +2,7 @@
 -- core) for every usable proposal and every DISTINCT core of its unit (int_text_name_unit_member).
 -- fits         the pattern matches the core in full.
 -- rebuilds     the core fits, has at least one part, and the text between parts holds only white space and the separators the proposal
---              declares (macro label_part_rebuild_problems, the macro of tests/int_label_part_rebuild.sql, on the parts located one after
+--              declares (macro label_part_rebuild_problems, the macro of constraint N1, on the parts located one after
 --              the other in the core exactly as int_label_part locates them). True by construction except for a part that drops characters.
 -- p_issuer, p_instrument_text, p_rate_text, p_maturity_text   the parts' texts as the pattern cuts them (null: no such part or empty).
 -- Consistency with the pattern: not evidence that the cut is in the right place (two different cuts can both rebuild).

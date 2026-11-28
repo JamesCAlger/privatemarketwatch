@@ -60,7 +60,8 @@ with seed as (
             case
                 when aff_text is null then label
                 when trim(substr(label, aff_end + 1)) <> '' then label
-                else regexp_replace(substr(label, 1, aff_start - 1), '\s*\|\s*$', '')
+                -- the text before the segment's whole match (the seed pattern's own lead, final fix wave 16a: no separator literal here)
+                else substr(label, 1, aff_lead_start - 1)
             end, '\s+$', '') as tail_text
     from located
 )

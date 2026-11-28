@@ -42,7 +42,7 @@ select accession, context_id, field, 'open row without a cause from the list'
 from {{ ref('cmp_name') }}
 where result in ('differ', 'empty_here')
   and (cause is null
-       or cause not in ('convention', 'warehouse_from_correction', 'production_corrected', 'malformed_label',
+       or cause not in ('convention', 'warehouse_from_correction', 'production_corrected', 'warehouse_whole_label_no_page_row',
                         'production_keeps_row_number_or_marker', 'production_keeps_heading_text',
                         'production_instrument_keeps_rate_text', 'production_keeps_label',
                         'production_instrument_keeps_label_tail', 'old_wrong',
@@ -54,9 +54,9 @@ from {{ ref('cmp_name') }}
 where (cause = 'production_cuts_where_page_rule_refuses' and cut_refusal is null)
    or (cause = 'old_wrong' and old_wrong_pattern <> 'instrument_begins_with_affiliation' and cut_refusal is not null)
 union all
-select accession, context_id, field, 'malformed_label without an unparsed label'
+select accession, context_id, field, 'warehouse_whole_label_no_page_row without a whole-label issuer on a position with no printed row'
 from {{ ref('cmp_name') }}
-where cause = 'malformed_label' and label_outcome is distinct from 'unparsed'
+where cause = 'warehouse_whole_label_no_page_row' and issuer_reason is distinct from 'no_page_row_whole_label'
 union all
 select accession, context_id, field, 'cause is not one of the tests that hold'
 from {{ ref('cmp_name') }}

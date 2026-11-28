@@ -33,7 +33,7 @@
 --                                     int_field_corrected holds a label (it is text).
 -- Step text (text slice L task L8: issuer_name and instrument_description; field_row issuer or instrument_text), after
 -- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the READ value of the
--- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; the correction is retirable), no_op
+-- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; consistency, not a reason to retire the correction), no_op
 -- already_absent, applied (reason empty; the correction differs from the read or the read has none), applied
 -- instrument_withheld | page_rule_gives_no_instrument | label_text_over_page (distinct reasons of an applied correction, one each: see
 -- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the read value,

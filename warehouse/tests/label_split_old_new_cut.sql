@@ -13,11 +13,20 @@
 --   new_instrument_phrase_old_lacked  old has no instrument and the new instrument text begins with a phrase the old strip did not
 --                                     list: Unsecured facility, Senior convertible notes, Series X units, "Series X  Preferred" and
 --                                     "LLC  Interest" with two spaces
---   old_dash_cut_new_guard_refuses    (ruling 22) the old cut at the first ' - ' gave an instrument, the rule's guard (instrument word on the tail,\n--                                     tail not the end of a company name) refuses it: the new issuer is the whole core\n--   old_first_dash_new_last_dash      (ruling 22) the core holds two or more ' - ': the old cut is at the first, the new at the last\n--   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
--- NOT COMPARED (what RE2 cannot run): an old pattern with look-around is skipped: one fund's issuer_name_strip_re (its row
--- number alternatives and JV labels), so that fund's old cut here is the generic ' - ' split without the strip; the count of
--- its contexts is in the baseline doc. The industry placeholder in the head rule's issuer pattern is not run either (that
--- fund's head is cut at the printed headings, owner 2026-11-27): its issuer is not compared, its instrument is, up to the rate text.
+--   old_dash_cut_new_guard_refuses_no_instrument_word  (ruling 22; split by cause in the final fix wave, ruling 23 D1) the old cut at the
+--                                     first ' - ' gave an instrument, the rule's guard refuses the cut at the last ' - ' because the
+--                                     tail holds no instrument word (the rule's cut.instrument_words): the new issuer is the whole core
+--   old_dash_cut_new_guard_refuses_tail_is_name  the same, but the tail holds an instrument word and ends a company name (the rule's
+--                                     cut.tail_is_name). KNOWN WRONG NON-CUT inside it: a real instrument ending in a legal form ("A2
+--                                     Units Emerald JV LP") is refused too (229 contexts, all unpublished; case in int_label_split_cases)
+--   old_first_dash_new_last_dash      (ruling 22) the core holds two or more ' - ': the old cut is at the first, the new at the last
+--   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
+-- NOT COMPARED (what RE2 cannot run), two funds, every context of each (counts 2026-11-28, scripts/text/q_l2f_old_new_reason.sql,
+-- strip_skipped_contexts against all_contexts):
+--   (1) the fund whose old issuer_name_strip_re uses look-around (its row number alternatives and JV labels): 51,411 of 51,411 contexts.
+--       Its old cut here is the generic ' - ' split without the strip, so its issuer and instrument are still compared.
+--   (2) the fund whose head rule's issuer pattern holds the industry placeholder: 7,929 of 7,929 contexts. Its head is cut at the
+--       printed headings (owner 2026-11-27): its issuer is not compared, its instrument is, up to the rate text.
 -- What this cannot show: that either cut is right. Two cuts can agree and both be wrong.
 {{ config(enabled=not var('ci_fixture', false)) }}
 with w as (
@@ -76,6 +85,10 @@ with w as (
 , j as (
     select o.*, n.new_issuer, n.new_instr
         , json_extract_string(s.parameter, '$.separators') as seps
+        , json_extract_string(s.parameter, '$.cut.instrument_words') as cut_words
+        , json_extract_string(s.parameter, '$.cut.tail_is_name') as cut_tail_is_name
+        -- the text after the LAST ' - ' (the guard's tail; the rule cuts at the last separator)
+        , trim(string_split(o.c, ' - ')[len(string_split(o.c, ' - '))]) as last_tail
         , regexp_replace(o.old_instr, '(?i)\s+(?:Interest\s+Rate|Maturity\s+Date)\s.*$', '') as old_instr_cut
     from old o join new n on n.accession = o.accession and n.context_id = o.context_id
     left join {{ ref('stg_reading_rule') }} s on s.rule_id = o.rule_id and s.action = 'label_split'
@@ -91,11 +104,16 @@ with w as (
             when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
                  and strpos(coalesce(seps, ''), ' - ') = 0
                 then 'old_dash_cut_new_keeps_whole'
-            -- stated cause 2b (ruling 22): the old cut was at the first ' - ' and the rule's guard refuses it: the tail holds no instrument word
-            -- or ends a company name, so the new issuer is the whole core and there is no instrument (a name printed with a dash)
+            -- stated cause 2b (ruling 22, split by cause in the final fix wave): the old cut was at the first ' - ' and the rule's guard refuses
+            -- the cut at the last one, so the new issuer is the whole core and there is no instrument. Two causes: the tail holds no
+            -- instrument word; or it holds one and ends a company name (the guard's tail_is_name, the only other refusal of a non-empty tail)
             when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
-                 and strpos(coalesce(seps, ''), ' - ') > 0
-                then 'old_dash_cut_new_guard_refuses'
+                 and strpos(coalesce(seps, ''), ' - ') > 0 and cut_words is not null and not regexp_matches(last_tail, cut_words)
+                then 'old_dash_cut_new_guard_refuses_no_instrument_word'
+            when branch = 'dash' and c like '% - %' and old_instr is not null and new_instr is null
+                 and strpos(coalesce(seps, ''), ' - ') > 0 and cut_words is not null and regexp_matches(last_tail, cut_words)
+                 and cut_tail_is_name is not null and regexp_matches(last_tail, cut_tail_is_name)
+                then 'old_dash_cut_new_guard_refuses_tail_is_name'
             -- stated cause 2c (ruling 22): the core holds two or more ' - '; the old cut is at the first, the new cut at the last
             when branch = 'dash' and old_instr is not null and new_instr is not null and len(string_split(c, ' - ')) >= 3
                  and old_issuer is distinct from new_issuer
