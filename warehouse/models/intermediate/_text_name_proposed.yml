@@ -96,16 +96,30 @@ models:
     description: >
       Check (e): the labels of the same fund outside the unit that the proposed rule would make ambiguous or unparsed inside its dates.
 
-  - name: int_text_name_proposal_verdict
+  - name: int_text_name_proposal_ladder
     description: >
-      What the checks say about each proposed label_split rule (cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails,
-      page_disagrees, page_covers_too_few, would_break_other_labels, runs_differ, accepted_by_check). A measurement the owner reads; accepted_by_check
-      still needs the owner's acceptance once per fund and format before a rule is graded owner. Agreement with the page is consistency, not correctness.
+      The ladder of checks on each proposed label_split rule, one proposal at a time (invalid_reply, cannot_tell, unstable, loader_refused, rule_unusable,
+      cases_fail, rebuild_fails, page_disagrees, page_covers_too_few, would_break_other_labels, runs_differ, accepted_by_check). The final verdict adds the
+      comparison of proposals with each other.
     columns:
       - name: verdict
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails, page_disagrees, page_covers_too_few,
+                values: [invalid_reply, cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails, page_disagrees, page_covers_too_few,
                          would_break_other_labels, runs_differ, accepted_by_check]
+
+  - name: int_text_name_proposal_verdict
+    description: >
+      What the checks say about each proposed label_split rule: the ladder, and conflicts_with_accepted for two proposals of one fund that both pass it, whose
+      dates overlap and that fit each other's labels. A measurement the owner reads; accepted_by_check still needs the owner's acceptance once per fund and
+      format before a rule is graded owner. Agreement with the page is consistency, not correctness.
+    columns:
+      - name: verdict
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [invalid_reply, cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails, page_disagrees, page_covers_too_few,
+                         would_break_other_labels, runs_differ, accepted_by_check, conflicts_with_accepted]

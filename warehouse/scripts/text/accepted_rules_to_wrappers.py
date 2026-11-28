@@ -306,15 +306,38 @@ def printed_wins_rules():
 AGENT_RULE_MARK = "Agent-proposed rule (text slice L task L6)."
 
 
-def name_rules(con, run_id, owner_accepted=()):
-    """(cik, wrapper entry) for each unit of run_id whose verdict is accepted_by_check (int_text_name_proposal_verdict). The rule is the
-    forward run's pattern with its cases; grade untested, or owner for a unit key listed in owner_accepted (the owner's acceptance once
-    per fund and format). Nothing else is written: a unit whose verdict is anything else gets no rule."""
+RECORD_NAME = "accepted_rules.json"
+
+
+def name_rules(con, run_id, units=None, owner_accepted=()):
+    """(cik, wrapper entry) for each unit CHOSEN from the verdicts of run_id (int_text_name_proposal_verdict). Default: every unit whose
+    verdict is accepted_by_check. `units`: only these unit keys; each must be accepted_by_check, or conflicts_with_accepted (the owner
+    resolves a conflict by naming one unit); two named units that conflict with each other are an error, so are keys that are neither.
+    The rule is the forward run's pattern with its cases; grade untested, or owner for a unit key in owner_accepted (the owner's acceptance
+    once per fund and format; each key must be a chosen unit, else an error). Nothing else is written."""
     rows = con.execute(
         "select cik, unit_key, format_name, cast(valid_from as varchar), cast(valid_to as varchar), pattern, parts_json, separators_json, "
-        "unit_positions, unit_cores from int_text_name_proposal_verdict where run_id = ? and verdict = 'accepted_by_check' "
-        "order by cik, unit_key", [run_id]).fetchall()
-    for cik, unit_key, fmt, vfrom, vto, pattern, parts_json, seps_json, positions, cores in rows:
+        "unit_positions, unit_cores, verdict, coalesce(conflicts_with, '') from int_text_name_proposal_verdict where run_id = ? "
+        "and verdict in ('accepted_by_check', 'conflicts_with_accepted') order by cik, unit_key", [run_id]).fetchall()
+    verdict = {r[1]: r[10] for r in rows}
+    clash = {r[1]: set(k for k in r[11].split(",") if k) for r in rows}
+    if units is None:
+        chosen = {k for k, v in verdict.items() if v == "accepted_by_check"}
+    else:
+        chosen = set(units)
+        unknown = sorted(chosen - set(verdict))
+        if unknown:
+            raise SystemExit(f"--units: not an accepted unit of run {run_id}: {', '.join(unknown)}")
+        for k in sorted(chosen):
+            both = sorted(clash[k] & chosen)
+            if both:
+                raise SystemExit(f"--units: {k} conflicts with {', '.join(both)}; name only one of them")
+    bad_owner = sorted(set(owner_accepted) - chosen)
+    if bad_owner:
+        raise SystemExit(f"--owner-accepted: not a chosen accepted unit: {', '.join(bad_owner)}")
+    for cik, unit_key, fmt, vfrom, vto, pattern, parts_json, seps_json, positions, cores, _v, _c in rows:
+        if unit_key not in chosen:
+            continue
         cases = con.execute(
             "select case_kind, label, parts_json from text_name_proposed_case where run_id = ? and unit_key = ? and run_order = 'fwd' "
             "order by case_kind, case_index", [run_id, unit_key]).fetchall()
@@ -372,23 +395,66 @@ def write_name_wrappers(entries, wrappers_dir, ciks, check=False):
     return 0
 
 
+def freeze_record(con, run_id, path, units=None, owner_accepted=(), replace=False):
+    """Step 1 (needs the warehouse): write the accepted rules as DATA, the record `accepted_rules.json` of the run folder: run id and, for each
+    chosen unit, its unit key, fund and the complete wrapper entry (pattern, parts, separators, cases, dates, grade, evidence). Refuses to
+    overwrite an existing record unless replace. Returns the number of units."""
+    if os.path.exists(path) and not replace:
+        raise SystemExit(f"{path} exists: a frozen record is not rewritten (use --replace to replace it on purpose)")
+    items = [{"unit_key": e["parameter"]["format"][len("proposed_"):], "cik": cik, "entry": e}
+             for cik, e in name_rules(con, run_id, units, owner_accepted)]
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps({"run_id": run_id, "units": items}, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+    return len(items)
+
+
+def read_record(path):
+    """Step 2 and later (no warehouse needed): {cik: [entry, ...]} from the frozen record. Raises SystemExit if it is missing."""
+    if not os.path.exists(path):
+        raise SystemExit(f"no frozen record {path}: run --freeze first")
+    with open(path, encoding="utf-8") as f:
+        record = json.load(f)
+    entries = {}
+    for item in record["units"]:
+        entries.setdefault(item["cik"], []).append(item["entry"])
+    return entries
+
+
 def name_main():
-    """Kind name: python accepted_rules_to_wrappers.py --kind name --run-id RUN [--check] [--owner-accepted KEY[,KEY]] [--db FILE]
-    [--wrappers-dir DIR]. --wrappers-dir and --db exist for a dry run on a scratch copy; the default is warehouse/wrappers."""
+    """Kind name. The order of the steps (the verdicts are not the source of what is written; the record is):
+      1. verdicts exist (dbt build of the proposal models, evaluate_proposals.py --kind name);
+      2. the owner names the units: ... --kind name --run-dir DIR --freeze [--units KEY[,KEY]] [--owner-accepted KEY[,KEY]] [--db FILE]
+         writes DIR/accepted_rules.json from the verdicts (default: every accepted_by_check unit; --units: only these, and the owner's
+         way to resolve a conflicts_with_accepted pair). Any unknown key, or two conflicting units, is an error. One time: the record is
+         not rewritten unless --replace;
+      3. ... --kind name --run-dir DIR --check [--wrappers-dir DIR]: reads ONLY the record; exit 1 if a wrapper would change;
+      4. the same without --check: replaces the agent-marked entries of each wrapper (evidence starting AGENT_RULE_MARK) with those of the
+         record; every other entry stays. An agent entry the record lists is never removed, so a later --check, after the rule has made its unit
+         leave the worklist and the verdicts no longer say accepted, still reports no change;
+      5. load_readings.ps1, then the dbt build.
+    A run folder or a record whose run id starts with 'fixture' is refused without --fixture, and a fixture run is never written to the default
+    wrappers folder: pass --wrappers-dir (a scratch copy)."""
     def opt(name, default=None):
         return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
-    run_id = opt("--run-id")
-    if not run_id:
-        sys.exit("--run-id RUN is required with --kind name")
-    owner = [k for k in (opt("--owner-accepted", "") or "").split(",") if k]
-    con = duckdb.connect(opt("--db", DB), read_only=True)
-    try:
-        entries = {}
-        for cik, e in name_rules(con, run_id, owner):
-            entries.setdefault(cik, []).append(e)
-    finally:
-        con.close()
-    code = write_name_wrappers(entries, opt("--wrappers-dir", WRAPPERS), CIKS, check="--check" in sys.argv)
+    run_dir = opt("--run-dir")
+    if not run_dir:
+        sys.exit("--run-dir DIR is required with --kind name")
+    run_id = os.path.basename(os.path.normpath(run_dir))
+    wrappers_dir = opt("--wrappers-dir", WRAPPERS)
+    if run_id.startswith("fixture") and ("--fixture" not in sys.argv or os.path.abspath(wrappers_dir) == os.path.abspath(WRAPPERS)):
+        sys.exit(f"{run_id} is a fixture run: pass --fixture and a scratch --wrappers-dir; it is never written to {WRAPPERS}")
+    record = os.path.join(run_dir, RECORD_NAME)
+    if "--freeze" in sys.argv:
+        units = [k for k in (opt("--units", "") or "").split(",") if k] if "--units" in sys.argv else None
+        owner = [k for k in (opt("--owner-accepted", "") or "").split(",") if k]
+        con = duckdb.connect(opt("--db", DB), read_only=True)
+        try:
+            n = freeze_record(con, run_id, record, units, owner, replace="--replace" in sys.argv)
+        finally:
+            con.close()
+        print(f"frozen {n} unit(s) into {record}")
+        return
+    code = write_name_wrappers(read_record(record), wrappers_dir, CIKS, check="--check" in sys.argv)
     if code:
         sys.exit(code)
 

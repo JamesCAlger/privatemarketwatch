@@ -3,7 +3,10 @@
 The seeds hold proposals, not rules. Nothing downstream may publish from them; the dbt models that read them measure
 them against checks (int_text_rate_proposed, int_text_check_*, int_text_proposal_verdict).
 
-Usage: python proposals_to_seeds.py <run_dir> <seeds_dir> [--kind rate|name]
+Usage: python proposals_to_seeds.py <run_dir> <seeds_dir> [--kind rate|name] [--fixture]
+  --fixture  kind name only: load a FIXTURE run (folder named fixture*, notes starting FIXTURE:). Without it such a run is refused, so a hand-written
+             fixture cannot be loaded as a real run. Kind name also reads <run_dir>/bundles/_manifest.tsv: every exported unit gets rows, a unit
+             with no valid reply in either order gets answer `missing` in both.
   run_dir    a run folder of text_runs/ holding proposals/<unit_key>_{fwd,rev}.json (scripts/text/propose_rules.py)
   seeds_dir  where to write text_proposed_column.csv, text_proposed_shape_role.csv, text_proposed_code.csv (kind rate, the default) or
              text_name_proposed_rule.csv and text_name_proposed_case.csv (kind name, text slice L task L6: needs the warehouse venv
@@ -93,8 +96,22 @@ def name_main(run_dir, seeds_dir):
 
     con = duckdb.connect(":memory:")
     run_id = run_dir.name
-    units = sorted({p.stem.rsplit("_", 1)[0] for p in (run_dir / "proposals").glob("*_*.json")
-                    if p.stem.rsplit("_", 1)[1] in ("fwd", "rev")})
+    # A fixture run (hand-written proposals on real unit keys) can never be loaded as a real run: the folder name starts with "fixture" and
+    # --fixture is needed, or the notes start with FIXTURE: and the folder name does not. --fixture on a folder that is not named fixture* is refused too.
+    flagged = [p.name for p in sorted((run_dir / "proposals").glob("*.json"))
+               if str((load(p) or {}).get("note", "")).startswith("FIXTURE:")]
+    is_fixture = run_id.startswith("fixture")
+    if (is_fixture or flagged) and "--fixture" not in sys.argv:
+        sys.exit(f"{run_id} is a fixture run (name or FIXTURE: notes): pass --fixture to load it, and never into warehouse/seeds")
+    if "--fixture" in sys.argv and not is_fixture:
+        sys.exit(f"--fixture needs a run folder whose name starts with 'fixture', not {run_id}")
+    # Every exported unit gets rows, also one whose two replies were both invalid (no proposal file): the bundle manifest lists them.
+    manifest = run_dir / "bundles" / "_manifest.tsv"
+    exported = set()
+    if manifest.exists():
+        exported = {line.split("\t")[0] for line in manifest.read_text(encoding="utf-8").splitlines()[1:] if line.strip()}
+    units = sorted(exported | {p.stem.rsplit("_", 1)[0] for p in (run_dir / "proposals").glob("*_*.json")
+                               if p.stem.rsplit("_", 1)[1] in ("fwd", "rev")})
     rule_rows, case_rows = [], []
     for unit in units:
         for order in ("fwd", "rev"):

@@ -50,29 +50,29 @@ unit_tests:
       would_break_other_labels. u6: the printed page has an issuer for 5 of 10 positions, under the 0.8 share: page_covers_too_few. u7: one core
       does not rebuild: rebuild_fails. u8: one of its own match cases does not behave: cases_fail. u9: the loader refused it: loader_refused. u10:
       both orders cannot_tell: cannot_tell (false positive: a unit with no rule is not unstable).
-    model: int_text_name_proposal_verdict
+    model: int_text_name_proposal_ladder
     given:
       - input: ref('int_text_name_proposal_rule')
         format: sql
         rows: |
           select 'r' as run_id, 'u' || i as unit_key, o as run_order
-              , case when i = 10 or (i = 4 and o = 'rev') then 'cannot_tell' else 'rule' end as answer
-              , not (i = 10 or (i = 4 and o = 'rev')) and i <> 9 as usable
+              , case when i = 11 then 'missing' when i = 10 or (i = 4 and o = 'rev') then 'cannot_tell' else 'rule' end as answer
+              , not (i in (10, 11) or (i = 4 and o = 'rev')) and i <> 9 as usable
               , i <> 9 as loader_ok
               , 'p' || i as pattern, ['issuer', 'instrument_text'] as parts, [' '] as separators
               , 'c' as cik, date '2026-03-31' as valid_from, date '2026-06-30' as valid_to, 'proposed_u' || i as format_name
-          from range(1, 11) t(i) cross join (values ('fwd'), ('rev')) v(o)
+          from (select unnest(range(1, 13)) as i) t cross join (values ('fwd'), ('rev')) v(o)
       - input: ref('int_text_name_proposal_case')
         format: sql
         rows: |
           select 'r' as run_id, 'u' || i as unit_key, o as run_order
               , 2::bigint as n_match, (case when i = 8 and o = 'fwd' then 1 else 2 end)::bigint as n_match_ok, 1::bigint as n_no_match, 1::bigint as n_no_match_ok
-          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+          from (select unnest(list_concat(range(1, 9), [12])) as i) t cross join (values ('fwd'), ('rev')) v(o)
       - input: ref('int_text_name_unit_member')
         format: sql
         rows: |
           select 'u' || i as unit_key, 'core' || (j % 2) as core
-          from range(1, 11) t(i) cross join range(0, 10) s(j)
+          from (select unnest(range(1, 13)) as i) t cross join range(0, 10) s(j)
       - input: ref('int_text_name_proposal_fit')
         format: sql
         rows: |
@@ -80,7 +80,7 @@ unit_tests:
               , not (i = 7 and j = 1) as rebuilds
               , case when i = 3 and o = 'rev' then 'other' else 'x' end as p_issuer
               , 'y' as p_instrument_text, null::varchar as p_rate_text, null::varchar as p_maturity_text
-          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o) cross join range(0, 2) s(j)
+          from (select unnest(list_concat(range(1, 9), [12])) as i) t cross join (values ('fwd'), ('rev')) v(o) cross join range(0, 2) s(j)
       - input: ref('int_text_name_proposal_page')
         format: sql
         rows: |
@@ -88,14 +88,15 @@ unit_tests:
               , 10::bigint as positions, (case when i = 6 then 5 else 10 end)::bigint as page_issuer_rows
               , 10::bigint as issuer_agree, (case when i = 2 then 2 else 0 end)::bigint as issuer_differ
               , 0::bigint as instrument_compared, 0::bigint as instrument_differ
-          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+          from (select unnest(list_concat(range(1, 9), [12])) as i) t cross join (values ('fwd'), ('rev')) v(o)
       - input: ref('int_text_name_proposal_break')
         format: sql
         rows: |
           select 'r' as run_id, 'u' || i as unit_key, o as run_order
               , 0::bigint as ambiguous_cores, (case when i = 5 then 3 else 0 end)::bigint as ambiguous_labels
               , 0::bigint as new_no_fit_cores, 0::bigint as new_no_fit_labels
-          from range(1, 9) t(i) cross join (values ('fwd'), ('rev')) v(o)
+              , (case when i = 12 then 1 else 0 end)::bigint as unparsed_other_cores, (case when i = 12 then 2 else 0 end)::bigint as unparsed_other_labels
+          from (select unnest(list_concat(range(1, 9), [12])) as i) t cross join (values ('fwd'), ('rev')) v(o)
     expect:
       rows:
         - {unit_key: u1, verdict: accepted_by_check, owner_acceptance: needed, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
@@ -108,13 +109,17 @@ unit_tests:
         - {unit_key: u8, verdict: cases_fail, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
         - {unit_key: u9, verdict: loader_refused, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
         - {unit_key: u10, verdict: cannot_tell, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u11, verdict: invalid_reply, owner_acceptance: null, broken_labels: 0, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
+        - {unit_key: u12, verdict: would_break_other_labels, owner_acceptance: null, broken_labels: 4, cores_cut_differently: 0, cores_not_rebuilt_fwd: 0, page_differ_rows: 0}
 
   - name: int_text_name_proposal_break_counts
     description: >
       The rule `.+?\s{2}First lien` for fund 1 between 2026-03-31 and 2026-06-30. "Acme  First lien" is read by a fund rule today (status fund) on
       two contexts and fits: ambiguous, 1 core and 2 labels. False positives, not counted: "Acme, First lien" (read by a fund rule, does not fit),
       "Beta  First lien" dated 2025-12-31 (outside the rule's dates), the same text of fund 2, and "Delta  First lien" read by the default (it fits,
-      so it stays read). "Gamma Inc" is read by the default and does not fit: it would become unparsed, 1 core and 1 label.
+      so it stays read). "Gamma Inc" is read by the default and does not fit: it would become unparsed, 1 core and 1 label. Fix round 1: "Zed  First lien" is
+      unparsed today, outside the unit, and the pattern newly fits it: counted (1 core, 1 label). False positives: "Own  First lien" is the unit's own core and
+      "Other, First lien" is unparsed but does not fit.
     model: int_text_name_proposal_break
     given:
       - input: ref('int_text_name_proposal_rule')
@@ -132,9 +137,16 @@ unit_tests:
           union all select '2', date '2026-06-30', 'fund', 'Acme  First lien'
           union all select '1', date '2026-06-30', 'default', 'Delta  First lien'
           union all select '1', date '2026-03-31', 'default', 'Gamma Inc'
+          union all select '1', date '2026-06-30', 'unparsed', 'Zed  First lien'
+          union all select '1', date '2026-06-30', 'unparsed', 'Own  First lien'
+          union all select '1', date '2026-06-30', 'unparsed', 'Other, First lien'
+      - input: ref('int_text_name_unit_member')
+        format: sql
+        rows: |
+          select 'u1' as unit_key, 'Own  First lien' as core
     expect:
       rows:
-        - {run_id: r, unit_key: u1, run_order: fwd, ambiguous_cores: 1, ambiguous_labels: 2, new_no_fit_cores: 1, new_no_fit_labels: 1}
+        - {run_id: r, unit_key: u1, run_order: fwd, ambiguous_cores: 1, ambiguous_labels: 2, new_no_fit_cores: 1, new_no_fit_labels: 1, unparsed_other_cores: 1, unparsed_other_labels: 1}
 
   - name: int_text_name_proposal_fit_rebuild
     description: >
@@ -201,10 +213,12 @@ unit_tests:
         rows: |
           select 'r' as run_id, 'u1' as unit_key, 'fwd' as run_order, '(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien)' as pattern
               , ['issuer', 'instrument_text'] as parts, true as usable
+          union all select 'r', 'u2', 'fwd', '(?P<issuer>.+?)\s{2}First lien', ['issuer'], true
       - input: ref('int_text_name_unit_member')
         format: sql
         rows: |
-          select 'u1' as unit_key, 'a' as accession, 'c1' as context_id, date '2026-03-31' as report_date, 'Acme  First lien' as core
+          select 'u2' as unit_key, 'a' as accession, 'c6' as context_id, date '2026-03-31' as report_date, 'Fig  First lien' as core
+          union all select 'u1', 'a', 'c1', date '2026-03-31', 'Acme  First lien'
           union all select 'u1', 'a', 'c2', date '2026-03-31', 'Beta  First lien'
           union all select 'u1', 'a', 'c3', date '2026-03-31', 'Gamma, First lien'
           union all select 'u1', 'a', 'c4', date '2026-03-31', 'Delta  First lien'
@@ -214,8 +228,9 @@ unit_tests:
         rows: |
           select 'a' as accession, 'c1' as context_id, 'Acme (1)' as issuer_text, 'First lien' as instrument_text
           union all select 'a', 'c2', 'Beta Inc.', 'First lien'
-          union all select 'a', 'c3', 'Gamma', null
+          union all select 'a', 'c3', 'Gamma', 'First lien'
           union all select 'a', 'c4', null, null
+          union all select 'a', 'c6', 'Fig', 'First lien'
           union all select 'b', 'c5', 'Eps', 'First lien II'
       - input: ref('page_name_mark_pattern')
         format: sql
@@ -223,5 +238,43 @@ unit_tests:
           select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
     expect:
       rows:
-        - {unit_key: u1, report_date: 2026-03-31, positions: 4, page_issuer_rows: 3, issuer_agree: 1, issuer_differ: 2, instrument_compared: 2, instrument_differ: 0}
+        - {unit_key: u1, report_date: 2026-03-31, positions: 4, page_issuer_rows: 3, issuer_agree: 1, issuer_differ: 2, instrument_compared: 3, instrument_differ: 1}
         - {unit_key: u1, report_date: 2026-06-30, positions: 1, page_issuer_rows: 1, issuer_agree: 1, issuer_differ: 0, instrument_compared: 1, instrument_differ: 1}
+        - {unit_key: u2, report_date: 2026-03-31, positions: 1, page_issuer_rows: 1, issuer_agree: 1, issuer_differ: 0, instrument_compared: 1, instrument_differ: 1}
+
+  - name: int_text_name_proposal_verdict_conflicts
+    description: >
+      Two accepted proposals of one fund whose dates overlap and that fit each other's labels cannot both be written. Ladder rows (all accepted_by_check):
+      a1 and a2 (fund 1, 2026-06-30): a1's pattern `.+  First.*` fits a2's core "VCI  First lien", so both get conflicts_with_accepted and name each other.
+      FALSE POSITIVES that stay accepted_by_check: b1 and b2 (fund 2, same dates) fit disjoint labels ("Loan A" and "Note B"); c1 and c2 (fund 3) fit each
+      other's labels but their dates do not overlap; d1 (fund 4) has the same pattern as a1 but is another fund. An unit that was rejected by the ladder
+      (e1, page_disagrees) is not a candidate and keeps its verdict although its pattern fits a1's core.
+    model: int_text_name_proposal_verdict
+    given:
+      - input: ref('int_text_name_proposal_ladder')
+        format: sql
+        rows: |
+          select 'r' as run_id, u as unit_key, ck as cik, 'accepted_by_check' as verdict, pat as pattern, date '2026-06-30' - dv::integer as valid_from
+              , date '2026-06-30' - dt::integer as valid_to, 'needed' as owner_acceptance
+          from (values
+            ('a1', '1', '.+  First.*', 0, 0), ('a2', '1', '.+  First lien', 0, 0),
+            ('b1', '2', 'Loan .', 0, 0), ('b2', '2', 'Note .', 0, 0),
+            ('c1', '3', '.+  First.*', 400, 300), ('c2', '3', '.+  First lien', 0, 0),
+            ('d1', '4', '.+  First.*', 0, 0)) f(u, ck, pat, dv, dt)
+          union all select 'r', 'e1', '1', 'page_disagrees', '.+  First.*', date '2026-06-30', date '2026-06-30', null
+      - input: ref('int_text_name_unit_member')
+        format: sql
+        rows: |
+          select u as unit_key, core
+          from (values ('a1', 'ACME  First loan'), ('a2', 'VCI  First lien'), ('b1', 'Loan A'), ('b2', 'Note B'),
+                       ('c1', 'ACME  First loan'), ('c2', 'VCI  First lien'), ('d1', 'ZED  First loan'), ('e1', 'QQ  First')) f(u, core)
+    expect:
+      rows:
+        - {unit_key: a1, verdict: conflicts_with_accepted, owner_acceptance: null, conflicts_with: a2}
+        - {unit_key: a2, verdict: conflicts_with_accepted, owner_acceptance: null, conflicts_with: a1}
+        - {unit_key: b1, verdict: accepted_by_check, owner_acceptance: needed, conflicts_with: null}
+        - {unit_key: b2, verdict: accepted_by_check, owner_acceptance: needed, conflicts_with: null}
+        - {unit_key: c1, verdict: accepted_by_check, owner_acceptance: needed, conflicts_with: null}
+        - {unit_key: c2, verdict: accepted_by_check, owner_acceptance: needed, conflicts_with: null}
+        - {unit_key: d1, verdict: accepted_by_check, owner_acceptance: needed, conflicts_with: null}
+        - {unit_key: e1, verdict: page_disagrees, owner_acceptance: null, conflicts_with: null}

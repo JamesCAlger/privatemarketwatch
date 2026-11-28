@@ -22,7 +22,8 @@ EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_out
                  # text slice L task L6 (their names start int_text_, so they are covered anyway; listed so that a rename cannot drop one)
                  "int_text_name_worklist", "int_text_name_unit_member", "int_text_name_unit_label", "int_text_name_bundle",
                  "int_text_name_proposal_rule", "int_text_name_proposal_case", "int_text_name_proposal_fit",
-                 "int_text_name_proposal_page", "int_text_name_proposal_break", "int_text_name_proposal_verdict"}
+                 "int_text_name_proposal_page", "int_text_name_proposal_break", "int_text_name_proposal_ladder",
+                 "int_text_name_proposal_verdict"}
 
 
 def _covered(name):
@@ -173,7 +174,7 @@ def test_the_independence_check_sees_a_label_dependency():
 # in everything that reads them.
 PAGE_NAME_MODELS = {"int_page_name_cell", "int_page_name_rule", "int_text_name_read", "int_text_name_held", "int_text_name_finding",
                     "int_text_name_withheld", "int_text_name_agreement", "int_text_name_worklist", "int_text_name_proposal_page",
-                    "int_text_name_proposal_verdict", "int_text_name_proposal_rule"}
+                    "int_text_name_proposal_verdict", "int_text_name_proposal_ladder", "int_text_name_proposal_rule"}
 BUNDLE_MODELS = ("int_text_name_bundle", "int_text_name_unit_label", "int_text_name_unit_member")
 
 

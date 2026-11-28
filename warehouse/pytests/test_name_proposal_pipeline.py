@@ -6,11 +6,13 @@ Everything writes to a temporary folder; the real seeds and wrappers are not tou
 import csv
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import duckdb
+import pytest
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 SCRIPTS = WAREHOUSE / "scripts" / "text"
@@ -73,11 +75,16 @@ def test_the_two_runs_list_the_options_in_opposite_orders():
     assert "never answer for a single label" in a and "which you do not see" in a
 
 
+def _seeds(run, out, *extra):
+    cmd = [sys.executable, str(SCRIPTS / "proposals_to_seeds.py"), str(run), str(out), "--kind", "name", *extra]
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+
+
 def test_proposals_to_seeds_checks_what_the_build_would_refuse(tmp_path):
     out = tmp_path / "seeds"
     out.mkdir()
-    cmd = [sys.executable, str(SCRIPTS / "proposals_to_seeds.py"), str(FIXTURE_RUN), str(out), "--kind", "name"]
-    subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=120)
+    subprocess.run([sys.executable, str(SCRIPTS / "proposals_to_seeds.py"), str(FIXTURE_RUN), str(out), "--kind", "name", "--fixture"],
+                   check=True, capture_output=True, text=True, timeout=120)
     with open(out / "text_name_proposed_rule.csv", newline="", encoding="utf-8") as fh:
         rules = list(csv.DictReader(fh))
     with open(out / "text_name_proposed_case.csv", newline="", encoding="utf-8") as fh:
@@ -99,9 +106,52 @@ def test_proposals_to_seeds_checks_what_the_build_would_refuse(tmp_path):
     # deterministic: a second run gives the same bytes
     again = tmp_path / "again"
     again.mkdir()
-    subprocess.run(cmd[:3] + [str(again)] + cmd[4:], check=True, capture_output=True, text=True, timeout=120)
+    assert _seeds(FIXTURE_RUN, again, "--fixture").returncode == 0
     for name in ("text_name_proposed_rule.csv", "text_name_proposed_case.csv"):
         assert (out / name).read_bytes() == (again / name).read_bytes()
+
+
+def test_a_fixture_run_cannot_be_loaded_as_a_real_run(tmp_path):
+    out = tmp_path / "seeds"
+    out.mkdir()
+    # the fixture run itself is refused without the flag, and nothing is written
+    r = _seeds(FIXTURE_RUN, out)
+    assert r.returncode != 0 and "fixture run" in (r.stdout + r.stderr) and list(out.iterdir()) == []
+    # a copy under a real-looking name is still refused: its notes start with FIXTURE:
+    real_name = tmp_path / "2026-11-30_labels_run2"
+    shutil.copytree(FIXTURE_RUN, real_name)
+    r = _seeds(real_name, out)
+    assert r.returncode != 0 and "fixture run" in (r.stdout + r.stderr) and list(out.iterdir()) == []
+    # and the flag does not unlock a folder that is not named fixture*
+    r = _seeds(real_name, out, "--fixture")
+    assert r.returncode != 0 and "--fixture needs" in (r.stdout + r.stderr)
+    # false positive: a real run (no FIXTURE: note, a real name) loads without any flag
+    for f in (real_name / "proposals").glob("*.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        d["note"] = "a real note"
+        f.write_text(json.dumps(d), encoding="utf-8")
+    assert _seeds(real_name, out).returncode == 0
+
+
+def test_every_exported_unit_gets_rows_even_if_both_replies_were_invalid(tmp_path):
+    run = tmp_path / "2026-11-30_labels_run3"
+    (run / "proposals").mkdir(parents=True)
+    (run / "bundles").mkdir()
+    (run / "bundles" / "_manifest.tsv").write_text("unit_key\tworklist_state\tbundle_chars\tsha256\naaaa1111aaaa1111\tlabel_unparsed\t10\tx\n"
+                                                  "bbbb2222bbbb2222\tlabel_unparsed\t10\ty\n", encoding="utf-8")
+    good = dict(_good(), pattern="(?P<issuer>[^|]+)", separators=[" "], no_match_cases=["x | y"])
+    (run / "proposals" / "aaaa1111aaaa1111_fwd.json").write_text(json.dumps(good), encoding="utf-8")
+    (run / "proposals" / "aaaa1111aaaa1111_rev.json").write_text(json.dumps(good), encoding="utf-8")
+    out = tmp_path / "seeds"
+    out.mkdir()
+    assert _seeds(run, out).returncode == 0
+    with open(out / "text_name_proposed_rule.csv", newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    by_unit = {}
+    for r in rows:
+        by_unit.setdefault(r["unit_key"], []).append((r["run_order"], r["answer"]))
+    assert by_unit["bbbb2222bbbb2222"] == [("fwd", "missing"), ("rev", "missing")]  # no reply file, but a row in each order
+    assert by_unit["aaaa1111aaaa1111"] == [("fwd", "rule"), ("rev", "rule")]
 
 
 def test_a_dry_run_sends_nothing_and_needs_no_key_and_no_package(tmp_path):
@@ -133,83 +183,164 @@ def test_the_agent_mark_is_one_definition_in_two_scripts():
     assert not split_gen.is_agent_rule({"evidence": "A hand-written rule."})  # false positive: another rule is not kept by the mark
 
 
-# --- verdicts to wrappers -------------------------------------------------------------------------------------------------------------
+# --- verdicts, the frozen record, wrappers --------------------------------------------------------------------------------------------
 
 CIK = "0000000009"
-PATTERN = r"(?P<issuer>.+?)\s{2}(?P<instrument_text>First lien senior secured(?: revolving)? loan)"
+RUN = "r"
 
 
-def _verdict_db():
-    """An in-memory stand-in for the two relations name_rules reads: one accepted unit and one rejected unit."""
+def _pat(word):
+    return rf"(?P<issuer>.+?)\s{{2}}(?P<instrument_text>{word} lien)"
+
+
+# unit -> (verdict, conflicts_with, label of the unit's one case)
+UNITS = {
+    "ok_unit": ("accepted_by_check", "", "Acme, LLC  First lien"),
+    "bad_unit": ("page_disagrees", "", "Bad, LLC  Second lien"),
+    "x1": ("conflicts_with_accepted", "x2", "Ex One, LLC  Third lien"),
+    "x2": ("conflicts_with_accepted", "x1", "Ex Two, LLC  Fourth lien"),
+    "y1": ("accepted_by_check", "", "Why One, LLC  Fifth lien"),
+    "y2": ("accepted_by_check", "", "Why Two, LLC  Sixth lien"),
+}
+WORD = {"ok_unit": "First", "bad_unit": "Second", "x1": "Third", "x2": "Fourth", "y1": "Fifth", "y2": "Sixth"}
+
+
+def _verdict_db(verdicts=None):
+    """An in-memory stand-in for the two relations the freeze reads. y1 and y2 are two accepted units of one fund that fit disjoint labels
+    (both are written); x1 and x2 conflict with each other; bad_unit is rejected."""
     con = duckdb.connect(":memory:")
     con.execute("""create table int_text_name_proposal_verdict (run_id varchar, unit_key varchar, cik varchar, verdict varchar, format_name varchar,
-        valid_from date, valid_to date, pattern varchar, parts_json varchar, separators_json varchar, unit_positions bigint, unit_cores bigint)""")
+        valid_from date, valid_to date, pattern varchar, parts_json varchar, separators_json varchar, unit_positions bigint, unit_cores bigint,
+        conflicts_with varchar)""")
     con.execute("""create table text_name_proposed_case (run_id varchar, unit_key varchar, run_order varchar, case_kind varchar,
         case_index varchar, label varchar, parts_json varchar)""")
-    for unit, verdict in (("ok_unit", "accepted_by_check"), ("bad_unit", "page_disagrees")):
-        con.execute("insert into int_text_name_proposal_verdict values ('r', ?, ?, ?, ?, date '2026-06-30', date '2026-06-30', ?, ?, ?, 4, 3)",
-                    [unit, CIK, verdict, "proposed_" + unit, PATTERN, '["issuer", "instrument_text"]', '[" "]'])
-        for kind, i, label, parts in (
-                ("match", "001", "W.A. Kendall and Company, LLC  First lien senior secured loan",
-                 '{"issuer": "W.A. Kendall and Company, LLC", "instrument_text": "First lien senior secured loan"}'),
-                ("match", "002", "Vessco Midco Holdings, LLC  First lien senior secured revolving loan",
-                 '{"issuer": "Vessco Midco Holdings, LLC", "instrument_text": "First lien senior secured revolving loan"}'),
-                ("no_match", "001", "Acme, LLC | Hotel", "")):
-            con.execute("insert into text_name_proposed_case values ('r', ?, 'fwd', ?, ?, ?, ?)", [unit, kind, i, label, parts])
+    for unit, (verdict, conflicts, label) in UNITS.items():
+        verdict = (verdicts or {}).get(unit, verdict)
+        issuer = label.split("  ")[0]
+        con.execute("insert into int_text_name_proposal_verdict values (?, ?, ?, ?, ?, date '2026-06-30', date '2026-06-30', ?, ?, ?, 4, 3, ?)",
+                    [RUN, unit, CIK, verdict, "proposed_" + unit, _pat(WORD[unit]), '["issuer", "instrument_text"]', '[" "]', conflicts or None])
+        con.execute("insert into text_name_proposed_case values (?, ?, 'fwd', 'match', '001', ?, ?)",
+                    [RUN, unit, label, json.dumps({"issuer": issuer, "instrument_text": label.split("  ")[1]})])
+        con.execute("insert into text_name_proposed_case values (?, ?, 'fwd', 'match', '002', ?, ?)",
+                    [RUN, unit, f"Zed  {WORD[unit]} lien", json.dumps({"issuer": "Zed", "instrument_text": f"{WORD[unit]} lien"})])
+        con.execute("insert into text_name_proposed_case values (?, ?, 'fwd', 'no_match', '001', 'Acme | Hotel', '')", [RUN, unit])
     return con
 
 
-def _wrapper(tmp_path, extra=()):
+def _wrapper(tmp_path):
     own = {"target": "label_split", "action": "label_split", "evidence": "a hand-written rule",
            "parameter": {"pattern": "(?P<issuer>[^|]+)", "parts": ["issuer"], "separators": [" "], "format": "whole", "source_grade": "untested",
                          "cases": [{"label": "A B", "parts": {"issuer": "A B"}}]},
            "valid_from": "2023-03-31", "label_examples_match": ["A B"], "label_examples_no_match": ["A | B"]}
     path = tmp_path / f"{CIK}.json"
-    path.write_text(json.dumps({"cik": CIK, "reading_rules": [own, *extra]}, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"cik": CIK, "reading_rules": [own]}, indent=2) + "\n", encoding="utf-8")
     return path
 
 
-def test_an_accepted_rule_is_written_to_a_copy_and_a_rejected_one_is_not(tmp_path):
+def _formats(path):
+    return [r["parameter"]["format"] for r in json.loads(path.read_text(encoding="utf-8"))["reading_rules"]]
+
+
+def _freeze(tmp_path, con=None, **kw):
+    record = tmp_path / "accepted_rules.json"
+    n = accepted.freeze_record(con or _verdict_db(), RUN, str(record), **kw)
+    return record, n
+
+
+def test_freeze_write_rebuild_then_check_reports_no_change(tmp_path):
     path = _wrapper(tmp_path)
-    entries = {}
-    for cik, e in accepted.name_rules(_verdict_db(), "r"):
-        entries.setdefault(cik, []).append(e)
-    assert [e["parameter"]["format"] for e in entries[CIK]] == ["proposed_ok_unit"]  # only the accepted unit
+    record, n = _freeze(tmp_path)
+    assert n == 3  # ok_unit, y1 and y2: the accepted ones; not the rejected, not the two that conflict
+    frozen = json.loads(record.read_text(encoding="utf-8"))
+    assert [u["unit_key"] for u in frozen["units"]] == ["ok_unit", "y1", "y2"] and frozen["run_id"] == RUN
+    entries = accepted.read_record(str(record))
     assert accepted.write_name_wrappers(entries, str(tmp_path), [CIK]) == 0
-    rules = json.loads(path.read_text(encoding="utf-8"))["reading_rules"]
-    assert [r["parameter"]["format"] for r in rules] == ["whole", "proposed_ok_unit"]  # after the existing label_split rule, which is kept
-    new = rules[1]
+    assert _formats(path) == ["whole", "proposed_ok_unit", "proposed_y1", "proposed_y2"]  # the hand-written rule stays, the two disjoint rules are both written
+    new = json.loads(path.read_text(encoding="utf-8"))["reading_rules"][1]
     assert new["parameter"]["source_grade"] == "untested" and new["evidence"].startswith(accepted.AGENT_RULE_MARK)
-    assert (new["valid_from"], new["valid_to"]) == ("2026-06-30", "2026-06-30")
-    assert len(new["parameter"]["cases"]) == 2 and new["label_examples_no_match"] == ["Acme, LLC | Hotel"]
-    # the same verdicts again change nothing (--check style), and the owner's acceptance changes only the grade
-    assert accepted.write_name_wrappers(entries, str(tmp_path), [CIK], check=True) == 0
-    owned = {}
-    for cik, e in accepted.name_rules(_verdict_db(), "r", owner_accepted=["ok_unit"]):
-        owned.setdefault(cik, []).append(e)
-    assert accepted.write_name_wrappers(owned, str(tmp_path), [CIK], check=True) == 1  # the grade would change
-    assert owned[CIK][0]["parameter"]["source_grade"] == "owner"
-    # a run with nothing accepted takes the agent rule out again and leaves the hand-written one
-    assert accepted.write_name_wrappers({}, str(tmp_path), [CIK]) == 0
-    assert [r["parameter"]["format"] for r in json.loads(path.read_text(encoding="utf-8"))["reading_rules"]] == ["whole"]
+    assert (new["valid_from"], new["valid_to"]) == ("2026-06-30", "2026-06-30") and len(new["parameter"]["cases"]) == 2
+    assert new["label_examples_no_match"] == ["Acme | Hotel"]
+    # REBUILD-EQUIVALENT STATE: the rules now read their labels, so the units left the worklist and the verdicts no longer name them accepted.
+    after = _verdict_db({"ok_unit": "rule_unusable", "y1": "rule_unusable", "y2": "rule_unusable"})
+    assert [r[0] for r in after.execute("select unit_key from int_text_name_proposal_verdict where verdict = 'accepted_by_check'").fetchall()] == []
+    # the writer reads the record, not the verdicts: --check reports no change and the rules are still in the wrapper
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK], check=True) == 0
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_ok_unit", "proposed_y1", "proposed_y2"]
+    # the record cannot be rewritten from the changed verdicts by accident
+    with pytest.raises(SystemExit, match="not rewritten"):
+        accepted.freeze_record(after, RUN, str(record))
+    # but a rule the record no longer lists is taken out (retiring a rule is a decision, made in the record)
+    record2 = tmp_path / "second.json"
+    accepted.freeze_record(_verdict_db(), RUN, str(record2), units=["ok_unit"])
+    assert accepted.write_name_wrappers(accepted.read_record(str(record2)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_ok_unit"]
 
 
-def test_a_wrong_run_id_writes_nothing(tmp_path):
-    assert list(accepted.name_rules(_verdict_db(), "another_run")) == []
+def test_the_owner_grade_is_part_of_the_record(tmp_path):
+    record, _ = _freeze(tmp_path, owner_accepted=["ok_unit"])
+    grades = {u["unit_key"]: u["entry"]["parameter"]["source_grade"] for u in json.loads(record.read_text(encoding="utf-8"))["units"]}
+    assert grades == {"ok_unit": "owner", "y1": "untested", "y2": "untested"}  # only the unit the owner named
+
+
+def test_the_units_filter_and_its_errors(tmp_path):
+    record, n = _freeze(tmp_path, units=["y2"])
+    assert n == 1 and [u["unit_key"] for u in json.loads(record.read_text(encoding="utf-8"))["units"]] == ["y2"]
+    # an unknown key, a rejected unit, are errors and not ignored
+    for bad in ("nope", "bad_unit"):
+        with pytest.raises(SystemExit, match="not an accepted unit"):
+            accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / f"{bad}.json"), units=[bad])
+    # naming two units that conflict is an error; naming one of them resolves the conflict
+    with pytest.raises(SystemExit, match="conflicts with"):
+        accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / "both.json"), units=["x1", "x2"])
+    record3 = tmp_path / "one.json"
+    assert accepted.freeze_record(_verdict_db(), RUN, str(record3), units=["x1"]) == 1
+    # an owner key that is not a chosen unit is an error
+    with pytest.raises(SystemExit, match="not a chosen accepted unit"):
+        accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / "o.json"), units=["y1"], owner_accepted=["y2"])
+    with pytest.raises(SystemExit, match="not a chosen accepted unit"):
+        accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / "o2.json"), owner_accepted=["bad_unit"])
+
+
+def test_two_accepted_rules_of_one_fund_on_disjoint_labels_are_both_written(tmp_path):
+    # false positive for the conflict handling: y1 and y2 are one fund, the same dates, and neither is a conflict
+    path = _wrapper(tmp_path)
+    record, n = _freeze(tmp_path, units=["y1", "y2"])
+    assert n == 2
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_y1", "proposed_y2"]
+
+
+def test_a_missing_record_is_an_error(tmp_path):
+    with pytest.raises(SystemExit, match="no frozen record"):
+        accepted.read_record(str(tmp_path / "accepted_rules.json"))
+
+
+def test_a_fixture_run_is_not_written_to_the_default_wrappers(tmp_path, monkeypatch):
+    run = tmp_path / "fixture_x"
+    run.mkdir()
+    monkeypatch.setattr(sys, "argv", ["a.py", "--kind", "name", "--run-dir", str(run), "--check"])
+    with pytest.raises(SystemExit, match="fixture run"):
+        accepted.name_main()
+    # with the flag but the default wrappers folder it is still refused; a scratch folder is what it needs
+    monkeypatch.setattr(sys, "argv", ["a.py", "--kind", "name", "--run-dir", str(run), "--check", "--fixture"])
+    with pytest.raises(SystemExit, match="fixture run"):
+        accepted.name_main()
+    monkeypatch.setattr(sys, "argv", ["a.py", "--kind", "name", "--run-dir", str(run), "--check", "--fixture", "--wrappers-dir", str(tmp_path)])
+    with pytest.raises(SystemExit, match="no frozen record"):  # past the fixture guard: only the record is missing
+        accepted.name_main()
 
 
 def test_the_label_split_generator_keeps_an_agent_rule(tmp_path, monkeypatch):
     """The generator replaces every label_split entry of a wrapper except one that starts with the agent mark. Run on a copy of the
     real Blue Owl wrapper with an agent entry added: --check finds nothing to change, so the entry survives a regeneration."""
     real = json.loads((WAREHOUSE / "wrappers" / "0001812554.json").read_text(encoding="utf-8"))
-    entries = {}
-    for cik, e in accepted.name_rules(_verdict_db(), "r"):
-        entries.setdefault("0001812554", []).append(e)
+    record, _ = _freeze(tmp_path, units=["ok_unit"])
+    entries = {"0001812554": accepted.read_record(str(record))[CIK]}
     copy = tmp_path / "wrappers"
     copy.mkdir()
     for cik in split_gen.CIKS:
-        text = (WAREHOUSE / "wrappers" / f"{cik}.json").read_bytes()
-        (copy / f"{cik}.json").write_bytes(text)
+        (copy / f"{cik}.json").write_bytes((WAREHOUSE / "wrappers" / f"{cik}.json").read_bytes())
     before = len(real["reading_rules"])
     assert accepted.write_name_wrappers(entries, str(copy), ["0001812554"]) == 0
     after = json.loads((copy / "0001812554.json").read_text(encoding="utf-8"))["reading_rules"]

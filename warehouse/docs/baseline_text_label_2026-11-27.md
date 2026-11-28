@@ -1181,17 +1181,17 @@ written to `<run>/verdicts.tsv` by `evaluate_proposals.py --kind name`). The rul
 
 Run folder `warehouse/text_runs/2026-11-27_labels_run1/` (bundles, proposals, `usage.csv`, `verdicts.tsv`, `evaluation.txt`, `owner_acceptance.md`). Model `claude-sonnet-5-5`, 8 units, 16 requests (forward and reversed
 option order), input 40,870 tokens, output 19,378 tokens, 0.28 USD, all stops `end_turn`, all 16 replies passed the schema. Seeds `text_name_proposed_rule` (16 rows) and `text_name_proposed_case` (69 rows).
-Verdicts: accepted_by_check 2, page_disagrees 3, rebuild_fails 1, would_break_other_labels 1, cannot_tell 1. Ruling 24 (controller): the two accepted rules are NOT written to the wrappers; they wait for the owner
+Verdicts AS RUN (before fix round 1; section 6.9 gives the verdicts after it: no unit is accepted_by_check any more): accepted_by_check 2, page_disagrees 3, rebuild_fails 1, would_break_other_labels 1, cannot_tell 1. Ruling 24 (controller): the two accepted rules are NOT written to the wrappers; they wait for the owner
 (`owner_acceptance.md`). Queries: `q_l6_run_rows.sql`, `q_l6_run_rows2.sql`, `q_l6_run_overlap.sql`.
 
 | Unit | Fund, shape | Cores / positions | Verdict | Forward pattern | Why (numbers of `verdicts.tsv`) |
 |---|---|---:|---|---|---|
-| 4d0ca742c2eebe2b | Blue Owl, issuer and "First lien ..." split by a double space | 3 / 4 | accepted_by_check | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second) lien.*)` | passes: 4 of 4 issuers agree, 0 broken |
-| 4d4972ef999c0d7d | Blue Owl, the same shape, one label | 1 / 1 | accepted_by_check | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second)\s+lien.*)` | passes: 1 of 1 agrees, 0 broken |
+| 4d0ca742c2eebe2b | Blue Owl, issuer and "First lien ..." split by a double space | 3 / 4 | accepted_by_check (as run; now would_break_other_labels, 6.9) | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second) lien.*)` | passed: 4 of 4 issuers agree, 0 broken (it also fits the other unit's label, see 6.9) |
+| 4d4972ef999c0d7d | Blue Owl, the same shape, one label | 1 / 1 | accepted_by_check (as run; now would_break_other_labels, 6.9) | `(?P<issuer>.+?)\s{2,}(?P<instrument_text>(?:First\|Second)\s+lien.*)` | passed: 1 of 1 agrees, 0 broken (it also fits the other unit's 4 labels, see 6.9) |
 | 00fecd97903c3835 | HPS, `Issuer - Preferred Stock N \|` | 5 / 5 | page_disagrees | `^(?P<issuer>.+?) - (?P<instrument_text>(?:Preferred\|Common\|Class\|...)[^\|]*?)\s*\|$` | 8 differing rows (4 positions x 2 orders) at 2025-12-31: the label instrument ends in a number ("Preferred Stock 1"), the printed one does not |
 | 3ea6f7e78c2303aa | Ares, a name then an instrument, no comma | 15 / 24 | rebuild_fails | `(?P<issuer>[^,\|]+?)\s*(?P<instrument_text>(?:First lien\|Second lien\|Senior subordinated\|Z\d+ preferred\|Membership interest).*)` | 3 of 15 cores do not fit in each order (cores_not_rebuilt 3 and 3) and 14 differing page rows over four quarters |
 | 780757dd23c39f04 | Ares, comma lists with an instrument | 4 / 5 | page_disagrees | `^(?P<issuer>.+?)\s*,\s*(?P<instrument_text>(?:First\|Second) lien[^,]*?\|Catalog.*?)(?:\s*,\s*(?P<rate_text>\d.*))?$` | 4 differing rows (2 positions x 2 orders; quarters 2023-03-31, 2024-12-31) and 38,751 labels the fund already reads would become ambiguous |
-| 743aae0e5c584c1a | Ares, two co-borrowers joined by "and", no instrument | 2 / 6 | would_break_other_labels | `(?P<issuer>[^,]+(?:,\s*(?:Inc\|LLC\|L\.P\|Ltd)\.?)?,?\s+and\s+[^,]+?(...)?)` | agrees with the page on 6 of 6, but 2 labels the fund already reads also fit |
+| 743aae0e5c584c1a | Ares, two co-borrowers joined by "and", no instrument | 2 / 6 | would_break_other_labels (as run; now page_disagrees, 6.9) | `(?P<issuer>[^,]+(?:,\s*(?:Inc\|LLC\|L\.P\|Ltd)\.?)?,?\s+and\s+[^,]+?(...)?)` | agreed with the issuer on 6 of 6, but 2 labels the fund already reads also fit; the page prints an instrument the pattern does not yield (6.9) |
 | e8d14d3747e63917 | Apollo, bare money-market fund names | 4 / 10 | page_disagrees | `(?P<issuer>US BANK GCTS\d+\|(?:State Street\|Goldman Sachs)\s.*)` | 2 differing rows (1 position x 2 orders, 2025-03-31) |
 | 3bd17321202ef46c | BCRED, one label with an industry and an affiliation tail | 1 / 1 | cannot_tell | (none) | both orders said cannot_tell: no allowed part can hold the tail |
 
@@ -1216,3 +1216,46 @@ What the run does NOT show.
 - The checks test rebuild and page agreement, not whether a name is right. An accepted rule shows consistency with the printed page on its own unit's rows, one quarter.
 - The rejected units were not shown to need no rule; the 3 page_disagrees and the rebuild_fails mix real label-against-page differences with pattern faults, and the split above is by reading 30 rows, not a measure.
 - Nothing was written to a wrapper. The page text of the units was not in the bundles the model saw.
+
+### 6.9 Fix round 1 (2026-11-28)
+
+Changes, then what they did to the real run. No new API call: the verdicts were recomputed from the saved proposals (`dbt build` of the proposal models, `evaluate_proposals.py --kind name`).
+
+1. The accepted rules are frozen as data. Order of steps (also in the header of `accepted_rules_to_wrappers.py`): (1) verdicts exist; (2) the owner names the units and
+   `--kind name --run-dir DIR --freeze [--units KEY,KEY] [--owner-accepted KEY]` writes `DIR/accepted_rules.json` (unit keys, fund, the whole wrapper entry with pattern, parts,
+   separators, cases, dates, grade; not rewritten unless `--replace`); (3) `--check` and (4) the write read ONLY that record; (5) `load_readings.ps1` and a dbt build. Once a rule is
+   written, its unit leaves the worklist and its proposal becomes `rule_unusable`; the record does not change, so `--check` after the rebuild reports no change, and a rule the record
+   lists is never removed. A rule the record no longer lists is removed (retiring is a decision made in the record). `--run-id` is replaced by `--run-dir`.
+2. `conflicts_with_accepted` (model `int_text_name_proposal_verdict`, on top of `int_text_name_proposal_ladder`, which holds the former ladder): two proposals of one fund that both pass the
+   ladder, whose dates overlap and either pattern fits a core of the other's unit. Both get that verdict. The owner resolves it by `--units`, which writes only the named units; naming two units that
+   conflict, a key that is not an accepted unit, or an `--owner-accepted` key that is not a chosen unit, is an error. Two accepted rules of one fund on disjoint labels are both written (pytest).
+3. The page comparison counts a page instrument the pattern does not yield (no instrument part, or the core does not fit) as a page difference: on every row where the page has the part.
+4. Every exported unit (the bundle manifest) gets rows; one with no valid reply in either order is `invalid_reply`.
+5. A fixture run cannot be loaded as a real run: `proposals_to_seeds.py --kind name` refuses a folder named `fixture*` or with `FIXTURE:` notes without `--fixture`, refuses `--fixture` on a
+   folder not named `fixture*`; `accepted_rules_to_wrappers.py` refuses a fixture run unless `--fixture` and a scratch `--wrappers-dir`.
+6. The would-break check also counts labels that are unparsed for other reasons, outside the unit (any other unit's labels, unpublished labels), that the pattern newly fits (`unparsed_other_*`).
+
+Verdicts of the real run, before and after (`verdicts.tsv` and `evaluation.txt` regenerated):
+
+| Unit | Before | After | Cause of the change |
+|---|---|---|---|
+| 4d0ca742c2eebe2b (Blue Owl) | accepted_by_check | would_break_other_labels (2 labels, 1 in each order) | item 6: the pattern newly fits the other unit's label (VCI Asset Holdings LLC) |
+| 4d4972ef999c0d7d (Blue Owl) | accepted_by_check | would_break_other_labels (8, 4 in each order) | item 6: the pattern newly fits the other unit's 4 labels |
+| 743aae0e5c584c1a (Ares) | would_break_other_labels | page_disagrees (12 rows, three quarters) | item 3: the page prints "First lien senior secured loan" on all 6 positions and the label has no instrument, so no pattern on the label can yield it |
+| 00fecd97903c3835 (HPS) | page_disagrees | page_disagrees | unchanged (8 rows) |
+| 3ea6f7e78c2303aa (Ares) | rebuild_fails | rebuild_fails | unchanged verdict; page rows 14 to 22 (the instrument of the 3 labels that do not fit now counts) |
+| 780757dd23c39f04 (Ares) | page_disagrees | page_disagrees | unchanged verdict; broken labels 38,751 to 38,793 (other unparsed labels newly fitted) |
+| e8d14d3747e63917 (Apollo) | page_disagrees | page_disagrees | unchanged |
+| 3bd17321202ef46c (BCRED) | cannot_tell | cannot_tell | unchanged |
+
+No unit is `accepted_by_check` any more. The conflict rung does not decide any unit of this run: the two Blue Owl units, which fit each other's labels, are stopped one rung earlier by the unparsed-labels count (both
+fit labels the other leaves unparsed), the same fact seen from the other side. The rung is tested on made-up units (`int_text_name_proposal_verdict_conflicts`, with four false positives). Is the strictness right? The
+unparsed-labels count is conservative by design (a rule that reaches labels nobody looked at is not accepted by a check); here it is also exactly the overlap of two rules for one format.
+
+### 6.10 For the owner
+
+- Controller ruling 25 (owner sheet `warehouse/text_runs/2026-11-27_labels_run1/owner_acceptance.md`): the recommendation is to accept NEITHER of the two Blue Owl rules that passed in the first reading. Reason in plain words: the only cue
+  in those labels between the issuer and the instrument is a double space that our own affiliation cut leaves behind; the filing does not print it as a separator. That stray space is to be collapsed in the final fix wave, after which
+  these labels have no separator between issuer and instrument and stay unparsed. The second unit is one label, which is no evidence of a format. And the two rules fit each other's labels. Cost of not accepting: 5 positions stay
+  unparsed on the label side; the published page-led issuer and instrument are not affected.
+- The 179 Apollo labels (the fund with head rules: `head_not_cut` 80, `head_brand_not_found` 94, `part_spans_decoration` 5) get no proposal by design (6.1). Reading them is a change to that fund's own rule, not agent work.

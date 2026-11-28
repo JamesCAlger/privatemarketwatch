@@ -27,7 +27,7 @@ def name_main():
     try:
         cols = ["run_id", "unit_key", "verdict", "unit_cores", "unit_positions", "cases_ok", "cores_not_rebuilt_fwd", "cores_not_rebuilt_rev",
                 "page_issuer_rows", "page_differ_rows", "quarters_page_differ", "broken_labels", "cores_cut_differently", "owner_acceptance",
-                "pattern"]
+                "conflicts_with", "pattern"]
         rows = con.execute("select %s from int_text_name_proposal_verdict where run_id = ? order by unit_key" % ", ".join(cols),
                            [run.name]).fetchall()
     finally:

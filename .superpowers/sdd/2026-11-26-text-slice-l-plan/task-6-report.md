@@ -52,3 +52,21 @@ Rejections read against rows: all five are right (real label-against-page differ
 Finding: the two accepted rules fit each other's 4 cores, so writing both makes those labels ambiguous; the checks do not compare proposals with each other, and `accepted_rules_to_wrappers.py` has no unit filter. Not changed; owner list says accept one (4d0ca742c2eebe2b).
 Ceilings moved by the loaded seeds: none (WARN 135 before and after).
 Tests: CI fixture passed (PASS=923, unit step 97); full build PASS=1339 WARN=135 ERROR=0 TOTAL=1474; pytest 353 passed. `accepted_rules_to_wrappers.py` was not run without `--check`.
+
+## Fix round 1
+Base e320e62e. Records: baseline sections 6.9 and 6.10, owner sheet rewritten, `verdicts.tsv` and `evaluation.txt` regenerated (no API call).
+Tests: CI fixture passed (build PASS=927, unit step 98); full build PASS=1343 WARN=135 ERROR=0 TOTAL=1478; pytest 359 passed. Generator `--check` (label_split, label_source, accepted rate rules): 0 each. No file under `warehouse/wrappers/` touched.
+
+1. Frozen record: `accepted_rules.json` in the run folder (`--freeze`, then `--check` and the write read only it; not rewritten without `--replace`; a listed rule is never removed). Steps in the script header and baseline 6.9. `--run-id` replaced by `--run-dir`. Pytest: write, unit gone from the verdicts, `--check` no change, rule still in the scratch wrapper.
+2. `conflicts_with_accepted` (new `int_text_name_proposal_ladder` holds the old ladder; the verdict model adds the cross-proposal rung) and `--units` (errors for unknown, rejected or mutually conflicting units). dbt unit test and pytests include false positives (disjoint labels, disjoint dates, another fund, a rejected unit).
+3. Page instrument the pattern does not yield counts as a page difference. Changed 743aae0e5c584c1a: would_break_other_labels to page_disagrees.
+4. Every exported unit gets rows from the bundle manifest; both replies invalid gives `invalid_reply`. `--owner-accepted` and `--units` errors.
+5. Fixture runs refused without `--fixture` (name, or `FIXTURE:` notes; `--fixture` refused on a non-fixture folder; writer needs a scratch wrappers dir).
+6. Unparsed-other labels counted in the would-break check. Changed 4d0ca742c2eebe2b and 4d4972ef999c0d7d: accepted_by_check to would_break_other_labels (each fits the other unit's labels).
+7. Owner sheet rewritten per ruling 25 (accept neither; plain-words reasons; cost; facts kept). Baseline 6.8 marked, 6.9 and 6.10 added (the 179 Apollo head labels get no proposal by design).
+8. Verdicts changed (items 3 and 6), `verdicts.tsv` and `evaluation.txt` regenerated.
+
+Verdicts after: 00fecd97903c3835 page_disagrees; 3bd17321202ef46c cannot_tell; 3ea6f7e78c2303aa rebuild_fails; 4d0ca742c2eebe2b would_break_other_labels; 4d4972ef999c0d7d would_break_other_labels; 743aae0e5c584c1a page_disagrees; 780757dd23c39f04 page_disagrees; e8d14d3747e63917 page_disagrees. accepted_by_check 0, conflicts_with_accepted 0.
+
+Rulings I made: (a) the verdict model was split in two (ladder and verdict), so the old ladder unit test now targets the ladder; (b) `--units` may name a `conflicts_with_accepted` unit (the owner's way to resolve a pair) but not an `would_break` one, so with the real run there is nothing to freeze; cost if wrong: the owner who wants the Blue Owl rule anyway must first have the unparsed-labels count revisited; (c) the unparsed-other count includes other proposable units' labels, which is what stops the two Blue Owl rules.
+Process slip: one accidental `python3 -` heredoc with an empty body (started a REPL, stopped at once, no process left); two no-op Bash calls.

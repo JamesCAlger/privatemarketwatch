@@ -7,9 +7,9 @@
 -- page_issuer_rows         positions with a printed issuer.
 -- issuer_agree, issuer_differ   of those, where the proposed issuer equals the page's / does not (a position whose core does not fit the pattern has
 --                          no proposed issuer and counts as differ).
--- instrument_compared, instrument_differ   positions where the page has an instrument AND the pattern has an instrument part and fits; differ is
---                          the number of those where they are not equal. A page instrument the pattern gives no part for is not compared (the
---                          label need not carry what the page does); the page leads, so the page's value is what is published.
+-- instrument_compared, instrument_differ   positions where the page has an instrument (fix round 1: on every row where the page has the part);
+--                          differ is the number of those where the pattern yields no instrument (no instrument part, or the core does not fit) or
+--                          yields one that is not equal. Before fix round 1 a page instrument the pattern gave no part for was not compared.
 -- The page text was NOT in the bundle the agent saw (int_text_name_bundle), so agreement is a check on the pattern and not a copy of the page.
 -- Agreement with the page is consistency, not correctness: both are typed by the same filer and no page was read by a person.
 {% set mark = name_mark_pattern() %}
@@ -40,8 +40,8 @@ select
     , count(*) filter (where page_issuer is not null and new_issuer is not null and {{ name_difference('page_issuer', 'new_issuer') }} = 'agree') as issuer_agree
     , count(*) filter (where page_issuer is not null
                        and (new_issuer is null or {{ name_difference('page_issuer', 'new_issuer') }} <> 'agree')) as issuer_differ
-    , count(*) filter (where page_instrument is not null and new_instrument is not null) as instrument_compared
-    , count(*) filter (where page_instrument is not null and new_instrument is not null
-                       and {{ name_difference('page_instrument', 'new_instrument') }} <> 'agree') as instrument_differ
+    , count(*) filter (where page_instrument is not null) as instrument_compared
+    , count(*) filter (where page_instrument is not null
+                       and (new_instrument is null or {{ name_difference('page_instrument', 'new_instrument') }} <> 'agree')) as instrument_differ
 from cut
 group by 1, 2, 3, 4
