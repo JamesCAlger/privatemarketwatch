@@ -178,7 +178,7 @@ vars:
   # Text slice L task L7 (2026-11-28): the name flags N6 to N10, failures per fund over all quarters (scripts/text/q_l7_constraint_by_fund.sql),
   # tested by tests/baseline_int_text_name_flags_within_ceiling.sql. A flag blocks nothing and changes no value; a ceiling is the measured
   # count, so a rise is a failure that is new and to be looked at. Keys are constraint names, then ciks.
-  #   N6 (debt words, no principal, rate or spread): Blue Owl 2,240 = its unfunded-commitment lines (fair value at or below zero, in the
+  #   N6 (debt words, no principal, rate or spread): Blue Owl 2,240 = fair value not above zero (consistent with unfunded commitment lines, not proven: 2,180 of 2,240 have a funded sibling line, 60 do not; in the
   #      commitment table: kept, listed); Ares 41 (35 of them fair value not above zero) and BCRED 18 (Blocker Note 14, Subordinated Notes 4).
   #   N7 (equity words only, a spread on the row): preferred stock, shares and units that carry a spread: Blue Owl 21, BCRED 17, Ares 69, HPS 6.
   #   N8 (carried issuer: label issuer differs): Ares 368 and Apollo 164, the N4 differences on carried positions (listed under N4).
@@ -216,7 +216,7 @@ vars:
       '0001837532': 0
       '0001838126': 0
   # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/baseline_int_text_name_constraint_n1.sql, _n2, _n3).
-  # Each warns on any failure and fails the build above its ceiling. Measured 0 each (controller ruling 4: these do not block in this slice).
+  # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
   # A ceiling above zero needs a reason written here.
   name_hard_max:
     N1_label_rebuild: 0

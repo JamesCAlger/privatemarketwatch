@@ -7,10 +7,10 @@ unit_tests:
   - name: int_text_name_constraint_n6_n7_n10
     description: >
       Seven invented positions and two label-only contexts, every constraint of every position (63 + 6 rows). q1: an own issuer that agrees with the
-      label, a debt instrument with a principal tag (N6 pass), page heading "SOFTWARE" against the label's "Software" (N9 pass, case ignored).
+      label, a debt instrument with a principal tag (N6 pass), page heading "SOFTWARE" against the label's "Software" (N9 pass, case ignored). N3 also checks the instrument text: q1 reads "Senior Secured Loan" and the cell of its own row holds it (pass); q3 reads "Preferred equity" that no cell of its own row holds (N3 fail, instrument text not in the position row).
       q2: an issuer carried from a row above with facts (N3 pass) that DIFFERS from the label (N4 fail, and N8 fail LISTED UNDER N4, not
-      twice), a debt instrument with no principal, rate or spread and a fair value of -5 (N6 fail, fair_value_not_positive: the unfunded
-      commitment line that is kept and listed). q3: "Preferred equity" with a spread tag (N7 fail: legitimate for a preferred equity with a PIK
+      twice), a debt instrument with no principal, rate or spread and a fair value of -5 (N6 fail, fair_value_not_positive: consistent with an unfunded
+      commitment line, not proven; kept and listed). q3: "Preferred equity" with a spread tag (N7 fail: legitimate for a preferred equity with a PIK
       spread, listed, slice C decides), the label's heading differs from the page's (N9 heading_differs). q4 (FALSE-POSITIVE GUARD): the
       ISSUER is "Preferred Apartment Communities", whose issuer row holds an equity word; the instrument is a debt text with a principal: N7 is
       NOT applicable and N6 passes, because the words are read on the instrument part only. q5: "Common stock" with no spread (N7 pass), an
@@ -25,7 +25,9 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, org as issuer_origin, iss as issuer_text,
-                 h0 as heading_text_0, h1 as heading_text_1, 'pr1' as rule_id, irow as issuer_row, rix as row_index, 1::hugeint as schedule_seq
+                 h0 as heading_text_0, h1 as heading_text_1, 'pr1' as rule_id, irow as issuer_row, rix as row_index, 1::hugeint as schedule_seq,
+                 case when ctx in ('q1', 'q3') then 'column' end as instrument_origin,
+                 case ctx when 'q1' then 'Senior Secured Loan' when 'q3' then 'Preferred equity' end as instrument_text
           from (values
             ('q1', 'own', 'Acme Corp', null, 'SOFTWARE', 5, 5),
             ('q2', 'carried', 'Acme Corp', null, null, 1, 6),
@@ -34,6 +36,11 @@ unit_tests:
             ('q5', 'carried', 'Fund (2) Holdings LLC', null, null, 9, 4),
             ('q6', null, null, null, null, null, 12),
             ('q8', 'own', 'Relativity ODA LLC', 'Relativity', 'Software', 11, 11)) t(ctx, org, iss, h0, h1, irow, rix)
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select 'A' as accession, rix as row_index, tx as text
+          from (values (5, 'Senior Secured Loan (1)'), (5, 'Acme Corp'), (7, 'Hardware'), (7, 'Beta Corp')) t(rix, tx)
       - input: ref('stg_filed_document_row')
         format: sql
         rows: |
@@ -134,7 +141,7 @@ unit_tests:
         - {context_id: q2, constraint_name: N9_head_is_headings, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q2, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q3, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
-        - {context_id: q3, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N3_page_part_source, result: fail, reason: "instrument text not in the position row", listed_in: null, fair_value_not_positive: null}
         - {context_id: q3, constraint_name: N4_issuer_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q3, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q3, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}

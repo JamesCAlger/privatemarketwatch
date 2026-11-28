@@ -11,8 +11,9 @@
 --                            in a gap). Not re-implemented here.
 --   N2_issuer_present        every published position has an issuer from some source, page or label (int_text_name_read has an issuer row).
 --   N3_page_part_source      a page-read issuer comes from the position's own row, or from a row with facts above it in the same
---                            schedule (macro page_name_carry_problems, the query of the test int_page_name_carry_source). Not applicable
---                            where the page gives no issuer (the issuer is then the label's).
+--                            schedule; and (fix round 1) an instrument text read from the page (origin column or cut) is found in a cell of
+--                            the position's own printed row (macro page_name_carry_problems, the query of the test int_page_name_carry_source).
+--                            Not applicable where the page gives neither an issuer nor an instrument (the issuer is then the label's).
 -- Flags (listed, never block, never change a value):
 --   N4_issuer_page_label     page issuer and label issuer agree (the status of int_text_name_read). N5_instrument_page_label: the same
 --                            for the instrument text. Their failures are the rows of int_text_name_held; not re-implemented here.
@@ -22,10 +23,18 @@
 --       Facts on the row are the TAGGED facts: int_field_normalised (principal_amount, principal_amount_usd, interest_rate,
 --       interest_rate_cash, pik_rate, spread; status normalised, value not null) and the read rate terms of int_text_rate_read (all_in_rate,
 --       cash_rate, pik_rate; spread, spread_cash, pik_spread). The fields the slice R constraints use. Never production.
---       fair_value_not_positive: the row's fair value fact is at or below zero (an unfunded commitment line: a commitment table that prints no rate columns).
+--       A tagged or read ZERO counts as present (a principal of 0 passes N6; a spread of 0 fails N7). Measured: 407 N6 passes of one fund are
+--       decided by a zero and no N7 failure is (q_l7f_zero_facts.sql).
+--       COVERAGE (controller ruling 27): N6 and N7 read the instrument TEXT only. Where a fund has no instrument column the kind is printed as a
+--       heading, and the text is empty or short, so the constraint evaluates few rows there; "no failure" for such a fund is not a clean result.
+--       Widening to headings is slice C (class and lien), not done here.
+--       fair_value_not_positive: the row's fair value fact is at or below zero. CONSISTENT WITH an unfunded commitment line; not proven (a
+--       written-down loan has the same fair value). q_l7f_funded_sibling.sql counts the rows that have a funded sibling line.
 --   N8_carried_issuer_label  a position that took its issuer from one printed cell above (issuer_origin carried) has a label issuer that
 --                            equals the carried issuer. It is the N4 comparison on the carried positions, so a failure is also a held
---                            row of N4 and is LISTED THERE (listed_in), not a second time.
+--                            row of N4 and is LISTED THERE (listed_in), not a second time; N8 has no finding of its own. The plan's
+--                            independent form was "the carried issuer begins the label" (letters and digits only): measured beside this one in
+--                            q_l7f_gap_causes_built_facts.sql.
 --   N9_head_is_headings      where a fund's rule cuts the label head at headings: the label's heading parts equal the heading texts above
 --                            the position (case and white space ignored); a label whose head could not be cut (unparsed head_not_cut,
 --                            head_brand_not_found) fails; a label whose level 0 heading was cut off although the printed issuer cell is the
@@ -39,7 +48,7 @@
 -- listed_in (N8 failure: the constraint whose held row already lists it); fair_value_not_positive (N6, N7); detail.
 -- Agreement with the page or the label, and a word list, are consistency and a proxy, not correctness. No page was read by a person.
 with pos as (
-    select c.accession, c.context_id, c.cik, c.report_date, c.issuer_origin, c.issuer_text, c.heading_text_0, c.heading_text_1
+    select c.accession, c.context_id, c.cik, c.report_date, c.issuer_origin, c.instrument_origin, c.issuer_text, c.heading_text_0, c.heading_text_1
         , c.rule_id as page_rule_id
         , o.rule_id as label_rule_id, o.covering_rule_id, o.outcome, o.unparsed_reason
     from {{ ref('int_page_name_cell') }} c
@@ -129,7 +138,7 @@ with pos as (
 , n3 as (
     select p.accession, p.context_id, p.cik, p.report_date, true as is_published
         , 'N3_page_part_source' as constraint_name, 'hard' as kind
-        , case when p.issuer_origin is null then 'not_applicable' when cr.accession is not null then 'fail' else 'pass' end as result
+        , case when p.issuer_origin is null and p.instrument_origin is null then 'not_applicable' when cr.accession is not null then 'fail' else 'pass' end as result
         , cr.problems as reason
         , 'issuer' as part, p.issuer_text as value
         , 'page' as value_source, p.page_rule_id as value_rule_id, null::varchar as other_rule_id

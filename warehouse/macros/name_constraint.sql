@@ -57,6 +57,14 @@ union all
 select n.accession, n.context_id, 'carried issuer is a total row'
 from {{ ref('int_page_name_cell') }} n
 where n.issuer_origin = 'carried' and regexp_matches(n.issuer_text, '(?i)^\s*(sub-?)?total\b')
+union all
+-- the instrument text, where one was read (from a column or cut from the issuer cell), is found in a cell of the position's OWN printed row of
+-- the page cell table (text slice L task L7 fix round 1, item 7). Measured 0 not found (q_l7f_instrument_own_row.sql)
+select n.accession, n.context_id, 'instrument text not in the position row'
+from {{ ref('int_page_name_cell') }} n
+where n.instrument_origin is not null
+  and not exists (select 1 from {{ ref('int_page_cell_column') }} cc
+                  where cc.accession = n.accession and cc.row_index = n.row_index and contains(cc.text, n.instrument_text))
 {% endmacro %}
 
 {#

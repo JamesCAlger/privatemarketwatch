@@ -1262,8 +1262,8 @@ unparsed-labels count is conservative by design (a rule that reaches labels nobo
 
 ## 7. Task L7: constraints and findings for names (`int_text_name_word`, `int_text_name_constraint`, held and findings extended)
 
-Run 2026-11-28 on the five funds, all quarters. Fund keys: 2554 Blue Owl, 3498 BCRED, 7532 Apollo, 7750 Ares, 8126 HPS. Agreement between sources and a
-word list are consistency and a proxy, not correctness. No page was read by a person.
+Run 2026-11-28 on the five funds, all quarters; fix round 1 the same day. Fund keys: 2554 Blue Owl, 3498 BCRED, 7532 Apollo, 7750 Ares, 8126 HPS.
+Agreement between sources and a word list are consistency and a proxy, not correctness. No page was read by a person.
 
 ### What was built
 - Seed `name_word` (41 words, one list for every fund, each with a reason): `debt`, `equity`, `affiliation`. Whole word, case ignored; a plural is its own
@@ -1278,81 +1278,99 @@ word list are consistency and a proxy, not correctness. No page was read by a pe
 - Finding id unchanged for N4 and N5: md5(cik | constraint | page rule key | label rule key). Key of a constraint with no rule of its own (N6, N7, N10): the
   rule that gave the tested text, in the slot of its origin (page rule key where the page gave it, label rule key where the label did), `none` in the other.
   N9: the label rule that covers the label (page slot `none`). N1: the label rule that read it. N2 and N3: the page rule (label slot `none`).
-- Tests: `int_text_name_constraint_complete` (0), `baseline_int_text_name_constraint_n1`, `_n2`, `_n3` (warn on any row, error above var `name_hard_max`, 0 each),
-  `baseline_int_text_name_flags_within_ceiling` (var `name_flag_max`, per fund and constraint), held and finding completeness extended, 3 unit tests (word
-  lists with false positives, the constraint logic on 7 positions and 2 labels, finding keys without a rule). The N1 to N3 ceiling tests are baseline tests
-  because the invented CI fixture has a position with no issuer (N2 fails there, not in the five funds).
+- Tests: `int_text_name_constraint_complete` (0), `baseline_int_text_name_constraint_n1`, `_n2`, `_n3` (severity warn above var `name_hard_max` = 0; they never
+  fail the build and block nothing in this slice: the owner decides, controller ruling 28), `baseline_int_text_name_flags_within_ceiling` (var `name_flag_max`, per fund
+  and constraint, errors above the measured count), held and finding completeness extended, 3 unit tests (word lists with false positives, the constraint logic,
+  finding keys without a rule). The N1 to N3 tests are `baseline_*` because the invented CI fixture has a position with no issuer (N2 fails there, not in the five funds).
 
-### Table 1: constraint by fund (published positions; N1 over all labels). Evaluated = pass + fail. Query `q_l7_constraint_by_fund.sql`
+### Table 1: constraint by fund (published positions; N1 over all labels). Evaluated = pass + fail. Query `q_l7_constraint_by_fund.sql`; N3 per `q_l7f_n3_counts.sql`
 Fund order in a cell: Blue Owl / BCRED / Apollo / Ares / HPS.
 | Constraint | Evaluated | Pass | Fail | Not applicable |
 |---|---|---|---|---|
-| N1 | 23,985 / 58,501 / 19,323 / 55,038 / 20,335 | same | 0 / 0 / 0 / 0 / 0 | 0 |
+| N1 | 23,985 / 58,501 / 19,323 / 55,038 / 20,335 | same | 0 each | 0 |
 | N2 | 10,527 / 15,531 / 8,034 / 21,191 / 8,442 | same | 0 each | 0 |
-| N3 | 10,527 / 15,531 / 8,032 / 21,188 / 8,442 | same | 0 each | 0 / 0 / 2 / 3 / 0 (no page issuer) |
+| N3 | 10,527 / 15,531 / 8,034 / 21,190 / 8,442 | same | 0 each | 0 / 0 / 0 / 1 / 0 |
 | N4 | 10,527 / 15,531 / 8,022 / 21,188 / 8,442 | 10,448 / 15,407 / 7,587 / 20,515 / 8,383 | 79 / 124 / 435 / 673 / 59 | 0 / 0 / 12 / 3 / 0 |
 | N5 | 10,478 / 1,770 / 7,835 / 21,147 / 298 | 10,466 / 1,758 / 6,523 / 20,819 / 293 | 12 / 12 / 1,312 / 328 / 5 | 49 / 13,761 / 199 / 44 / 8,144 |
 | N6 | 9,575 / 226 / 7,781 / 15,030 / 4 | 7,335 / 208 / 7,781 / 14,989 / 4 | 2,240 / 18 / 0 / 41 / 0 | 952 / 15,305 / 253 / 6,161 / 8,438 |
 | N7 | 702 / 792 / 233 / 6,104 / 199 | 681 / 775 / 233 / 6,035 / 193 | 21 / 17 / 0 / 69 / 6 | 9,825 / 14,739 / 7,801 / 15,087 / 8,243 |
-| N8 | 0 / 0 / 3,327 / 12,463 / 0 | 0 / 0 / 3,163 / 12,095 / 0 | 0 / 0 / 164 / 368 / 0 | all positions where nothing is carried |
+| N8 | 0 / 0 / 3,327 / 12,463 / 0 | 0 / 0 / 3,163 / 12,095 / 0 | 0 / 0 / 164 / 368 / 0 | the positions where nothing is carried |
 | N9 | 0 / 0 / 8,009 / 0 / 0 | 0 / 0 / 7,829 / 0 / 0 | 0 / 0 / 180 / 0 / 0 | all other positions (Apollo 25) |
 | N10 | 10,527 / 15,531 / 8,034 / 21,191 / 8,442 | same | 0 each | 0 |
+
+Notes to the table.
+- **N1 is true by construction** except for its gap check: the gaps are read from the label itself, so the parts rebuild the label whenever they do not overlap; only a part that
+  drops characters can fail it. "0" is the expected result, not evidence of correct parts (a part cut in the wrong place passes).
+- **N3 checks origins only.** The issuer (own row, or a row with facts above it in the same schedule) and, since fix round 1, the instrument (read from a column or cut from the issuer
+  cell: its text must be found in a cell of the position's own printed row; 10,527 + 1,801 + 8,014 + 21,182 + 307 instruments, 0 not found, `q_l7f_instrument_own_row.sql`). It does not check that
+  the text is right. The page models read the instrument from the position's own row by construction, so 0 is again the expected result.
+- **N6 and N7 coverage (controller ruling 27).** They read the instrument TEXT only. A fund with no instrument column prints the kind as a section heading, so almost no row is evaluated:
+  N6 evaluates 226 of 15,531 (BCRED) and 4 of 8,442 (HPS); N7 792 and 199. Blue Owl, Apollo and Ares have a column and are evaluated on 71 to 97 pct (N6) of their rows (Ares 71, Blue Owl 91, Apollo 97). **"N6 0" for HPS and
+  "N6 18" for BCRED are not clean results**; they say almost nothing until slice C reads the kind from headings (class and lien). Not widened here.
+- **A tagged or read zero counts as present.** A principal, rate or spread of 0 passes N6; a spread of 0 fails N7. Measured (`q_l7f_zero_facts.sql`): N6 passes decided only by zeros: 407 (all Ares), 0 in
+  the other funds; N7 failures decided only by zeros: 0. Of Ares' 14,989 N6 passes, 407 rest on a zero fact.
+- **N8 is the N4 comparison on carried positions** (exact text after the agree definition) and has no finding of its own: its failures are N4 held rows. The plan's independent form was
+  "the carried issuer begins the label (letters and digits only)". Beside each other (`q_l7f_gap_causes_built_facts.sql`):
+  | | carried positions | N8 here: label differs | plan form: carried issuer does not begin the label |
+  |---|---|---|---|
+  | Ares | 12,463 | 368 | 151 (12,312 begin it) |
+  | Apollo | 3,327 | 164 | 3,327 (0 begin it: Apollo labels begin with the industry heading, the form cannot apply there) |
+  The two forms differ because N8 here also counts case, punctuation and trailing-text differences and the plan form tolerates text after the issuer.
 
 ### Findings and held rows (queries `q_l7_findings.sql`, `q_l7_totals.sql`)
 - Held rows 5,631 = 3,039 (N4 1,370, N5 1,669; unchanged from L5) + N6 2,299 + N7 113 + N9 180. N1, N2, N3, N10: 0.
 - Findings 39 = 29 (N4, N5, unchanged ids) + 10 new: N6 Blue Owl 1, BCRED 2, Ares 1; N7 Blue Owl 2, BCRED 1, Ares 1, HPS 1; N9 Apollo 1. Sum of finding positions = held rows = 5,631
   (a failure is in exactly one finding of its constraint; a position can be in the finding of two constraints, for example N5 and N6 on one instrument text).
-- N6: 2,275 of the 2,299 failures have a fair value at or below zero: Blue Owl's 2,240 (every one) and 35 of Ares' 41 are unfunded commitment lines (a commitment table with no rate
-  columns). They are kept and listed, and the finding note says so. The other 24 have a positive fair value: BCRED "Blocker Note" 14 and "Subordinated Notes" 4, Ares "Subordinated notes" 6.
+- **N6, rows whose fair value is not above zero: 2,275 of 2,299** (Blue Owl 2,240, Ares 35). That is **consistent with an unfunded commitment line; it is not proven.** A written-down loan has the same fair value,
+  and the page models carry no fact that marks a commitment table (the table signature is a text, not a flag; no literal is added). Measured (`q_l7f_funded_sibling.sql`, same printed issuer, same filing,
+  another context with a principal, rate or spread tagged or read): Blue Owl 2,180 of 2,240 have a funded sibling line and 60 have none; Ares 25 of 35 and 10 have none. The 70 with none are listed in
+  `q_l7f_no_sibling_rows.sql` (first rows are undrawn revolving loans at a fair value of 0); they may be unfunded lines with no funded line, or written-down loans: not decided here.
+  The other 24 N6 failures have a positive fair value: BCRED "Blocker Note" 14 and "Subordinated Notes" 4, Ares "Subordinated notes" 6.
 - N7: preferred stock, shares or units that carry a spread (Series A preferred, perpetual preferred, preferred membership units; HPS Class D and Preferred Units). A preferred equity with a PIK
   spread is legitimate; slice C decides what a spread on equity means. Listed, not judged.
 - N9: 180 Apollo = `head_not_cut` 80 + `head_brand_not_found` 94 + `over_cut` 6. The unparsed labels are the same labels as `baseline_int_label_unparsed` and the L6 worklist; N9 lists
   them once per position. The six over-cuts are those of `baseline_int_label_head_cut_over_cut`.
 - N10: 0 in every fund, for the page and the label source (no letterless issuer, no bracketed number inside, no affiliation word).
 
-### Gaps against the brief's first counts (measured on the label alone before the build; not tuned)
-Label basis = the same seed and facts run on the label's instrument text (`q_l7_label_side.sql`).
-| Count | Brief | Now (published) | Label basis | Cause |
-|---|---|---|---|---|
-| N4 | 646 | 1,370 (all quarters) | n/a | settled in L5 (basis of the 646 reproduced there) |
-| N6 Ares | 53 | 41 | 47 | our word list and facts differ from the first measurement's; the rest is the page-led instrument (6 rows) |
-| N6 BCRED | 15 | 18 | 15 | label basis agrees; the page instrument (owner Q8: only the text after the dash) adds 3 |
-| N6 Blue Owl | 2,244 | 2,240 | 2,240 | 4 rows from the first measurement's list; all 2,240 have a fair value not above zero |
-| N6 Apollo | 0 | 0 | 0 | agrees |
-| N6 HPS | 160 | 0 | 0 | not reproduced on the label either (4 debt-word instruments). Cause not found. The page publishes an instrument for 293 of 8,442 HPS rows (owner Q8) |
-| N7 Blue Owl / BCRED / Ares / Apollo / HPS | 121 / 61 / 81 / 8 / 29 | 21 / 17 / 69 / 0 / 6 | 20 / 17 / 70 / 0 / 6 | the first measurement's equity words and spread definition are not recorded; cause not found |
-| N8 Ares | 151 of 12,463 | 368 of 12,463 | n/a | N8 here is the whole N4 comparison on carried positions (case, punctuation and length differences all count); the first figure's definition is not recorded |
-| N9 | 616 of 8,034 | 180 of 8,009 | n/a | the head cut was reworked after the first figure (L3 fix rounds: lost fronts fixed; 80 + 94 unparsed, 6 over-cuts listed) |
+### Gaps against the brief's first counts: the first definition, reproduced and decomposed (not tuned)
+The first counts are defined in `q_l0_constraints.sql` (measurement 7 of `baseline_text_label_inputs_2026-11-26.md`). Run unchanged on today's tables (`q_l7f_old_definition.sql`) it **reproduces every first count
+exactly** (N6 Ares 53, BCRED 15, Blue Owl 2,244, Apollo 0, HPS 160; N7 81, 61, 121, 8, 29; N8 Ares 12,312 of 12,463), so the gaps below are differences of definition, not of data.
+The first definition: kind text = the printed instrument cell where the table has one, else the headings above plus the label text after " - "; word regexes including `term`, `revolv\w*`, `delayed draw`,
+`interests?`, `common`; facts from `int_context_feature` flags; N7 counted a spread OR a principal; N8 was "the carried issuer begins the label" on text stripped to letters and digits.
+Each change one at a time (`q_l7f_gap_causes.sql`, `q_l7f_gap_causes_built_facts.sql`):
+
+| Count (Ares / BCRED / Blue Owl / Apollo / HPS) | First | 1. kind text = instrument text only | 2. seed words | 3. built facts (tagged + read) | Built |
+|---|---|---|---|---|---|
+| N6 | 53 / 15 / 2,244 / 0 / 160 | 53 / 0 / 2,244 / 0 / 0 | 53 / 0 / 2,244 / 0 / 0 | 41 / 0 / 2,240 / 0 / 0 | 41 / 18 / 2,240 / 0 / 0 |
+| N7, spread only | 81 (with principal) / 61 / 121 / 8 / 29 -> 75 / 17 / 8 / 0 / 6 | 75 / 0 / 8 / 0 / 0 | 75 / 0 / 8 / 0 / 0 | 69 / 0 / 21 / 0 / 0 | 69 / 17 / 21 / 0 / 6 |
+
+- **N6 HPS 160 -> 0 (and BCRED 15 -> 0): the kind text.** The first definition read the headings (and the label text after the dash) for the funds with no instrument column; the 160 and the 15 are debt words
+  found in headings (shown by step 1: instrument text only gives 0 and 0). The built N6 reads the instrument text only (ruling 27); HPS evaluates 4 rows. BCRED's 18 are built-only: the page cut
+  gives BCRED 1,801 instrument texts after the dash, 226 with debt words, 18 without facts ("Blocker Note", "Subordinated Notes"). The 160 reproduce on the first definition and move to 0 by this single change.
+- **N6 Blue Owl 2,244 -> 2,240 and Ares 53 -> 41: facts.** Word lists change nothing (step 2). Replacing the `int_context_feature` flags by the tagged and read facts (step 3) removes 4 and 12 rows that have a rate or spread read from the page.
+- **N7 Blue Owl 121 -> 8, Ares 81 -> 75, Apollo 8 -> 0, BCRED 61 -> 17, HPS 29 -> 6: a principal no longer counts.** The first N7 counted a spread OR a principal; a preferred equity has a principal. Spread only
+  (rule of the plan text, "no spread"): 8 / 75 / 0 / 17 / 6 on the first definition. BCRED 17 and HPS 6 are headings-based and become 0 / 0 on instrument text only; the built 17 and 6 are page-cut instruments ("Class D Units"). Blue Owl 8 -> 21 and Ares 75 -> 69 are
+  the facts again (step 3: 13 more Blue Owl preferred rows have a tagged or read spread; 6 Ares rows the flag counted as a spread have none): the built figure.
+- **N8 Ares 151 of 12,463 -> 368: a different comparison**, see the note to the table (prefix form, kept beside the built one).
+- **N9 616 of 8,034 -> 180 of 8,009:** the first N9 was "the label's text before the issuer is not exactly the two headings" over Apollo's 8,034 positions (`q_l7f_n9_old.sql`: 372 with the level 1 heading only,
+  128 other, 102 issuer not in the label, 12 none, 2 level 0 only = 616); a position with no level 0 heading printed is not an error. The built N9 compares the label's heading parts with the printed headings and lists
+  the unparsed head labels and the over-cuts (180).
+- **N4 646 -> 1,370:** settled in L5 (the basis of the 646 was reproduced there).
 
 ### What this cannot show
 - Words are a proxy: a debt word says the text names a loan, not that the position is one. A false match is listed for a person to judge.
-- N6 and N7 use tagged and read facts; a rate or spread that no model reads is absent, so a failure can be a read gap, not a filing fact.
+- **Coverage of N6 and N7:** instrument text only. For the two funds that print the kind as a heading (BCRED, HPS) they evaluate 226 / 15,531 and 4 / 8,442 (N6), 792 and 199 (N7): "0" or a small count for them is not a clean result.
+- N6 and N7 use tagged and read facts; a rate or spread that no model reads is absent, so a failure can be a read gap, not a filing fact. A zero counts as present (407 Ares N6 passes rest on a zero).
+- **N1 is true by construction** except its gap check; **N3 tests origins only** (the issuer's row and schedule, the instrument's row), not whether the text is right.
 - N10 is 0 partly by construction (trailing marks are removed before it runs); a bracketed number inside a real name is flagged, not changed.
-- N8 is a subset of N4 by definition. A carried issuer that is wrong in the filing and typed the same on both sides passes.
+- **N8 is the N4 comparison on carried positions** with no finding of its own; the plan's independent form (the carried issuer begins the label) is measured beside it above. A carried issuer that is wrong in the
+  filing and typed the same on both sides passes both.
+- "Fair value not above zero" is consistent with an unfunded commitment line and not proof of one (2,180 of Blue Owl's 2,240 have a funded sibling line; 60 do not).
 - A pass is consistency, not correctness; no page was read by a person.
 
-### For the owner: N1 to N3 (hard, severity warn in this slice, ceiling 0 each)
-| Constraint | Failures now | Recommendation for the next slice |
-|---|---|---|
-| N1 labels rebuild | 0 of 177,182 | Can block. True by construction except for a part that drops characters; blocking costs nothing today and stops a bad rule at build time. |
-| N2 issuer present | 0 of 63,725 | Can block. Every position has an issuer from the page or the label (5 take the label's). The CI fixture has one position without; its ceiling test is a baseline test, so a switch to blocking needs the fixture fixed first. |
-| N3 page part source | 0 of 63,720 (5 not applicable) | Can block with the ceiling kept at 0. It rests on the filed layer's fact counts and a row-above rule, not on a person reading the page. |
-
-### 6.11 Fix round 2 (2026-11-28)
-
-A. Sibling units (controller ruling 26). The would-break count now leaves out the labels of every PROPOSABLE unit of the same fund (this unit's and its siblings'): the unit grouping is ours, those are not labels the fund reads today. Still counted:
-labels the fund already reads (ambiguous, or default labels that would become unparsed) and labels unparsed for reasons no proposal can fix (Apollo head labels, unpublished unparsed labels, other kinds). Real-ladder evidence, no made-up verdicts:
-the real run's two Blue Owl units now reach `conflicts_with_accepted`, each naming the other (data test `baseline_int_text_name_run1_sibling_pair_conflicts`); a fixture run with a generic Blue Owl pattern (`q_l6_ladder_check.sql`, fixture `fixture_ladder_run`, loaded
-temporarily and removed) stays `would_break_other_labels` with 2,298 labels, the page agreeing; the dbt unit test of the break model shows a rule that fits a non-proposable unparsed label is counted (and a sibling's label, the unit's own core and a non-fitting unparsed label
-are not). The owner resolves a pair by naming one unit with `--units`; that unit's rule, once written, covers both units' labels.
-Limit that remains: a rule that fits a sibling unit's labels is no longer stopped by the break count; it is stopped only if the sibling has a passing rule (the conflict rung). If the sibling has none, only the owner sees it, in the worklist and the sheet. A rule that fits
-an unrelated labelled unit of ANOTHER fund is not looked at (every count is per fund). Labels of a non-proposable unit that happen to have the same text as a sibling's core are excluded too (compared by fund and text, not by unit).
-
-Verdicts of the real run after fix round 2 (recomputed from the saved proposals, no API call): 4d0ca742c2eebe2b `conflicts_with_accepted` (was would_break_other_labels), 4d4972ef999c0d7d `conflicts_with_accepted` (was would_break_other_labels), 00fecd97903c3835 page_disagrees, 3ea6f7e78c2303aa rebuild_fails,
-743aae0e5c584c1a page_disagrees (broken labels 1,236 to 1,224), 780757dd23c39f04 page_disagrees, e8d14d3747e63917 page_disagrees, 3bd17321202ef46c cannot_tell. The owner sheet says so and keeps its recommendation: accept neither (the double space is an artifact of our own cut; one label is no evidence of a format).
-
-B. `--freeze --replace` carries over every existing entry of the record (a written rule's unit has left the verdicts); units chosen now are added; an entry leaves the record only when named in `--retire KEY[,KEY]` (an unknown key, or `--retire` without `--replace`, is an error;
-a freeze that would omit an entry without retiring it is an error). The output says what was carried over and retired.
-C. The reader validates every record entry before anything is written: the agent mark, the keys of a label_split entry, grade `untested` or `owner` with `owner_accepted` recorded (an acceptance is recorded, not assumed), the format agreeing with the unit key, the readings loader's own validation, no unit twice; the error names the unit.
-The record is the source of truth after acceptance (stated in the script header). Steps, as in 6.9: verdicts; `--freeze`; `--check`; write; `load_readings.ps1` and a build.
-D. The owner sheet lists the exact commands for "I want unit X anyway" and which verdicts can and cannot be overruled this way (only `accepted_by_check` and `conflicts_with_accepted`).
+### For the owner: N1 to N3 (hard in the plan; severity warn in this slice, ceiling 0 each; they block nothing and the owner decides)
+| Constraint | Failures now | Caveat | Recommendation for the next slice |
+|---|---|---|---|
+| N1 labels rebuild | 0 of 177,182 labels | true by construction except the gap check; a wrongly placed cut passes | Can block: it costs nothing today and stops a part that drops text. Its value is small, so blocking is a choice, not a safeguard of correctness. |
+| N2 issuer present | 0 of 63,725 positions (5 have no page issuer and take the label's) | the CI fixture has one position without an issuer: its test is a baseline test, so a build that blocks on N2 needs that fixture position fixed first | Can block after the fixture is fixed. |
+| N3 page part source | 0 of 63,725 (1 not applicable) | checks the origin only: the issuer's row and schedule and, since fix round 1, the instrument's row; not that the text is right | Can block with the ceiling kept at 0, on those terms. |
