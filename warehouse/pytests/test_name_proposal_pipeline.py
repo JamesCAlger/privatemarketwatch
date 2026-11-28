@@ -243,7 +243,7 @@ def _formats(path):
 
 def _freeze(tmp_path, con=None, **kw):
     record = tmp_path / "accepted_rules.json"
-    n = accepted.freeze_record(con or _verdict_db(), RUN, str(record), **kw)
+    n = accepted.freeze_record(con or _verdict_db(), RUN, str(record), **kw)[0]
     return record, n
 
 
@@ -294,7 +294,7 @@ def test_the_units_filter_and_its_errors(tmp_path):
     with pytest.raises(SystemExit, match="conflicts with"):
         accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / "both.json"), units=["x1", "x2"])
     record3 = tmp_path / "one.json"
-    assert accepted.freeze_record(_verdict_db(), RUN, str(record3), units=["x1"]) == 1
+    assert accepted.freeze_record(_verdict_db(), RUN, str(record3), units=["x1"])[0] == 1
     # an owner key that is not a chosen unit is an error
     with pytest.raises(SystemExit, match="not a chosen accepted unit"):
         accepted.freeze_record(_verdict_db(), RUN, str(tmp_path / "o.json"), units=["y1"], owner_accepted=["y2"])
@@ -309,6 +309,88 @@ def test_two_accepted_rules_of_one_fund_on_disjoint_labels_are_both_written(tmp_
     assert n == 2
     assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
     assert _formats(path) == ["whole", "proposed_y1", "proposed_y2"]
+
+
+def test_replace_carries_over_a_written_rule_and_retire_removes_it_by_name(tmp_path):
+    path = _wrapper(tmp_path)
+    record = tmp_path / "accepted_rules.json"
+    assert accepted.freeze_record(_verdict_db(), RUN, str(record), units=["ok_unit"]) == (1, 0, [])
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_ok_unit"]
+    # the written rule made its unit leave the verdicts; y1 is newly accepted. Freeze --replace carries ok_unit over and adds y1.
+    later = _verdict_db({"ok_unit": "rule_unusable"})
+    assert accepted.freeze_record(later, RUN, str(record), units=["y1"], replace=True) == (2, 1, [])
+    assert [u["unit_key"] for u in json.loads(record.read_text(encoding="utf-8"))["units"]] == ["ok_unit", "y1"]
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_ok_unit", "proposed_y1"]  # both rules, in the record and in the scratch wrapper
+    # the default choice under --replace (no --units) is the units accepted now; the carried ones stay
+    assert accepted.freeze_record(later, RUN, str(record), replace=True)[:2] == (3, 2)  # y2 added (y1 is already in the record)
+    # a unit chosen again keeps the entry it was frozen with
+    assert accepted.freeze_record(later, RUN, str(record), units=["y2"], replace=True)[:2] == (3, 3)
+    # retiring is by name, and says so; the next write takes the rule out of the wrapper
+    assert accepted.freeze_record(later, RUN, str(record), replace=True, retire=["ok_unit"]) == (2, 2, ["ok_unit"])
+    assert accepted.write_name_wrappers(accepted.read_record(str(record)), str(tmp_path), [CIK]) == 0
+    assert _formats(path) == ["whole", "proposed_y1", "proposed_y2"]
+    # errors: a key that is not in the record; --retire without --replace; a record that exists without --replace
+    with pytest.raises(SystemExit, match="not in the record"):
+        accepted.freeze_record(later, RUN, str(record), replace=True, retire=["nope"])
+    with pytest.raises(SystemExit, match="needs an existing record"):
+        accepted.freeze_record(later, RUN, str(tmp_path / "none.json"), retire=["y1"])
+    with pytest.raises(SystemExit, match="not rewritten"):
+        accepted.freeze_record(later, RUN, str(record), units=["y1"])
+
+
+def _edited(tmp_path, change):
+    """A frozen record with one unit (ok_unit), changed by `change(item)`, written back; returns its path."""
+    record, _ = _freeze(tmp_path, units=["ok_unit"])
+    data = json.loads(record.read_text(encoding="utf-8"))
+    change(data["units"][0])
+    record.write_text(json.dumps(data), encoding="utf-8")
+    return record
+
+
+def _set(path, value):
+    def change(item):
+        target = item
+        for key in path[:-1]:
+            target = target[key]
+        if value is _DELETE:
+            del target[path[-1]]
+        else:
+            target[path[-1]] = value
+    return change
+
+
+_DELETE = object()
+
+
+@pytest.mark.parametrize("change, message", [
+    (_set(["entry", "evidence"], "A hand-written rule."), "agent mark"),
+    (_set(["entry", "parameter", "source_grade"], "checked"), "grade 'checked'"),
+    (_set(["entry", "parameter", "source_grade"], "owner"), "owner_accepted"),   # grade owner with no recorded owner acceptance
+    (_set(["owner_accepted"], True), "owner_accepted"),                          # an acceptance recorded for a rule graded untested
+    (_set(["entry", "valid_from"], _DELETE), "keys of a label_split"),
+    (_set(["entry", "parameter", "pattern"], "(?P<issuer>.+(?= Fund))"), "loader refuses"),
+    (_set(["entry", "parameter", "format"], "proposed_other"), "format"),
+    (_set(["entry", "target"], "rate_text"), "label_split"),
+    (_set(["cik"], _DELETE), "needs unit_key"),
+])
+def test_the_reader_refuses_a_hand_edited_or_malformed_entry(tmp_path, change, message):
+    record = _edited(tmp_path, change)
+    with pytest.raises(SystemExit, match=message) as caught:
+        accepted.read_record(str(record))
+    assert "ok_unit" in str(caught.value)  # the message names the entry
+
+
+def test_the_reader_accepts_an_untouched_record_and_an_owner_grade_with_its_acceptance(tmp_path):
+    record, _ = _freeze(tmp_path, owner_accepted=["ok_unit"])
+    entries = accepted.read_record(str(record))  # nothing raised: grade owner with owner_accepted true is valid
+    assert sorted(e["parameter"]["format"] for e in entries[CIK]) == ["proposed_ok_unit", "proposed_y1", "proposed_y2"]
+    data = json.loads(record.read_text(encoding="utf-8"))
+    data["units"].append(data["units"][0])
+    record.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit, match="listed twice"):
+        accepted.read_record(str(record))
 
 
 def test_a_missing_record_is_an_error(tmp_path):

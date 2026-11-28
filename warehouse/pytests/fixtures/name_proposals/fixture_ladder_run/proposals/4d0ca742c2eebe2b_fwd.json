@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.7,
+ "pattern": "(?P<issuer>.+?)\\s+(?P<instrument_text>First lien senior secured(?: revolving)? loan)",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "W.A. Kendall and Company, LLC  First lien senior secured revolving loan",
+   "parts": {"issuer": "W.A. Kendall and Company, LLC", "instrument_text": "First lien senior secured revolving loan"}},
+  {"label": "Vessco Midco Holdings, LLC  First lien senior secured loan",
+   "parts": {"issuer": "Vessco Midco Holdings, LLC", "instrument_text": "First lien senior secured loan"}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel"],
+ "note": "FIXTURE: a generic pattern that agrees with the page on the unit but fits labels the fund already reads; hand-written for the real-ladder check of fix round 2, not a model answer."
+}

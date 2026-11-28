@@ -1248,7 +1248,7 @@ Verdicts of the real run, before and after (`verdicts.tsv` and `evaluation.txt` 
 | e8d14d3747e63917 (Apollo) | page_disagrees | page_disagrees | unchanged |
 | 3bd17321202ef46c (BCRED) | cannot_tell | cannot_tell | unchanged |
 
-No unit is `accepted_by_check` any more. The conflict rung does not decide any unit of this run: the two Blue Owl units, which fit each other's labels, are stopped one rung earlier by the unparsed-labels count (both
+(Superseded by 6.11: fix round 2 made the two Blue Owl units `conflicts_with_accepted`.) No unit is `accepted_by_check` any more. The conflict rung does not decide any unit of this run, in the state of fix round 1: the two Blue Owl units, which fit each other's labels, are stopped one rung earlier by the unparsed-labels count (both
 fit labels the other leaves unparsed), the same fact seen from the other side. The rung is tested on made-up units (`int_text_name_proposal_verdict_conflicts`, with four false positives). Is the strictness right? The
 unparsed-labels count is conservative by design (a rule that reaches labels nobody looked at is not accepted by a check); here it is also exactly the overlap of two rules for one format.
 
@@ -1337,3 +1337,22 @@ Label basis = the same seed and facts run on the label's instrument text (`q_l7_
 | N1 labels rebuild | 0 of 177,182 | Can block. True by construction except for a part that drops characters; blocking costs nothing today and stops a bad rule at build time. |
 | N2 issuer present | 0 of 63,725 | Can block. Every position has an issuer from the page or the label (5 take the label's). The CI fixture has one position without; its ceiling test is a baseline test, so a switch to blocking needs the fixture fixed first. |
 | N3 page part source | 0 of 63,720 (5 not applicable) | Can block with the ceiling kept at 0. It rests on the filed layer's fact counts and a row-above rule, not on a person reading the page. |
+
+### 6.11 Fix round 2 (2026-11-28)
+
+A. Sibling units (controller ruling 26). The would-break count now leaves out the labels of every PROPOSABLE unit of the same fund (this unit's and its siblings'): the unit grouping is ours, those are not labels the fund reads today. Still counted:
+labels the fund already reads (ambiguous, or default labels that would become unparsed) and labels unparsed for reasons no proposal can fix (Apollo head labels, unpublished unparsed labels, other kinds). Real-ladder evidence, no made-up verdicts:
+the real run's two Blue Owl units now reach `conflicts_with_accepted`, each naming the other (data test `baseline_int_text_name_run1_sibling_pair_conflicts`); a fixture run with a generic Blue Owl pattern (`q_l6_ladder_check.sql`, fixture `fixture_ladder_run`, loaded
+temporarily and removed) stays `would_break_other_labels` with 2,298 labels, the page agreeing; the dbt unit test of the break model shows a rule that fits a non-proposable unparsed label is counted (and a sibling's label, the unit's own core and a non-fitting unparsed label
+are not). The owner resolves a pair by naming one unit with `--units`; that unit's rule, once written, covers both units' labels.
+Limit that remains: a rule that fits a sibling unit's labels is no longer stopped by the break count; it is stopped only if the sibling has a passing rule (the conflict rung). If the sibling has none, only the owner sees it, in the worklist and the sheet. A rule that fits
+an unrelated labelled unit of ANOTHER fund is not looked at (every count is per fund). Labels of a non-proposable unit that happen to have the same text as a sibling's core are excluded too (compared by fund and text, not by unit).
+
+Verdicts of the real run after fix round 2 (recomputed from the saved proposals, no API call): 4d0ca742c2eebe2b `conflicts_with_accepted` (was would_break_other_labels), 4d4972ef999c0d7d `conflicts_with_accepted` (was would_break_other_labels), 00fecd97903c3835 page_disagrees, 3ea6f7e78c2303aa rebuild_fails,
+743aae0e5c584c1a page_disagrees (broken labels 1,236 to 1,224), 780757dd23c39f04 page_disagrees, e8d14d3747e63917 page_disagrees, 3bd17321202ef46c cannot_tell. The owner sheet says so and keeps its recommendation: accept neither (the double space is an artifact of our own cut; one label is no evidence of a format).
+
+B. `--freeze --replace` carries over every existing entry of the record (a written rule's unit has left the verdicts); units chosen now are added; an entry leaves the record only when named in `--retire KEY[,KEY]` (an unknown key, or `--retire` without `--replace`, is an error;
+a freeze that would omit an entry without retiring it is an error). The output says what was carried over and retired.
+C. The reader validates every record entry before anything is written: the agent mark, the keys of a label_split entry, grade `untested` or `owner` with `owner_accepted` recorded (an acceptance is recorded, not assumed), the format agreeing with the unit key, the readings loader's own validation, no unit twice; the error names the unit.
+The record is the source of truth after acceptance (stated in the script header). Steps, as in 6.9: verdicts; `--freeze`; `--check`; write; `load_readings.ps1` and a build.
+D. The owner sheet lists the exact commands for "I want unit X anyway" and which verdicts can and cannot be overruled this way (only `accepted_by_check` and `conflicts_with_accepted`).

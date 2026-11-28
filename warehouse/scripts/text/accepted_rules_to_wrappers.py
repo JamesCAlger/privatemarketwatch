@@ -395,27 +395,101 @@ def write_name_wrappers(entries, wrappers_dir, ciks, check=False):
     return 0
 
 
-def freeze_record(con, run_id, path, units=None, owner_accepted=(), replace=False):
+GRADES = ("untested", "owner")
+ENTRY_KEYS = {"target", "action", "parameter", "valid_from", "valid_to", "evidence", "label_examples_match", "label_examples_no_match"}
+PARAM_KEYS = {"pattern", "parts", "separators", "format", "source_grade", "cases"}
+
+
+def _read_items(path):
+    """The units of an existing record as a list of items, unvalidated (freeze reads them to carry them over; read_record validates)."""
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["units"]
+
+
+def freeze_record(con, run_id, path, units=None, owner_accepted=(), replace=False, retire=()):
     """Step 1 (needs the warehouse): write the accepted rules as DATA, the record `accepted_rules.json` of the run folder: run id and, for each
-    chosen unit, its unit key, fund and the complete wrapper entry (pattern, parts, separators, cases, dates, grade, evidence). Refuses to
-    overwrite an existing record unless replace. Returns the number of units."""
-    if os.path.exists(path) and not replace:
-        raise SystemExit(f"{path} exists: a frozen record is not rewritten (use --replace to replace it on purpose)")
-    items = [{"unit_key": e["parameter"]["format"][len("proposed_"):], "cik": cik, "entry": e}
-             for cik, e in name_rules(con, run_id, units, owner_accepted)]
+    chosen unit, its unit key, fund, whether the owner accepted it and the complete wrapper entry (pattern, parts, separators, cases, dates, grade,
+    evidence). Without replace an existing record is never rewritten. With replace (fix round 2) every existing entry is CARRIED OVER, whatever the
+    verdicts say now (a written rule's unit has left the worklist), the units chosen now are added, and an entry leaves the record only when named in
+    `retire`; a retire key that is not in the record is an error. A freeze that would omit an existing entry without retiring it is an error. Returns
+    (number of units in the record, carried over, retired keys)."""
+    exists = os.path.exists(path)
+    if exists and not replace:
+        raise SystemExit(f"{path} exists: a frozen record is not rewritten (use --replace to add units, --retire KEY to retire one)")
+    if retire and not (exists and replace):
+        raise SystemExit("--retire needs an existing record and --replace")
+    old = _read_items(path) if exists else []
+    old_keys = {i["unit_key"] for i in old}
+    unknown = sorted(set(retire) - old_keys)
+    if unknown:
+        raise SystemExit(f"--retire: not in the record: {', '.join(unknown)}")
+    new = []
+    for cik, e in name_rules(con, run_id, units, owner_accepted):
+        key = e["parameter"]["format"][len("proposed_"):]
+        if key not in old_keys:  # a unit already in the record keeps the entry it was frozen with
+            new.append({"unit_key": key, "cik": cik, "owner_accepted": e["parameter"]["source_grade"] == "owner", "entry": e})
+    kept = [i for i in old if i["unit_key"] not in set(retire)]
+    items = sorted(kept + new, key=lambda i: i["unit_key"])
+    omitted = old_keys - {i["unit_key"] for i in items} - set(retire)
+    if omitted:
+        raise SystemExit(f"the freeze would drop {', '.join(sorted(omitted))} from the record: retire a rule by name (--retire KEY)")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"run_id": run_id, "units": items}, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
-    return len(items)
+    return len(items), len(kept), sorted(set(retire))
+
+
+def check_item(item):
+    """Validate one record item; raises SystemExit naming the unit. Checks: the fields; the agent mark at the start of the evidence; the entry has
+    the keys of a label_split entry; the grade is `untested`, or `owner` only with owner_accepted true (and untested only with it false); the unit key
+    agrees with the format; and the readings loader accepts the entry (dates, groups, separators, cases, examples)."""
+    key = item.get("unit_key", "?") if isinstance(item, dict) else "?"
+    def bad(why):
+        raise SystemExit(f"frozen record, unit {key}: {why}")
+    if not isinstance(item, dict) or not {"unit_key", "cik", "entry", "owner_accepted"} <= set(item):
+        bad("an item needs unit_key, cik, owner_accepted and entry")
+    e = item["entry"]
+    if not isinstance(e, dict) or set(e) != ENTRY_KEYS:
+        bad("the entry does not have the keys of a label_split rule entry")
+    if not str(e["evidence"]).startswith(AGENT_RULE_MARK):
+        bad("the evidence does not start with the agent mark")
+    if e["target"] != "label_split" or e["action"] != "label_split":
+        bad("target and action must be label_split")
+    p = e["parameter"]
+    if not isinstance(p, dict) or set(p) != PARAM_KEYS:
+        bad("the parameter does not have the keys of a label_split rule")
+    if p["source_grade"] not in GRADES:
+        bad(f"grade {p['source_grade']!r} is not one of {', '.join(GRADES)}")
+    if (p["source_grade"] == "owner") != (item["owner_accepted"] is True):
+        bad("grade owner needs owner_accepted true, and grade untested needs it false: an owner acceptance is recorded, not assumed")
+    if p["format"] != "proposed_" + str(item["unit_key"]):
+        bad("the format does not belong to this unit key")
+    sys.path.insert(0, WAREHOUSE)
+    from readings_loader.wrappers import LoadError, flatten
+    try:
+        flatten(str(item["cik"]), {"reading_rules": [e]})
+    except LoadError as exc:
+        bad(f"the readings loader refuses it: {str(exc)[:200]}")
 
 
 def read_record(path):
-    """Step 2 and later (no warehouse needed): {cik: [entry, ...]} from the frozen record. Raises SystemExit if it is missing."""
+    """Step 2 and later (no warehouse needed): {cik: [entry, ...]} from the frozen record, every item validated (check_item). Raises SystemExit if the
+    record is missing, malformed or holds an item that fails."""
     if not os.path.exists(path):
         raise SystemExit(f"no frozen record {path}: run --freeze first")
-    with open(path, encoding="utf-8") as f:
-        record = json.load(f)
-    entries = {}
-    for item in record["units"]:
+    try:
+        with open(path, encoding="utf-8") as f:
+            record = json.load(f)
+        items = record["units"]
+        if not isinstance(record["run_id"], str) or not isinstance(items, list):
+            raise ValueError
+    except (ValueError, KeyError, TypeError):
+        raise SystemExit(f"frozen record {path} is not a record (run_id and units)") from None
+    entries, seen = {}, set()
+    for item in items:
+        check_item(item)
+        if item["unit_key"] in seen:
+            raise SystemExit(f"frozen record, unit {item['unit_key']}: listed twice")
+        seen.add(item["unit_key"])
         entries.setdefault(item["cik"], []).append(item["entry"])
     return entries
 
@@ -425,13 +499,18 @@ def name_main():
       1. verdicts exist (dbt build of the proposal models, evaluate_proposals.py --kind name);
       2. the owner names the units: ... --kind name --run-dir DIR --freeze [--units KEY[,KEY]] [--owner-accepted KEY[,KEY]] [--db FILE]
          writes DIR/accepted_rules.json from the verdicts (default: every accepted_by_check unit; --units: only these, and the owner's
-         way to resolve a conflicts_with_accepted pair). Any unknown key, or two conflicting units, is an error. One time: the record is
-         not rewritten unless --replace;
+         way to resolve a conflicts_with_accepted pair). Any unknown key, or two conflicting units, is an error. The record is not rewritten
+         unless --replace, which CARRIES OVER every existing entry (a written rule's unit has left the verdicts) and adds the units chosen now;
+         an entry leaves the record only when retired by name (--replace --retire KEY[,KEY]; an unknown key is an error);
       3. ... --kind name --run-dir DIR --check [--wrappers-dir DIR]: reads ONLY the record; exit 1 if a wrapper would change;
       4. the same without --check: replaces the agent-marked entries of each wrapper (evidence starting AGENT_RULE_MARK) with those of the
          record; every other entry stays. An agent entry the record lists is never removed, so a later --check, after the rule has made its unit
          leave the worklist and the verdicts no longer say accepted, still reports no change;
       5. load_readings.ps1, then the dbt build.
+    THE FROZEN RECORD IS THE SOURCE OF TRUTH after acceptance: the verdicts are consulted only at --freeze. The reader (step 3 and 4) checks every
+    entry: the agent mark at the start of the evidence; the keys of a label_split entry; grade `untested`, or `owner` only with owner_accepted true
+    recorded for that unit (and `untested` only with false); the format agrees with the unit key; the readings loader's own validation (dates, groups,
+    separators, cases, examples); no unit listed twice. A hand-edited or malformed entry is an error naming the unit, and nothing is written.
     A run folder or a record whose run id starts with 'fixture' is refused without --fixture, and a fixture run is never written to the default
     wrappers folder: pass --wrappers-dir (a scratch copy)."""
     def opt(name, default=None):
@@ -449,10 +528,11 @@ def name_main():
         owner = [k for k in (opt("--owner-accepted", "") or "").split(",") if k]
         con = duckdb.connect(opt("--db", DB), read_only=True)
         try:
-            n = freeze_record(con, run_id, record, units, owner, replace="--replace" in sys.argv)
+            retire = [k for k in (opt("--retire", "") or "").split(",") if k]
+            n, carried, retired = freeze_record(con, run_id, record, units, owner, replace="--replace" in sys.argv, retire=retire)
         finally:
             con.close()
-        print(f"frozen {n} unit(s) into {record}")
+        print(f"frozen {n} unit(s) into {record} (carried over {carried}; retired {', '.join(retired) if retired else 'none'})")
         return
     code = write_name_wrappers(read_record(record), wrappers_dir, CIKS, check="--check" in sys.argv)
     if code:

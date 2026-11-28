@@ -118,8 +118,9 @@ unit_tests:
       two contexts and fits: ambiguous, 1 core and 2 labels. False positives, not counted: "Acme, First lien" (read by a fund rule, does not fit),
       "Beta  First lien" dated 2025-12-31 (outside the rule's dates), the same text of fund 2, and "Delta  First lien" read by the default (it fits,
       so it stays read). "Gamma Inc" is read by the default and does not fit: it would become unparsed, 1 core and 1 label. Fix round 1: "Zed  First lien" is
-      unparsed today, outside the unit, and the pattern newly fits it: counted (1 core, 1 label). False positives: "Own  First lien" is the unit's own core and
-      "Other, First lien" is unparsed but does not fit.
+      unparsed today, outside the unit, and the pattern newly fits it: counted. Fix round 2 (ruling 26): "Hold  First lien" belongs to u3, a unit that is NOT
+      proposable, so it counts too (2 cores, 2 labels with Zed); "Own  First lien" (the unit's own core) and "Sib  First lien" (a sibling proposable unit u2 of the
+      same fund) are not counted; "Other, First lien" is unparsed but does not fit.
     model: int_text_name_proposal_break
     given:
       - input: ref('int_text_name_proposal_rule')
@@ -140,13 +141,23 @@ unit_tests:
           union all select '1', date '2026-06-30', 'unparsed', 'Zed  First lien'
           union all select '1', date '2026-06-30', 'unparsed', 'Own  First lien'
           union all select '1', date '2026-06-30', 'unparsed', 'Other, First lien'
+          union all select '1', date '2026-06-30', 'unparsed', 'Sib  First lien'
+          union all select '1', date '2026-06-30', 'unparsed', 'Hold  First lien'
       - input: ref('int_text_name_unit_member')
         format: sql
         rows: |
-          select 'u1' as unit_key, 'Own  First lien' as core
+          select 'u1' as unit_key, '1' as cik, 'Own  First lien' as core
+          union all select 'u2', '1', 'Sib  First lien'
+          union all select 'u3', '1', 'Hold  First lien'
+      - input: ref('int_text_name_unit_label')
+        format: sql
+        rows: |
+          select 'u1' as unit_key, true as proposable
+          union all select 'u2', true
+          union all select 'u3', false
     expect:
       rows:
-        - {run_id: r, unit_key: u1, run_order: fwd, ambiguous_cores: 1, ambiguous_labels: 2, new_no_fit_cores: 1, new_no_fit_labels: 1, unparsed_other_cores: 1, unparsed_other_labels: 1}
+        - {run_id: r, unit_key: u1, run_order: fwd, ambiguous_cores: 1, ambiguous_labels: 2, new_no_fit_cores: 1, new_no_fit_labels: 1, unparsed_other_cores: 2, unparsed_other_labels: 2}
 
   - name: int_text_name_proposal_fit_rebuild
     description: >
