@@ -84,11 +84,17 @@ def case(label, **parts):
     return {"label": label, "parts": parts}
 
 
-def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match, evidence):
+def head_case(head, h1, h0, issuer, h0_cut):
+    return {"head": head, "h1": h1, "h0": h0, "issuer": issuer, "h0_cut": h0_cut}
+
+
+def rule(fmt, valid_from, valid_to, pattern, parts, separators, cases, no_match, evidence, head_cut=None):
     out = {"target": "label_split", "action": "label_split",
            "parameter": {"pattern": pattern, "parts": parts, "separators": separators, "format": fmt,
                          "source_grade": "untested", "cases": cases},
            "valid_from": valid_from}
+    if head_cut:
+        out["parameter"]["head_cut"] = head_cut
     if valid_to:
         out["valid_to"] = valid_to
     out["evidence"] = evidence + " " + NOT_PROVEN
@@ -207,7 +213,7 @@ RULES = {
         rule("marker_or_lien", "2023-03-31", "",
              rf"(?i)(?P<head>.+?)(?:\s+-)?\s+(?P<instrument_text>(?:{APOLLO_LIEN}).*?)"
              rf"(?:\s+(?P<rate_text>Interest\s+Rate\s.*?))?(?:\s+(?P<maturity_text>Maturity\s+Date\s.*))?",
-             ["head", "instrument_text", "rate_text", "maturity_text"], [" ", "-"],
+             ["head", "instrument_text", "rate_text", "maturity_text"], [" ", "-", ","],
              [case("Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
                    head="Software Avetta Artifact Bidco, Inc.", instrument_text="First Lien Secured Debt - Delayed Draw",
                    rate_text="Interest Rate S+415, 0.50% Floor", maturity_text="Maturity Date 07/28/2031"),
@@ -230,7 +236,35 @@ RULES = {
              f"printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a "
              f"test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule. First quarter "
              f"2023-03-31; every quarter. A marker spelling int_label does not locate ('Investment PPL Acquisition LLC "
-             f"Type First Lien') leaves the word Type in the head."),
+             f"Type First Lien') leaves the word Type in the head. Task L3 fix round 2: head_cut. Level 0 is cut off only where "
+             f"what remains holds a word outside not_a_name (legal forms and generic words; scripts/text/q_l3f2_remainders.sql "
+             f"shows the remainders: 'Finance LLC', 'Group LLC', 'SE', ', Inc.' are the start of a legal name whose brand "
+             f"heading the label does not repeat, 'Cotiviti, Inc.', 'Orthrus Ltd' are names after a brand). A label whose "
+             f"text after level 1 does not begin with the printed level 0 heading is left unparsed (head_brand_not_found).",
+             head_cut={
+                 "not_a_name": ["llc", "inc", "ltd", "limited", "lp", "llp", "plc", "corp", "corporation", "co", "company",
+                                "sa", "se", "nv", "bv", "ag", "gmbh", "sas", "sasu", "l", "p", "c",
+                                "group", "holdings", "holding", "advisory", "finance", "software", "therapeutics"],
+                 "cases": [
+                     head_case("Software Avetta Artifact Bidco, Inc.", "Software", "Avetta", "Artifact Bidco, Inc.", True),
+                     head_case("Insurance Galway Galway Borrower LLC", "Insurance", "Galway", "Galway Borrower LLC", True),
+                     head_case("Air Freight & Logistics PrimeFlight PrimeFlight Acquisition, LLC", "Air Freight & Logistics",
+                               "Primeflight", "PrimeFlight Acquisition, LLC", True),
+                     # a short real name made of no listed word keeps its cut
+                     head_case("Insurance Brandco Orthrus Ltd", "Insurance", "Brandco", "Orthrus Ltd", True),
+                     # the brand heading is the start of the legal name: level 0 stays in the issuer (a legal name that begins
+                     # with a word equal to a heading text keeps it)
+                     head_case("Chemicals Tronox Finance LLC", "Chemicals", "Tronox", "Tronox Finance LLC", False),
+                     head_case("Hotels, Restaurants & Leisure Delivery Hero SE", "Hotels, Restaurants & Leisure",
+                               "Delivery Hero", "Delivery Hero SE", False),
+                     head_case("Professional Services PARS Group LLC", "Professional Services", "PARS", "PARS Group LLC", False),
+                     # a comma after the brand heading is a separator
+                     head_case("Media Astound Broadband, Radiate Holdco, LLC", "Media", "Astound Broadband", "Radiate Holdco, LLC", True),
+                     head_case("Software CohnReznick", "Software", "CohnReznick", "CohnReznick", False),
+                     # the label prints a brand the heading does not, or a different industry: no cut is guessed
+                     head_case("Specialty Retail Sketchers Beach Acquisition Bidco LLC", "Specialty Retail", "Skechers", None, False),
+                     head_case("Insurance Galway Borrower LLC", "Health Care", "Galway", None, False),
+                 ]}),
     ],
     HPS: [
         rule("whole_or_dash", "2023-03-31", "", WHOLE_OR_DASH, ["issuer", "instrument_text"], [" - "],

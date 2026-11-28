@@ -14,12 +14,14 @@
 --   default    no fund rule covers the date and the global default (seed label_split_default) fits.
 --   unparsed   a fund rule covers the date and none fits (no_fit) or two fit (ambiguous), or the core is empty and the
 --              default cannot fit (empty_core), or a rule whose pattern names a part `head` fits but the head cannot
---              be cut at the printed headings (head_not_cut). It is read as the whole label an issuer through the
+--              be cut at the printed headings (head_not_cut, head_brand_not_found). It is read as the whole label an issuer through the
 --              default rule (rule_id is the default's) and graded untested, whatever the default seed says (ruling 2).
--- The head: a rule that names a part `head` says the label begins with the headings printed above the position. The
--- head is cut at heading level 1 and then heading level 0 of int_position_heading (exact text, the text must be
--- followed by white space); what remains is the issuer. Level 0 is optional (a brand left out of the label when it is
--- the company). Level 1 is required. Where the head does not start with the level 1 text, no cut is guessed.
+-- The head: a rule that names a part `head` says the label begins with the headings printed above the position. The head is
+-- cut by macro label_head_cut at heading level 1 and then heading level 0 of int_position_heading (case ignored in the match, the
+-- label's own text kept): level 1 is required (head_not_cut); a level 0 heading the label does not repeat after level 1 is
+-- head_brand_not_found (no cut is guessed); level 0 is cut off only where what is left holds a word outside the rule's
+-- head_cut.not_a_name list, so a brand heading that is the start of the legal name stays in the issuer. The page's issuer cell
+-- is never read here.
 -- Nothing about a fund is written here: what differs per fund is the rule row (its dates, pattern and part names).
 -- Agreement with the page is consistency, not correctness. No page was read by a person.
 with lab as (
@@ -97,6 +99,7 @@ with lab as (
         , json_extract_string(parameter, '$.pattern') as pattern
         , json_extract_string(parameter, '$.source_grade') as grade
         , from_json(json_extract(parameter, '$.parts'), '["VARCHAR"]') as parts
+        , coalesce(from_json(json_extract(parameter, '$.head_cut.not_a_name'), '["VARCHAR"]'), []::VARCHAR[]) as head_words
     from {{ ref('stg_reading_rule') }}
     where action = 'label_split'
 )
@@ -131,6 +134,7 @@ with lab as (
         , nullif({{ label_group('f.core', 'r.pattern', "coalesce(list_position(r.parts, 'head'), 0)") }}, '') as head
         , trim(h1.text) as h1
         , trim(h0.text) as h0
+        , r.head_words as not_a_name
     from fit f
     join fund_rule r on r.rule_id = f.fit_rule_id
     left join {{ ref('int_position_heading') }} h1
@@ -141,24 +145,7 @@ with lab as (
 )
 
 , head_cut as (
-    select
-        accession
-        , context_id
-        , head
-        , case when h1_ok then h1 end as head_h1
-        , case when h1_ok and h0_ok then h0 end as head_h0
-        , case when h1_ok and h0_ok then ltrim(substr(rest1, length(h0) + 1))
-               when h1_ok then rest1 end as head_issuer
-    from (
-        select
-            *
-            , h1 is not null and h1 <> '' and head is not null and starts_with(head, h1)
-              and regexp_matches(substr(head, length(h1) + 1), '^\s+\S') as h1_ok
-            , ltrim(substr(head, length(h1) + 1)) as rest1
-            , h0 is not null and h0 <> '' and starts_with(ltrim(substr(head, length(h1) + 1)), h0)
-              and regexp_matches(substr(ltrim(substr(head, length(h1) + 1)), length(h0) + 1), '^\s+\S') as h0_ok
-        from head_text
-    ) t
+    {{ label_head_cut('head_text') }}
 )
 
 select
@@ -172,24 +159,25 @@ select
     , f.covering_rule_id
     , case
         when f.n_cover > 0 and f.n_fit = 1
-             and (hc.accession is null or coalesce(hc.head_issuer, '') <> '') then 'fund'
+             and (hc.accession is null or (hc.head_reason is null and coalesce(hc.head_issuer, '') <> '')) then 'fund'
         when f.n_cover = 0 and regexp_full_match(f.core, d.pattern) then 'default'
         else 'unparsed'
       end as status
     , case
         when f.n_cover > 0 and f.n_fit = 0 then 'no_fit'
         when f.n_fit > 1 then 'ambiguous'
-        when f.n_cover > 0 and f.n_fit = 1 and hc.accession is not null and coalesce(hc.head_issuer, '') = ''
-            then 'head_not_cut'
+        when f.n_cover > 0 and f.n_fit = 1 and hc.accession is not null
+            and (hc.head_reason is not null or coalesce(hc.head_issuer, '') = '')
+            then coalesce(hc.head_reason, 'head_not_cut')
         when f.n_cover = 0 and not regexp_full_match(f.core, d.pattern) then 'empty_core'
       end as unparsed_reason
     , case
-        when f.n_cover > 0 and f.n_fit = 1 and (hc.accession is null or coalesce(hc.head_issuer, '') <> '')
+        when f.n_cover > 0 and f.n_fit = 1 and (hc.accession is null or (hc.head_reason is null and coalesce(hc.head_issuer, '') <> ''))
             then f.fit_rule_id
         else d.rule_id
       end as rule_id
     , case
-        when f.n_cover > 0 and f.n_fit = 1 and (hc.accession is null or coalesce(hc.head_issuer, '') <> '')
+        when f.n_cover > 0 and f.n_fit = 1 and (hc.accession is null or (hc.head_reason is null and coalesce(hc.head_issuer, '') <> ''))
             then r.grade
         when f.n_cover = 0 and regexp_full_match(f.core, d.pattern) then d.grade
         else 'untested'

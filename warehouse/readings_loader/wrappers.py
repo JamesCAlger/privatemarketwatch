@@ -137,6 +137,13 @@ LABEL_PARTS = ("head", "issuer", "instrument_text", "rate_text", "maturity_text"
 _DECORATION_PARTS = ("row_number", "affiliation_marker", "marker")
 _GRADES = ("checked", "matches_few_rows", "untested", "owner")
 _LABEL_SPLIT_KEYS = {"pattern", "parts", "separators", "format", "source_grade", "cases"}
+# Optional key head_cut (loader version 12, text slice L task L3 fix round 2), allowed only where the parts hold `head`:
+#   {"not_a_name": [lower case words], "cases": [{"head": text, "h1": level 1 heading, "h0": level 0 heading or null,
+#                                              "issuer": the issuer the cut gives or null, "h0_cut": whether level 0 is cut off}]}
+# not_a_name: words (legal forms, generic words) that do not make a company name by themselves; the text left after a level 0
+# heading is cut off only if it holds a word outside the list (macro label_head_cut). The cases are run by the dbt test
+# label_head_cut_cases on the same macro; the loader checks their shape only.
+_HEAD_CUT_KEYS = {"not_a_name", "cases"}
 # cases: [{"label": core text, "parts": {part: its text}}]. The label must fit the pattern and every part the pattern
 # names must equal the case's text (a part the group did not match is left out of "parts"): the cut is asserted, not the fit.
 
@@ -147,9 +154,9 @@ def _label_split(cik, key, entry, e, listed):
         param = json.loads(e.get("parameter") or "")
     except ValueError:
         param = None
-    if not isinstance(param, dict) or set(param) != _LABEL_SPLIT_KEYS:
+    if not isinstance(param, dict) or (set(param) != _LABEL_SPLIT_KEYS and set(param) != _LABEL_SPLIT_KEYS | {"head_cut"}):
         raise LoadError(f"{cik} {key}: label_split parameter must be an object with exactly "
-                        f"{', '.join(sorted(_LABEL_SPLIT_KEYS))} in {entry!r}")
+                        f"{', '.join(sorted(_LABEL_SPLIT_KEYS))} (and optionally head_cut) in {entry!r}")
     if e["target"] != "label_split":
         raise LoadError(f"{cik} {key}: a label_split rule has target label_split in {entry!r}")
     if any(e.get(k) for k in _RULE_SELECTORS):
@@ -196,6 +203,21 @@ def _label_split(cik, key, entry, e, listed):
     for sep in seps:
         if sep.strip() and not any(sep.strip() in label for label in listed["label_examples_match"]):
             raise LoadError(f"{cik} {key}: no must-match example holds the separator {sep!r}")
+    if "head_cut" in param:
+        hc = param["head_cut"]
+        if "head" not in parts:
+            raise LoadError(f"{cik} {key}: head_cut needs a rule that names the part head in {entry!r}")
+        words = hc.get("not_a_name") if isinstance(hc, dict) else None
+        if (not isinstance(hc, dict) or set(hc) != _HEAD_CUT_KEYS or not isinstance(words, list) or not words
+                or any(not isinstance(x, str) or not re.fullmatch(r"[a-z0-9]+", x) for x in words)
+                or len(set(words)) != len(words)):
+            raise LoadError(f"{cik} {key}: head_cut is {{not_a_name: distinct lower case words, cases}} in {entry!r}")
+        hcases = hc["cases"]
+        if not isinstance(hcases, list) or not hcases or any(
+                not isinstance(c, dict) or set(c) != {"head", "h1", "h0", "issuer", "h0_cut"}
+                or not isinstance(c["head"], str) or not isinstance(c["h1"], str) or not isinstance(c["h0_cut"], bool)
+                for c in hcases):
+            raise LoadError(f"{cik} {key}: head_cut cases are {{head, h1, h0, issuer, h0_cut}} in {entry!r}")
     cases = param["cases"]
     if not isinstance(cases, list) or not cases:
         raise LoadError(f"{cik} {key}: label_split cases must be a non-empty list in {entry!r}")

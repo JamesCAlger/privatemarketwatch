@@ -145,15 +145,16 @@ vars:
   # the count rises above the ceiling. A count may fall freely. Raising a ceiling is a deliberate edit.
   # Text slice L task L3 (2026-11-27): published labels per fund that a fund label_split rule covers by date and does not read
   # (scripts/text/q_l3_outcome_fund.sql). Ares 35 (no comma, data dumps, issuer-only, instrument-only labels), BCRED 1 (a tab in
-  # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 95 = 80 head_not_cut (the label's industry text is not the printed
-  # level 1 heading) + 10 no_fit (money market fund and bank account labels with no lien phrase) + 5 part_spans_decoration (the label holds the
+  # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 189 (was 95; L3 fix round 2) = 80 head_not_cut (the label's industry text is not the printed
+  # level 1 heading) + 94 head_brand_not_found (new in fix round 2: a brand heading is printed and the label's text after the industry does not begin with it, so no cut is guessed;
+  # before, the brand stayed in the issuer on these labels) + 10 no_fit (money market fund and bank account labels with no lien phrase) + 5 part_spans_decoration (the label holds the
   # marker phrase twice, 'Investment Type Investment Type': int_label cuts the first; L2 fix round 1 cleared the 63 dash cases), HPS 5
   # (double pipe). Keys are ciks.
   label_unparsed_max:
     '0001287750': 35
     '0001803498': 1
     '0001812554': 5
-    '0001837532': 95
+    '0001837532': 189
     '0001838126': 5
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
@@ -402,7 +403,7 @@ vars:
     # 0 since L2 fix round 1 (was 19); a rise is a part that drops text.
     int_label_part_rebuild: 0
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund: label_unparsed_max).
-    int_label_unparsed: 141
+    int_label_unparsed: 235
     # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source
     # rules by date (tests/baseline_int_page_name_rule_covers_signature.sql). Measured 0: a new header is a change to look at.
     int_page_name_rule_covers_signature: 0

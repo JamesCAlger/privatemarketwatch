@@ -9,6 +9,7 @@
 --                       no_fit        a fund rule covers the label's date and the core fits none of its patterns;
 --                       ambiguous     two covering rules fit;
 --                       head_not_cut  the rule names a part head and the head does not start with the printed heading;
+--                       head_brand_not_found  a brand heading is printed and the label does not repeat it after the industry;
 --                       part_spans_decoration  a part of the rule's cut had a decoration cut out of its middle;
 --                       empty_core    nothing is left of the label after the decorations are cut out.
 --                       It still gets the whole label as its one issuer part, through the default rule, graded untested.

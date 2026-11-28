@@ -85,7 +85,7 @@ unit_tests:
       the rule: default. a6 fund 2 has no rule: default. a7 a label the covering rule does not fit: unparsed no_fit, default
       rule id. b1 head cut at both headings; b2 brand left out (level 0 equals the company): issuer is the company; b3 no
       level 1 heading: head_not_cut; b4 level 1 is not a prefix of the head: head_not_cut; b5 level 1 text is a prefix of a
-      word only ("Softwarex ..."): head_not_cut; b6 a label that is a heading text only: no_fit.
+      word only ("Softwarex ..."): head_not_cut; b6 a label that is a heading text only: no_fit. Fix round 2 (rule h2 has head_cut words llc, inc, finance): d1 "Chemicals Tronox Finance LLC" the brand heading is the start of the legal name (what is left is only listed words): level 0 stays in the issuer; d2 "Verscend Cotiviti, Inc." the cut stays (a name is left): FALSE-POSITIVE guard; d3 the label prints a brand the heading does not: unparsed head_brand_not_found; d4 the heading is matched ignoring case and the label's own text is returned.
     model: int_label_read
     given:
       - input: ref('int_label')
@@ -105,7 +105,11 @@ unit_tests:
             ('A', 'b4', '3', date '2024-03-31', 'Insurance Galway Borrower LLC First Lien Secured Debt', null, null, null, null, null, null),
             ('A', 'b5', '3', date '2024-03-31', 'Softwarex Avetta Artifact Bidco, Inc. First Lien Secured Debt', null, null, null, null, null, null),
             ('A', 'b6', '3', date '2024-03-31', 'Software', null, null, null, null, null, null),
-            ('A', 'c1', '1', date '2024-03-31', 'CFS Brands, LLC 2 | Non-Affiliated Issuer', 17, 17, null, null, 21, 41)
+            ('A', 'c1', '1', date '2024-03-31', 'CFS Brands, LLC 2 | Non-Affiliated Issuer', 17, 17, null, null, 21, 41),
+            ('A', 'd1', '4', date '2024-03-31', 'Chemicals Tronox Finance LLC First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'd2', '4', date '2024-03-31', 'Insurance Verscend Cotiviti, Inc. First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'd3', '4', date '2024-03-31', 'Specialty Retail Sketchers Beach Acquisition Bidco LLC First Lien Secured Debt', null, null, null, null, null, null),
+            ('A', 'd4', '4', date '2024-03-31', 'Air Freight & Logistics PrimeFlight PrimeFlight Acquisition, LLC First Lien Secured Debt', null, null, null, null, null, null)
           ) t(accession, context_id, cik, report_date, label, row_number_start, row_number_end, marker_start, marker_end,
               affiliation_start, affiliation_end)
       - input: ref('stg_reading_rule')
@@ -116,6 +120,8 @@ unit_tests:
              '{"pattern":"(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:first lien|common|preferred)\\b[^,|]*?))?","parts":["issuer","instrument_text"],"source_grade":"untested"}'),
             ('h1', '3', 'label_split', date '2023-01-01', null::date,
              '{"pattern":"(?P<head>.+?)\\s+(?P<instrument_text>First Lien.*)","parts":["head","instrument_text"],"source_grade":"untested"}'),
+            ('h2', '4', 'label_split', date '2023-01-01', null::date,
+             '{"pattern":"(?P<head>.+?)\\s+(?P<instrument_text>First Lien.*)","parts":["head","instrument_text"],"source_grade":"untested","head_cut":{"not_a_name":["llc","inc","finance"],"cases":[]}}'),
             ('x1', '1', 'concept_is_cost', null::date, null::date, 'plain text, not json')
           ) t(rule_id, cik, action, valid_from, valid_to, parameter)
       - input: ref('label_split_default')
@@ -130,7 +136,11 @@ unit_tests:
             ('A', 'b2', 1, 'Software'), ('A', 'b2', 0, 'Acme LLC'),
             ('A', 'b3', 0, 'Avetta'),
             ('A', 'b4', 1, 'Health Care'), ('A', 'b4', 0, 'Galway'),
-            ('A', 'b5', 1, 'Software'), ('A', 'b5', 0, 'Avetta')
+            ('A', 'b5', 1, 'Software'), ('A', 'b5', 0, 'Avetta'),
+            ('A', 'd1', 1, 'Chemicals'), ('A', 'd1', 0, 'Tronox'),
+            ('A', 'd2', 1, 'Insurance'), ('A', 'd2', 0, 'Verscend'),
+            ('A', 'd3', 1, 'Specialty Retail'), ('A', 'd3', 0, 'Skechers'),
+            ('A', 'd4', 1, 'Air Freight & Logistics'), ('A', 'd4', 0, 'Primeflight')
           ) t(accession, context_id, heading_level, text)
     expect:
       rows:
@@ -148,6 +158,10 @@ unit_tests:
         - {context_id: b5, core: "Softwarex Avetta Artifact Bidco, Inc. First Lien Secured Debt", status: unparsed, unparsed_reason: head_not_cut, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
         - {context_id: b6, core: "Software", status: unparsed, unparsed_reason: no_fit, rule_id: gd, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: h1}
         - {context_id: c1, core: "CFS Brands, LLC", status: fund, unparsed_reason: null, rule_id: f1, head_h1: null, head_h0: null, head_issuer: null, covering_rule_id: f1}
+        - {context_id: d1, core: "Chemicals Tronox Finance LLC First Lien Secured Debt", status: fund, unparsed_reason: null, rule_id: h2, head_h1: Chemicals, head_h0: null, head_issuer: "Tronox Finance LLC", covering_rule_id: h2}
+        - {context_id: d2, core: "Insurance Verscend Cotiviti, Inc. First Lien Secured Debt", status: fund, unparsed_reason: null, rule_id: h2, head_h1: Insurance, head_h0: Verscend, head_issuer: "Cotiviti, Inc.", covering_rule_id: h2}
+        - {context_id: d3, core: "Specialty Retail Sketchers Beach Acquisition Bidco LLC First Lien Secured Debt", status: unparsed, unparsed_reason: head_brand_not_found, rule_id: gd, head_h1: "Specialty Retail", head_h0: null, head_issuer: null, covering_rule_id: h2}
+        - {context_id: d4, core: "Air Freight & Logistics PrimeFlight PrimeFlight Acquisition, LLC First Lien Secured Debt", status: fund, unparsed_reason: null, rule_id: h2, head_h1: "Air Freight & Logistics", head_h0: PrimeFlight, head_issuer: "PrimeFlight Acquisition, LLC", covering_rule_id: h2}
 
   - name: int_label_part_cuts_carried
     description: >

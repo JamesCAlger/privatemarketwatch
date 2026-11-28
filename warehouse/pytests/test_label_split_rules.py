@@ -284,3 +284,43 @@ def test_blue_owl_comma_does_not_cut_a_phrase_that_ends_in_a_legal_form(label):
 ])
 def test_blue_owl_comma_still_cuts_instruments_that_end_in_an_instrument_noun(label, instrument):
     assert _cut(BLUE_OWL, "comma", label) == {"issuer": "Foo", "instrument_text": instrument}
+
+
+# Text slice L task L3 fix round 2: the optional head_cut parameter (loader version 12).
+HEAD_RULE = {"target": "label_split", "action": "label_split", "evidence": "made up",
+             "parameter": {"pattern": r"(?P<head>.+?)\s+(?P<instrument_text>First Lien.*)", "parts": ["head", "instrument_text"],
+                           "separators": [" "], "format": "h", "source_grade": "untested",
+                           "cases": [{"label": "Software Acme Co First Lien Debt",
+                                      "parts": {"head": "Software Acme Co", "instrument_text": "First Lien Debt"}}],
+                           "head_cut": {"not_a_name": ["llc", "inc"],
+                                        "cases": [{"head": "Software Acme Co", "h1": "Software", "h0": "Acme",
+                                                   "issuer": "Co", "h0_cut": True}]}},
+             "valid_from": "2023-03-31",
+             "label_examples_match": ["Software Acme Co First Lien Debt"],
+             "label_examples_no_match": ["Software Acme Co"]}
+
+
+def test_head_cut_loads_on_a_rule_that_names_a_head():
+    rules, _, _ = _load(HEAD_RULE)
+    assert "head_cut" in json.loads(rules[0]["parameter"])
+
+
+@pytest.mark.parametrize("change", [
+    {"not_a_name": []},                                   # no words
+    {"not_a_name": ["LLC"]},                              # not lower case
+    {"not_a_name": ["llc", "llc"]},                       # repeated
+    {"cases": []},                                        # no cases
+    {"cases": [{"head": "a", "h1": "b"}]},                # a case with missing keys
+    {"extra": 1},                                         # an unknown key
+])
+def test_head_cut_refuses_a_bad_shape(change):
+    rule = json.loads(json.dumps(HEAD_RULE))
+    rule["parameter"]["head_cut"].update(change)
+    with pytest.raises(LoadError):
+        _load(rule)
+
+
+def test_head_cut_is_refused_without_a_head_part():
+    rule = _with(parameter={"head_cut": HEAD_RULE["parameter"]["head_cut"]})
+    with pytest.raises(LoadError):
+        _load(rule)

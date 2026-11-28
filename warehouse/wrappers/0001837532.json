@@ -1958,7 +1958,8 @@
         ],
         "separators": [
           " ",
-          "-"
+          "-",
+          ","
         ],
         "format": "marker_or_lien",
         "source_grade": "untested",
@@ -1997,10 +1998,122 @@
               "instrument_text": "Common Equity - Equity Unit"
             }
           }
-        ]
+        ],
+        "head_cut": {
+          "not_a_name": [
+            "llc",
+            "inc",
+            "ltd",
+            "limited",
+            "lp",
+            "llp",
+            "plc",
+            "corp",
+            "corporation",
+            "co",
+            "company",
+            "sa",
+            "se",
+            "nv",
+            "bv",
+            "ag",
+            "gmbh",
+            "sas",
+            "sasu",
+            "l",
+            "p",
+            "c",
+            "group",
+            "holdings",
+            "holding",
+            "advisory",
+            "finance",
+            "software",
+            "therapeutics"
+          ],
+          "cases": [
+            {
+              "head": "Software Avetta Artifact Bidco, Inc.",
+              "h1": "Software",
+              "h0": "Avetta",
+              "issuer": "Artifact Bidco, Inc.",
+              "h0_cut": true
+            },
+            {
+              "head": "Insurance Galway Galway Borrower LLC",
+              "h1": "Insurance",
+              "h0": "Galway",
+              "issuer": "Galway Borrower LLC",
+              "h0_cut": true
+            },
+            {
+              "head": "Air Freight & Logistics PrimeFlight PrimeFlight Acquisition, LLC",
+              "h1": "Air Freight & Logistics",
+              "h0": "Primeflight",
+              "issuer": "PrimeFlight Acquisition, LLC",
+              "h0_cut": true
+            },
+            {
+              "head": "Insurance Brandco Orthrus Ltd",
+              "h1": "Insurance",
+              "h0": "Brandco",
+              "issuer": "Orthrus Ltd",
+              "h0_cut": true
+            },
+            {
+              "head": "Chemicals Tronox Finance LLC",
+              "h1": "Chemicals",
+              "h0": "Tronox",
+              "issuer": "Tronox Finance LLC",
+              "h0_cut": false
+            },
+            {
+              "head": "Hotels, Restaurants & Leisure Delivery Hero SE",
+              "h1": "Hotels, Restaurants & Leisure",
+              "h0": "Delivery Hero",
+              "issuer": "Delivery Hero SE",
+              "h0_cut": false
+            },
+            {
+              "head": "Professional Services PARS Group LLC",
+              "h1": "Professional Services",
+              "h0": "PARS",
+              "issuer": "PARS Group LLC",
+              "h0_cut": false
+            },
+            {
+              "head": "Media Astound Broadband, Radiate Holdco, LLC",
+              "h1": "Media",
+              "h0": "Astound Broadband",
+              "issuer": "Radiate Holdco, LLC",
+              "h0_cut": true
+            },
+            {
+              "head": "Software CohnReznick",
+              "h1": "Software",
+              "h0": "CohnReznick",
+              "issuer": "CohnReznick",
+              "h0_cut": false
+            },
+            {
+              "head": "Specialty Retail Sketchers Beach Acquisition Bidco LLC",
+              "h1": "Specialty Retail",
+              "h0": "Skechers",
+              "issuer": null,
+              "h0_cut": false
+            },
+            {
+              "head": "Insurance Galway Borrower LLC",
+              "h1": "Health Care",
+              "h0": "Galway",
+              "issuer": null,
+              "h0_cut": false
+            }
+          ]
+        }
       },
       "valid_from": "2023-03-31",
-      "evidence": "Apollo's one format on the core text (int_label has cut the phrase Investment Type out): industry, brand and company (the part `head`), an optional dash left where the phrase stood ('Investment Type - First Lien'), the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). The head is not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule. First quarter 2023-03-31; every quarter. A marker spelling int_label does not locate ('Investment PPL Acquisition LLC Type First Lien') leaves the word Type in the head. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "Apollo's one format on the core text (int_label has cut the phrase Investment Type out): industry, brand and company (the part `head`), an optional dash left where the phrase stood ('Investment Type - First Lien'), the instrument (a lien phrase, then its own text up to the rate text), the rate text from 'Interest Rate' and the maturity text from 'Maturity Date' (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). The head is not cut here: task L3 cuts it at the printed heading texts (owner 2026-11-27); the 733 brand pairs and the industry list are not loaded (a test set for L8). The wrapper's two branches, the marker or a lien phrase, are one rule. First quarter 2023-03-31; every quarter. A marker spelling int_label does not locate ('Investment PPL Acquisition LLC Type First Lien') leaves the word Type in the head. Task L3 fix round 2: head_cut. Level 0 is cut off only where what remains holds a word outside not_a_name (legal forms and generic words; scripts/text/q_l3f2_remainders.sql shows the remainders: 'Finance LLC', 'Group LLC', 'SE', ', Inc.' are the start of a legal name whose brand heading the label does not repeat, 'Cotiviti, Inc.', 'Orthrus Ltd' are names after a brand). A label whose text after level 1 does not begin with the printed level 0 heading is left unparsed (head_brand_not_found). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
         "Electric Utilities Westinghouse Brookfield WEC Holdings Inc  - First Lien Secured Debt - Term Loan Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031",
