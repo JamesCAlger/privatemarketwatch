@@ -773,6 +773,10 @@ name is the legal name; a carry from the wrong row is tested only for "has facts
 - **Parked minor of L3 (a mid-label affiliation cut leaving a stray space)** (`q_l4_core_space.sql`): published cores with two white-space
   characters in a row: Blue Owl 21 (10 after an affiliation cut), HPS 46 (44), BCRED 9, Ares 189, Apollo 7,721 (the filer's own spacing).
   Page values are not affected: this model collapses white space on both sides before comparing. Reported, not fixed.
+  **Corrected in the final fix wave (F5, `q_lf_b3_double_space.sql`): the attribution above is wrong.** Of the "Blue Owl 10, HPS 44" only Blue Owl 5
+  are made by the affiliation cut; HPS 44 and the other Blue Owl 5 have the doubled space in the filed label itself. Apollo's 7,721 are made by
+  the marker cut, not the filer's spacing. No published value carries a doubled space (read 0, corrected 0); 145 held values do. The core keeps
+  the space by design (ruling 35 amends ruling 25: it maps back to label positions); it is a recorded limit, not a fix.
 
 ### Tests added
 
@@ -1255,8 +1259,9 @@ unparsed-labels count is conservative by design (a rule that reaches labels nobo
 ### 6.10 For the owner
 
 - Controller ruling 25 (owner sheet `warehouse/text_runs/2026-11-27_labels_run1/owner_acceptance.md`): the recommendation is to accept NEITHER of the two Blue Owl rules that passed in the first reading. Reason in plain words: the only cue
-  in those labels between the issuer and the instrument is a double space that our own affiliation cut leaves behind; the filing does not print it as a separator. That stray space is to be collapsed in the final fix wave, after which
-  these labels have no separator between issuer and instrument and stay unparsed. The second unit is one label, which is no evidence of a format. And the two rules fit each other's labels. Cost of not accepting: 5 positions stay
+  in those labels between the issuer and the instrument is a double space that our own affiliation cut leaves behind; the filing does not print it as a separator. (Wording amended by ruling 35 in the final fix wave: the space is NOT
+  collapsed; the core keeps it by design, because the core maps back to label positions. The rule is still not to be accepted, because the
+  space is ours, not the filing's.) The second unit is one label, which is no evidence of a format. And the two rules fit each other's labels. Cost of not accepting: 5 positions stay
   unparsed on the label side; the published page-led issuer and instrument are not affected.
 - The 179 Apollo labels (the fund with head rules: `head_not_cut` 80, `head_brand_not_found` 94, `part_spans_decoration` 5) get no proposal by design (6.1). Reading them is a change to that fund's own rule, not agent work.
 
@@ -1387,7 +1392,7 @@ decides only because the owner chose the page. No page was read by a person.
 - `int_correction_screen`: step `text` is not tested as a number; two corrections of one name with different text (white space made one space) conflict.
 - `int_correction_name` (new, one row per correction target that passes the screen at step `text`): the correction against the READ value
   (`int_text_name_read`, page-led) with macro `name_difference` on both sides after `name_norm`. Outcomes: `no_op|reproduced_by_read` (agree: the read gives it;
-  the correction is retirable), `applied|` (differs, or the read has no value), `applied|instrument_withheld` (the read withholds this instrument by owner decision,
+  consistency, not a reason to retire the correction), `applied|` (differs, or the read has no value), `applied|instrument_withheld` (the read withholds this instrument by owner decision,
   `int_text_name_withheld`; the correction is applied with a distinct reason), withdrawals `no_op|already_absent` / `applied|`. Only `agree` counts as
   reproduced: case and punctuation differences are classified (`difference_kind`) and are NOT reproduced.
 - `int_correction_application` takes the outcome of a step-`text` row from `int_correction_name` (after `target_not_position`); `value_before` is the read value,
@@ -1429,7 +1434,7 @@ R = reproduced by the read (no_op), A = applied (reason empty), X = rejected `ta
 | instrument | `agent_investigate_rules` (add_row) | A 8 | | | | | A 8 |
 | instrument | all 220 | R 51, A 14, X 2 | R 7, A 26 | R 60 | R 52, A 1 | R 7 | **R 177, A 41, X 2** |
 
-Totals: 629 = **549 reproduced (retirable)** + **78 applied** + **2 rejected**. The HPS issuer R 4 includes the one bridge correction.
+Totals: 629 = **549 reproduced by the read (consistency: 49 with label agreement, 500 on untested page reads only)** + **78 applied** + **2 rejected**. The HPS issuer R 4 includes the one bridge correction.
 - **Corrections on an instrument the read withholds (`int_text_name_withheld`, 70 rows): 0.** None is applied with the reason `instrument_withheld`; the pair has a ceiling of 0
   (`q_l8_summary.sql`, last rows). The 70 withheld instruments carry no correction today.
 - **Rejected 2 (`target_not_position`, `q_l8_rejected.sql`):** two Ares instrument corrections ("First lien senior secured loan", filings 2025-03-31 and 2025-06-30) on the context
@@ -1450,9 +1455,14 @@ Totals: 629 = **549 reproduced (retirable)** + **78 applied** + **2 rejected**. 
   4 `different`; instrument: 3 `different`, 3 `label_longer`, 1 `page_longer`).
 - Label-text store: issuer 152 of 157 reproduced, instrument 35 of 40; the 10 not reproduced are BCRED (5 and 5).
 
-### Retirable corrections (reproduced by the read): 549
-File `warehouse/docs/l8_retirable_name_corrections.csv` (`q_l8_retirable_list.sql`, `l8_export_list.py`): correction id, store, fund, field, filing, context, key resolution, read value,
-corrected value. **Retirable means the read gives the value today**; it is not a reason to delete a store row before another quarter shows the read still gives it. Nothing is deleted.
+### Corrections reproduced by the read (consistency): 549
+(Final fix wave, F4: this heading said "retirable", which overstated it.) File `warehouse/docs/l8_reproduced_name_corrections.csv` (was
+`l8_retirable_name_corrections.csv`; query `q_l8_reproduced_list.sql`, was `q_l8_retirable_list.sql`; `l8_export_list.py`): correction id, store, fund,
+field, filing, context, key resolution, read source, read grade, read status, read value, corrected value. Reproduced means the page-led read gives
+the corrected value today. What the read value rests on (`q_lf_f4_reproduced.sql`): **49 with label agreement** (grade checked: issuer 8, instrument 41)
+and **500 on untested page reads only** (430 where the label differs: issuer 364, instrument 66; 70 page only, instrument). Every page rule is graded
+untested. Production still applies these corrections. It is not a reason to delete a store row, least of all before another quarter shows the read
+still gives the value. Nothing is deleted.
 
 ### Applied corrections whose value is not the read value: 78 (`q_l8_applied_list.sql`, file `warehouse/docs/l8_applied_name_corrections.csv`)
 Each row: field, store, fund, correction id, filing, context, difference kind, read source, page status, label as filed, printed cell, read value, corrected value, the correction's reason.
@@ -1496,7 +1506,7 @@ No model reads the pairs or the list to produce a value. Both are read from the 
 | `applied\|` | 1,711 | 1,789 | +78: 37 issuer and 41 instrument corrections not reproduced by the read |
 | `deferred\|field_not_held` | 2,339 | 1,710 | -629: every issuer and instrument correction now has an outcome (the 1,710 left are classes, metadata and other fields) |
 | `rejected\|target_not_position` | 0 | 2 | the two Ares instrument corrections on a `not_schedule` context |
-| `no_op\|reproduced_by_read` | (new) | 549 | the retirable corrections |
+| `no_op\|reproduced_by_read` | (new) | 549 | the corrections the read reproduces (consistency, see above) |
 | `applied\|instrument_withheld` | (new) | 0 | no correction on a withheld instrument today |
 
 549 + 78 + 2 = 629. No other ceiling in `dbt_project.yml` changed. New: `name_correction_outcome_max` (by field, store, fund, outcome|reason).
@@ -1769,6 +1779,23 @@ Positions published in the warehouse (`int_row_corrected`, role position, `is_pu
 An excluded quarter is one where production has no rows for the fund and date (`cmp_excluded_quarter`); it has no row in `cmp_row_set`. Production positions on one side only on the published basis: 0 (query `q_l9_basis_prod.sql`).
 (The brief's 21,191 for Ares was not reproduced: 21,201 is measured.)
 
+**Reconciled in the final fix wave (2026-11-28, ruling 34; `q_lf_basis.sql`).** The two figures are two bases, now one. 63,785 is the basis after
+corrections (`int_row_corrected`), the one published basis for names since the wave; 63,725 is the positions with a printed published row
+(`int_page_name_cell`), the basis the text read can see. The difference is exactly the 60 positions a correction made published that have no
+printed row; no printed position is unpublished after corrections (0).
+
+| Fund | After corrections | With a printed row | No printed row | How their names are given (`int_name_corrected`) |
+|---|---|---|---|---|
+| Ares | 21,201 | 21,191 | 10 | 8 issuer and instrument from a correction (added rows, no label read); 2 label read by the rule ("Cehntric", equal to production) |
+| BCRED | 15,531 | 15,531 | 0 | |
+| Blue Owl | 10,527 | 10,527 | 0 | |
+| Apollo | 8,084 | 8,034 | 50 | the whole label as issuer (unparsed head_not_cut: no printed headings to cut at), 28 labels; instrument empty 49, from a correction 1 |
+| HPS | 8,442 | 8,442 | 0 | |
+| Total | 63,785 | 63,725 | 60 | |
+
+All 60 are in the comparison (`cmp_row_set` both). The 50 Apollo ones are the 99 rows formerly called `malformed_label`, now
+`warehouse_whole_label_no_page_row` (50 issuer, 49 instrument). So 21,191 was the page basis for Ares, not a wrong count.
+
 #### Results per fund and field: unchanged (the equal / differ / empty_here / empty_in_production / both_empty table above)
 
 #### Causes per fund and field after the fix round (query `q_l9_causes.sql`; the lines of the ceilings `q_l9_ceiling_yaml.sql`)
@@ -1931,6 +1958,9 @@ run) and cannot hold on invented rows. `baseline_int_page_name_cell_mark_inside_
 ### 10.5 Final counts on the five funds (all quarters, published positions; `q_l10_final_counts.sql`)
 
 Published positions 63,725 (Ares 21,191; BCRED 15,531; Blue Owl 10,527; Apollo 8,034; HPS 8,442). Every one has an issuer (N2: 0 failures).
+**Final fix wave note:** these are the positions with a printed row. The one published basis for names is now after corrections: 63,785 (Ares
+21,201, Apollo 8,084, the others as here); the 60 without a printed row are reconciled in section 9 (end of "Basis") and counted in section 11.
+Counts below that moved in the wave (held, N6, unparsed, the `cmp_name` cause name) are corrected in section 11.
 
 | Model | Rows |
 |---|---|
@@ -1959,6 +1989,12 @@ Page against label, over all quarters (agree means equal after the footnote mark
 | Apollo | instrument | 8,014 | 7,835 | 6,523 | 1,312 | 83.25 | 179 | 0 |
 | HPS | instrument | 307 | 298 | 293 | 5 | 98.32 | 9 | 0 |
 
+Read beside the table (final fix wave, F6): (1) BCRED and HPS rows: the page and the label cut at " - " with the SAME instrument-word guard
+(ruling 22), so where both cut, agreement checks one heuristic against itself and proves less than elsewhere. (2) Apollo issuer: the label's
+head is cut at the headings printed above the position (ruling 3), so a `checked` Apollo issuer is not independent of the page. (3) Apollo
+instrument 83.25%: 1,036 of the 1,312 differences are `punctuation_only`, 800 of them a label en dash against a page hyphen
+(`q_lf_a2_instrument_diff.sql`); the read keeps both as printed and counts them as disagreements.
+
 Latest quarter of each fund, issuer agree %: Ares 99.86 (2026-09-30), BCRED 99.76 (2026-06-30), Blue Owl 97.89 (2026-09-30), Apollo 97.07 (2026-09-30),
 HPS 98.74 (2026-06-30). The BCRED and HPS instrument rows count only the positions where the page cell gives an instrument (1,801 of 15,531 and 307
 of 8,442).
@@ -1980,7 +2016,8 @@ N8 fail 532; N9 fail 180; N10 63,725 pass. N1 to N3 have 0 failures (they run as
 checks the issuer's origin and the instrument's presence in the printed row).
 
 Name corrections, 629 (`q_l10_corrections_cmp.sql`): issuer 409 = no_op reproduced_by_read 372 + applied 37; instrument 220 = reproduced 177 + applied 41
-(page_rule_gives_no_instrument 24, no reason 17) + rejected target_not_position 2. None deferred.
+(page_rule_gives_no_instrument 24, no reason 17) + rejected target_not_position 2. None deferred. Reproduced by the read (consistency): 49 with label
+agreement, 500 on untested page reads only (`q_lf_f4_reproduced.sql`); production still applies them.
 
 Comparison with production (`cmp_name`, 60,737 positions): issuer equal 59,754, with a cause 983 (convention 608, production_keeps_label 197,
 production_cuts_where_page_rule_refuses 59, malformed_label 50, production_keeps_heading_text 47, old_wrong 17, not_yet_explained 5); instrument equal 23,739,
@@ -1999,3 +2036,111 @@ page_disagrees 4 (26 positions); rebuild_fails 1 (24 positions); cannot_tell 1. 
 - That the residue method works: no proposed rule was accepted by its checks, so it has not yet produced a rule that a check accepted.
 - Stability of finding ids across real quarters: the fixture shows the id does not depend on the build, for names only.
 - The fixture's main schedule has no instrument column, as BCRED and HPS have none: the funds with a column are tested by the second schedule and fund 3.
+
+## 11. The final fix wave (2026-11-28; the whole-branch review's fix list, controller rulings 34 and 35)
+
+Requirements: `.superpowers/sdd/2026-11-26-text-slice-l-plan/final-review.md` section 4 (items 1 to 11). Report: `final-fix-report.md` beside it.
+Queries: `warehouse/scripts/text/q_lf_*.sql` (`q_lf_b1_*`, `q_lf_b2_ordinal`, `q_lf_b3_double_space`, `q_lf_n6_zero`, `q_lf_label_refusals`,
+`q_lf_tail_is_name_kind`, `q_lf_f4_reproduced`, `q_lf_a2_instrument_diff`, `q_lf_counts` are the reviewer's, copied; `q_lf_basis`, `q_lf_after`,
+`q_lf_unparsed`, `q_lf_old_new`, `q_lf_n3_instrument` are new).
+
+### 11.1 One published basis for names (F1, ruling 34)
+
+What was built. The read (`int_text_name_read`) is unchanged: it cannot see corrections (pytest `test_text_models_no_production.py`). The
+corrected basis is applied after it:
+- `int_name_corrected` gains `has_page_row` (the position has a row of `int_page_name_cell`) and `label_unparsed_reason`, and status
+  `no_page_row` (published after corrections, no printed row, no applied correction; reason `no_page_row_label_read`, `no_page_row_whole_label`
+  or `no_page_row_no_value`). Each such position has a row for both fields, so an empty name is a row with a reason, never a missing row. A
+  correction applied on such a position keeps status `corrected`. Decided by macros `name_corrected_status`, `name_corrected_read_reason`
+  (`macros/name_corrected.sql`); unit test `int_name_corrected_values` (cases c11 to c15; false positives c14 unpublished, c15 with a printed row).
+- `int_name_corrected_constraint` (per published position and check): `N2_issuer_present_corrected` (hard) and `whole_label_no_page_row` (flag).
+  Unit test `int_name_corrected_constraint_cases` (N2 fails on q2 and q3; the flag fails on q4; false positive q5).
+- `int_name_corrected_finding` (per finding id, the form of `int_text_name_finding`; the label rule key is now one macro, `name_label_rule_key`,
+  used by both) and `int_name_corrected_listing` (per unit, the columns and key form of `int_text_name_worklist`; never proposable).
+- Tests: `int_name_corrected_n2` (N2, warn, ceiling 0), `int_name_corrected_finding_complete` (every page position is published after corrections;
+  two checks per position; ids recomputed; listing = flag failures), `int_name_corrected_no_page_row_fund_ceiling` (var `name_no_page_row_max`),
+  `baseline_int_name_corrected_whole_label_no_page_row` (warn above 0, error above 50); `int_name_corrected_applies` extended (case 5).
+- The unparsed ceilings count on the corrected basis, per fund AND reason (`label_unparsed_max` keyed cik then reason; suffix `_no_page_row`).
+- `cmp_name`: `malformed_label` renamed `warehouse_whole_label_no_page_row`; it now tests exactly "no printed row and this layer's issuer is the
+  whole label" (`int_name_corrected` reason on the position's issuer row), not production's value. Unit cases m1, mi1 (hold), m3, y2, mi2 (false
+  positives: a whole label with a printed row; an empty value).
+
+Counts (`q_lf_basis.sql`, `q_lf_after.sql`, `q_lf_unparsed.sql`):
+
+| Count | Old | New | Why |
+|---|---|---|---|
+| Published positions, names | 63,725 (page basis) | 63,785 (after corrections) | one basis; the 60 are in the table of section 9 |
+| N2 evaluated | 63,725 pass | 63,785 pass (0 fail) | on the corrected basis |
+| Whole-label issuers with no printed row | not seen | 50 (1 finding, 1 listing unit, 28 labels) | Apollo, head_not_cut with no headings |
+| Unparsed published labels (`baseline_max.int_label_unparsed`) | 235 | 285 | corrected basis |
+| Apollo unparsed (`label_unparsed_max`) | 189 (one number) | head_not_cut 80, head_not_cut_no_page_row 50, head_brand_not_found 94, no_fit 10, part_spans_decoration 5 = 239 | by reason; +50 |
+| Other funds' unparsed | Ares 35, BCRED 1, Blue Owl 5, HPS 5 | the same, key no_fit | by reason |
+| `cmp_name_max` `malformed_label` (Apollo issuer / instrument) | 50 / 49 | `warehouse_whole_label_no_page_row` 50 / 49 | renamed, same rows |
+| Positions with no printed row (`name_no_page_row_max`) | none | Ares 10, Apollo 50 | new ceiling |
+| `int_name_corrected` rows | 117,265 | 117,314 (+49 explicit empty instrument rows) | explicit rows for both fields |
+
+`int_name_corrected` by status after the wave: read 117,133; corrected 78 (54 `correction_applied` + 24 `..._page_rule_gives_no_instrument`), of which 17
+on positions with no printed row (Ares 8 issuer + 8 instrument, Apollo 1 instrument); no_page_row 103 (label_read 4, whole_label 50, no_value 49).
+
+### 11.2 One test per hard constraint (F2, ruling 35)
+
+N1 `int_text_name_constraint_n1`, N2 `int_name_corrected_n2`, N3 `int_text_name_constraint_n3`; each warn, ceiling 0 (`name_hard_max`). Removed:
+`int_label_part_rebuild` (severity error above `baseline_max.int_label_part_rebuild` 0: N1 did block until now; the key is removed too),
+`int_text_name_issuer_every_position` and `int_text_name_constraint_n2` (page-basis N2), `int_page_name_carry_source` (N3). Kept to show each
+check can fail: `int_label_part_rebuild_cases` (N1's gap check), unit tests `int_text_name_constraint_n6_n7_n10` and
+`int_name_corrected_constraint_cases`, and the new `int_text_name_constraint_cases`. The CI fixture runs all three hard-constraint tests (they
+read int_* models). Measured: N1 0 of 177,182; N2 0 of 63,785; N3 0 fail, 63,724 pass, 1 not applicable.
+
+### 11.3 Label-side independence (F3)
+
+`pytests/test_text_models_no_production.py::test_label_side_reads_the_page_only_where_a_ruling_allows`: each label model may read page data only
+through its allow-list (`int_label`: `int_page_position`, `int_page_cell_column`, ruling 11; `int_label_read`: `int_position_heading`, ruling 3;
+`int_label_outcome`: `int_page_position`; `int_label_part`: none), counting a parent that reaches the page through a model in between; no
+`int_page_name_*` model may be an ancestor. `test_the_label_side_check_bites` runs it on a toy graph with both kinds of breach. Ruling 3 is an
+exception to independence: an Apollo `checked` issuer rests on a cut point the page gave (noted beside the agreement table in 10.5).
+
+### 11.4 N6 zero facts, N3 equality, records of N3 and the loader (items 5 to 7)
+
+- N6 (ruling 29a; macro `name_n6_result`, cases `int_text_name_constraint_cases` a1 to a6): a row with debt words whose principal, rate and spread
+  facts are all zero and whose fair value is not above zero FAILS, reason "debt words and only zero principal, rate or spread; fair value not above
+  zero". Final review B4: all 407 such rows (Ares) have fair value at or below zero (`q_lf_n6_zero.sql`). Listed with the possibly unfunded rows:
+  consistent with an unfunded commitment line, not proven. Ares N6 failures 41 -> 448 (`name_flag_max`); held rows 5,631 -> 6,038 (N6 2,299 ->
+  2,706); findings unchanged at 39 (the 407 share the fund, constraint and rule of an existing N6 finding). A zero on a row with a positive fair
+  value still passes (a5).
+- N3 (ruling 29b; macro `name_instrument_in_row`): an instrument from its own column must EQUAL a cell of the position's own row, the cell taken as
+  the page rule takes it (`name_norm`); a cut needs only to be contained, which is true by construction. `q_lf_n3_instrument.sql`: 39,723 column
+  instruments all equal, 2,108 cut instruments all contained; 0 of 41,831 fail. Unit case q1 (a cell with a trailing mark) and cases b1 to b5.
+- N3 test header now says 63,724 pass and 1 not applicable (it said 63,720 and 5). Loader notes 12 (head cut) and 13 (cut on `label_split`, known
+  wrong head cases) added to `readings_loader/__init__.py` (no code change, version still 13). `int_correction_name` notes that `outcome_key` shows
+  `applied|` for the 2 corrections the application rejects (`target_not_position`); not a value error.
+
+### 11.5 The dash guard's two causes (item 8, ruling 23 D1)
+
+`label_split_old_new_max`: `old_dash_cut_new_guard_refuses` (BCRED 284, HPS 95) split into `..._no_instrument_word` (BCRED 13, HPS 95) and
+`..._tail_is_name` (BCRED 271), measured exactly (`q_lf_old_new.sql`). The second branch also requires the tail to match the rule's
+`tail_is_name`, so a refusal of neither kind is `unexplained` (0). Of BCRED's 271, 229 contexts (52 labels) are real instruments that end in a
+legal form ("... A2 Units Emerald JV LP"): a known wrong non-cut, **229 unpublished, 0 published** (`q_lf_tail_is_name_kind.sql`); the 22
+published ones are closing-bracket cases. Known-wrong case added to `tests/int_label_split_cases.sql` (not to the wrapper rule's cases: that would
+change the rule id and the residue run's unit keys).
+
+### 11.6 Records (item 9) and mechanical items (item 10)
+
+- "Retirable" dropped from this slice's records and models; list and query renamed (section 8). Reproduced by the read (consistency): 49 with
+  label agreement, 500 on untested page reads only.
+- 16(b) attribution corrected (section 4, L4 "Parked minor"); ruling 25's wording amended (section 6.10, the owner sheet).
+- Shared-cut and en-dash notes beside the agreement table (10.5).
+- 17(b) measured: 0 Ares labels in any quarter with an ordinal or lien code after a comma (`q_lf_b2_ordinal.sql`). The guard stays, as a limit.
+- `macros/label_parts.sql`: the text before an affiliation segment that ends the label is now cut at the seed pattern's own lead
+  (`aff_lead_start`), not at a pipe written in the macro. Same result on every label (the seed pattern starts with the pipe); `cmp_name` counts
+  unchanged (`baseline_cmp_name_moved` passes).
+- Literal "\n" removed from `tests/label_split_old_new_cut.sql`, `tests/label_split_cases.sql`, `pytests/test_text_models_no_production.py`; the
+  lost newline in `tests/int_label_outcome_complete.sql` restored; the fund name removed from `scripts/text/q_l6_ladder_check.sql`; the
+  old-against-new test header names both skipped funds with counts (51,411 of 51,411 and 7,929 of 7,929 contexts, by rule shape, not name).
+
+### 11.7 What this cannot show
+
+- That any name is right. The wave makes a fallback visible and counted; it does not make the 50 whole labels correct, and the 8 names that come
+  only from a correction are checked against nothing in this layer.
+- One test per constraint shows each check runs once; N1 is still true by construction except for the gap check.
+- The label-side pytest reads the dependency graph from the SQL files; a page value passed through a seed or a source would not be seen.
+- Agreement with the page, the label, production or a correction is consistency, not correctness. No page was read by a person.

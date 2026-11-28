@@ -40,6 +40,11 @@ Last local run (text slice L task L10, 2026-11-28, new empty folder): step 4 `PA
 (was `PASS=967 WARN=6 TOTAL=973` before task L10: four nodes more, the names test and the three constraint tests N1 to N3 that are no longer
 `baseline_`; the sixth warning, the old N2 position with no issuer, is gone); empty run `PASS=2`; step 7 `PASS=105`; step 8 (second build) `PASS=66`, three finding ids identical.
 
+Text slice L final fix wave (2026-11-28, new empty folder): build `PASS=986 WARN=5 ERROR=0 TOTAL=991` (the three corrected-basis models and
+their tests, the N6/N3 case test, one N2 test in place of two); empty run `PASS=2`; step 7 `PASS=106` (unit test
+`int_name_corrected_constraint_cases`); step 8 `PASS=66`, three finding ids identical. The names test now also expects c-27 (status
+`no_page_row`, the label's values) and c-91's explicit empty instrument row.
+
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
 of `cmp_amount` (`cmp_amount_cause_rules`), and since slice 4 that of `cmp_rate` (`cmp_rate_cause_rules`),
@@ -55,7 +60,9 @@ also passes `ci_fixture: true`, which switches on `tests/ci_fixture_expected_rol
 `tests/ci_fixture_expected_corrections.sql` and (text slice L task L10) `tests/ci_fixture_expected_names.sql`, and sets
 `DBT_SEND_ANONYMOUS_USAGE_STATS=false` and `--no-version-check`. It also passes `label_unparsed_max` (a command-line var
 replaces the whole var): the project's var holds the five funds' ceilings, the fixture's third fund has one label that is
-unparsed on purpose, so the fixture's own var is `{"0000000003": 1}`. The selection is written once, in
+unparsed on purpose, so the fixture's own var is `{"0000000003": {"head_brand_not_found": 1}}` (keyed by cik then reason since the
+final fix wave of text slice L). Likewise `name_no_page_row_max` `{"0000000001": 2}`: c-27 and c-91 are published only after corrections
+and have no printed row. The selection is written once, in
 `run_fixture_build.py`.
 
 ## What it covers

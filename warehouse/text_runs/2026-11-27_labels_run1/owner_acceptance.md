@@ -9,7 +9,7 @@ The two units are Blue Owl (0001812554), both at 2026-06-30, and one format that
 ## Why not, in plain words
 
 - The only cue that separates the issuer from the instrument in these labels is that double space. It is not in the filing as a separator. Our own cut of the affiliation text leaves it behind in the label core. A rule that reads it describes our cut, not the filing.
-- That stray space is to be collapsed in the final fix wave. After that these labels have no separator between issuer and instrument, and no pattern reads them: they stay unparsed.
+- (Amended by the final fix wave, ruling 35.) The stray space is NOT collapsed: the label core keeps it by design, because the core maps back to label positions. The recommendation stands for the same reason as before: the space is ours, not the filing's, so a rule that reads it does not describe the filing.
 - The second unit is a single label. One label is no evidence of a format.
 - The two rules fit each other's labels (3 of 3 and 1 of 1 each way, `q_l6_run_overlap.sql`). Written together, each of the 5 labels would match two rules and become unparsed.
 

@@ -412,7 +412,8 @@ loaded by `readings_loader/` (loader version 13). No model holds a CIK or a fund
 | `int_text_name_constraint`, `int_text_name_word` | one row per context and constraint; one per published text | Constraints N1 to N10 and the word flags they use |
 | `int_text_name_unit_member`, `_unit_label`, `_worklist`, `_bundle` | per label, per unit | The residue: labels no rule reads, grouped into units, with the bundle an agent is given |
 | `int_text_name_proposal_*` | per run and unit | Proposed rules and the checks on them; a measurement the owner reads, nothing is published |
-| `int_correction_name`, `int_name_corrected` | per correction target; per position and field | Name corrections decided against the read; the corrected text beside the read text |
+| `int_correction_name`, `int_name_corrected` | per correction target; per position and field | Name corrections decided against the read; the corrected text beside the read text. `int_name_corrected` is the ONE published basis for names (after corrections): a position a correction made published with no printed row has status `no_page_row` (or `corrected`) and `has_page_row` false |
+| `int_name_corrected_constraint`, `_finding`, `_listing` | per published position and check; per finding id; per unit | The checks only the corrected basis can see: N2 on every published position, the whole-label issuers of positions with no printed row (a finding, and a listing in the worklist's form) |
 | `cmp_name` | per context and field | This layer against production, one cause per difference (not built in CI, like `cmp_rate`) |
 
 How to run the residue chain (from the repository root; the run folder is `text_runs/<run id>/`):
@@ -428,6 +429,10 @@ How to run the residue chain (from the repository root; the run folder is `text_
 6. `accepted_rules_to_wrappers.py --kind name --run-dir <run folder>` (`--freeze --units <key>`, then `--check`,
    then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
    `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
+
+The hard constraints N1 to N3 have one test each, warn, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
+`int_text_name_constraint_n3`); the owner decides whether they block. The residue worklist is `int_text_name_worklist` together with
+`int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
 
 The CI fixture exercises the label models, the page models, the read, the held, withheld and finding
 models, the constraints and the name corrections (`ci/README.md`; `tests/ci_fixture_expected_names.sql`).
