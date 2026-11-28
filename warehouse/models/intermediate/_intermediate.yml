@@ -1113,6 +1113,9 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|rate_reading_unresolved", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_rate_reading_unresolved}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|reproduced_by_read", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_reproduced_by_read}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|instrument_withheld", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_instrument_withheld}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|page_rule_gives_no_instrument", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_page_rule_gives_no_instrument}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|label_text_over_page", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_label_text_over_page}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|value_is_only_a_mark", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_value_is_only_a_mark}
 
   # Slice 5 Task 4: corrections on rates, and the adjacent rate-only context rule.
   - name: int_rate_adjacent
@@ -4943,7 +4946,8 @@ unit_tests:
       white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both rejected conflict);
       y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text whose production
       rows name several contexts (rejected bridge_ambiguous: never applied to one of them) and y8 one whose key finds no context
-      (rejected target_not_found): neither reaches the name model.
+      (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: a conflict
+      (the conflict key collapses white space but does not strip footnote marks; conservative, none in the data).
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
@@ -4984,7 +4988,9 @@ unit_tests:
             ('y5', 'row_corrections_by_context', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y6', 'row_corrections', 'value', 'k14', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'production_bridge', null),
-            ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null)
+            ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null),
+            ('y9', 'row_corrections', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('y10', 'row_corrections_by_context', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position')
           ) t(id, store, kind, ctx, field, lf, step, kr, role)
       - input: ref('stg_correction')
         format: sql
@@ -5000,7 +5006,8 @@ unit_tests:
             ('w1', '', null, null), ('m1', '31/12/2029', null, null), ('q1', 'pik', null, null), ('q2', 'cash', null, null),
             ('q3', 'all_in', null, null), ('y1', 'Acme Corp', null, null), ('y2', 'First lien  term loan', null, null),
             ('y3', 'First lien term loan', null, null), ('y4', 'Acme One', null, null), ('y5', 'Acme Two', null, null),
-            ('y6', '', null, null), ('y7', 'Acme Corp', null, null), ('y8', 'First lien term loan', null, null)
+            ('y6', '', null, null), ('y7', 'Acme Corp', null, null), ('y8', 'First lien term loan', null, null),
+            ('y9', 'Acme X', null, null), ('y10', 'Acme X (1)', null, null)
           ) t(id, val, unit, expv)
       - input: ref('correction_field')
         rows:
@@ -5058,6 +5065,8 @@ unit_tests:
         - {correction_id: y6, screen_outcome: null, screen_reason: null}
         - {correction_id: y7, screen_outcome: rejected, screen_reason: bridge_ambiguous}
         - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
+        - {correction_id: y9, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y10, screen_outcome: rejected, screen_reason: conflict}
 
   - name: int_row_corrected_row_rules
     description: >

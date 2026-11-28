@@ -18,7 +18,8 @@ with listed as (
         ('failed', 'rate_reading_unresolved'),
         ('deferred', 'field_not_held'), ('deferred', 'no_companion_column'),
         -- text slice L task L8: a name correction against the name read (int_correction_name)
-        ('no_op', 'reproduced_by_read'), ('applied', 'instrument_withheld')
+        ('no_op', 'reproduced_by_read'), ('applied', 'instrument_withheld'),
+        ('applied', 'page_rule_gives_no_instrument'), ('applied', 'label_text_over_page'), ('rejected', 'value_is_only_a_mark')
     ) t(outcome, reason)
 )
 

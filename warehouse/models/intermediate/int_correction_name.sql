@@ -1,35 +1,54 @@
--- Text slice L task L8 (2026-11-28): the name corrections (issuer_name, instrument_description) as a TEST SET for the name read,
--- then decided. One row per correction target that passes int_correction_screen at step text (seed correction_field), same grain
--- as the screen (correction_id, accession, context_id). int_correction_application takes the outcome of each row from here.
+-- Text slice L task L8 (2026-11-28; fix round 1 the same day): the name corrections (issuer_name, instrument_description) as a TEST SET
+-- for the name read, then decided. One row per correction target that passes int_correction_screen at step text (seed
+-- correction_field), same grain as the screen (correction_id, accession, context_id). int_correction_application takes the outcome of
+-- each row from here.
 --
--- This model reads the name read (int_text_name_read) and what the read withholds (int_text_name_withheld). The read does NOT read this
--- model, int_correction_application or int_name_corrected: the corrected value is a step downstream of the read, as slice 5 does for
--- amounts and rates (pytest test_text_models_no_production.py).
+-- This model reads the name read (int_text_name_read), what the read withholds (int_text_name_withheld) and the page models that say
+-- whether a position's page rule has an instrument column (int_page_name_cell, int_page_name_rule). The read does NOT read this model,
+-- int_correction_application or int_name_corrected: the corrected value is a step downstream of the read, as slice 5 does for amounts
+-- and rates (pytest test_text_models_no_production.py).
+--
+-- A typed correction is NORMALISED before it is stored or compared (fix round 1): trailing footnote marks removed, white space made one
+-- space, nothing else (macro name_norm, the way the read writes a name). value_after is that text, so it can differ from what was typed
+-- (a trailing "(1)" is dropped; a run of spaces becomes one). A correction whose value is only a mark normalises to nothing: it is
+-- rejected (value_is_only_a_mark), never applied with an empty value. The screen's conflict key (int_correction_screen) collapses white
+-- space but does not strip marks, so "X" and "X (1)" set on one position and field are a conflict and neither is decided here
+-- (conservative; none today).
 --
 -- value_before     the READ value of the name part on the context (the page-led value, normalised), null where the read has none
--- value_after      the value the correction sets, written the way the read writes a name (macro name_norm: trailing footnote marks
---                  removed, white space made one space, nothing else); null for a withdrawal
+-- value_after      the value the correction sets, normalised as above; null for a withdrawal
 -- read_source      page | label (the source of value_before); null where the read has none
--- read_withheld    the instrument the read does not publish: the page rule of the position has no instrument column and its cell gives
---                  none (int_text_name_withheld). Only for the instrument.
--- difference_kind  the correction against the read value, macro name_difference (both normalised by macro name_norm: trailing footnote
---                  marks removed, white space made one space): agree, case_only, punctuation_only, label_longer, page_longer,
---                  different. Null where there is no read value or a withdrawal. Only agree is "reproduced by the read": a difference
---                  in case or punctuation is a difference, classified here, not excused.
+-- page_value       the page's value where read_source is page, else null; label_value the label's part: the read's other value where the
+--                  page leads, the read value where the label is the source, else null
+-- read_withheld    the instrument the read does not publish: the page rule of the position has no instrument column, its cell gives
+--                  none and the label has one (int_text_name_withheld). Only for the instrument.
+-- page_rule_no_instrument  the page rule that read the position has no instrument column and the cell gives no instrument
+-- difference_kind  the correction against the read value, macro name_difference (both normalised by macro name_norm): agree, case_only,
+--                  punctuation_only, label_longer, page_longer, different. Null where there is no read value or a withdrawal. Only
+--                  agree is "reproduced by the read": a difference in case or punctuation is a difference, classified here, not excused.
 -- outcome / reason:
+--   rejected  value_is_only_a_mark   the value is not empty but is only footnote marks: nothing to store
 --   no_op     already_absent         a withdrawal of a name the read does not hold
 --   applied   (reason empty)         a withdrawal of a name the read holds
 --   no_op     reproduced_by_read     the correction agrees with the read value (difference_kind agree). The correction changes nothing
 --                                    and is retirable: the page-led read gives its value without it
---   applied   instrument_withheld    the read withholds the instrument of this position (no page instrument column, no text after a
---                                    separator in the cell) and the correction supplies one. A correction is an explicit instruction
---                                    for that position, so it is applied; the distinct reason lets these be counted and listed
---   applied   (reason empty)         otherwise: the correction differs from the read value, or the read has none. The published
---                                    corrected value then differs from the page (int_name_corrected lists each such row)
+--   A correction the read does not reproduce is applied (a correction is an explicit instruction for that position); it carries ONE
+--   reason, the first that holds in this order (owner ruling 30 and the owner decision on withheld instruments):
+--   applied   instrument_withheld    the read withholds the instrument of this position (the label has one, the page rule has no
+--                                    instrument column and the cell gives none) and the correction supplies one
+--   applied   page_rule_gives_no_instrument  an instrument correction where the page rule has no instrument column and the cell gives
+--                                    no instrument (page value empty): the instrument is real and no rule can read it. Wider than
+--                                    instrument_withheld, which also needs a label instrument
+--   applied   label_text_over_page   the correction agrees (strictly, macro name_difference agree) with the LABEL's part for that field
+--                                    while the page prints another value (the page has a value, the correction is not it): the
+--                                    published value takes the label's spelling over the printed one. Where the page is SILENT the
+--                                    correction is not this class
+--   applied   (reason empty)         any other: the correction differs from the read value, or the read has none
+--   The corrected value of every applied row can differ from the page (int_name_corrected lists each one).
 -- Several targets of one correction (a label text that names several contexts of the filing): each is decided on its own
 -- context, as production sets every matching row (pipeline/unified_holdings.py lines 2399-2405 and 2452).
--- Agreement with the read is consistency, not correctness: the read and a typed correction can both be wrong, and no page was read by a
--- person.
+-- Agreement with the read or the label is consistency, not correctness: they and a typed correction can all be wrong, and no page was
+-- read by a person.
 with target as (
     select
         s.correction_id
@@ -40,15 +59,25 @@ with target as (
         , s.field
         , s.field_row
         , s.is_withdrawal
+        , nullif(trim(s.value), '') as value_typed
         , nullif({{ name_norm('s.value', name_mark_pattern()) }}, '') as value_norm
     from {{ ref('int_correction_screen') }} s
     where s.step = 'text' and s.screen_outcome is null
 )
 
 , read as (
-    select accession, context_id, part, value, source
+    select accession, context_id, part, value, source, other_value
     from {{ ref('int_text_name_read') }}
     where part in ('issuer', 'instrument_text') and level is null
+)
+
+, page_rule as (
+    select
+        c.accession
+        , c.context_id
+        , r.rule_id is not null and r.instrument_column is null and c.instrument_text is null as no_instrument
+    from {{ ref('int_page_name_cell') }} c
+    left join {{ ref('int_page_name_rule') }} r on r.rule_id = c.rule_id
 )
 
 , joined as (
@@ -56,11 +85,15 @@ with target as (
         t.*
         , r.value as read_value
         , r.source as read_source
+        , case when r.source = 'page' then r.value end as page_value
+        , case r.source when 'page' then r.other_value when 'label' then r.value end as label_value
         , w.accession is not null as read_withheld
+        , coalesce(p.no_instrument, false) and t.field_row = 'instrument_text' as page_rule_no_instrument
     from target t
     left join read r on r.accession = t.accession and r.context_id = t.context_id and r.part = t.field_row
     left join {{ ref('int_text_name_withheld') }} w
         on w.accession = t.accession and w.context_id = t.context_id and t.field_row = 'instrument_text'
+    left join page_rule p on p.accession = t.accession and p.context_id = t.context_id
 )
 
 , compared as (
@@ -68,6 +101,8 @@ with target as (
         *
         , case when read_value is not null and value_norm is not null and not is_withdrawal
                then {{ name_difference('read_value', 'value_norm') }} end as difference_kind
+        , label_value is not null and value_norm is not null and not is_withdrawal
+          and {{ name_difference('label_value', 'value_norm') }} = 'agree' as agrees_with_label
     from joined
 )
 
@@ -82,14 +117,21 @@ select
     , is_withdrawal
     , read_value as value_before
     , case when is_withdrawal then null else value_norm end as value_after
+    , value_typed
     , read_source
+    , page_value
+    , label_value
     , read_withheld
+    , page_rule_no_instrument
     , difference_kind
     , case
+        when not is_withdrawal and value_norm is null then 'rejected|value_is_only_a_mark'
         when is_withdrawal and read_value is null then 'no_op|already_absent'
         when is_withdrawal then 'applied|'
         when difference_kind = 'agree' then 'no_op|reproduced_by_read'
         when read_value is null and read_withheld then 'applied|instrument_withheld'
+        when page_rule_no_instrument and page_value is null then 'applied|page_rule_gives_no_instrument'
+        when page_value is not null and agrees_with_label then 'applied|label_text_over_page'
         else 'applied|'
       end as outcome_key
 from compared

@@ -7,7 +7,7 @@
 --   (3) every row has the read's value beside the value (value_read) as the read gives it: a row with status read has value = value_read;
 --   (4) differs_from_page is set exactly on an applied row, true where the page has a value that differs from the corrected one.
 with applied as (
-    select a.correction_id, a.accession, a.context_id, a.field_row as field, a.is_withdrawal, a.value_before, a.value_after
+    select a.correction_id, a.accession, a.context_id, a.field_row as field, a.is_withdrawal, a.value_before, a.value_after, a.reason
     from {{ ref('int_correction_application') }} a
     where a.step = 'text' and a.outcome = 'applied'
 )
@@ -20,6 +20,10 @@ where n.field is null
    or n.status is distinct from case when a.is_withdrawal then 'withdrawn' else 'corrected' end
    or n.value is distinct from a.value_after
    or n.value_read is distinct from a.value_before
+   -- fix round 1: the row carries the reason class of the applied outcome (it changes no value)
+   or n.reason is distinct from case when a.is_withdrawal then 'correction_withdrawn'
+                                     when a.reason is null then 'correction_applied'
+                                     else 'correction_applied_' || a.reason end
 union all
 select 'reproduced correction changed the published value', r.correction_id, r.accession, r.context_id, r.field_row
 from {{ ref('int_correction_application') }} r

@@ -1693,3 +1693,48 @@ The +18 WARN are the ceiling tests that sit at a non-zero count. pytest 377 pass
 - Positions production has no rows for (the excluded quarters) and unpublished positions: not compared.
 - `production_keeps_label` and `production_instrument_keeps_label_tail` read the label's parts, which a fund's rule cut; if the label rule cut wrongly, a production value equal to that cut still gets `production_keeps_label`.
 - The `convention` test ignores every case, punctuation and white-space difference, including a hyphen or a missing separator that changes the meaning of a name. Digits are kept.
+
+### Fix round 1 (2026-11-28, after review; owner ruling 30 by the controller)
+Older paragraphs of this section that say `applied|` 1,789 or give no reason classes are superseded by this block.
+
+**Reasons of an applied name correction (one each, first that holds; `int_correction_name`)**
+1. `applied|instrument_withheld`: the read withholds this instrument (the label has one, the page rule has no instrument column, the cell gives none). **0.**
+2. `applied|page_rule_gives_no_instrument`: an instrument correction where the fund's page rule has no instrument column and the cell gives no instrument (page value empty). **24** (BCRED: 4 label-text store, 20 by-context store).
+   Wider than 1: it does not need a label instrument. 1 is a subset of 2, so 1 comes first.
+3. `applied|label_text_over_page`: the correction agrees strictly (`name_difference` agree) with the LABEL's part for that field while the page prints another value (page has a value, the correction is not it). **0** under that definition
+   (ceiling 0, `q_l8f_label_over_page.sql`, `q_l8f_typed.sql`). The page is silent -> never this class (unit case: a correction equal to a label-sourced read value is `reproduced_by_read`).
+4. `applied|` (no reason): any other. 17 instrument (Ares 14: 8 agent add_row, 6 below; BCRED 2; Apollo 1) and 37 issuer.
+Partition of the 41 applied instrument corrections: instrument_withheld 0 + page_rule_gives_no_instrument 24 + label_text_over_page 0 + no reason 17. Issuer 37: no reason. `int_name_corrected.reason` carries the class
+(`correction_applied_<class>`) so a reader of the published value sees it. Reasons change no value: `cmp_name` reads values, not reasons (see below).
+
+**Why `label_text_over_page` is 0, not the expected 7.** The 7 candidates are all Ares (6 instrument, 1 issuer; listing below). Six corrections end the filed label (the label's spelling over the page's), but none equals the label's PART:
+the label split keeps the issuer's tail in the instrument part of a label with no comma before the instrument (part `Inc. Senior subordinated loan`, correction `Senior subordinated loan 1`); the 7th (`PCG-TAC-CV, LP` against printed
+`PCG-TAC-CV, LP.`) differs from the page by a full stop and equals neither the label part nor the label. Not tuned to 7: the definition is the read's strict agreement with the label's part. A looser test (the correction ends the filed
+label) would give 6 and a different rule; the owner can decide whether to add it.
+
+**For the owner**
+| Class | Rows | What they are | Recommendation |
+|---|---|---|---|
+| Label spelling over a different printed value (nearest class: the 7 below; `label_text_over_page` proper is 0) | 7 (Ares: instrument 6, issuer 1) | the correction publishes the label's spelling (a row number "1", "Loans", "A-2preferred") or a full stop over the printed value | Retire them: the page is right (they stay applied until the owner rules; changing which corrections apply is the owner's) |
+| `page_rule_gives_no_instrument` | 24 (BCRED instrument) | the cell has no separator, so the page rule cannot read an instrument; the correction supplies a real one ("Common Equity", "LP Interest") | Keep: the instrument is real and no rule can read it |
+
+Rows of the first class (`q_l8f_owner_rows.sql`): label as filed | printed cell | corrected value | recorded reason (the agent's own text, cut at 200 characters)
+| Field | Label as filed | Printed cell | Corrected value | Correction's recorded reason |
+|---|---|---|---|---|
+| instrument | `Cardinal Parent, Inc. and Packers Software Intermediate Holdings, Inc. Series A-2preferred shares` | `Series A-2 preferred shares` | `Series A-2preferred shares` | the filer's member splits the company name at its first comma, so the instrument text starts with the rest of the name; set from the printed line |
+| instrument | `Argenbright Holdings V, LLC, Amberstone Security Group Limited, Unifi Aviation North America LLC and Unifi Aviation Canada, Inc. Senior subordinated loan 1` (3 corrections: 1ca5da4e8aeadcc8, 8b1fe53552e6c382, c03bb687644ced1f) | `Senior subordinated loan` | `Senior subordinated loan 1` | same text as the first |
+| instrument | `Cascade Parent Inc., Cascade Intermediate II, Inc., and Haveli Cascade Co-Invest I, L.P. First lien senior secured Loans` (2: 3c8c008fe7da195b, cd8bee72c9f7add7) | `First lien senior secured loan` | `First lien senior secured Loans` | same text as the first |
+| issuer | `PCG-Ares Sidecar Investment, L.P., Limited partnership interest` (3cdb94c8e1102bd2) | `PCG-TAC-CV, LP.` | `PCG-TAC-CV, LP` | the filer's member names another company than the printed schedule line; set to the printed company name |
+The recorded reasons say "set from the printed line" while the published value is not the cell as read here: the recorded line and the cell the page models read differ; not examined.
+
+**A typed correction is normalised before it is stored** (trailing footnote marks removed, white space collapsed; macro `name_norm`, the way the read writes a name), in `int_correction_name` (`value_after`; header says so). Of the 629 name corrections
+the stored value differs from the typed value on **0** (`q_l8f_typed.sql`). A correction whose value is only a mark has the outcome `rejected|value_is_only_a_mark` (never applied with an empty value): **0** (unit case n17). The screen's
+conflict key collapses white space but does not strip marks, so `X` and `X (1)` on one position and field are a conflict and neither is decided (conservative; none in the data; screen unit case y9/y10).
+
+**`cmp_name`:** it reads `int_name_corrected.value`, not the reason; no published value changed (applied 78 and the values are the same rows). After the build (`q_l8f_cmp_name.sql`): every `cmp_name` count equals its ceiling in `cmp_name_max` as set by L9 (issuer convention 608, malformed_label 50, old_wrong 76, production_keeps_label 197 and the rest; instrument convention 34, malformed_label 49, old_wrong 80, production_keeps_row_number_or_marker 7,767 and the rest); `warehouse_from_correction` is 0 for both fields, as its ceiling; nothing moved. (`empty_in_production` instrument has ceiling 22 and no row today; not touched by this round.)
+
+**Build:** full build `Done. PASS=1408 WARN=156 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1564` (derived start PASS=1406 WARN=155 ERROR=0 TOTAL=1561: +3 nodes, the three new ceiling tests; 2 at 0 pass, `page_rule_gives_no_instrument` at 24 warns). pytest 377 passed. CI fixture PASS=105.
+
+**Ceilings (`correction_outcome_max`):** `applied|` 1,789 -> 1,765 (-24 moved to the reason), new `applied|page_rule_gives_no_instrument` 24, `applied|label_text_over_page` 0, `rejected|value_is_only_a_mark` 0 (and `applied|instrument_withheld` 0 as before).
+`name_correction_outcome_max`: the two BCRED instrument entries split into `applied|` (1 and 1) and `page_rule_gives_no_instrument` (4 and 20).
+`l8_export_list.py` refuses an output path outside `warehouse/docs` and imports `csv` at the top.

@@ -130,6 +130,8 @@ with target as (
             when step = 'label' then value
             -- text slice L task L8: a name is compared as text with white space made one space (the mark removal and the
             -- comparison with the read are int_correction_name's)
+            -- (white space only: footnote marks are NOT stripped here, so "X" and "X (1)" set on one position and field are a
+            -- conflict and neither is decided; conservative, none in the data. int_correction_name strips marks before it compares.)
             when step = 'text' then trim(regexp_replace(value, '\s+', ' ', 'g'))
             when field_row = 'maturity_date' then cast(value_date as varchar)
             else cast(value_number as varchar)

@@ -15,8 +15,10 @@
 --                  corrected  a correction applied (int_correction_application outcome applied at step text); value is its text
 --                  withdrawn  a correction withdrew the name: value null
 -- reason           null       status read
---                  correction_applied | correction_applied_instrument_withheld (the read withholds this position's instrument and a
---                  correction supplies one) | correction_withdrawn
+--                  correction_applied | correction_applied_<class> | correction_withdrawn. The class is the reason of the applied outcome
+--                  (int_correction_name; one per correction): instrument_withheld, page_rule_gives_no_instrument, label_text_over_page
+--                  (the corrected text is the label's spelling over a different printed value). A reader of the published value sees
+--                  the class here. The reason changes no value.
 -- correction_id, correction_store, correction_note   the correction that set the value (two applied corrections of one name set one
 --                  value, the screen rejects different ones: the one from row_corrections_by_context wins, then the lowest id) and
 --                  its own reason text
@@ -88,7 +90,7 @@ select
     , case
         when o.correction_id is null then null
         when o.is_withdrawal then 'correction_withdrawn'
-        when o.reason = 'instrument_withheld' then 'correction_applied_instrument_withheld'
+        when o.reason is not null then 'correction_applied_' || o.reason
         else 'correction_applied'
       end as reason
     , o.correction_id

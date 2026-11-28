@@ -26,7 +26,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'no_op|already_absent']
+                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'applied|page_rule_gives_no_instrument', 'applied|label_text_over_page', 'rejected|value_is_only_a_mark', 'no_op|already_absent']
       - name: difference_kind
         data_tests:
           - accepted_values:
@@ -64,6 +64,13 @@ unit_tests:
       rejected and n10 one at another step have no row. n11 an instrument correction equal to the ISSUER the read gives on that
       context (the read has no instrument there): not a reproduction, applied (false positive guard: the part must match). n12a and
       n12b two targets of one label text on two contexts: each is decided on its own context (one reproduced, one applied).
+      Fix round 1: n13 an instrument where the page rule has no instrument column and the cell gives none, the label instrument not
+      withheld (applied page_rule_gives_no_instrument; n4 stays instrument_withheld: the order); n14 a correction equal to the label's
+      part while the page prints another value (applied label_text_over_page); n15 a correction equal to neither (applied, no
+      reason); n16 a correction equal to the label only in case (not strict: applied, no reason); n17 a value that is only a mark
+      (rejected value_is_only_a_mark); n18 the page rule HAS an instrument column and the cell is empty (applied, no reason: not the
+      no-instrument class); n19 a correction equal to a label-sourced read value (the page is silent): reproduced, never
+      label_text_over_page.
     model: int_correction_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -88,22 +95,43 @@ unit_tests:
             ('n10', 'c10', 'issuer', false, 'Acme, Inc.', 'converted', null),
             ('n11', 'c11', 'instrument_text', false, 'Acme, Inc.', 'text', null),
             ('n12a', 'c12', 'issuer', false, 'Shared Co', 'text', null),
-            ('n12b', 'c13', 'issuer', false, 'Shared Co', 'text', null)
+            ('n12b', 'c13', 'issuer', false, 'Shared Co', 'text', null),
+            ('n13', 'c14', 'instrument_text', false, 'Common equity', 'text', null),
+            ('n14', 'c15', 'issuer', false, 'Label Co', 'text', null),
+            ('n15', 'c16', 'issuer', false, 'Third Co', 'text', null),
+            ('n16', 'c17', 'issuer', false, 'LABEL CO', 'text', null),
+            ('n17', 'c18', 'issuer', false, '(1)', 'text', null),
+            ('n18', 'c19', 'instrument_text', false, 'Common equity', 'text', null),
+            ('n19', 'c20', 'issuer', false, 'Lab Co', 'text', null)
           ) t(id, ctx, fr, w, val, step, so)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, null::integer as level, value, source
+          select 'A' as accession, ctx as context_id, part, null::integer as level, value, source, other as other_value
           from (values
-            ('c1', 'issuer', 'Acme, Inc.', 'page'), ('c2', 'issuer', 'Acme, Inc.', 'page'), ('c3', 'issuer', 'ACME, INC.', 'page'),
-            ('c6', 'issuer', 'Old Co', 'label'), ('c7', 'issuer', 'Some Co', 'page'),
-            ('c11', 'issuer', 'Acme, Inc.', 'page'),
-            ('c12', 'issuer', 'Shared Co', 'page'), ('c13', 'issuer', 'Other Co', 'page')
-          ) t(ctx, part, value, source)
+            ('c1', 'issuer', 'Acme, Inc.', 'page', null::varchar), ('c2', 'issuer', 'Acme, Inc.', 'page', null),
+            ('c3', 'issuer', 'ACME, INC.', 'page', null),
+            ('c6', 'issuer', 'Old Co', 'label', null), ('c7', 'issuer', 'Some Co', 'page', null),
+            ('c11', 'issuer', 'Acme, Inc.', 'page', null),
+            ('c12', 'issuer', 'Shared Co', 'page', null), ('c13', 'issuer', 'Other Co', 'page', null),
+            ('c15', 'issuer', 'Page Co', 'page', 'Label Co'), ('c16', 'issuer', 'Page Co', 'page', 'Label Co'),
+            ('c17', 'issuer', 'Page Co', 'page', 'Label Co'), ('c18', 'issuer', 'Some Co', 'page', null),
+            ('c20', 'issuer', 'Lab Co', 'label', null)
+          ) t(ctx, part, value, source, other)
       - input: ref('int_text_name_withheld')
         format: sql
         rows: |
           select 'A' as accession, 'c4' as context_id
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, rid as rule_id, ins as instrument_text
+          from (values ('c4', 'r_no', null::varchar), ('c14', 'r_no', null), ('c19', 'r_yes', null)) t(ctx, rid, ins)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, col as instrument_column
+          from (values ('r_no', null::varchar), ('r_yes', 'investment')) t(rid, col)
     expect:
       rows:
         - {correction_id: n1, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: "Acme, Inc.", value_after: "Acme, Inc.", read_withheld: false}
@@ -117,6 +145,13 @@ unit_tests:
         - {correction_id: n11, outcome_key: "applied|", difference_kind: null, value_before: null, value_after: "Acme, Inc.", read_withheld: false}
         - {correction_id: n12a, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Shared Co, value_after: Shared Co, read_withheld: false}
         - {correction_id: n12b, outcome_key: "applied|", difference_kind: different, value_before: Other Co, value_after: Shared Co, read_withheld: false}
+        - {correction_id: n13, outcome_key: "applied|page_rule_gives_no_instrument", difference_kind: null, value_before: null, value_after: Common equity, read_withheld: false}
+        - {correction_id: n14, outcome_key: "applied|label_text_over_page", difference_kind: different, value_before: Page Co, value_after: Label Co, read_withheld: false}
+        - {correction_id: n15, outcome_key: "applied|", difference_kind: different, value_before: Page Co, value_after: Third Co, read_withheld: false}
+        - {correction_id: n16, outcome_key: "applied|", difference_kind: different, value_before: Page Co, value_after: LABEL CO, read_withheld: false}
+        - {correction_id: n17, outcome_key: "rejected|value_is_only_a_mark", difference_kind: null, value_before: Some Co, value_after: null, read_withheld: false}
+        - {correction_id: n18, outcome_key: "applied|", difference_kind: null, value_before: null, value_after: Common equity, read_withheld: false}
+        - {correction_id: n19, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Lab Co, value_after: Lab Co, read_withheld: false}
 
   - name: int_name_corrected_values
     description: >
@@ -133,14 +168,14 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
-          from (values ('c1'), ('c2'), ('c3'), ('c4'), ('c5'), ('c6'), ('c7')) t(ctx)
+          from (values ('c1'), ('c2'), ('c3'), ('c4'), ('c5'), ('c6'), ('c7'), ('c9'), ('c10')) t(ctx)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, part, null::integer as level, value, source, 'r1' as rule_id, 'checked' as grade
           from (values
             ('c1', 'issuer', 'Acme', 'page'), ('c2', 'issuer', 'Page Co', 'page'), ('c5', 'issuer', 'Gone Co', 'page'),
-            ('c6', 'issuer', 'Six Co', 'label'), ('c7', 'issuer', 'Seven Co', 'page'), ('c8', 'issuer', 'Eight Co', 'page')
+            ('c6', 'issuer', 'Six Co', 'label'), ('c7', 'issuer', 'Seven Co', 'page'), ('c8', 'issuer', 'Eight Co', 'page'), ('c9', 'issuer', 'Page Nine', 'page')
           ) t(ctx, part, value, source)
       - input: ref('int_correction_application')
         format: sql
@@ -155,13 +190,15 @@ unit_tests:
             ('k6a', 'row_corrections', 'c6', 'issuer', 'applied', null, false, 'Six Corp'),
             ('k6b', 'row_corrections_by_context', 'c6', 'issuer', 'applied', null, false, 'Six Corp'),
             ('k7', 'row_corrections', 'c7', 'issuer', 'no_op', 'reproduced_by_read', false, 'Seven Co'),
-            ('k8', 'row_corrections', 'c8', 'issuer', 'applied', null, false, 'Eight Corp')
+            ('k8', 'row_corrections', 'c8', 'issuer', 'applied', null, false, 'Eight Corp'),
+            ('k9', 'row_corrections', 'c9', 'issuer', 'applied', 'label_text_over_page', false, 'Label Nine'),
+            ('k10', 'row_corrections', 'c10', 'instrument_text', 'applied', 'page_rule_gives_no_instrument', false, 'Common equity')
           ) t(id, st, ctx, fr, oc, rs, w, va)
       - input: ref('stg_correction')
         format: sql
         rows: |
           select id as correction_id, 'Typed reason ' || id as reason
-          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8')) t(id)
+          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8'), ('k9'), ('k10')) t(id)
     expect:
       rows:
         - {context_id: c1, field: issuer, value_read: Acme, value: Acme, status: read, reason: null, correction_id: null, differs_from_page: null, correction_note: null}
@@ -171,3 +208,5 @@ unit_tests:
         - {context_id: c5, field: issuer, value_read: Gone Co, value: null, status: withdrawn, reason: correction_withdrawn, correction_id: k5, differs_from_page: true, correction_note: Typed reason k5}
         - {context_id: c6, field: issuer, value_read: Six Co, value: Six Corp, status: corrected, reason: correction_applied, correction_id: k6b, differs_from_page: false, correction_note: Typed reason k6b}
         - {context_id: c7, field: issuer, value_read: Seven Co, value: Seven Co, status: read, reason: null, correction_id: null, differs_from_page: null, correction_note: null}
+        - {context_id: c9, field: issuer, value_read: Page Nine, value: Label Nine, status: corrected, reason: correction_applied_label_text_over_page, correction_id: k9, differs_from_page: true, correction_note: Typed reason k9}
+        - {context_id: c10, field: instrument_text, value_read: null, value: Common equity, status: corrected, reason: correction_applied_page_rule_gives_no_instrument, correction_id: k10, differs_from_page: false, correction_note: Typed reason k10}

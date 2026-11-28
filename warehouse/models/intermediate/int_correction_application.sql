@@ -35,7 +35,8 @@
 -- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the READ value of the
 -- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; the correction is retirable), no_op
 -- already_absent, applied (reason empty; the correction differs from the read or the read has none), applied
--- instrument_withheld (the read withholds the instrument and the correction supplies one). value_before the read value,
+-- instrument_withheld | page_rule_gives_no_instrument | label_text_over_page (distinct reasons of an applied correction, one each: see
+-- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the read value,
 -- value_after the corrected text, applied_at_step text. int_name_corrected holds the corrected name; no field row of
 -- int_field_corrected does (a name is text).
 -- For step reading_input, value_before and value_after are the field row's value (for the kind, the kind) of the

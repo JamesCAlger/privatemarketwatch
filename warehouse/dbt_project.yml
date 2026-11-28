@@ -808,8 +808,16 @@ vars:
   # not positions after corrections), deferred|field_not_held 2,339 -> 1,710 (-629, all the name corrections), and the new
   # pair applied|instrument_withheld 0 (a correction on an instrument the read withholds: none today). 549 + 78 + 2 = 629.
   correction_outcome_max:
-    "applied|": 1789
+    "applied|": 1765
     "applied|instrument_withheld": 0
+    # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
+    # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
+    # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
+    # value: none; the 6 Ares instrument corrections that end the filed label do not agree with the label's part, which keeps the issuer's
+    # tail). value_is_only_a_mark 0 (a value that is only footnote marks).
+    "applied|page_rule_gives_no_instrument": 24
+    "applied|label_text_over_page": 0
+    "rejected|value_is_only_a_mark": 0
     "no_op|reproduced_by_read": 549
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
@@ -872,12 +880,12 @@ vars:
         '0001287750': {"applied|": 8}
       row_corrections:
         '0001287750': {"no_op|reproduced_by_read": 7}
-        '0001803498': {"applied|": 5}
+        '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 4}
         '0001812554': {"no_op|reproduced_by_read": 26}
         '0001837532': {"no_op|reproduced_by_read": 2}
       row_corrections_by_context:
         '0001287750': {"applied|": 6, "no_op|reproduced_by_read": 44, "rejected|target_not_position": 2}
-        '0001803498': {"applied|": 21, "no_op|reproduced_by_read": 7}
+        '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 20, "no_op|reproduced_by_read": 7}
         '0001812554': {"no_op|reproduced_by_read": 34}
         '0001837532': {"applied|": 1, "no_op|reproduced_by_read": 50}
         '0001838126': {"no_op|reproduced_by_read": 7}
