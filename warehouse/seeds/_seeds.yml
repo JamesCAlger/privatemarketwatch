@@ -575,3 +575,29 @@ seeds:
               arguments:
                 values: ['SOFR', 'EURIBOR', 'SONIA', 'LIBOR', 'PRIME', 'CORRA', 'BBSW', 'BKBM', 'STIBOR', 'SARON',
                          'NIBOR', 'TONA', 'KORIBOR', 'FEDFUNDS', 'CDOR', 'BBSY']
+  - name: page_name_mark_pattern
+    description: >
+      Text slice L task L4 (2026-11-27): the pattern that removes a footnote mark from the printed text of an issuer or
+      instrument cell (footnote_digit_mark: a bracketed number of one to three digits). Read by int_page_name_cell. Nothing
+      else is removed: "(dba X)", "(fka X)" and a lettered bracket such as "(US)" are part of the printed name. Global, the
+      same for the five funds; no fund appears here. grade is untested: no check accepts the pattern.
+    columns:
+      - name: pattern_id
+        data_tests:
+          - unique
+          - not_null
+      - name: part
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['footnote_mark']
+      - name: pattern
+        data_tests:
+          - not_null
+      - name: grade
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['checked', 'matches_few_rows', 'untested', 'owner']

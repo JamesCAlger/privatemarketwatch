@@ -1312,6 +1312,46 @@
         "Cobham Holdings Inc. | First lien",
         "IXM Holdings, Inc. | Smith and Sons"
       ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|referencerateandspread|interestrate|maturitydate|paramount/units|amortizedcost|fairvalue|percentageofnetassets",
+        "issuer_column": "company",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "company": "LHS Borrower, LLC"
+            },
+            "issuer": "LHS Borrower, LLC",
+            "instrument": null
+          },
+          {
+            "row": {
+              "company": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "HPS prints one cell, Company, for the issuer and (in 344 of 8,442 labels) the instrument after ' - ' (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Cut as BCRED's. Every position has its own cell, so no carry. Every quarter to the latest: no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

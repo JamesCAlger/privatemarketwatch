@@ -837,6 +837,45 @@
         "ACAS Equity Holdings Corporation | Common stock | Smith and Sons",
         "ACAS Equity Holdings Corporation"
       ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Centric Brands LLC and Centric Brands GP LLC",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Centric Brands LLC and Centric Brands GP LLC",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme, Inc. and Acme Holdings, L.P. (dba Acme Co)",
+              "investment": "Limited partnership interest"
+            },
+            "issuer": "Acme, Inc. and Acme Holdings, L.P. (dba Acme Co)",
+            "instrument": "Limited partnership interest"
+          },
+          {
+            "row": {
+              "company": "Acme Corp"
+            },
+            "issuer": "Acme Corp",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Ares prints the issuer in the first column, once for several positions (the cell is empty on the following rows), and the instrument in the Investment column (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4; q_l4_signatures.sql). Carried from the nearest row above in the same schedule with an issuer cell, when that row has tagged facts. Seen in every quarter to the latest, so no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

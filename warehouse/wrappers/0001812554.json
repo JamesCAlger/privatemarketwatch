@@ -1406,6 +1406,125 @@
         "Jellyfish US Finco, Inc. (dba JTC)",
         "VCI Asset Holdings LLC First lien senior secured loan"
       ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2024-12-31",
+      "evidence": "Blue Owl prints the issuer and the instrument in separate columns on every row (100% own cells), so no carry (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2023-03-31 to 2024-12-31. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "portfoliocompany|commitmenttype|commitmentexpirationdate|fundedcommitment|unfunded/commitment|unfunded/fairvalue",
+        "issuer_column": "portfoliocompany",
+        "instrument_column": "commitmenttype",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "portfoliocompany": "PPV Intermediate Holdings, LLC",
+              "commitmenttype": "First lien senior secured revolving loan"
+            },
+            "issuer": "PPV Intermediate Holdings, LLC",
+            "instrument": "First lien senior secured revolving loan"
+          }
+        ]
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Blue Owl's table of unfunded commitments: Portfolio Company and Commitment Type (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2024-12-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2025-03-31",
+      "valid_to": "2025-12-31",
+      "evidence": "Blue Owl's schedule with the interest column in three parts (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2025-03-31 to 2025-12-31. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "As above with Par and Units as two columns (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2026-03-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

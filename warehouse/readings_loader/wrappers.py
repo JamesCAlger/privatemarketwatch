@@ -212,6 +212,108 @@ def _label_split(cik, key, entry, e, listed):
     return fmt, e["valid_from"], e.get("valid_to", "")
 
 
+# Rule kind label_source (loader version 10, text slice L task L4): where a fund's printed schedule table holds the issuer
+# and the instrument, for one table signature (int_page_schedule.table_signature: the leaf column signatures joined by
+# '|'), between two dates. The parameter is an object:
+#   table_signature    the signature the rule is keyed on
+#   issuer_column      the leaf signature (int_page_column.header_signature) of the column that holds the issuer; one of
+#                      the signature's own columns
+#   instrument_column  the leaf signature of the column that holds the instrument text, or null (the issuer cell may then
+#                      print "Issuer <separator> Instrument": see cut)
+#   carry              nearest_issuer_row (an empty issuer cell takes the issuer of the nearest row above it in the same
+#                      schedule that has an issuer cell, if that row has tagged facts; a row without facts is a heading and
+#                      gives nothing) or none
+#   cut                null, or {separator, instrument_words}: the cell is cut at the first separator when the text after it
+#                      holds an instrument word (instrument_words, a regular expression, matched anywhere, case ignored)
+#   source_grade       checked, matches_few_rows, untested or owner
+#   cases              [{row: {leaf signature: cell text}, issuer, instrument}]: the issuer and the instrument the rule reads
+#                      from that row (instrument null: none). A rule with a cut needs a case it cuts and a case it does not.
+# The cut is applied to the cell text here; the model also asks the label rule to have cut the same cell (task L4).
+_SOURCE_KEYS = {"table_signature", "issuer_column", "instrument_column", "carry", "cut", "source_grade", "cases"}
+_SOURCE_CARRY = ("nearest_issuer_row", "none")
+
+
+def _source_cut(cut, text):
+    """(issuer, instrument) the cut reads from a cell text: the first separator, if the text after it holds a word."""
+    i = text.find(cut["separator"])
+    if i < 0:
+        return text, None
+    after = text[i + len(cut["separator"]):]
+    if after.strip() and re.search(cut["instrument_words"], after, re.I):
+        return text[:i].strip(), after.strip()
+    return text, None
+
+
+def _label_source(cik, key, entry, e):
+    """Check one label_source entry (e: its stripped fields). Returns (table_signature, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    if not isinstance(param, dict) or set(param) != _SOURCE_KEYS:
+        raise LoadError(f"{cik} {key}: label_source parameter must be an object with exactly "
+                        f"{', '.join(sorted(_SOURCE_KEYS))} in {entry!r}")
+    if e["target"] != "label_source" or e["action"] != "label_source":
+        raise LoadError(f"{cik} {key}: a label_source rule has target and action label_source in {entry!r}")
+    if any(e.get(k) for k in _RULE_SELECTORS):
+        raise LoadError(f"{cik} {key}: a label_source rule has no selector in {entry!r}")
+    sig, issuer_col, instr_col = param["table_signature"], param["issuer_column"], param["instrument_column"]
+    if not isinstance(sig, str) or not sig.strip():
+        raise LoadError(f"{cik} {key}: label_source table_signature is empty in {entry!r}")
+    columns = sig.split("|")
+    if not isinstance(issuer_col, str) or issuer_col not in columns:
+        raise LoadError(f"{cik} {key}: label_source issuer_column {issuer_col!r} is not a column of {sig!r}")
+    if instr_col is not None and (not isinstance(instr_col, str) or instr_col not in columns or instr_col == issuer_col):
+        raise LoadError(f"{cik} {key}: label_source instrument_column {instr_col!r} must be null or another column "
+                        f"of {sig!r}")
+    if param["carry"] not in _SOURCE_CARRY:
+        raise LoadError(f"{cik} {key}: label_source carry must be one of {', '.join(_SOURCE_CARRY)} in {entry!r}")
+    if param["source_grade"] not in _GRADES:
+        raise LoadError(f"{cik} {key}: label_source source_grade must be one of {', '.join(_GRADES)} in {entry!r}")
+    cut = param["cut"]
+    if cut is not None:
+        if not isinstance(cut, dict) or set(cut) != {"separator", "instrument_words"}:
+            raise LoadError(f"{cik} {key}: label_source cut is null or {{separator, instrument_words}}: {cut!r}")
+        if instr_col is not None:
+            raise LoadError(f"{cik} {key}: a label_source rule with a cut has no instrument_column (one cell is printed)")
+        if not isinstance(cut["separator"], str) or not cut["separator"].strip():
+            raise LoadError(f"{cik} {key}: label_source cut separator is empty in {entry!r}")
+        words = cut["instrument_words"]
+        if not isinstance(words, str) or not words.strip() or _RE2_UNSUPPORTED.search(words):
+            raise LoadError(f"{cik} {key}: label_source instrument_words is empty or uses look-around: {words!r}")
+        try:
+            re.compile(words)
+        except re.error as exc:
+            raise LoadError(f"{cik} {key}: label_source instrument_words is not a regular expression ({exc})") from None
+    if not e.get("valid_from"):
+        raise LoadError(f"{cik} {key}: a label_source rule needs valid_from (a table signature has dates) in {entry!r}")
+    if e.get("valid_to") and e["valid_to"] < e["valid_from"]:
+        raise LoadError(f"{cik} {key}: valid_to is before valid_from in {entry!r}")
+    cases = param["cases"]
+    if not isinstance(cases, list) or not cases:
+        raise LoadError(f"{cik} {key}: label_source cases must be a non-empty list in {entry!r}")
+    cut_cases = [0, 0]
+    for case in cases:
+        if (not isinstance(case, dict) or set(case) != {"row", "issuer", "instrument"}
+                or not isinstance(case["row"], dict) or issuer_col not in case["row"]):
+            raise LoadError(f"{cik} {key}: a label_source case is {{row (with the issuer column), issuer, instrument}}: "
+                            f"{case!r}")
+        if any(c not in columns for c in case["row"]):
+            raise LoadError(f"{cik} {key}: case row names a column that {sig!r} does not have: {case!r}")
+        issuer, instrument = case["row"][issuer_col], None
+        if cut is not None:
+            issuer, instrument = _source_cut(cut, issuer)
+            cut_cases[instrument is not None] += 1
+        elif instr_col is not None:
+            instrument = case["row"].get(instr_col)
+        if (issuer, instrument) != (case["issuer"], case["instrument"]):
+            raise LoadError(f"{cik} {key}: case {case['row']!r} reads {(issuer, instrument)}, the case says "
+                            f"{(case['issuer'], case['instrument'])}")
+    if cut is not None and (not cut_cases[0] or not cut_cases[1]):
+        raise LoadError(f"{cik} {key}: a label_source rule with a cut needs a case it cuts and a case it does not cut")
+    return sig, e["valid_from"], e.get("valid_to", "")
+
+
 def _reading_rules(cik, entries):
     """(rule rows, example rows) for a wrapper's `reading_rules` list (rules: origin wrapper:reading_rules). Raises
     LoadError on anything unknown. Which actions exist is not checked here: dbt tests every action against
@@ -220,7 +322,7 @@ def _reading_rules(cik, entries):
     key = "reading_rules"
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
-    rules, examples, splits = [], [], []
+    rules, examples, splits, sources = [], [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -257,6 +359,8 @@ def _reading_rules(cik, entries):
                 raise LoadError(f"{cik} {key}: {d} must read YYYY-MM-DD in {entry!r}")
         if e["action"] == "label_split" or e["target"] == "label_split":
             splits.append(_label_split(cik, key, entry, e, listed))
+        if e["action"] == "label_source" or e["target"] == "label_source":
+            sources.append(_label_source(cik, key, entry, e))
         cols = {col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -270,6 +374,12 @@ def _reading_rules(cik, entries):
         for fmt2, vf2, vt2 in splits[i + 1:]:
             if fmt == fmt2 and vf <= (vt2 or "9999-12-31") and vf2 <= (vt or "9999-12-31"):
                 raise LoadError(f"{cik} {key}: two label_split rules of format {fmt!r} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two label_source rules of one fund and one table signature may not be in force at the same time
+    for i, (sig, vf, vt) in enumerate(sources):
+        for sig2, vf2, vt2 in sources[i + 1:]:
+            if sig == sig2 and vf <= (vt2 or "9999-12-31") and vf2 <= (vt or "9999-12-31"):
+                raise LoadError(f"{cik} {key}: two label_source rules of table signature {sig!r} overlap in time "
                                 f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
     return rules, examples
 

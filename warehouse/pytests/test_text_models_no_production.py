@@ -16,7 +16,8 @@ JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered\n# too, though their names do not start int_text_.
-EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome"}
+EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
+                 "int_page_name_cell"}
 
 
 def _covered(name):

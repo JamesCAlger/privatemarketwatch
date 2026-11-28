@@ -1,0 +1,242 @@
+version: 2
+
+# Text slice L task L4 (2026-11-27): the page reading of issuer and instrument. Counts and what they cannot show:
+# docs/baseline_text_label_2026-11-27.md section 4.
+
+models:
+  - name: int_page_name_rule
+    description: >
+      The label_source rules of the wrapper copies as typed columns: for one fund, one table signature and a span of
+      report dates, which printed column holds the issuer, which the instrument (or none, with an optional cut of the
+      issuer cell at a separator), and whether an empty issuer cell takes the issuer of the row above. Agreement with the
+      page is consistency, not correctness; no page was read by a person.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: table_signature
+        data_tests: [not_null]
+      - name: issuer_column
+        data_tests: [not_null]
+      - name: carry
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [nearest_issuer_row, none]
+      - name: source_grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+
+  - name: int_page_name_cell
+    description: >
+      One row per published position: the issuer and the instrument as the printed page shows them (footnote marks
+      removed, nothing else changed), the printed row each was read from, whether the issuer is the position's own cell or
+      carried from the row above in the same schedule, the heading texts by level, and the rule and grade. Where the page
+      has no reading, issuer_text is null with a reason from a closed list. The label is the check, not this model.
+      Agreement with the page is consistency, not correctness; no page was read by a person.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: issuer_origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [own, carried]
+      - name: issuer_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [no_printed_row, no_header, no_rule, no_issuer_cell, carry_from_heading]
+      - name: instrument_origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [column, cut]
+      - name: instrument_cut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [cut, guard_refused, label_differs, separator_not_cut, no_separator]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+      - name: rule_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_page_name_rule')
+                field: rule_id
+
+unit_tests:
+  - name: int_page_name_cell_reads_the_printed_cells
+    description: >
+      Fund 1, table signature "co|ins" (rule r1: issuer column co, instrument column ins, carry nearest_issuer_row), report
+      date 2026-03-31. Table 1 (schedule 1): row 5 a heading (cell "Software", no facts); row 6 position p_own, issuer cell
+      "Acme Corp (1)(2)" (marks removed: "Acme Corp"), instrument "First lien"; row 7 position p_carry, empty issuer cell,
+      carried from row 6 (it has facts) while row 5 is further up; row 9 position p_head, empty issuer cell, the nearest
+      issuer cell above is the heading "Healthcare" (row 8, no facts): no issuer, reason carry_from_heading, the heading
+      kept as the refused text (a heading never becomes an issuer); row 10 position p_dba, "Hercules Borrower, LLC (dba The
+      Vincit Group) (3)": only the digit mark goes, the (dba ...) stays. Table 2 (schedule 2, same signature): row 20
+      position p_cross, empty issuer cell: nothing above it in ITS schedule, so no issuer, reason no_issuer_cell; it does not
+      take row 10 of schedule 1 (a carry never crosses a schedule). p_unplaced has no printed row: reason no_printed_row.
+      Table 3 (signature "x|y", no rule) p_norule: no_rule. Table 4 (no signature) p_nohdr: no_header. Accession B has the
+      signature "co|ins" at 2026-06-30, after rule r1 ended (valid to 2026-03-31): p_late has no rule. FALSE-POSITIVE
+      GUARDS: a letter bracket "(US)" in a name stays (p_us), and a cell holding only a footnote mark is not an issuer.
+    model: int_page_name_cell
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark' as pattern_id, '\(\s*\d{1,3}\s*\)' as pattern
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, '1' as cik, dt as report_date, true as is_published, ps as placement_status,
+                 ri as row_index, ti as table_index
+          from (values
+            ('A', 'p_own', date '2026-03-31', 'one_row', 6, 1), ('A', 'p_carry', date '2026-03-31', 'one_row', 7, 1),
+            ('A', 'p_head', date '2026-03-31', 'one_row', 9, 1), ('A', 'p_dba', date '2026-03-31', 'one_row', 10, 1),
+            ('A', 'p_us', date '2026-03-31', 'one_row', 11, 1), ('A', 'p_cross', date '2026-03-31', 'one_row', 20, 2),
+            ('A', 'p_unplaced', date '2026-03-31', 'not_placed', null, null),
+            ('A', 'p_norule', date '2026-03-31', 'one_row', 30, 3), ('A', 'p_nohdr', date '2026-03-31', 'one_row', 40, 4),
+            ('B', 'p_late', date '2026-06-30', 'one_row', 6, 1)
+          ) t(acc, ctx, dt, ps, ri, ti)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, '1' as cik, dt as report_date, sq as schedule_seq, sig as table_signature
+          from (values
+            ('A', 1, date '2026-03-31', 1, 'co|ins'), ('A', 2, date '2026-03-31', 2, 'co|ins'),
+            ('A', 3, date '2026-03-31', 3, 'x|y'), ('A', 4, date '2026-03-31', 4, null),
+            ('B', 1, date '2026-06-30', 1, 'co|ins')
+          ) t(acc, ti, dt, sq, sig)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, '1' as cik, date '2023-03-31' as valid_from, date '2026-03-31' as valid_to,
+                 'co|ins' as table_signature, 'co' as issuer_column, 'ins' as instrument_column,
+                 'nearest_issuer_row' as carry, null::varchar as cut_separator, null::varchar as cut_words, 'untested' as source_grade
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, ri as row_index, cs as col_start, fc as row_fact_count, shp as shape,
+                 hs as header_signature, txt as text
+          from (values
+            ('A', 1, 5, 0, 0, 'text', 'co', 'Software'),
+            ('A', 1, 6, 0, 1, 'text', 'co', 'Acme Corp (1)(2)'), ('A', 1, 6, 5, 1, 'text', 'ins', 'First lien'),
+            ('A', 1, 7, 5, 1, 'text', 'ins', 'Second lien'),
+            ('A', 1, 8, 0, 0, 'text', 'co', 'Healthcare'),
+            ('A', 1, 9, 5, 1, 'text', 'ins', 'Third lien'),
+            ('A', 1, 10, 0, 1, 'text', 'co', 'Hercules Borrower, LLC (dba The Vincit Group) (3)'),
+            ('A', 1, 10, 9, 1, 'footnote_mark', 'co', '(4)'),
+            ('A', 1, 11, 0, 1, 'text', 'co', 'Activate Holdings (US) Corp.'),
+            ('A', 2, 20, 5, 1, 'text', 'ins', 'Fourth lien'),
+            ('B', 1, 6, 0, 1, 'text', 'co', 'Late Co')
+          ) t(acc, ti, ri, cs, fc, shp, hs, txt)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'Z' as accession, 'z' as context_id, 'z' as core where false
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'Z' as accession, 'z' as context_id, 'issuer' as part, 'z' as text where false
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, 'p_own' as context_id, true as is_published, hl as heading_level, tx as text
+          from (values (0, 'Software'), (1, 'First Lien Debt')) t(hl, tx)
+    expect:
+      rows:
+        - {context_id: p_own, issuer_text: "Acme Corp", issuer_row: 6, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: "First lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_carry, issuer_text: "Acme Corp", issuer_row: 6, issuer_origin: carried, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: "Second lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_head, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: carry_from_heading, refused_carry_row: 8, refused_carry_text: "Healthcare", instrument_text: "Third lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_dba, issuer_text: "Hercules Borrower, LLC (dba The Vincit Group)", issuer_row: 10, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_us, issuer_text: "Activate Holdings (US) Corp.", issuer_row: 11, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_cross, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_issuer_cell, refused_carry_row: null, refused_carry_text: null, instrument_text: "Fourth lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_unplaced, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_printed_row, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_norule, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_rule, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_nohdr, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_header, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_late, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_rule, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+
+  - name: int_page_name_cell_cuts_only_what_the_label_cut
+    description: >
+      Fund 2, table signature "inv" (rule r2: issuer column inv, no instrument column, no carry, cut at " - " when the text
+      after it holds an instrument word: units or preferred). q1 "Azalea Parent Corp - Series A Preferred Shares", the label
+      core is the same text and the label rule cut it at the same place: cut, issuer "Azalea Parent Corp", instrument "Series
+      A Preferred Shares" (the label's). q2 "Cadence - Southwick, Inc.", the label cut it too, but "Southwick, Inc." holds no
+      instrument word: guard_refused, the whole cell is the issuer, no instrument (a name printed with a dash is not cut).
+      q3 "Foo - Class A Units", the label core is "Foo Class A Units" (the cell is not the label): label_differs, no cut,
+      the whole cell is the issuer, cell_has_separator true (listed for task L6). q4 "Kaseya, Inc.": no_separator. q5 "Bar -
+      Common Units" with a label of the same core that the label rule did NOT cut: separator_not_cut, whole cell. q6 "Zed - Preferred
+      Units" with a label core that matches but whose instrument part differs from the printed tail ("Preferred"): not cut,
+      the whole cell (the cut must rebuild the cell). Also, the same cell text with extra white space is read as one space.
+    model: int_page_name_cell
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark' as pattern_id, '\(\s*\d{1,3}\s*\)' as pattern
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '2' as cik, date '2026-03-31' as report_date, true as is_published,
+                 'one_row' as placement_status, ri as row_index, 1 as table_index
+          from (values ('q1', 5), ('q2', 6), ('q3', 7), ('q4', 8), ('q5', 9), ('q6', 10)) t(ctx, ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, '2' as cik, date '2026-03-31' as report_date, 1 as schedule_seq,
+                 'inv' as table_signature
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'r2' as rule_id, '2' as cik, date '2023-03-31' as valid_from, null::date as valid_to,
+                 'inv' as table_signature, 'inv' as issuer_column, null::varchar as instrument_column, 'none' as carry,
+                 ' - ' as cut_separator, '(?i)\b(?:units?|preferred)\b' as cut_words, 'untested' as source_grade
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, ri as row_index, 0 as col_start, 1 as row_fact_count, 'text' as shape,
+                 'inv' as header_signature, txt as text
+          from (values
+            (5, 'Azalea Parent Corp - Series A Preferred Shares'), (6, 'Cadence - Southwick, Inc.'),
+            (7, 'Foo - Class A Units'), (8, 'Kaseya,   Inc.'), (9, 'Bar - Common Units'), (10, 'Zed - Preferred Units')
+          ) t(ri, txt)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, core
+          from (values
+            ('q1', 'Azalea Parent Corp - Series A Preferred Shares'), ('q2', 'Cadence - Southwick, Inc.'),
+            ('q3', 'Foo Class A Units'), ('q4', 'Kaseya, Inc.'), ('q5', 'Bar - Common Units'),
+            ('q6', 'Zed - Preferred Units')) t(ctx, core)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, part, tx as text
+          from (values
+            ('q1', 'issuer', 'Azalea Parent Corp'), ('q1', 'instrument_text', 'Series A Preferred Shares'),
+            ('q2', 'issuer', 'Cadence'), ('q2', 'instrument_text', 'Southwick, Inc.'),
+            ('q3', 'issuer', 'Foo Class A Units'),
+            ('q4', 'issuer', 'Kaseya, Inc.'),
+            ('q5', 'issuer', 'Bar - Common Units'),
+            ('q6', 'issuer', 'Zed'), ('q6', 'instrument_text', 'Preferred')) t(ctx, part, tx)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'Z' as accession, 'z' as context_id, true as is_published, 0 as heading_level, 'z' as text where false
+    expect:
+      rows:
+        - {context_id: q1, issuer_text: "Azalea Parent Corp", issuer_origin: own, instrument_text: "Series A Preferred Shares", instrument_origin: cut, instrument_cut: cut, cell_has_separator: true, rule_id: r2}
+        - {context_id: q2, issuer_text: "Cadence - Southwick, Inc.", issuer_origin: own, instrument_text: null, instrument_origin: null, instrument_cut: guard_refused, cell_has_separator: true, rule_id: r2}
+        - {context_id: q3, issuer_text: "Foo - Class A Units", issuer_origin: own, instrument_text: null, instrument_origin: null, instrument_cut: label_differs, cell_has_separator: true, rule_id: r2}
+        - {context_id: q4, issuer_text: "Kaseya, Inc.", issuer_origin: own, instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cell_has_separator: false, rule_id: r2}
+        - {context_id: q5, issuer_text: "Bar - Common Units", issuer_origin: own, instrument_text: null, instrument_origin: null, instrument_cut: separator_not_cut, cell_has_separator: true, rule_id: r2}
+        - {context_id: q6, issuer_text: "Zed - Preferred Units", issuer_origin: own, instrument_text: null, instrument_origin: null, instrument_cut: separator_not_cut, cell_has_separator: true, rule_id: r2}

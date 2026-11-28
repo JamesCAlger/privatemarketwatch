@@ -29,7 +29,11 @@ import hashlib
 # pattern with named parts, its separators, its dates (valid_from required) and its must-match / must-not-match label
 # examples (checked here with Python re). The parameter is an object, stored as canonical JSON as in version 8. Rows
 # and ids of every existing rule are unchanged.
-LOADER_VERSION = "9"
+# 10: text slice L task L4. A new rule kind `label_source` (target and action label_source) in `reading_rules`: for one
+# table signature and dates, which printed column holds the issuer, which the instrument (or null, with an optional cut
+# of the issuer cell), and the carry rule; cases are checked here. The parameter is an object, stored as canonical
+# JSON. Rows and ids of every existing rule are unchanged.
+LOADER_VERSION = "10"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

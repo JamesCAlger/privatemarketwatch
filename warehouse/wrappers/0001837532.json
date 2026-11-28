@@ -2012,6 +2012,69 @@
         "Software Avetta Artifact Bidco, Inc.  Interest Rate S+415, 0.50% Floor",
         "Software Avetta Artifact Bidco, Inc. Investment Type"
       ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares|cost|fairvalue",
+        "issuer_column": "industry/company",
+        "instrument_column": "investmenttype",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "industry/company": "Wealth Enhancement Group, LLC",
+              "investmenttype": "First Lien Secured Debt - Delayed Draw"
+            },
+            "issuer": "Wealth Enhancement Group, LLC",
+            "instrument": "First Lien Secured Debt - Delayed Draw"
+          },
+          {
+            "row": {
+              "industry/company": "Jazz AH Holdco, LLC (fka Old Holdco)"
+            },
+            "issuer": "Jazz AH Holdco, LLC (fka Old Holdco)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2025-09-30",
+      "evidence": "Apollo prints the company in the Industry/Company column (empty on later positions of the same company, carried from the row above that has tagged facts; a row without facts there is an industry or brand heading and gives nothing) and the instrument in Investment Type (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2023-03-31 to 2025-09-30. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|interestrate|maturitydate|par/shares/units|cost|fairvalue",
+        "issuer_column": "industry/company",
+        "instrument_column": "investmenttype",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "industry/company": "Wealth Enhancement Group, LLC",
+              "investmenttype": "First Lien Secured Debt - Delayed Draw"
+            },
+            "issuer": "Wealth Enhancement Group, LLC",
+            "instrument": "First Lien Secured Debt - Delayed Draw"
+          },
+          {
+            "row": {
+              "industry/company": "Jazz AH Holdco, LLC (fka Old Holdco)"
+            },
+            "issuer": "Jazz AH Holdco, LLC (fka Old Holdco)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "As above with Par / Shares / Units (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2025-12-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

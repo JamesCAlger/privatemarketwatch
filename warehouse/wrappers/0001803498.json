@@ -2133,6 +2133,210 @@
         "Kaseya, Inc. | Hotel",
         "Align Precision Group, LLC | Smith and Sons"
       ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investments|footnotes|referencerateandspread|interestrate|acquisitiondate|maturitydate|paramount/units|cost|fairvalue|%ofnetassets",
+        "issuer_column": "investments",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "investments": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null
+          },
+          {
+            "row": {
+              "investments": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "BCRED prints one cell, Investments, for the issuer and (in 1,794 of 15,531 labels) the instrument after ' - ' (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). The cell is cut only where the label rule cut it the same way and the text after the dash holds an instrument word. Every position has its own cell (100%), so no carry. Latest quarter has this signature: no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investments|footnotes|referencerateandspread|interestrate|maturitydate|paramount/units|cost|fairvalue|%ofnetassets",
+        "issuer_column": "investments",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "investments": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null
+          },
+          {
+            "row": {
+              "investments": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-06-30",
+      "valid_to": "2024-06-30",
+      "evidence": "As the 2024-09-30 signature, without the acquisition date column (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2023-06-30 to 2024-06-30. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investments|referencerateandspread|interestrate|maturitydate|paramount/units|cost|fairvalue|%ofnetassets",
+        "issuer_column": "investments",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "investments": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null
+          },
+          {
+            "row": {
+              "investments": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2022-12-31",
+      "evidence": "As above, without the Footnotes column (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2022-09-30 to 2022-12-31. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investments|footnotes|referencerateandspread|interestrate|maturitydate|paramount|cost|fairvalue|%ofnetassets",
+        "issuer_column": "investments",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "investments": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null
+          },
+          {
+            "row": {
+              "investments": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "As the 2023-06-30 signature with Par Amount alone, in one quarter (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investments|footnotes|referencerateandspread|interestrate|acquisitiondate|maturitydate|paramount/units|cost|fairvalue|%ofpartners\u2019capital",
+        "issuer_column": "investments",
+        "instrument_column": null,
+        "carry": "none",
+        "cut": {
+          "separator": " - ",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
+            },
+            "issuer": "Azalea Parent Corp",
+            "instrument": "Series A-1 Preferred Shares"
+          },
+          {
+            "row": {
+              "investments": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null
+          },
+          {
+            "row": {
+              "investments": "Cadence - Southwick, Inc."
+            },
+            "issuer": "Cadence - Southwick, Inc.",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2025-09-30",
+      "valid_to": "2025-09-30",
+      "evidence": "The 2024-09-30 signature with the last column headed as a percentage of partners' capital: one table, one position, 2025-09-30 (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

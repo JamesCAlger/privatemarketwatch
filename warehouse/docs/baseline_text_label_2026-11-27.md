@@ -561,3 +561,109 @@ Full build, fix round 1 (`.\warehouse\dbt.ps1 build --threads 2`, 2026-11-27, on
 - **Sweep.** Ceiling 51 to 56 and the outcome and fit counts of section 2 refreshed on core text (`q_l2f2_rule_totals.sql`, `q_l2_rule_outcome.sql`):
   Ares comma 18,344 fits, pipe 2,812; Blue Owl pipe 3,377, fit exactly one 10,522, covered but not fit 5; the superseded BCRED look-around
   comparison is marked.
+
+## 4. Task L4: the page reading (`int_page_name_rule`, `int_page_name_cell`)
+
+**Agreement with the page is consistency, not correctness. No page was read by a person.** Nothing here shows the printed
+name is the legal name; a carry from the wrong row is tested only for "has facts, is above, same schedule".
+
+### What was built
+
+- **Rule kind `label_source`** (loader version 10, `readings_loader/wrappers.py`). In a fund's wrapper copy, per table
+  signature (`int_page_schedule.table_signature`) and dates: `issuer_column`, `instrument_column` (or null), `carry`
+  (`nearest_issuer_row` or `none`), `cut` (null, or `separator` and `instrument_words`), `source_grade`, `cases`. The loader
+  refuses a rule whose issuer or instrument column is not a column of its signature, whose carry is not in the closed list,
+  that has no dates, that overlaps another rule of the same signature, whose `instrument_words` uses look-around, that has a
+  cut and an instrument column, or whose cases do not read as stated. A rule with a cut must have a case it cuts and a case it
+  does not. Written by `scripts/text/label_source_rules_to_wrappers.py` (`--check` reports no change).
+- **Rules** (13, all `untested`; `q_l4_rules.sql`). Every table signature that holds a published position's printed row has
+  exactly one rule by date (`tests/baseline_int_page_name_rule_covers_signature.sql`, measured 0 uncovered). Dates are the first and
+  last quarter the signature was seen; an open end where it is printed in the fund's latest filing.
+
+| Fund | Rules | Issuer column | Instrument | Carry | Dates |
+|---|---:|---|---|---|---|
+| Ares (0001287750) | 1 | company | investment | nearest_issuer_row | 2022-09-30, open |
+| BCRED (0001803498) | 5 | investments | none (cut at " - ") | none | 2022-09-30 to 2022-12-31; 2023-03-31 only; 2023-06-30 to 2024-06-30; 2024-09-30 open; 2025-09-30 only (one table, one position, the last column headed with another word) |
+| Blue Owl (0001812554) | 4 | company, or portfoliocompany (unfunded table) | investment, or commitmenttype | none | 2023-03-31 to 2024-12-31; 2024-12-31 open (unfunded table); 2025-03-31 to 2025-12-31; 2026-03-31 open |
+| Apollo (0001837532) | 2 | industry/company | investmenttype | nearest_issuer_row | 2023-03-31 to 2025-09-30; 2025-12-31 open |
+| HPS (0001838126) | 1 | company | none (cut at " - ") | none | 2023-03-31, open |
+
+  Carry is declared only where measured: Ares 59% and Apollo 41% of positions have an empty issuer cell
+  (`q_l4_counts.sql`); the other three print an issuer cell on every row. The cut's `instrument_words` (twelve words) were
+  measured on the instrument texts the label rule cuts in BCRED and HPS: all but "Southwick, Inc." (37 positions, the
+  "Cadence - Southwick, Inc." name) hold one (`q_l4_dash_words.sql`, `q_l4_dash_words_rest.sql`). The list is tuned to those texts:
+  untested.
+- **`int_page_name_cell`**: one row per published position (63,725 across the five funds: `q_l4_counts.sql`), with
+  `issuer_text`, `issuer_row`, `issuer_origin`, `issuer_reason`, `instrument_text`, `instrument_origin`, `instrument_cut`,
+  `cell_has_separator`, the refused carry (row and text), `heading_text_0` to `_3` (copied from `int_position_heading`, no
+  meaning decided), `rule_id`, `grade`.
+- **Footnote marks.** The rule is seed `page_name_mark_pattern`, row `footnote_digit_mark`, pattern `\(\s*\d{1,3}\s*\)` (a
+  bracketed number of 1 to 3 digits, white space inside allowed). It is applied to each issuer or instrument cell, then
+  white-space runs become one space and the ends are trimmed. Nothing else is removed: no case change, no legal-form stripping.
+- **The cut.** It is made only where the label rule cut the cell the same way: the issuer cell, white space collapsed, equals
+  the label's core (`int_label_read.core`), the label has an instrument part that the cell ends with, and that part holds an
+  instrument word. Then `issuer_text` is the label's issuer part and `instrument_text` its instrument part. Where the cell differs
+  from the core, the whole cell is the issuer and the row is listed for task L6.
+
+### Counts (all quarters; `q_l4_counts.sql`)
+
+| Fund | Positions | Own issuer | Carried | No page issuer | Instrument filled |
+|---|---:|---:|---:|---:|---:|
+| Ares | 21,191 | 8,725 | 12,463 | 3 | 21,182 |
+| BCRED | 15,531 | 15,531 | 0 | 0 | 1,768 (cut) |
+| Blue Owl | 10,527 | 10,527 | 0 | 0 | 10,527 |
+| Apollo | 8,034 | 4,705 | 3,327 | 2 | 8,014 |
+| HPS | 8,442 | 8,442 | 0 | 0 | 285 (cut) |
+
+- **No page issuer: 5, each with a reason** (`q_l4_no_issuer.sql`): 4 `carry_from_heading` (Ares 2, Apollo 2) and 1 `no_header` (Ares,
+  2023-03-31, the table without a header). Reasons `no_printed_row`, `no_rule`, `no_issuer_cell`: 0. The rule-covers-signature test and
+  the completeness test pass.
+- **The 4 positions carried from a heading in the first measurement** (`q_l4_carry_heading.sql`): they get no page issuer; the refused
+  text is kept beside. Apollo 2026-03-31: row 266 (refused "Primo Brands Corp", heading row 265) and row 1572 (refused "Arctera Holdings
+  II, Inc.", row 1571). Ares 2024-12-31: rows 1285 and 1286 (refused "Worldwide Produce Acquisition, LLC and REP WWP Coinvest IV, L.P.",
+  row 1284). The label has an issuer for each.
+- **Cut rules**: BCRED cut 1,768, label differs 157 (55 hold the separator); HPS cut 285, `guard_refused` 37 (all "Cadence -
+  Southwick, Inc."), label differs 72 (22 hold the separator). `separator_not_cut`: 0. The label rule cuts 1,794 BCRED and 344 HPS
+  published labels (L3): the page does not cut 26 and 59 of them (BCRED 26 the cell differs; HPS 37 refused by the word guard and 22
+  the cell differs).
+- **List for task L6** (`q_l4_label_differs.sql`): the 229 rows where a cut rule's cell does not equal the label's core, 77 of them with
+  the separator in the cell. Kinds seen: a stale label (the cell names another company), a spelling or punctuation difference
+  ("LLC" against "L.L.C.", a trailing comma), an instrument printed in the cell that the label lacks ("Victors CCC Topco, LP - Common
+  Equity" against the label "Victors CCC Topco, LP"), an instrument the label spells differently ("LP Interests" against "LP Int"). On
+  the 77 the page prints an instrument that is not taken (`instrument_text` empty, the whole cell is the issuer), as the brief says.
+- **Footnote marks removed** (`q_l4_marks_removed.sql`, cells of published positions' rows): 50,741 marks, shape `(N)` 30,388 and
+  `(NN)` 20,353 (no three-digit mark on a position row). In all cells of the rule columns, positions or not (`q_l4_marks.sql`): 51,131 digit
+  marks.
+- **Mark shapes the rule does not cover** (`q_l4_marks.sql`, `q_l4_marks_letter.sql`): no lettered footnote mark was found. 167 lettered
+  brackets are parts of names or instruments and are kept: "(US)" 87, "(DE)" 7, "(A)" 17, "(E)" 17, "(D)" 13, "(CP)" 7, "(B)" 7, "(UK)" 5,
+  "(QP)" 2 and "(DD)" 5 (delayed draw, in an instrument). Two digit-led brackets are instrument text: "(100.00% interest)" and
+  "(8.50% interest)". 4,499 "(dba X)", "(fka X)", "(F/K/A X)" and "(d/b/a X)" brackets stay in the issuer. A digit mark printed with
+  no space before it ("LP(8)(23)") is removed and leaves no space.
+- **N10** (`q_l4_n10.sql`): of 63,720 issuer texts: 0 with no letter, 0 with a footnote mark left, 0 with an affiliation word, 0 empty bracket
+  pairs, 0 with doubled or end white space.
+- **Parked minor of L3 (a mid-label affiliation cut leaving a stray space)** (`q_l4_core_space.sql`): published cores with two white-space
+  characters in a row: Blue Owl 21 (10 after an affiliation cut), HPS 46 (44), BCRED 9, Ares 189, Apollo 7,721 (the filer's own spacing).
+  Page values are not affected: this model collapses white space on both sides before comparing. Reported, not fixed.
+
+### Tests added
+
+| Test | What it checks | Ceiling and why |
+|---|---|---|
+| `int_page_name_cell_reads_the_printed_cells` (unit) | own issuer with marks removed; carried from the row above that has facts; a heading never becomes the issuer (reason `carry_from_heading`, text kept); "(dba ...)" kept; "(US)" kept; no carry across a schedule; reasons `no_printed_row`, `no_rule`, `no_header`; a rule that has ended | values asserted per row |
+| `int_page_name_cell_cuts_only_what_the_label_cut` (unit) | cut where cell and label core agree and an instrument word follows; "Cadence - Southwick, Inc." not cut; label differs: not cut; no separator; separator the label did not cut; a part that is not the cell's tail does not cut | values asserted per row |
+| `int_page_name_cell_complete` | one row per published position; no issuer without a reason; no value without rule and grade; no mark left; a cut rebuilds the cell | 0: each is a defect of the model |
+| `int_page_name_carry_source` (N3, warn) | a carried issuer comes from a row above, in the same schedule, with tagged facts (read from the filed layer) | 0 (warn, ruling 4); measured 0 after the 4 refused |
+| `baseline_int_page_name_rule_covers_signature` | every signature with a published position has exactly one rule by date | 0 (baseline test, so it runs on real data and not in the CI fixture, whose invented funds have no rule yet: task L10): a new header is a change to look at before the quarter is accepted |
+| pytest `test_label_source_rules.py` (38) | loader refusals, cases, overlap, the cut on false positives, wrapper copies, generator `--check` | values asserted |
+| pytest `test_text_models_no_production.py` | the two new models are covered (`EXTRA_COVERED`) | |
+
+### What this cannot show
+
+- Whether the printed name is the legal name. The page is the filer's rendering; a stale name is a name too.
+- A carry from the wrong row that has facts: the rule asks only for the nearest issuer cell above with facts, in the same schedule. Ares
+  carried 12,463 and Apollo 3,327; the label starts with the carried text on 98.8% of Ares' (L0, `q_l0_page_label_relation.sql`), which is the
+  label agreeing, not a proof.
+- Whether the cut is right where the label and the cell agree: both were typed by the filer, and the instrument-word list is tuned to the
+  measured instruments. A real instrument with none of the twelve words is left in the issuer; a company name with one would be cut.
+- The 77 rows where the cell holds an instrument and the label differs: the page's instrument is not read there (task L6).
+- Rules are `untested`: no check accepts a column choice; L5 compares the page with the label.
