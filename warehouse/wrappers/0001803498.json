@@ -2144,7 +2144,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -2153,26 +2155,86 @@
               "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
+            },
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Kaseya, Inc."
             },
             "issuer": "Kaseya, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },
       "valid_from": "2024-09-30",
-      "evidence": "BCRED prints one cell, Investments, for the issuer and (in 1,794 of 15,531 labels) the instrument after ' - ' (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). The cell is cut only where the label rule cut it the same way and the text after the dash holds an instrument word. Every position has its own cell (100%), so no carry. Latest quarter has this signature: no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+      "evidence": "BCRED prints one cell, Investments, for the issuer and (in 1,794 of 15,531 labels) the instrument after ' - ' (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). The cell is cut from the cell alone (controller ruling 18): at the last ' - ' when the text after it holds an instrument word and is not a company name; a refused cut keeps the text after the dash held beside the field. Every position has its own cell (100%), so no carry. Latest quarter has this signature: no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
       "target": "label_source",
@@ -2184,7 +2246,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -2193,21 +2257,81 @@
               "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
+            },
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Kaseya, Inc."
             },
             "issuer": "Kaseya, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },
@@ -2225,7 +2349,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -2234,21 +2360,81 @@
               "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
+            },
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Kaseya, Inc."
             },
             "issuer": "Kaseya, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },
@@ -2266,7 +2452,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -2275,21 +2463,81 @@
               "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
+            },
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Kaseya, Inc."
             },
             "issuer": "Kaseya, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },
@@ -2307,7 +2555,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -2316,21 +2566,81 @@
               "investments": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
+            },
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Kaseya, Inc."
             },
             "issuer": "Kaseya, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "investments": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },

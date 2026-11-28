@@ -33,7 +33,9 @@ import hashlib
 # table signature and dates, which printed column holds the issuer, which the instrument (or null, with an optional cut
 # of the issuer cell), and the carry rule; cases are checked here. The parameter is an object, stored as canonical
 # JSON. Rows and ids of every existing rule are unchanged.
-LOADER_VERSION = "10"
+# 11: text slice L task L4 fix round 1. The label_source cut parameter gains occurrence and tail_is_name (the cut reads the cell alone,
+# controller ruling 18) and a cut rule's cases gain tail and refusal. Only label_source rule rows change (their parameter, so their ids).
+LOADER_VERSION = "11"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

@@ -7,9 +7,9 @@
 --   instrument_column  the leaf signature of the column that holds the instrument text, or null
 --   carry              nearest_issuer_row (an empty issuer cell takes the issuer of the nearest row above in the same
 --                      schedule that has an issuer cell, if that row has tagged facts) or none
---   cut_separator, cut_words   null, or: the issuer cell may print "Issuer <separator> Instrument"; it is cut only where
---                      the text after the separator holds an instrument word (cut_words, a regular expression, case
---                      ignored) and the label rule cut the same cell the same way (int_page_name_cell)
+--   cut_separator, cut_occurrence, cut_words, cut_tail_is_name   null, or: the issuer cell may print "Issuer <separator> Instrument"; the cell is cut at the first or last occurrence of the separator only where
+--                      the tail holds an instrument word (cut_words, a regular expression, case ignored) and does not match cut_tail_is_name
+--                      (a legal-form ending or an unmatched closing bracket: a company name); from the cell alone, never the label (int_page_name_cell)
 -- source_grade: checked, matches_few_rows, untested, owner (what the rule's choice of columns has been shown to be).
 -- Agreement with the page, the label or production is consistency, not correctness. No page was read by a person.
 select
@@ -22,7 +22,9 @@ select
     , json_extract_string(parameter, '$.instrument_column') as instrument_column
     , json_extract_string(parameter, '$.carry') as carry
     , json_extract_string(parameter, '$.cut.separator') as cut_separator
+    , json_extract_string(parameter, '$.cut.occurrence') as cut_occurrence
     , json_extract_string(parameter, '$.cut.instrument_words') as cut_words
+    , json_extract_string(parameter, '$.cut.tail_is_name') as cut_tail_is_name
     , json_extract_string(parameter, '$.source_grade') as source_grade
     , evidence
 from {{ ref('stg_reading_rule') }}

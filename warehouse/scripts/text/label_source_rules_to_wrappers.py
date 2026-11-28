@@ -36,6 +36,12 @@ ARES, BCRED, BLUE_OWL, APOLLO, HPS = CIKS[0], CIKS[1], CIKS[2], CIKS[3], CIKS[4]
 # comparison), and a company name that holds one of them would be cut.
 CUT_WORDS = r"(?i)\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\b"
 
+# A tail that is part of a company name, not an instrument (fix round 1, item 3): it ends in a legal-form word ("Foo - Common Cause
+# Inc."), or it has a closing bracket with no opening one before it (the separator sat inside a bracket: "Foo (Bar - Class A
+# Units)"). Measured on the tails after the last separator in the cut funds (q_l4f_tails.sql): none of the real instrument tails
+# ends in one of these words or has an unmatched closing bracket except the 22 bracketed ones, which are refused and held.
+TAIL_IS_NAME = r"(?i)(?:\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\.?p)\.?$|^[^(]*\))"
+
 SRC = "docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4"
 NOT_PROVEN = ("Not accepted by a check: grade untested. That the column holds the name does not show the printed name "
               "is the legal name; no page was read by a person.")
@@ -61,8 +67,12 @@ def separate(sig, valid_from, valid_to, issuer_col, instr_col, carry, cases, evi
 
 
 def dash(sig, valid_from, valid_to, issuer_col, cases, evidence):
+    # ruling 18: the cut reads the cell alone. The LAST separator is the cut ("A - (B) - Class A Units" is issuer "A - (B)"; the
+    # label rule's first-separator cut gives the wrong issuer there: 18 BCRED cells hold two separators, q_l4f_tails.sql). tail_is_name refuses a
+    # tail that is part of a company name.
     return rule(sig, valid_from, valid_to, issuer_col, None, "none",
-                {"separator": " - ", "instrument_words": CUT_WORDS}, cases, evidence)
+                {"separator": " - ", "occurrence": "last", "instrument_words": CUT_WORDS, "tail_is_name": TAIL_IS_NAME},
+                cases, evidence)
 
 
 ARES_SIG = ("company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units"
@@ -84,12 +94,32 @@ BO_UNFUNDED = [
     case({"portfoliocompany": "PPV Intermediate Holdings, LLC", "commitmenttype": "First lien senior secured revolving loan"},
          "PPV Intermediate Holdings, LLC", "First lien senior secured revolving loan"),
 ]
+def cut_case(cell, issuer, instrument=None, tail=None, refusal=None, column="investments"):
+    """A case of a rule that cuts the issuer cell: what is read, the tail held beside the field and the refusal reason."""
+    return {"row": {column: cell}, "issuer": issuer, "instrument": instrument, "tail": tail, "refusal": refusal}
+
+
 BC_CASES = [
-    case({"investments": "Azalea Parent Corp - Series A-1 Preferred Shares"}, "Azalea Parent Corp",
-         "Series A-1 Preferred Shares"),
-    case({"investments": "Kaseya, Inc."}, "Kaseya, Inc.", None),
-    # false positive of the cut: a company name printed with a dash, no instrument word after it
-    case({"investments": "Cadence - Southwick, Inc."}, "Cadence - Southwick, Inc.", None),
+    # cut at the last separator: the head keeps a bracket that holds the separator's own text
+    cut_case("Azalea Parent Corp - Series A-1 Preferred Shares", "Azalea Parent Corp", "Series A-1 Preferred Shares"),
+    cut_case("Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units",
+             "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)", "Class A Units"),
+    cut_case("Kaseya, Inc.", "Kaseya, Inc."),
+    # a (dba X) name with the separator and an instrument word: the dba stays in the issuer, the cut is made after it
+    cut_case("Hercules Borrower, LLC (dba The Vincit Group) - Class A Units", "Hercules Borrower, LLC (dba The Vincit Group)",
+             "Class A Units"),
+    # FALSE POSITIVES of the cut. A company name printed with a dash and no instrument word after it:
+    cut_case("Cadence - Southwick, Inc.", "Cadence - Southwick, Inc.", tail="Southwick, Inc.",
+             refusal="no_instrument_word"),
+    # a company name that holds a list word after the dash but ends in a legal form (the tail_is_name pattern refuses it):
+    cut_case("Foo - Common Cause Inc.", "Foo - Common Cause Inc.", tail="Common Cause Inc.", refusal="tail_is_name"),
+    # a separator inside a bracket: the tail has a closing bracket and no opening one:
+    cut_case("Foo (Bar - Class A Units)", "Foo (Bar - Class A Units)", tail="Class A Units)", refusal="tail_is_name"),
+    # an instrument with none of the list words: kept in the issuer, held beside it:
+    cut_case("Foo - Mezzanine Tranche", "Foo - Mezzanine Tranche", tail="Mezzanine Tranche",
+             refusal="no_instrument_word"),
+    # KNOWN WRONG CUT (a limit, not a pass): a company name with a list word that does not end in a legal form is cut
+    cut_case("Foo - Common Cause", "Foo", "Common Cause"),
 ]
 APOLLO_CASES = [
     case({"industry/company": "Wealth Enhancement Group, LLC", "investmenttype": "First Lien Secured Debt - Delayed Draw"},
@@ -109,8 +139,9 @@ RULES = {
         dash("investments|footnotes|referencerateandspread|interestrate|acquisitiondate|maturitydate|paramount/units"
              "|cost|fairvalue|%ofnetassets", "2024-09-30", "", "investments", BC_CASES,
              f"BCRED prints one cell, Investments, for the issuer and (in 1,794 of 15,531 labels) the instrument "
-             f"after ' - ' ({SRC}). The cell is cut only where the label rule cut it the same way and the text after "
-             f"the dash holds an instrument word. Every position has its own cell (100%), so no carry. Latest quarter "
+             f"after ' - ' ({SRC}). The cell is cut from the cell alone (controller ruling 18): at the last ' - ' when the "
+             f"text after it holds an instrument word and is not a company name; a refused cut keeps the text after the "
+             f"dash held beside the field. Every position has its own cell (100%), so no carry. Latest quarter "
              f"has this signature: no end date."),
         dash("investments|footnotes|referencerateandspread|interestrate|maturitydate|paramount/units|cost|fairvalue"
              "|%ofnetassets", "2023-06-30", "2024-06-30", "investments", BC_CASES,
@@ -157,10 +188,8 @@ RULES = {
     HPS: [
         dash("company|referencerateandspread|interestrate|maturitydate|paramount/units|amortizedcost|fairvalue"
              "|percentageofnetassets", "2023-03-31", "", "company",
-             [case({"company": "Azalea Parent Corp - Series A-1 Preferred Shares"}, "Azalea Parent Corp",
-                   "Series A-1 Preferred Shares"),
-              case({"company": "LHS Borrower, LLC"}, "LHS Borrower, LLC", None),
-              case({"company": "Cadence - Southwick, Inc."}, "Cadence - Southwick, Inc.", None)],
+             [cut_case(c["row"]["investments"], c["issuer"], c["instrument"], c["tail"], c["refusal"], column="company")
+              for c in BC_CASES],
              f"HPS prints one cell, Company, for the issuer and (in 344 of 8,442 labels) the instrument after ' - ' "
              f"({SRC}). Cut as BCRED's. Every position has its own cell, so no carry. Every quarter to the latest: no "
              f"end date."),

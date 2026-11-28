@@ -1323,7 +1323,9 @@
         "carry": "none",
         "cut": {
           "separator": " - ",
-          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b"
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
         },
         "source_grade": "untested",
         "cases": [
@@ -1332,21 +1334,81 @@
               "company": "Azalea Parent Corp - Series A-1 Preferred Shares"
             },
             "issuer": "Azalea Parent Corp",
-            "instrument": "Series A-1 Preferred Shares"
+            "instrument": "Series A-1 Preferred Shares",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
-              "company": "LHS Borrower, LLC"
+              "company": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units"
             },
-            "issuer": "LHS Borrower, LLC",
-            "instrument": null
+            "issuer": "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "company": "Kaseya, Inc."
+            },
+            "issuer": "Kaseya, Inc.",
+            "instrument": null,
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
           },
           {
             "row": {
               "company": "Cadence - Southwick, Inc."
             },
             "issuer": "Cadence - Southwick, Inc.",
-            "instrument": null
+            "instrument": null,
+            "tail": "Southwick, Inc.",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "company": "Foo - Common Cause Inc."
+            },
+            "issuer": "Foo - Common Cause Inc.",
+            "instrument": null,
+            "tail": "Common Cause Inc.",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "company": "Foo (Bar - Class A Units)"
+            },
+            "issuer": "Foo (Bar - Class A Units)",
+            "instrument": null,
+            "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "company": "Foo - Mezzanine Tranche"
+            },
+            "issuer": "Foo - Mezzanine Tranche",
+            "instrument": null,
+            "tail": "Mezzanine Tranche",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "company": "Foo - Common Cause"
+            },
+            "issuer": "Foo",
+            "instrument": "Common Cause",
+            "tail": null,
+            "refusal": null
           }
         ]
       },

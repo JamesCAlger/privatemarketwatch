@@ -406,6 +406,10 @@ vars:
     # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source
     # rules by date (tests/baseline_int_page_name_rule_covers_signature.sql). Measured 0: a new header is a change to look at.
     int_page_name_rule_covers_signature: 0
+    # Fix round 1 (2026-11-28): refused cuts of the issuer cell, measured 59 (HPS 37 Cadence - Southwick, Inc., BCRED 22 separator inside a
+    # bracket); and digit brackets left inside the page text, measured 0 (tests/baseline_int_page_name_cell_*.sql).
+    int_page_name_cell_cut_refused: 59
+    int_page_name_cell_mark_inside_text: 0
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
     # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
     int_text_reference_rate_code_not_mapped: 43437

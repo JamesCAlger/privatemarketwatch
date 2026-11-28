@@ -223,25 +223,42 @@ def _label_split(cik, key, entry, e, listed):
 #   carry              nearest_issuer_row (an empty issuer cell takes the issuer of the nearest row above it in the same
 #                      schedule that has an issuer cell, if that row has tagged facts; a row without facts is a heading and
 #                      gives nothing) or none
-#   cut                null, or {separator, instrument_words}: the cell is cut at the first separator when the text after it
-#                      holds an instrument word (instrument_words, a regular expression, matched anywhere, case ignored)
+#   cut                null, or {separator, occurrence, instrument_words, tail_is_name}. Controller ruling 18 (task L4 fix round 1): the
+#                      cut reads the cell alone, never the label. The cell is split at the first or last (occurrence) occurrence
+#                      of the separator, a literal text. It is cut when head and tail are not empty, the tail holds an instrument
+#                      word (instrument_words, a regular expression, matched anywhere, case ignored) and the tail does not match
+#                      tail_is_name (a regular expression: a legal-form ending, or a closing bracket with no opening one, which
+#                      says the tail is part of a company name). Refused otherwise: the whole cell is the issuer and the text after
+#                      the separator is held beside the field (tail), with the reason (empty_part, no_instrument_word, tail_is_name).
 #   source_grade       checked, matches_few_rows, untested or owner
 #   cases              [{row: {leaf signature: cell text}, issuer, instrument}]: the issuer and the instrument the rule reads
-#                      from that row (instrument null: none). A rule with a cut needs a case it cuts and a case it does not.
-# The cut is applied to the cell text here; the model also asks the label rule to have cut the same cell (task L4).
+#                      from that row (instrument null: none). For a rule with a cut each case also says `tail` (the held tail, or
+#                      null) and `refusal` (the reason, or null), and the rule needs a case it cuts, a case refused for each reason
+#                      it can give (no_instrument_word and tail_is_name) and a case with no separator.
 _SOURCE_KEYS = {"table_signature", "issuer_column", "instrument_column", "carry", "cut", "source_grade", "cases"}
+_SOURCE_CUT_KEYS = {"separator", "occurrence", "instrument_words", "tail_is_name"}
 _SOURCE_CARRY = ("nearest_issuer_row", "none")
 
 
 def _source_cut(cut, text):
-    """(issuer, instrument) the cut reads from a cell text: the first separator, if the text after it holds a word."""
-    i = text.find(cut["separator"])
-    if i < 0:
-        return text, None
-    after = text[i + len(cut["separator"]):]
-    if after.strip() and re.search(cut["instrument_words"], after, re.I):
-        return text[:i].strip(), after.strip()
-    return text, None
+    """(issuer, instrument, refusal, tail) the cut reads from a cell text (marks are not handled here). With no separator:
+    (text, None, None, None). Refused: (text, None, reason, tail). Cut: (head, tail, None, None)."""
+    parts = text.split(cut["separator"])
+    if len(parts) == 1:
+        return text, None, None, None
+    if cut["occurrence"] == "last":
+        head, tail = cut["separator"].join(parts[:-1]).strip(), parts[-1].strip()
+    else:
+        head, tail = parts[0].strip(), cut["separator"].join(parts[1:]).strip()
+    if not head or not tail:
+        refusal = "empty_part"
+    elif not re.search(cut["instrument_words"], tail, re.I):
+        refusal = "no_instrument_word"
+    elif cut["tail_is_name"] and re.search(cut["tail_is_name"], tail, re.I):
+        refusal = "tail_is_name"
+    else:
+        return head, tail, None, None
+    return text, None, refusal, tail
 
 
 def _label_source(cik, key, entry, e):
@@ -272,8 +289,17 @@ def _label_source(cik, key, entry, e):
         raise LoadError(f"{cik} {key}: label_source source_grade must be one of {', '.join(_GRADES)} in {entry!r}")
     cut = param["cut"]
     if cut is not None:
-        if not isinstance(cut, dict) or set(cut) != {"separator", "instrument_words"}:
-            raise LoadError(f"{cik} {key}: label_source cut is null or {{separator, instrument_words}}: {cut!r}")
+        if not isinstance(cut, dict) or set(cut) != _SOURCE_CUT_KEYS:
+            raise LoadError(f"{cik} {key}: label_source cut is null or {{{', '.join(sorted(_SOURCE_CUT_KEYS))}}}: {cut!r}")
+        if cut["occurrence"] not in ("first", "last"):
+            raise LoadError(f"{cik} {key}: label_source cut occurrence must be first or last: {cut['occurrence']!r}")
+        name = cut["tail_is_name"]
+        if not isinstance(name, str) or not name.strip() or _RE2_UNSUPPORTED.search(name):
+            raise LoadError(f"{cik} {key}: label_source tail_is_name is empty or uses look-around: {name!r}")
+        try:
+            re.compile(name)
+        except re.error as exc:
+            raise LoadError(f"{cik} {key}: label_source tail_is_name is not a regular expression ({exc})") from None
         if instr_col is not None:
             raise LoadError(f"{cik} {key}: a label_source rule with a cut has no instrument_column (one cell is printed)")
         if not isinstance(cut["separator"], str) or not cut["separator"].strip():
@@ -292,25 +318,29 @@ def _label_source(cik, key, entry, e):
     cases = param["cases"]
     if not isinstance(cases, list) or not cases:
         raise LoadError(f"{cik} {key}: label_source cases must be a non-empty list in {entry!r}")
-    cut_cases = [0, 0]
+    seen = set()
+    want = {"row", "issuer", "instrument"} | ({"tail", "refusal"} if cut is not None else set())
     for case in cases:
-        if (not isinstance(case, dict) or set(case) != {"row", "issuer", "instrument"}
+        if (not isinstance(case, dict) or set(case) != want
                 or not isinstance(case["row"], dict) or issuer_col not in case["row"]):
-            raise LoadError(f"{cik} {key}: a label_source case is {{row (with the issuer column), issuer, instrument}}: "
-                            f"{case!r}")
+            raise LoadError(f"{cik} {key}: a label_source case is {{{', '.join(sorted(want))}}} (row with the issuer "
+                            f"column): {case!r}")
         if any(c not in columns for c in case["row"]):
             raise LoadError(f"{cik} {key}: case row names a column that {sig!r} does not have: {case!r}")
         issuer, instrument = case["row"][issuer_col], None
+        read = None
         if cut is not None:
-            issuer, instrument = _source_cut(cut, issuer)
-            cut_cases[instrument is not None] += 1
+            issuer, instrument, refusal, tail = _source_cut(cut, issuer)
+            read = (issuer, instrument, tail, refusal)
+            seen.add("cut" if instrument is not None else refusal or "no_separator")
         elif instr_col is not None:
             instrument = case["row"].get(instr_col)
-        if (issuer, instrument) != (case["issuer"], case["instrument"]):
-            raise LoadError(f"{cik} {key}: case {case['row']!r} reads {(issuer, instrument)}, the case says "
-                            f"{(case['issuer'], case['instrument'])}")
-    if cut is not None and (not cut_cases[0] or not cut_cases[1]):
-        raise LoadError(f"{cik} {key}: a label_source rule with a cut needs a case it cuts and a case it does not cut")
+        stated = (case["issuer"], case["instrument"]) + ((case["tail"], case["refusal"]) if cut is not None else ())
+        if (read or (issuer, instrument)) != stated:
+            raise LoadError(f"{cik} {key}: case {case['row']!r} reads {read or (issuer, instrument)}, the case says {stated}")
+    if cut is not None and not {"cut", "no_instrument_word", "tail_is_name", "no_separator"} <= seen:
+        raise LoadError(f"{cik} {key}: a label_source rule with a cut needs a case it cuts, a case refused for "
+                        f"no_instrument_word, one refused for tail_is_name and one with no separator (has {sorted(seen)})")
     return sig, e["valid_from"], e.get("valid_to", "")
 
 
