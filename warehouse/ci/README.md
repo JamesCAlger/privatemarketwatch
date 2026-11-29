@@ -64,6 +64,14 @@ Fund 3's "First Lien Secured Debt - Revolver" is left unmapped on purpose; the f
 TOTAL=1080`, step 7 `PASS=111`, step 8 `PASS=66`. The sixth warning is `class_text_conditional_unfired` listing fund 1's "Class A
 notes" (its rule is conditional on a structured heading the fixture never prints), so the listing runs on a real row.
 
+Text slice C task C4 (2026-11-29, new empty folder): fund 3 gains one heading rule ("Zephyr": debt_unspecified, first_lien, revolver), so
+c-2 and c-3 have a refined category (cell loan under a debt_unspecified heading), an agreeing lien and a differing type (the cell's
+term_loan published, the heading's revolver held: one class finding), and c-4 takes its category and type from the heading alone.
+Fund 1's c-10 is a cash row with no class text (category cash, source role); c-27 is read by the after-corrections entry point.
+`tests/ci_fixture_expected_class.sql` checks these. The fixture passes its own class ceilings (`class_no_category_max`,
+`class_held_max`, `class_no_value_max`). Step 8 also compares the class finding ids (`int_text_class_finding`). Build `PASS=1118
+WARN=6 ERROR=0 TOTAL=1124`, step 7 `PASS=112`, step 8 `PASS=71`, two name finding ids and one class finding id identical.
+
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
 of `cmp_amount` (`cmp_amount_cause_rules`), and since slice 4 that of `cmp_rate` (`cmp_rate_cause_rules`),

@@ -897,3 +897,159 @@ Test lines: full build `PASS=1513 WARN=138 ERROR=0 TOTAL=1651` (start `PASS=1509
 
 What this cannot show: as above. issuer_kind is what a heading or cell names, not a check of who the issuer is; agreement of
 exposure with production is consistency.
+
+## C4. The class read
+
+Built (controller ruling 15, `task-4-brief.md`): macro `class_text_read` (with `class_text_sources`, `macros/class_text_read.sql`), the
+one definition of the read, called from the read side (`int_text_class_source`, `int_text_class_read`; positions published before
+corrections, no path to corrections or production) and from the after-corrections entry point `int_class_corrected_page` (the 60
+positions a correction made published). Then `int_text_class_held`, `int_text_class_finding`, `int_text_class_agreement` and
+`int_text_class_position` (every position published after corrections, 63,785: 63,725 read, 60 corrected_page, 0 none; with the
+roll-up). Sources read apart: the cell (page instrument text through the fund's instrument_text rules; a conditional rule tested
+against the heading's category), the nearest heading that states each field, the label (a check only) and the cash flag (category
+cash where no text gives one). "Nearest" is `int_position_heading.heading_rank` = 1 (the model numbers kept headings by row,
+nearest first; `distance_rows` gives the same order).
+
+Agreement here is consistency between texts the same filer typed (heading, cell, label), not correctness. `refined` is agreement
+at the parent level only: the child it publishes rests on the cell alone and is graded untested. No page was read by a person.
+
+### Status per fund and field (read side, all quarters; `q_c4_4_status_by_fund_field.sql`)
+
+| Fund | Field | agree | refined | differ | one_source | no_value | not_compared | share agree (agree+refined)/compared | exact agree/compared |
+|---|---|---|---|---|---|---|---|---|---|
+| Ares | category | 0 | 0 | 0 | 21,182 | 9 | 0 | - | - |
+| Ares | lien | 0 | 0 | 0 | 15,015 | 13 | 6,163 | - | - |
+| Ares | instrument_type | 0 | 0 | 0 | 9,170 | 12,021 | 0 | - | - |
+| Ares | issuer_kind | 0 | 0 | 0 | 228 | 20,963 | 0 | - | - |
+| BCRED | category | 337 | 562 | 32 | 14,600 | 0 | 0 | 96.56 | 36.20 |
+| BCRED | lien | 0 | 0 | 0 | 12,769 | 0 | 2,762 | - | - |
+| BCRED | instrument_type | 0 | 0 | 0 | 1,723 | 13,808 | 0 | - | - |
+| BCRED | issuer_kind | 0 | 0 | 0 | 62 | 15,469 | 0 | - | - |
+| Blue Owl | category | 554 | 9,963 | 0 | 10 | 0 | 0 | 100.00 | 5.27 |
+| Blue Owl | lien | 0 | 0 | 0 | 9,560 | 15 | 952 | - | - |
+| Blue Owl | instrument_type | 327 | 0 | 135 | 4,740 | 5,325 | 0 | 70.78 | 70.78 |
+| Blue Owl | issuer_kind | 0 | 0 | 0 | 28 | 10,499 | 0 | - | - |
+| Apollo | category | 0 | 0 | 0 | 8,034 (20 role) | 0 | 0 | - | - |
+| Apollo | lien | 0 | 0 | 0 | 7,781 | 0 | 253 | - | - |
+| Apollo | instrument_type | 0 | 0 | 0 | 7,060 | 974 | 0 | - | - |
+| Apollo | issuer_kind | 0 | 0 | 0 | 0 | 8,034 | 0 | - | - |
+| HPS | category | 60 | 154 | 6 | 8,222 | 0 | 0 | 97.27 | 27.27 |
+| HPS | lien | 0 | 0 | 0 | 7,875 | 0 | 567 | - | - |
+| HPS | instrument_type | 0 | 0 | 0 | 307 | 8,135 | 0 | - | - |
+| HPS | issuer_kind | 0 | 0 | 0 | 11 | 8,431 | 0 | - | - |
+
+Only three funds print a class in both a heading and the cell, and only for category (and Blue Owl's type): Ares, Apollo print class
+in the cell only (their heading rules state an issuer kind or nothing), BCRED and HPS mostly in the heading only. For most positions
+there is one page source and nothing to compare: `one_source` is the normal state. Grade `checked`: BCRED 337, Blue Owl 554 + 327, HPS
+60 (category agree and Blue Owl type agree); everything else is untested.
+
+Label check (`label_check`, same query): agree / refines / differ per fund. Ares category 20,983 / 11 / 15, lien 14,939 / 0 / 23, type
+8,993 / 0 / 16; BCRED category 873 / 3 / 30, type 1,695 / 0 / 0, issuer kind 31 / 0 / 0; Blue Owl category 10,477 / 1 / 0, lien
+9,546 / 0 / 3, type 5,157 / 0 / 3; Apollo category 6,681 / 13 / 0, lien 6,493 / 0 / 2, type 5,766 / 0 / 8; HPS category 202 / 12 / 6,
+type 297 / 0 / 0. The label of BCRED and HPS mostly carries no instrument part a rule names, so most of their positions have no
+label check.
+
+### Held values (`q_c4_5_held_by_constraint.sql`, `q_c4_6_held_top_groups.sql`, `q_c4_15_heading_conflict_groups.sql`, `q_c4_9_lien_without_debt.sql`)
+
+| Constraint | Ares | BCRED | Blue Owl | Apollo | HPS | Findings |
+|---|---|---|---|---|---|---|
+| cell_differs_from_heading | 0 | 32 | 135 | 0 | 6 | 6 |
+| heading_conflict | 0 | 328 (273 positions) | 0 | 0 | 183 | 28 |
+| lien_without_debt | 0 | 201 | 0 | 0 | 122 | 12 |
+| label_differs | 54 (50 positions) | 30 | 6 | 10 | 6 | 35 |
+| cash_text_differs | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Held rows in all: 1,113; findings 81 (`q_c4_24_finding_counts.sql`). The three largest groups of each, with one example:
+- cell_differs_from_heading: Blue Owl type, cell "First lien senior secured revolving loan" (revolver) under the heading
+  "Non-controlled/non-affiliated - delayed draw debt commitments" (delayed_draw), 135, all 2025-03-31 (0001812554-25-000030 c-739);
+  BCRED category, heading "Investments in Joint Ventures" (fund_interest) and cell "LP Interest" (equity_unspecified), 16
+  (0001803498-24-000062 c-1129); BCRED "Blocker Note" (debt_security) under "Equity and other - non-controlled/non-affiliated", 10
+  (0001803498-25-000062 c-1249).
+- heading_conflict: BCRED, nearest "Structured Finance Obligations" (structured_unspecified) with a farther "Second Lien Debt"
+  (debt_unspecified), 133 (0001803498-22-000021 i036c95575c9441c5a3abe6b7bb805181_I20220930); the same with the
+  "- non-controlled/non-affiliated" form, 67 (0001803498-23-000017 c-759); HPS "Structured Finance Investments" with a farther "First
+  Lien Debt - Non-Controlled/Non-Affiliated", 49 (0001838126-25-000031 c-750). These are a higher-level section heading that
+  `int_position_heading` keeps above a lower-level section that replaced it on the page (each level keeps its nearest heading; a
+  lower level does not reset a higher one). The nearest leads, as ruled. The C0 counts (BCRED about 2,260, HPS 540 position-pairs with
+  two class-worded headings) fall to these because most pairs agree or are parent and child.
+- lien_without_debt: BCRED structured positions with the lien of a farther "Second Lien Debt" heading, 200 (same example as above);
+  HPS "First Lien Debt - Non-Controlled/Non-Affiliated" lien over structured, preferred, warrant and equity positions, 82
+  (0001838126-25-000031 c-750); HPS "Second Lien Debt" over structured, 28 (0001838126-23-000080 c-487). The lien comes from the nearest
+  heading that states a lien (fields one by one), which here is the stale higher-level section; nothing is published.
+- label_differs: BCRED JV "LP Interest" label against the heading's fund_interest, 16 (same position as above); Ares cell "First lien
+  senior secured loan" against the label "Second lien senior secured loan", 12, 2022-12-31 to 2026-03-31 (0001287750-23-000010
+  i1ef8b9493d01433695efece3b17f98ad_I20221231); BCRED "Blocker Note" label under the equity heading, 10.
+
+Owner lists: `docs/c4_class_differ.csv` (6 lines: the differ rows by fund, field, heading text and cell text),
+`docs/c4_class_heading_conflicts.csv` (31 lines), `docs/c4_class_label_differs.csv` (37 lines). Queries `q_c4_17` to `q_c4_19`.
+
+### Positions with no value
+
+- Category (`q_c4_7_no_value.sql`, `q_c4_16_no_category_rows.sql`): 9, all Ares, all read side: positions whose printed row has no
+  instrument text, so the name read took the instrument from the label ("First lien senior secured loan" 2, "Membership interest" 7;
+  2023-03-31 to 2026-03-31). The label is a check only, so no category. This contradicts the C3 count of 20 positions with no category
+  (all Apollo cash, now cash from the role): C3 counted on the after-corrections instrument text, which takes the label's value where
+  the page has none. The cash rule gives the 20 Apollo cash rows category cash (source role); BCRED's 31 cash rows get cash from their
+  heading. Test `int_text_class_position_has_category`: error, ceiling 9 for Ares.
+- Lien on a debt category: Ares 13, Blue Owl 15. Type: Ares 12,021, BCRED 13,808, Blue Owl 5,325, Apollo 974, HPS 8,135 (texts that
+  name no form, and the BCRED and HPS rows with no cell instrument). Issuer kind is empty unless a page source says fund_vehicle: that
+  is its normal state.
+
+### After-corrections entry point (`q_c4_20_corrected_page_detail.sql`, `q_c4_21_corrected_page_headings.sql`)
+
+The 60 (Ares 10, Apollo 50) are read from the cell and the label only: `int_position_heading` covers the read's positions, and the
+page read after corrections (task L11) has no headings. Every one has a category from its cell. A measurement of the headings above
+their printed rows (same schedule, no level reset, so an upper bound) finds 8 of the 10 Ares positions under "Investment Funds and
+Vehicles" (issuer kind fund_vehicle): their roll-up uses the default company instead. Apollo's headings there state nothing. Reading
+headings for these positions needs `int_position_heading` as a macro over a positions relation, which is more than the L11 pattern:
+not built (task C4 report, options).
+
+### Roll-up status (`q_c4_8_rollup_status.sql`, positions published after corrections)
+
+| Fund | complete | undecided | incomplete | no category | issuer_kind from page |
+|---|---|---|---|---|---|
+| Ares | 20,971 | 197 | 0 | 9 | 228 |
+| BCRED | 15,469 | 62 | 0 | 0 | 62 |
+| Blue Owl | 10,499 | 28 | 0 | 0 | 28 |
+| Apollo | 8,084 | 0 | 0 | 0 | 0 |
+| HPS | 8,431 | 11 | 0 | 0 | 11 |
+
+`undecided` is exactly the fund_vehicle positions (the roll-up seed leaves exposure for fund vehicles to production's name words).
+
+### First look against production (consistency only; the comparison is task C11) (`q_c4_11_first_look_production.sql`)
+
+Rolled-up `asset_category` and `lien_position` against `fact_observation` (production's fields per published row), matched on
+accession and context; equal includes both empty.
+
+| Fund | Positions | Matched | asset_category equal | differ | lien_position equal | differ |
+|---|---|---|---|---|---|---|
+| Ares | 21,201 | 19,777 | 19,338 | 439 | 13,959 | 5,818 |
+| BCRED | 15,531 | 15,499 | 15,163 | 336 | 11,588 | 3,911 |
+| Blue Owl | 10,527 | 9,719 | 9,619 | 100 | 8,831 | 888 |
+| Apollo | 8,084 | 7,298 | 7,289 | 9 | 7,039 | 259 |
+| HPS | 8,442 | 8,442 | 8,391 | 51 | 7,804 | 638 |
+
+Unmatched positions have no production row on the same accession and context. Not explained here (C11).
+
+### Tests
+
+Error, ceiling 0: `int_text_class_no_lien_on_lienless_category`, `int_text_class_values_in_list`, `int_text_class_value_has_rule`,
+`int_text_class_one_row_per_field`, `int_text_class_finding_ids_stable`, `int_text_class_held_finding_complete`; error, ceiling per
+fund: `int_text_class_position_has_category` (Ares 9). Warn, measured ceilings in `dbt_project.yml`: `int_text_class_held_fund_ceiling`
+(var `class_held_max`), `int_text_class_no_value_fund_ceiling` (`class_no_value_max`), `int_text_class_rollup_incomplete_fund_ceiling`
+(0). Unit test `int_text_class_read_cases` (14 positions: refinement, cell outside the family, nearer heading states only a lien,
+conditional rule under a structured heading and not under equity, cash with no text, issuer kind from an industry heading, label
+differs, lien on equity held with a heading conflict, agree; false positives: issuer name with a class word, industry heading with
+no rule, label that refines the page; an unpublished position); it failed as expected when one expected status was changed. CI
+fixture test `ci_fixture_expected_class`; step 8 compares the class finding ids of two builds. Pytest
+`test_text_models_no_production.py`: the class read models have no path to production or corrections; `int_class_corrected_page` and
+`int_text_class_position` sit on the corrected side (the position model reaches production only through the corrections).
+
+What this cannot show: that a class is right. Two texts that agree can both be wrong; a fund that prints one source (Ares and Apollo
+for category, BCRED and HPS for most rows) is never compared. `refined` does not test the child. The label check compares texts the
+same filer typed. The nearest heading leads even where a farther heading is the one the reader would see (the heading model keeps a
+stale higher-level section); those cases are listed, not resolved. The roll-up is as good as the read and the mapping rows.
+
+Test lines: full build `PASS=1556 WARN=138 ERROR=0 TOTAL=1694` (start `PASS=1513 WARN=138 ERROR=0 TOTAL=1651`; +43: the seven models,
+their tests and the unit test); `warehouse/pytests` 438 passed (+5); CI fixture (new empty folder) `PASS=1118 WARN=6 ERROR=0
+TOTAL=1124`, unit `PASS=112`, second build `PASS=71`, two name finding ids and one class finding id identical.
