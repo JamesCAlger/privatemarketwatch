@@ -388,7 +388,7 @@ consistency, not correctness: no page was read by a person. Counts and decisions
 `docs/baseline_text_label_2026-11-27.md`. State and open questions: `docs/HANDOFF.md`, last section.
 
 What differs per fund is a rule row in the fund's wrapper copy (`wrappers/<cik>.json`, `reading_rules`),
-loaded by `readings_loader/` (loader version 13). No model holds a CIK or a fund name. Rule kinds:
+loaded by `readings_loader/` (loader version 13 at the end of slice L; 14 since text slice C task C3). No model holds a CIK or a fund name. Rule kinds:
 
 - `label_split`: how a label is cut into parts in one format between two dates. The parameter holds a
   pattern with named groups, or a `cut` (cut the issuer at a separator where the tail holds an instrument
@@ -441,8 +441,9 @@ It does not build `cmp_name`, and it has no rate rule, so rate finding ids are n
 
 ## Class: category, lien, instrument type (text slice C)
 
-Stub, task C2 (2026-11-29). Slice C reads three fields per position from what the filing prints and maps them to
-production's class fields. So far only the global lists and the roll-up exist; no text is read yet (task C3 onwards).
+Tasks C2 and C3 (2026-11-29). Slice C reads three fields per position from what the filing prints and maps them to
+production's class fields. So far the global lists, the roll-up and the per-fund vocabulary exist; no position is read yet
+(task C4 onwards).
 
 - `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
   for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
@@ -455,7 +456,34 @@ production's class fields. So far only the global lists and the roll-up exist; n
 - `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
   and field) and `class_rollup_combinations` (every combination of the lists, with the allowed rule).
 
+- `class_category.parent` (controller ruling 8): the three unspecified categories are parents (debt_unspecified of loan and
+  debt_security; equity_unspecified of common_equity, preferred_equity, warrant; structured_unspecified of structured_debt and
+  structured_equity). Where a heading gives the parent and the cell a child, task C4 publishes the child and counts agreement.
+  Test `class_category_parent_in_list`.
+
 Owner sheet: `docs/c2_value_lists.md`. Counts: `docs/baseline_text_class_2026-11-29.md` section C2.
+
+**The vocabulary (task C3).** Every distinct printed instrument text, and every heading text that holds a class word, is
+mapped once per fund to the three fields: a rule of kind `class_text` in the fund's wrapper copy (loader version 14). The
+mapping is edited in ONE file, `scripts/text/class_vocabulary.csv` (cik, source, text key, printed text, category, lien,
+instrument_type, under_category, states_no_class, dates, unsure_other, note); `scripts/text/class_rules_to_wrappers.py` writes
+it into the wrappers (`--check` writes nothing), then `load_readings.ps1` and a build. Match is exact on the key: the published
+instrument text case-folded (macro `class_text_key_instrument`), or the heading key (macro `class_text_key_heading`, the page
+models' `page_heading_key`). A new spelling is a new text and shows as unmapped. A rule may be conditional on the category the
+heading gives (`under_category`; macro `class_text_rule_fires`); outside its condition the text states nothing.
+
+| Model | Grain | What it holds |
+|---|---|---|
+| `int_class_text_rule` | one row per rule | The rules as typed columns |
+| `int_class_text_coverage` | per fund, source, text key | Positions, rules, unmapped, conflict, dead rules, status |
+| `int_class_text_screen` | per fund, heading key | Headings with a screen word (seed `class_screen_word`) and no rule: a listing, never a value |
+
+Tests (per-fund ceilings in `dbt_project.yml`, measured 0): `class_text_unmapped_fund_ceiling`, `class_text_dead_rule`,
+`class_text_screen_fund_ceiling`; error at 0: `class_text_rule_overlap`, `class_text_rule_values`,
+`class_text_rule_key_matches_printed`, `class_text_rule_fires_cases`; unit tests `int_class_text_coverage_cases`,
+`int_class_text_screen_cases`. No model reads positions through the rules yet (task C4). Owner sheet:
+`docs/c3_class_vocabulary.csv` and `.md`. Counts: baseline section C3. A mapping row is a judgement from the printed text;
+agreement with production is consistency, not correctness.
 
 ## Where this work lives (since 2026-11-23)
 

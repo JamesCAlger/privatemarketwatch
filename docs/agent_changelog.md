@@ -15933,3 +15933,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts: 828 combinations complete, 72 undecided, 2,124 incomplete (all disallowed). Measured by position: other secured 77 (production empty 68, Unsecured 9); CLO equity heading 265 (LOAN 223, EQUITY_COMMON 42); certificates 17 (16 with production row); interests in the cell 1,554.
 - Results: full build `PASS=1478 WARN=138 ERROR=0 TOTAL=1616`; `warehouse/pytests` 392 passed; CI fixture `PASS=1041 WARN=5 ERROR=0 TOTAL=1046`, unit `PASS=108`, second build `PASS=66`.
 - Limits: a complete roll-up says a rule exists for each field, not that a class is right. Consistency, not correctness; no page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C3 (the class vocabulary, rules as data)
+
+- Where: branch `warehouse-text-slice-c`, local commits after `455cc280`, not pushed. Account: `warehouse/docs/baseline_text_class_2026-11-29.md` section C3; owner sheet `warehouse/docs/c3_class_vocabulary.csv` and `.md`.
+- What changed: new rule kind `class_text` (loader version 14) in the five wrapper copies, 457 rules (385 instrument texts, 72 heading texts), written from `warehouse/scripts/text/class_vocabulary.csv` by `scripts/text/class_rules_to_wrappers.py` (`--check`). New models `int_class_text_rule`, `int_class_text_coverage`, `int_class_text_screen`, macros `macros/class_text.sql`, seed `class_screen_word`, eight tests and two unit tests, loader pytests. Controller rulings 7 to 9: `cmp_class_prod_value_drift` is now warn; seed `class_category` gains `parent`; "Equity and other" headings map to equity_unspecified (C2 owner sheet updated).
+- Counts: every published instrument text mapped (41,946 positions), 0 unmapped, 0 conflicts, 0 dead rules, 0 class-worded headings without a rule; 29 unsure lines, 28 conditional, 0 dated, 14 states_no_class; 39 lines differ from production (1,012 positions), 53 not compared.
+- Results: full build `PASS=1509 WARN=138 ERROR=0 TOTAL=1647`; `warehouse/pytests` 421 passed; CI fixture `PASS=1071 WARN=5 ERROR=0 TOTAL=1076`, unit `PASS=110`, second build `PASS=66`.
+- Limits: a mapping row is a judgement from the printed text; agreement with production is consistency, not correctness. No position is read through the rules yet (task C4). No page was read by a person.

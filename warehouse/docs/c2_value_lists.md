@@ -41,6 +41,11 @@ once per heading level, so heading totals are larger than the number of position
 
 Only loan, debt_security and debt_unspecified may carry a lien (column `takes_lien`).
 
+Parents (controller ruling 8, added in task C3; seed column `parent`): debt_unspecified is the parent of loan and
+debt_security; equity_unspecified of common_equity, preferred_equity and warrant; structured_unspecified of
+structured_debt and structured_equity. Where a heading gives the parent and the cell a child, task C4 will publish the
+cell's value and count it as agreement.
+
 ## 2. lien
 
 Empty means the text does not state a lien. Equity has none.
@@ -134,7 +139,7 @@ The lists hold a value for each of these; what the text alone cannot say comes f
 | "Common Equity - Special Purpose Vehicles" | common_equity, type other | as above: the vehicle is the issuer kind, not the category |
 | Bare class letters ("Class A", "Class E", "Class ER", "Class I", "Premier Class", "Investor Class") | no category, no type | The heading gives the category. clo_tranche only by a C3 rule conditional on a structured-finance heading |
 | A heading that states a lien and no category ("First Lien", "Second Lien") | lien only | The cell gives the category, or the position is listed |
-| "Equity and other" (heading) | no category (it holds equity and other things) | The cell gives the category, or the position is listed |
+| "Equity and other" (heading, and its variants with an affiliation phrase) | equity_unspecified (controller ruling 9, task C3; the C2 fix round had given it no category, which narrowed the owner's rule that the class heading leads) | A cell that says preferred, common or warrant refines it (ruling 8: equity_unspecified is their parent); a cell outside the equity family under it is a listed disagreement in C4 |
 | "Loan instrument units" | loan, type units | The text says loan; units is the form. Listed for the owner in C3 |
 | "First Lien Secured Debt - Delayed Draw Note" | debt_security (it says note, not loan), first_lien, delayed_draw | as given |
 | "Ordinary Shares" | common_equity, shares | as given (ordinary is common) |

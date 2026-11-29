@@ -56,6 +56,12 @@ and their tests, which need no fixture data), step 7 `PASS=107`, step 8 `PASS=66
 after task C1's fix round): build `PASS=1041 WARN=5 ERROR=0 TOTAL=1046` (`int_class_rollup_resolved` and its tests; the drift test
 `cmp_class_prod_value_drift` reads a mart and is not built here), step 7 `PASS=108`, step 8 `PASS=66`.
 
+Text slice C task C3 (2026-11-29, new empty folder): the fixture wrappers gain `class_text` rules (fund 1: six instrument texts, one of
+them conditional on a structured heading that the fixture never prints, and one heading rule with states_no_class; fund 3: one text).
+Fund 3's "First Lien Secured Debt - Revolver" is left unmapped on purpose; the fixture's var `class_text_unmapped_max` is
+`{"0000000003": 1}`. Build `PASS=1071 WARN=5 ERROR=0 TOTAL=1076` (the vocabulary models, the screen seed and their tests), step 7
+`PASS=110` (the two new unit tests), step 8 `PASS=66`, two finding ids identical.
+
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
 of `cmp_amount` (`cmp_amount_cause_rules`), and since slice 4 that of `cmp_rate` (`cmp_rate_cause_rules`),

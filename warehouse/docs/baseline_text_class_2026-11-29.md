@@ -763,3 +763,66 @@ position row. False-positive guards that pass: "Totally Holdings LLC" and a carr
 All branches reported as expected on the first run. The stale "warn" wording in the finding descriptions, a model yml, `dbt_project.yml`
 and the three test headers was removed; the finding id hashes fund, constraint and rule keys, not the description, so no id changed.
 Still true: this shows the branches can fail, not that the page is right.
+
+## C3. The class vocabulary (rules as data)
+
+Built on `455cc280`. Every distinct printed instrument text (published after corrections, all quarters) and every heading text
+above a published position that holds a class screen word is mapped once per fund to category, lien and instrument type, as
+`class_text` rules in the wrapper copies (loader version 14). Mapping source: `scripts/text/class_vocabulary.csv` (457 rows);
+generator `scripts/text/class_rules_to_wrappers.py` (`--check`); models `int_class_text_rule`, `int_class_text_coverage`,
+`int_class_text_screen`; macros `macros/class_text.sql`; seed `class_screen_word`. Owner sheet `docs/c3_class_vocabulary.csv` and
+`.md`. I mapped from the printed text and the C2 definitions; production's values were not used to choose a mapping.
+
+Keys use the page models' own normalisation: instrument text `lower(name_norm(value))` (the published value is already
+name_norm'd), heading `page_heading_key` (the key `int_page_heading.norm_text` holds: lower case, "(continued)" and bracketed marks
+removed, white space removed). No second normalisation was written; test `class_text_rule_key_matches_printed` checks every key
+against its printed spelling with the same macros.
+
+Counts per fund (`q_c3_5_coverage_counts.sql`, `q_c3_7_sheet_summary.sql`; heading positions count a position once per text):
+
+| Fund | Instrument texts / rules | Instrument positions covered | Heading rules | Unmapped | Conflicts | Dead rules | Screen listed | Unsure | Conditional | Dated | states_no_class | Differs from production |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 185 / 185 | 21,201 of 21,201 | 1 | 0 | 0 | 0 | 0 | 12 | 0 | 0 | 1 | 24 |
+| BCRED | 84 / 84 | 1,847 of 1,847 | 32 | 0 | 0 | 0 | 0 | 8 | 19 | 0 | 5 | 5 |
+| Blue Owl | 65 / 65 | 10,527 of 10,527 | 15 | 0 | 0 | 0 | 0 | 5 | 0 | 0 | 2 | 4 |
+| Apollo | 21 / 21 | 8,064 of 8,064 | 5 | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 5 | 1 |
+| HPS | 30 / 30 | 307 of 307 | 19 | 0 | 0 | 0 | 0 | 1 | 9 | 0 | 1 | 5 |
+| Total | 385 / 385 | 41,946 | 72 | 0 | 0 | 0 | 0 | 29 | 28 | 0 | 14 | 39 |
+
+The instrument positions equal C0 section 1 (texts per fund 185, 84, 65, 21, 30; positions with a printed instrument text). The 21,839
+positions with no instrument text (BCRED 13,684, HPS 8,135, Apollo 20) get their class from headings (task C4). Heading rules:
+72 texts, 14 of them states_no_class (industry or brand headings holding a screen word, affiliation groups whose "excluding Joint
+Ventures" phrase holds one, and share-class names); the rest give a category, a lien or both. Conditional rules: the 25 bare class
+letters (BCRED 17, HPS 8: clo_tranche under any structured category) and BCRED "Subordinated Notes" and "Units" and HPS
+"Subordinated Note" (type only, under a structured heading). No rule is dated: no text was found whose meaning changes inside one
+fund.
+
+Differences from production (`q_c3_8_difference_groups.sql`): 39 lines, 1,012 positions on those lines; 53 lines not compared (no
+category or no production row). Largest groups: EQUITY_COMMON vs FUND 12 lines, 492 positions (LP and LLC interests; production
+uses issuer-name words); EQUITY_COMMON vs LOAN 2 lines, 268 positions (the BCRED structured equity heading, C2 choice 7);
+EQUITY_COMMON vs EQUITY_PREFERRED 14 lines, 128 positions (warrants on preferred stock, C2 choice 9). Agreement on the other 365
+compared lines is consistency, not correctness: several of my choices were written with the C2 roll-up, which copies production's
+rules.
+
+Tests added: `class_text_unmapped_fund_ceiling`, `class_text_dead_rule`, `class_text_screen_fund_ceiling` (per fund, vars
+`class_text_unmapped_max`, `class_text_dead_max`, `class_text_screen_max`, measured 0, a fund with no key has 0); error at 0:
+`class_text_rule_overlap`, `class_text_rule_values`, `class_text_rule_key_matches_printed`, `class_text_rule_fires_cases` (false
+positives: a structured-only rule does not fire under an equity or a debt heading or with no heading; a rule outside its dates is
+not in force), `class_text_coverage_one_row_per_text`, `class_category_parent_in_list`; unit tests `int_class_text_coverage_cases`
+(false positive: a rule keyed on an issuer name holding "preferred" matches nothing and is dead) and `int_class_text_screen_cases`
+(false positives: "Capital Markets", "Real Estate Management & Development", "Diversified Financial Services", "Fundamental
+Holdings" are not listed; "Equity Real Estate Investment Trusts (REITs)" is listed once without a rule and not with a
+states_no_class rule). Loader pytests `pytests/test_class_text_rules.py` (29: refusals for unknown values, lien on equity or
+structured, conditions, overlaps; the generator's `--check`; the CSV and the wrappers agree).
+
+Controller rulings carried in this task: ruling 7, test `cmp_class_prod_value_drift` is severity warn (`warn_if >0`): production can
+change independently of this branch; `class_rollup_target_in_prod_set` stays an error. Ruling 8, seed `class_category` gains column
+`parent` with its test. Ruling 9, "Equity and other" headings (and their affiliation variants) map to equity_unspecified; the C2
+owner sheet's section 5 row is changed to say so.
+
+Test lines (measured on this change; starting lines on `455cc280`: full build `PASS=1478 WARN=138 ERROR=0 TOTAL=1616`, pytest 392, CI fixture `PASS=1041 WARN=5 ERROR=0 TOTAL=1046`, unit 108): full build `PASS=1509 WARN=138 ERROR=0 TOTAL=1647` (+31 nodes: three models, the screen seed, nine singular tests, two unit tests, column tests; the drift test now warns and passes); `warehouse/pytests` 421 passed (+29); CI fixture (new empty folder) `PASS=1071 WARN=5 ERROR=0 TOTAL=1076`, unit `PASS=110`, second build `PASS=66`, two finding ids identical.
+
+What this cannot show: that a mapping is right (a line can be wrong for every position that uses it; tasks C4 to C7 and the owner
+test it); which value a position gets (that needs the heading and the cell together, task C4); class stated in heading words outside
+the screen list (an Apollo industry heading "Asset Backed Securities" is not seen); anything about a text in a new quarter until it
+appears as unmapped. No page was read by a person.
