@@ -25,6 +25,9 @@
 --                                     instrument without the bracket ("Class A Units"). Same issuer slice, the old instrument is the new one plus ')'.
 --   old_pipe_cut_keeps_comma          (L11 A2) the old cut (the wrapper's own pattern, or the pipe split) leaves a comma at the end of the issuer, so a label printed "Issuer, | Instrument" keeps the
 --                                     comma on the issuer; the new rule declares the comma a separator, so the issuer is the old issuer without its trailing comma
+--   old_instrument_keeps_rate_text_no_heading  (L11 A4) the head-format fund: the old instrument (production's pattern, cut only at the heading words
+--                                     "Interest Rate" and "Maturity Date") keeps rate text that starts with a rate token and no such heading
+--                                     ("... Term Loan S+600, 1.00% Floor"); the new instrument ends before the token, which is the rate_text part
 --   old_first_dash_new_last_dash      (ruling 22) the core holds two or more ' - ': the old cut is at the first, the new at the last
 --   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
 -- NOT COMPARED (what RE2 cannot run), two funds, every context of each (counts 2026-11-28, scripts/text/q_l2f_old_new_reason.sql,
@@ -136,6 +139,12 @@ with w as (
             when old_instr is null and new_instr is not null
                  and regexp_matches(new_instr, '(?i)^(?:unsecured\s+facility|senior\s+convertible\s+notes?|series\s+[a-z0-9-]+\s+units?|series\s+[a-z0-9-]+\s{2,}(?:preferred|common)|llc\s{2,}interest)')
                 then 'new_instrument_phrase_old_lacked'
+            -- stated cause 3b (L11 A4): the old instrument is the new one followed by rate text that starts with a rate token (letters, a plus sign,
+            -- digits, or a percentage; the same token as the rate_text part of the head-format rule), with or without another spelling of "Interest Rate"
+            when head_rule and old_instr_cut is not null and new_instr is not null and starts_with(old_instr_cut, new_instr)
+                 and regexp_matches(trim(substr(old_instr_cut, length(new_instr) + 1)),
+                     '(?i)^(?:(?:Interest\s+(?:Rate|Date|type)|Rate)\s*)?(?:[A-Za-z]{1,6}\s*\+\s*\d|\d+(?:\.\d+)?\s*%)')
+                then 'old_instrument_keeps_rate_text_no_heading'
             -- stated cause 4: the old strip removed a number before ' - '; int_label locates a trailing number only
             when branch = 'dash' and regexp_replace(new_issuer, '\s+\d{1,2}$', '') = old_issuer and new_instr is not distinct from old_instr
                 then 'number_before_dash_kept'

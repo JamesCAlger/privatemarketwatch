@@ -264,6 +264,8 @@ vars:
       old_cut_unbalanced_bracket: 42
       old_dash_cut_new_guard_refuses_tail_is_name: 229
       old_first_dash_new_last_dash: 30
+    '0001837532':
+      old_instrument_keeps_rate_text_no_heading: 170
     '0001838126':
       number_before_dash_kept: 4
       old_dash_cut_new_guard_refuses_no_instrument_word: 95
@@ -290,7 +292,7 @@ vars:
       instrument_text: {convention: 5, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
     '0001837532':
       issuer: {convention: 56, empty_in_production: 0, warehouse_whole_label_no_page_row: 50, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 47, production_keeps_label: 10, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 9, empty_in_production: 0, warehouse_whole_label_no_page_row: 49, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 147, production_instrument_keeps_rate_text: 6823, production_keeps_heading_text: 0, production_keeps_label: 17, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 9, empty_in_production: 0, warehouse_whole_label_no_page_row: 49, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 147, production_instrument_keeps_rate_text: 6837, production_keeps_heading_text: 0, production_keeps_label: 3, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
     '0001838126':
       issuer: {convention: 129, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 1, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
@@ -301,6 +303,9 @@ vars:
   # L11 A3 (2026-11-29): the trailing asterisk is a footnote mark (seed page_name_mark_pattern), so 26 Blue Owl issuers that production prints without
   # the asterisk and this layer printed with it are now equal, not convention: Blue Owl issuer convention 121 -> 95 (the other 4 of the 30 positions
   # are not in the comparison: published on one side only or in a quarter production has no rows for; q_l11_a3_cmp_before.sql).
+  # L11 A4 (2026-11-29): the Apollo rate_text rule starts the rate text at a rate token as well as at "Interest Rate", so 170 label instruments lose their rate
+  # text. For 14 of them production's instrument equals the label's instrument followed by the rate text, so the cause moves from production_keeps_label to
+  # production_instrument_keeps_rate_text: Apollo instrument production_instrument_keeps_rate_text 6823 -> 6837, production_keeps_label 17 -> 3.
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63

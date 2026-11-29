@@ -75,6 +75,14 @@ BLUE_OWL_END = r"loans?|units?|interests?|stock|notes?|equity|facility|warrants?
 # Apollo's lien phrases (staging.hierarchy_instrument_re of its wrapper; "Frist" is a typo the filer made)
 APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured\s+Debt|Subordinated\s+Debt"
                r"|Secured\s+Debt|Common\s+Equity|Preferred\s+Equity|First\s+Lien")
+# Apollo's rate text (L11 A4). It starts at a heading word the filer spells "Interest Rate" (the wrapper's own anchor) or, in 168 labels measured on
+# 2026-11-28 (q_l11_a4_before2.sql), with another spelling of it ("Rate", "Interest Date", "Interest type") or with no heading at all. A rate token
+# starts the rate text whatever heading precedes it: a reference rate and a spread ("S+600", "E+525", "SONIA+500", "STIBOR+300": letters, a plus
+# sign, digits) or a percentage ("6.25%", "0.00% Floor"). A letter group with a plus sign and no digit after it ("Class A+ Units") is not a rate
+# token. The maturity text is "Maturity Date ..." or a bare date (m/d/yyyy) at the end of the label.
+APOLLO_RATE_TOKEN = r"(?:[A-Za-z]{1,6}\s*\+\s*\d|\d+(?:\.\d+)?\s*%)"
+APOLLO_RATE = rf"Interest\s+Rate\s.*?|(?:(?:Interest\s+(?:Rate|Date|type)|Rate)\s*)?{APOLLO_RATE_TOKEN}.*?"
+APOLLO_MATURITY = r"Maturity\s+Date\s.*|\d+/\d+/\d{4}"
 
 PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)\s*\|\s*(?P<instrument_text>[^|]+?)"
 # Ares' pipe format (L11 A2): the label prints "Issuer, | Instrument" (a comma, then the pipe). The comma belongs to the separator, not to the
@@ -265,7 +273,7 @@ RULES = {
     APOLLO: [
         rule("marker_or_lien", "2023-03-31", "",
              rf"(?i)(?P<head>.+?)(?:\s+-)?\s+(?P<instrument_text>(?:{APOLLO_LIEN}).*?)"
-             rf"(?:\s+(?P<rate_text>Interest\s+Rate\s.*?))?(?:\s+(?P<maturity_text>Maturity\s+Date\s.*))?",
+             rf"(?:\s+(?P<rate_text>{APOLLO_RATE}))?(?:\s+(?P<maturity_text>{APOLLO_MATURITY}))?",
              ["head", "instrument_text", "rate_text", "maturity_text"], [" ", "-", ","],
              [case("Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
                    head="Software Avetta Artifact Bidco, Inc.", instrument_text="First Lien Secured Debt - Delayed Draw",
@@ -278,7 +286,32 @@ RULES = {
                    head="Insurance Galway Galway Borrower LLC", instrument_text="First Lien Secured Debt - Term Loan",
                    rate_text="Interest Rate S+450, 0.75% Floor", maturity_text="Maturity Date 9/29/2028"),
               case("Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit", head="Chemicals RMC RMC Topco LLC",
-                   instrument_text="Common Equity - Equity Unit")],
+                   instrument_text="Common Equity - Equity Unit"),
+              # L11 A4: rate text with no "Interest Rate" heading, or with another spelling of it
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+600, 1.00% Floor", head="Software Foo Bidco, Inc.",
+                   instrument_text="First Lien Secured Debt - Term Loan", rate_text="S+600, 1.00% Floor"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Delayed Draw Rate S+500, 0.75% Floor Maturity Date 7/1/2030",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Delayed Draw",
+                   rate_text="Rate S+500, 0.75% Floor", maturity_text="Maturity Date 7/1/2030"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan Interest Date S+600, 1.00% Floor",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="Interest Date S+600, 1.00% Floor"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Revolver Interest type S+675 1.00% Floor",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Revolver",
+                   rate_text="Interest type S+675 1.00% Floor"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+361, 1.00% Floor 8/31/2028",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="S+361, 1.00% Floor", maturity_text="8/31/2028"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Corporate Bond 6.25%",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Corporate Bond", rate_text="6.25%"),
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan SONIA+300 Cash plus 2.25% PIK, 0.00% Floor",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="SONIA+300 Cash plus 2.25% PIK, 0.00% Floor"),
+              # false positives: a letter and a plus sign with no digit is part of the instrument; a number with no percent sign is too
+              case("Software Foo Bidco, Inc.  Preferred Equity - Class A+ Units", head="Software Foo Bidco, Inc.",
+                   instrument_text="Preferred Equity - Class A+ Units"),
+              case("Software Foo Bidco, Inc.  Common Equity - Series 2 Units", head="Software Foo Bidco, Inc.",
+                   instrument_text="Common Equity - Series 2 Units")],
              ["Software Avetta Artifact Bidco, Inc.",
               "Software Avetta Artifact Bidco, Inc.  Interest Rate S+415, 0.50% Floor",
               "Software Avetta Artifact Bidco, Inc. Investment Type"],

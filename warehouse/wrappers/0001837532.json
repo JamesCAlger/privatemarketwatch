@@ -1949,7 +1949,7 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<head>.+?)(?:\\s+-)?\\s+(?P<instrument_text>(?:(?:First|Frist|Second)\\s+Li(?:en|ne)\\s+Secured\\s+Debt|Unsecured\\s+Debt|Subordinated\\s+Debt|Secured\\s+Debt|Common\\s+Equity|Preferred\\s+Equity|First\\s+Lien).*?)(?:\\s+(?P<rate_text>Interest\\s+Rate\\s.*?))?(?:\\s+(?P<maturity_text>Maturity\\s+Date\\s.*))?",
+        "pattern": "(?i)(?P<head>.+?)(?:\\s+-)?\\s+(?P<instrument_text>(?:(?:First|Frist|Second)\\s+Li(?:en|ne)\\s+Secured\\s+Debt|Unsecured\\s+Debt|Subordinated\\s+Debt|Secured\\s+Debt|Common\\s+Equity|Preferred\\s+Equity|First\\s+Lien).*?)(?:\\s+(?P<rate_text>Interest\\s+Rate\\s.*?|(?:(?:Interest\\s+(?:Rate|Date|type)|Rate)\\s*)?(?:[A-Za-z]{1,6}\\s*\\+\\s*\\d|\\d+(?:\\.\\d+)?\\s*%).*?))?(?:\\s+(?P<maturity_text>Maturity\\s+Date\\s.*|\\d+/\\d+/\\d{4}))?",
         "parts": [
           "head",
           "instrument_text",
@@ -1996,6 +1996,78 @@
             "parts": {
               "head": "Chemicals RMC RMC Topco LLC",
               "instrument_text": "Common Equity - Equity Unit"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+600, 1.00% Floor",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "S+600, 1.00% Floor"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Delayed Draw Rate S+500, 0.75% Floor Maturity Date 7/1/2030",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Delayed Draw",
+              "rate_text": "Rate S+500, 0.75% Floor",
+              "maturity_text": "Maturity Date 7/1/2030"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan Interest Date S+600, 1.00% Floor",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "Interest Date S+600, 1.00% Floor"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Revolver Interest type S+675 1.00% Floor",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Revolver",
+              "rate_text": "Interest type S+675 1.00% Floor"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+361, 1.00% Floor 8/31/2028",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "S+361, 1.00% Floor",
+              "maturity_text": "8/31/2028"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Corporate Bond 6.25%",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Corporate Bond",
+              "rate_text": "6.25%"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan SONIA+300 Cash plus 2.25% PIK, 0.00% Floor",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "First Lien Secured Debt - Term Loan",
+              "rate_text": "SONIA+300 Cash plus 2.25% PIK, 0.00% Floor"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  Preferred Equity - Class A+ Units",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "Preferred Equity - Class A+ Units"
+            }
+          },
+          {
+            "label": "Software Foo Bidco, Inc.  Common Equity - Series 2 Units",
+            "parts": {
+              "head": "Software Foo Bidco, Inc.",
+              "instrument_text": "Common Equity - Series 2 Units"
             }
           }
         ],
@@ -2126,7 +2198,16 @@
         "Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
         "Electric Utilities Westinghouse Brookfield WEC Holdings Inc  - First Lien Secured Debt - Term Loan Interest Rate S+275, 0.00% Floor Maturity Date 1/27/2031",
         "Insurance Galway Galway Borrower LLC First Lien Secured Debt - Term Loan Interest Rate S+450, 0.75% Floor Maturity Date 9/29/2028",
-        "Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit"
+        "Chemicals RMC RMC Topco LLC  Common Equity - Equity Unit",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+600, 1.00% Floor",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Delayed Draw Rate S+500, 0.75% Floor Maturity Date 7/1/2030",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan Interest Date S+600, 1.00% Floor",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Revolver Interest type S+675 1.00% Floor",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan S+361, 1.00% Floor 8/31/2028",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Corporate Bond 6.25%",
+        "Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan SONIA+300 Cash plus 2.25% PIK, 0.00% Floor",
+        "Software Foo Bidco, Inc.  Preferred Equity - Class A+ Units",
+        "Software Foo Bidco, Inc.  Common Equity - Series 2 Units"
       ],
       "label_examples_no_match": [
         "Software Avetta Artifact Bidco, Inc.",
