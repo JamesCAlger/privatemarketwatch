@@ -1,6 +1,6 @@
 rule_id,category,lien,instrument_type,issuer_kind,target_field,target_value,target_status,reason
 ac_loan,loan,*,*,*,asset_category,LOAN,value,A loan is production's LOAN.
-ac_debt_security,debt_security,*,*,*,asset_category,LOAN,value,"Production's code has DEBT but no published row of the five funds holds it; bonds and notes are LOAN there."
+ac_debt_security,debt_security,*,*,*,asset_category,LOAN,value,"Production's code has DEBT but no published row of the five funds holds it; bonds, notes and certificates are LOAN there."
 ac_debt_unspecified,debt_unspecified,*,*,*,asset_category,LOAN,value,Debt not stated as loan or bond; production holds LOAN for these rows.
 ac_structured_debt,structured_debt,(empty),*,*,asset_category,LOAN,value,Production holds LOAN for CLO debt tranches.
 ac_structured_equity,structured_equity,(empty),*,*,asset_category,EQUITY_COMMON,value,"CLO equity is equity; production holds LOAN on most of these rows (a keyword read), EQUITY_COMMON on some."
@@ -9,7 +9,7 @@ ac_preferred_equity,preferred_equity,(empty),*,*,asset_category,EQUITY_PREFERRED
 ac_common_equity,common_equity,(empty),*,*,asset_category,EQUITY_COMMON,value,Common equity is production's EQUITY_COMMON.
 ac_equity_unspecified,equity_unspecified,(empty),*,*,asset_category,EQUITY_COMMON,value,Production's equity words without preferred give EQUITY_COMMON.
 ac_warrant,warrant,(empty),*,*,asset_category,EQUITY_COMMON,value,Production's word list puts warrant under EQUITY_COMMON.
-ac_fund_interest,fund_interest,(empty),*,*,asset_category,FUND,value,A fund interest is production's FUND.
+ac_fund_interest,fund_interest,(empty),*,fund_vehicle,asset_category,FUND,value,A fund interest is production's FUND.
 ac_derivative,derivative,(empty),*,*,asset_category,OTHER,value,Production has no derivative value; OTHER is its fallback.
 ac_cash,cash,(empty),*,*,asset_category,CASH,value,Cash is production's CASH.
 ac_other,other,(empty),*,*,asset_category,OTHER,value,Production's fallback.
@@ -31,7 +31,7 @@ acl_preferred_fund_vehicle,preferred_equity,(empty),*,fund_vehicle,asset_class,,
 acl_common_fund_vehicle,common_equity,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
 acl_equity_unspecified_fund_vehicle,equity_unspecified,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
 acl_warrant_fund_vehicle,warrant,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
-acl_fund_interest,fund_interest,(empty),*,*,asset_class,,undecided,"Production decides credit, equity or other from words in the fund's name; these fields do not hold it."
+acl_fund_interest,fund_interest,(empty),*,fund_vehicle,asset_class,,undecided,"Production decides credit, equity or other from words in the fund's name; these fields do not hold it."
 acl_derivative,derivative,(empty),*,*,asset_class,OTHER,value,Production's fallback.
 acl_cash,cash,(empty),*,*,asset_class,CASH,value,Cash is CASH.
 acl_other_company,other,(empty),*,company,asset_class,OTHER,value,Production's fallback.
@@ -53,7 +53,7 @@ ix_preferred_fund_vehicle,preferred_equity,(empty),*,fund_vehicle,index_classifi
 ix_common_fund_vehicle,common_equity,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
 ix_equity_unspecified_fund_vehicle,equity_unspecified,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
 ix_warrant_fund_vehicle,warrant,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
-ix_fund_interest,fund_interest,(empty),*,*,index_classification,,undecided,"Production decides private equity fund, private credit fund or unclassified from words in the fund's name."
+ix_fund_interest,fund_interest,(empty),*,fund_vehicle,index_classification,,undecided,"Production decides private equity fund, private credit fund or unclassified from words in the fund's name."
 ix_derivative,derivative,(empty),*,*,index_classification,UNCLASSIFIED,value,Production's fallback.
 ix_cash,cash,(empty),*,*,index_classification,CASH,value,Cash is CASH.
 ix_other_company,other,(empty),*,company,index_classification,UNCLASSIFIED,value,Production's fallback.

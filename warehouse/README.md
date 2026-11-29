@@ -450,6 +450,8 @@ production's class fields. So far only the global lists and the roll-up exist; n
   `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
   `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
 - `seeds/class_prod_value.csv`: production's measured value set per field; every roll-up target must be in it.
+- `int_class_rollup_resolved`: one row per combination of the lists and issuer kind, with the six targets and
+  `rollup_status` (`complete`, `undecided`, `incomplete`). Later tasks read only this model.
 - `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
   and field) and `class_rollup_combinations` (every combination of the lists, with the allowed rule).
 

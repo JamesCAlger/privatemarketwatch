@@ -708,6 +708,54 @@ definitions are right; that a combination production holds today will be read th
 production's value set is consistency, not correctness. The draft counts are a word-pattern reading, not the C3 mapping.
 No page was read by a person.
 
+### C2 fix round 1 (review `task-2-review.md`, controller rulings 3 to 5)
+
+What changed:
+- I1: the three `fund_interest` rules (`ac_`, `acl_`, `ix_fund_interest`) key issuer kind `fund_vehicle`. Before, a fund
+  interest with a company issuer resolved all six fields (exposure DIRECT on a fund interest); now its asset_category has
+  no rule, so it is incomplete.
+- M1, M2: new model `int_class_rollup_resolved`, one row per combination (3,024) with the six targets (`prod_*`), each
+  target's status (`value`, `undecided`, `no_rule`) and rule, and `rollup_status`. Later tasks read only this model. Test
+  `class_rollup_status_matches_allowed`: no allowed combination is incomplete, every disallowed one is, and the row count
+  equals the product of the lists. It replaces `class_rollup_covers_allowed` (removed). Measured
+  (`q_c2_6_resolved_status.sql`): allowed 900 = complete 828 (six values) + undecided 72 (all with a fund-vehicle issuer:
+  fund_interest, preferred, common and unspecified equity, warrant, other; 12 each); disallowed 2,124, all incomplete.
+  The line in C2 above "every allowed combination resolves all six fields" means a rule for each, a value or undecided;
+  six values hold for 828.
+- Case test `class_rollup_cases`: d1 is now `debt_security`, subordinated, certificate (ruling 4; same roll-up); four
+  disallowed cases, one per exclusion rule (lien on common equity, on structured debt, on cash; fund_interest with a
+  company issuer), each expected `incomplete`; every case checks `rollup_status` in the resolved model.
+- Definitions (rulings 3 to 5): loan "the page says loan"; debt_security "a bond, note or certificate that is not a
+  loan"; debt_unspecified "says debt, or names a debt class, without saying loan, bond or note"; structured_debt and
+  structured_equity only where the page says structured finance and debt or equity; fund_interest only where the page
+  calls it a fund, joint venture or vehicle (the issuer being a fund is the issuer kind); preferred includes
+  preference, common includes ordinary; lp_or_llc_interest includes any ownership interest printed as an interest;
+  clo_tranche only where a structured-finance heading says so. The mapping principle of ruling 3 is in the seed notes
+  and at the top of the owner sheet; the sheet's new section 5 names the deciding source for each ambiguous group and
+  for each text the review could not assign. No new value was needed.
+- M3: test `cmp_class_prod_value_drift` re-measures production's value set from `fact_observation` on every full build
+  and fails on a value gained or lost (not built in CI: it reads a mart). The seed note gives the date.
+- M4: `structured_equity`'s example is now verbatim ("... - Equity Instruments - non-controlled/non-affiliated"). New
+  pytest `pytests/test_class_value_examples.py`: every printed example is a verbatim inventory text.
+- M5 to M7, measured by position (`q_c2_5_choice_counts.sql`): under an "other secured" heading 77 positions, production
+  lien empty 68, Unsecured 9 (the sheet's "22" was one inventory row's top value); under a structured "equity
+  instruments" heading 265 positions, production LOAN 223, EQUITY_COMMON 42; cell text with "certificate" 17 positions,
+  16 with a production row, all LOAN / Unsecured; cell texts naming an interest 1,554 positions (production EQUITY_COMMON
+  863, FUND 466, OTHER 58, EQUITY_PREFERRED 39, LOAN 3, no row 125).
+- Owner sheet: choices 12 to 16 added (LP and LLC interests, takes_lien, types lost in production's schema, unspecified
+  and ordinary equity to common, the loan / debt_unspecified boundary); choices 4, 7, 8 corrected to the counts above.
+  The draft counts were re-run with the rulings (scratch, not tracked).
+- Each new or changed test was made to fail on a broken seed: the original I1 bug (fund_interest rules keyed `*`) fails
+  `class_rollup_status_matches_allowed` (12 rows) and `class_rollup_cases` (x4); a seed value removed from and one added
+  to `class_prod_value` fail `cmp_class_prod_value_drift` (2 rows). Seeds restored.
+
+Starting lines on head `58222a8a`: full build `PASS=1472 WARN=138 ERROR=0 TOTAL=1610`; pytest 390; CI fixture
+`PASS=1036 WARN=5 ERROR=0 TOTAL=1041`, unit 108 (controller's measurement on that head, not re-run here).
+Test lines after the fix: full build `PASS=1478 WARN=138 ERROR=0 TOTAL=1616` (+6 nodes: the resolved model, its four column tests, the status test and the drift test, less the removed covers test); `warehouse/pytests` 392 passed (+2, the example pytest); CI fixture (new empty folder) `PASS=1041 WARN=5 ERROR=0 TOTAL=1046`, unit `PASS=108`, second build `PASS=66`, two finding ids identical (the drift test is not built there).
+
+What this cannot show: as above. A resolved `complete` status says a rule exists for each field, not that a position's
+class is right.
+
 C1 commit: `2575bb2b`. Fix round 1 (review of C1): unit test `int_text_name_constraint_n3_carry` shows each issuer-side branch of N3
 reporting a failure on an invented position: carried row in another schedule, carried row with no tagged facts (fact_count 0 and null),
 carried row not found, carried issuer that is a total row ("Total Investments", "Subtotal - Software"), own issuer not from the

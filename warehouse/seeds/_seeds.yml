@@ -671,7 +671,11 @@ seeds:
       would take the value (empty where no position of the five funds prints such a text today), and takes_lien: true
       for the debt categories, the only ones that may carry a lien (macro class_rollup_combinations). Same for every
       fund; no fund appears here. A wrapper rule may use only a value in this list (task C3). Owner sheet:
-      docs/c2_value_lists.md.
+      docs/c2_value_lists.md. The rule for mapping a text to any of the three lists (controller ruling 3, fix round 1):
+      a text is mapped only to what it states by itself in that fund; where a text can mean two things, the field is
+      left empty for that text and the other page source decides (the class heading, owner answer 1), or the text stays
+      listed as undecided. A C3 rule may depend on the category read from the heading. The lists define meanings; they
+      do not make every text decidable alone.
     config:
       column_types:
         value: varchar
@@ -710,7 +714,8 @@ seeds:
     description: >
       Text slice C task C2 (2026-11-29): the global value list of the field instrument_type, the form of the
       instrument as printed in the cell. No value means the form is not stated (a plain "loan" states no form). Same for
-      every fund; no fund appears here.
+      every fund; no fund appears here. Mapping rule: as class_category (ruling 3); a bare class letter gives no type
+      unless a C3 rule conditional on a structured-finance heading gives clo_tranche.
     config:
       column_types:
         value: varchar
@@ -730,7 +735,8 @@ seeds:
       row of fact_observation, all quarters, the five funds, measured by scripts/text/q_c2_1_prod_value_sets.sql
       (rows_measured is that count; '(empty)' is production's empty or null). Every target of class_rollup must be in it
       (tests/class_rollup_target_in_prod_set.sql). Values production's code knows but no published row holds (DEBT,
-      Unitranche as a type) are not in it. Re-measure when production's data changes.
+      Unitranche as a type) are not in it. Measured 2026-11-29. Test cmp_class_prod_value_drift re-measures the set on
+      every full build and fails when production gains or loses a value (not built in CI: it reads a mart).
     config:
       column_types:
         field: varchar
