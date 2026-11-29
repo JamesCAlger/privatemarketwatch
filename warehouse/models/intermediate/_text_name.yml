@@ -153,12 +153,15 @@ unit_tests:
       that agrees keeps matches_few_rows. FOOTNOTE MARK, one definition (fix round 1): only a TRAILING bracketed number is a mark.
       x1: a bracket inside a name ("Fund (2) Holdings LLC") is kept on both sides and the two agree on it, value kept. x2: the
       page "Fund Holdings LLC" against the label "Fund (2) Holdings LLC": the bracket must not make them agree, kind different.
+      L11 A3, the asterisk: s1 the page "Star Corp*" against the label "Star Corp": the trailing asterisk is a mark, removed, agree. FALSE
+      POSITIVES: s2 an asterisk inside a name ("A*B Corp") is kept on both sides and agrees on it; s3 the page "A*B Corp" against the label
+      "AB Corp" is punctuation_only: the inner asterisk is not removed.
     model: int_text_name_read
     given:
       - input: ref('page_name_mark_pattern')
         format: sql
         rows: |
-          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
@@ -169,7 +172,8 @@ unit_tests:
             ('a4', 'Bar Corp', 'untested'), ('c1', 'Acme Corp', 'untested'), ('p1', 'Foo, Inc.', 'untested'),
             ('l1', 'Zed', 'untested'), ('g1', 'Gamma Corp', 'untested'), ('d1', 'Acme Software', 'untested'),
             ('d2', 'Alpha Corp', 'untested'), ('n1', 'Only Page Corp', 'untested'), ('m1', 'Few Corp', 'matches_few_rows'),
-            ('x1', 'Fund (2) Holdings LLC', 'untested'), ('x2', 'Fund Holdings LLC', 'untested')
+            ('x1', 'Fund (2) Holdings LLC', 'untested'), ('x2', 'Fund Holdings LLC', 'untested'),
+            ('s1', 'Star Corp*', 'untested'), ('s2', 'A*B Corp', 'untested'), ('s3', 'A*B Corp', 'untested')
           ) t(ctx, iss, g)
       - input: ref('int_page_name_rule')
         format: sql
@@ -183,7 +187,8 @@ unit_tests:
             ('a1', 'Kaseya, Inc. 2'), ('a2', 'Acme Corp | Non-Affiliated Issuer'), ('a3', 'Foo Holdings (1)'),
             ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'), ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'),
             ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'), ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'),
-            ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'), ('x2', 'Fund (2) Holdings LLC')
+            ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'), ('x2', 'Fund (2) Holdings LLC'),
+            ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp')
           ) t(ctx, lab)
       - input: ref('int_label_read')
         format: sql
@@ -193,7 +198,7 @@ unit_tests:
             ('a1', 'Kaseya, Inc.'), ('a2', 'Acme Corp'), ('a3', 'Foo Holdings (1)'), ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'),
             ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'), ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'),
             ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'), ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'),
-            ('x2', 'Fund (2) Holdings LLC')) t(ctx, core)
+            ('x2', 'Fund (2) Holdings LLC'), ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp')) t(ctx, core)
       - input: ref('int_label_part')
         format: sql
         rows: |
@@ -206,7 +211,8 @@ unit_tests:
             ('g1', 'issuer', 'Gamma', 'lr1'), ('d1', 'issuer', 'Globex Hardware', 'lr1'), ('d2', 'issuer', 'Alpha Group', 'lr1'),
             ('n1', 'issuer', 'Only Page Corp', 'lr1'), ('n2', 'issuer', 'Only Label Corp', 'lr1'),
             ('m1', 'issuer', 'Few Corp', 'lr1'), ('x1', 'issuer', 'Fund (2) Holdings LLC', 'lr1'),
-            ('x2', 'issuer', 'Fund (2) Holdings LLC', 'lr1'), ('a1', 'row_number', '2', 'lp_row')) t(ctx, pt, tx, rid)
+            ('x2', 'issuer', 'Fund (2) Holdings LLC', 'lr1'), ('s1', 'issuer', 'Star Corp', 'lr1'), ('s2', 'issuer', 'A*B Corp', 'lr1'),
+            ('s3', 'issuer', 'AB Corp', 'lr1'), ('a1', 'row_number', '2', 'lp_row')) t(ctx, pt, tx, rid)
     expect:
       rows:
         - {context_id: a1, part: issuer, value: "Kaseya, Inc.", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Kaseya, Inc.", other_rule_id: lr1}
@@ -225,6 +231,9 @@ unit_tests:
         - {context_id: m1, part: issuer, value: "Few Corp", source: page, status: agree, grade: matches_few_rows, rule_id: pr1, difference_kind: null, other_value: "Few Corp", other_rule_id: lr1}
         - {context_id: x1, part: issuer, value: "Fund (2) Holdings LLC", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Fund (2) Holdings LLC", other_rule_id: lr1}
         - {context_id: x2, part: issuer, value: "Fund Holdings LLC", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Fund (2) Holdings LLC", other_rule_id: lr1}
+        - {context_id: s1, part: issuer, value: "Star Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Star Corp", other_rule_id: lr1}
+        - {context_id: s2, part: issuer, value: "A*B Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "A*B Corp", other_rule_id: lr1}
+        - {context_id: s3, part: issuer, value: "A*B Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: punctuation_only, other_value: "AB Corp", other_rule_id: lr1}
 
   - name: int_text_name_read_page_has_value_label_has_none
     description: >
