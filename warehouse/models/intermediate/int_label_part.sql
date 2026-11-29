@@ -8,6 +8,11 @@
 --                        instrument_text, heading_text, rate_text and maturity_text parts; the label_part_pattern row
 --                        of int_label for row_number, affiliation_marker and marker.
 -- Parts: issuer, instrument_text, heading_text, rate_text, maturity_text, affiliation_marker, row_number, marker.
+-- moved_bracket  (L11 A1) ')' on the issuer and the instrument_text part of a label whose cut moved a closing bracket from the end of the
+--                tail back to the issuer ("A (B - Class A Units)": issuer "A (B", instrument "Class A Units", moved_bracket ')'); null otherwise.
+--                The part texts and positions stay verbatim slices of the label (the bracket sits after the instrument, in the tail of the
+--                label); the published issuer is the text with the bracket put back (macro name_label_parts). Macro label_part_rebuild_all
+--                allows that bracket in the gaps and tail of THAT label only.
 -- How the rebuild is held. The parts are not adjacent: the text between two parts, before the first and after the last,
 -- is a GAP, not a row. Gaps are held as positions: the gap after a part is substr(label, part_end + 1, next_start -
 -- part_end - 1). A label is rebuilt by taking, in order of part_start, each gap and then each part's text. A gap may
@@ -80,20 +85,21 @@ with recursive fund_rule as (
 
 , named as (
     -- one row per part before positions: ord keeps the order of the groups; a head becomes up to three rows; a cut issuer two
-    select accession, context_id, core, rule_id, grade, removed, idx * 10 as ord, part, null::integer as level, cut_head as text
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 as ord, part, null::integer as level, cut_head_slice as text
+        , cut_bracket as moved_bracket
     from cut_text
     where part in ('issuer', 'instrument_text', 'rate_text', 'maturity_text') and grp <> ''
     union all
-    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 1, 'instrument_text', null::integer, cut_tail
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 1, 'instrument_text', null::integer, cut_tail, cut_bracket
     from cut_text where part = 'issuer' and cut_tail is not null
     union all
-    select accession, context_id, core, rule_id, grade, removed, idx * 10, 'heading_text', 1, head_h1
+    select accession, context_id, core, rule_id, grade, removed, idx * 10, 'heading_text', 1, head_h1, null::varchar
     from group_text where part = 'head' and head_h1 is not null
     union all
-    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 1, 'heading_text', 0, head_h0
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 1, 'heading_text', 0, head_h0, null::varchar
     from group_text where part = 'head' and head_h0 is not null
     union all
-    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 2, 'issuer', null, head_issuer
+    select accession, context_id, core, rule_id, grade, removed, idx * 10 + 2, 'issuer', null, head_issuer, null::varchar
     from group_text where part = 'head' and head_issuer is not null
 )
 
@@ -103,14 +109,14 @@ with recursive fund_rule as (
 
 , loc as (
     select
-        accession, context_id, core, rule_id, grade, removed, n, ord, part, level, text
+        accession, context_id, core, rule_id, grade, removed, n, ord, part, level, text, moved_bracket
         , strpos(core, text) as cs
         , case when strpos(core, text) > 0 then strpos(core, text) + length(text) - 1 end as ce
     from seq
     where n = 1
     union all
     select
-        s.accession, s.context_id, s.core, s.rule_id, s.grade, s.removed, s.n, s.ord, s.part, s.level, s.text
+        s.accession, s.context_id, s.core, s.rule_id, s.grade, s.removed, s.n, s.ord, s.part, s.level, s.text, s.moved_bracket
         , case when p.ce is not null and strpos(substr(s.core, p.ce + 1), s.text) > 0
                then p.ce + strpos(substr(s.core, p.ce + 1), s.text) end as cs
         , case when p.ce is not null and strpos(substr(s.core, p.ce + 1), s.text) > 0
@@ -126,6 +132,7 @@ with recursive fund_rule as (
         , part
         , level
         , text
+        , moved_bracket
         , len(list_filter(removed, x -> x.core_start > cs and x.core_start <= ce)) > 0 as spans
         , cs + coalesce(list_sum(list_transform(list_filter(removed, x -> x.core_start <= cs), x -> x.len)), 0)
             as part_start_raw
@@ -186,8 +193,9 @@ with recursive fund_rule as (
     where h.status = 'unparsed' or s.accession is not null
 )
 
-select accession, context_id, part, level, text, part_start_raw::bigint as part_start, part_end_raw::bigint as part_end, rule_id, grade from rule_part
+select accession, context_id, part, level, text, part_start_raw::bigint as part_start, part_end_raw::bigint as part_end, rule_id, grade
+    , moved_bracket from rule_part
 union all
-select accession, context_id, part, level, text, part_start::bigint, part_end::bigint, rule_id, grade from decoration
+select accession, context_id, part, level, text, part_start::bigint, part_end::bigint, rule_id, grade, null::varchar from decoration
 union all
-select accession, context_id, part, level, text, part_start::bigint, part_end::bigint, rule_id, grade from whole
+select accession, context_id, part, level, text, part_start::bigint, part_end::bigint, rule_id, grade, null::varchar from whole

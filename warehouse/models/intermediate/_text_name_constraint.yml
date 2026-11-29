@@ -83,7 +83,7 @@ unit_tests:
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, pt as part, lv as level, tx as text, ps as part_start, pe as part_end
+          select 'A' as accession, ctx as context_id, pt as part, lv as level, tx as text, ps as part_start, pe as part_end, null::varchar as moved_bracket
           from (values
             ('n1a', 'issuer', null, 'Acme', 1, 4), ('n1a', 'instrument_text', null, 'Loan', 7, 10),
             ('n1b', 'issuer', null, 'Acme', 1, 4), ('n1b', 'instrument_text', null, 'Loan', 16, 19),

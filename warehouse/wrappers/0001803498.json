@@ -2154,7 +2154,45 @@
           {
             "label": "Foo (Bar - Class A Units)",
             "parts": {
-              "issuer": "Foo (Bar - Class A Units)"
+              "issuer": "Foo (Bar)",
+              "instrument_text": "Class A Units"
+            }
+          },
+          {
+            "label": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)",
+            "parts": {
+              "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+              "instrument_text": "Class A Common Units"
+            }
+          },
+          {
+            "label": "Foo (Bar - Class A) Units",
+            "parts": {
+              "issuer": "Foo (Bar - Class A) Units"
+            }
+          },
+          {
+            "label": "Foo - Class A Units)",
+            "parts": {
+              "issuer": "Foo - Class A Units)"
+            }
+          },
+          {
+            "label": "Foo (Bar - Common Cause Inc.)",
+            "parts": {
+              "issuer": "Foo (Bar - Common Cause Inc.)"
+            }
+          },
+          {
+            "label": "Foo (Bar - Mezzanine Tranche)",
+            "parts": {
+              "issuer": "Foo (Bar - Mezzanine Tranche)"
+            }
+          },
+          {
+            "label": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "parts": {
+              "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP"
             }
           },
           {
@@ -2184,6 +2222,12 @@
         "Foo - Mezzanine Tranche",
         "Foo - Common Cause Inc.",
         "Foo (Bar - Class A Units)",
+        "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)",
+        "Foo (Bar - Class A) Units",
+        "Foo - Class A Units)",
+        "Foo (Bar - Common Cause Inc.)",
+        "Foo (Bar - Mezzanine Tranche)",
+        "AGI Group Holdings LP - A2 Units Emerald JV LP",
         "Foo - Common Cause"
       ],
       "label_examples_no_match": [
@@ -2265,9 +2309,63 @@
             "row": {
               "investments": "Foo (Bar - Class A Units)"
             },
-            "issuer": "Foo (Bar - Class A Units)",
+            "issuer": "Foo (Bar)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)"
+            },
+            "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+            "instrument": "Class A Common Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A) Units"
+            },
+            "issuer": "Foo (Bar - Class A) Units",
+            "instrument": null,
+            "tail": "Class A) Units",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Class A Units)"
+            },
+            "issuer": "Foo - Class A Units)",
             "instrument": null,
             "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Common Cause Inc.)"
+            },
+            "issuer": "Foo (Bar - Common Cause Inc.)",
+            "instrument": null,
+            "tail": "Common Cause Inc.)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Mezzanine Tranche)"
+            },
+            "issuer": "Foo (Bar - Mezzanine Tranche)",
+            "instrument": null,
+            "tail": "Mezzanine Tranche)",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "AGI Group Holdings LP - A2 Units Emerald JV LP"
+            },
+            "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "instrument": null,
+            "tail": "A2 Units Emerald JV LP",
             "refusal": "tail_is_name"
           },
           {
@@ -2367,9 +2465,63 @@
             "row": {
               "investments": "Foo (Bar - Class A Units)"
             },
-            "issuer": "Foo (Bar - Class A Units)",
+            "issuer": "Foo (Bar)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)"
+            },
+            "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+            "instrument": "Class A Common Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A) Units"
+            },
+            "issuer": "Foo (Bar - Class A) Units",
+            "instrument": null,
+            "tail": "Class A) Units",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Class A Units)"
+            },
+            "issuer": "Foo - Class A Units)",
             "instrument": null,
             "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Common Cause Inc.)"
+            },
+            "issuer": "Foo (Bar - Common Cause Inc.)",
+            "instrument": null,
+            "tail": "Common Cause Inc.)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Mezzanine Tranche)"
+            },
+            "issuer": "Foo (Bar - Mezzanine Tranche)",
+            "instrument": null,
+            "tail": "Mezzanine Tranche)",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "AGI Group Holdings LP - A2 Units Emerald JV LP"
+            },
+            "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "instrument": null,
+            "tail": "A2 Units Emerald JV LP",
             "refusal": "tail_is_name"
           },
           {
@@ -2470,9 +2622,63 @@
             "row": {
               "investments": "Foo (Bar - Class A Units)"
             },
-            "issuer": "Foo (Bar - Class A Units)",
+            "issuer": "Foo (Bar)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)"
+            },
+            "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+            "instrument": "Class A Common Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A) Units"
+            },
+            "issuer": "Foo (Bar - Class A) Units",
+            "instrument": null,
+            "tail": "Class A) Units",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Class A Units)"
+            },
+            "issuer": "Foo - Class A Units)",
             "instrument": null,
             "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Common Cause Inc.)"
+            },
+            "issuer": "Foo (Bar - Common Cause Inc.)",
+            "instrument": null,
+            "tail": "Common Cause Inc.)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Mezzanine Tranche)"
+            },
+            "issuer": "Foo (Bar - Mezzanine Tranche)",
+            "instrument": null,
+            "tail": "Mezzanine Tranche)",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "AGI Group Holdings LP - A2 Units Emerald JV LP"
+            },
+            "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "instrument": null,
+            "tail": "A2 Units Emerald JV LP",
             "refusal": "tail_is_name"
           },
           {
@@ -2573,9 +2779,63 @@
             "row": {
               "investments": "Foo (Bar - Class A Units)"
             },
-            "issuer": "Foo (Bar - Class A Units)",
+            "issuer": "Foo (Bar)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)"
+            },
+            "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+            "instrument": "Class A Common Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A) Units"
+            },
+            "issuer": "Foo (Bar - Class A) Units",
+            "instrument": null,
+            "tail": "Class A) Units",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Class A Units)"
+            },
+            "issuer": "Foo - Class A Units)",
             "instrument": null,
             "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Common Cause Inc.)"
+            },
+            "issuer": "Foo (Bar - Common Cause Inc.)",
+            "instrument": null,
+            "tail": "Common Cause Inc.)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Mezzanine Tranche)"
+            },
+            "issuer": "Foo (Bar - Mezzanine Tranche)",
+            "instrument": null,
+            "tail": "Mezzanine Tranche)",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "AGI Group Holdings LP - A2 Units Emerald JV LP"
+            },
+            "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "instrument": null,
+            "tail": "A2 Units Emerald JV LP",
             "refusal": "tail_is_name"
           },
           {
@@ -2676,9 +2936,63 @@
             "row": {
               "investments": "Foo (Bar - Class A Units)"
             },
-            "issuer": "Foo (Bar - Class A Units)",
+            "issuer": "Foo (Bar)",
+            "instrument": "Class A Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)"
+            },
+            "issuer": "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)",
+            "instrument": "Class A Common Units",
+            "tail": null,
+            "refusal": null
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Class A) Units"
+            },
+            "issuer": "Foo (Bar - Class A) Units",
+            "instrument": null,
+            "tail": "Class A) Units",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo - Class A Units)"
+            },
+            "issuer": "Foo - Class A Units)",
             "instrument": null,
             "tail": "Class A Units)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Common Cause Inc.)"
+            },
+            "issuer": "Foo (Bar - Common Cause Inc.)",
+            "instrument": null,
+            "tail": "Common Cause Inc.)",
+            "refusal": "tail_is_name"
+          },
+          {
+            "row": {
+              "investments": "Foo (Bar - Mezzanine Tranche)"
+            },
+            "issuer": "Foo (Bar - Mezzanine Tranche)",
+            "instrument": null,
+            "tail": "Mezzanine Tranche)",
+            "refusal": "no_instrument_word"
+          },
+          {
+            "row": {
+              "investments": "AGI Group Holdings LP - A2 Units Emerald JV LP"
+            },
+            "issuer": "AGI Group Holdings LP - A2 Units Emerald JV LP",
+            "instrument": null,
+            "tail": "A2 Units Emerald JV LP",
             "refusal": "tail_is_name"
           },
           {

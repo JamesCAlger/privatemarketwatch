@@ -113,8 +113,20 @@ BC_CASES = [
              refusal="no_instrument_word"),
     # a company name that holds a list word after the dash but ends in a legal form (the tail_is_name pattern refuses it):
     cut_case("Foo - Common Cause Inc.", "Foo - Common Cause Inc.", tail="Common Cause Inc.", refusal="tail_is_name"),
-    # a separator inside a bracket: the tail has a closing bracket and no opening one:
-    cut_case("Foo (Bar - Class A Units)", "Foo (Bar - Class A Units)", tail="Class A Units)", refusal="tail_is_name"),
+    # the bracket guard (L11 A1): the separator sits inside a bracket the head opened and the tail's one bracket is its last character:
+    # cut, and the bracket goes back to the issuer (the published issuer is not a verbatim slice of the cell)
+    cut_case("Foo (Bar - Class A Units)", "Foo (Bar)", "Class A Units"),
+    cut_case("GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)",
+             "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)", "Class A Common Units"),
+    # FALSE POSITIVES of the bracket guard, each stays refused: the tail's bracket is not its last character; the bracket was not opened in
+    # the head; the tail without the bracket ends in a legal form; the tail without the bracket holds no instrument word
+    cut_case("Foo (Bar - Class A) Units", "Foo (Bar - Class A) Units", tail="Class A) Units", refusal="tail_is_name"),
+    cut_case("Foo - Class A Units)", "Foo - Class A Units)", tail="Class A Units)", refusal="tail_is_name"),
+    cut_case("Foo (Bar - Common Cause Inc.)", "Foo (Bar - Common Cause Inc.)", tail="Common Cause Inc.)", refusal="tail_is_name"),
+    cut_case("Foo (Bar - Mezzanine Tranche)", "Foo (Bar - Mezzanine Tranche)", tail="Mezzanine Tranche)", refusal="no_instrument_word"),
+    # KNOWN WRONG NON-CUT (a limit, not a pass): a real instrument that ends in a legal form stays refused
+    cut_case("AGI Group Holdings LP - A2 Units Emerald JV LP", "AGI Group Holdings LP - A2 Units Emerald JV LP",
+             tail="A2 Units Emerald JV LP", refusal="tail_is_name"),
     # an instrument with none of the list words: kept in the issuer, held beside it:
     cut_case("Foo - Mezzanine Tranche", "Foo - Mezzanine Tranche", tail="Mezzanine Tranche",
              refusal="no_instrument_word"),

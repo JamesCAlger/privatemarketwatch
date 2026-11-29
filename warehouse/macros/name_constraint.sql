@@ -13,10 +13,15 @@
 #}
 {% macro label_part_rebuild_all() %}
 {% set lab_sql %}
+    -- L11 A1: a label whose cut moved a closing bracket back to the issuer (int_label_part.moved_bracket) leaves that bracket in the text after the
+    -- instrument; it is allowed in the gaps and the tail of THAT label only (the part texts stay verbatim slices of the label)
     select r.accession, r.context_id, r.label
-        , coalesce(from_json(json_extract(s.parameter, '$.separators'), '["VARCHAR"]'), []::VARCHAR[]) as separators
+        , list_concat(coalesce(from_json(json_extract(s.parameter, '$.separators'), '["VARCHAR"]'), []::VARCHAR[])
+                      , case when m.moved is not null then [m.moved] else []::VARCHAR[] end) as separators
     from {{ ref('int_label_read') }} r
     left join {{ ref('stg_reading_rule') }} s on s.rule_id = r.rule_id and s.action = 'label_split'
+    left join (select accession, context_id, max(moved_bracket) as moved from {{ ref('int_label_part') }} group by 1, 2) m
+        on m.accession = r.accession and m.context_id = r.context_id
 {% endset %}
 {% set parts_sql %}
     select p.accession, p.context_id, p.part, p.text, p.part_start, p.part_end

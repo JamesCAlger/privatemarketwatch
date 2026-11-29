@@ -241,7 +241,7 @@ unit_tests:
       - input: ref('int_text_name_read')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, null::integer as level, value, source, 'r1' as rule_id, 'checked' as grade
+          select 'A' as accession, false as bracket_moved, ctx as context_id, part, null::integer as level, value, source, 'r1' as rule_id, 'checked' as grade
           from (values
             ('c1', 'issuer', 'Acme', 'page'), ('c2', 'issuer', 'Page Co', 'page'), ('c5', 'issuer', 'Gone Co', 'page'),
             ('c6', 'issuer', 'Six Co', 'label'), ('c7', 'issuer', 'Seven Co', 'page'), ('c8', 'issuer', 'Eight Co', 'page'), ('c9', 'issuer', 'Page Nine', 'page'),

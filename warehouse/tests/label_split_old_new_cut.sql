@@ -19,6 +19,10 @@
 --   old_dash_cut_new_guard_refuses_tail_is_name  the same, but the tail holds an instrument word and ends a company name (the rule's
 --                                     cut.tail_is_name). KNOWN WRONG NON-CUT inside it: a real instrument ending in a legal form ("A2
 --                                     Units Emerald JV LP") is refused too (229 contexts, all unpublished; case in int_label_split_cases)
+--   old_cut_unbalanced_bracket        (L11 A1) the old cut at ' - ' splits inside a bracket, so the old issuer lacks the closing bracket and the old
+--                                     instrument ends with it ("A (B" and "Class A Units)"); the new cut (the bracket guard) puts the bracket back
+--                                     to the issuer: int_label_part keeps the issuer as the label's verbatim slice ("A (B", moved_bracket ')') and the
+--                                     instrument without the bracket ("Class A Units"). Same issuer slice, the old instrument is the new one plus ')'.
 --   old_first_dash_new_last_dash      (ruling 22) the core holds two or more ' - ': the old cut is at the first, the new at the last
 --   number_before_dash_kept           the old strip removed a number before ' - '; int_label locates a trailing number only
 -- NOT COMPARED (what RE2 cannot run), two funds, every context of each (counts 2026-11-28, scripts/text/q_l2f_old_new_reason.sql,
@@ -114,6 +118,10 @@ with w as (
                  and strpos(coalesce(seps, ''), ' - ') > 0 and cut_words is not null and regexp_matches(last_tail, cut_words)
                  and cut_tail_is_name is not null and regexp_matches(last_tail, cut_tail_is_name)
                 then 'old_dash_cut_new_guard_refuses_tail_is_name'
+            -- stated cause 2b2 (L11 A1): the old cut split inside a bracket and the new cut moved the closing bracket back to the issuer
+            when branch = 'dash' and old_instr is not null and new_instr is not null
+                 and new_issuer = old_issuer and old_instr = new_instr || ')'
+                then 'old_cut_unbalanced_bracket'
             -- stated cause 2c (ruling 22): the core holds two or more ' - '; the old cut is at the first, the new cut at the last
             when branch = 'dash' and old_instr is not null and new_instr is not null and len(string_split(c, ' - ')) >= 3
                  and old_issuer is distinct from new_issuer

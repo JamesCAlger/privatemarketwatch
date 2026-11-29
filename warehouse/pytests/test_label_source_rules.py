@@ -158,8 +158,19 @@ def test_adjacent_dates_other_signatures_and_other_funds_are_allowed():
     # a company name that holds a list word after the dash and ends in a legal form
     ("Foo - Common Cause Inc.", "Foo - Common Cause Inc.", None, "tail_is_name", "Common Cause Inc."),
     ("Foo - Class A Holdings L.P.", "Foo - Class A Holdings L.P.", None, "tail_is_name", "Class A Holdings L.P."),
-    # a separator inside a bracket
-    ("Foo (Bar - Class A Units)", "Foo (Bar - Class A Units)", None, "tail_is_name", "Class A Units)"),
+    # the bracket guard (L11 A1): a separator inside a bracket the head opened, the tail's one bracket its last character: cut, the bracket
+    # goes back to the issuer
+    ("Foo (Bar - Class A Units)", "Foo (Bar)", "Class A Units", None, None),
+    ("GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)",
+     "GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)", "Class A Common Units", None, None),
+    # FALSE POSITIVES of the bracket guard, each stays refused with the tail held: the bracket is not the tail's last character; it was not
+    # opened in the head; the tail has a second bracket; the tail ends in a legal form; the tail holds no instrument word; a real
+    # instrument that ends in a legal form (a known wrong non-cut)
+    ("Foo (Bar - Class A) Units", "Foo (Bar - Class A) Units", None, "tail_is_name", "Class A) Units"),
+    ("Foo - Class A Units)", "Foo - Class A Units)", None, "tail_is_name", "Class A Units)"),
+    ("Foo (Bar - Common Cause Inc.)", "Foo (Bar - Common Cause Inc.)", None, "tail_is_name", "Common Cause Inc.)"),
+    ("Foo (Bar - Mezzanine Tranche)", "Foo (Bar - Mezzanine Tranche)", None, "no_instrument_word", "Mezzanine Tranche)"),
+    ("Foo (Bar) - Class A Units", "Foo (Bar)", "Class A Units", None, None),
     # an instrument with none of the list words: stays in the issuer, the tail is held
     ("Foo - Mezzanine Tranche", "Foo - Mezzanine Tranche", None, "no_instrument_word", "Mezzanine Tranche"),
     # a dash with nothing after it, no dash, a hyphen that is not the separator

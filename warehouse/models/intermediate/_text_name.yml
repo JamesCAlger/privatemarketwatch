@@ -162,7 +162,7 @@ unit_tests:
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
                  null::varchar as instrument_text, null::varchar as cell_instrument_tail, 'pr1' as rule_id, g as grade
           from (values
             ('a1', 'Kaseya, Inc.', 'untested'), ('a2', 'Acme Corp', 'untested'), ('a3', 'Foo Holdings', 'untested'),
@@ -197,7 +197,7 @@ unit_tests:
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, pt as part, null::integer as level, tx as text, rid as rule_id,
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, pt as part, null::integer as level, tx as text, rid as rule_id,
                  'untested' as grade
           from (values
             ('a1', 'issuer', 'Kaseya, Inc.', 'lr1'), ('a2', 'issuer', 'Acme Corp | Non-Affiliated Issuer', 'lr1'),
@@ -246,7 +246,7 @@ unit_tests:
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
                  ins as instrument_text, null::varchar as cell_instrument_tail, rid as rule_id, 'untested' as grade
           from (values ('u1', 'Acme Corp', 'First lien', 'pr1'), ('u2', 'Beta Corp', 'Term loan', 'pr1'),
                        ('u4', 'Delta Corp', null, 'pr1'), ('w1', 'Omega Corp', null, 'pr2'),
@@ -274,7 +274,7 @@ unit_tests:
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
                  'untested' as grade
           from (values ('u1', 'issuer', 'Acme Corp'), ('u1', 'instrument_text', 'Second lien'), ('u2', 'issuer', 'Beta Corp'),
                        ('u3', 'issuer', 'Label Only Corp'), ('u4', 'issuer', 'Delta Corp'), ('u4', 'instrument_text', 'Term loan'),
@@ -310,7 +310,7 @@ unit_tests:
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
                  ins as instrument_text, tail as cell_instrument_tail, rid as rule_id, 'untested' as grade
           from (values ('u4', 'Delta Corp', null, null, 'pr1'), ('w1', 'Omega Corp', null, null, 'pr2'),
                        ('w2', 'Sigma Corp', 'Class A Units', null, 'pr2'), ('w3', 'Cadence - Southwick, Inc.', null, 'Southwick, Inc.', 'pr2'),
@@ -336,7 +336,7 @@ unit_tests:
       - input: ref('int_label_part')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
                  'untested' as grade
           from (values ('u4', 'issuer', 'Delta Corp'), ('u4', 'instrument_text', 'Term loan'),
                        ('w1', 'issuer', 'Omega Corp'), ('w1', 'instrument_text', 'Second lien'),

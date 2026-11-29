@@ -1,4 +1,4 @@
--- Text slice L task L3: the real label_split rules (stg_reading_rule, from the wrapper copies) on 18 labels (invented, and one real known-wrong case), to
+-- Text slice L task L3: the real label_split rules (stg_reading_rule, from the wrapper copies) on 22 labels (invented, and one real known-wrong case), to
 -- show what they cut and what they do not. A rule is named by its format and first date (no fund is named in a test):
 -- 'comma' from 2022-09-30 (the one whose instrument must hold an instrument word), 'comma' from 2023-03-31 (instrument
 -- starts with a listed word, optional), 'whole_or_dash' from 2022-09-30 and from 2023-03-31, 'marker_or_lien' from
@@ -36,6 +36,12 @@ with expected as (
         -- Emerald JV LP") is refused by tail_is_name, so the whole label stays the issuer. Measured 229 such contexts of one rule, all
         -- unpublished, 0 published (scripts/text/q_lf_label_refusals.sql). The row asserts the wrong reading so that a change shows.
         ('whole_or_dash', date '2022-09-30', 'AGI Group Holdings LP - A2 Units Emerald JV LP', true, 'AGI Group Holdings LP - A2 Units Emerald JV LP', null),
+        -- the bracket guard (L11 A1): a separator inside a bracket the head opened, the tail's one bracket its last character: cut, the bracket goes
+        -- back to the issuer. FALSE POSITIVES, each stays whole: the bracket is not the tail's end; it is not opened in the head; no instrument word
+        ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Class A Units)', true, 'Foo (Bar)', 'Class A Units'),
+        ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Class A) Units', true, 'Foo (Bar - Class A) Units', null),
+        ('whole_or_dash', date '2023-03-31', 'Foo - Class A Units)', true, 'Foo - Class A Units)', null),
+        ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Mezzanine Tranche)', true, 'Foo (Bar - Mezzanine Tranche)', null),
         ('marker_or_lien', date '2023-03-31', 'Software', false, null, null),
         ('marker_or_lien', date '2023-03-31', 'Software Avetta Artifact Bidco, Inc.', false, null, null)
     ) t(fmt, valid_from, label, fits, issuer, instrument)

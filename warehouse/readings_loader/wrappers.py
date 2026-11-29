@@ -284,7 +284,11 @@ _SOURCE_CARRY = ("nearest_issuer_row", "none")
 
 def _source_cut(cut, text):
     """(issuer, instrument, refusal, tail) the cut reads from a cell text (marks are not handled here). With no separator:
-    (text, None, None, None). Refused: (text, None, reason, tail). Cut: (head, tail, None, None)."""
+    (text, None, None, None). Refused: (text, None, reason, tail). Cut: (head, tail, None, None).
+    Bracket guard (L11 A1; the same rule as macro label_dash_cut and int_page_name_cell): a tail that tail_is_name refuses only because
+    the separator sat inside a bracket is cut anyway when the tail ends in ')', holds no other bracket, the head holds more '(' than ')',
+    and the tail without the bracket holds an instrument word and does not match tail_is_name. The bracket goes back to the issuer:
+    "A (B - Class A Units)" is (issuer "A (B)", instrument "Class A Units"); the issuer is then not a verbatim slice of the text."""
     parts = text.split(cut["separator"])
     if len(parts) == 1:
         return text, None, None, None
@@ -292,10 +296,16 @@ def _source_cut(cut, text):
         head, tail = cut["separator"].join(parts[:-1]).strip(), parts[-1].strip()
     else:
         head, tail = parts[0].strip(), cut["separator"].join(parts[1:]).strip()
+    inner = tail[:-1].strip() if tail.endswith(")") else None
+    moved = (bool(head) and inner and "(" not in inner and ")" not in inner and head.count("(") > head.count(")")
+             and re.search(cut["instrument_words"], inner, re.I)
+             and not (cut["tail_is_name"] and re.search(cut["tail_is_name"], inner, re.I)))
     if not head or not tail:
         refusal = "empty_part"
     elif not re.search(cut["instrument_words"], tail, re.I):
         refusal = "no_instrument_word"
+    elif moved:
+        return head + ")", inner, None, None
     elif cut["tail_is_name"] and re.search(cut["tail_is_name"], tail, re.I):
         refusal = "tail_is_name"
     else:

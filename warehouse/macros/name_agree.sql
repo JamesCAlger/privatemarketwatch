@@ -50,8 +50,11 @@ end
 {% set mark = name_mark_pattern() %}
 select
     p.accession, p.context_id, l.cik, l.report_date, p.part, p.level, p.rule_id, p.grade
-    , nullif({{ name_norm("case when p.text = l.label then r.core else p.text end", mark) }}, '') as text
+    -- L11 A1: an issuer whose cut moved a closing bracket back (int_label_part.moved_bracket) is published with it; the part's own text is the
+    -- verbatim slice of the label, the bracket is put back here
+    , nullif({{ name_norm("case when p.text = l.label then r.core when p.part = 'issuer' then p.text || coalesce(p.moved_bracket, '') else p.text end", mark) }}, '') as text
     , pc.accession is not null as is_published
+    , p.moved_bracket is not null as bracket_moved
 from {{ ref('int_label_part') }} p
 join {{ ref('int_label_read') }} r on r.accession = p.accession and r.context_id = p.context_id
 join {{ ref('int_label') }} l on l.accession = p.accession and l.context_id = p.context_id
@@ -86,6 +89,7 @@ select c.accession, c.context_id, c.cik, c.report_date, c.is_published, 'issuer'
     , pc.rule_id as page_rule_id, pc.grade as page_grade
     , lp.text as label_value, lp.rule_id as label_rule_id
     , false as page_rule_no_instrument, null::varchar as cell_tail
+    , coalesce(pc.bracket_moved, false) as page_bracket_moved, coalesce(lp.bracket_moved, false) as label_bracket_moved
 from ctx_one c
 left join pc on pc.accession = c.accession and pc.context_id = c.context_id
 left join lpart lp on lp.accession = c.accession and lp.context_id = c.context_id and lp.part = 'issuer'
@@ -95,6 +99,7 @@ select c.accession, c.context_id, c.cik, c.report_date, c.is_published, 'instrum
     , pc.rule_id, pc.grade
     , lp.text, lp.rule_id
     , coalesce(pc.no_instrument_column, false), nullif({{ name_norm('pc.cell_instrument_tail', mark) }}, '')
+    , coalesce(pc.bracket_moved, false), coalesce(lp.bracket_moved, false)
 from ctx_one c
 left join pc on pc.accession = c.accession and pc.context_id = c.context_id
 left join lpart lp on lp.accession = c.accession and lp.context_id = c.context_id and lp.part = 'instrument_text'

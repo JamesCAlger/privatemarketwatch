@@ -61,7 +61,10 @@ from {{ ref('int_page_name_cell') }} n
 join {{ ref('int_page_name_rule') }} r on r.rule_id = n.rule_id
 cross join (select pattern from {{ ref('page_name_mark_pattern') }} where pattern_id = 'footnote_digit_mark') m
 where n.instrument_cut = 'cut'
-  and regexp_replace(regexp_replace(n.issuer_text || r.cut_separator || n.instrument_text, m.pattern, '', 'g'), '\s+', ' ', 'g')
+  -- a cut that moved a closing bracket back (L11 A1) puts it after the instrument again to rebuild the cell
+  and regexp_replace(regexp_replace(
+          case when n.bracket_moved then left(n.issuer_text, length(n.issuer_text) - 1) || r.cut_separator || n.instrument_text || ')'
+               else n.issuer_text || r.cut_separator || n.instrument_text end, m.pattern, '', 'g'), '\s+', ' ', 'g')
       is distinct from (
           select trim(regexp_replace(regexp_replace(string_agg(cc.text, ' ' order by cc.col_start), m.pattern, '', 'g'), '\s+', ' ', 'g'))
           from {{ ref('int_page_cell_column') }} cc
@@ -75,6 +78,10 @@ where n.instrument_cut = 'cut'
   and (trim(n.issuer_text) = '' or trim(n.instrument_text) = ''
        or not regexp_matches(n.instrument_text, r.cut_words)
        or regexp_matches(n.instrument_text, r.cut_tail_is_name))
+union all
+select accession, context_id, 'bracket moved without a cut or without a closing bracket'
+from {{ ref('int_page_name_cell') }}
+where bracket_moved and (instrument_cut is distinct from 'cut' or not ends_with(issuer_text, ')'))
 union all
 select accession, context_id, 'instrument not cut'
 from {{ ref('int_page_name_cell') }}

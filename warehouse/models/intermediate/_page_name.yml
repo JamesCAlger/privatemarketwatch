@@ -189,7 +189,12 @@ unit_tests:
       E (3)": the marks that end the head and the tail go. FALSE POSITIVES and refusals, each keeping the whole cell as the issuer
       and the text after the separator held in cell_instrument_tail: q2 "Cadence - Southwick, Inc." (no instrument word:
       no_instrument_word); q5 "Foo - Common Cause Inc." (a list word, but the tail ends in a legal form: tail_is_name); q6 "Foo (Bar
-      - Class A Units)" (the separator inside a bracket, the tail has a closing bracket only: tail_is_name); q7 "Foo - Mezzanine
+      - Class A Units)" (L11 A1, the bracket guard: the separator sits inside a bracket the head opened and the tail's one bracket is
+      its last character: cut, issuer "Foo (Bar)", instrument "Class A Units", bracket_moved true); FALSE POSITIVES of the guard, all
+      refused: q11 "Foo (Bar - Class A) Units" (the bracket is not the tail's last character), q12 "Foo - Class A Units)" (not opened in
+      the head), q13 "Foo (Bar - Common Cause Inc.)" (the tail ends in a legal form), q14 "Foo (Bar - Mezzanine Tranche)" (no instrument
+      word), q15 "AGI Group Holdings LP - A2 Units Emerald JV LP" (a known wrong non-cut: a real instrument ending in a legal form); q16
+      "Foo (Bar) - Class A Units" has a balanced head and is cut as before (bracket_moved false); q7 "Foo - Mezzanine
       Tranche" (an instrument with none of the list words: stays in the issuer, tail held). q4 "Kaseya,   Inc." has no separator
       (white space collapsed). q10 "Foo - Common Cause" is a KNOWN WRONG CUT: a company name with a list word and no legal form
       is cut (issuer "Foo", instrument "Common Cause"); the test states the limit, it does not excuse it.
@@ -205,7 +210,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '2' as cik, date '2026-03-31' as report_date, true as is_published,
                  'one_row' as placement_status, ri as row_index, 1 as table_index
           from (values ('q1', 5), ('q2', 6), ('q3', 7), ('q4', 8), ('q5', 9), ('q6', 10), ('q7', 11), ('q8', 12), ('q9', 13),
-                       ('q10', 14)) t(ctx, ri)
+                       ('q10', 14), ('q11', 15), ('q12', 16), ('q13', 17), ('q14', 18), ('q15', 19), ('q16', 20)) t(ctx, ri)
       - input: ref('int_page_schedule')
         format: sql
         rows: |
@@ -229,7 +234,10 @@ unit_tests:
             (7, 'Foo - Class A Units'), (8, 'Kaseya,   Inc.'), (9, 'Foo - Common Cause Inc.'),
             (10, 'Foo (Bar - Class A Units)'), (11, 'Foo - Mezzanine Tranche'),
             (12, 'Box, LLC - (BP Alpha, L.P.) - Class A Units'), (13, '720 East CLO V Ltd (5)(7) - Class E (3)'),
-            (14, 'Foo - Common Cause')
+            (14, 'Foo - Common Cause'),
+            (15, 'Foo (Bar - Class A) Units'), (16, 'Foo - Class A Units)'), (17, 'Foo (Bar - Common Cause Inc.)'),
+            (18, 'Foo (Bar - Mezzanine Tranche)'), (19, 'AGI Group Holdings LP - A2 Units Emerald JV LP'),
+            (20, 'Foo (Bar) - Class A Units')
           ) t(ri, txt)
       - input: ref('int_position_heading')
         format: sql
@@ -237,13 +245,19 @@ unit_tests:
           select 'Z' as accession, 'z' as context_id, true as is_published, 0 as heading_level, 'z' as text where false
     expect:
       rows:
-        - {context_id: q1, issuer_text: "Azalea Parent Corp", instrument_text: "Series A Preferred Shares", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2}
-        - {context_id: q2, issuer_text: "Cadence - Southwick, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Southwick, Inc.", cell_has_separator: true, rule_id: r2}
-        - {context_id: q3, issuer_text: "Foo", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2}
-        - {context_id: q4, issuer_text: "Kaseya, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2}
-        - {context_id: q5, issuer_text: "Foo - Common Cause Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Common Cause Inc.", cell_has_separator: true, rule_id: r2}
-        - {context_id: q6, issuer_text: "Foo (Bar - Class A Units)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Class A Units)", cell_has_separator: true, rule_id: r2}
-        - {context_id: q7, issuer_text: "Foo - Mezzanine Tranche", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche", cell_has_separator: true, rule_id: r2}
-        - {context_id: q8, issuer_text: "Box, LLC - (BP Alpha, L.P.)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2}
-        - {context_id: q9, issuer_text: "720 East CLO V Ltd", instrument_text: "Class E", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2}
-        - {context_id: q10, issuer_text: "Foo", instrument_text: "Common Cause", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2}
+        - {context_id: q1, issuer_text: "Azalea Parent Corp", instrument_text: "Series A Preferred Shares", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q2, issuer_text: "Cadence - Southwick, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Southwick, Inc.", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q3, issuer_text: "Foo", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q4, issuer_text: "Kaseya, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2, bracket_moved: false}
+        - {context_id: q5, issuer_text: "Foo - Common Cause Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Common Cause Inc.", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q6, issuer_text: "Foo (Bar)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: true}
+        - {context_id: q11, issuer_text: "Foo (Bar - Class A) Units", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Class A) Units", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q12, issuer_text: "Foo - Class A Units)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Class A Units)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q13, issuer_text: "Foo (Bar - Common Cause Inc.)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Common Cause Inc.)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q14, issuer_text: "Foo (Bar - Mezzanine Tranche)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q15, issuer_text: "AGI Group Holdings LP - A2 Units Emerald JV LP", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "A2 Units Emerald JV LP", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q16, issuer_text: "Foo (Bar)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q7, issuer_text: "Foo - Mezzanine Tranche", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q8, issuer_text: "Box, LLC - (BP Alpha, L.P.)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q9, issuer_text: "720 East CLO V Ltd", instrument_text: "Class E", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q10, issuer_text: "Foo", instrument_text: "Common Cause", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}

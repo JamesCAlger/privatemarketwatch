@@ -22,6 +22,9 @@
 --                  (int_correction_name; one per correction): instrument_withheld, page_rule_gives_no_instrument, label_text_over_page
 --                  (the corrected text is the label's spelling over a different printed value). A reader of the published value sees
 --                  the class here. The reason changes no value.
+-- bracket_moved   (L11 A1) true where the published value is the read's and the read's cut moved a closing bracket from the tail back to
+--                  the issuer ("A (B - Class A Units)" is issuer "A (B)"): the value is then not a verbatim slice of the printed cell or the
+--                  label. False where a correction set or withdrew the value.
 -- correction_id, correction_store, correction_note   the correction that set the value (two applied corrections of one name set one
 --                  value, the screen rejects different ones: the one from row_corrections_by_context wins, then the lowest id) and
 --                  its own reason text
@@ -61,7 +64,7 @@ with position as (
 )
 
 , read as (
-    select accession, context_id, part as field, value, source, rule_id, grade
+    select accession, context_id, part as field, value, source, rule_id, grade, bracket_moved
     from {{ ref('int_text_name_read') }}
     where part in ('issuer', 'instrument_text') and level is null
 )
@@ -113,6 +116,7 @@ with position as (
         , r.source as source_read
         , r.rule_id as rule_id_read
         , r.grade as grade_read
+        , r.bracket_moved as bracket_moved_read
         , case when lo.outcome = 'unparsed' then lo.unparsed_reason end as label_unparsed_reason
         , o.correction_id
         , o.is_withdrawal
@@ -140,6 +144,7 @@ select
     , d.source_read
     , d.rule_id_read
     , d.grade_read
+    , coalesce(d.bracket_moved_read, false) and d.correction_id is null as bracket_moved
     , case
         when d.correction_id is null then d.value_read
         when d.is_withdrawal then null

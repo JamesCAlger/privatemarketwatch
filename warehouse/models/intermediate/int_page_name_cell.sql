@@ -36,6 +36,10 @@
 --                               after the separator is kept in cell_instrument_tail with the reason cut_refusal (empty_part,
 --                               no_instrument_word, tail_is_name). Nothing printed is dropped.
 --                no_separator   the cell holds no separator
+-- bracket_moved  (L11 A1) true where the cut moved a closing bracket from the end of the tail back to the issuer, so issuer_text is not a
+--                verbatim slice of the cell: "A (B - Class A Units)" is issuer "A (B)", instrument "Class A Units". The guard: the tail's one
+--                bracket is its last character and closes a bracket the head opened; the tail without it holds an instrument word and does
+--                not end in a legal form (macro label_dash_cut states it, the loader's _source_cut restates it). Otherwise false.
 -- cell_has_separator  the issuer cell holds the rule's separator.
 -- heading_text_0 to _3  the heading texts above the position by level, copied from int_position_heading; no meaning is decided.
 -- rule_id, grade the label_source rule that read the position and its grade; both null where no rule applies.
@@ -182,17 +186,34 @@ with mark as (
     from pieces p cross join mark m
 )
 
+, moved as (
+    -- L11 A1, the bracket guard (macro label_dash_cut says it in full): the tail's one bracket is its last character and closes a bracket
+    -- the head opened, the tail without it holds an instrument word and does not end a company name: cut, the bracket goes back to the issuer
+    select
+        c.*
+        , coalesce(
+            c.has_own and c.cut_separator is not null and c.cell_has_separator and c.head <> '' and c.tail like '%)'
+            and trim(left(c.tail, length(c.tail) - 1)) <> ''
+            and not contains(left(c.tail, length(c.tail) - 1), '(') and not contains(left(c.tail, length(c.tail) - 1), ')')
+            and length(c.head) - length(replace(c.head, '(', '')) > length(c.head) - length(replace(c.head, ')', ''))
+            and regexp_matches(trim(left(c.tail, length(c.tail) - 1)), c.cut_words)
+            and not (c.cut_tail_is_name is not null and regexp_matches(trim(left(c.tail, length(c.tail) - 1)), c.cut_tail_is_name))
+          , false) as bracket_moved
+    from cleaned c
+)
+
 , decided as (
     select
         c.*
+        , case when c.bracket_moved then trim(left(c.tail, length(c.tail) - 1)) else c.tail end as tail_pub
         , case
             when not c.has_own or c.cut_separator is null then null
             when not c.cell_has_separator then null
             when c.head = '' or c.tail = '' then 'empty_part'
             when not regexp_matches(c.tail, c.cut_words) then 'no_instrument_word'
-            when c.cut_tail_is_name is not null and regexp_matches(c.tail, c.cut_tail_is_name) then 'tail_is_name'
+            when c.cut_tail_is_name is not null and regexp_matches(c.tail, c.cut_tail_is_name) and not c.bracket_moved then 'tail_is_name'
         end as cut_refusal
-    from cleaned c
+    from moved c
 )
 
 select
@@ -206,7 +227,8 @@ select
     , d.schedule_seq
     , case
         when d.rule_id is null or d.placement_status <> 'one_row' then null
-        when d.has_own then case when d.cell_has_separator and d.cut_refusal is null then d.head else d.own_issuer end
+        when d.has_own then case when d.cell_has_separator and d.cut_refusal is null
+                                 then d.head || case when d.bracket_moved then ')' else '' end else d.own_issuer end
         when d.carry = 'nearest_issuer_row' and d.above_issuer is not null and d.above_facts > 0 then d.above_issuer
     end as issuer_text
     , case
@@ -234,7 +256,7 @@ select
            then d.above_issuer end as refused_carry_text
     , case
         when d.rule_id is null or d.placement_status <> 'one_row' then null
-        when d.has_own and d.cell_has_separator and d.cut_refusal is null then d.tail
+        when d.has_own and d.cell_has_separator and d.cut_refusal is null then d.tail_pub
         when d.instrument_column is not null and d.instrument_cell is not null
             and regexp_matches(d.instrument_cell, '[A-Za-z]') then d.instrument_cell
     end as instrument_text
@@ -251,6 +273,7 @@ select
         else 'refused'
     end as instrument_cut
     , d.cut_refusal
+    , d.bracket_moved
     , case when d.cut_refusal is not null then d.tail end as cell_instrument_tail
     , d.cell_has_separator
     , h.heading_text_0

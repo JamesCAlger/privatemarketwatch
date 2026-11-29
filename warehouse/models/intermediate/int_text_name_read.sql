@@ -22,6 +22,8 @@
 --                For the label-only parts: the part's own grade.
 --   status       agree | differ | page_only | label_only  (page_only: the label has no such part).
 --   difference_kind  where status is differ: case_only, punctuation_only, label_longer, page_longer, different.
+--   bracket_moved  (L11 A1) true where the published value is not a verbatim slice of its source text: the cut moved a closing bracket from the
+--                tail back to the issuer ("A (B - Class A Units)" is issuer "A (B)"). The page's flag where the value is the page's, else the label's.
 --   other_value, other_rule_id  the other source's value (normalised) and rule; null where it has none.
 --   is_published the context is a published position.
 -- Controller ruling 19 (owner Q8): where the page rule that read the position has NO instrument column, the instrument comes only from the
@@ -66,6 +68,7 @@ with src as (
         , case when comparison <> 'agree' then comparison end as difference_kind
         , case when page_value is not null then label_value else page_value end as other_value
         , case when page_value is not null then label_rule_id else page_rule_id end as other_rule_id
+        , case when page_value is not null then page_bracket_moved else label_bracket_moved end as bracket_moved
         , cik, report_date, is_published
     from compared
 )
@@ -73,6 +76,7 @@ with src as (
 , label_only as (
     select accession, context_id, part, level, text as value, 'label' as source, rule_id, grade
         , 'label_only' as status, null::varchar as difference_kind, null::varchar as other_value, null::varchar as other_rule_id
+        , false as bracket_moved
         , cik, report_date, is_published
     from lpart
     where part not in ('issuer', 'instrument_text') and text is not null

@@ -128,7 +128,17 @@ def _dash_cases():
         case("Cadence - Southwick, Inc.", issuer="Cadence - Southwick, Inc."),
         case("Foo - Mezzanine Tranche", issuer="Foo - Mezzanine Tranche"),
         case("Foo - Common Cause Inc.", issuer="Foo - Common Cause Inc."),
-        case("Foo (Bar - Class A Units)", issuer="Foo (Bar - Class A Units)"),
+        # the bracket guard (L11 A1): the closing bracket goes back to the issuer
+        case("Foo (Bar - Class A Units)", issuer="Foo (Bar)", instrument_text="Class A Units"),
+        case("GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP - Class A Common Units)",
+             issuer="GSO DL Co-Invest EIS LP (EIS Acquisition Holdings, LP)", instrument_text="Class A Common Units"),
+        # false positives of the bracket guard, each stays whole
+        case("Foo (Bar - Class A) Units", issuer="Foo (Bar - Class A) Units"),
+        case("Foo - Class A Units)", issuer="Foo - Class A Units)"),
+        case("Foo (Bar - Common Cause Inc.)", issuer="Foo (Bar - Common Cause Inc.)"),
+        case("Foo (Bar - Mezzanine Tranche)", issuer="Foo (Bar - Mezzanine Tranche)"),
+        # KNOWN WRONG NON-CUT (a limit, not a pass): a real instrument that ends in a legal form stays whole
+        case("AGI Group Holdings LP - A2 Units Emerald JV LP", issuer="AGI Group Holdings LP - A2 Units Emerald JV LP"),
         # KNOWN WRONG CUT (a limit, not a pass): a company name with a list word that does not end in a legal form is cut
         case("Foo - Common Cause", issuer="Foo", instrument_text="Common Cause"),
     ]

@@ -260,7 +260,8 @@ vars:
       old_dash_cut_new_keeps_whole: 40
     '0001803498':
       old_dash_cut_new_guard_refuses_no_instrument_word: 13
-      old_dash_cut_new_guard_refuses_tail_is_name: 271
+      old_cut_unbalanced_bracket: 42
+      old_dash_cut_new_guard_refuses_tail_is_name: 229
       old_first_dash_new_last_dash: 30
     '0001838126':
       number_before_dash_kept: 4
@@ -281,8 +282,8 @@ vars:
       issuer: {convention: 213, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 140, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 19, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 3, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 249, production_keeps_row_number_or_marker: 6724, warehouse_from_correction: 0}
     '0001803498':
-      issuer: {convention: 89, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 17, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 34, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 0, empty_in_production: 22, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 16, production_corrected: 0, production_cuts_where_page_rule_refuses: 22, production_instrument_is_withheld_label: 2, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 10, production_keeps_row_number_or_marker: 13, warehouse_from_correction: 0}
+      issuer: {convention: 111, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 17, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 34, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 22, empty_in_production: 22, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 16, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 2, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 10, production_keeps_row_number_or_marker: 13, warehouse_from_correction: 0}
     '0001812554':
       issuer: {convention: 121, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 9, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 5, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
@@ -292,6 +293,10 @@ vars:
     '0001838126':
       issuer: {convention: 129, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 1, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
+  # L11 A1 (2026-11-29): the bracket guard cuts the two BCRED cells the page rule used to refuse (22 positions); production's cut of them leaves
+  # the bracket on the instrument ("Class A Common Units)") and takes it from the issuer, so the pair is equal in the loose form (punctuation
+  # ignored): cause convention. BCRED issuer convention 89 -> 111, instrument convention 0 -> 22, production_cuts_where_page_rule_refuses 22 -> 0
+  # for both fields (the 22 above are the same positions). empty_in_production 22 for the instrument is unchanged.
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -546,7 +551,9 @@ vars:
     int_page_name_rule_covers_signature: 0
     # Fix round 1 (2026-11-28): refused cuts of the issuer cell, measured 59 (HPS 37 Cadence - Southwick, Inc., BCRED 22 separator inside a
     # bracket); and digit brackets left inside the page text, measured 0 (tests/baseline_int_page_name_cell_*.sql).
-    int_page_name_cell_cut_refused: 59
+    # L11 A1 (2026-11-29): the bracket guard cuts the 22 BCRED positions (two cells, 11 positions each, "(EIS Acquisition Holdings, LP - Class A Common
+    # Units)"); the 37 HPS "Cadence - Southwick, Inc." refusals stay. 59 -> 37.
+    int_page_name_cell_cut_refused: 37
     int_page_name_cell_mark_inside_text: 0
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
     # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
