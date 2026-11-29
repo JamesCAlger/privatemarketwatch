@@ -713,12 +713,12 @@ seeds:
                 values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
   - name: class_constraint
     description: >
-      Text slice C task C8 (2026-11-29): the constraints K1 to K10 between the class of a position and the numbers on its row, as
+      Text slice C task C8 (2026-11-29): the constraints K1 to K12 between the class of a position and the numbers on its row, as
       data (macro class_constraint_eval reads it; no class word is in a model or a macro). One row per constraint.
       kind: require (fails when none of the facts is on the row), forbid (fails when one of the facts is on the row, unless one of
       unless_facts is too), info (never fails: not_applicable, with a reason where a fact is on the row). applies_family /
       applies_category / except_category: the positions the constraint applies to (empty = any). facts, unless_facts: names from
-      principal, rate, spread, reference_rate, shares, no_lien, separated by semicolons. info_reason: the reason text (empty: the facts
+      principal, principal_nonzero, no_principal, rate, spread, reference_rate, shares, no_lien, separated by semicolons. Fix round 1: K11 and K12 (information), K4 fails only on a non-zero principal (pass_note_facts and pass_note give a pass the reason zero_principal), split_facts splits the reason of an information constraint by what else is on the row; except_category may list several categories (semicolons). info_reason: the reason text (empty: the facts
       found, joined by +). zero_rule: a row whose facts are all zero and whose fair value is not above zero fails with reason
       no_terms_fair_value_not_positive (ruling 29a of slice L, macro name_n6_result). Flags only: nothing blocks, nothing changes a value.
     config:
@@ -733,6 +733,9 @@ seeds:
         unless_facts: varchar
         info_reason: varchar
         zero_rule: boolean
+        pass_note_facts: varchar
+        pass_note: varchar
+        split_facts: varchar
     columns:
       - name: constraint_id
         data_tests: [unique, not_null]

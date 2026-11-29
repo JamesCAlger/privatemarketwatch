@@ -129,7 +129,7 @@ where constraint_name = '{{ name }}' and result = 'fail'
   one definition that constraints N6 and N7 (int_text_name_constraint) and K1 to K10 (int_text_class_constraint, text slice C task C8)
   share. Tagged: int_field_normalised, status normalised, value not null. Read: int_text_rate_read. A tagged or read ZERO counts as
   present (has_nonzero_fact tells a zero from a value). Columns: has_principal, has_rate, has_spread, has_nonzero_fact,
-  fair_value_not_positive (N6, N7; unchanged by C8), and for C8 has_shares (a tagged share count) and has_reference_rate (a read
+  fair_value_not_positive (N6, N7; unchanged by C8), and for C8 has_shares (a tagged share count), has_principal_nonzero (a tagged principal that is not zero, fix round 1) and has_reference_rate (a read
   reference rate). Never production.
 #}
 {% macro name_row_facts(pos) %}
@@ -141,6 +141,8 @@ with tag as (
             as tag_rate
         , bool_or(n.field = 'spread' and n.status = 'normalised' and n.value is not null) as tag_spread
         , bool_or(n.field = 'shares' and n.status = 'normalised' and n.value is not null) as tag_shares
+        , bool_or(n.field in ('principal_amount', 'principal_amount_usd') and n.status = 'normalised' and n.value is not null and n.value <> 0)
+            as tag_principal_nonzero
         , bool_or(n.field in ('principal_amount', 'principal_amount_usd', 'interest_rate', 'interest_rate_cash', 'pik_rate', 'spread')
                   and n.status = 'normalised' and n.value is not null and n.value <> 0) as tag_nonzero
         , max(n.value) filter (where n.field = 'fair_value' and n.status = 'normalised') as fair_value
@@ -159,6 +161,7 @@ select p.accession, p.context_id
         as has_nonzero_fact
     , coalesce(t.fair_value <= 0, false) as fair_value_not_positive
     , coalesce(t.tag_shares, false) as has_shares
+    , coalesce(t.tag_principal_nonzero, false) as has_principal_nonzero
     , coalesce(r.reference_rate is not null, false) as has_reference_rate
 from {{ pos }} p
 left join tag t on t.accession = p.accession and t.context_id = p.context_id

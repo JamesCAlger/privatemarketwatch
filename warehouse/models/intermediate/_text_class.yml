@@ -519,9 +519,9 @@ unit_tests:
         format: sql
         rows: |
           select * from (values
-            ('K1', 'debt carries debt terms', 'require', 'debt', null::varchar, null::varchar, 'principal;rate;spread', null::varchar, null::varchar, true),
-            ('K4', 'equity carries no principal', 'forbid', 'equity', null::varchar, null::varchar, 'principal', null::varchar, null::varchar, false))
-            t(constraint_id, in_words, kind, applies_family, applies_category, except_category, facts, unless_facts, info_reason, zero_rule)
+            ('K1', 'debt carries debt terms', 'require', 'debt', null::varchar, null::varchar, 'principal;rate;spread', null::varchar, null::varchar, true, null::varchar, null::varchar, null::varchar),
+            ('K4', 'equity carries no principal', 'forbid', 'equity', null::varchar, null::varchar, 'principal_nonzero', null::varchar, 'principal', false, 'principal', 'zero_principal', null::varchar))
+            t(constraint_id, in_words, kind, applies_family, applies_category, except_category, facts, unless_facts, info_reason, zero_rule, pass_note_facts, pass_note, split_facts)
       - input: ref('int_text_class_read')
         format: sql
         rows: |

@@ -1,4 +1,4 @@
--- Text slice C task C8 (2026-11-29): constraints K1 to K10 between the class of a position and the numbers on its row. FLAGS ONLY: nothing
+-- Text slice C task C8 (2026-11-29): constraints K1 to K12 between the class of a position and the numbers on its row. FLAGS ONLY: nothing
 -- here changes a value, drops a row or blocks a build. One row per published position (read side) and constraint of seed class_constraint
 -- (the table of constraints is data; macro class_constraint_eval evaluates it). result: pass, fail, not_applicable.
 -- Reads the class READ (int_text_class_read, positions published before corrections), not the corrected side
@@ -22,7 +22,7 @@ with pos as (
 )
 
 , base as (
-    select p.*, f.has_principal, f.has_rate, f.has_spread, f.has_reference_rate, f.has_shares, f.has_nonzero_fact, f.fair_value_not_positive
+    select p.*, f.has_principal, f.has_principal_nonzero, f.has_rate, f.has_spread, f.has_reference_rate, f.has_shares, f.has_nonzero_fact, f.fair_value_not_positive
     from pos p
     join ({{ name_row_facts('pos') }}) f on f.accession = p.accession and f.context_id = p.context_id
 )
