@@ -301,32 +301,32 @@ vars:
       '0001838126': 8126
   class_rollup_incomplete_max: {}
   # Text slice C task C5 (warn, tests/int_text_class_freshness_fund_ceiling.sql): freshness rows per kind and fund (all keys, all
-  # fields). A listing for the owner, not a pass mark: the number is what the page and the label give today (measured with
-  # scripts/text/q_c5_6_counts_fund_kind.sql). A rise means a new drift to read, or a text the read newly splits.
+  # fields; prefix_only rows included). A listing for the owner, not a pass mark: the number is what the page and the label give
+  # today after fix round 1, rulings 23 to 25 (measured with scripts/text/q_c5_6_counts_fund_kind.sql). A rise means a new drift
+  # to read, or a text the read newly splits.
   class_freshness_max:
     page_class_changed_label_same:
       '0001287750': 32
-      '0001803498': 234
+      '0001803498': 1
       '0001812554': 5
-      '0001837532': 13
-      '0001838126': 24
+      '0001837532': 11
+      '0001838126': 8
     label_class_changed_page_same:
       '0001287750': 51
       '0001803498': 3
       '0001812554': 5
       '0001837532': 23
     page_text_changed_label_same:
-      '0001287750': 143
+      '0001287750': 131
       '0001803498': 6
-      '0001812554': 23
+      '0001812554': 21
       '0001837532': 8
-      '0001838126': 1
     label_text_changed_page_same:
-      '0001287750': 230
+      '0001287750': 219
       '0001803498': 9
-      '0001812554': 10
-      '0001837532': 690
-      '0001838126': 2
+      '0001812554': 8
+      '0001837532': 92
+      '0001838126': 1
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key

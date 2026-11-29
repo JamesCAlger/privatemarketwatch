@@ -116,6 +116,10 @@ models:
       page_text_changed_label_same (same label text, the printed instrument text differs; field text), label_text_changed_page_same (same
       printed issuer and instrument text, the label's instrument part differs). Keyed on text, not on a position: the set of values under
       the key in q-1 is compared with the set in q and a row is written only when they differ and both are non-empty.
+      Fix round 1 (rulings 23 to 25): kinds 2 to 4 compare text on the normalised form of macro text_alnum_key (lower case, a-z and 0-9
+      only; raw text kept for display); kind 1 is evaluated for a field only where the label states the class in both quarters; text
+      rows carry difference_kind, prefix_only (one normalised value ends with the other: the text only gained or lost words at the front)
+      or other. positions_before and positions_after count the positions that gave a value on the compared side.
       key_is_unique is true where one position sits under the key in both quarters: those rows are the clean evidence; the others can be
       a position added or removed under the same text. A gap of more than one quarter in a fund's report dates is not compared. A listing
       only: it changes no value and does not say which side is stale (the filer may have carried the label over, or typed the page
@@ -175,6 +179,11 @@ unit_tests:
       pair. FALSE POSITIVES, no row: a page and label that change together (a real reclassification: the label text changes, so the
       key is new); a key present only in q; two positions with the same value set in both quarters (swapped); a gap of more than one
       quarter (fund 2); a class that differs only because the label fallback filled it in q (source label is not a page value).
+      Fix round 1: ruling 24, na the page class changes but the label states no class: no row (a label that states the class, k1 and f,
+      still fires); u the key has two positions before but only one gave a value: unique, 1 and 1. Ruling 23, n the printed instrument
+      differs only in punctuation and spacing (Term Loan - A against Term Loan A): no row; a real wording change (k3, Term Loan against
+      Term Loan B) still fires. Ruling 25, p the text only lost words at the front: prefix_only; m the text changed in the middle and k3,
+      k4: other. g kind 2 false positive: the printed pair and the label class change together: the pair is new, no row.
     model: int_text_class_freshness
     given:
       - input: ref('int_text_class_read')
@@ -194,7 +203,14 @@ unit_tests:
             ('B0', 'd_0', '2', '2025-03-31', 'loan', 'cell'), ('B1', 'd_1', '2', '2025-12-31', 'preferred_equity', 'cell'),
             ('A0', 'e_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'e_1', '1', '2025-06-30', 'preferred_equity', 'label'),
             ('A0', 'f_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'f_0b', '1', '2025-03-31', 'loan', 'cell'),
-            ('A1', 'f_1', '1', '2025-06-30', 'preferred_equity', 'cell')) t(acc, ctx, c, rd, v, s)
+            ('A1', 'f_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'u_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'u_0b', '1', '2025-03-31', null, null),
+            ('A1', 'u_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'na_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'na_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'p_0', '1', '2025-03-31', null, null), ('A1', 'p_1', '1', '2025-06-30', null, null),
+            ('A0', 'm_0', '1', '2025-03-31', null, null), ('A1', 'm_1', '1', '2025-06-30', null, null),
+            ('A0', 'n_0', '1', '2025-03-31', null, null), ('A1', 'n_1', '1', '2025-06-30', null, null),
+            ('A0', 'g_0', '1', '2025-03-31', null, null), ('A1', 'g_1', '1', '2025-06-30', null, null)) t(acc, ctx, c, rd, v, s)
       - input: ref('int_label')
         format: sql
         rows: |
@@ -204,7 +220,10 @@ unit_tests:
             ('A0', 'a_0', 'Old Loan'), ('A1', 'a_1', 'New Equity'), ('A1', 'b_1', 'Lb'),
             ('A0', 'c_0a', 'Lc'), ('A0', 'c_0b', 'Lc'), ('A1', 'c_1a', 'Lc'), ('A1', 'c_1b', 'Lc'),
             ('B0', 'd_0', 'Ld'), ('B1', 'd_1', 'Ld'), ('A0', 'e_0', 'Le'), ('A1', 'e_1', 'Le'),
-            ('A0', 'f_0a', 'Lf'), ('A0', 'f_0b', 'Lf'), ('A1', 'f_1', 'Lf')) t(acc, ctx, l)
+            ('A0', 'f_0a', 'Lf'), ('A0', 'f_0b', 'Lf'), ('A1', 'f_1', 'Lf'),
+            ('A0', 'u_0a', 'Lu'), ('A0', 'u_0b', 'Lu'), ('A1', 'u_1', 'Lu'), ('A0', 'na_0', 'Lna'), ('A1', 'na_1', 'Lna'),
+            ('A0', 'p_0', 'Lp'), ('A1', 'p_1', 'Lp'), ('A0', 'm_0', 'Lm'), ('A1', 'm_1', 'Lm'), ('A0', 'n_0', 'Ln1'),
+            ('A1', 'n_1', 'Ln1')) t(acc, ctx, l)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
@@ -214,19 +233,30 @@ unit_tests:
             ('A1', 'k2_1', 'issuer', 'page', 'Acme', null), ('A1', 'k2_1', 'instrument_text', 'page', 'Term Loan', null),
             ('A0', 'k3_0', 'instrument_text', 'page', 'Term Loan', null), ('A1', 'k3_1', 'instrument_text', 'page', 'Term Loan B', null),
             ('A0', 'k4_0', 'issuer', 'page', 'Beta', null), ('A0', 'k4_0', 'instrument_text', 'page', 'Note', 'Note A'),
-            ('A1', 'k4_1', 'issuer', 'page', 'Beta', null), ('A1', 'k4_1', 'instrument_text', 'page', 'Note', 'Note B')) t(acc, ctx, part, src, v, o)
+            ('A1', 'k4_1', 'issuer', 'page', 'Beta', null), ('A1', 'k4_1', 'instrument_text', 'page', 'Note', 'Note B'),
+            ('A0', 'p_0', 'instrument_text', 'page', 'Acme LLC Revolver', null), ('A1', 'p_1', 'instrument_text', 'page', 'Revolver', null),
+            ('A0', 'm_0', 'instrument_text', 'page', 'Senior Secured Term Loan', null),
+            ('A1', 'm_1', 'instrument_text', 'page', 'Senior Term Loan', null),
+            ('A0', 'n_0', 'instrument_text', 'page', 'Term Loan - A', null), ('A1', 'n_1', 'instrument_text', 'page', 'Term Loan A', null),
+            ('A0', 'g_0', 'issuer', 'page', 'G0 Co', null), ('A0', 'g_0', 'instrument_text', 'page', 'Note', null),
+            ('A1', 'g_1', 'issuer', 'page', 'G1 Co', null), ('A1', 'g_1', 'instrument_text', 'page', 'Equity', null)) t(acc, ctx, part, src, v, o)
       - input: ref('int_text_class_source')
         format: sql
         rows: |
           select acc as accession, ctx as context_id, 'label' as source, 'category' as field, v as value
-          from (values ('A0', 'k2_0', 'loan'), ('A1', 'k2_1', 'preferred_equity')) t(acc, ctx, v)
+          from (values ('A0', 'k2_0', 'loan'), ('A1', 'k2_1', 'preferred_equity'), ('A0', 'k1_0', 'loan'), ('A1', 'k1_1', 'loan'),
+                       ('A0', 'f_0a', 'loan'), ('A0', 'f_0b', 'loan'), ('A1', 'f_1', 'loan'), ('A0', 'u_0a', 'loan'), ('A1', 'u_1', 'loan'),
+                       ('A0', 'g_0', 'loan'), ('A1', 'g_1', 'preferred_equity')) t(acc, ctx, v)
     expect:
       rows:
-        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: L1, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true}
-        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lf, values_before: loan, values_after: preferred_equity, positions_before: 2, positions_after: 1, key_is_unique: false}
-        - {cik: '1', kind: label_class_changed_page_same, field: category, key_text: Acme | Term Loan, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true}
-        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: L3, values_before: Term Loan, values_after: Term Loan B, positions_before: 1, positions_after: 1, key_is_unique: true}
-        - {cik: '1', kind: label_text_changed_page_same, field: text, key_text: Beta | Note, values_before: Note A, values_after: Note B, positions_before: 1, positions_after: 1, key_is_unique: true}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: L1, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lf, values_before: loan, values_after: preferred_equity, positions_before: 2, positions_after: 1, key_is_unique: false, difference_kind: null}
+        - {cik: '1', kind: label_class_changed_page_same, field: category, key_text: Acme | Term Loan, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lu, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: L3, values_before: Term Loan, values_after: Term Loan B, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: Lp, values_before: Acme LLC Revolver, values_after: Revolver, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: prefix_only}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: Lm, values_before: Senior Secured Term Loan, values_after: Senior Term Loan, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
+        - {cik: '1', kind: label_text_changed_page_same, field: text, key_text: Beta | Note, values_before: Note A, values_after: Note B, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
 
   - name: int_text_class_read_cases
     description: >

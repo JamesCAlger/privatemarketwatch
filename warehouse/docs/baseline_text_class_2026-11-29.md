@@ -1197,6 +1197,7 @@ added or removed under the same text).
 | Apollo | label_text_changed_page_same | 49 | 51 | 2024-12-31, Advarra Holdings, Inc., First Lien Secured Debt - Term Loan | First Lien Secured Debt- Term Loan | First Lien Secured Debt - Term Loan |
 | BCRED | page_class_changed_label_same, lien | 49 | 49 | 2023-09-30, label "Cornerstone OnDemand, Inc." | first_lien | second_lien |
 
+SUPERSEDED in fix round 1: this table and the notes below describe the model before rulings 23 to 25; the cleaned table is in "C5 fix round 1".
 What the large groups are:
 - Apollo's groups: the label's dash is stored as a replacement character in some quarters and as a hyphen in others, with one spacing
   variant. These are text-encoding drifts of the label (nothing is changed here). They are real changes in the label text, not
@@ -1226,8 +1227,8 @@ Positions in q whose filed label text also appears on some position in q-1, and 
 | Apollo | 7,833 | 3,133 | 40.00 pct | 81.74 pct |
 | HPS | 8,078 | 6,127 | 75.85 pct | 71.38 pct (304 positions have a printed instrument) |
 
-The premise (labels carried over) holds at about 70 to 76 pct for four funds and not for Apollo (40 pct, where the label text itself
-shifts by encoding and spacing). A text absent in q-1 can be a new position, a position whose label changed, or the same position under
+The premise (labels carried over) holds at about 70 to 76 pct for four funds and not for Apollo (40 pct). CORRECTED in fix round 1: the
+claim that Apollo's label shifts by encoding and spacing is wrong; normalising characters adds only 4 points (see "C5 fix round 1"). A text absent in q-1 can be a new position, a position whose label changed, or the same position under
 a different string: this is a text-level share, not position persistence. The printed side carries over more than the label side for
 Ares, Blue Owl and Apollo.
 
@@ -1253,3 +1254,124 @@ carries the cases.
 Test lines: full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703` (start `PASS=1561 WARN=138 ERROR=0 TOTAL=1699`; +4: model, unit test, two
 tests); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114`, second
 build `PASS=71`, two name finding ids and one class finding id identical.
+
+### C5 fix round 1 (review `task-5-review.md`, controller rulings 23 to 25)
+
+Why: the review found about 40 pct of the unique-key rows were noise (character drift in the label, issuer-name labels that state no class,
+the tail of an issuer list leaking into the instrument text). The model still changes no value and still does not say which side is stale.
+What changed, in the model `int_text_class_freshness`:
+- Ruling 23 (characters): kinds 2, 3 and 4 compare text on the normalised form of macro `text_alnum_key` (lower case, only a-z and 0-9;
+  `macros/text_alnum_key.sql`). The raw texts stay in `values_before`, `values_after` and `key_text`. Kinds 2 and 4 also match the printed
+  pair on that form; kinds 1 and 3 match the filed label as written. Reuse: the project's letters-and-digits form is the name read's
+  `punctuation_only` test inside the classifier `name_difference` (`macros/name_agree.sql`, Unicode letters and digits). It is a classifier
+  over two columns, not a form of one text, so it cannot be called; the ruling names a-z and 0-9, so the new macro is ASCII only (an accented
+  letter is dropped; the name read keeps it). Cost if wrong: two texts that differ only in an accented letter are treated as equal.
+- Ruling 24 (kind 1 needs a label that states the class): kind 1 is evaluated for a field only where the label source states that field for a
+  position under the key in BOTH quarters; otherwise the key is `not_applicable` for that field: no row. No ordinal rule, no fund name.
+- Ruling 25: new column `difference_kind` on text rows (kinds 3 and 4): `prefix_only` where every normalised value on one side ends with a
+  value on the other (the text only gained or lost words at the front), else `other`; null on class rows. `prefix_only` rows stay in the
+  model; the owner list shows `other` only.
+- Minor 1: `positions_before` and `positions_after` now count only the positions that gave a value on the compared side, so `key_is_unique`
+  is not lost to a position with no value.
+
+Counts after the fix (`q_c5_6_counts_fund_kind.sql`, `q_c5_1_counts.sql`), all keys / unique keys, old -> new:
+
+| Fund | page class (kind 1) | label class (kind 2) | page text (kind 3) | label text (kind 4) |
+|---|---|---|---|---|
+| Ares | 32/32 -> 32/32 | 51/44 -> 51/44 | 143/142 -> 131/130 | 230/158 -> 219/147 |
+| BCRED | 234/226 -> 1/1 | 3/3 -> 3/3 | 6/6 -> 6/6 | 9/9 -> 9/9 |
+| Blue Owl | 5/5 -> 5/5 | 5/3 -> 5/3 | 23/23 -> 21/21 | 10/7 -> 8/6 |
+| Apollo | 13/13 -> 11/11 | 23/23 -> 23/23 | 8/8 -> 8/8 | 690/620 -> 92/85 |
+| HPS | 24/19 -> 8/8 | 0/0 -> 0/0 | 1/1 -> 0/0 | 2/2 -> 1/1 |
+| All | 308/295 -> 57/57 | 82/73 -> 82/73 | 181/180 -> 166/165 | 941/796 -> 329/248 |
+
+Rows in all: 1,512 / 1,344 unique -> 634 / 543 unique. Of the 543 unique-key rows, 45 are `prefix_only` (kind 3: Ares 3, BCRED 2; kind 4:
+Ares 31, BCRED 2, Apollo 6, HPS 1) and 498 are in the owner list. HPS kind 2 has no rows; no HPS kind 3 row is left.
+
+By field, all / unique: kind 1 category Ares 13/13, BCRED 1/1, Blue Owl 1/1, Apollo 5/5, HPS 8/8; lien Ares 12/12; instrument_type Ares
+7/7, Blue Owl 4/4, Apollo 6/6. Kind 2 (unchanged): category Ares 24/23, BCRED 3/3, Blue Owl 1/1, Apollo 13/13; lien Ares 16/11, Blue Owl 2/1,
+Apollo 1/1; instrument_type Ares 11/10, Blue Owl 2/1, Apollo 9/9. By `difference_kind` (all / unique): kind 3 other Ares 128/127, BCRED
+4/4, Blue Owl 21/21, Apollo 8/8, prefix_only Ares 3/3, BCRED 2/2; kind 4 other Ares 187/116, BCRED 7/7, Blue Owl 8/6, Apollo 86/79, prefix_only
+Ares 32/31, BCRED 2/2, Apollo 6/6, HPS 1/1.
+
+Kind 1 `not_applicable` (page class set differs, label states no class for the field in both quarters; `q_c5_13_not_applicable.sql`), all /
+unique: BCRED category 87/87, lien 146/138; Apollo category 1/1, instrument_type 1/1; HPS category 1/1, lien 15/10. In all 251 keys (238
+unique), no row. Ares and Blue Owl: 0. Listed kind 1 keys equal the new counts above. The "label states the class" test is data (the
+label source of `int_text_class_source`), not a fund list.
+
+The ten largest groups after the fix (positions after summed; `q_c5_7_top_groups.sql`; replaces the earlier table, which was dominated by
+character drift and issuer-name keys):
+
+| Fund | Kind, field | difference | Keys | Positions | Example (quarter, key text) | Before | After |
+|---|---|---|---|---|---|---|---|
+| Ares | label text | other | 25 | 70 | 2025-12-31, Display Holding Company, Inc., Saldon Holdings, Inc. and Fastsigns Holdings Inc., ... | First lien senior secured loan | that text and First lien senior secured revolving loan |
+| Ares | label text | other | 25 | 69 | 2026-03-31, the same pair | the two texts | First lien senior secured loan |
+| Ares | page text | other | 41 | 41 | 2024-09-30, Infinity Home Services HoldCo, Inc., D&S Amalco and IHS Parent Holdings, L.P., F... | First lien senior secured revolving loan | First lien senior secured loan |
+| Ares | label text | other | 24 | 26 | 2025-12-31, Team Acquisition Corporation \| First lien senior secured revolving loan | First lien senior secured loan | First lien senior secured revolving loan |
+| Ares | page text | other | 22 | 22 | 2023-06-30, Taymax Group, L.P., Taymax Group G.P., LLC, PF Salem Canada ULC and TCP Fit Pare... | First lien senior secured loan | First lien senior secured revolving loan |
+| Ares | label text | other | 17 | 18 | 2024-03-31, Tamarack Intermediate, L.L.C. and Tamarack Parent, L.L.C. \| First lien senior se... | First lien senior secured revolving loan | First lien senior secured loan |
+| Ares | page text | other | 7 | 7 | 2026-03-31, Neptune Bidco US Inc. and Elliott Metron Co-Investor Aggregator L.P., Second lien... | Second lien senior secured loan | First lien senior secured loan |
+| Ares | page class, lien | - | 7 | 7 | 2026-03-31, the same label | second_lien | first_lien |
+| Apollo | label class, category | - | 7 | 7 | 2026-09-30, Cotiviti, Inc. \| First Lien Secured Debt - Term Loan | debt_unspecified | loan |
+| Ares | label class, category | - | 6 | 6 | 2026-09-30, High Street Buyer, Inc. and High Street Holdco LLC \| Series C units | common_equity | equity_unspecified |
+
+Ares's revolving and plain-loan toggles remain the largest group: the same printed pair or label alternates between "loan" and "revolving loan"
+by quarter, which is a wording change the review rated worth reading first. The earlier groups from Apollo's label punctuation (536 of 620
+unique rows) and BCRED's issuer-name labels are gone.
+
+Ten cleanest staleness cases (kind 1, unique key, and the position in q is also a C4 `label_differs`: the label kept the class while the page moved;
+re-queried with `q_c5_14_staleness_cases.sql`, spread over funds: the first quarters within each fund, in turn). One position under the key in both
+quarters does not prove the same position (a refinanced or reissued tranche under the same label looks the same). The page side is the
+suspect where it moves a loan to an equity class; where it moves between lien codes either side could be right.
+
+| Fund | Quarter | Field | Label text | Page class before | After |
+|---|---|---|---|---|---|
+| Ares | 2022-12-31 | lien | Alcami Corporation and ACM Holdings I, LLC, Second lien senior secured loan | second_lien | subordinated |
+| Blue Owl | 2026-03-31 | instrument_type | Walker Edison Furniture Company LLC \| First lien senior secured revolving loan \| Non-Affiliated Issuer | revolver | delayed_draw |
+| Apollo | 2026-03-31 | instrument_type | Ground Transportation Olympus Terminals ... Investment Type First Lien Secured Debt - Delayed Draw (first tranche) | delayed_draw | term_loan |
+| Ares | 2022-12-31 | lien | Cheyenne Petroleum Company Limited Partnership, CPC 2001 LLC and Mill Shoals LLC, Second lien senior secured loan | second_lien | first_lien |
+| Apollo | 2026-03-31 | instrument_type | the same issuer, second tranche | revolver | delayed_draw |
+| Ares | 2023-03-31 | lien | SageSure Holdings, LLC & Insight Catastrophe Group, LLC, First lien senior secured loan | first_lien | second_lien |
+| Apollo | 2026-03-31 | instrument_type | the same issuer, third tranche | term_loan | revolver |
+| Ares | 2023-12-31 | lien | RD Holdco Inc., Second lien senior secured loan 1 | second_lien | subordinated |
+| Ares | 2023-12-31 | lien | RD Holdco Inc., Second lien senior secured loan 2 | second_lien | subordinated |
+| Ares | 2023-12-31 | lien | SageSure Holdings, LLC and SageSure LLC, Second lien senior secured loan | second_lien | first_lien |
+
+The Apollo three rotate among delayed draw, term loan and revolver tranches of one issuer, so they show
+a swapped tranche order under one label, not a clean stale label. Counts of the overlap with C4 `label_differs` (`q_c5_8_overlap_label_differs.sql`):
+Ares 24 of 32 kind 1 rows, Blue Owl 1 of 5, Apollo 3 of 11, BCRED 0 of 1, HPS 0 of 8.
+
+Legend for the codes in the owner list (full lists in `docs/c2_value_lists.md`; the list's before and after are the page's class for the page
+kinds and the label's class for the label kinds, as the `what_changed` column says). Category: `loan` a debt loan; `debt_unspecified` debt with
+no more detail; `debt_security` a bond or note; `equity_unspecified` equity with no more detail; `common_equity`, `preferred_equity`;
+`warrant`. Lien: `first_lien`, `second_lien`, `subordinated`. Instrument type: `term_loan`, `revolver`, `delayed_draw`; `units`, `shares`,
+`lp_or_llc_interest` (a partnership or LLC interest); `warrant`. The list shows `difference` text rows other than `prefix_only`; the 45
+`prefix_only` unique-key rows are in the model only.
+
+Share of label texts carried over unchanged from q-1 to q (`q_c5_3_carried_over.sql`), raw and normalised (lower case, a-z and 0-9 only):
+
+| Fund | Raw | Normalised | Change |
+|---|---|---|---|
+| Ares | 74.59 | 83.04 | +8.45 |
+| BCRED | 72.18 | 75.30 | +3.12 |
+| Blue Owl | 71.03 | 77.76 | +6.73 |
+| Apollo | 40.00 | 44.13 | +4.13 |
+| HPS | 75.85 | 77.52 | +1.67 |
+
+CORRECTED: the earlier text said Apollo's low share came from encoding and spacing in the label. Normalising characters adds only 4.13 points of
+the gap of about 30 points to the other funds, so Apollo's label really changes between quarters. Its labels embed rate and maturity text, which is the
+likely cause: a reset or an amendment changes the string. UNVERIFIED (no filing was read for it). The share is a text-level quantity: a new
+position and a changed string both count as not carried. After normalising, the premise (labels carried over) holds at about 75 to 83 pct for four
+funds and does not hold as a general statement for Apollo.
+
+Tests after the fix: the unit test `int_text_class_freshness_cases` has new cases: ruling 24, a key whose page class
+changes with no label class states no class (no row) and keys with a stated label class still fire; ruling 23, a printed text that differs only
+in punctuation and spacing is no row while a real wording change still fires; ruling 25, a text that lost words at the front is `prefix_only`,
+one that changed in the middle and a real wording change are `other`; minor 1, a key with two positions before and one valued is unique; minor 2,
+a kind 2 false positive where the printed pair and the label class change together (the pair is new, no row). The ceilings in
+`class_freshness_max` were re-measured (all keys, `prefix_only` included).
+
+What this cannot show (added): that a `prefix_only` row is only the name read's leak of an issuer tail (that is the review's reading, not tested
+here); that a label which states a class states it correctly; that the ASCII form drops no meaningful accented text.
+
+Test lines (fix round 1): full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703` (unchanged: no node added); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114`, second build `PASS=71`, two name finding ids and one class finding id identical.

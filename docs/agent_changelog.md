@@ -15973,3 +15973,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts: 1,512 rows (1,344 unique-key rows): page class 308/295, label class 82/73, page text 181/180, label text 941/796 (all keys / unique). No fund-quarter has a gap larger than one quarter. Label texts carried over from q-1: Ares 74.6, BCRED 72.2, Blue Owl 71.0, Apollo 40.0, HPS 75.9 pct of positions.
 - Results: full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703`; `warehouse/pytests` 438 passed; CI fixture `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114` (the fixture has one quarter per fund, so the model has 0 rows there).
 - Limits: the drift does not say which side is stale; a text key is not a position; Apollo's rows are mostly encoding drift of the label's dash. No page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C5 fix round 1
+
+- Where: branch `warehouse-text-slice-c`, one local commit after `8085c2b3`, not pushed. Account: baseline section C5, "C5 fix round 1"; owner list `warehouse/docs/c5_class_freshness.csv` (regenerated, 498 rows).
+- What changed: controller rulings 23 to 25. Kinds 2 to 4 compare text on the normalised form of the new macro `text_alnum_key` (lower case, a-z and 0-9). Kind 1 is evaluated for a field only where the label states the class in both quarters (`not_applicable` otherwise: 251 keys counted, no row). New column `difference_kind` (`prefix_only` or `other`) on text rows; the owner list shows `other` only. `positions_before` and `positions_after` count valued positions only. Unit test extended with a case and a false positive per ruling.
+- Counts: rows 1,512 / 1,344 unique -> 634 / 543 unique (45 prefix_only; 498 in the list). Kind 1 BCRED 234 -> 1, HPS 24 -> 8; kind 4 Apollo 690 -> 92. Label carried over (raw -> normalised pct): Ares 74.6 -> 83.0, BCRED 72.2 -> 75.3, Blue Owl 71.0 -> 77.8, Apollo 40.0 -> 44.1, HPS 75.9 -> 77.5.
+- Results: full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703`; `warehouse/pytests` 438 passed; CI fixture `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114`.
+- Limits: the listing does not say which side is stale; a text key is not a position; the cause of Apollo's real label change (rate and maturity text in the label) is unverified. No page was read by a person.
