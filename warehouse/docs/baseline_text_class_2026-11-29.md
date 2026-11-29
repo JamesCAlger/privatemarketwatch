@@ -604,3 +604,106 @@ What changed (owner 2026-11-28, item 5: "approved, they may block from the next 
 What this cannot show (caveats that stay true): N1 is largely true by construction (the one part that can fail is the gap check). N2 passes for
 any non-empty issuer, including a whole label (50 were whole labels before C0 placed them; see the corrected-basis findings). N3 checks where a
 value came from, not whether it is right. A pass is consistency, not correctness. No page was read by a person.
+
+## C2. The value lists and the roll-up to production's schema
+
+What was built (owner sheet `docs/c2_value_lists.md` has the lists, the roll-up and the choices):
+- Seeds `class_category` (14 values), `class_lien` (8), `class_type` (11): global value lists, each value with a
+  definition and one printed text from the C0 inventories, or none where nothing is printed today
+  (`derivative`, `first_lien_last_out`, `unitranche`). `class_category.takes_lien` marks the three debt categories.
+- Seed `class_prod_value`: production's value set per class field (32 rows), measured by `scripts/text/q_c2_1_prod_value_sets.sql`.
+- Seed `class_rollup` (73 rules, one per rule and target field), model `int_class_rollup` (adds specificity), macros
+  `class_rollup_match` and `class_rollup_combinations`.
+- Tests, error, ceiling 0 each: `class_rollup_keys_in_lists`, `class_rollup_target_in_prod_set`, `class_rollup_no_tie`,
+  `class_rollup_covers_allowed`, `class_rollup_equity_lien_has_no_rollup` (false positive), `class_rollup_cases` (11
+  invented combinations, 38 expected field values and one rule that must win), plus unique and not-null tests on the
+  seeds. Each of the six was made to fail once by a deliberately broken copy of `class_rollup` (a tie, a missing row, an
+  equity row with a lien key, a target outside production's set, a misspelt key, structured equity sent to private
+  equity): all six failed (no_tie 168 rows, covers_allowed 24, cases 3, keys 1, target 1, equity-lien 1); the seed was
+  restored.
+
+Changes from the controller's draft lists, with the texts that needed them:
+- category `debt_unspecified` added: headings "First Lien Debt", "Second Lien Debt", "Unsecured Debt", "Other Secured
+  Debt", "Debt Investments", "... debt commitments", and cells "First Lien Secured Debt" and "Specialty finance debt
+  investment" say debt, not loan or bond.
+- category `structured_unspecified` added: headings "Structured Finance Obligations", "Structured Finance Investments",
+  "Structured Finance" do not say debt or equity tranche.
+- instrument_type `common` and `preferred` replaced by `shares`: "Preferred units" fits both `preferred` and `units`;
+  "Series B shares", "Class A redeemable shares" name stock with no class. Type is now the form only.
+- No other value changed. `other` in instrument_type is needed by "Unsecured facility", "Participation rights",
+  "Royalty Equity", "Common Equity - Special Purpose Vehicles".
+
+Every distinct printed instrument text (385) and every class-worded heading text of the C0 inventories is expressible
+with these values, some with empty fields; six cell texts carry no class and take it from the heading. Checked by a
+scratch draft reading (`scratch/2026-11-29_c2/draft_mapping.sql`, not tracked because it holds a text-to-value mapping,
+which is C3's): every text got a value in each list or an empty field; no text needed a value outside the lists. Draft
+counts per value are in the owner sheet; they are word-pattern readings, not the C3 mapping.
+
+Production's value sets (`q_c2_1`, published rows, all quarters, five funds; 60,737 rows per field): asset_category LOAN
+52,492, EQUITY_COMMON 5,733, EQUITY_PREFERRED 1,933, FUND 475, OTHER 86, CASH 18; lien_position First Lien 46,355, empty
+11,442, Second Lien 1,759, Unsecured 1,181; instrument_type empty 48,170, Revolver 6,345, Term Loan 3,581, Delayed Draw
+Term Loan 2,641; asset_class 6 values; exposure_type DIRECT 60,227, FUND 492, LIQUID 18; index_classification 9 values.
+Production's code also knows DEBT (asset_category) and Unitranche (instrument_type); no published row of the five funds
+holds either, so neither is a roll-up target.
+
+How production's roll-ups depend on its lower fields (`q_c2_2_prod_combinations.sql`: 33 rows; 6 of the 18 combinations
+of the three lower fields have more than one roll-up) and the stated rule (code read only, nothing changed):
+- `pipeline/unified_holdings.py:1230-1243` computes `index_classification`, `exposure_type`, `asset_class` from SQL CASE
+  expressions built in `pipeline/classification.py`, and lien and type by keyword with a fallback to the staged value.
+  `:1364-1365` keeps `lien_position` only where `index_classification` is DIRECT_LENDING. `:336-397` re-applies the rule
+  after stabilisation where a structured-credit keyword or a BDC vehicle fund is present.
+- `index_classification`, `classification.py:523-545`: CASH category first; then STRUCTURED_CREDIT by keyword in issuer
+  name plus instrument text (`_STRUCTURED_CREDIT_KEYWORDS`, `:275-278`, for example "clo " and "subordinated note"); cash
+  keywords or a GOVERNMENT issuer; LOAN or DEBT with a CORPORATE issuer gives DIRECT_LENDING; DIRECT_REAL_ESTATE by real
+  estate keywords (`:260-272`); EQUITY_PREFERRED or EQUITY_COMMON with CORPORATE; for a FUND issuer, private credit fund
+  or private equity fund by counting credit words against private equity words in the names (`:172-184`), else
+  UNCLASSIFIED.
+- `exposure_type`, `:585-592`: LIQUID for cash, a government issuer or cash keywords; FUND where `issuer_category` is FUND;
+  else DIRECT.
+- `asset_class`, `:629-648`: CASH; REAL_ESTATE by keyword; STRUCTURED_CREDIT by keyword; PRIVATE_CREDIT for LOAN or DEBT
+  with CORPORATE, or a FUND issuer with credit words; PRIVATE_EQUITY for equity with CORPORATE or a FUND with private
+  equity words; else OTHER.
+- lien, `pipeline/lien_classification.py:46-74` and `:100-105`: Second Lien, then Unsecured ("unsecured", "subordinat",
+  "mezzanine"), then First Lien ("first lien", "senior secured", "unitranche", "last out" and others).
+- instrument_type, `pipeline/instrument_classification.py:25-28` and `:43-49`: delayed draw, revolver, unitranche, term
+  loan, by keyword.
+- asset_category for these funds' rows comes from `classification.py:411-466` (axis, then instrument words, then the
+  financial fields); "warrant" is an equity word (`:150-157`).
+- `issuer_category` is set upstream of these lines and is in neither `fact_observation` nor `stg_holdings`; this task did
+  not trace where.
+
+So the three lower fields decide production's roll-up except where it reads words in names or the issuer category.
+The combinations with more than one roll-up, and what decides them (`q_c2_2`):
+
+| Production combination | Rows | Roll-ups | Decided by |
+|---|---:|---|---|
+| EQUITY_COMMON, no lien, no type | 5,729 | COMMON_EQUITY 5,656; STRUCTURED_CREDIT 42; DIRECT_REAL_ESTATE 19; PRIVATE_CREDIT_FUND 12 | structured or real estate keyword; FUND issuer |
+| FUND, no lien, no type | 475 | PRIVATE_EQUITY_FUND 326; UNCLASSIFIED 106; PRIVATE_CREDIT_FUND 35; DIRECT_LENDING 6; COMMON_EQUITY 2 | credit and private equity words in names. The last 8 rows have exposure DIRECT, so a CORPORATE issuer: likely corrections, not checked |
+| LOAN, no lien, no type | 3,203 | STRUCTURED_CREDIT 1,868; DIRECT_LENDING 1,335 (14 of them asset_class REAL_ESTATE) | structured keyword; real estate keyword |
+| LOAN, First Lien, no type / Revolver | 33,838 / 6,304 | DIRECT_LENDING; asset_class REAL_ESTATE on 30 / 20 | real estate keyword |
+| OTHER, no lien, no type | 86 | UNCLASSIFIED 51; COMMON_EQUITY 18; PRIVATE_CREDIT_FUND 13; DIRECT_LENDING 4 | FUND issuer and fund words. The COMMON_EQUITY and DIRECT_LENDING rows contradict the stated rule (OTHER is neither equity nor loan): likely corrections, not checked |
+
+Also: 6 rows of one fund hold an equity category with First Lien (4 EQUITY_COMMON, 2 EQUITY_PREFERRED), which the rule at
+`:1364-1365` should not produce; likely corrections (section 7 lists 4 lien corrections on that fund), not checked.
+
+The roll-up written from this:
+- Structured credit by explicit categories (`structured_debt`, `structured_equity`, `structured_unspecified` ->
+  STRUCTURED_CREDIT), never by keyword. Real estate is not representable: production's 82 REAL_ESTATE and 19
+  DIRECT_REAL_ESTATE rows come from words in names; the roll-up gives PRIVATE_CREDIT or COMMON_EQUITY there (a C11 cause).
+- Fourth key `issuer_kind` (`company`, `fund_vehicle`, `*`). Slice C gets it from category `fund_interest` (always a fund
+  vehicle) and from task C10's `issuer_category` corrections; otherwise company, production's default. No other source.
+- Combinations that cannot be decided from the four keys (target_status `undecided`, 12 rules): `asset_class` and
+  `index_classification` of `fund_interest`, and of `preferred_equity`, `common_equity`, `equity_unspecified`, `warrant`
+  and `other` with a fund-vehicle issuer. Production decides them from credit and private equity words in names. In the
+  allowed combination space (900 of 3,024, `q_c2_3_rollup_space.sql`) 72 combinations are undecided for each of those two
+  fields; every allowed combination resolves all six fields (to a value or to undecided).
+- Allowed rule: a lien only with a category whose `takes_lien` is true; `fund_interest` only with a fund-vehicle issuer.
+  A category that takes no lien, printed with a lien, has no roll-up (asset_category, asset_class and
+  index_classification do not resolve); tested.
+
+Test lines: full build `PASS=1471 WARN=138 ERROR=0 TOTAL=1609` (was 1431 / 138 / 1569: 40 new nodes, 5 seeds, 1 model, 34 tests); `warehouse/pytests` 390 passed; CI fixture (new empty folder) build `PASS=1035 WARN=5 ERROR=0 TOTAL=1040`, unit `PASS=107`, second build `PASS=66` (two finding ids identical). The seeds and `int_class_rollup` load and pass in the fixture.
+
+What this cannot show: that any value is right for any position (no text is mapped here); whether production's roll-up
+definitions are right; that a combination production holds today will be read the same way by slice C. Being in
+production's value set is consistency, not correctness. The draft counts are a word-pattern reading, not the C3 mapping.
+No page was read by a person.

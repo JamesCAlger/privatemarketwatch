@@ -1,0 +1,74 @@
+rule_id,category,lien,instrument_type,issuer_kind,target_field,target_value,target_status,reason
+ac_loan,loan,*,*,*,asset_category,LOAN,value,A loan is production's LOAN.
+ac_debt_security,debt_security,*,*,*,asset_category,LOAN,value,"Production's code has DEBT but no published row of the five funds holds it; bonds and notes are LOAN there."
+ac_debt_unspecified,debt_unspecified,*,*,*,asset_category,LOAN,value,Debt not stated as loan or bond; production holds LOAN for these rows.
+ac_structured_debt,structured_debt,(empty),*,*,asset_category,LOAN,value,Production holds LOAN for CLO debt tranches.
+ac_structured_equity,structured_equity,(empty),*,*,asset_category,EQUITY_COMMON,value,"CLO equity is equity; production holds LOAN on most of these rows (a keyword read), EQUITY_COMMON on some."
+ac_structured_unspecified,structured_unspecified,(empty),*,*,asset_category,LOAN,value,Production holds LOAN for structured rows whose tranche is not stated.
+ac_preferred_equity,preferred_equity,(empty),*,*,asset_category,EQUITY_PREFERRED,value,Preferred equity is production's EQUITY_PREFERRED.
+ac_common_equity,common_equity,(empty),*,*,asset_category,EQUITY_COMMON,value,Common equity is production's EQUITY_COMMON.
+ac_equity_unspecified,equity_unspecified,(empty),*,*,asset_category,EQUITY_COMMON,value,Production's equity words without preferred give EQUITY_COMMON.
+ac_warrant,warrant,(empty),*,*,asset_category,EQUITY_COMMON,value,Production's word list puts warrant under EQUITY_COMMON.
+ac_fund_interest,fund_interest,(empty),*,*,asset_category,FUND,value,A fund interest is production's FUND.
+ac_derivative,derivative,(empty),*,*,asset_category,OTHER,value,Production has no derivative value; OTHER is its fallback.
+ac_cash,cash,(empty),*,*,asset_category,CASH,value,Cash is production's CASH.
+ac_other,other,(empty),*,*,asset_category,OTHER,value,Production's fallback.
+ex_company,*,*,*,company,exposure_type,DIRECT,value,A position in a company is DIRECT.
+ex_fund_vehicle,*,*,*,fund_vehicle,exposure_type,FUND,value,Production gives FUND to every row whose issuer is a fund.
+ex_cash_company,cash,(empty),*,company,exposure_type,LIQUID,value,Cash is LIQUID whatever the issuer.
+ex_cash_fund_vehicle,cash,(empty),*,fund_vehicle,exposure_type,LIQUID,value,Cash is LIQUID whatever the issuer (a money market fund).
+acl_loan,loan,*,*,*,asset_class,PRIVATE_CREDIT,value,Debt is PRIVATE_CREDIT; a debt claim on a fund vehicle is also credit (owner question 7).
+acl_debt_security,debt_security,*,*,*,asset_class,PRIVATE_CREDIT,value,As loan.
+acl_debt_unspecified,debt_unspecified,*,*,*,asset_class,PRIVATE_CREDIT,value,As loan.
+acl_structured_debt,structured_debt,(empty),*,*,asset_class,STRUCTURED_CREDIT,value,Structured credit by explicit category.
+acl_structured_equity,structured_equity,(empty),*,*,asset_class,STRUCTURED_CREDIT,value,"Structured credit by explicit category, not private equity."
+acl_structured_unspecified,structured_unspecified,(empty),*,*,asset_class,STRUCTURED_CREDIT,value,Structured credit by explicit category.
+acl_preferred_company,preferred_equity,(empty),*,company,asset_class,PRIVATE_EQUITY,value,Equity in a company is PRIVATE_EQUITY.
+acl_common_company,common_equity,(empty),*,company,asset_class,PRIVATE_EQUITY,value,Equity in a company is PRIVATE_EQUITY.
+acl_equity_unspecified_company,equity_unspecified,(empty),*,company,asset_class,PRIVATE_EQUITY,value,Equity in a company is PRIVATE_EQUITY.
+acl_warrant_company,warrant,(empty),*,company,asset_class,PRIVATE_EQUITY,value,A warrant on a company is PRIVATE_EQUITY.
+acl_preferred_fund_vehicle,preferred_equity,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
+acl_common_fund_vehicle,common_equity,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
+acl_equity_unspecified_fund_vehicle,equity_unspecified,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
+acl_warrant_fund_vehicle,warrant,(empty),*,fund_vehicle,asset_class,,undecided,Production decides credit or equity from words in the fund's name; these fields do not hold it.
+acl_fund_interest,fund_interest,(empty),*,*,asset_class,,undecided,"Production decides credit, equity or other from words in the fund's name; these fields do not hold it."
+acl_derivative,derivative,(empty),*,*,asset_class,OTHER,value,Production's fallback.
+acl_cash,cash,(empty),*,*,asset_class,CASH,value,Cash is CASH.
+acl_other_company,other,(empty),*,company,asset_class,OTHER,value,Production's fallback.
+acl_other_fund_vehicle,other,(empty),*,fund_vehicle,asset_class,,undecided,Production decides from words in the fund's name.
+ix_loan_company,loan,*,*,company,index_classification,DIRECT_LENDING,value,Debt of a company is DIRECT_LENDING.
+ix_debt_security_company,debt_security,*,*,company,index_classification,DIRECT_LENDING,value,Debt of a company is DIRECT_LENDING.
+ix_debt_unspecified_company,debt_unspecified,*,*,company,index_classification,DIRECT_LENDING,value,Debt of a company is DIRECT_LENDING.
+ix_loan_fund_vehicle,loan,*,*,fund_vehicle,index_classification,PRIVATE_CREDIT_FUND,value,A debt claim on a fund vehicle is a credit fund exposure (owner question 7).
+ix_debt_security_fund_vehicle,debt_security,*,*,fund_vehicle,index_classification,PRIVATE_CREDIT_FUND,value,As loan.
+ix_debt_unspecified_fund_vehicle,debt_unspecified,*,*,fund_vehicle,index_classification,PRIVATE_CREDIT_FUND,value,As loan.
+ix_structured_debt,structured_debt,(empty),*,*,index_classification,STRUCTURED_CREDIT,value,Structured credit by explicit category.
+ix_structured_equity,structured_equity,(empty),*,*,index_classification,STRUCTURED_CREDIT,value,"Structured credit by explicit category, not private equity."
+ix_structured_unspecified,structured_unspecified,(empty),*,*,index_classification,STRUCTURED_CREDIT,value,Structured credit by explicit category.
+ix_preferred_company,preferred_equity,(empty),*,company,index_classification,PREFERRED_EQUITY,value,Preferred equity in a company.
+ix_common_company,common_equity,(empty),*,company,index_classification,COMMON_EQUITY,value,Common equity in a company.
+ix_equity_unspecified_company,equity_unspecified,(empty),*,company,index_classification,COMMON_EQUITY,value,Production's equity words without preferred give COMMON_EQUITY.
+ix_warrant_company,warrant,(empty),*,company,index_classification,COMMON_EQUITY,value,Production classes warrants as common equity.
+ix_preferred_fund_vehicle,preferred_equity,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
+ix_common_fund_vehicle,common_equity,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
+ix_equity_unspecified_fund_vehicle,equity_unspecified,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
+ix_warrant_fund_vehicle,warrant,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
+ix_fund_interest,fund_interest,(empty),*,*,index_classification,,undecided,"Production decides private equity fund, private credit fund or unclassified from words in the fund's name."
+ix_derivative,derivative,(empty),*,*,index_classification,UNCLASSIFIED,value,Production's fallback.
+ix_cash,cash,(empty),*,*,index_classification,CASH,value,Cash is CASH.
+ix_other_company,other,(empty),*,company,index_classification,UNCLASSIFIED,value,Production's fallback.
+ix_other_fund_vehicle,other,(empty),*,fund_vehicle,index_classification,,undecided,Production decides the fund kind from words in the fund's name.
+lp_first_lien,*,first_lien,*,company,lien_position,First Lien,value,First lien.
+lp_first_lien_last_out,*,first_lien_last_out,*,company,lien_position,First Lien,value,Owner decision: last-out keeps its own value and rolls up to First Lien.
+lp_unitranche,*,unitranche,*,company,lien_position,First Lien,value,Owner decision: unitranche keeps its own value and rolls up to First Lien.
+lp_second_lien,*,second_lien,*,company,lien_position,Second Lien,value,Second lien.
+lp_other_secured,*,other_secured,*,company,lien_position,(empty),value,"Production has no value for secured but neither first nor second lien; empty rather than a lien the page does not print."
+lp_secured_unspecified,*,secured_unspecified,*,company,lien_position,(empty),value,"The lien is not printed; empty rather than First Lien (production's word rule reads senior secured as first lien)."
+lp_unsecured,*,unsecured,*,company,lien_position,Unsecured,value,Unsecured.
+lp_subordinated,*,subordinated,*,company,lien_position,Unsecured,value,Production reads subordinated as Unsecured.
+lp_no_lien,*,(empty),*,company,lien_position,(empty),value,No lien printed.
+lp_fund_vehicle,*,*,*,fund_vehicle,lien_position,(empty),value,Production keeps a lien only on DIRECT_LENDING rows; a fund vehicle's row is not one.
+it_term_loan,*,*,term_loan,*,instrument_type,Term Loan,value,Term loan.
+it_delayed_draw,*,*,delayed_draw,*,instrument_type,Delayed Draw Term Loan,value,Delayed draw.
+it_revolver,*,*,revolver,*,instrument_type,Revolver,value,Revolver.
+it_other,*,*,*,*,instrument_type,(empty),value,Production holds only the three loan types; every other type and no type is empty there.

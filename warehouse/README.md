@@ -439,6 +439,22 @@ The CI fixture exercises the label models, the page models, the read, the held, 
 models, the constraints and the name corrections (`ci/README.md`; `tests/ci_fixture_expected_names.sql`).
 It does not build `cmp_name`, and it has no rate rule, so rate finding ids are not tested across builds.
 
+## Class: category, lien, instrument type (text slice C)
+
+Stub, task C2 (2026-11-29). Slice C reads three fields per position from what the filing prints and maps them to
+production's class fields. So far only the global lists and the roll-up exist; no text is read yet (task C3 onwards).
+
+- `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
+  for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
+- `seeds/class_rollup.csv`: from (category, lien, instrument_type, issuer kind) to production's `asset_category`,
+  `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
+  `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
+- `seeds/class_prod_value.csv`: production's measured value set per field; every roll-up target must be in it.
+- `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
+  and field) and `class_rollup_combinations` (every combination of the lists, with the allowed rule).
+
+Owner sheet: `docs/c2_value_lists.md`. Counts: `docs/baseline_text_class_2026-11-29.md` section C2.
+
 ## Where this work lives (since 2026-11-23)
 
 The warehouse work moved from branch `ensemble-fp-experiment` in the main checkout to branch

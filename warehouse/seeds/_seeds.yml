@@ -664,3 +664,116 @@ seeds:
         case_index: varchar
         label: varchar
         parts_json: varchar
+  - name: class_category
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field category (what kind of claim a position is,
+      read from what the filing prints; tasks C3 and C4). One row per value with a plain definition, one printed text that
+      would take the value (empty where no position of the five funds prints such a text today), and takes_lien: true
+      for the debt categories, the only ones that may carry a lien (macro class_rollup_combinations). Same for every
+      fund; no fund appears here. A wrapper rule may use only a value in this list (task C3). Owner sheet:
+      docs/c2_value_lists.md.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+        takes_lien: boolean
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+      - name: takes_lien
+        data_tests: [not_null]
+  - name: class_lien
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field lien, as printed. No value means the text
+      does not state a lien; equity has none. Unitranche and last-out are values of their own (owner decision
+      2026-11-29) and roll up to First Lien only in class_rollup. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+  - name: class_type
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field instrument_type, the form of the
+      instrument as printed in the cell. No value means the form is not stated (a plain "loan" states no form). Same for
+      every fund; no fund appears here.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+  - name: class_prod_value
+    description: >
+      Text slice C task C2 (2026-11-29): the values production holds for each of its six class fields on a published
+      row of fact_observation, all quarters, the five funds, measured by scripts/text/q_c2_1_prod_value_sets.sql
+      (rows_measured is that count; '(empty)' is production's empty or null). Every target of class_rollup must be in it
+      (tests/class_rollup_target_in_prod_set.sql). Values production's code knows but no published row holds (DEBT,
+      Unitranche as a type) are not in it. Re-measure when production's data changes.
+    config:
+      column_types:
+        field: varchar
+        value: varchar
+        rows_measured: integer
+    columns:
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type',
+                         'index_classification']
+      - name: value
+        data_tests: [not_null]
+  - name: class_rollup
+    description: >
+      Text slice C task C2 (2026-11-29): the roll-up from slice C's three read fields (category, lien, instrument_type)
+      and the issuer kind (company or fund_vehicle) to production's six class fields. One row per rule and target
+      field. Keys: '*' any value including none, '(empty)' no value, otherwise that value. target_status value (the
+      target is production's value; '(empty)' is empty) or undecided (production decides the field from words in a
+      fund's name, which these keys do not hold; no value). The most specific matching rule wins (int_class_rollup,
+      macro class_rollup_match). Same for every fund; no fund appears here. Owner sheet: docs/c2_value_lists.md.
+    config:
+      column_types:
+        rule_id: varchar
+        category: varchar
+        lien: varchar
+        instrument_type: varchar
+        issuer_kind: varchar
+        target_field: varchar
+        target_value: varchar
+        target_status: varchar
+        reason: varchar
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: target_field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type',
+                         'index_classification']
+      - name: reason
+        data_tests: [not_null]

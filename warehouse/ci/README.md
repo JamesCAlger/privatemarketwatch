@@ -51,6 +51,9 @@ ruling 19). Fix round 1: build `PASS=995 WARN=5 ERROR=0 TOTAL=1000` (test `int_t
 finding ids identical: fund 3 c-3's label is unparsed, so its N4 is not applicable (ruling 38) and the N4 finding is gone (N5 and N9 remain). No
 fixture position now has status `no_page_row` end to end (review M6, skipped).
 
+Text slice C task C2 (2026-11-29, new empty folder): build `PASS=1035 WARN=5 ERROR=0 TOTAL=1040` (40 more nodes: the five class seeds, `int_class_rollup`
+and their tests, which need no fixture data), step 7 `PASS=107`, step 8 `PASS=66`, two finding ids identical.
+
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
 of `cmp_amount` (`cmp_amount_cause_rules`), and since slice 4 that of `cmp_rate` (`cmp_rate_cause_rules`),

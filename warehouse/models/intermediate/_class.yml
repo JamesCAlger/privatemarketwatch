@@ -1,0 +1,22 @@
+version: 2
+
+# Text slice C task C2 (2026-11-29): the class roll-up. Counts and what they cannot show:
+# docs/baseline_text_class_2026-11-29.md section C2. Owner sheet: docs/c2_value_lists.md.
+
+models:
+  - name: int_class_rollup
+    description: >
+      One row per roll-up rule of seed class_rollup, with specificity (how many of its four keys are not '*'). The
+      most specific matching rule decides each target field (macro class_rollup_match). Tests: class_rollup_keys_in_lists,
+      class_rollup_target_in_prod_set, class_rollup_no_tie, class_rollup_covers_allowed,
+      class_rollup_equity_lien_has_no_rollup, class_rollup_cases (all ceiling 0, error).
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: specificity
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4]
+                quote: false

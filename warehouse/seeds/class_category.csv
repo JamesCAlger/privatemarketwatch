@@ -1,0 +1,15 @@
+value,definition,printed_example,sort_order,takes_lien
+loan,"A loan: a term loan, revolver, delayed draw loan or other loan facility.",First lien senior secured loan,1,true
+debt_security,A bond or note that is not a loan.,Unsecured notes,2,true
+debt_unspecified,"The page says debt but not whether it is a loan or a bond.",First Lien Debt,3,true
+structured_debt,A rated or debt tranche of a CLO or other securitisation.,Structured Finance Obligations - Debt Instruments,4,false
+structured_equity,The equity or subordinated-note tranche of a CLO or other securitisation.,Structured Finance Obligations - Equity Instruments,5,false
+structured_unspecified,"A CLO or securitisation investment, the page does not say whether debt or equity tranche.",Structured Finance Investments,6,false
+preferred_equity,Preferred stock or preferred units of a company.,Series A preferred stock,7,false
+common_equity,Common stock or common units of a company.,Common stock,8,false
+equity_unspecified,"The page says equity, units, shares or interests, but not whether common or preferred.",Class A Units,9,false
+warrant,A right to buy shares or units of a company.,Warrant to purchase shares of common stock,10,false
+fund_interest,"An interest in a fund, joint venture or investment vehicle.",Investments in Joint Ventures,11,false
+derivative,"A swap, forward, option or other derivative contract.",,12,false
+cash,Cash or a cash equivalent.,Cash and Cash Equivalents,13,false
+other,"An instrument the page names that is none of the above.",Participation rights,14,false

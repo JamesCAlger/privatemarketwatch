@@ -15917,3 +15917,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts (unchanged): N1 0 failures of 177,182 labels; N2 0 of 63,785; N3 0 failures, 1 not applicable.
 - Results: full build `PASS=1431 WARN=138 ERROR=0 TOTAL=1569` (same as before: a passing warn test counted as PASS); `warehouse/pytests` 390 passed; CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000`, unit `PASS=107`, second build `PASS=66`.
 - Limits: N1 is largely true by construction; N2 passes for any non-empty issuer; N3 checks where a value came from, not whether it is right. Consistency, not correctness; no page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C2 (class value lists and roll-up to production's schema)
+
+- Where: branch `warehouse-text-slice-c`, local commit after `2575bb2b`, not pushed. Account: `warehouse/docs/baseline_text_class_2026-11-29.md` section C2; owner sheet `warehouse/docs/c2_value_lists.md` (11 choices for the owner).
+- What changed: new global seeds `class_category` (14 values, `takes_lien`), `class_lien` (8), `class_type` (11), `class_prod_value` (production's measured value set, 32 rows, `scripts/text/q_c2_1_prod_value_sets.sql`), `class_rollup` (73 rules, one per rule and target field, keys `*` / `(empty)`, status `value` or `undecided`, fourth key `issuer_kind`). Model `int_class_rollup`; macros `class_rollup_match`, `class_rollup_combinations`. Six singular tests, error, ceiling 0, each shown to fail on a broken seed. Draft changes: categories `debt_unspecified` and `structured_unspecified` added; types `common` and `preferred` replaced by `shares`. No text is mapped to a value (task C3).
+- Counts: 900 of 3,024 combinations allowed, all resolve six fields; 72 per field undecided for asset_class and index_classification (fund kind decided by production from words in names). Production: 6 of 18 lower-field combinations have more than one roll-up.
+- Results: full build `PASS=1471 WARN=138 ERROR=0 TOTAL=1609`; `warehouse/pytests` 390 passed; CI fixture `PASS=1035 WARN=5 ERROR=0 TOTAL=1040`, unit `PASS=107`, second build `PASS=66`.
+- Limits: being in production's value set is consistency, not correctness; the per-value counts in the owner sheet are a word-pattern draft, not the C3 mapping. No page was read by a person.
