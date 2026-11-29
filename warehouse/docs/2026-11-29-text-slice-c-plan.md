@@ -156,3 +156,15 @@ in an issuer name); `structured_credit_mapping`; `old_wrong` (HPS "L.P. Interest
   that only when the error moves fair value between the filer's own classes.
 - Type for BCRED and HPS rows with no cell instrument: the heading gives class and lien, not type. Those stay empty.
 - Anything about the 56 funds outside v0.5. The vocabulary is per fund; widening means new rows, not new code.
+
+## Owner answers (2026-11-29, in session)
+
+- Question 1: yes. The class heading leads for `category` and `lien`; the cell leads for `instrument_type`; every
+  difference is held and listed.
+- Question 2: yes. The owner reviews the three value lists when task C2 drafts them. The lists and the roll-up are
+  global seeds (`seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`, `class_rollup.csv`); a wrapper rule may
+  use only a value in the lists (test).
+- Question 3: yes. The owner reads the vocabulary sheet: at least the first 100 lines and every line where this
+  layer's value and production's differ.
+- Questions 4 to 8 run on the recommendation until the owner says otherwise. The paid run of task C7 is confirmed
+  with the owner before it starts.
