@@ -420,11 +420,18 @@ def _label_source(cik, key, entry, e):
 #   states_no_class  true for a text deliberately mapped to nothing (the three fields empty, note says why)
 #   unsure_other     "" or the other candidate the mapper weighed (the text is on the owner's unsure list)
 #   note             why, for a non-obvious mapping ("" allowed only where the mapping is plain)
-# A lien needs a category that takes one (class_category.takes_lien) or no category (a heading that states a lien only).
+#   issuer_kind      OPTIONAL key (task C3 fix round 1, controller ruling 11): "" or fund_vehicle. The text states that the issuer
+#                    is a fund, joint venture or vehicle; it is a statement about the issuer, apart from the instrument's category
+#                    (an industry heading "Investment Funds and Vehicles" states fund_vehicle and no category). company is never
+#                    stated by a text: it is the default applied later. A missing key reads as "".
+# A lien needs a category that takes one (class_category.takes_lien); a lien with no category is refused (ruling 10: in these
+# lists only debt takes a lien, and a lien with no category cannot roll up).
 # Two rules of one fund, source and text may not be in force at the same time under overlapping conditions (an empty condition
 # overlaps every condition).
 _CLASS_TEXT_KEYS = {"source", "text", "text_printed", "category", "lien", "instrument_type", "under_category",
                     "states_no_class", "unsure_other", "note"}
+_CLASS_TEXT_OPTIONAL = {"issuer_kind"}
+_CLASS_ISSUER_KINDS = ("", "fund_vehicle")
 _CLASS_SOURCES = ("instrument_text", "heading")
 # the three global value lists are read from the dbt project's seeds (one definition; the loader runs inside warehouse/)
 _SEEDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "seeds")
@@ -449,9 +456,12 @@ def _class_text(cik, key, entry, e):
         param = json.loads(e.get("parameter") or "")
     except ValueError:
         param = None
-    if not isinstance(param, dict) or set(param) != _CLASS_TEXT_KEYS:
+    if not isinstance(param, dict) or not (_CLASS_TEXT_KEYS <= set(param) <= _CLASS_TEXT_KEYS | _CLASS_TEXT_OPTIONAL):
         raise LoadError(f"{cik} {key}: class_text parameter must be an object with exactly "
-                        f"{', '.join(sorted(_CLASS_TEXT_KEYS))} in {entry!r}")
+                        f"{', '.join(sorted(_CLASS_TEXT_KEYS))} (and optionally issuer_kind) in {entry!r}")
+    issuer_kind = param.get("issuer_kind", "")
+    if not isinstance(issuer_kind, str) or issuer_kind not in _CLASS_ISSUER_KINDS:
+        raise LoadError(f"{cik} {key}: class_text issuer_kind must be empty or fund_vehicle in {entry!r}")
     if e["target"] != "class_text" or e["action"] != "class_text":
         raise LoadError(f"{cik} {key}: a class_text rule has target and action class_text in {entry!r}")
     if any(e.get(k) for k in _RULE_SELECTORS):
@@ -470,7 +480,9 @@ def _class_text(cik, key, entry, e):
     for k in ("category", "lien", "instrument_type"):
         if not isinstance(param[k], str) or (param[k] and param[k] not in lists[k]):
             raise LoadError(f"{cik} {key}: class_text {k} {param[k]!r} is not a value of its list in {entry!r}")
-    if param["lien"] and param["category"] and not lists["category"][param["category"]]:
+    if param["lien"] and not param["category"]:
+        raise LoadError(f"{cik} {key}: class_text lien {param['lien']!r} with no category (ruling 10) in {entry!r}")
+    if param["lien"] and not lists["category"][param["category"]]:
         raise LoadError(f"{cik} {key}: class_text lien {param['lien']!r} on category {param['category']!r}, which takes no lien")
     under = param["under_category"]
     if (not isinstance(under, list) or len(set(under)) != len(under)
@@ -482,7 +494,7 @@ def _class_text(cik, key, entry, e):
         raise LoadError(f"{cik} {key}: class_text under_category must be sorted in {entry!r}")
     if not isinstance(param["states_no_class"], bool):
         raise LoadError(f"{cik} {key}: class_text states_no_class must be true or false in {entry!r}")
-    stated = any(param[k] for k in ("category", "lien", "instrument_type"))
+    stated = any(param[k] for k in ("category", "lien", "instrument_type")) or bool(issuer_kind)
     if param["states_no_class"] and (stated or not param["note"].strip() or under):
         raise LoadError(f"{cik} {key}: a states_no_class rule has no value, no condition and a note in {entry!r}")
     if not param["states_no_class"] and not stated:

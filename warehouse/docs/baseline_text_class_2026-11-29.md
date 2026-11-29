@@ -790,7 +790,8 @@ Counts per fund (`q_c3_5_coverage_counts.sql`, `q_c3_7_sheet_summary.sql`; headi
 | Total | 385 / 385 | 41,946 | 72 | 0 | 0 | 0 | 0 | 29 | 28 | 0 | 14 | 39 |
 
 The instrument positions equal C0 section 1 (texts per fund 185, 84, 65, 21, 30; positions with a printed instrument text). The 21,839
-positions with no instrument text (BCRED 13,684, HPS 8,135, Apollo 20) get their class from headings (task C4). Heading rules:
+positions with no instrument text are BCRED 13,684 and HPS 8,135, which get their class from headings (task C4), and Apollo 20,
+which get no category from any text (corrected in fix round 1, review I2: see below). Heading rules:
 72 texts, 14 of them states_no_class (industry or brand headings holding a screen word, affiliation groups whose "excluding Joint
 Ventures" phrase holds one, and share-class names); the rest give a category, a lien or both. Conditional rules: the 25 bare class
 letters (BCRED 17, HPS 8: clo_tranche under any structured category) and BCRED "Subordinated Notes" and "Units" and HPS
@@ -826,3 +827,73 @@ What this cannot show: that a mapping is right (a line can be wrong for every po
 test it); which value a position gets (that needs the heading and the cell together, task C4); class stated in heading words outside
 the screen list (an Apollo industry heading "Asset Backed Securities" is not seen); anything about a text in a new quarter until it
 appears as unmapped. No page was read by a person.
+
+### C3 fix round 1 (review `task-3-review.md`, controller rulings 10 to 14)
+
+What changed:
+- Ruling 10: the BCRED "First Lien" and "Second Lien" headings are debt_unspecified with the lien. The loader and test
+  `class_text_rule_values` now refuse a lien with no category (review M6).
+- Ruling 11: new optional rule field `issuer_kind` (`fund_vehicle` or empty; company is never stated). Industry-level headings that
+  name funds, vehicles or joint ventures (Ares "Investment Funds and Vehicles", Blue Owl "Investment funds & vehicles" and "Joint
+  ventures") state issuer_kind fund_vehicle and no category; the class-level joint venture sections (BCRED 2, HPS 2) keep
+  fund_interest and add issuer_kind; BCRED "Vehicle Units" and "Additional Vehicle Units" add issuer_kind; Blue Owl "Investment
+  partnership" and Apollo "Common Equity - Special Purpose Vehicles" leave it empty and stay unsure. "Asset based lending and fund
+  finance" (Blue Owl, HPS) stays states_no_class: it names the borrower's business, not that the issuer is a fund. Loader,
+  generator, `int_class_text_rule`, tests, CSV and owner sheet carry the field.
+- Ruling 12: Apollo "First Lien Secured Debt - Revolver" is debt_unspecified, first_lien, revolver (was loan). Bond and note forms
+  of the same pattern stay debt_security (they say bond or note).
+- Ruling 13: Ares "Loan instrument units" has no type (was units); still unsure.
+- Ruling 14 (review I2): the 20 positions with no category from any text are all Apollo cash rows (`int_row_corrected.is_cash`
+  true): money market funds with no instrument text, under a heading carried from the company above (for example "Consumer
+  Cellular > Wireless Telecommunication Services", 2025-06-30, 675.0M). Their category comes from the cash flag in task C4, not
+  from a text. They are C4's starting set, listed by `q_c3_11_no_category_positions.sql` (2023-03-31 to 2026-09-30, one to three a
+  quarter). No text rule was added.
+- M1: seed `class_screen_word` gains securities, security, share(s), unit(s), interest(s), vehicle(s), partnership(s), revolving,
+  delayed draw, unitranche, last out, mezzanine. The screen then listed two Apollo headings, now given states_no_class rules with
+  notes: "Asset Backed Securities" (an industry, 10 positions) and "Public Partnerships" (a brand, 42). The screen is back at 0.
+- I1 and M5: the owner sheet counts by position (`positions_agree`, `positions_differ`, `positions_differ_company_default`, `tie`;
+  ties shown as "A/B"); its heading key is marked as a copy of the macro; the header no longer says "non-empty".
+- Item 5 (M7): model `int_class_text_conditional_unfired` and test `class_text_conditional_unfired` (warn above 0) list published
+  positions whose instrument text has only conditional rules and none fires under the heading categories above them; measured 0;
+  unit test `int_class_text_conditional_unfired_cases` (fires under a structured heading; listed under an equity heading, with no
+  heading, and under a heading whose rule is out of date; an unconditional text is never listed).
+- M6: loader pytests for duplicate condition values, states_no_class with a condition or an issuer kind, non-boolean
+  states_no_class, empty text, outer spaces, a parameter that is not JSON, issuer_kind company or another value (41 tests, was 29).
+- M8: the production and older-rule references are removed from three notes. C2 sheet: issuer_kind paragraph; "read as" for
+  ordinary and preference; 78 heading rows are 77 positions; the "Subordinated Notes" row says the lien is not read under a
+  structured heading; the clo_tranche example says it holds only under a structured heading.
+- M9 (for C4, nothing built): two class headings that differ outside the parent rule exist already (BCRED 6 positions under "Equity
+  and other" and the structured equity heading; Blue Owl joint venture LLC interests under "Equity Investments").
+
+Counts per fund, old -> new (`q_c3_5_coverage_counts.sql`, `q_c3_7_sheet_summary.sql`). "Differ" was counted on lines against
+production's most common value; it is now counted position by position, so the two are not the same measure: the new count
+compares every position on a line, including the positions where production's value differs from its own most common value, and
+heading lines are compared on their own (a heading line will be refined by the cell in C4).
+
+| Fund | Rules | Unsure | Lines that differ | Positions (old: on differing lines; new: that differ) |
+|---|---|---|---|---|
+| Ares | 186 -> 186 | 12 -> 11 | 24 -> 35 | 336 -> 501 |
+| BCRED | 116 -> 116 | 8 -> 4 | 5 -> 21 | 415 -> 2,388 |
+| Blue Owl | 80 -> 80 | 5 -> 2 | 4 -> 11 | 206 -> 551 |
+| Apollo | 26 -> 28 | 3 -> 2 | 1 -> 4 | 9 -> 11 |
+| HPS | 49 -> 49 | 1 -> 1 | 5 -> 12 | 46 -> 360 |
+| Total | 457 -> 459 | 29 -> 20 | 39 -> 83 | 1,012 -> 3,811 |
+
+A position under several lines is counted once per line. Unmapped, conflicts, dead rules and unruled class-worded headings stay 0
+in every fund; conditional rules 28; dated 0; states_no_class 14 (Ares 1 -> 0, Blue Owl 2 -> 1, Apollo 5 -> 7).
+
+The groups of difference, by position (`q_c3_8_difference_groups.sql`): lien First Lien vs (empty) 1,251 (production's own rule:
+it reads the lien from instrument words, which BCRED does not print; for example BCRED "First Lien Debt" 1,122 of 11,083, where
+production holds LOAN, DIRECT_LENDING, no lien); EQUITY_COMMON vs EQUITY_PREFERRED 1,102 (roll-up, C2 choices 9 and 15, mostly
+heading lines); EQUITY_COMMON vs FUND 497 (roll-up against production's issuer-name words); lien Second Lien vs (empty) 317
+(production's own rule); EQUITY_COMMON vs LOAN 228 (roll-up, C2 choice 7). The review measured 307 / 225 / 122 for the three old
+groups on the old lines; the new figures cover every line with the group's difference. None comes from a mapping choice.
+
+Equity against FUND before and after ruling 11 (`q_c3_10_fund_group_issuer_kind.sql`, equity cell texts where production says FUND):
+466 positions, the page states fund_vehicle on 145 (Ares 115, BCRED 16, Blue Owl 14); asset_category agrees 0 -> 0 (the roll-up
+never gives FUND for equity; the seed is unchanged); exposure_type agrees 2 -> 147.
+
+Test lines: full build `PASS=1513 WARN=138 ERROR=0 TOTAL=1651` (start `PASS=1509 WARN=138 ERROR=0 TOTAL=1647`; +4: the unfired model, its test, its unit test, the issuer_kind values test); `warehouse/pytests` 433 passed (+12); CI fixture (new empty folder) `PASS=1074 WARN=6 ERROR=0 TOTAL=1080`, unit `PASS=111`, second build `PASS=66`, two finding ids identical. The sixth fixture warning is `class_text_conditional_unfired` on the fixture's "Class A notes", whose rule is conditional on a structured heading the fixture never prints: the listing working as meant.
+
+What this cannot show: as above. issuer_kind is what a heading or cell names, not a check of who the issuer is; agreement of
+exposure with production is consistency.

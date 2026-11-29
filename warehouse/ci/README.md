@@ -60,7 +60,9 @@ Text slice C task C3 (2026-11-29, new empty folder): the fixture wrappers gain `
 them conditional on a structured heading that the fixture never prints, and one heading rule with states_no_class; fund 3: one text).
 Fund 3's "First Lien Secured Debt - Revolver" is left unmapped on purpose; the fixture's var `class_text_unmapped_max` is
 `{"0000000003": 1}`. Build `PASS=1071 WARN=5 ERROR=0 TOTAL=1076` (the vocabulary models, the screen seed and their tests), step 7
-`PASS=110` (the two new unit tests), step 8 `PASS=66`, two finding ids identical.
+`PASS=110` (the two new unit tests), step 8 `PASS=66`, two finding ids identical. Fix round 1: build `PASS=1074 WARN=6 ERROR=0
+TOTAL=1080`, step 7 `PASS=111`, step 8 `PASS=66`. The sixth warning is `class_text_conditional_unfired` listing fund 1's "Class A
+notes" (its rule is conditional on a structured heading the fixture never prints), so the listing runs on a real row.
 
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test

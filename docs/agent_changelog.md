@@ -15941,3 +15941,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts: every published instrument text mapped (41,946 positions), 0 unmapped, 0 conflicts, 0 dead rules, 0 class-worded headings without a rule; 29 unsure lines, 28 conditional, 0 dated, 14 states_no_class; 39 lines differ from production (1,012 positions), 53 not compared.
 - Results: full build `PASS=1509 WARN=138 ERROR=0 TOTAL=1647`; `warehouse/pytests` 421 passed; CI fixture `PASS=1071 WARN=5 ERROR=0 TOTAL=1076`, unit `PASS=110`, second build `PASS=66`.
 - Limits: a mapping row is a judgement from the printed text; agreement with production is consistency, not correctness. No position is read through the rules yet (task C4). No page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C3 fix round 1
+
+- Where: branch `warehouse-text-slice-c`, local commit after `b3707c03`, not pushed. Account: baseline section C3, "C3 fix round 1"; owner sheet `warehouse/docs/c3_class_vocabulary.csv` and `.md`.
+- What changed: controller rulings 10 to 14. Lien-only headings are debt_unspecified with the lien (a lien with no category is refused). New optional rule field `issuer_kind` (fund_vehicle or empty) for texts naming a fund, joint venture or vehicle as the issuer. "<lien> Secured Debt - Revolver" is debt_unspecified. "Loan instrument units" has no type. The 20 positions with no category from any text are Apollo cash rows (C4's starting set). Owner sheet counted by position with ties shown. 17 screen words added (two Apollo headings got states_no_class rules). New listing `int_class_text_conditional_unfired` (warn, 0).
+- Counts: rules 457 -> 459; unsure 29 -> 20; lines that differ from production 83, positions that differ 3,811 (now per position, not comparable with the old 39 / 1,012); unmapped, dead, unruled class-worded headings 0.
+- Results: full build `PASS=1513 WARN=138 ERROR=0 TOTAL=1651`; `warehouse/pytests` 433 passed; CI fixture `PASS=1074 WARN=6 ERROR=0 TOTAL=1080` (the sixth warning is the fixture's conditional text listed on purpose), unit `PASS=111`, second build `PASS=66`.
+- Limits: issuer_kind is what a text names, not a check of who the issuer is; agreement with production is consistency, not correctness. No page was read by a person.

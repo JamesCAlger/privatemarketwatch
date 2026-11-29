@@ -52,10 +52,28 @@ def test_the_rule_id_does_not_depend_on_key_order():
     assert _load(r)[0]["rule_id"] == a
 
 
-def test_states_no_class_heading_and_lien_only_heading_load():
-    rows = _load(_rule("capitalmarkets", "heading", "", "", "", no_class=True, note="an industry"),
-                 _rule("firstlien", "heading", "", "first_lien", ""))
-    assert len(rows) == 2
+def test_states_no_class_heading_and_issuer_kind_only_heading_load():
+    issuer = _rule("investmentfundsandvehicles", "heading", "", "", "")
+    issuer["parameter"]["issuer_kind"] = "fund_vehicle"
+    jv = _rule("investmentsinjointventures", "heading", "fund_interest", "", "")
+    jv["parameter"]["issuer_kind"] = "fund_vehicle"
+    rows = _load(_rule("capitalmarkets", "heading", "", "", "", no_class=True, note="an industry"), issuer, jv,
+                 _rule("firstlien", "heading", "debt_unspecified", "first_lien", ""))
+    assert len(rows) == 4
+    assert json.loads(rows[1]["parameter"])["issuer_kind"] == "fund_vehicle"
+
+
+def _with_param(base, **changes):
+    out = json.loads(json.dumps(base))
+    out["parameter"].update(changes)
+    return out
+
+
+def _string_parameter():
+    out = _rule()
+    out["parameter"] = "{not json"
+    return out
+
 
 
 def test_disjoint_conditions_and_dated_rules_load():
@@ -82,6 +100,18 @@ def test_disjoint_conditions_and_dated_rules_load():
     _rule(source="cell"),                                                 # unknown source
     dict(_rule(), label="x"),                                             # a selector
     dict(_rule(), valid_from="2025-03-31", valid_to="2024-12-31"),        # ends before it starts
+    _rule("firstlien", "heading", "", "first_lien", ""),                 # a lien with no category (ruling 10), heading
+    _rule("first lien", category="", lien="first_lien", itype=""),        # a lien with no category, instrument text
+    _rule(under=["structured_debt", "structured_debt"]),                  # duplicate condition values
+    _rule("class i", category="", lien="", itype="", no_class=True, note="x", under=["structured_debt"]),  # states_no_class with a condition
+    _with_param(_rule(), states_no_class="false"),                        # states_no_class not a boolean
+    _with_param(_rule(), text=""),                                        # empty text
+    _with_param(_rule(), text=" first lien term loan"),                   # text with outer spaces
+    _with_param(_rule(), text_printed="First lien term loan "),           # printed text with outer spaces
+    _string_parameter(),                                                  # parameter that is not JSON
+    _with_param(_rule(), issuer_kind="company"),                          # company is never stated (ruling 11)
+    _with_param(_rule(), issuer_kind="fund"),                             # not a value of the set
+    _with_param(_rule("class i", category="", lien="", itype="", no_class=True, note="x"), issuer_kind="fund_vehicle"),  # states_no_class with an issuer kind
 ])
 def test_refusals(bad):
     with pytest.raises(LoadError):
@@ -125,7 +155,8 @@ def test_the_generator_check_passes():
 def test_the_csv_and_the_wrappers_agree():
     with open(WAREHOUSE / "scripts" / "text" / "class_vocabulary.csv", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
-    from_csv = sorted((r["cik"], r["source"], r["text"], r["category"], r["lien"], r["instrument_type"], r["under_category"],
+    from_csv = sorted((r["cik"], r["source"], r["text"], r["category"], r["lien"], r["instrument_type"], r["issuer_kind"],
+                       r["under_category"],
                        r["states_no_class"] == "true", r["valid_from"], r["valid_to"]) for r in rows)
     from_wrappers = []
     for path in sorted((WAREHOUSE / "wrappers").glob("[0-9]*.json")):
@@ -134,6 +165,7 @@ def test_the_csv_and_the_wrappers_agree():
                 continue
             p = e["parameter"]
             from_wrappers.append((path.stem, p["source"], p["text"], p["category"], p["lien"], p["instrument_type"],
+                                  p.get("issuer_kind", ""),
                                   "|".join(p["under_category"]), p["states_no_class"], e.get("valid_from", ""),
                                   e.get("valid_to", "")))
     assert from_csv == sorted(from_wrappers)

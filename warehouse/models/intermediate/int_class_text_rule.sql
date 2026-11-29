@@ -7,6 +7,8 @@
 --   text_key         the match key (macro class_text_key_instrument or class_text_key_heading). Matching is exact on the key,
 --                    never a pattern: a new spelling is a new text and shows as unmapped
 --   category, lien, instrument_type   a value of seed class_category / class_lien / class_type, or null (the text does not state it)
+--   issuer_kind      null, or fund_vehicle: the text names a fund, joint venture or vehicle as the issuer (ruling 11, fix round 1);
+--                    company is never stated by a text, it is the default applied later (task C4)
 --   under_category   null, or the heading categories under which the rule fires (macro class_text_rule_fires)
 --   states_no_class  true for a text deliberately mapped to nothing (note says why)
 --   unsure_other     null, or the other candidate the mapper weighed (the owner's unsure list)
@@ -21,6 +23,7 @@ select
     , nullif(json_extract_string(parameter, '$.category'), '') as category
     , nullif(json_extract_string(parameter, '$.lien'), '') as lien
     , nullif(json_extract_string(parameter, '$.instrument_type'), '') as instrument_type
+    , nullif(json_extract_string(parameter, '$.issuer_kind'), '') as issuer_kind
     , case when json_array_length(parameter, '$.under_category') > 0
         then cast(json_extract(parameter, '$.under_category') as varchar[]) end as under_category
     , cast(json_extract(parameter, '$.states_no_class') as boolean) as states_no_class

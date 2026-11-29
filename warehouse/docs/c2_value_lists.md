@@ -56,7 +56,7 @@ Empty means the text does not state a lien. Equity has none.
 | first_lien_last_out | First lien, last-out tranche, as printed. | (none printed today) | 0 / 0 | 0 / 0 |
 | unitranche | Unitranche, as printed. | (none printed today) | 0 / 0 | 0 / 0 |
 | second_lien | Second lien, as printed. | Second lien senior secured loan | 7 / 6 | 1,134 / 1,523 |
-| other_secured | Secured, printed as neither first nor second lien ("other secured"). | Other Secured Debt | 0 / 2 | 0 / 78 |
+| other_secured | Secured, printed as neither first nor second lien ("other secured"). | Other Secured Debt | 0 / 2 | 0 / 78 (77 positions: one position sits under both texts at two levels) |
 | secured_unspecified | Secured, the lien is not stated. | Senior secured notes | 2 / 0 | 3 / 0 |
 | unsecured | Unsecured, as printed. | Unsecured notes | 4 / 3 | 161 / 549 |
 | subordinated | Subordinated, as printed (including senior subordinated). | Senior subordinated loan | 9 / 0 | 939 / 0 |
@@ -75,7 +75,7 @@ The form of the instrument, from the cell. Empty means no form is printed. A pla
 | revolver | A revolving loan or revolving facility. | First lien senior secured revolving loan | 7 | 6,893 |
 | bond_or_note | A bond or note, including convertible bonds and notes. | First Lien Secured Debt - Corporate Bond | 16 | 644 |
 | certificate | A certificate (for example a subordinated certificate). | Subordinated certificates | 1 | 17 |
-| clo_tranche | A CLO or securitisation tranche printed as a class letter, only where a structured-finance heading says so. A bare class letter alone gives no type. | Class ER | up to 17 | up to 683 |
+| clo_tranche | A CLO or securitisation tranche printed as a class letter, only where a structured-finance heading says so. A bare class letter alone gives no type. | Class ER (only under a structured-finance heading) | up to 17 | up to 683 |
 | shares | Stock or shares, common, preferred or unstated; the category says which. REPLACES common and preferred. | Series A preferred stock | 66 | 1,973 |
 | units | Units, common, preferred or unstated; the category says which. | Class A Units | 84 | 4,322 |
 | lp_or_llc_interest | An interest: limited partnership, LLC, membership or other ownership interest printed as an interest. | Limited Partnership Interest | 33 | 1,420 |
@@ -96,6 +96,12 @@ Every roll-up target is one of these (test).
 The roll-up also needs the issuer kind: `company` or `fund_vehicle`. Production decides exposure and the fund classes
 from whether the issuer is a fund. Slice C gets it from category `fund_interest` (always a fund vehicle) and from task
 C10's `issuer_category` corrections. Otherwise the issuer is a company (production's default).
+
+Since task C3 fix round 1 (controller ruling 11) the page can also state the issuer kind: a `class_text` rule may carry
+`issuer_kind = fund_vehicle` where the printed text names a fund, joint venture or vehicle (an industry heading such as
+"Investment Funds and Vehicles", a joint venture section, a cell such as "Vehicle Units"). Such a heading states the issuer
+kind and no category; the cells under it keep their own category. `company` is never stated by a text; it stays the
+default. Task C4 reads the field; nothing reads it yet.
 
 "undecided" means production decides the field from words in the fund's name. These fields do not hold that, so no
 value is given.
@@ -134,7 +140,7 @@ The lists hold a value for each of these; what the text alone cannot say comes f
 
 | Text or group | What the cell gives | What decides |
 |---|---|---|
-| "Subordinated Notes", "Subordinated Note" | debt_security, subordinated, bond_or_note | Under a structured-finance heading the heading gives the category (structured_equity where it says equity instruments). With no class heading, the cell as given |
+| "Subordinated Notes", "Subordinated Note" | debt_security, subordinated, bond_or_note | Under a structured-finance heading the heading gives the category (structured_equity where it says equity instruments) and the lien is not read: "subordinated" there is the tranche, and structured categories take no lien (C3 gives these texts a conditional rule, type only). With no class heading, the cell as given (none today) |
 | "LP Interest", "LLC Interest", "Common Equity - Limited Partnership" | equity_unspecified or common_equity as printed, type lp_or_llc_interest | fund_interest only where the page itself says fund, joint venture or investment vehicle (heading or cell). Whether the issuer is a fund is the issuer kind |
 | "Common Equity - Special Purpose Vehicles" | common_equity, type other | as above: the vehicle is the issuer kind, not the category |
 | Bare class letters ("Class A", "Class E", "Class ER", "Class I", "Premier Class", "Investor Class") | no category, no type | The heading gives the category. clo_tranche only by a C3 rule conditional on a structured-finance heading |
@@ -142,8 +148,8 @@ The lists hold a value for each of these; what the text alone cannot say comes f
 | "Equity and other" (heading, and its variants with an affiliation phrase) | equity_unspecified (controller ruling 9, task C3; the C2 fix round had given it no category, which narrowed the owner's rule that the class heading leads) | A cell that says preferred, common or warrant refines it (ruling 8: equity_unspecified is their parent); a cell outside the equity family under it is a listed disagreement in C4 |
 | "Loan instrument units" | loan, type units | The text says loan; units is the form. Listed for the owner in C3 |
 | "First Lien Secured Debt - Delayed Draw Note" | debt_security (it says note, not loan), first_lien, delayed_draw | as given |
-| "Ordinary Shares" | common_equity, shares | as given (ordinary is common) |
-| "Senior preference shares" | preferred_equity, shares | as given (preference is preferred) |
+| "Ordinary Shares" | common_equity, shares | as given (ordinary read as common) |
+| "Senior preference shares" | preferred_equity, shares | as given (preference read as preferred) |
 | "Class B Interest", "Preferred Interest" | equity_unspecified / preferred_equity, type lp_or_llc_interest | as given |
 | Two issuer-group headings of one fund whose names end in "Loan" | nothing: they are issuer groups, not class headings | The C3 heading-role rule excludes them |
 | "(no instrument text)" | nothing | The heading gives category and lien; type stays empty |

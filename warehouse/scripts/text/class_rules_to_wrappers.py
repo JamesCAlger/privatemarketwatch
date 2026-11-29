@@ -8,7 +8,8 @@ The mapping lives in ONE tracked file, scripts/text/class_vocabulary.csv (the fi
   case-folded: lower(name_norm) for an instrument text, page_heading_key for a heading; checked against text_printed by the dbt
   test class_text_rule_key_matches_printed with the same macros, never re-derived here), text_printed (one verbatim spelling),
   category, lien, instrument_type (a value of seeds class_category / class_lien / class_type, or empty: the text does not state
-  it), under_category (category values joined by '|': the rule fires only under a heading of one of them; empty = always),
+  it), issuer_kind (empty or fund_vehicle: the text names a fund, joint venture or vehicle as the issuer; ruling 11; company
+  is never stated), under_category (category values joined by '|': the rule fires only under a heading of one of them; empty = always),
   states_no_class (true | false), valid_from, valid_to (YYYY-MM-DD or empty: open), unsure_other (empty, or the other candidate
   the mapper weighed: the text is on the owner's unsure list), note (why, short).
 
@@ -36,7 +37,7 @@ from readings_loader.wrappers import flatten  # noqa: E402
 
 WRAPPERS = os.path.join(WAREHOUSE, "wrappers")
 CSV_PATH = os.path.join(HERE, "class_vocabulary.csv")
-COLUMNS = ["cik", "source", "text", "text_printed", "category", "lien", "instrument_type", "under_category",
+COLUMNS = ["cik", "source", "text", "text_printed", "category", "lien", "instrument_type", "issuer_kind", "under_category",
            "states_no_class", "valid_from", "valid_to", "unsure_other", "note"]
 EVIDENCE = ("Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet "
             "warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from "
@@ -79,7 +80,8 @@ def entry(r):
     out = {"target": "class_text", "action": "class_text",
            "parameter": {"source": r["source"], "text": r["text"], "text_printed": r["text_printed"],
                          "category": r["category"], "lien": r["lien"], "instrument_type": r["instrument_type"],
-                         "under_category": under, "states_no_class": r["states_no_class"] == "true",
+                         "issuer_kind": r["issuer_kind"], "under_category": under,
+                         "states_no_class": r["states_no_class"] == "true",
                          "unsure_other": r["unsure_other"], "note": r["note"]}}
     if r["valid_from"]:
         out["valid_from"] = r["valid_from"]

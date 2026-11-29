@@ -25,3 +25,20 @@ subordinated,a lien
 unsecured,a lien
 warrant,a warrant
 warrants,plural
+securities,a security (fix round 1 M1)
+security,a security
+share,an equity form
+shares,plural
+unit,an equity form
+units,plural
+interest,an ownership interest
+interests,plural
+vehicle,a fund vehicle
+vehicles,plural
+partnership,a partnership interest or vehicle
+partnerships,plural
+revolving,a revolver
+delayed draw,a delayed draw form
+unitranche,a lien
+last out,a lien
+mezzanine,a debt class

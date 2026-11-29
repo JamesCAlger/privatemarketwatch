@@ -1,7 +1,7 @@
 -- C3 summary of the owner sheet docs/c3_class_vocabulary.csv (run from warehouse/; reads the CSV the export wrote). Per fund and
 -- source: lines, positions on instrument-text lines, lines needed to reach 90 and 99 percent of the fund's instrument-text positions
 -- (in sheet order: positions descending), share of those positions in the fund's first 20 instrument lines, differs_from_production
--- yes / no / not_compared, unsure lines, states_no_class lines. Heading positions are not summed (a position sits under several
+-- yes / no / not_compared, unsure lines, states_no_class lines; fix round 1: positions that agree and differ by position, tie lines. Heading positions are not summed (a position sits under several
 -- headings).
 with s as (select * from read_csv('docs/c3_class_vocabulary.csv', header = true, all_varchar = true)),
 i as (
@@ -25,7 +25,9 @@ d as (
            count(*) filter (where differs_from_production = 'not_compared') not_compared,
            count(*) filter (where lower(unsure) = 'true') unsure,
            count(*) filter (where lower(states_no_class) = 'true') states_no_class,
-           sum(cast(positions as integer)) filter (where differs_from_production = 'yes') positions_on_differing_lines
+           sum(cast(positions as integer)) filter (where differs_from_production = 'yes') positions_on_differing_lines,
+           sum(cast(positions_agree as integer)) positions_agree, sum(cast(positions_differ as integer)) positions_differ,
+           count(*) filter (where tie = 'true') tie_lines
     from s group by 1, 2
 )
 select d.*, cov.instrument_positions, cov.lines_to_90pct, cov.lines_to_99pct, cov.pct_in_first_20

@@ -466,17 +466,21 @@ Owner sheet: `docs/c2_value_lists.md`. Counts: `docs/baseline_text_class_2026-11
 **The vocabulary (task C3).** Every distinct printed instrument text, and every heading text that holds a class word, is
 mapped once per fund to the three fields: a rule of kind `class_text` in the fund's wrapper copy (loader version 14). The
 mapping is edited in ONE file, `scripts/text/class_vocabulary.csv` (cik, source, text key, printed text, category, lien,
-instrument_type, under_category, states_no_class, dates, unsure_other, note); `scripts/text/class_rules_to_wrappers.py` writes
+instrument_type, issuer_kind, under_category, states_no_class, dates, unsure_other, note); `scripts/text/class_rules_to_wrappers.py` writes
 it into the wrappers (`--check` writes nothing), then `load_readings.ps1` and a build. Match is exact on the key: the published
 instrument text case-folded (macro `class_text_key_instrument`), or the heading key (macro `class_text_key_heading`, the page
 models' `page_heading_key`). A new spelling is a new text and shows as unmapped. A rule may be conditional on the category the
-heading gives (`under_category`; macro `class_text_rule_fires`); outside its condition the text states nothing.
+heading gives (`under_category`; macro `class_text_rule_fires`); outside its condition the text states nothing. A rule may also
+carry `issuer_kind = fund_vehicle` (fix round 1, controller ruling 11): the text names a fund, joint venture or vehicle as the
+issuer, apart from the instrument's category (an industry heading "Investment Funds and Vehicles" states it with no category);
+company is never stated, it is the default. A lien always needs a category (ruling 10).
 
 | Model | Grain | What it holds |
 |---|---|---|
 | `int_class_text_rule` | one row per rule | The rules as typed columns |
 | `int_class_text_coverage` | per fund, source, text key | Positions, rules, unmapped, conflict, dead rules, status |
 | `int_class_text_screen` | per fund, heading key | Headings with a screen word (seed `class_screen_word`) and no rule: a listing, never a value |
+| `int_class_text_conditional_unfired` | per published position | Positions whose instrument text has only conditional rules and none fires under the heading categories above (test `class_text_conditional_unfired`, warn above 0) |
 
 Tests (per-fund ceilings in `dbt_project.yml`, measured 0): `class_text_unmapped_fund_ceiling`, `class_text_dead_rule`,
 `class_text_screen_fund_ceiling`; error at 0: `class_text_rule_overlap`, `class_text_rule_values`,

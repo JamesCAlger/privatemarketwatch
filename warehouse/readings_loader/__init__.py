@@ -48,6 +48,8 @@ import hashlib
 # (instrument text or heading) of one fund mapped to category, lien and instrument_type, values checked against the seeds
 # class_category, class_lien, class_type; optional under_category condition; states_no_class; dates optional. The parameter is
 # an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
+# Task C3 fix round 1 (still version 14: the kind has no rows outside this branch yet): class_text gains the optional key
+# issuer_kind ("" or fund_vehicle, ruling 11), and a lien with no category is refused (ruling 10).
 LOADER_VERSION = "14"
 
 RULE_COLUMNS = [
