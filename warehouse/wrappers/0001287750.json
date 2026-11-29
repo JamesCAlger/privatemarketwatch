@@ -799,13 +799,14 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,)?\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
         "parts": [
           "issuer",
           "instrument_text"
         ],
         "separators": [
-          "|"
+          "|",
+          ","
         ],
         "format": "pipe",
         "source_grade": "untested",
@@ -823,6 +824,34 @@
               "issuer": "ACAS Equity Holdings Corporation",
               "instrument_text": "Common stock"
             }
+          },
+          {
+            "label": "Petvisor Holdings, LLC, | First lien senior secured loan",
+            "parts": {
+              "issuer": "Petvisor Holdings, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Foo , | Common stock",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo Inc. | Common stock",
+            "parts": {
+              "issuer": "Foo Inc.",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo, Bar & Co. | Common stock",
+            "parts": {
+              "issuer": "Foo, Bar & Co.",
+              "instrument_text": "Common stock"
+            }
           }
         ]
       },
@@ -830,7 +859,11 @@
       "evidence": "Ares' pipe format on the core text: issuer, pipe, instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). It first appears on one label of 2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Vista Higher Learning, LLC | First lien senior secured loan",
-        "ACAS Equity Holdings Corporation | Common stock"
+        "ACAS Equity Holdings Corporation | Common stock",
+        "Petvisor Holdings, LLC, | First lien senior secured loan",
+        "Foo , | Common stock",
+        "Foo Inc. | Common stock",
+        "Foo, Bar & Co. | Common stock"
       ],
       "label_examples_no_match": [
         "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",

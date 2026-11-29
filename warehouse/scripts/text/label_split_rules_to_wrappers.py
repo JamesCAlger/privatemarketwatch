@@ -77,6 +77,12 @@ APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured
                r"|Secured\s+Debt|Common\s+Equity|Preferred\s+Equity|First\s+Lien")
 
 PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)\s*\|\s*(?P<instrument_text>[^|]+?)"
+# Ares' pipe format (L11 A2): the label prints "Issuer, | Instrument" (a comma, then the pipe). The comma belongs to the separator, not to the
+# issuer: the issuer group is lazy and an optional comma may stand between it and the pipe, so "Petvisor Holdings, LLC, | First lien" is the
+# issuer "Petvisor Holdings, LLC" (the gap ", | " holds only declared separators: the rule declares "|" and ","). An issuer that ends in other
+# punctuation ("Foo Inc.") keeps it. Blue Owl's pipe rule keeps PIPE_PATTERN: none of its issuers ends in a comma (0 of the 5 funds' label
+# parts but Ares and Apollo, q_l11_a2_before.sql).
+ARES_PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)(?:\s*,)?\s*\|\s*(?P<instrument_text>[^|]+?)"
 # BCRED, HPS (ruling 22): the pattern is the whole core; the issuer is cut at the separator by the rule's `cut`, with the SAME
 # guard as the page rule: the LAST separator, the tail must hold an instrument word and must not end a company name.
 WHOLE_CORE = r"(?i)(?P<issuer>[^|]+)"
@@ -180,11 +186,18 @@ RULES = {
              f"comma between two digits does not end the instrument text, so a count such as 1,088,780 is not cut (the "
              f"old last-comma cut did). First quarter 2022-09-30. The format still occurs in the latest quarter, so the "
              f"rule has no end date."),
-        rule("pipe", "2026-03-31", "", PIPE_PATTERN, ["issuer", "instrument_text"], ["|"],
+        rule("pipe", "2026-03-31", "", ARES_PIPE_PATTERN, ["issuer", "instrument_text"], ["|", ","],
              [case("Vista Higher Learning, LLC | First lien senior secured loan",
                    issuer="Vista Higher Learning, LLC", instrument_text="First lien senior secured loan"),
               case("ACAS Equity Holdings Corporation | Common stock",
-                   issuer="ACAS Equity Holdings Corporation", instrument_text="Common stock")],
+                   issuer="ACAS Equity Holdings Corporation", instrument_text="Common stock"),
+              # L11 A2: the comma before the pipe is the separator's, not the issuer's
+              case("Petvisor Holdings, LLC, | First lien senior secured loan",
+                   issuer="Petvisor Holdings, LLC", instrument_text="First lien senior secured loan"),
+              case("Foo , | Common stock", issuer="Foo", instrument_text="Common stock"),
+              # false positives: an issuer that ends in punctuation of its own keeps it; an inner comma stays
+              case("Foo Inc. | Common stock", issuer="Foo Inc.", instrument_text="Common stock"),
+              case("Foo, Bar & Co. | Common stock", issuer="Foo, Bar & Co.", instrument_text="Common stock")],
              ["Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
               "ACAS Equity Holdings Corporation | Common stock | Smith and Sons",
               "ACAS Equity Holdings Corporation"],

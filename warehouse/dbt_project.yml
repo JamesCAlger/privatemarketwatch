@@ -255,6 +255,7 @@ vars:
   label_split_old_new_max:
     '0001287750':
       old_cut_inside_a_count: 97
+      old_pipe_cut_keeps_comma: 119
     '0001812554':
       new_instrument_phrase_old_lacked: 108
       old_dash_cut_new_keeps_whole: 40
