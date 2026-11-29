@@ -45,6 +45,12 @@ their tests, the N6/N3 case test, one N2 test in place of two); empty run `PASS=
 `int_name_corrected_constraint_cases`); step 8 `PASS=66`, three finding ids identical. The names test now also expects c-27 (status
 `no_page_row`, the label's values) and c-91's explicit empty instrument row.
 
+Text slice L task L11 (2026-11-29, new empty folders). Part B: build `PASS=994 WARN=5 ERROR=0 TOTAL=999`, step 7 `PASS=107`, step 8 `PASS=66`, three
+ids identical; c-27 and c-91 are placed on their printed rows after corrections (`name_no_page_row_max` 2 -> 0; c-27's label instrument is withheld,
+ruling 19). Fix round 1: build `PASS=995 WARN=5 ERROR=0 TOTAL=1000` (test `int_text_name_unparsed_listed`), step 7 `PASS=107`, step 8 `PASS=66`, TWO
+finding ids identical: fund 3 c-3's label is unparsed, so its N4 is not applicable (ruling 38) and the N4 finding is gone (N5 and N9 remain). No
+fixture position now has status `no_page_row` end to end (review M6, skipped).
+
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
 of `cmp_amount` (`cmp_amount_cause_rules`), and since slice 4 that of `cmp_rate` (`cmp_rate_cause_rules`),

@@ -2238,7 +2238,7 @@ token (`First Lien Secured Debt - RevolverS+475,`); no rule on spaces can be sta
 | `label_split_old_new_max` Apollo new reason `old_instrument_keeps_rate_text_no_heading` | 0 | 170 |
 | `cmp_name_max` Apollo instrument `production_instrument_keeps_rate_text` | 6,823 | 6,837 |
 | `cmp_name_max` Apollo instrument `production_keeps_label` | 17 | 3 |
-| Published label instruments with rate text left | 175 | 2 |
+| Published label instruments with rate text left | 175 | 2 (corrected in fix round 1, section 12.11: the rate text left, but 34 published label instruments kept the heading word "Interest", 24 of them differing from the page; after the fix 12 end in "Interest": 10 "Membership Interest", correct, and 2 artifacts) |
 
 ### 12.5 A5. The 19 BCRED issuers at 2022-09-30 (check only, nothing changed)
 
@@ -2387,3 +2387,80 @@ was read by a person.
 ### 12.10 Test lines after part B
 
 Full build (`--threads 2`) `PASS=1430 WARN=138 ERROR=0 TOTAL=1568` (was 1421/139/0/1560: +8 nodes are the new model, its unit test `int_name_corrected_page_cell_placement`, four column tests on it and two on `int_name_corrected`; one warning fewer: `baseline_int_name_corrected_whole_label_no_page_row` 50 -> 0). `warehouse/pytests` 389 passed (was 386: three new tests in `test_text_models_no_production.py`; `test_cmp_name_ceilings.py` numbers 5 -> 6 and 3 -> 5, `docs/l9_not_yet_explained.csv` regenerated, 8 -> 11 rows). CI fixture build `PASS=994 WARN=5 ERROR=0 TOTAL=999` (was 986/5/0/991), unit step `PASS=107` (was 106), second build `PASS=66`, three name finding ids identical across two builds.
+
+### 12.11 Fix round 1 (review `task-11-review.md`, fix list `task-11-fix-list.md`)
+
+Before = the build of `31c565f8` (snapshots in `scratch/2026-11-29_l11f/*_before.parquet`, untracked); after = this round. No published name value
+changed (`q_l11f_published.sql`: 0 values of 63,785 published positions x 2 fields; only `bracket_moved` changed, on 22 BCRED instrument rows, M1).
+
+**Item 1, I1: Apollo heading word "Interest".** The Apollo label rule's rate text may start at the bare word `Interest`, only where a rate token
+follows (`Term Loan Interest S+411, 1.00% Floor`: instrument `Term Loan`, rate text `Interest S+411, 1.00% Floor`). False-positive case `Common Equity -
+Membership Interest` stays whole. Published Apollo label instruments ending in "Interest" (`q_l11f_interest.sql`): 34 (20 label_longer, 4 different, 10
+agree) -> 12 (10 `Membership Interest`, agree, correct; 2 differ: `Delayed DrawInterest`, no space, not covered by the rule; `Revolver Interest` from a
+label that prints `Interest Interest Rate`). M11 shapes, listed, not chased: no space before the token 2 label parts (`RevolverS+475,`); `DrawInterest` 1;
+rate text holding a second copy of the label 1. Apollo instrument page against label: differ 1,184 -> 1,165, agree 6,651 -> 6,670. Old/new reason
+`old_instrument_keeps_rate_text_no_heading` stays 170 (those labels were already counted; the old instrument already kept the rate text), its test regex
+gains the bare `Interest`. `cmp_name` Apollo instrument causes: unchanged (the published values did not move; no `baseline_cmp_name_moved` warning).
+
+**Item 3, ruling 39: trailing comma on label issuers.** BCRED: the rule pattern lets a comma end the core (left where `int_label` cut the row number:
+`Kaseya, Inc., 1`) and declares `,` a separator; cases `Kaseya, Inc.,`, `Alera Group, Inc. ,`, false positives `Foo Inc.` and the inner comma of `Kaseya,
+Inc.`, and a cut instrument losing only the comma. HPS keeps its pattern (0 such labels), so its rule id does not move. Apollo: the head may end in a
+comma before the instrument (`Distributors SupplyHouse LLC, SupplyHouse LLC,  First Lien ...`: the inner comma stays). Label issuers ending in a comma
+(`q_l11f_comma.sql`): BCRED 23 -> 0, Apollo 22 -> 0, other funds 0. Agreement rose on the label side only: BCRED issuer agree 15,407 -> 15,428 and
+instrument 1,780 -> 1,781 (`Fidelity ... - Class I,`); Apollo issuer agree 7,587 -> 7,599 (this also nets the 9 agreeing unparsed labels of item 2).
+`label_split_old_new_max` BCRED `old_pipe_cut_keeps_comma` 0 -> 24 (23 issuers + 1 cut instrument; the cause's test gained the instrument form).
+
+**Rule ids and what keyed on them (items 1 and 3).** Label_split: BCRED `4015b4e76b87d335` -> `fdb80c26c5aa0bb6`; Apollo `736cb2399225669d` ->
+`b8359ea4231e63ed`. No label_source rule changed. Read findings (`q_l11f_findings.sql`), old -> new (paired by fund, constraint and position count; the query lists ids only): BCRED N4 `25b74e529cbc88d5` -> `3ed02b746b0d81ac` (35),
+`4d8d2b47fc3dbba0` -> `45d7c668c6f28ef4` (2), `82b2276908c6fdd3` (49) -> `78bfe05f384a2687` (28), `7911e91fe49d55be` -> `96f924a8514740a0` (37); BCRED N5
+`c81983740c065058` -> `45880e2b5cf092f4` (10), `15d852e8964bde3e` (1) and `8451235ad631933c` (1) -> `d12806f077476ed3` (1; one of the two is the comma row, now agreeing); Apollo N4 `3d2156a6e1b1f1bf` (188) ->
+`b3e53e2c4e03349c` (182), `f96f18c2497c2e05` (67) -> `034a07ba8186ba0a` (52); Apollo N5 `422a6ec05df2131e` (836) -> `87fbc96eaa731a7e` (817), `502d408a0feac2ce` ->
+`f8f7f03fb739eb3d` (348); Apollo N9 `baa8f6d189a8a648` -> `0ed9c4c95e5e1a7e` (180). Read worklist unit keys (`q_l11f_ids.sql`): BCRED `4bb4877ec1cb6159` ->
+`a1c932ac97c0949d`; Apollo `e13770affecbc5f8` -> `88b6ea985a1cc9c8` (no_fit), `867cf301f15056c3` -> `a662d10cc43e1ad7`, `bdeb5aa9578dcbbd` -> `8b04fb3abec2b7ae`,
+`6cd31da0f3b74c77` -> `fa87809cb4b3ad67`, `530b678588c9383b` -> `2118ae1a7647e613`; BCRED unit `e6915b8c011de243` (instrument_differs punctuation_only, 1) gone. In the
+frozen run `text_runs/2026-11-27_labels_run1`, the two units that already changed key in part A change again (BCRED, Apollo no_fit); the folder was not
+rewritten.
+
+**Item 2, controller ruling 38: N4 and N5 against a whole-label fallback.** Where the label is unparsed (no rule read it; its value is the whole core),
+the read's pair is `not_compared` (`int_text_name_read` status; no difference kind, grade untested, the label value stays in `other_value`), N4/N5 (and N8,
+which repeats N4 on carried issuers) are `not_applicable` with reason `label_unparsed_listed`, and nothing is held or found. Same on the corrected basis
+(`int_name_corrected_constraint` N4/N5 `_corrected`). A label read by a rule that differs still fails (cases d1 and i9 in the read unit test: a split
+label and an `issuer_only` label; q2 and q8 in the constraint tests). Applied whether or not the texts are equal: 15 published issuers whose page equals
+the whole label (Apollo 9, Ares 6) lose the grade `checked` (they were agree). Tests: `int_text_name_unparsed_listed` (every such read row is a member of
+a label_unparsed unit, none is held), `int_name_corrected_finding_complete` (every such corrected row is a listed row, and the listing kind
+`label_unparsed_page_row_after_corrections` has as many rows as those constraint rows: answers M8).
+
+Not applicable with reason `label_unparsed_listed`, per fund (`q_l11f_constraints.sql`): read N4 Blue Owl 5, BCRED 1, Apollo 189, Ares 35, HPS 5 (235, the
+published unparsed labels with a printed row); read N8 Apollo 71, Ares 14; corrected N4 Apollo 50.
+
+| Count | Old | New |
+|---|---|---|
+| Held rows (all) | 5,763 | 5,481 |
+| Held N4 Blue Owl / BCRED / Apollo / Ares / HPS | 49 / 124 / 435 / 556 / 59 | 44 / 102 / 234 / 527 / 54 |
+| Held N5 BCRED / Apollo | 12 / 1,184 | 11 / 1,165 |
+| Read findings | 38 | 31 (gone, whole-label default key: Blue Owl `1a7604db9f551875` 5, BCRED `8135c21251de41e8` 1, Apollo `9826399ffc107a45` 61 and `bd9c90c67994598d` 119, Ares `8a982860f6f3811a` 29, HPS `e7c70b5d74c7b2cf` 5; the rest change id with the rules, above) |
+| Corrected-basis findings | 3 | 1 (`07a48464c847ef8d`, Ares 2, the label typos); Apollo `21ef773475e647de` (35) and `df4a9337863d8806` (15) gone |
+| N8 failures Ares / Apollo (`name_flag_max`) | 309 measured, ceiling 368 / 164 | 295 / 87 (ceilings 368 -> 295, 164 -> 87) |
+| Worklist listing ceilings `cut_refused` / `instrument_differs` | 59 (measured 37 since A1) / 17 | 37 / 16 |
+
+Agreement (`q_l11f_agreement.sql`, all quarters; issuer compared / differ, with the new column `not_compared`). The differ counts fall by the unparsed
+labels: a change of definition, not better agreement. Blue Owl 10,527 / 49 -> 10,522 / 44 (not compared 5); BCRED 15,531 / 124 -> 15,530 / 102 (1;
+the other 21 are the commas of item 3); Apollo 8,022 / 435 -> 7,833 / 234 (189); Ares 21,188 / 556 -> 21,153 / 527 (35); HPS 8,442 / 59 -> 8,437 / 54 (5).
+Issuer agree % Apollo 94.58 -> 97.01, Ares 97.38 -> 97.51, BCRED 99.20 -> 99.34, Blue Owl 99.53 -> 99.58, HPS 99.30 -> 99.36: the rise is the definition
+(fewer compared), except the BCRED and Apollo comma rows.
+
+**Item 4, minors done.** M1 `bracket_moved` on the issuer row only (`int_text_name_read`, `int_name_corrected`; docs say so). M2 the narrower guard's
+case `Foo (Bar - Series A (Voting) Units)` in the page unit test, the loader pytest and `int_label_split_cases` (not in the generator's cases, where it
+would change the BCRED and HPS rule ids). It is NOT refused as the review expected: the tail keeps its inner bracket, so the guard does not move the
+closing one, and `tail_is_name` refuses only a tail with no opening bracket before the closing one; the plain cut is made (issuer `Foo (Bar`). Recorded
+as a known wrong cut; 0 page cuts and 0 dash-rule label cuts of this shape in the five funds (`q_l11f_unbalanced_cut.sql`). M5 stale seed sentence
+deleted. M7 placement case t6 (fair value in one row, cost in another: `several_rows`). M9 clause in `int_name_corrected_applies`. M10 "27 equal" in
+`dbt_project.yml`. M12 `_source_cut` docstring states the mark difference. M6 skipped: a fixture context a correction publishes with facts in two rows
+needs a new context in the fixture XML and HTML, a correction row and new expectations in the roles, amounts and corrections tests: more than a small
+change.
+
+**Item 6.** The two Apollo `not_yet_explained` instruments are an owner item in the HANDOFF block (no change).
+
+What this cannot show: that any name is right. Fewer findings after ruling 38 means fewer comparisons, not more agreement. No page was read by a person.
+
+**Test lines after fix round 1.** Full build (`--threads 2`) `PASS=1431 WARN=138 ERROR=0 TOTAL=1569` (was 1430/138/0/1568: +1 test `int_text_name_unparsed_listed`; unit cases were added inside existing tests). `warehouse/pytests` 390 passed (was 389: one case in `test_label_source_rules.py`). CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000` (was 994/999), unit step `PASS=107`, second build `PASS=66`, two name finding ids identical across two builds (was three: the fixture N4 finding is gone under ruling 38).

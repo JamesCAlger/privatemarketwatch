@@ -1279,7 +1279,7 @@ Four rule changes and one check, owner go 2026-11-28; account and every old -> n
   (refused cuts 59 -> 37); `cmp_name` puts them under `convention`.
 - A2 Ares pipe rule: the comma before the pipe is a separator, not the issuer's. 119 label issuers; Ares issuer page against label differ 673 -> 556.
 - A3 asterisk: a trailing `*` is a footnote mark (seed `page_name_mark_pattern`). 30 Blue Owl page issuers; differ 79 -> 49.
-- A4 Apollo rate text starts at a rate token as well as at "Interest Rate": 170 label instruments; Apollo instrument differ 1,312 -> 1,184; 2 labels stay.
+- A4 Apollo rate text starts at a rate token as well as at "Interest Rate": 170 label instruments; Apollo instrument differ 1,312 -> 1,184; 2 labels stay. (Corrected in fix round 1: 34 published label instruments also kept the heading word "Interest" before the rate token, 24 of them differing; fixed there, differ 1,184 -> 1,165.)
 - A5 (check only): the 19 BCRED issuers of 2022-09-30 are a filer-side label shifted by one printed row (14 of them) or other differences (5); our page read places all six
   facts of each context in the printed row it names. Up to 44 positions over 19 fund quarters could show the same pattern. Nothing fixed.
 - Rule ids changed: Ares pipe, BCRED, HPS and Apollo label rules; BCRED and HPS label_source rules. Finding ids changed for Ares N4/N5 and Apollo N4/N5/N9 (list in
@@ -1287,7 +1287,7 @@ Four rule changes and one check, owner go 2026-11-28; account and every old -> n
 - Ceilings moved (old -> new): `int_page_name_cell_cut_refused` 59 -> 37; old/new BCRED tail_is_name 271 -> 229 (+ `old_cut_unbalanced_bracket` 42), Ares `old_pipe_cut_keeps_comma` 119,
   Apollo `old_instrument_keeps_rate_text_no_heading` 170; `cmp_name_max` BCRED issuer convention 89 -> 111 and both `production_cuts_where_page_rule_refuses` 22 -> 0, BCRED
   instrument convention 0 -> 22, Blue Owl issuer convention 121 -> 95, Apollo instrument keeps_rate_text 6,823 -> 6,837 and keeps_label 17 -> 3.
-- Not done: 22 Apollo label issuers still keep a trailing comma (the same shape as A2, not on the list); 2 Apollo labels with no space before the rate token.
+- Not done: 22 Apollo label issuers still keep a trailing comma (the same shape as A2, not on the list); 2 Apollo labels with no space before the rate token. (Fix round 1: the 22 Apollo and 23 BCRED trailing commas are fixed, ruling 39; the 2 no-space labels stay.)
 - Test lines: Full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560` (unchanged from the final fix wave; the moved ceilings are in sections 12.1 to 12.4); `warehouse/pytests` 386 passed (was 380: six new cases in `test_label_source_rules.py`); CI fixture build `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit step `PASS=106`, second build `PASS=66`, three name finding ids identical across two builds (all as before). The unit tests gained cases inside existing tests (bracket guard, asterisk), so the counts did not change.
 - These counts are consistency between readings, not correctness. No page was read by a person.
 
@@ -1313,3 +1313,38 @@ Local, not pushed.
   label instrument is now withheld (its page rule has no instrument column, ruling 19).
 - Test lines after part B: full build `PASS=1430 WARN=138 ERROR=0 TOTAL=1568`; `warehouse/pytests` 389 passed; CI fixture `PASS=994 WARN=5 ERROR=0 TOTAL=999`, unit step `PASS=107`, second build `PASS=66`, three name finding ids identical.
 - These counts are consistency between readings, not correctness. No page was read by a person.
+
+**Fix round 1 (task L11, 2026-11-29, after the joint review of parts A and B).** Account and every old -> new in `baseline_text_label_2026-11-27.md`
+section 12.11. Local, not pushed. No published name value changed.
+
+- I1: the Apollo label rate text also starts at the bare heading word "Interest" when a rate token follows; Apollo instrument differ 1,184 -> 1,165.
+  12 published label instruments still end in "Interest" (10 "Membership Interest", correct; 2 filer artifacts: `Delayed DrawInterest`, `Interest
+  Interest Rate`).
+- Ruling 39: the comma that ends a label core is the separator's (BCRED 23 and Apollo 22 label issuers, now 0); label side only.
+- Ruling 38: where the label is unparsed (its value is the whole-label fallback), the read's pair is `not_compared` and N4/N5/N8 are not applicable with
+  reason `label_unparsed_listed`, on both bases. 235 read N4 rows (Blue Owl 5, BCRED 1, Apollo 189, Ares 35, HPS 5), 85 N8 rows, 50 corrected N4 rows.
+  Held rows 5,763 -> 5,481; read findings 38 -> 31; corrected-basis findings 3 -> 1 (Ares, the label typos). The agreement table's differ counts fall by
+  the same rows (a change of definition, not better agreement; new column `not_compared`). 15 issuers equal to their whole label lose `checked`.
+- Rule ids: BCRED and Apollo label_split rules changed id again; their finding ids and the read's worklist unit keys follow (listed in 12.11).
+- Minors done: M1, M2 (the narrower guard's case is a known wrong CUT, not a refusal as the review expected; 0 in the data), M5, M7, M9, M10, M12. M6
+  skipped (needs a new fixture context and expectations in several tests).
+
+Owner item (from the review; no change made): two Apollo printed instruments that production and, once, the label read otherwise (cmp_name
+`not_yet_explained`):
+
+| Quarter, row | Page cell (instrument column) | Label | Production |
+|---|---|---|---|
+| 2023-03-31, 468 (issuer carried from 467 `PPL Equity LP`) | `Preferred Equity - Equity Unit` (50,000 shares, cost 50, FV dash) | `... Investment PPL Equity LP Type Preferred Equity - Preferred Unit` | `Preferred Equity - Preferred Unit` |
+| 2025-06-30, 1369 (issuer carried from 1368) | `Common Equity - Equity Unit` (50,000 shares, cost and FV dash) | `... PPL Equity LP Investment Type Preferred Equity - Equity Unit` | `Preferred Equity - Equity Unit` |
+
+The page read returns what the printed cells hold; 2025-09-30 row 411 prints `Common Equity - Equity Unit` and its label agrees. Which is right is the
+owner's call; no person read the page.
+
+Not done for L11 (recorded): M3 the Ares pipe rule declares "," a separator for the whole label, so N1 accepts a comma in any gap of an Ares pipe label
+(a small weakening of the rebuild check, accepted); BCRED now declares "," the same way (ruling 39). M13 four `q_l11b_*` proofs (and the `q_l11f_*`
+before/after queries) read untracked scratch snapshots and cannot be re-run once scratch is cleared. M14 the part B commits carry the Opus trailer, not
+the required `Claude Fable 5.2` line; the A3 commit alone fails the fund-name pytest. The narrower bracket guard lets an unbalanced cut through for a
+tail with an inner bracket (M2; 0 in the data). The 2 Apollo labels with no space before the rate token, the `DrawInterest` label and the doubled-label
+rate text stay (M11). M6 (fixture `no_page_row` end to end) skipped.
+- Fix round 1 test lines: full build `PASS=1431 WARN=138 ERROR=0 TOTAL=1569`; `warehouse/pytests` 390 passed; CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000`, unit step `PASS=107`, second build `PASS=66`, two name finding ids identical.
+- Fewer findings after ruling 38 means fewer comparisons, not more agreement. Consistency, not correctness; no page was read by a person.

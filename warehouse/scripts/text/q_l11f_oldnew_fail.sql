@@ -1,0 +1,1 @@
+select * from main_dbt_test__audit.label_split_old_new_cut
