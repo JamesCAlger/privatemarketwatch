@@ -27,9 +27,9 @@ Nothing is contradicted by more than a few rows. Differences, each explained:
 
 Things the plan did not know, found here (they change tasks C3, C6, C9):
 
-1. The sum of the tagged class members equals the warehouse's fair value within the 1M reading unit in 17 of 17 Ares quarters, 12 of 16 BCRED, 14 of 15 Blue Owl, 15 of 15 Apollo and 12 of 14 HPS. Of the 7 other quarters, 5 are explained (the same amount tagged under two member names; one member not in my list) and 2 HPS quarters keep a 9.468M residual. Task C6 is possible for four funds and partly for Ares (section 4).
+1. The tagged class members cover the warehouse's fair value: 77 of 77 quarters are within the 1M reading unit (Ares 17, BCRED 16, Blue Owl 15, Apollo 15, HPS 14) once a member reading table and a list of member-keyed exceptions are applied. Both were built with the sums in view, for every fund. Before the exceptions 7 quarters differed (BCRED 4, Blue Owl 1, HPS 2); each is explained by a member counted twice or a member missing from the reading, and the HPS pair is not an equal-value twin (section 4). This shows that the members are complete; it tests no position's class. Task C6 (positions classified by the vocabulary, summed per class) is the real test; it is possible for four funds and partly for Ares.
 2. Only BCRED and HPS tag a total member. The others have no tagged total; their members sum to the warehouse total.
-3. Several funds tag one amount under two member names in some quarters (`DebtSecuritiesUnsecuredDebtMember` and `UnsecuredDebtMember`, `OtherSecuredDebtMember` and `SecuredDebtOtherMember`, and others). A sum over every member counts it twice. C6 needs a twin rule.
+3. Some funds tag one amount under two member names in some quarters (BCRED `DebtSecuritiesUnsecuredDebtMember` and `UnsecuredDebtMember`; Apollo `CommonEquityInterestsMember` and `CommonStockMember`), and HPS carries two "other secured" members in 2025-06-30 and 2025-09-30 that hold different amounts (`OtherSecuredDebtMember` is 9.468M lower than `SecuredDebtOtherMember`; the sum is the tagged total only without `OtherSecuredDebtMember`). A sum over every member counts them twice. C6 needs an exclusion rule keyed on fund, member and quarter range, not on equal value (`q_c0_4e` lists both kinds).
 4. The wrappers hold no class vocabulary except two Blue Owl rules, and no model reads them (section 3).
 5. Production's value equals the value of every deferred class correction where production holds the field (section 7), so the corrections cannot be tested against production, only against the class read.
 6. The role of a heading level is not stable: BCRED swaps the roles of levels 1 and 2 at 2023-06-30, HPS changes them six times, Blue Owl's level 0 holds two roles from 2024-12-31 (section 2). C3 needs a per-filing role, not a per-fund one.
@@ -122,8 +122,8 @@ categories (its positions get their class from headings).
 | HPS | L.P. Interest | 3 | LOAN 2; EQUITY_COMMON 1 | none |
 
 Reading: the loan texts that carry a lien disagree with production's lien on 0.1 to 0.5 percent of positions (a printed
-"First lien" text with a production "Second Lien" on 12 Ares positions is a production or text error, not a vocabulary
-question). The ambiguity is in generic equity texts ("LP Interest", "Limited partnership interests", "Units"): production
+"First lien" text with a production "Second Lien" on 12 Ares positions): the two disagree and the cause is not
+established; no page was read, so neither is known to be wrong. The ambiguity is in generic equity texts ("LP Interest", "Limited partnership interests", "Units"): production
 splits them between common equity and fund by something other than the text (a keyword in the issuer name is the guess in
 the plan, not tested here).
 
@@ -199,6 +199,53 @@ By table signature (`q_c0_2e`, `int_page_schedule.table_signature` of the table 
   affiliation and L2 is 67.5 pct affiliation (5,697), 17.1 pct class plus affiliation (1,447), 15.4 pct class (1,298).
   For HPS the signature does not predict the role; the quarter does.
 
+### Two class-worded headings above one position, and class plus affiliation texts (for task C3)
+
+Queries `q_c0_2f_two_class_headings_pairs.sql` (text pairs), `q_c0_2g_two_class_headings_by_quarter.sql` (per quarter),
+`q_c0_2h_class_plus_affiliation_texts.sql`. Class-worded = the class word list of `q_c0_2b`; two different heading levels
+above the same published position. `same_class_text` = the two texts are equal once the affiliation phrase is removed
+("First Lien Debt - non-controlled/non-affiliated" above "First Lien Debt": the same class printed twice). Position
+counts below count a position once per pair (a position with three class-worded headings is in several pairs).
+
+(a) Pairs, by fund (`q_c0_2f`; per quarter in `q_c0_2g`):
+
+| Fund | Text pairs | Same class text (pairs) | Different texts (pairs) | Position-pairs same / different | Quarters with a different pair |
+|---|---:|---:|---:|---|---|
+| Ares | 0 | | | | |
+| BCRED | 31 | 16 | 15 | 11,207 / 2,260 | 13 of the 15 quarters that have any pair (none in 2023-09-30 and 2024-03-31; 2023-03-31 has no pair) |
+| Blue Owl | 0 | | | | class-worded headings never sit at two levels over one position |
+| Apollo | 0 | | | | |
+| HPS | 23 | 8 | 15 | 2,562 / 540 | 14 of 14 (15 to 25 a quarter come from one wording pair, "structured finance investments" over "structured finance"; 104 and 110 in 2025-03-31 and 2025-06-30) |
+
+Per quarter, positions with a different-text pair (`q_c0_2g`): BCRED 2022-09-30 66, 2022-12-31 67, 2023-06-30 67, 2023-12-31 1,
+2024-06-30 62, 2024-09-30 73, 2024-12-31 220, 2025-03-31 990, 2025-06-30 153, 2025-09-30 156, 2025-12-31 158, 2026-03-31 145,
+2026-06-30 102; HPS 2023-03-31 15, 2023-06-30 15, 2023-09-30 49, 2023-12-31 51, 2024-03-31 45, 2024-06-30 20, 2024-09-30 20,
+2024-12-31 24, 2025-03-31 104, 2025-06-30 110, 2025-09-30 24, 2025-12-31 22, 2026-03-31 21, 2026-06-30 20.
+Pairs whose two texts are different classes (the combination case; all rows are in `q_c0_2f`):
+
+- BCRED: "structured finance obligations - debt instruments - non-controlled/non-affiliated" over "structured finance obligations"
+  (740, 7 quarters 2024-12-31 to 2026-06-30) and the equity-instruments version (253); "first lien debt - non-controlled/non-affiliated"
+  over "first lien" (802, 2025-03-31 only; the lower text is the filer's shorter wording of the same class); "equity -
+  non-controlled/non-affiliated" over "equity and other" (173, 2024-06-30 to 2024-12-31; the same class under a renamed heading);
+  and two genuinely different classes: "structured finance obligations" over "second lien debt" (133, 2022-09-30 and 2022-12-31) and
+  "structured finance obligations - non-controlled/non-affiliated" over "second lien debt" (67, 2023-06-30).
+- HPS: "structured finance investments" over "structured finance" (189, 9 quarters) and "structured finance" over "structured
+  finance investments" (41; the order flips), both the same class; and different classes: "structured finance investments" or
+  "structured finance" over "first lien debt - non-controlled/non-affiliated" (49 each, 2025-03-31 and 2025-06-30), "equity investments"
+  over "first lien debt - non-controlled/non-affiliated" (33), "unsecured debt" over it (24), "other secured debt" over it (8), "second
+  lien debt" over it (2); and "structured finance (investments)" or "unsecured debt - non-controlled/non-affiliated" over "second lien
+  debt" (28, 28, 16; 2023-09-30 to 2023-12-31) or "other secured debt" (12, 12, 9; 2024-03-31).
+
+So a position can sit under a section heading of one class and a sub-heading of another: reading class from headings needs a
+combination rule (which text leads when two class texts differ), not a first match, and a text pattern rather than an equal
+string. Some of these are a section header that was not closed by the next one (the position's real class is the nearer one); that
+cannot be told from the counts. Blue Owl, Ares and Apollo have none.
+
+(b) Heading texts that combine a class with an affiliation phrase (`q_c0_2h`): BCRED 19 distinct texts reducing to 8 class parts
+(13,334 heading rows under published positions); Blue Owl 10 texts reducing to 1 class part (2,271; the commitments table, which prints
+"- debt commitments" / "- equity commitments" after the affiliation); HPS 9 texts reducing to 6 class parts (2,743); Ares and Apollo
+none. A class vocabulary keyed on whole heading text would need these 38 texts; keyed on the class part it needs 15.
+
 What this cannot show: that a role guess is right (it is a word pattern: "Structured Finance Obligations" at level 0 could
 be a class or an industry in the filer's own scheme); that a level whose role stays the same means the same thing
 (an industry list can change taxonomy inside one level, as Ares's "&" versus "and"); what is printed in headings the
@@ -241,7 +288,7 @@ What this cannot show: whether the 50 mappings are right; rules in production wr
 Queries: `q_c0_4a_class_axis_contexts.sql` (contexts by axis set and period type), `q_c0_4b_class_totals_values.sql` (member values,
 each fund's latest two quarters), `q_c0_4c_class_totals_check.sql` (sums against totals, every quarter, with the reader's
 member reading table inside the query), `q_c0_4d_class_members_all_quarters.sql` (members seen), `q_c0_4e_twin_members.sql`
-(one amount under two names), `q_c0_4f_other_axes_with_investment_fair_value.sql` (other axes), `q_c0_4g_debt_instrument_axis_class_members.sql`
+(one amount under two names), `q_c0_4f_other_axes_with_investment_fair_value.sql` (other axes), `q_c0_4h_total_member_axis_by_quarter.sql` (total members by axis and quarter), `q_c0_4g_debt_instrument_axis_class_members.sql`
 (Apollo's second candidate axis).
 
 Which axes. The three named axes carry class members for every fund; `FairValueByAssetClassAxis` exists for BCRED, Blue Owl
@@ -289,25 +336,42 @@ twice: the largest and smallest never differ):
 The warehouse FV is `int_field_corrected` fair value over published, non-cash positions. Apollo's published FV including
 cash is higher (25,775 in 2026-06-30, cash 408), and its filed total excludes cash, so the ex-cash basis is the one that ties.
 
-Do the members sum to total investments at fair value? Per fund, every quarter (`q_c0_4c`; "matches" is an absolute
-difference to the warehouse of at most 1,000,000, the reading unit, a ceiling for rounding and not a tolerance for errors):
+Do the tagged members cover total investments at fair value? Per fund, every quarter (`q_c0_4c`; "matches" is an absolute
+difference to the warehouse of at most 1,000,000, the reading unit, a ceiling for rounding and not a tolerance for errors).
 
-| Fund | Axis | Quarters | Match | Differ | Explanation of the differences |
-|---|---|---:|---:|---:|---|
-| Ares | InvestmentTypeAxis | 17 | 17 | 0 | differences 0 to 0.5M: rounding (the filer reports whole millions) |
-| BCRED | InvestmentTypeAxis | 16 | 12 | 4 | 2022-09-30 17.4M, 2022-12-31 13.9M, 2023-12-31 18.2M, 2024-12-31 177.8M: the unsecured amount is tagged under two members with the same value (`q_c0_4e`); with one counted, the sum equals the tagged total member exactly and the warehouse within 2,000 |
-| Blue Owl | FinancialInstrumentAxis | 15 | 14 | 1 | 2023-03-31, -184.5M: one member (`InvestmentFundsAndVehiclesMember`, 184.5M, that quarter only) is not in my class list; with it the sum matches |
-| Apollo | InvestmentTypeAxis | 15 | 15 | 0 | 2025-03-31 differs by 0.97M: a second name (`CommonEquityInterestsMember`) carries the 0.966M common equity too; within the ceiling but a twin |
-| HPS | InvestmentTypeAxis | 14 | 12 | 2 | 2025-06-30 (+89.4M) and 2025-09-30 (+203.4M): `OtherSecuredDebtMember` and `SecuredDebtOtherMember` carry the same value (98.8M, 212.9M). With one counted, the sum is 9.468M below the warehouse in both quarters: not explained here |
+**How to read this table.** The member reading table (which member is a class, a subset, a duplicate, cash or a total) and the
+exception list below were built with the sums in view, for every fund: the duplicates (`EquitySecuritiesAndOtherMember`,
+`RestrictedSecuritiesMember`, `TotalCashMember`), the cash and total members, which twin to drop in BCRED, HPS and Apollo, the
+Ares unitranche subset, and the one Blue Owl member added, were all chosen after the sums showed a difference. So the counts
+below are fitted counts, not a test. What they establish: the tagged members are complete and disjoint enough to serve as class
+totals, and the warehouse total equals the filed total (of the 74 quarters with a filed row in `fact_fund_period`, 66 are equal exactly
+and 8 differ by 1,000 to 89,000; the 3 quarters of 2026-09-30 have no filed row and tie to the members anyway). They say nothing about which class any position carries. The real
+test of a class read is task C6, where positions classified by the vocabulary are summed per class and compared with these
+members.
 
-Where the sum differs, the difference is not an error found in the data: it is the reading table counting a twin twice. The
-HPS residual of 9.468M in two quarters is the one unexplained difference (listed, not tuned).
+| Fund | Axis | Quarters | Match before exceptions | Differ before | Match after the listed exceptions | What the differing quarters were |
+|---|---|---:|---:|---:|---:|---|
+| Ares | InvestmentTypeAxis | 17 | 17 | 0 | 17 | differences 0 to 0.5M: rounding (the filer reports whole millions) |
+| BCRED | InvestmentTypeAxis | 16 | 12 | 4 | 16 | 2022-09-30 17.4M, 2022-12-31 13.9M, 2023-12-31 18.2M, 2024-12-31 177.8M: the unsecured amount tagged under two members with the same value; dropping `DebtSecuritiesUnsecuredDebtMember` in those four quarters leaves 0 to 2,000 to the warehouse and 0 to the tagged total |
+| Blue Owl | FinancialInstrumentAxis | 15 | 14 | 1 | 15 | 2023-03-31, -184.5M: `InvestmentFundsAndVehiclesMember` (184.5M, that quarter only) was not in my class list; added |
+| Apollo | InvestmentTypeAxis | 15 | 15 | 0 | 15 | 2025-03-31 differs by 0.97M (within the ceiling): `CommonEquityInterestsMember` and `CommonStockMember` carry the same 0.966M; the first is dropped in that quarter |
+| HPS | InvestmentTypeAxis | 14 | 12 | 2 | 14 | 2025-06-30 (+89.4M) and 2025-09-30 (+203.4M): two "other secured" members, `OtherSecuredDebtMember` (89.378M, 203.410M) and `SecuredDebtOtherMember` (98.846M, 212.878M); they are NOT equal. On the other axis `OtherSecuredDebtMember` is 98.846M and 212.878M, so `SecuredDebtOtherMember` carries the class amount. Dropping `OtherSecuredDebtMember` on `InvestmentTypeAxis` in those two quarters gives 20,756.601M and 23,836.620M, exactly the tagged `TotalInvestmentsMember` of that axis in those quarters and the warehouse: no residual |
+
+(The first draft of this section said the two HPS members were equal and left a 9.468M residual. That was a wrong choice of
+which member to drop; the 9.468M is the gap between the two members. Found in the review of C0; verified by `q_c0_4e`.)
+
+The twin rule that C6 needs is therefore an exclusion keyed on fund, axis, member and quarter range (the `ex` list inside
+`q_c0_4c` and `q_c0_4e`, five entries), not a test for equal values: a rule that drops a member whose value equals another
+member's would find the BCRED and Apollo cases and miss the HPS one. `q_c0_4e` lists the equal-value cases (19 rows,
+including the standing duplicates) and the five exceptions with both values and an equal / NOT equal flag.
+
+Where the sum differed, the difference was a member counted twice or a member missing from the reading; no error in the data
+was found by it.
 
 Establishing "by class at the report date": the axis and concept that give investments at fair value by class at the
 report date are `InvestmentTypeAxis` (Ares, BCRED, Apollo, HPS) or `FinancialInstrumentAxis` (Blue Owl; and HPS without JV),
 concept `us-gaap:InvestmentOwnedAtFairValue`, single-axis, instant at the filing's report date. Tagged total members exist for
-BCRED (`InvestmentPortfolioMember`; `RestrictedSecuritiesMember` repeats it rounded to 0.1M) and HPS (`TotalInvestmentsMember`
-on the `FinancialInstrumentAxis`, ex JV). Ares, Blue Owl and Apollo tag none; their sums tie to the warehouse total and, to
+BCRED (`InvestmentPortfolioMember`; `RestrictedSecuritiesMember` repeats it rounded to 0.1M) and HPS (`TotalInvestmentsMember`: on `FinancialInstrumentAxis`, ex JV, in 11 quarters from 2023-12-31 to 2026-06-30; on `InvestmentTypeAxis`, with JV, in 2025-06-30 and 2025-09-30 only; `q_c0_4h`). Ares, Blue Owl and Apollo tag none; their sums tie to the warehouse total and, to
 2026-06-30, the filed total (`fact_fund_period`).
 
 Proposed member-to-class reading (the reader's, from the member names and the sums; not the C3 vocabulary). The quarters
@@ -316,11 +380,11 @@ each member appears in, per fund, are in `q_c0_4d`:
 | Member (fund) | Reading | Flag |
 |---|---|---|
 | DebtSecuritiesFirstLien(SeniorSecuredLoans)Member (Ares, BCRED, Blue Owl, HPS); FirstLienSecuredDebtMember (Apollo) | loan, first lien | |
-| ...SeniorSecuredLoansUnitrancheMember (Ares) | loan, unitranche | Excluded from the sum that matches: a subset of first lien, inferred from the sums, not from the name or the filer |
+| ...SeniorSecuredLoansUnitrancheMember (Ares) | loan, unitranche | Excluded from the sum that matches: a subset of first lien. Evidence: smaller than first lien in all 17 quarters; adding it overshoots by 22 to 45 pct; only the subset reading ties (section 4, Ares). Not stated by the member name or the filer |
 | DebtSecuritiesSecondLien(SeniorSecuredLoans)Member; SecondLienSecuredDebtMember (Apollo, to 2026-03-31) | loan, second lien | |
 | SeniorSubordinatedLoansMember (Ares) | loan, subordinated | |
-| UnsecuredDebtMember; DebtSecuritiesUnsecuredDebtMember (BCRED to 2024-12-31) | unsecured debt | twin names in 4 BCRED quarters |
-| OtherSecuredDebtMember; SecuredDebtOtherMember (HPS) | loan, other secured | twin names in 2 HPS quarters |
+| UnsecuredDebtMember; DebtSecuritiesUnsecuredDebtMember (BCRED to 2024-12-31) | unsecured debt | same value under both names in 4 BCRED quarters; exclusion keyed on member and quarters (q_c0_4e) |
+| OtherSecuredDebtMember; SecuredDebtOtherMember (HPS) | loan, other secured | two members of different value in 2025-06-30 and 2025-09-30; SecuredDebtOtherMember kept, OtherSecuredDebtMember dropped on InvestmentTypeAxis in those two quarters |
 | PreferredStockMember | preferred equity | |
 | CommonStockMember; CommonEquityInterestsMember (Apollo) | common equity | twin names in 1 Apollo quarter |
 | EquitySecuritiesMember (BCRED, HPS); EquitySecuritiesAndOtherMember (BCRED) | equity (common and preferred together) | cannot split common from preferred; the second BCRED name repeats the first in 9 quarters |
@@ -336,22 +400,29 @@ each member appears in, per fund, are in `q_c0_4d`:
 | CashMember, TotalCashMember (HPS), CashAndCashEquivalentsMember (BCRED) | cash | not in the investment total |
 | InvestmentPortfolioMember (BCRED), TotalInvestmentsMember (HPS), RestrictedSecuritiesMember (BCRED) | total | not classes |
 
-Can C6 (fund-level totals check) be done per fund?
+Can C6 (fund-level totals check) be done per fund? Every "yes" rests on a reading table fitted to the sums (see "How to read
+this table"); the check will test the vocabulary only at the granularity of the members, which differs by fund:
 
-| Fund | C6 | Basis |
-|---|---|---|
-| BCRED | yes | tagged total member; sum equals it exactly in 16 of 16 quarters after twin names are counted once; 6 classes with lien (first, second, unsecured), equity, structured finance, JV |
-| HPS | yes | tagged total member on the second axis; sum ties with JV in 12 of 14 quarters, 2 with an unexplained 9.468M; 7 classes with lien |
-| Blue Owl | yes | no tagged total; sums to the warehouse FV in 14 of 15 (the 15th with one more member); 8 classes; lien only for first and second; "Specialty finance" carries debt or equity |
-| Apollo | yes | no tagged total; sums in 15 of 15; only 4 to 6 classes (first lien, unsecured, preferred, common; second lien to 2026-03) |
-| Ares | partly | sum ties in 17 of 17, but the reading depends on choosing unitranche as a subset (inferred from the sums themselves) and 2.6B (9 pct) sits in "other aggregated investments" that has no class reading. A class-level check for Ares exists only for first lien (excluding or including unitranche cannot be separated by name), second lien, senior subordinated and preferred |
+| Fund | C6 | Basis | Granularity: what the members can and cannot separate |
+|---|---|---|---|
+| BCRED | yes | tagged total member (`InvestmentPortfolioMember`); the members equal it in 16 of 16 quarters after the four BCRED exceptions; 6 classes | first lien 91 pct of fair value (70.7B of 77.6B, 2026-06-30), second lien, unsecured, structured finance (debt and equity subsets exist for 7 quarters), JV; equity is common and preferred together; no loan type |
+| HPS | yes | tagged total member `TotalInvestmentsMember`: on `FinancialInstrumentAxis` (ex JV) in 11 quarters (2023-12-31 to 2026-06-30), on `InvestmentTypeAxis` (with JV) in 2 (2025-06-30, 2025-09-30); 14 of 14 after the HPS exception | first lien 95 pct (23.0B of 24.2B incl. JV); other secured, second lien (0.1 pct), unsecured, equity (common and preferred together), structured finance, JV; no lien inside "other secured" |
+| Blue Owl | yes | no tagged total; the members equal the warehouse total in 15 of 15 after adding one member | first lien 87 pct; second lien, unsecured, common, preferred, JV; "specialty finance" debt and equity carry no lien; no loan type |
+| Apollo | yes | no tagged total; 15 of 15 | first lien 99.3 pct (25.4B of 25.5B, 2026-09-30): the tie has low power: it mostly confirms the first-lien total, and the other three classes (preferred, common, unsecured) are 0.7 pct together (177M) |
+| Ares | partly | no tagged total; 17 of 17 within 0.5M | first lien 58 pct; unitranche is a subset of first lien (evidence below); 2.6B (8.9 pct) sits in `OtherAggregatedInvestmentsMember`, which names no class, so it can be compared with the vocabulary only as one lump; equity is preferred only; IvyHill LP (3.1B) is one member for equity and debt |
 
-The check is by class and quarter, not by position; it is a check of totals. The reading of Ares's unitranche is partly
-circular: the sums were used to choose it. For the other four funds no member was moved by the sums, except that twin names
-and one unread member were identified from the differences.
+Ares unitranche evidence (query in the review, repeated here from `q_c0_4d`/`q_c0_4b` values; `scratch/2026-11-29_c0_review/r2_ares.sql`): the
+unitranche member is smaller than the first lien member in all 17 quarters (13,289M against 16,871M in 2026-09-30). Adding
+it as a separate class overshoots the warehouse total by 13B in 2026-09-30 (42,502M against 29,213M, 45 pct; in every
+quarter the additive sum is 22 to 45 pct too high) and only the subset reading ties, to within 0.5M in 17 of 17
+quarters. That supports "subset" independently of how the reading was chosen, though from the same filer; the member names alone
+do not say it. The Ares verdict stays "partly" because of `OtherAggregatedInvestmentsMember`.
 
-What this cannot show: that a class total ties and each position in it carries the right class (offsetting errors inside a
-class, a position moved between two classes by the same amount); that the filer's class member means the same as a printed
+What the sum tie does not do: it covers fair value by class and quarter, never a position's class. It is silent on offsetting
+errors inside a class, on a position moved between two classes by the same amount, and, for first-lien-heavy funds, on any
+error in a small class.
+
+What this cannot show: that any position carries the right class. The member reading table, the duplicate and total readings and the exception list were built with the sums in view for every fund, so a tie shows only that the tagged members cover the total. The real test is C6, where positions classified by the vocabulary are summed per class. It also cannot show offsetting errors inside a class or a position moved between two classes by the same amount; that the filer's class member means the same as a printed
 heading (the same filer typed both); what the members were before 2022-09 (earlier filings are outside the population).
 
 ## 5. Printed subtotal rows
@@ -397,8 +468,8 @@ subtotal does not exist (a row whose first cell is empty is not found).
 ## 6. The rows slice C is meant to settle
 
 Query: `q_c0_6_slice_c_groups.sql` (all four groups in one statement; a summary line per fund and group, the ten most common
-instrument texts and the ten most common heading paths). Fair value sums every quarter a group's rows appear in; the
-latest-quarter value is in the query output (empty where the fund's latest quarter, 2026-09-30, has no production
+instrument texts and the ten most common heading paths). Fair value sums every quarter a group's rows appear in (so 33.3B for the 893 is 893 position-quarters, not an exposure; never quote it as a size); the
+latest-quarter value is in the query output (column `fair_value_latest_quarter`) (empty where the fund's latest quarter, 2026-09-30, has no production
 comparison, which is every group but BCRED's).
 
 | Group | Recorded | Measured now | By fund | Fair value (sum over quarters) |
@@ -434,8 +505,8 @@ Reading: in the 893 the word "preferred" is in 9 of the top 10 texts ("Class A u
 equity); in the D17 166 the top headings are all equity headings, and "LP Interest" (27) and no instrument text (18) carry
 the class only through the heading or production's class.
 
-What this cannot show: whether any group's treatment is right (that is the owner's lists in C9); the first, second and fourth groups share
-no row (checked); the Ares group against the others was not checked.
+What this cannot show: whether any group's treatment is right (that is the owner's lists in C9); no row belongs to two groups (all six pairs of the four groups,
+checked by the review's overlap query and re-run here: 0 rows in each; the 166 contain none of the 14 and no row with cause `old_wrong`).
 
 ## 7. Class corrections
 
@@ -481,8 +552,21 @@ not in `stg_holdings`): in every pair, production's value equals the correction'
 | exposure_type | DIRECT 18 | 18 |
 
 Three instrument_type corrections carry an empty value (production is empty on those rows too). Production holds the
-correction's value on every row where it holds the field, so no correction here differs from production. Task C10 can test them only against the class read, and a "reproduced"
-result will agree with production by construction wherever the class read agrees with production.
+correction's value on every row where it holds the field, so no correction here differs from production. Task C10 can test them only against the class read.
+
+Why production equals the correction. The likeliest cause is that production already applied these corrections: the
+corrections were deferred here only because the warehouse does not yet hold the field, not because production lacks them. If so,
+production's value is a copy of the correction, not an independent reading, and agreement between the two tests nothing. What
+the warehouse can show is only the equality (every pair in the table). The code that applies the stores, found by search
+only (no code beyond the matches was read): `pipeline/config.py:176` and `:179` name the two correction files
+(`row_corrections.csv`, `row_corrections_by_context.csv`); `pipeline/unified_holdings.py:1532` calls
+`_apply_row_corrections(combined)`; `:2210` to `:2222` list the fields those files may override, which include `asset_category`,
+`issuer_category`, `index_classification`, `exposure_type`, `asset_class`, `instrument_type` and `lien_position`; `:1545` to
+`:1552` load the promoted agent rules (the `agent_investigate_rules` store, 44 add_row corrections here). That confirms that the code
+applies corrections of these fields to the production holdings; it does not confirm that the production build behind
+`stg_holdings` ran after each correction was added, so "production applied them" is likely and unconfirmed for each row. The
+consequence for C10: a "reproduced" result by the class read is consistency with the correction's author, not correctness, and
+production's agreement adds nothing.
 
 What this cannot show: what the field held before each correction (the application table keeps no value for a deferred
 correction); whether a correction was right.
@@ -501,4 +585,4 @@ correction); whether a correction was right.
 - No reader of printed subtotals, no vocabulary mapping, no rule.
 - Quarters before each fund's first filing in the population (2022-09-30 for Ares and BCRED, 2023-03-31 for the others)
   are not measured.
-- The unexplained HPS residual of 9.468M in 2025-06-30 and 2025-09-30 was left as measured.
+- (Fix round 1: the HPS 9.468M residual is explained; see section 4. No unexplained quarter remains after the five listed exceptions, which were built with the sums in view.)
