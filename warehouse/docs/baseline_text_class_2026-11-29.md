@@ -1145,3 +1145,111 @@ What this cannot show: as above. label_only values rest on the label alone; the 
 The remaining heading_conflict rows may be the page-layout limit too.
 
 Test lines (fix round 1): full build `PASS=1561 WARN=138 ERROR=0 TOTAL=1699` (was `PASS=1556 WARN=138 ERROR=0 TOTAL=1694`); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1122 WARN=6 ERROR=0 TOTAL=1128`, unit `PASS=113`, second build `PASS=71`, two name finding ids and one class finding id identical across two builds.
+
+## C5. The freshness listing (page against label, across consecutive quarters)
+
+Built: model `int_text_class_freshness` (read side; no path to corrections or production), one row per fund, quarter, kind, field and
+key text. A listing only: it changes no value and does not say which side is stale. The owner's premise is that a filer carries a
+position's label over unchanged while the page is typeset fresh, so a drift between the two is worth a look. There is no position
+match across quarters in the warehouse and none is built here: the keys are TEXT, and the SET of values under a key in q-1 is
+compared with the set in q. A row needs a value on both sides and differing sets. Four kinds:
+
+| Kind | Key | Compared |
+|---|---|---|
+| `page_class_changed_label_same` | the filed label (`int_label.label_filed`, whole) | the class the page gives: published category, lien or instrument_type with source cell, heading or role (not the label fallback) |
+| `label_class_changed_page_same` | printed issuer and printed instrument text (page values of the name read) | the class the label gives (`int_text_class_source`, source label) |
+| `page_text_changed_label_same` | the filed label | the printed instrument text |
+| `label_text_changed_page_same` | printed issuer and instrument text | the label's instrument part (`other_value` on the page row of `int_text_name_read`, which is where the name read keeps the label's text; a `label_only` row exists only where the page has no value) |
+
+Previous quarter = the fund's previous report date in the read. Gaps (`q_c5_2_gaps.sql`): 0 fund-quarters have a gap larger than one
+quarter (Ares 17 quarters, BCRED 16, Blue Owl 15, Apollo 15, HPS 14; one first quarter each, the rest comparable), so the gap rule
+never fires on this data; it is covered by a unit case.
+
+### Counts (`q_c5_1_counts.sql`, `q_c5_6_counts_fund_kind.sql`): rows for all keys / unique keys (one position under the key in both quarters)
+
+| Fund | page_class_changed_label_same | label_class_changed_page_same | page_text_changed_label_same | label_text_changed_page_same |
+|---|---|---|---|---|
+| Ares | 32 / 32 | 51 / 44 | 143 / 142 | 230 / 158 |
+| BCRED | 234 / 226 | 3 / 3 | 6 / 6 | 9 / 9 |
+| Blue Owl | 5 / 5 | 5 / 3 | 23 / 23 | 10 / 7 |
+| Apollo | 13 / 13 | 23 / 23 | 8 / 8 | 690 / 620 |
+| HPS | 24 / 19 | 0 / 0 | 1 / 1 | 2 / 2 |
+| All | 308 / 295 | 82 / 73 | 181 / 180 | 941 / 796 |
+
+By field, all keys / unique keys: page_class_changed_label_same category Ares 13/13, BCRED 88/88, Blue Owl 1/1, Apollo 6/6, HPS 9/9;
+lien Ares 12/12, BCRED 146/138, HPS 15/10; instrument_type Ares 7/7, Blue Owl 4/4, Apollo 7/7. label_class_changed_page_same category
+Ares 24/23, BCRED 3/3, Blue Owl 1/1, Apollo 13/13; lien Ares 16/11, Blue Owl 2/1, Apollo 1/1; instrument_type Ares 11/10, Blue Owl 2/1,
+Apollo 9/9. The two text kinds have the one field `text`. Rows in all: 1,512 (1,344 unique-key rows; the other 168 can be a position
+added or removed under the same text).
+
+### The ten largest groups (by positions after; `q_c5_7_top_groups.sql`, `q_c5_10_top_example_quarters.sql`)
+
+| Fund | Kind, field | Keys | Positions | Example (quarter, key text) | Before | After |
+|---|---|---|---|---|---|---|
+| Apollo | label_text_changed_page_same | 81 | 93 | 2025-12-31, Orthrus Ltd, First Lien Secured Debt - Term Loan | First Lien Secured Debt (replacement character) Term Loan | First Lien Secured Debt - Term Loan |
+| BCRED | page_class_changed_label_same, lien | 83 | 83 | 2025-09-30, label "Kwor Acquisition, Inc." | second_lien | first_lien |
+| BCRED | page_class_changed_label_same, category | 71 | 71 | 2024-06-30, label "Elmwood CLO VI, Ltd." | structured_unspecified | structured_debt |
+| Ares | label_text_changed_page_same | 25 | 70 | 2025-12-31, Display Holding Company, Inc., Saldon Holdings, Inc. and Fastsigns Holdings Inc., ... | First lien senior secured loan | that text plus First lien senior secured revolving loan |
+| Ares | label_text_changed_page_same | 25 | 69 | 2026-03-31, the same pair | the two texts | First lien senior secured loan |
+| Apollo | label_text_changed_page_same | 68 | 69 | 2026-09-30, North American Rail Solutions LLC, First Lien Secured Debt - Revolver | First Lien Secured Debt (replacement character) Revolver | First Lien Secured Debt - Revolver |
+| Apollo | label_text_changed_page_same | 55 | 66 | 2026-03-31, Forterro Group AB, First Lien Secured Debt - Term Loan | First Lien Secured Debt - Term Loan | First Lien Secured Debt (replacement character) Term Loan |
+| Apollo | label_text_changed_page_same | 57 | 62 | 2026-09-30, North American Rail Solutions LLC, First Lien Secured Debt - Delayed Draw | First Lien Secured Debt (replacement character) Delayed Draw | First Lien Secured Debt - Delayed Draw |
+| Apollo | label_text_changed_page_same | 49 | 51 | 2024-12-31, Advarra Holdings, Inc., First Lien Secured Debt - Term Loan | First Lien Secured Debt- Term Loan | First Lien Secured Debt - Term Loan |
+| BCRED | page_class_changed_label_same, lien | 49 | 49 | 2023-09-30, label "Cornerstone OnDemand, Inc." | first_lien | second_lien |
+
+What the large groups are:
+- Apollo's groups: the label's dash is stored as a replacement character in some quarters and as a hyphen in others, with one spacing
+  variant. These are text-encoding drifts of the label (nothing is changed here). They are real changes in the label text, not
+  changes in what the label means, and account for most of Apollo's 690 rows.
+- Ares's two groups: the label's instrument part on the same printed pair gains or loses "revolving". The same pairs alternate by quarter.
+- BCRED's groups: BCRED's filed label is mostly the issuer name only (no instrument part), so the key is the issuer, not a position. A
+  lien or category change under the same label is then a different tranche or a different heading of the same issuer, or an addition or
+  removal under the same issuer name; "the page changed while the label stayed" is not shown by these rows. Of 234 BCRED rows, 226 have
+  one position under the key in both quarters. Read them as a list of issuers to look at, not as evidence of staleness.
+
+### Relation to C4's within-quarter label_differs (`q_c5_8_overlap_label_differs.sql`)
+
+Kind 1 keys whose positions in q are ALSO a C4 `label_differs` (the label keeps the old class while the page moved): Ares 24 of 32
+rows, Blue Owl 1 of 5, Apollo 3 of 13, BCRED 0 of 234, HPS 0 of 24. BCRED and HPS rows are not label_differs because the label
+states no class for most of their positions.
+
+### Share of label texts carried over unchanged from q-1 to q (`q_c5_3_carried_over.sql`; comparable quarter pairs only)
+
+Positions in q whose filed label text also appears on some position in q-1, and the same for the printed issuer plus instrument pair
+(for comparison). Distinct texts give almost the same shares (one text per position in practice).
+
+| Fund | Positions in q (label) | Label carried over | Share | Printed pair carried over (of positions with a printed pair) |
+|---|---|---|---|---|
+| Ares | 20,202 | 15,069 | 74.59 pct | 91.71 pct |
+| BCRED | 14,808 | 10,688 | 72.18 pct | 79.06 pct (1,796 positions have a printed instrument) |
+| Blue Owl | 10,075 | 7,156 | 71.03 pct | 89.52 pct |
+| Apollo | 7,833 | 3,133 | 40.00 pct | 81.74 pct |
+| HPS | 8,078 | 6,127 | 75.85 pct | 71.38 pct (304 positions have a printed instrument) |
+
+The premise (labels carried over) holds at about 70 to 76 pct for four funds and not for Apollo (40 pct, where the label text itself
+shifts by encoding and spacing). A text absent in q-1 can be a new position, a position whose label changed, or the same position under
+a different string: this is a text-level share, not position persistence. The printed side carries over more than the label side for
+Ares, Blue Owl and Apollo.
+
+### Tests
+
+Error, ceiling 0: `int_text_class_freshness_one_row` (one row per cik, quarter, kind, field and key text). Warn, measured ceilings
+in `dbt_project.yml` var `class_freshness_max` (rows per kind and fund, the table above; the ceilings are what the data gives today,
+not a pass mark; a rise is a new drift to read): `int_text_class_freshness_fund_ceiling`, measured 0 over. Unit test
+`int_text_class_freshness_cases` (each kind once; a not-unique key with 2 and 1 positions; false positives: page and label change
+together, a key present only in q, two positions with the same value set swapped, a gap of more than one quarter, a class that differs
+only because the label fallback filled it). Pytest `test_class_read_has_no_path_to_production_or_corrections` now includes the model.
+Owner list `docs/c5_class_freshness.csv` (1,344 unique-key rows by fund, kind, quarter; columns fund, quarter, previous quarter, what
+changed, field, key text, before, after; unique rows all have one position, so a positions sort is moot). Queries `scripts/text/q_c5_*.sql`.
+
+What this cannot show: which side is stale (a filer may have carried the label over, or the page may be the one that changed); that a
+text key is the same position (the same label or printed pair can be two positions, or one position can change its text); that no
+drift means right (both can be stale together, or both wrong); BCRED and HPS print no instrument text for most positions, so their
+printed side is thin. Drift between two texts the same filer typed is consistency, not correctness. No page was read by a person.
+
+CI fixture: each invented fund has one quarter (`q_c5_12_fixture_quarters.sql`), so the model builds there with 0 rows; the unit test
+carries the cases.
+
+Test lines: full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703` (start `PASS=1561 WARN=138 ERROR=0 TOTAL=1699`; +4: model, unit test, two
+tests); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114`, second
+build `PASS=71`, two name finding ids and one class finding id identical.

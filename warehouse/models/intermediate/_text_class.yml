@@ -107,6 +107,20 @@ models:
       (agree + refined) / compared, where refined is agreement at the parent level only; share_agree_exact = agree / compared; the label
       check (agree, refines, differ). Reported, not gated. Agreement is consistency between texts the same filer typed, not correctness.
 
+  - name: int_text_class_freshness
+    description: >
+      Text slice C task C5. The freshness listing: where the printed page and the XBRL label drift apart between a fund's consecutive
+      quarters. One row per fund, quarter, kind, field and key text. Kinds: page_class_changed_label_same (same filed label text in q-1
+      and q, the class the page gives differs; field category, lien or instrument_type; page sources only, never the label fallback),
+      label_class_changed_page_same (same printed issuer and instrument text, the class the label gives differs),
+      page_text_changed_label_same (same label text, the printed instrument text differs; field text), label_text_changed_page_same (same
+      printed issuer and instrument text, the label's instrument part differs). Keyed on text, not on a position: the set of values under
+      the key in q-1 is compared with the set in q and a row is written only when they differ and both are non-empty.
+      key_is_unique is true where one position sits under the key in both quarters: those rows are the clean evidence; the others can be
+      a position added or removed under the same text. A gap of more than one quarter in a fund's report dates is not compared. A listing
+      only: it changes no value and does not say which side is stale (the filer may have carried the label over, or typed the page
+      fresh). Read side: no path to corrections or production.
+
   - name: int_class_position
     description: >
       Text slice C task C4. One row per position published after corrections (int_row_corrected is_published): category, lien,
@@ -153,6 +167,67 @@ models:
       matter. A listing; test int_class_corrected_page_heading_rules warns above 0 (measured 0). Corrected side.
 
 unit_tests:
+  - name: int_text_class_freshness_cases
+    description: >
+      Text slice C task C5. Each kind fires once: k1 the page category changes under the same label (page_class_changed_label_same, unique);
+      f the same with two positions before and one after (not unique, 2 and 1); k2 the label category changes under the same printed
+      pair; k3 the printed instrument text changes under the same label; k4 the label's instrument part changes under the same printed
+      pair. FALSE POSITIVES, no row: a page and label that change together (a real reclassification: the label text changes, so the
+      key is new); a key present only in q; two positions with the same value set in both quarters (swapped); a gap of more than one
+      quarter (fund 2); a class that differs only because the label fallback filled it in q (source label is not a page value).
+    model: int_text_class_freshness
+    given:
+      - input: ref('int_text_class_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, c as cik, rd::date as report_date, true as is_published, 'category' as field,
+                 v as value, s as source
+          from (values
+            ('A0', 'k1_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'k1_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'k2_0', '1', '2025-03-31', null, null), ('A1', 'k2_1', '1', '2025-06-30', null, null),
+            ('A0', 'k3_0', '1', '2025-03-31', null, null), ('A1', 'k3_1', '1', '2025-06-30', null, null),
+            ('A0', 'k4_0', '1', '2025-03-31', null, null), ('A1', 'k4_1', '1', '2025-06-30', null, null),
+            ('A0', 'a_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'a_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A1', 'b_1', '1', '2025-06-30', 'loan', 'cell'),
+            ('A0', 'c_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'c_0b', '1', '2025-03-31', 'preferred_equity', 'cell'),
+            ('A1', 'c_1a', '1', '2025-06-30', 'preferred_equity', 'cell'), ('A1', 'c_1b', '1', '2025-06-30', 'loan', 'cell'),
+            ('B0', 'd_0', '2', '2025-03-31', 'loan', 'cell'), ('B1', 'd_1', '2', '2025-12-31', 'preferred_equity', 'cell'),
+            ('A0', 'e_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'e_1', '1', '2025-06-30', 'preferred_equity', 'label'),
+            ('A0', 'f_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'f_0b', '1', '2025-03-31', 'loan', 'cell'),
+            ('A1', 'f_1', '1', '2025-06-30', 'preferred_equity', 'cell')) t(acc, ctx, c, rd, v, s)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, l as label_filed
+          from (values
+            ('A0', 'k1_0', 'L1'), ('A1', 'k1_1', 'L1'), ('A0', 'k3_0', 'L3'), ('A1', 'k3_1', 'L3'),
+            ('A0', 'a_0', 'Old Loan'), ('A1', 'a_1', 'New Equity'), ('A1', 'b_1', 'Lb'),
+            ('A0', 'c_0a', 'Lc'), ('A0', 'c_0b', 'Lc'), ('A1', 'c_1a', 'Lc'), ('A1', 'c_1b', 'Lc'),
+            ('B0', 'd_0', 'Ld'), ('B1', 'd_1', 'Ld'), ('A0', 'e_0', 'Le'), ('A1', 'e_1', 'Le'),
+            ('A0', 'f_0a', 'Lf'), ('A0', 'f_0b', 'Lf'), ('A1', 'f_1', 'Lf')) t(acc, ctx, l)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, part, src as source, true as is_published, v as value, o as other_value
+          from (values
+            ('A0', 'k2_0', 'issuer', 'page', 'Acme', null), ('A0', 'k2_0', 'instrument_text', 'page', 'Term Loan', null),
+            ('A1', 'k2_1', 'issuer', 'page', 'Acme', null), ('A1', 'k2_1', 'instrument_text', 'page', 'Term Loan', null),
+            ('A0', 'k3_0', 'instrument_text', 'page', 'Term Loan', null), ('A1', 'k3_1', 'instrument_text', 'page', 'Term Loan B', null),
+            ('A0', 'k4_0', 'issuer', 'page', 'Beta', null), ('A0', 'k4_0', 'instrument_text', 'page', 'Note', 'Note A'),
+            ('A1', 'k4_1', 'issuer', 'page', 'Beta', null), ('A1', 'k4_1', 'instrument_text', 'page', 'Note', 'Note B')) t(acc, ctx, part, src, v, o)
+      - input: ref('int_text_class_source')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'label' as source, 'category' as field, v as value
+          from (values ('A0', 'k2_0', 'loan'), ('A1', 'k2_1', 'preferred_equity')) t(acc, ctx, v)
+    expect:
+      rows:
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: L1, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lf, values_before: loan, values_after: preferred_equity, positions_before: 2, positions_after: 1, key_is_unique: false}
+        - {cik: '1', kind: label_class_changed_page_same, field: category, key_text: Acme | Term Loan, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: L3, values_before: Term Loan, values_after: Term Loan B, positions_before: 1, positions_after: 1, key_is_unique: true}
+        - {cik: '1', kind: label_text_changed_page_same, field: text, key_text: Beta | Note, values_before: Note A, values_after: Note B, positions_before: 1, positions_after: 1, key_is_unique: true}
+
   - name: int_text_class_read_cases
     description: >
       Text slice C task C4 (ruling 15; fix round 1, rulings 16, 18, 19). One position per case. p1 refinement: heading First Lien Debt

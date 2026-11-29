@@ -508,6 +508,7 @@ finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
 | `int_text_class_held` | per held value | cell_differs_from_heading, heading_conflict, superseded_section_heading, lien_without_debt, label_differs, label_contradicts_page, cash_text_differs |
 | `int_text_class_finding` | per fund, constraint, rule pair | Stable id (md5 of fund, constraint and the two rule keys), positions, example |
 | `int_text_class_agreement` | per fund, quarter, field | Status counts, coverage, share agree, label check |
+| `int_text_class_freshness` | per fund, quarter, kind, field, key text | Task C5: where the printed page and the label drift apart between a fund's consecutive quarters (four kinds: page class or text changed under the same label, label class or text changed under the same printed issuer and instrument). Keyed on text, not on a position; value sets compared; `key_is_unique` marks the clean rows. A listing: it changes no value and does not say which side is stale |
 | `int_class_corrected_page` | per position and field | The same read after corrections: positions a correction made published (`corrected_page`: cell, label, cash flag; no heading) and positions whose instrument text a correction changed (`corrected_text`: the corrected cell with the read's headings) |
 | `int_class_corrected_heading_rule` | per position | Positions read without headings whose filing has class-stating heading rules (test warns above 0, ruling 22) |
 | `int_class_position` | per position published after corrections | The four fields, `read_by` (read, corrected_page, corrected_text), `issuer_kind_from`, production's six fields from `int_class_rollup_resolved`, `rollup_status` |
@@ -515,8 +516,8 @@ finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
 The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule` and
 `int_class_position` sit on the corrected side (pytest `test_text_models_no_production.py`; no `int_text_` model is on the corrected
 side). Tests and ceilings: baseline section C4; vars `class_no_category_max`, `class_held_max`, `class_no_value_max`,
-`class_rollup_incomplete_max`. Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`, `c4_class_label_differs.csv`,
-`c4_class_superseded_sections.csv`. Agreement is consistency between texts the same filer typed.
+`class_rollup_incomplete_max`, `class_freshness_max` (C5). Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
+`c4_class_label_differs.csv`, `c4_class_superseded_sections.csv`, `c5_class_freshness.csv` (unique-key rows only). Agreement is consistency between texts the same filer typed.
 
 ## Where this work lives (since 2026-11-23)
 
