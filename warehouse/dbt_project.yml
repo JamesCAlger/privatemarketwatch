@@ -232,7 +232,7 @@ vars:
   # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
   # Since text slice C task C1 each is severity error above its ceiling (0) and blocks the build (owner 2026-11-28, item 5); before that it warned. Measured 0 each.
   # A ceiling above zero needs a reason written here.
-  # Final fix wave (ruling 35): ONE test per hard constraint, each warn with ceiling 0: N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
+  # Final fix wave (ruling 35): ONE test per hard constraint, each error above ceiling 0 (since text slice C task C1): N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
   # labels), N2 tests/int_name_corrected_n2.sql on the published basis after corrections (0 of 63,785 positions; it replaces the two page-basis N2
   # tests), N3 tests/int_text_name_constraint_n3.sql (0 of 63,724 positions with a page issuer or instrument, 1 not applicable). The duplicates
   # int_label_part_rebuild (it errored: severity error above baseline_max 0), int_text_name_issuer_every_position and int_page_name_carry_source

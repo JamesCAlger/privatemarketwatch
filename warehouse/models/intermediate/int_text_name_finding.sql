@@ -64,9 +64,9 @@ select
     , list(distinct reason order by reason) filter (where reason is not null) as reasons
     , count(*) filter (where fair_value_not_positive) as n_fair_value_not_positive
     , case constraint_name
-        when 'N1_label_rebuild' then 'Hard (warn in this slice). A part of the label dropped text.'
-        when 'N2_issuer_present' then 'Hard (warn in this slice). A published position with no issuer from either source.'
-        when 'N3_page_part_source' then 'Hard (warn in this slice). A page issuer carried from a row that is not above it, in its schedule, with facts.'
+        when 'N1_label_rebuild' then 'Hard (blocks the build). A part of the label dropped text.'
+        when 'N2_issuer_present' then 'Hard (blocks the build). A published position with no issuer from either source.'
+        when 'N3_page_part_source' then 'Hard (blocks the build). A page issuer carried from a row that is not above it, in its schedule, with facts.'
         when 'N4_issuer_page_label' then 'Flag. Page issuer and label issuer differ; the page value is published, the label value is held. Every disagreement is listed.'
         when 'N5_instrument_page_label' then 'Flag. Page instrument and label instrument differ; the page value is published, the label value is held.'
         when 'N6_debt_instrument_facts' then 'Flag. Debt words in the instrument text and no principal, rate or spread on the row, or only zero ones on a row whose fair value is not above zero. Rows whose fair value is not above zero (n_fair_value_not_positive) are consistent with an unfunded commitment line, which is not proven (a written-down loan has the same fair value): kept, not dropped, with the count that have a funded sibling line in the baseline. The rest are for a person to judge.'

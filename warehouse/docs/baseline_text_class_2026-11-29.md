@@ -707,3 +707,11 @@ What this cannot show: that any value is right for any position (no text is mapp
 definitions are right; that a combination production holds today will be read the same way by slice C. Being in
 production's value set is consistency, not correctness. The draft counts are a word-pattern reading, not the C3 mapping.
 No page was read by a person.
+
+C1 commit: `2575bb2b`. Fix round 1 (review of C1): unit test `int_text_name_constraint_n3_carry` shows each issuer-side branch of N3
+reporting a failure on an invented position: carried row in another schedule, carried row with no tagged facts (fact_count 0 and null),
+carried row not found, carried issuer that is a total row ("Total Investments", "Subtotal - Software"), own issuer not from the
+position row. False-positive guards that pass: "Totally Holdings LLC" and a carried issuer from a row above in its schedule with facts.
+All branches reported as expected on the first run. The stale "warn" wording in the finding descriptions, a model yml, `dbt_project.yml`
+and the three test headers was removed; the finding id hashes fund, constraint and rule keys, not the description, so no id changed.
+Still true: this shows the branches can fail, not that the page is right.

@@ -1188,7 +1188,7 @@ Recorded only; nothing below is built yet, and no correction store was changed.
 - Item 3 (179 Apollo labels): approved as recommended, leave them unparsed and listed.
 - Item 4 (residue run): approved, accept neither Blue Owl rule.
 - Item 5 (N1 to N3): approved, they may block from the next slice. To build in slice C; the caveats in item 5 stand.
-  - Item 5: built in slice C task C1 (commit recorded in the C1 section of `baseline_text_class_2026-11-29.md`): N1, N2 and N3 are now severity error above 0, in the full build and the CI fixture.
+  - Item 5: built in slice C task C1 (commit `2575bb2b`; N3 issuer-side cases added in the C1 fix round, see the C1 section of `baseline_text_class_2026-11-29.md`): N1, N2 and N3 are now severity error above 0, in the full build and the CI fixture.
 - Item 6 (corrections): approved, retire the 7 corrections of one fund that put the label's spelling over the page, keep the 24 that supply an instrument. The stores are production's (`data/`); retiring them is a production change, not made here.
 - Item 8 (L0 spread readings, rulings 5 and 6): approved as built.
 - Item 9 (slice A): approved, the earlier label grammar is not folded in as a source of values.
