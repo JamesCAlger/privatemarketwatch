@@ -1184,6 +1184,7 @@ Process rulings (one line): reviewers read while the next implementer builds; fi
 Recorded only; nothing below is built yet, and no correction store was changed.
 
 - Item 1 (white space): confirmed, collapse.
+- Item 2 (two separators in one cell): confirmed 2026-11-29, keep the cut at the last one (the 18 cells are 5 texts of one issuer family, "Box Co-Invest Blocker, LLC - (BP Alpha Holdings, L.P.) - Class A Units").
 - Item 3 (179 Apollo labels): approved as recommended, leave them unparsed and listed.
 - Item 4 (residue run): approved, accept neither Blue Owl rule.
 - Item 5 (N1 to N3): approved, they may block from the next slice. To build in slice C; the caveats in item 5 stand.
@@ -1268,3 +1269,24 @@ build `PASS=66`, three name finding ids identical across two builds.
 
 **What remains:** open items 1 to 12 above (owner), "Not done" and its limits. Agreement with the page, the label, production or a correction
 is consistency, not correctness; no page was read by a person.
+
+### After the owner fixes (task L11 part A, 2026-11-29)
+
+Four rule changes and one check, owner go 2026-11-28; account and every old -> new count in `baseline_text_label_2026-11-27.md` section 12. Commits `ab003665` (A1),
+`ad42a1b8` (A2), `e1c7a4a5` (A3), `8d58335e` (A4); local, not pushed.
+
+- A1 bracket guard: `A (B - Class A Units)` is issuer `A (B)`, instrument `Class A Units`; `bracket_moved` marks the row. 22 BCRED positions move from refused to cut
+  (refused cuts 59 -> 37); `cmp_name` puts them under `convention`.
+- A2 Ares pipe rule: the comma before the pipe is a separator, not the issuer's. 119 label issuers; Ares issuer page against label differ 673 -> 556.
+- A3 asterisk: a trailing `*` is a footnote mark (seed `page_name_mark_pattern`). 30 Blue Owl page issuers; differ 79 -> 49.
+- A4 Apollo rate text starts at a rate token as well as at "Interest Rate": 170 label instruments; Apollo instrument differ 1,312 -> 1,184; 2 labels stay.
+- A5 (check only): the 19 BCRED issuers of 2022-09-30 are a filer-side label shifted by one printed row (14 of them) or other differences (5); our page read places all six
+  facts of each context in the printed row it names. Up to 44 positions over 19 fund quarters could show the same pattern. Nothing fixed.
+- Rule ids changed: Ares pipe, BCRED, HPS and Apollo label rules; BCRED and HPS label_source rules. Finding ids changed for Ares N4/N5 and Apollo N4/N5/N9 (list in
+  section 12.6); three units of the frozen residue run changed key.
+- Ceilings moved (old -> new): `int_page_name_cell_cut_refused` 59 -> 37; old/new BCRED tail_is_name 271 -> 229 (+ `old_cut_unbalanced_bracket` 42), Ares `old_pipe_cut_keeps_comma` 119,
+  Apollo `old_instrument_keeps_rate_text_no_heading` 170; `cmp_name_max` BCRED issuer convention 89 -> 111 and both `production_cuts_where_page_rule_refuses` 22 -> 0, BCRED
+  instrument convention 0 -> 22, Blue Owl issuer convention 121 -> 95, Apollo instrument keeps_rate_text 6,823 -> 6,837 and keeps_label 17 -> 3.
+- Not done: 22 Apollo label issuers still keep a trailing comma (the same shape as A2, not on the list); 2 Apollo labels with no space before the rate token.
+- Test lines: Full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560` (unchanged from the final fix wave; the moved ceilings are in sections 12.1 to 12.4); `warehouse/pytests` 386 passed (was 380: six new cases in `test_label_source_rules.py`); CI fixture build `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit step `PASS=106`, second build `PASS=66`, three name finding ids identical across two builds (all as before). The unit tests gained cases inside existing tests (bracket guard, asterisk), so the counts did not change.
+- These counts are consistency between readings, not correctness. No page was read by a person.

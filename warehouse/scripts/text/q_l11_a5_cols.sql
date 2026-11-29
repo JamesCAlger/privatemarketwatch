@@ -1,0 +1,1 @@
+select table_name, column_name from information_schema.columns where table_name in ('stg_filed_fact_placement', 'int_page_position', 'stg_filed_document_row', 'int_label', 'int_source_row') order by table_name, ordinal_position

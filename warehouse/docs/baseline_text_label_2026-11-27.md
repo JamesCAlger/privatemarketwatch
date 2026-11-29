@@ -2144,3 +2144,162 @@ change the rule id and the residue run's unit keys).
 - One test per constraint shows each check runs once; N1 is still true by construction except for the gap check.
 - The label-side pytest reads the dependency graph from the SQL files; a page value passed through a seed or a source would not be seen.
 - Agreement with the page, the label, production or a correction is consistency, not correctness. No page was read by a person.
+
+## 12. Owner fixes 2026-11-28 (task L11, part A)
+
+Four rule changes and one check, one commit each (`ab003665` A1, `ad42a1b8` A2, `e1c7a4a5` A3, `8d58335e` A4). Counts are from the build after each item and
+the baseline copy of 2026-11-28 21:00 (`scratch/2026-11-29_l11/`, not tracked); the query files are `scripts/text/q_l11_*.sql`. Agreement of page and
+label, and agreement with production, is consistency, not correctness. No page was read by a person.
+
+### 12.1 A1. Bracket guard (dash cut; BCRED and HPS rules)
+
+Rule, stated once in macro `label_dash_cut`, restated in `int_page_name_cell` and in the loader's `_source_cut`: a tail that `tail_is_name` refuses only
+because the separator sat inside a bracket is cut when (1) the tail ends in `)`, (2) the tail without it holds no bracket, (3) the head holds more `(`
+than `)`, (4) the tail without it holds an instrument word and does not end in a legal form. The bracket goes back to the issuer: `A (B - Class A Units)`
+is issuer `A (B)`, instrument `Class A Units`. The issuer is then not a verbatim slice of the cell or label, so the row says so: `bracket_moved` on
+`int_page_name_cell`, `int_text_name_read` and `int_name_corrected`; `moved_bracket` on `int_label_part` (the label part stays the verbatim slice `A (B`;
+macro `name_label_parts` puts the bracket back for the comparison). The guard is narrower than "the only unmatched closing bracket is last": a tail with
+any other bracket stays refused (cost: such a cell is held, not cut). N1 allows the moved bracket in the gaps and tail of that label only.
+Cases (invented plus the two real cells): cut `Foo (Bar - Class A Units)` and the two GSO cells; refused (false positives) `Foo (Bar - Class A) Units`,
+`Foo - Class A Units)`, `Foo (Bar - Common Cause Inc.)`, `Foo (Bar - Mezzanine Tranche)`, `Cadence - Southwick, Inc.`, and the known wrong non-cut
+`AGI Group Holdings LP - A2 Units Emerald JV LP`.
+
+| Count | Old | New | Query |
+|---|---|---|---|
+| Page cuts refused (published positions) | 59 | 37 | `q_l11_a1_refused.sql` |
+| Page cuts made | 2,108 | 2,130 | `q_l11_c1_rows.sql` |
+| Label contexts cut by the guard (all / published) | 0 | 42 / 22 | `q_l11_a1_label.sql`, `q_l11_a1_moved.sql` |
+| `bracket_moved` rows: page cell / corrected issuer / corrected instrument | 0 | 22 / 22 / 22 | `q_l11_a1_moved.sql` |
+| `int_label_part` instrument parts | 74,653 | 74,695 (+42) | `q_l11_c1_rows.sql` |
+| `int_name_corrected` rows | 117,314 | 117,336 (+22 instruments) | same |
+| BCRED instrument agree / compared | 1,758 / 1,770 | 1,780 / 1,792 | `q_l11_c2_agree.sql` |
+| Residue worklist units | 22 | 20 (the two BCRED `cut_refused` units) | `q_l11_c1_rows.sql` |
+| N1 failures | 0 | 0 | `q_l11_a1_moved.sql` |
+| `baseline_max.int_page_name_cell_cut_refused` | 59 | 37 | `dbt_project.yml` |
+| `label_split_old_new_max` BCRED `..._guard_refuses_tail_is_name` | 271 | 229 | `q_l11_oldnew_exact.sql` |
+| `label_split_old_new_max` BCRED new reason `old_cut_unbalanced_bracket` | 0 | 42 | same |
+| `cmp_name_max` BCRED issuer `convention` | 89 | 111 | `q_l11_cmp_diff.sql` |
+| BCRED issuer `production_cuts_where_page_rule_refuses` | 22 | 0 | same |
+| BCRED instrument `convention` | 0 | 22 | same |
+| BCRED instrument `production_cuts_where_page_rule_refuses` | 22 | 0 | same |
+
+Cause of the 22 against production: production's cut leaves the bracket on the instrument (`Class A Common Units)`) and takes it off the issuer; the pair is
+equal in the loose form (punctuation ignored), so the existing cause `convention` holds; nothing is `not_yet_explained`. The 229 left in
+`..._tail_is_name` are the real instruments ending in a legal form (all unpublished). The 42 label contexts: 22 published, 20 unpublished, as the brief
+expected. Issuer agreement for BCRED did not move (page and label both had the whole cell before and both have the moved form now).
+
+### 12.2 A2. Ares label issuer, trailing comma
+
+Measured: 119 Ares label issuer parts (all published, all from the pipe rule, first quarter 2026-03-31) ended in a comma (the brief said 116: that was
+the count of differences against the page). Cause: the pipe pattern `(?P<issuer>[^|]+?)\s*\|` takes the comma of the label text `Issuer, | Instrument`
+into the issuer. Fix: the Ares pipe rule has its own pattern with an optional comma between the lazy issuer and the pipe, and declares `,` a separator
+(the gap `, | ` holds declared separators only, so the part still maps to label positions). Blue Owl's pipe rule keeps the old pattern (no Blue Owl
+issuer ended in a comma). Cases: `Petvisor Holdings, LLC, | ...`, `Foo , | ...`; false positives `Foo Inc. | ...` (the period stays), `Foo, Bar & Co. | ...`
+(an inner comma stays). 2 of the 119 still differ from the page for another reason (not chased).
+
+| Count | Old | New |
+|---|---|---|
+| Ares issuer: page against label differ / agree | 673 / 20,515 | 556 / 20,632 |
+| Held rows (N4 Ares) | 673 | 556 |
+| `int_text_name_held` total | 6,038 | 5,921 (after A2) |
+| `label_split_old_new_max` Ares new reason `old_pipe_cut_keeps_comma` | 0 | 119 |
+
+`cmp_name` did not move (production keeps the comma too: it falls under `convention` before and after). Not fixed, adjacent: 22 Apollo label issuers
+(head part) also keep a trailing comma (`q_l11_a2_before.sql`, kind `marker_or_lien`); they are not in the owner's list.
+
+### 12.3 A3. Asterisk mark
+
+Seed `page_name_mark_pattern`, row `footnote_digit_mark_trailing` (rule data; the macro `name_mark_pattern` and the page cell read it, so one definition
+for both sides): `(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$`. An asterisk inside a name stays. Measured across the five funds (`q_l11_a3_before.sql`,
+`q_l11_a3_after.sql`): 30 Blue Owl page issuers ended in `*` (page side); on the label side 4 Apollo issuer parts, all unpublished and label-only; no
+instrument text, no other fund. After the change no published value ends in an asterisk and none has one inside. Unit cases: `Foo (fka Bar Inc.)*`,
+`Foo (2)**`, a tail `Class A Units*`; false positives `A*B Holdings` (page) and `A*B Corp` against `AB Corp` (read: punctuation_only).
+
+| Count | Old | New |
+|---|---|---|
+| Blue Owl issuer: page against label differ / agree | 79 / 10,448 | 49 / 10,478 |
+| `int_text_name_finding` | 39 | 38 (one Blue Owl N4 finding of 11 positions gone) |
+| `cmp_name` Blue Owl issuer `convention` / `equal` | 121 / 9,589 | 95 / 9,615 (26 of the 30; the other 4 are not in the comparison) |
+| `cmp_name_max` Blue Owl issuer `convention` | 121 | 95 |
+
+### 12.4 A4. Apollo label instrument, rate text
+
+Shapes of the 175 label instrument parts that held rate text (`q_l11_a4_before2.sql`): rate text with no heading at all (about 100: `Term Loan S+600, 1.00% Floor`);
+another spelling of the heading (`Rate`, `Interest Date`, `Interest type`); a bare percentage (`Corporate Bond 6.25%`); a date with no `Maturity Date`
+(`... Floor 8/31/2028`); no space before the token (`Interest RateE+550`, `RevolverS+475`). Fixed, as one stated rule: the rate text starts at `Interest Rate`,
+`Rate`, `Interest Date`, `Interest type` or directly at a rate token (letters, a plus sign, digits; or a percentage); the maturity text is `Maturity Date ...`
+or a bare `m/d/yyyy` at the end. `Class A+ Units` and `Series 2 Units` stay in the instrument (false positives). Not fixed: 2 labels with no space before the
+token (`First Lien Secured Debt - RevolverS+475,`); no rule on spaces can be stated without cutting names.
+
+| Count | Old | New |
+|---|---|---|
+| Label `rate_text` parts / `maturity_text` parts | 7,448 / 7,586 | 7,618 / 7,612 |
+| Apollo instrument: page against label differ / agree | 1,312 / 6,523 | 1,184 / 6,651 |
+| `label_split_old_new_max` Apollo new reason `old_instrument_keeps_rate_text_no_heading` | 0 | 170 |
+| `cmp_name_max` Apollo instrument `production_instrument_keeps_rate_text` | 6,823 | 6,837 |
+| `cmp_name_max` Apollo instrument `production_keeps_label` | 17 | 3 |
+| Published label instruments with rate text left | 175 | 2 |
+
+### 12.5 A5. The 19 BCRED issuers at 2022-09-30 (check only, nothing changed)
+
+List and printed rows: `q_l11_a5_list.sql`, `q_l11_a5_rows.sql`. All 19 sit in the one filing 0001803498-22-000021. For each, all six tagged facts of the position's
+context are placed in ONE printed row (`q_l11_a5_facts.sql`: one row per context), and the printed issuer cell of that row is the page issuer, as printed
+with its footnote marks (for example row 547 `Radnet, Inc. (6)(10)`). So the page read attaches the position's own numbers to the printed row they are in: verdict
+(b), the label is not the name printed on the row that carries that context's facts. Not (a): all 19 issuers are `own` cells (no carry), and the placement is by
+the context's own facts.
+
+| Printed row | Page issuer (printed) | Label issuer |
+|---|---|---|
+| 367 | COP Home Services TopCo IV, Inc. | Pike Electric Corp. |
+| 545 | PPV Intermediate Holdings, LLC | PSKW Intermediate, LLC |
+| 546 | PSKW Intermediate, LLC | Radnet, Inc. |
+| 547 | Radnet, Inc. | Reverb Buyer, Inc. |
+| 548 | Reverb Buyer, Inc. | Smile Doctors, LLC |
+| 549 | Smile Doctors, LLC | Snoopy Bidco, Inc. |
+| 550 | Snoopy Bidco, Inc. | SpecialtyCare, Inc. |
+| 551 | SpecialtyCare, Inc. | Stepping Stones Healthcare Services, LLC |
+| 552 | SpecialtyCare, Inc. | Surgery Centers Holdings, Inc. |
+| 553 | Stepping Stones Healthcare Services, LLC | The Fertility Partners, Inc. |
+| 554 | Surgery Centers Holdings, Inc. | The Fertility Partners, Inc. |
+| 556 | The Fertility Partners, Inc. | The GI Alliance Management, LLC |
+| 872 | MRI Software, LLC | Mitnick Purchaser, Inc. |
+| 920 | Petco Health and Wellness Comp | Petco Health & Wellness Co, Inc. |
+| 1082 | Gulf Stream Meridian 1, Ltd. | Gulf Stream Meridian 5, Ltd. |
+| 1083 | Gulf Stream Meridian 5, Ltd. | Gulf Stream Meridian 7, Ltd. |
+| 1084 | Gulf Stream Meridian 7, Ltd. | Gulf Stream Meridian IIIA, Ltd. |
+| 1092 | OCP CLO 2020-22, Ltd. | OCP CLO 2021-22, Ltd. |
+| 1123 | Athenahealth, Inc. | Minerva Merger Sub, Inc. |
+
+The label of each context in the runs 545 to 556 and 1082 to 1084 names the NEXT printed entity (the label shifted by one position against the printed rows).
+Which of the two documents (the printed row or the XBRL label) the filer got wrong cannot be settled from the warehouse; the page leads by the owner's ruling.
+Rows 367, 872, 920, 1092, 1123 are not neighbour shifts (a different company, a truncated printed name, a one-digit difference in a CLO name). Where else the same
+mechanism could touch: the label naming the page issuer of another position within 3 printed rows of the same table (`q_l11_a5_shift.sql`, an upper bound that
+includes coincidences such as a repeated issuer): 14 of the 19 at 2022-09-30, and 44 positions over 19 fund quarters in all (Ares 13 over 7 quarters, BCRED 16
+over 3, Apollo 11 over 7, HPS 4 over 2). Not fixed; no row was changed. The cached filing HTML was not grepped (the warehouse placement was enough for the verdict).
+
+### 12.6 Rule ids that changed, and what keyed on them
+
+Label_split rule ids (`q_l11_ids_label.sql`): Ares pipe rule `c5d84f3eb41eefbb` -> `e30f86851a3add6a` (pattern and separators);
+BCRED `5b171ee8de6d3f72` -> `4015b4e76b87d335` and HPS `4b1028ff84c9a3cd` -> `a609f21a23bedb94` (cases added); Apollo `1e6f8f759038ecdd` -> `736cb2399225669d` (pattern).
+Blue Owl and the other Ares rule are unchanged. Label_source rule ids: the five BCRED rules and the HPS rule changed (cases added); the others are unchanged
+(`q_l11_ids_page.sql`).
+Findings (id is md5 of fund, constraint, page rule key, label rule key; the key follows the pattern and part names, not the cases): the page keys and the BCRED
+and HPS label keys are unchanged, so their finding ids are unchanged. Changed: Ares N4 `9d9f986de1f0a7d2` (140 positions) -> `22342b3dd3f21d26` (23); Ares N5
+`5720e6bb977497da` -> `1b825b8b0263a1b3` (14); Apollo N4 `5598c51727a51b64` -> `3d2156a6e1b1f1bf` and `9c9a43263dced6dc` -> `f96f18c2497c2e05`; Apollo N5 `5e3f141bcc9e4e36` (440)
+and `86448d6544e04897` (872) -> `422a6ec05df2131e` (836) and `502d408a0feac2ce` (348); Apollo N9 `d0bdfb3f8ad60b26` -> `baa8f6d189a8a648`. Gone: Blue Owl N4 `076a2ef84f7aef5b`
+(11 positions). Blue Owl N4 `e7429fde75360b56` stays (23 -> 4 positions).
+Residue worklist unit keys (they hold the covering rule id; `q_l11_ids_unit.sql`): in the frozen run `text_runs/2026-11-27_labels_run1` three of eight units changed
+key: `00fecd97903c3835` (HPS, 5 labels) -> `f1d69d1d9b970053`; `3bd17321202ef46c` (BCRED, 1) -> `4bb4877ec1cb6159`; `e8d14d3747e63917` (Apollo, 10) -> `e13770affecbc5f8`. The other
+five are unchanged. The run folder was not rewritten; its verdicts for those three units no longer match a key in the worklist.
+
+### 12.7 Final test lines
+
+Full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560` (unchanged from the final fix wave; the moved ceilings are in sections 12.1 to 12.4); `warehouse/pytests` 386 passed (was 380: six new cases in `test_label_source_rules.py`); CI fixture build `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit step `PASS=106`, second build `PASS=66`, three name finding ids identical across two builds (all as before). The unit tests gained cases inside existing tests (bracket guard, asterisk), so the counts did not change.
+
+### 12.8 What this cannot show
+
+- That any name is right. The bracket guard, the comma and the asterisk rules make page and label agree more often; agreeing is consistency between two readings
+  of text one filer typed.
+- A1 publishes an issuer that is not a verbatim slice of the printed cell (the bracket is put back); `bracket_moved` says so, nothing more.
+- A4's rate token is tuned to the 175 measured labels (graded untested); a label whose instrument holds letters, a plus sign and a digit would be cut.
+- A5 shows the printed row and the facts agree with each other; it does not show which of page and label the filer got wrong.

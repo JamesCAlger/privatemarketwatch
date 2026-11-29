@@ -15885,3 +15885,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts that moved: unparsed published labels 235 -> 285 (ceilings now per fund and reason); N6 failures Ares 41 -> 448 (all-zero facts with fair value not above zero now fail; held rows 5,631 -> 6,038; findings unchanged at 39, plus 1 corrected-basis finding of 50 positions); `old_dash_cut_new_guard_refuses` split BCRED 13 + 271, HPS 95. "549 retirable" corrected to "reproduced by the read (consistency): 49 with label agreement, 500 on untested page reads only".
 - Results: full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560`; `warehouse/pytests` 380 passed; CI fixture `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit step `PASS=106`, second build `PASS=66`.
 - Limits: 50 Apollo issuers are whole labels (owner question: publish them or leave the name empty); 8 Ares names come only from a correction. Agreement with the page, the label, production or a correction is consistency, not correctness. No page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice L task L11 part A, owner fixes after the slice
+
+- Where: branch `warehouse-text-spec`, local commits `ab003665`, `ad42a1b8`, `e1c7a4a5`, `8d58335e`, not pushed. Account: `warehouse/docs/baseline_text_label_2026-11-27.md` section 12.
+- What changed: A1 bracket guard for the dash cut (macro `label_dash_cut`, `int_page_name_cell`, loader `_source_cut`; `bracket_moved` / `moved_bracket` columns); A2 Ares pipe rule drops the comma before the pipe; A3 trailing asterisk is a footnote mark (seed `page_name_mark_pattern`); A4 Apollo rate text starts at a rate token. A5 checked 19 BCRED issuers at 2022-09-30: the label is shifted against the printed rows, our page placement is consistent; nothing fixed.
+- Counts that moved: refused page cuts 59 -> 37; Ares issuer page-label differ 673 -> 556; Blue Owl issuer 79 -> 49; Apollo instrument 1,312 -> 1,184; held rows 6,038 -> 5,763; findings 39 -> 38. Ceilings moved and rule/finding ids changed: listed in section 12.
+- Results: full build `PASS=1421 WARN=139 ERROR=0 TOTAL=1560`; `warehouse/pytests` 386 passed; CI fixture `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit `PASS=106`, second build `PASS=66`.
+- Limits: agreement of page and label, or with production, is consistency, not correctness. No page was read by a person.
