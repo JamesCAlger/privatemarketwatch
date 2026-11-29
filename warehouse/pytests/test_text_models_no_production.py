@@ -17,7 +17,9 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # Text slice L task L8: the name correction models (int_correction_name, int_name_corrected) are downstream of the read, so the read may not
 # depend on them either (nor on int_correction_screen, which reads stg_correction's name rows only through them).
 # L11 part B: int_name_corrected_page_cell (the page read after corrections) is on the corrected side too.
-FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell)$")
+# Text slice C task C4: the class read after corrections (int_class_corrected_page) is on the corrected side too.
+FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell"
+                       r"|int_class_corrected_page)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
@@ -32,8 +34,15 @@ EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_out
                  "int_text_name_word", "int_text_name_constraint"}
 
 
+# Text slice C task C4: int_text_class_position is the one int_text_ model on the CORRECTED side. It must cover every position published
+# after corrections (int_row_corrected), so it reads int_row_corrected and int_class_corrected_page; it is a consumer, no read model reads
+# it, and it has no path to production (test_class_position_is_on_the_corrected_side_without_production). Every other int_text_class_*
+# model is covered as before.
+CORRECTED_SIDE_TEXT = {"int_text_class_position"}
+
+
 def _covered(name):
-    return name.startswith("int_text_") or name in EXTRA_COVERED
+    return (name.startswith("int_text_") or name in EXTRA_COVERED) and name not in CORRECTED_SIDE_TEXT
 
 
 def _macros():
@@ -363,3 +372,69 @@ def test_the_corrected_side_check_bites():
     assert not FORBIDDEN.match("int_page_name_cell") and not FORBIDDEN.match("int_page_position")
     toy = {"int_page_name_cell": {"x"}, "x": {"int_name_corrected_page_cell"}}
     assert "int_name_corrected_page_cell" in _ancestors(toy, "int_page_name_cell")
+
+
+# Text slice C task C4: the class read. The read models have no path to production or to the corrections (they are covered by their names,
+# listed here so that a rename cannot drop one); the after-corrections entry point int_class_corrected_page and the position model sit on
+# the corrected side; the read logic has ONE definition (macro class_text_read), called from both entry points.
+CLASS_READ_MODELS = {"int_text_class_source", "int_text_class_read", "int_text_class_held", "int_text_class_finding",
+                     "int_text_class_agreement"}
+CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correction_application", "int_class_corrected_page",
+                     "int_text_class_position"} | NAME_CORRECTION_MODELS
+
+
+def test_class_read_has_no_path_to_production_or_corrections():
+    graph = _graph()
+    assert CLASS_READ_MODELS <= set(graph)
+    for model in sorted(CLASS_READ_MODELS):
+        assert _covered(model), model
+        ancestors = _ancestors(graph, model)
+        assert not any(FORBIDDEN.match(a) for a in ancestors), (model, sorted(a for a in ancestors if FORBIDDEN.match(a)))
+        assert ancestors & CORRECTION_MODELS == set(), (model, sorted(ancestors & CORRECTION_MODELS))
+    # the read reads the page and the label (it must), so the detector sees those paths
+    assert {"int_text_name_read", "int_position_heading", "int_label_part", "int_class_text_rule"} <= _ancestors(graph, "int_text_class_read")
+
+
+def test_class_corrected_page_is_on_the_corrected_side():
+    graph = _graph()
+    assert not _covered("int_class_corrected_page")
+    assert "int_row_corrected" in _ancestors(graph, "int_class_corrected_page")
+    assert "int_name_corrected_page_cell" in _ancestors(graph, "int_class_corrected_page")
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_class_corrected_page" not in _ancestors(graph, path.stem), path.stem
+        assert "int_text_class_position" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_class_position_is_on_the_corrected_side_without_production():
+    # The corrections reach production's holdings (the correction stores are keyed on production rows), so the position model reaches
+    # stg_holdings through int_row_corrected and the name corrections. Nothing else of it may: with the correction models cut out of the
+    # graph, stg_holdings, every cmp_ model and every mart are out of reach.
+    graph = _graph()
+    ancestors = _ancestors(graph, "int_text_class_position")
+    assert {"int_row_corrected", "int_class_corrected_page", "int_text_class_read", "int_class_rollup_resolved"} <= ancestors
+    cut = {"int_row_corrected", "int_name_corrected_page_cell"}
+    pruned = {k: (set() if k in cut else v) for k, v in graph.items()}
+    reach = _ancestors(pruned, "int_text_class_position")
+    assert "stg_holdings" not in reach
+    assert not any(a.startswith(("cmp_", "fact_", "mart_", "dim_")) for a in ancestors), \
+        sorted(a for a in ancestors if a.startswith(("cmp_", "fact_", "mart_", "dim_")))
+
+
+def test_class_read_has_one_definition():
+    for model in ("int_text_class_read", "int_class_corrected_page"):
+        code = _code_lines(model)
+        assert "class_text_read(" in code, model
+        # neither model holds the resolution itself
+        for word in ("refined", "takes_lien", "is_lead", "c_parent"):
+            assert word not in code, (model, word)
+    assert "class_text_sources(" in _code_lines("int_text_class_source")
+
+
+def test_the_class_checks_bite():
+    # false-positive guards: a read model that gained the corrected entry point (directly or through a model in between) is caught; the
+    # position model is exempt from the covered set by name only
+    assert FORBIDDEN.match("int_class_corrected_page")
+    assert not FORBIDDEN.match("int_text_class_read")
+    toy = {"int_text_class_read": {"x"}, "x": {"int_class_corrected_page"}}
+    assert "int_class_corrected_page" in _ancestors(toy, "int_text_class_read")
+    assert not _covered("int_text_class_position") and _covered("int_text_class_held")

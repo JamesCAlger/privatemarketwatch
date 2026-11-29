@@ -259,6 +259,48 @@ vars:
   class_text_unmapped_max: {}
   class_text_dead_max: {}
   class_text_screen_max: {}
+  # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,
+  # q_c4_4_status_by_fund_field.sql, q_c4_7_no_value.sql and q_c4_8_rollup_status.sql. A missing key has ceiling 0.
+  # class_no_category_max (error, tests/int_text_class_position_has_category.sql): positions published after corrections with no category.
+  #   0001287750: 9 positions whose page prints no instrument text (the name read took it from the label; the label is a check only).
+  # class_held_max (warn, tests/int_text_class_held_fund_ceiling.sql): held rows per constraint and fund. Every one is a finding for the
+  #   owner; the numbers are what the read gives today, not a pass mark. cash_text_differs is 0 everywhere.
+  # class_no_value_max (warn, tests/int_text_class_no_value_fund_ceiling.sql): read positions with no value, per field and fund. Type is
+  #   empty wherever neither the cell nor a heading names a form (the rows of the two heading funds with no cell instrument; cells that say only
+  #   "loan"). Lien no_value: a debt category with no lien stated.
+  # class_rollup_incomplete_max (warn): positions whose roll-up is incomplete. Measured 0.
+  class_no_category_max:
+    '0001287750': 9
+  class_held_max:
+    cell_differs_from_heading:
+      '0001803498': 32
+      '0001812554': 135
+      '0001838126': 6
+    heading_conflict:
+      '0001803498': 328
+      '0001838126': 183
+    label_differs:
+      '0001287750': 54
+      '0001803498': 30
+      '0001812554': 6
+      '0001837532': 10
+      '0001838126': 6
+    lien_without_debt:
+      '0001803498': 201
+      '0001838126': 122
+  class_no_value_max:
+    category:
+      '0001287750': 9
+    lien:
+      '0001287750': 13
+      '0001812554': 15
+    instrument_type:
+      '0001287750': 12021
+      '0001803498': 13808
+      '0001812554': 5325
+      '0001837532': 974
+      '0001838126': 8135
+  class_rollup_incomplete_max: {}
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key

@@ -102,11 +102,12 @@ def _empty_holdings(columns_csv, out_path):
         con.close()
 
 
-def _finding_ids(db_path):
-    """The sorted finding ids of int_text_name_finding in a fixture database (an empty list is a failure to the caller)."""
+def _finding_ids(db_path, model="int_text_name_finding"):
+    """The sorted finding ids of a finding model (int_text_name_finding, or since text slice C task C4 int_text_class_finding) in a
+    fixture database (an empty list is a failure to the caller)."""
     con = duckdb.connect(Path(db_path).as_posix(), read_only=True)
     try:
-        return [r[0] for r in con.execute("select finding_id from main.int_text_name_finding order by 1").fetchall()]
+        return [r[0] for r in con.execute(f"select finding_id from main.{model} order by 1").fetchall()]
     finally:
         con.close()
 
@@ -181,6 +182,15 @@ def main(argv=None):
         # fixture's third fund leaves 'First Lien Secured Debt - Revolver' unmapped on purpose, so the ceiling test runs on a real
         # unmapped text; the project's var (the five funds, all 0) is replaced by this one.
         "class_text_unmapped_max": {"0000000003": 1},
+        # text slice C task C4: the class read ceilings on the fixture (the project's vars hold the five funds' and are replaced). Fund 1:
+        # 19 positions with no category (17 whose rows print no instrument text and sit under no class heading; c-27 and c-91, read after
+        # corrections, whose printed rows have no instrument text); fund 2: its one position (no class rule). Fund 3: c-2 and c-3 hold the
+        # heading's type (cell_differs_from_heading, the fixture's differ).
+        "class_no_category_max": {"0000000001": 19, "0000000002": 1},
+        "class_held_max": {"cell_differs_from_heading": {"0000000003": 2}},
+        "class_no_value_max": {"category": {"0000000001": 17, "0000000002": 1},
+                               "lien": {"0000000001": 3},
+                               "instrument_type": {"0000000001": 21, "0000000002": 1}},
     })
     common = ["--profiles-dir", ".", "--target", "ci", "--target-path", work / "target", "--log-path", work / "logs",
               "--vars", dbt_vars, "--no-version-check"]
@@ -215,14 +225,21 @@ def main(argv=None):
     vars2["readings_dir"] = (second / "readings").as_posix()
     common2 = ["--profiles-dir", ".", "--target", "ci", "--target-path", second / "target", "--log-path", second / "logs",
                "--vars", json.dumps(vars2), "--no-version-check"]
-    _run("dbt build (second build of the name findings)", [dbt, "build", "--select", "+int_text_name_finding", "--exclude",
-                                                           "resource_type:test", "resource_type:unit_test", *common2],
-         WAREHOUSE, env2)
+    # text slice C task C4: the class finding ids are compared the same way (the fixture has one class finding: fund 3's differing type)
+    class_first = _finding_ids(work / "ci.duckdb", "int_text_class_finding")
+    _run("dbt build (second build of the name and class findings)",
+         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "--exclude",
+          "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
         print(f"== finding ids differ across two builds: first {ids_first}, second {ids_second}", flush=True)
         sys.exit(1)
     print(f"== name finding ids identical across two builds: {len(ids_first)} ids", flush=True)
+    class_second = _finding_ids(second / "ci.duckdb", "int_text_class_finding")
+    if not class_first or class_first != class_second:
+        print(f"== class finding ids differ across two builds: first {class_first}, second {class_second}", flush=True)
+        sys.exit(1)
+    print(f"== class finding ids identical across two builds: {len(class_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 
