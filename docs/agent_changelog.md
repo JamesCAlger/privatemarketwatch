@@ -15771,3 +15771,10 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - **warehouse/, unit-count principals (owner decision D17):** the 166 `owner_review` principals are to be empty as in production. Not built: measured that no label or term-fact feature separates them; waits for the text class (text spec).
 - **Counts:** dbt PASS=534 WARN=46 ERROR=0 TOTAL=580; 144 Python tests; CI fixture 281/2/24 locally. Ceiling `principal_amount_usd_no_fx_rate` 130 to 1. 139 reading rules loaded (was 138).
 - **Not run:** the production pytest suite, any production rebuild, re-attestation.
+
+## 2026-11-29 - AGENTS.md restructured; terminal agent orchestrates (owner-requested)
+
+- Owner asked in the live session for AGENTS.md to follow Anthropic's current guidance and for the terminal agent to act as orchestrator. Owner rulings: delegation follows Anthropic's rule (delegate independent, sizeable, parallel or search-heavy work; do work of a handful of tool calls directly); restructure plus hooks.
+- AGENTS.md cut to what every session needs. Moved verbatim, not re-verified: Current State, In flight and Current Tracks to `docs/reference/current_state.md`; Priority Judgment, Agentic Data Quality Design, risk register, Production Refactor Direction and Files Worth Reading First to `docs/reference/design_principles.md`; older "Last consolidated" entries to `docs/reference/agents_md_history.md`.
+- New: "How the terminal agent works" section in AGENTS.md; subagent definitions `.claude/agents/implementer.md` (Sonnet) and `.claude/agents/reviewer.md` (Opus); draft hooks under `.claude/hooks/` for branch confirmation and SEC download guard (untested in a live session until the owner tries them).
+- No pipeline behaviour, data or test counts changed. Committed and pushed on branch `agents-md-orchestrator` at the owner's instruction; not merged into `dev`.
