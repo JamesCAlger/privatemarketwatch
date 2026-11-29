@@ -586,3 +586,21 @@ correction); whether a correction was right.
 - Quarters before each fund's first filing in the population (2022-09-30 for Ares and BCRED, 2023-03-31 for the others)
   are not measured.
 - (Fix round 1: the HPS 9.468M residual is explained; see section 4. No unexplained quarter remains after the five listed exceptions, which were built with the sums in view.)
+
+## C1. The three hard name constraints block the build
+
+What changed (owner 2026-11-28, item 5: "approved, they may block from the next slice"):
+- Tests `int_text_name_constraint_n1`, `int_name_corrected_n2` and `int_text_name_constraint_n3` went from `severity='warn'` to
+  `severity='error', error_if='>0'` (the ceiling stays var `name_hard_max`, 0 each). One test per constraint; no second test added.
+- Found first: the three were already plain tests (no `baseline_` prefix since slice L task L10), so the CI fixture already ran them as
+  warnings. No fixture change was needed: all three give 0 failures in the fixture build.
+- Proof that each test bites (a case test asserts the constraint reports the failure; it never fails the build):
+  - N1: `int_label_part_rebuild_cases` (labels g2, g4, g5, g6, g8, g9 fail) and the unit test `int_text_name_constraint_n6_n7_n10` (label n1b: N1 fail, "gap holds more than separators").
+  - N2: unit test `int_name_corrected_constraint_cases` (q2 no issuer row and q3 no value: N2 fail) and, on the page basis, `int_text_name_constraint_n6_n7_n10` q6.
+  - N3: unit test `int_text_name_constraint_n6_n7_n10` (q3 instrument not in the row, q5 carried row not above: N3 fail) and `int_text_name_constraint_cases` (b2, b4).
+- Counts on the real data, query `scripts/text/q_c1_counts.sql`: N1 0 failures of 177,182 labels; N2 0 of 63,785 positions; N3 0 failures,
+  63,724 pass, 1 not applicable.
+
+What this cannot show (caveats that stay true): N1 is largely true by construction (the one part that can fail is the gap check). N2 passes for
+any non-empty issuer, including a whole label (50 were whole labels before C0 placed them; see the corrected-basis findings). N3 checks where a
+value came from, not whether it is right. A pass is consistency, not correctness. No page was read by a person.

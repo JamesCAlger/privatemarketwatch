@@ -230,7 +230,7 @@ vars:
       '0001837532': 0
       '0001838126': 0
   # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
-  # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
+  # Since text slice C task C1 each is severity error above its ceiling (0) and blocks the build (owner 2026-11-28, item 5); before that it warned. Measured 0 each.
   # A ceiling above zero needs a reason written here.
   # Final fix wave (ruling 35): ONE test per hard constraint, each warn with ceiling 0: N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
   # labels), N2 tests/int_name_corrected_n2.sql on the published basis after corrections (0 of 63,785 positions; it replaces the two page-basis N2

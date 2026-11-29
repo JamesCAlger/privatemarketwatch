@@ -15909,3 +15909,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts that moved: Apollo instrument differ 1,184 -> 1,165; label issuers ending in a comma 45 -> 0; held rows 5,763 -> 5,481; read findings 38 -> 31; corrected-basis findings 3 -> 1; N8 ceilings Ares 368 -> 295, Apollo 164 -> 87; listing ceilings cut_refused 59 -> 37, instrument_differs 17 -> 16. BCRED and Apollo label_split rule ids changed (finding ids and unit keys listed in 12.11). No published name value changed.
 - Results: full build `PASS=1431 WARN=138 ERROR=0 TOTAL=1569`; `warehouse/pytests` 390 passed; CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000`, unit `PASS=107`, second build `PASS=66`.
 - Limits: fewer findings after ruling 38 means fewer comparisons, not more agreement. Consistency, not correctness; no page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C1 (the three hard name constraints block the build)
+
+- Where: branch `warehouse-text-slice-c`, local commit after `94f02a3a`, not pushed. Account: `warehouse/docs/baseline_text_class_2026-11-29.md` section C1.
+- What changed: tests `int_text_name_constraint_n1`, `int_name_corrected_n2` and `int_text_name_constraint_n3` are severity error above 0 (were warn above 0), in the full build and the CI fixture (owner 2026-11-28, item 5). They were already plain tests, so the fixture needed no change. Each constraint's failing case is in an existing case test or unit test; none added.
+- Counts (unchanged): N1 0 failures of 177,182 labels; N2 0 of 63,785; N3 0 failures, 1 not applicable.
+- Results: full build `PASS=1431 WARN=138 ERROR=0 TOTAL=1569` (same as before: a passing warn test counted as PASS); `warehouse/pytests` 390 passed; CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000`, unit `PASS=107`, second build `PASS=66`.
+- Limits: N1 is largely true by construction; N2 passes for any non-empty issuer; N3 checks where a value came from, not whether it is right. Consistency, not correctness; no page was read by a person.
