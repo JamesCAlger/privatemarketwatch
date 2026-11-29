@@ -2303,3 +2303,87 @@ Full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560` (unchanged fr
 - A1 publishes an issuer that is not a verbatim slice of the printed cell (the bracket is put back); `bracket_moved` says so, nothing more.
 - A4's rate token is tuned to the 175 measured labels (graded untested); a label whose instrument holds letters, a plus sign and a digit would be cut.
 - A5 shows the printed row and the facts agree with each other; it does not show which of page and label the filer got wrong.
+
+### 12.9 Part B. Page placement after corrections for the positions a correction made published
+
+What was built (controller ruling: the read stays as it is and has no path to corrections):
+- Macro `page_name_read(pos)` (`macros/page_name_read.sql`): the page read of issuer and instrument from one printed row (rule by table signature and date,
+  column, carry from the nearest issuer row above in the schedule with facts, cut with the L11 A1 bracket guard), moved unchanged out of `int_page_name_cell`.
+  `int_page_name_cell` now gives it the published positions of `int_page_position` and adds the headings. One definition; pytest
+  `test_page_read_has_one_definition` checks that neither model holds the carry or cut code itself.
+- `int_page_name_cell` is unchanged row for row: 63,725 rows before (snapshot of `3d92917f`) and after, 0 rows in either `except all`
+  (`q_l11b_page_cell_except.sql`).
+- New model `int_name_corrected_page_cell` (after corrections, beside `int_name_corrected`): one row per position published after corrections with no row in
+  `int_page_name_cell` (60; none of them is in `int_page_position`). Placement from the facts of the position's own context: every fact the filed layer places
+  visibly; `one_row` only where all of them sit in one printed row, else `several_rows` or `not_placed` (no row). `placement_basis` says `fair_value` where the
+  fair-value fact (macro `field_read`, the body of `int_field_read`, run on these contexts: `int_field_read` covers the role before corrections only) is among
+  them, else `other_facts`. Then `page_name_read` on that row.
+- `int_name_corrected`: such a position has `has_page_row` true, `page_row_found_by` `after_corrections` (`read` for the read's positions), status
+  `page_row_after_corrections` (no correction) with reason `after_corrections_page` (or `_label_read`, `_whole_label`, `_withheld`, `_no_value` where the page
+  gives none), the page value graded untested (`value_grade`), `page_value`, `page_rule_id`, `page_grade`, `label_value`, `label_rule_id`. A typed correction
+  still wins (status corrected) and the page value stays beside it (`differs_from_page`). Every other row of the model is unchanged on the old columns: the
+  `except all` against the snapshot finds only the 120 rows (60 positions x 2 fields) of these positions (`q_l11b_nc_diff.sql`).
+- `int_name_corrected_constraint` gains `N4_issuer_page_label_corrected` and `N5_instrument_page_label_corrected` (flag): page against label on a row found
+  after corrections, compared as the read compares (`name_difference`), not applicable for the read's positions. `int_name_corrected_finding` keys them with the
+  page rule's key (new macro `name_page_rule_key`, the expression `int_text_name_finding` already used; its output is unchanged, `q_l11b_finding_key_same.sql`
+  0 rows) and the label value's rule. `int_name_corrected_listing` lists unparsed labels on a row found after corrections as a unit of its own.
+
+Placement of the 60 (`q_l11b_placed.sql`, `q_l11b_placed_rows.sql`): all 60 placed, 0 not placed.
+
+| Fund | Positions | Placed (one_row) | By fair value | By other facts | Issuer own cell | Issuer carried | Not placed |
+|---|---|---|---|---|---|---|---|
+| Apollo | 50 | 50 | 6 | 44 | 30 | 20 | 0 |
+| Ares | 10 | 10 | 10 | 0 | 0 | 10 | 0 |
+
+The brief's "Ares 8: quantity on the position context, cost and fair value on a neighbouring context" did not hold for the context `int_row_corrected` names:
+that context (the one the correction added) holds cost and fair value, both in the printed row the investigation named (2025-03-31 rows 1209, 1714, 1923,
+1944). Every one of the 60 has all its visible facts in one row.
+
+The 20 Apollo positions with a blank issuer cell take the issuer of the nearest issuer row above with facts (1 to 4 rows up). All 20 carried issuers are
+contained in the position's label core (`q_l11b_carried20.sql`; consistency, not proof): PPL Equity LP 10 (2023-03-31 to 2025-09-30), Material Holdings, LLC
+5, Transportation Insight Parent Company, LLC 2, Alpine Acquisition Corp II 2, Ultimate Baked Goods Midco LLC 1.
+
+Whole-label issuers: 50 -> 0 (`baseline_int_name_corrected_whole_label_no_page_row`). Each of the 50 now publishes the printed issuer.
+
+The 8 Ares corrected names against the printed row (`q_l11b_ares8.sql`): issuer 8 of 8 agree (the corrected issuer equals the printed one). Instrument 4 of 8
+agree; 4 differ only by the loan ordinal the page does not print ("First lien senior secured loan 2" and " 3" against "First lien senior secured loan", both
+quarters). The one Apollo corrected instrument (2024-09-30) agrees.
+
+The label check (`q_l11b_counts.sql`, `q_l11b_n4_examples.sql`): N4 _corrected fails 52 (Apollo 50: every label is unparsed and compared whole, as the read
+compares an unparsed label, kind `different`; Ares 2: the label typos "Cehntric Brands" and "gSunrun", the page prints "Centric Brands" and "Sunrun"). N5
+_corrected passes 2 (Ares), not applicable elsewhere (Apollo's unparsed labels have no instrument part; the Ares 8 have no label read). N2 on the corrected
+basis: 0 failures of 63,785.
+
+Counts and ceilings (old -> new):
+
+| Count | Old | New | Why |
+|---|---|---|---|
+| Positions published after corrections with no printed row (`name_no_page_row_max`) | Ares 10, Apollo 50 | 0, 0 | all 60 placed after corrections |
+| Whole-label issuers (`baseline_max.int_name_corrected_whole_label_no_page_row`) | 50 | 0 | the page gives each an issuer |
+| Unparsed ceiling Apollo `head_not_cut_no_page_row` | 50 | 0 (key removed) | the 50 have a row now |
+| Unparsed ceiling Apollo `head_not_cut_page_row_after_corrections` | (none) | 50 | the label side still has no headings for them; total 285 unchanged |
+| Corrected-basis findings | 1 (`2db0e3a1b4966870`, whole_label_no_page_row, 50) | 3 N4 _corrected: `21ef773475e647de` (Apollo, 35), `df4a9337863d8806` (Apollo, 15; the second Apollo page rule), `07a48464c847ef8d` (Ares, 2) | as above |
+| Corrected-basis listing | 1 unit `9e0e6a2f1ce4c587` (label_unparsed_no_page_row, 50) | 1 unit `81d28f66f446ab59` (label_unparsed_page_row_after_corrections, 50) | same 50 labels, new kind |
+| `cmp_name` `warehouse_whole_label_no_page_row` | Apollo issuer 50, instrument 49 (99 rows) | 0, 0 | see below |
+| `cmp_name` Apollo issuer `not_yet_explained` | 2 | 3 | production "Transportation Insight Parent Company, LLC Transportation Insight Parent Company, LLC Investment" (2026-03-31) |
+| `cmp_name` Apollo instrument `convention` / `production_instrument_keeps_label_tail` / `not_yet_explained` | 9 / 147 / 1 | 13 / 164 / 3 | new not_yet_explained: page "Preferred Equity - Equity Unit" against production "Preferred Equity - Preferred Unit" (2023-03-31); page "Common Equity - Equity Unit" against production "Preferred Equity - Equity Unit" (2025-06-30; the label also says Preferred) |
+| `cmp_name` Ares issuer `production_keeps_label` | 140 | 142 | production keeps the two label typos; the page prints the names correctly |
+
+`cmp_name` for the 60 (`q_l11b_cmp_sixty.sql`): Apollo issuer 49 equal + 1 not_yet_explained (were 50 whole label); Apollo instrument 27 equal, 4 convention,
+17 production_instrument_keeps_label_tail, 2 not_yet_explained (were 49 whole label and 1 equal); Ares issuer 8 equal, 2 production_keeps_label (were 10
+equal: the label typo, which production also holds, was the value before); Ares instrument 10 equal.
+
+No rule changed (no wrapper, case or seed), so no rule id, read finding id or frozen residue unit key moved. The CI fixture's two positions a correction makes
+published (c-27, c-91) are now placed after corrections: c-27 publishes the printed issuer "Sigma Corp" and its label's instrument is withheld (the fixture
+fund's page rule has no instrument column, ruling 19; it was published from the label before); c-91's corrected issuer equals the printed one. Fixture var
+`name_no_page_row_max` 2 -> 0.
+
+Rulings made in part B (with the cost if wrong) are in the part B report (`.superpowers/sdd/2026-11-26-text-slice-l-plan/task-11b-report.md`).
+
+What this cannot show: that the placed row is the right one (it is where the filer's inline document puts the facts); that a carried issuer is right (the
+carry rule is the read's, never checked by a person; the label containing it is consistency); that the page or the label is right where they differ. No page
+was read by a person.
+
+### 12.10 Test lines after part B
+
+Full build (`--threads 2`) `PASS=1430 WARN=138 ERROR=0 TOTAL=1568` (was 1421/139/0/1560: +8 nodes are the new model, its unit test `int_name_corrected_page_cell_placement`, four column tests on it and two on `int_name_corrected`; one warning fewer: `baseline_int_name_corrected_whole_label_no_page_row` 50 -> 0). `warehouse/pytests` 389 passed (was 386: three new tests in `test_text_models_no_production.py`; `test_cmp_name_ceilings.py` numbers 5 -> 6 and 3 -> 5, `docs/l9_not_yet_explained.csv` regenerated, 8 -> 11 rows). CI fixture build `PASS=994 WARN=5 ERROR=0 TOTAL=999` (was 986/5/0/991), unit step `PASS=107` (was 106), second build `PASS=66`, three name finding ids identical across two builds.

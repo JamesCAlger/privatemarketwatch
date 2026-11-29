@@ -1290,3 +1290,26 @@ Four rule changes and one check, owner go 2026-11-28; account and every old -> n
 - Not done: 22 Apollo label issuers still keep a trailing comma (the same shape as A2, not on the list); 2 Apollo labels with no space before the rate token.
 - Test lines: Full build (`--threads 2`) `PASS=1421 WARN=139 ERROR=0 TOTAL=1560` (unchanged from the final fix wave; the moved ceilings are in sections 12.1 to 12.4); `warehouse/pytests` 386 passed (was 380: six new cases in `test_label_source_rules.py`); CI fixture build `PASS=986 WARN=5 ERROR=0 TOTAL=991`, unit step `PASS=106`, second build `PASS=66`, three name finding ids identical across two builds (all as before). The unit tests gained cases inside existing tests (bracket guard, asterisk), so the counts did not change.
 - These counts are consistency between readings, not correctness. No page was read by a person.
+
+**Part B (task L11, 2026-11-29): page placement after corrections.** Account and every old -> new count in `baseline_text_label_2026-11-27.md` section 12.9.
+Local, not pushed.
+
+- The page read from one printed row is now macro `page_name_read`, called by `int_page_name_cell` (unchanged row for row: 63,725 rows, 0 in either `except
+  all`) and by the new model `int_name_corrected_page_cell`, which sits after corrections beside `int_name_corrected`. The read has no path to it (pytest).
+- The 60 positions a correction made published (Apollo 50, Ares 10) are all placed on one printed row from the facts of their own context (Apollo 6 by fair
+  value, 44 by the other facts; Ares 10 by fair value); 0 not placed. The 20 Apollo blank issuer cells take the carried issuer; all 20 are contained in their
+  label (consistency).
+- `int_name_corrected`: `has_page_row` true for the 60, `page_row_found_by` (`read`, `after_corrections`), status `page_row_after_corrections`, the page value
+  graded untested; a typed correction still wins and the page value stays beside it. The 8 Ares corrected names: issuer 8 of 8 agree with the printed row;
+  instrument 4 of 8 (4 differ only by the loan ordinal " 2" or " 3" the page does not print).
+- Updates to the counts above (old -> new): positions with no printed row 60 -> 0 (open item 11's 50 whole-label issuers 50 -> 0: each now has the printed
+  issuer; open item 12's 8 names can now be checked against the printed row, see the line above); corrected-basis findings 1 (whole label, 50) -> 3 (N4
+  _corrected: Apollo 35 + 15, the unparsed labels compared whole as the read compares them; Ares 2, the label typos "Cehntric" and "gSunrun"); listing 1 unit
+  (50) -> 1 unit of a new kind (the same 50 unparsed labels, now on a row found after corrections); `cmp_name` `warehouse_whole_label_no_page_row` 99 rows -> 0
+  (Apollo issuer: 49 equal, 1 not_yet_explained; Apollo instrument: 27 equal, 4 convention, 17 production_instrument_keeps_label_tail, 2 not_yet_explained;
+  Ares issuer production_keeps_label 140 -> 142). Unparsed labels stay 285 (the 50 move from `head_not_cut_no_page_row` to
+  `head_not_cut_page_row_after_corrections`). N2 on the corrected basis stays 0.
+- No rule, rule id, read finding id or residue unit key changed. CI fixture: c-27 and c-91 are placed after corrections (`name_no_page_row_max` 2 -> 0); c-27's
+  label instrument is now withheld (its page rule has no instrument column, ruling 19).
+- Test lines after part B: full build `PASS=1430 WARN=138 ERROR=0 TOTAL=1568`; `warehouse/pytests` 389 passed; CI fixture `PASS=994 WARN=5 ERROR=0 TOTAL=999`, unit step `PASS=107`, second build `PASS=66`, three name finding ids identical.
+- These counts are consistency between readings, not correctness. No page was read by a person.

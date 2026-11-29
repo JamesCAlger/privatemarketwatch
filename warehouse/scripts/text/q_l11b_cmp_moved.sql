@@ -1,0 +1,1 @@
+select * from main_dbt_test__audit.baseline_cmp_name_moved
