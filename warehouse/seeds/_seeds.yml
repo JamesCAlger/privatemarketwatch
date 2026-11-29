@@ -689,6 +689,7 @@ seeds:
         sort_order: integer
         takes_lien: boolean
         parent: varchar
+        family: varchar
     columns:
       - name: value
         data_tests: [unique, not_null]
@@ -700,6 +701,53 @@ seeds:
         data_tests: [not_null]
       - name: parent
         description: The parent category (a value of this list), or empty. Test class_category_parent_in_list.
+      - name: family
+        description: >
+          Text slice C task C8 (2026-11-29): the family of the category, one of debt, structured, equity, fund, derivative, cash,
+          other. The constraints of seed class_constraint apply to a family or to one category. Read by int_text_class_constraint
+          only. Every value has one (the tests below).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
+  - name: class_constraint
+    description: >
+      Text slice C task C8 (2026-11-29): the constraints K1 to K10 between the class of a position and the numbers on its row, as
+      data (macro class_constraint_eval reads it; no class word is in a model or a macro). One row per constraint.
+      kind: require (fails when none of the facts is on the row), forbid (fails when one of the facts is on the row, unless one of
+      unless_facts is too), info (never fails: not_applicable, with a reason where a fact is on the row). applies_family /
+      applies_category / except_category: the positions the constraint applies to (empty = any). facts, unless_facts: names from
+      principal, rate, spread, reference_rate, shares, no_lien, separated by semicolons. info_reason: the reason text (empty: the facts
+      found, joined by +). zero_rule: a row whose facts are all zero and whose fair value is not above zero fails with reason
+      no_terms_fair_value_not_positive (ruling 29a of slice L, macro name_n6_result). Flags only: nothing blocks, nothing changes a value.
+    config:
+      column_types:
+        constraint_id: varchar
+        in_words: varchar
+        kind: varchar
+        applies_family: varchar
+        applies_category: varchar
+        except_category: varchar
+        facts: varchar
+        unless_facts: varchar
+        info_reason: varchar
+        zero_rule: boolean
+    columns:
+      - name: constraint_id
+        data_tests: [unique, not_null]
+      - name: in_words
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['require', 'forbid', 'info']
+      - name: facts
+        data_tests: [not_null]
+      - name: zero_rule
+        data_tests: [not_null]
   - name: class_lien
     description: >
       Text slice C task C2 (2026-11-29): the global value list of the field lien, as printed. No value means the text

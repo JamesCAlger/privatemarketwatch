@@ -1,0 +1,11 @@
+constraint_id,in_words,kind,applies_family,applies_category,except_category,facts,unless_facts,info_reason,zero_rule
+K1,debt carries debt terms,require,debt,,,principal;rate;spread,,,true
+K2,equity carries no floating-rate terms,forbid,equity,,preferred_equity,spread;reference_rate,,,false
+K3,preferred equity with a rate (information),info,,preferred_equity,,rate;spread,,preferred_with_rate,false
+K4,equity carries no principal,forbid,equity,,,principal,,,false
+K5,debt is not counted in shares,forbid,debt,,,shares,principal,shares_no_principal,false
+K6,a warrant carries no debt terms,forbid,,warrant,,principal;rate;spread,,,false
+K7,a fund interest carries no debt terms,forbid,fund,,,rate;spread,,,false
+K8,structured equity carries no floating-rate terms (information),info,,structured_equity,,principal;rate;spread,,,false
+K9,a debt position states a lien (information),info,debt,,,no_lien,,no_lien_stated,false
+K10,cash carries no terms,forbid,cash,,,principal;rate;spread;shares,,,false

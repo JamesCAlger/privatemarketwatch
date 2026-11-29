@@ -1375,3 +1375,134 @@ What this cannot show (added): that a `prefix_only` row is only the name read's 
 here); that a label which states a class states it correctly; that the ASCII form drops no meaningful accented text.
 
 Test lines (fix round 1): full build `PASS=1565 WARN=138 ERROR=0 TOTAL=1703` (unchanged: no node added); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1126 WARN=6 ERROR=0 TOTAL=1132`, unit `PASS=114`, second build `PASS=71`, two name finding ids and one class finding id identical.
+
+## C8. Constraints between the class and the numbers on the row (flags)
+
+Built: seed `class_constraint` (the ten constraints K1 to K10 as data: kind require, forbid or info; the family or category each applies
+to; the facts; the reason text), a new column `family` on seed `class_category` (debt, structured, equity, fund, derivative, cash,
+other; a not-null and accepted-values test), macro `class_constraint_eval` (evaluates the seed on a relation of positions), macro
+`name_row_facts` (the facts on the row, moved out of `int_text_name_constraint` so that N6, N7 and K1 to K10 share ONE definition; the
+N6 and N7 results are unchanged, shown below), model `int_text_class_constraint` (one row per published position of the class READ and
+constraint; read side, no path to corrections or production) and `int_text_class_constraint_finding` (one finding per fund, constraint
+and category rule; id = first 16 hex of md5(cik | constraint | category rule key); the ids of `int_text_class_finding` are untouched).
+Nothing changes a value, drops a row or blocks a build. No class word and no constraint is written in a model or macro: the seed holds them.
+
+Facts on the row (as N6 and N7 read them): tagged principal (`principal_amount`, `principal_amount_usd`), rate (`interest_rate`,
+`interest_rate_cash`, `pik_rate`) and spread from `int_field_normalised` (status normalised, value not null), shares (new, same filter),
+and the read terms of `int_text_rate_read` (all-in, cash or PIK rate; spread, cash spread, PIK spread; reference rate, new). A tagged or
+read zero counts as present. K1 uses N6's zero rule exactly (macro `name_n6_result`, slice L ruling 29a). Counts below are over all quarters
+(positions published before corrections, 2022-09-30 to 2026-09-30); the latest quarter is given where it matters.
+
+### Result by fund and constraint (`q_c8_1b_results.sql`, `q_c8_1_counts.sql`)
+
+Positions per fund: Ares 21,191; BCRED 15,531; Blue Owl 10,527; Apollo 8,034; HPS 8,442. Every position has a category (0 `no_category`).
+Cells are pass / fail / not_applicable; the information constraints (K3, K8, K9) never fail and show the rows listed.
+
+| Constraint | Ares | BCRED | Blue Owl | Apollo | HPS |
+|---|---|---|---|---|---|
+| K1 debt carries debt terms | 14,582 / 448 / 6,161 | 12,769 / 0 / 2,762 | 7,335 / 2,240 / 952 | 7,781 / 0 / 253 | 7,875 / 0 / 567 |
+| K2 equity (not preferred) no floating terms | 4,807 / 0 / 16,384 | 804 / 0 / 14,727 | 738 / 0 / 9,789 | 172 / 0 / 7,862 | 195 / 5 / 8,242 |
+| K3 preferred with a rate (info) | 845 listed | 117 listed | 163 listed | 7 listed | 30 listed |
+| K4 equity no principal | 6,150 / 0 / 15,041 | 978 / 24 / 14,529 | 820 / 132 / 9,575 | 225 / 8 / 7,801 | 242 / 44 / 8,156 |
+| K5 debt not counted in shares | 15,011 / 19 / 6,161 | 12,769 / 0 / 2,762 | 9,575 / 0 / 952 | 7,781 / 0 / 253 | 7,875 / 0 / 567 |
+| K6 warrant no debt terms | 504 / 0 / 20,687 | 15 / 0 / 15,516 | 42 / 2 / 10,483 | 0 / 0 / 8,034 | 32 / 0 / 8,410 |
+| K7 fund interest no debt terms | 0 / 0 / 21,191 | 31 / 0 / 15,500 | 0 / 0 / 10,527 | 0 / 0 / 8,034 | 11 / 0 / 8,431 |
+| K8 structured equity (info) | 0 listed | 258 listed (44 principal, 214 principal+rate) | 0 | 0 | 0 |
+| K9 debt states a lien (info) | 15 with no lien (13, and 2 label_only) | 0 | 15 | 0 | 0 |
+| K10 cash no terms | 0 / 0 / 21,191 | 6 / 25 / 15,500 | 0 / 0 / 10,527 | 7 / 13 / 8,014 | 0 / 0 / 8,442 |
+
+Split reasons of the failures (`q_c8_1_counts.sql`): K1 Ares 41 `no_terms` and 407 `no_terms_fair_value_not_positive`; K1 Blue Owl 2,240
+`no_terms`, all with a fair value not above zero; K2 HPS 5 `spread`; K4 all `principal`; K5 Ares 19 `shares_no_principal`; K6 Blue Owl 2
+`principal`; K10 BCRED 25 `rate`, Apollo 11 `principal` and 2 `principal+rate+spread`. `label_only` (category from the label fallback): Ares only,
+9 positions (2 loans, 7 equity). Latest quarter (`q_c8_8_latest_quarter_counts.sql`): K1 Ares 37 (2026-09-30), Blue Owl 304; K4 BCRED 2, Blue
+Owl 28, Apollo 1, HPS 1; K10 BCRED 3, Apollo 2; K2 HPS 1; K5 Ares 1; K6 Blue Owl 0.
+
+Fair value and the K1 zero rule (`q_c8_7_k1_fvnp.sql`): of Ares's 448 K1 failures 442 have a fair value not above zero (407 with only zero facts,
+35 with no fact) and 6 have a positive fair value and no terms. All of Blue Owl's 2,240 have a fair value not above zero. That is consistent with an
+unfunded commitment line (the same reading as N6); it is not proven, a written-down loan looks the same.
+
+### Comparison with N6 and N7 (`q_c8_3_vs_n6.sql`, `q_c8_3b_n6_only_old.sql`, `q_c8_4_vs_n7.sql`, `q_c8_4b_n7_groups.sql`)
+
+N6 (an instrument text with a debt word has principal, rate or spread) against K1, positions over all quarters:
+
+| Fund | N6 fail | K1 fail | Both | Only N6 | Only K1 | N6 evaluated | K1 evaluated |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 448 | 448 | 448 | 0 | 0 | 15,030 | 15,030 |
+| BCRED | 18 | 0 | 0 | 18 | 0 | 226 | 12,769 |
+| Blue Owl | 2,240 | 2,240 | 2,240 | 0 | 0 | 9,575 | 9,575 |
+| Apollo | 0 | 0 | 0 | 0 | 0 | 7,781 | 7,781 |
+| HPS | 0 | 0 | 0 | 0 | 0 | 4 | 7,875 |
+
+The two agree exactly where a fund prints an instrument column. The only difference is BCRED's 18 only-N6 rows: 14 have the text "Blocker Note"
+under an equity heading and 4 the text "Subordinated Notes" under a structured-equity heading. The class read puts them in equity and structured
+equity, so K1 does not apply; N6 saw a debt word. K1 leaves them if the class is right.
+
+N7 (an equity word and no debt word in the instrument text, with a spread on the row) against K2 (equity, not preferred: a spread or reference rate)
+and K4 (equity: a tagged principal):
+
+| Fund | N7 fail | K2 fail | K4 fail | N7 and (K2 or K4) | Only N7 | Only K2 or K4 | N7 evaluated | K4 evaluated |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 69 | 0 | 0 | 0 | 69 | 0 | 6,104 | 6,150 |
+| BCRED | 17 | 0 | 24 | 3 | 14 | 21 | 814 | 1,002 |
+| Blue Owl | 21 | 0 | 132 | 5 | 16 | 127 | 702 | 952 |
+| Apollo | 0 | 0 | 8 | 0 | 0 | 8 | 233 | 233 |
+| HPS | 6 | 5 | 44 | 4 | 2 | 43 | 199 | 286 |
+
+Largest only-N7 group: all 101 only-N7 positions are preferred equity with a spread (a floating-rate preferred): Ares 69 ("Preferred shares" 68, one
+"Preferred membership units"), BCRED 14 ("Perpetual Preferred Stock"), Blue Owl 16, HPS 2. K2 does not apply to preferred equity (owner question 4);
+they are K3 `preferred_with_rate`, listed not failed. Largest only-K4 groups: Blue Owl `equity_unspecified` under "Equity Investments" with a principal
+(72, and 22 with shares), Blue Owl preferred equity with principal and rate (18), HPS equity under "Equity Investments" (16 and 11), BCRED preferred
+equity with principal and rate (21). N7 looks at spreads only, so a principal on equity was never in its question.
+
+What K1 to K10 see where N6 and N7 saw almost nothing (BCRED and HPS print the kind as a heading, no instrument column): N6 evaluated 226 BCRED and 4 HPS
+positions; K1 evaluates 12,769 and 7,875 debt-family positions (the class heading gives a category for every position) and finds 0 failures in both. That is
+now an evaluated "no failure", resting on the class read being right and the numbers being tagged. K4 finds 24 BCRED and 44 HPS equity positions with a
+tagged principal that N7 could not see; K10 finds 25 BCRED cash positions with a rate (money-market funds); K2 finds 5 HPS equity positions with a spread
+(OneTeam Partners, LLC; Holdings 2, L.P.). A fund with fewer failures is not shown cleaner: its debt rows rarely lack all of principal, rate and spread.
+
+### The four row groups of section 6 (`q_c8_5_row_groups.sql`; the rows are not changed)
+
+| Group | Positions | Where they fall on the constraints |
+|---|---:|---|
+| D17 unit-count principals | 166 | all 166 fail K4: 85 `equity_unspecified`, 66 `preferred_equity` (55 of them also K3 `preferred_with_rate`), 13 `common_equity`, 2 `warrant`. K4 has 208 failures in all; 42 are not among the 166 (Blue Owl 30, HPS 11, Apollo 1; `q_c8_11_k4_outside_d17.sql`) |
+| PIK-only rates | 406 | all debt family: 302 `loan`, 70 `debt_unspecified`, 34 `debt_security`. All 406 pass K1 (they carry a rate). None is equity, so K2 and K4 never see them |
+| Ares preferred-dividend rows | 893 | 711 `preferred_equity` (all 711 K3 `preferred_with_rate`), 138 `equity_unspecified`, 32 `common_equity`, 12 `loan` (production's class was preferred, common or fund; the read says loan for 12). The 170 non-preferred equity rows carry a rate and no spread or reference rate, so NO constraint flags them (K2 asks for a spread or reference rate, K4 for a principal): a gap of the plan's table as written. The 12 loans pass K1 (`q_c8_12_g3_noK.sql`) |
+| BCRED structured "Units" | 14 | all 14 are `structured_equity` and all 14 are listed by K8 (a principal or rate is still on the row; the group's principal was emptied by D27 in production, not in this read) |
+
+(The groups are identified with `cmp_amount`, `cmp_rate`, `cmp_row_set` and `stg_holdings` as in `q_c0_6_slice_c_groups.sql`: a diagnostic query, never a model.)
+
+### The largest failing groups, with one real example each (`q_c8_6_owner_list.sql` has all 62 groups)
+
+Positions are over all quarters. The printed text is the text of the rule that gave the class.
+
+- K1, Blue Owl: "First lien senior secured revolving loan" 1,313 (ACR Group Borrower, LLC, 0001812554-25-000009|c-1320, no facts); "First lien senior secured delayed draw term loan" 866 (ACR Group Borrower, LLC). Ares: "First lien senior secured revolving loan" 404, only a zero principal and a fair value of 0 (ZB Holdco LLC & ZB Parent LLC).
+- K2, HPS: heading "Equity Investments" 3 (OneTeam Partners, LLC; rate, spread, shares) and 2 (Holdings 2, L.P.; principal, rate, spread; latest-quarter fair value 184.8M).
+- K4: Blue Owl heading "Equity Investments" 72 and 22 (Amergin Asset Management, LLC; principal); HPS heading "Equity Investments" 12 (Club Car Wash Preferred, LLC; principal and rate) and "Preferred Shares" 10 (Picard Holdco, Inc.); BCRED "Senior Preferred Interest" 8 (Cambium Holdings, LLC; principal and rate; 33.5M).
+- K5, Ares: "Loan instrument units" 13 (CFC Funding LLC; rate and shares; latest-quarter fair value 22.2M) and "Subordinated notes" 6 (ARES 2007-3R; shares only).
+- K6, Blue Owl: "Class A Unit Warrants" 1 and "Extended Series C Warrants" 1, each with a principal (PCF Holdco, LLC; MessageBird Holding B.V.).
+- K10: BCRED heading "Cash and Cash Equivalents" 25 (State Street Institutional U.S. Government Money Market Fund; rate); Apollo, category cash from the cash flag (no text), 11 with a principal (Goldman Sachs Financial Square Government Fund) and 2 with principal, rate and spread (a 491.1M State Street money-market position).
+- K3, K8, K9 never fail; K7 has no failures.
+
+Owner list: `warehouse/docs/c8_class_constraint_failures.csv` (fund, constraint in words, category, the printed text that gave the class, what is on the row, reason, positions, quarters, first and last quarter, fair value in the latest quarter, an example and its issuer). A flag is a place to look, not an error: the class may be wrong, the number may be wrong, or both may be right.
+
+### Tests
+
+- `tests/int_text_class_constraint_cases.sql` (error, 0): 22 invented positions and 35 expected verdicts, with false positives: a preferred position with a rate and a spread is not a K2 failure (K2 does not apply; K3 lists it); a loan with a zero principal and a positive fair value passes K1 as N6 does, and with a fair value of zero fails with `no_terms_fair_value_not_positive`; an equity position with shares and no principal passes K4; a loan with principal and shares passes K5; a preferred with a principal still fails K4; a loan whose category is from the label gets `label_only`; no category is `no_category` for every constraint; a common equity position is not a K1 case. A class word in an issuer name changes nothing because the model reads no name text, only the category value the class read gave.
+- Unit test `int_text_class_constraint_model_cases`: the wiring on five positions and a two-row constraint table (family from the seed, the lien joined, the category rule key, `none` for no category, an unpublished position gives no row, a principal that is not normalised is not a fact).
+- `tests/int_text_class_constraint_complete.sql` (error, 0): one row per position and constraint; every published position has all constraints; no info constraint fails; findings sum to failures. `tests/int_text_class_constraint_finding_ids.sql` (error, 0; structural). `tests/class_constraint_seed_valid.sql` (error, 0): the seed refers only to existing families, categories and facts.
+- `tests/int_text_class_constraint_fund_ceiling.sql` (warn): a ceiling per constraint and fund at the measured count (var `class_constraint_fail_max`, 11 fund-constraint cells).
+- Seed `class_category.family`: not null and accepted values. Seed `class_constraint`: unique id, accepted kinds.
+- `pytests/test_text_models_no_production.py`: the two models are in the read-side list.
+- CI fixture: expectations in `tests/ci_fixture_expected_class.sql` (c-21 K1 `no_terms; label_only`, c-31 K4, two constraint findings), ceilings in `ci/run_fixture_build.py`, and step 8 compares the constraint finding ids of two builds.
+- The existing unit tests of `int_text_name_constraint` gained the column `reference_rate` in their `int_text_rate_read` mock (the shared facts macro reads it).
+
+### What this cannot show
+
+- A consistent wrong class passes. A loan class on a position that is really equity would pass K1 and escape K4. The constraints test the class against the numbers, not either against the filing.
+- A constraint is as good as the class read: where the class comes from a heading that is wrong for the position (a superseded section, a mis-split heading), a failure or a pass follows the heading.
+- `label_only` categories (Ares, 9 positions) are evaluated like any other; their category rests on the label alone.
+- Zero facts: K1 cannot tell an unfunded commitment line from a written-down loan; a tagged zero is read as present, a missing tag as absent. Every Blue Owl K1 failure has a fair value not above zero, which is consistent with unfunded lines, not proof.
+- K2 does not see a fixed rate on common equity (170 of the 893 Ares group rows); K1 passes any debt position that carries any one of principal, rate or spread, so a loan with only a spread passes.
+- Agreement with the page, the label, production or a correction is consistency, not correctness. No page was read by a person.
+
+Test lines (C8): full build (`.\warehouse\dbt.ps1 build --threads 2`, 25 nodes more than before) `PASS=1590 WARN=138 ERROR=0 TOTAL=1728` (the warn count is unchanged: the new ceiling test passes at the measured counts); `warehouse/pytests` 438 passed; CI fixture (new empty folder) build `PASS=1151 WARN=6 ERROR=0 TOTAL=1157`, unit `PASS=115`, name, class and class constraint finding ids identical across two builds (2 constraint ids). Not run: `diff_outputs.py --semantic` (no model of this task writes under `data/output/`; the pytest guard passed).

@@ -101,6 +101,43 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_text_class_constraint
+    description: >
+      Text slice C task C8 (2026-11-29). The constraints K1 to K10 between the class of a position and the numbers on its row (seed
+      class_constraint, macro class_constraint_eval): one row per published position of the class read (int_text_class_read) and
+      constraint. result pass, fail or not_applicable; reason the failing check or the information (what is on the row; label_only where
+      the category came from the label fallback; no_category). FLAGS ONLY: nothing changes a value or blocks a build. Facts on the row:
+      macro name_row_facts, the same definition as constraints N6 and N7. A constraint is as good as the class read: a consistent wrong
+      class passes. Agreement is consistency, not correctness. No page was read by a person.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('class_constraint')
+                field: constraint_id
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pass', 'fail', 'not_applicable']
+      - name: family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
+
+  - name: int_text_class_constraint_finding
+    description: >
+      Text slice C task C8. One finding per (fund, constraint, category rule) over the failed rows of int_text_class_constraint, with a
+      stable id: the first 16 hex characters of md5(cik | constraint | category_rule_key). Does not change the ids of the class findings
+      of int_text_class_finding. Positions, categories, reasons, an example. Flags for the owner; no value is changed.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
   - name: int_text_class_agreement
     description: >
       Text slice C task C4. Per fund, quarter and field: agree, refined, differ, one_source, no_value, not_compared; share_agree =
@@ -463,3 +500,59 @@ unit_tests:
     expect:
       rows:
         - {cik: '1', accession: A1, context_id: q1, class_headings_in_filing: First Lien Debt}
+
+  - name: int_text_class_constraint_model_cases
+    description: >
+      Text slice C task C8. The model wiring on three positions and a two-row constraint table (the constraints themselves are tested on
+      invented rows in tests/int_text_class_constraint_cases.sql). p1 a loan with a principal and a stated lien: K1 pass, K4 not_applicable
+      (family from the seed, lien joined from the lien row, the rule key of the cell rule). p2 a preferred position with only a share
+      count: K1 not_applicable, K4 pass. p3 a
+      position with no category: every constraint not_applicable with reason no_category, rule key none. An unpublished position
+      (p4) has no row. FALSE POSITIVE: a tagged principal that is not normalised (p5, status unresolved) is not a fact, so K1 fails for p5.
+    model: int_text_class_constraint
+    given:
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, f as family from (values ('loan', 'debt'), ('preferred_equity', 'equity')) t(v, f)
+      - input: ref('class_constraint')
+        format: sql
+        rows: |
+          select * from (values
+            ('K1', 'debt carries debt terms', 'require', 'debt', null::varchar, null::varchar, 'principal;rate;spread', null::varchar, null::varchar, true),
+            ('K4', 'equity carries no principal', 'forbid', 'equity', null::varchar, null::varchar, 'principal', null::varchar, null::varchar, false))
+            t(constraint_id, in_words, kind, applies_family, applies_category, except_category, facts, unless_facts, info_reason, zero_rule)
+      - input: ref('int_text_class_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published, field, value,
+                 source, rid as rule_id, rk as rule_key, null::varchar as label_rule_key
+          from (values
+            ('p1', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p1', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'),
+            ('p2', true, 'category', 'preferred_equity', 'cell', 'r3', 'k3'), ('p2', true, 'lien', null, null, null, null),
+            ('p3', true, 'category', null, null, null, null), ('p3', true, 'lien', null, null, null, null),
+            ('p4', false, 'category', 'loan', 'cell', 'r1', 'k1'),
+            ('p5', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p5', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'))
+            t(ctx, pub, field, value, source, rid, rk)
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, status, v as value
+          from (values ('p1', 'principal_amount', 'normalised', 100.0), ('p1', 'fair_value', 'normalised', 90.0),
+                       ('p2', 'shares', 'normalised', 5.0), ('p2', 'fair_value', 'normalised', 7.0),
+                       ('p5', 'principal_amount', 'unresolved', 100.0), ('p5', 'fair_value', 'normalised', 50.0)) t(ctx, field, status, v)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'x' as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, null::varchar as reference_rate where false
+    expect:
+      rows:
+        - {context_id: p1, constraint_name: K1, result: pass, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p1, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p2, constraint_name: K1, result: not_applicable, reason: null, category: preferred_equity, family: equity, lien: null, category_rule_key: k3}
+        - {context_id: p2, constraint_name: K4, result: pass, reason: null, category: preferred_equity, family: equity, lien: null, category_rule_key: k3}
+        - {context_id: p3, constraint_name: K1, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
+        - {context_id: p3, constraint_name: K4, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
+        - {context_id: p5, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p5, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}

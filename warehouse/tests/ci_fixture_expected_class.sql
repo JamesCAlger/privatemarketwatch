@@ -49,3 +49,17 @@ union all
 select '0000000003', '-', 'finding', 'no cell_differs_from_heading finding with two positions'
 where not exists (select 1 from {{ ref('int_text_class_finding') }}
                   where cik = '0000000003' and constraint_name = 'cell_differs_from_heading' and positions = 2)
+union all
+-- text slice C task C8: the class constraints on the fixture. c-21 is a loan whose category came from the label and whose row has no terms
+-- (K1 fail, reason no_terms; label_only); c-31 is an equity position with a tagged principal (K4 fail); each is one finding.
+select '0000000001', 'c-21', 'K1', 'class constraint K1 not failed with reason no_terms; label_only'
+where not exists (select 1 from {{ ref('int_text_class_constraint') }}
+                  where cik = '0000000001' and context_id = 'c-21' and constraint_name = 'K1' and result = 'fail'
+                    and reason = 'no_terms; label_only')
+union all
+select '0000000001', 'c-31', 'K4', 'class constraint K4 not failed with reason principal'
+where not exists (select 1 from {{ ref('int_text_class_constraint') }}
+                  where cik = '0000000001' and context_id = 'c-31' and constraint_name = 'K4' and result = 'fail' and reason = 'principal')
+union all
+select '0000000001', '-', 'finding', 'class constraint findings are not two'
+where (select count(*) from {{ ref('int_text_class_constraint_finding') }} where cik = '0000000001') <> 2

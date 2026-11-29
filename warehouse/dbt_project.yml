@@ -300,6 +300,29 @@ vars:
       '0001837532': 973
       '0001838126': 8126
   class_rollup_incomplete_max: {}
+  # Text slice C task C8 (warn, tests/int_text_class_constraint_fund_ceiling.sql): failed class constraints per constraint and fund (read
+  # side, all quarters; scripts/text/q_c8_1b_results.sql). The number is what the class read and the tagged numbers give today, not a pass
+  # mark; each is a flag listed in docs/c8_class_constraint_failures.csv. K1 Blue Owl 2240 and Ares 448: all but 6 have a fair value not
+  # above zero (consistent with unfunded commitment lines, not proven). K4: equity with a tagged principal (D17 and others). K10: cash
+  # rows with a rate or principal (money market funds). K3, K8 and K9 never fail.
+  class_constraint_fail_max:
+    K1:
+      '0001287750': 448
+      '0001812554': 2240
+    K2:
+      '0001838126': 5
+    K4:
+      '0001803498': 24
+      '0001812554': 132
+      '0001837532': 8
+      '0001838126': 44
+    K5:
+      '0001287750': 19
+    K6:
+      '0001812554': 2
+    K10:
+      '0001803498': 25
+      '0001837532': 13
   # Text slice C task C5 (warn, tests/int_text_class_freshness_fund_ceiling.sql): freshness rows per kind and fund (all keys, all
   # fields; prefix_only rows included). A listing for the owner, not a pass mark: the number is what the page and the label give
   # today after fix round 1, rulings 23 to 25 (measured with scripts/text/q_c5_6_counts_fund_kind.sql). A rise means a new drift

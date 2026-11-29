@@ -74,34 +74,9 @@ with pos as (
     select * from {{ ref('int_text_name_word') }}
 )
 
-, tag as (
-    select n.accession, n.context_id
-        , bool_or(n.field in ('principal_amount', 'principal_amount_usd') and n.status = 'normalised' and n.value is not null)
-            as tag_principal
-        , bool_or(n.field in ('interest_rate', 'interest_rate_cash', 'pik_rate') and n.status = 'normalised' and n.value is not null)
-            as tag_rate
-        , bool_or(n.field = 'spread' and n.status = 'normalised' and n.value is not null) as tag_spread
-        , bool_or(n.field in ('principal_amount', 'principal_amount_usd', 'interest_rate', 'interest_rate_cash', 'pik_rate', 'spread')
-                  and n.status = 'normalised' and n.value is not null and n.value <> 0) as tag_nonzero
-        , max(n.value) filter (where n.field = 'fair_value' and n.status = 'normalised') as fair_value
-    from {{ ref('int_field_normalised') }} n
-    group by 1, 2
-)
-
 , facts as (
-    select p.accession, p.context_id
-        , coalesce(t.tag_principal, false) as has_principal
-        , coalesce(t.tag_rate, false) or coalesce(coalesce(r.all_in_rate, r.cash_rate, r.pik_rate) is not null, false) as has_rate
-        , coalesce(t.tag_spread, false) or coalesce(coalesce(r.spread, r.spread_cash, r.pik_spread) is not null, false) as has_spread
-        -- final fix wave (ruling 29a): a principal, rate or spread fact that is not zero, tagged or read
-        , coalesce(t.tag_nonzero, false)
-          or coalesce(coalesce(r.all_in_rate, 0) <> 0 or coalesce(r.cash_rate, 0) <> 0 or coalesce(r.pik_rate, 0) <> 0
-                      or coalesce(r.spread, 0) <> 0 or coalesce(r.spread_cash, 0) <> 0 or coalesce(r.pik_spread, 0) <> 0, false)
-            as has_nonzero_fact
-        , coalesce(t.fair_value <= 0, false) as fair_value_not_positive
-    from pos p
-    left join tag t on t.accession = p.accession and t.context_id = p.context_id
-    left join {{ ref('int_text_rate_read') }} r on r.accession = p.accession and r.context_id = p.context_id
+    -- the facts on the row: one definition, macro name_row_facts (shared with int_text_class_constraint)
+    {{ name_row_facts('pos') }}
 )
 
 , carry as (

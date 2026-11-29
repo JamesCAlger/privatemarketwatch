@@ -188,6 +188,8 @@ def main(argv=None):
         # heading's type (cell_differs_from_heading, the fixture's differ).
         "class_no_category_max": {"0000000001": 12, "0000000002": 1},
         "class_held_max": {"cell_differs_from_heading": {"0000000003": 2}},
+        # C8: fund 1 has one K1 (c-21: a loan from the label, no terms) and one K4 (c-31: an equity position with a principal)
+        "class_constraint_fail_max": {"K1": {"0000000001": 1}, "K4": {"0000000001": 1}},
         "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
                                "lien": {"0000000001": 7},
                                "instrument_type": {"0000000001": 14, "0000000002": 1}},
@@ -227,8 +229,10 @@ def main(argv=None):
                "--vars", json.dumps(vars2), "--no-version-check"]
     # text slice C task C4: the class finding ids are compared the same way (the fixture has one class finding: fund 3's differing type)
     class_first = _finding_ids(work / "ci.duckdb", "int_text_class_finding")
+    # text slice C task C8: and the class constraint finding ids (the fixture has two)
+    constraint_first = _finding_ids(work / "ci.duckdb", "int_text_class_constraint_finding")
     _run("dbt build (second build of the name and class findings)",
-         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "--exclude",
+         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -240,6 +244,11 @@ def main(argv=None):
         print(f"== class finding ids differ across two builds: first {class_first}, second {class_second}", flush=True)
         sys.exit(1)
     print(f"== class finding ids identical across two builds: {len(class_first)} ids", flush=True)
+    constraint_second = _finding_ids(second / "ci.duckdb", "int_text_class_constraint_finding")
+    if not constraint_first or constraint_first != constraint_second:
+        print(f"== class constraint finding ids differ across two builds: first {constraint_first}, second {constraint_second}", flush=True)
+        sys.exit(1)
+    print(f"== class constraint finding ids identical across two builds: {len(constraint_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

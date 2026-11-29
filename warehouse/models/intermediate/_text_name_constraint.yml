@@ -133,7 +133,7 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, 'q4' as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
-                 null::double as spread, null::double as spread_cash, null::double as pik_spread
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, null::varchar as reference_rate
     expect:
       rows:
         - {context_id: q1, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
@@ -300,7 +300,7 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, 'x' as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
-                 null::double as spread, null::double as spread_cash, null::double as pik_spread where false
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, null::varchar as reference_rate where false
     expect:
       rows:
         - {context_id: q10, constraint_name: N3_page_part_source, result: fail, reason: "carried row in another schedule"}

@@ -1,0 +1,2 @@
+select cik, constraint_name, count(*) filter (where result='fail') fail_all, count(*) filter (where result='fail' and report_date=(select max(report_date) from int_text_class_constraint x where x.cik=k.cik and x.constraint_name='K1')) fail_latest, any_value((select max(report_date) from int_text_class_constraint x where x.cik=k.cik and x.constraint_name='K1')) latest
+from int_text_class_constraint k group by all having fail_all>0 order by 2,1

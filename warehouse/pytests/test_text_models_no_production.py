@@ -372,7 +372,8 @@ def test_the_corrected_side_check_bites():
 # listed here so that a rename cannot drop one); the after-corrections entry point int_class_corrected_page and the position model sit on
 # the corrected side; the read logic has ONE definition (macro class_text_read), called from both entry points.
 CLASS_READ_MODELS = {"int_text_class_source", "int_text_class_read", "int_text_class_held", "int_text_class_finding",
-                     "int_text_class_agreement", "int_text_class_freshness"}  # C5: the freshness listing, read side
+                     "int_text_class_agreement", "int_text_class_freshness",  # C5: the freshness listing, read side
+                     "int_text_class_constraint", "int_text_class_constraint_finding"}  # C8: the class constraints, read side
 CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correction_application", "int_class_corrected_page",
                      "int_class_position"} | NAME_CORRECTION_MODELS
 
