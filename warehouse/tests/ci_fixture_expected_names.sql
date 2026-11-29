@@ -21,7 +21,7 @@
 --                   a row whose width differs from the table's, so the page gives no issuer (c-3: six cells in a table five wide), a
 --                   fund with no page rule (fund 2 c-2).
 --   the read        the page leads, the label is the check: agree (grade checked), differ (the page value published, untested, the
---                   label value held: c-41 case only, c-42 different, fund 3 c-3), page_only (c-10, fund 3 c-3 instrument), label_only
+--                   label value held: c-41 case only, c-42 different), not_compared (fund 3 c-3: its label is unparsed, ruling 38), page_only (c-10, fund 3 c-3 instrument), label_only
 --                   (the page gives none: c-3, c-36, c-40, fund 2 c-2). A page rule with no instrument column withholds the label's
 --                   instrument (c-3, c-4, c-7, ...; c-38 with the cell's held tail), it is never published.
 --   corrections     c-4 reproduced by the read, c-32 applied (the read gives 'Pavo Corp'), c-36 instrument_withheld, c-35
@@ -201,7 +201,8 @@ with rule_format as (
         , ('0000000002', 'c-2', 'issuer', 'Omega Corp | Term loan', 'label', 'untested', 'label_only', null, null)
         , ('0000000003', 'c-2', 'issuer', 'Zephyr Holdings LLC', 'page', 'checked', 'agree', null, 'Zephyr Holdings LLC')
         , ('0000000003', 'c-2', 'instrument_text', 'First Lien Secured Debt - Term Loan', 'page', 'checked', 'agree', null, 'First Lien Secured Debt - Term Loan')
-        , ('0000000003', 'c-3', 'issuer', 'Nimbus Holdings LLC', 'page', 'untested', 'differ', 'different', 'Software Nimbus Holdings LLC First Lien Secured Debt - Term Loan')
+        -- L11 fix round 1 (ruling 38): c-3's label is unparsed (its value is the whole-label fallback): not compared, no held row, no finding
+        , ('0000000003', 'c-3', 'issuer', 'Nimbus Holdings LLC', 'page', 'untested', 'not_compared', null, 'Software Nimbus Holdings LLC First Lien Secured Debt - Term Loan')
         , ('0000000003', 'c-3', 'instrument_text', 'First Lien Secured Debt - Term Loan', 'page', 'untested', 'page_only', null, null)
         , ('0000000003', 'c-4', 'issuer', 'Zephyr Holdings LLC', 'page', 'checked', 'agree', null, 'Zephyr Holdings LLC')
         , ('0000000003', 'c-4', 'instrument_text', 'First Lien Secured Debt - Revolver', 'page', 'checked', 'agree', null, 'First Lien Secured Debt - Revolver')
@@ -224,7 +225,6 @@ with rule_format as (
     select * from (values
           ('0000000001', 'c-41', 'N5_instrument_page_label', 'case_only', cast(null as varchar))
         , ('0000000001', 'c-42', 'N5_instrument_page_label', 'different', null)
-        , ('0000000003', 'c-3', 'N4_issuer_page_label', 'different', null)
         , ('0000000003', 'c-3', 'N9_head_is_headings', null, 'head_brand_not_found')
     ) v(cik, context_id, constraint_name, difference_kind, reason)
 )
@@ -237,7 +237,6 @@ with rule_format as (
 , expected_finding as (
     select * from (values
           ('0000000001', 'N5_instrument_page_label', 2)
-        , ('0000000003', 'N4_issuer_page_label', 1)
         , ('0000000003', 'N9_head_is_headings', 1)
     ) v(cik, constraint_name, positions)
 )
@@ -274,7 +273,7 @@ with rule_format as (
 -- the constraints: positions that fail each (every other constraint passes or is not applicable on every position)
 , expected_constraint as (
     select * from (values
-          ('N1_label_rebuild', 0), ('N2_issuer_present', 0), ('N3_page_part_source', 0), ('N4_issuer_page_label', 1)
+          ('N1_label_rebuild', 0), ('N2_issuer_present', 0), ('N3_page_part_source', 0), ('N4_issuer_page_label', 0)
         , ('N5_instrument_page_label', 2), ('N6_debt_instrument_facts', 0), ('N7_equity_instrument_no_spread', 0)
         , ('N8_carried_issuer_label', 0), ('N9_head_is_headings', 1), ('N10_issuer_text_clean', 0)
     ) v(constraint_name, failures)
@@ -298,7 +297,7 @@ with rule_format as (
           ('0000000001', 'issuer', 24, 20, 20, 1, 3)
         , ('0000000001', 'instrument_text', 4, 4, 2, 0, 0)
         , ('0000000002', 'issuer', 1, 0, 0, 0, 1)
-        , ('0000000003', 'issuer', 3, 3, 2, 0, 0)
+        , ('0000000003', 'issuer', 3, 2, 2, 0, 0)
         , ('0000000003', 'instrument_text', 3, 2, 2, 1, 0)
     ) v(cik, part, positions, compared, agree, page_only, label_only)
 )

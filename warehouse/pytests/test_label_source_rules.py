@@ -171,6 +171,10 @@ def test_adjacent_dates_other_signatures_and_other_funds_are_allowed():
     ("Foo (Bar - Common Cause Inc.)", "Foo (Bar - Common Cause Inc.)", None, "tail_is_name", "Common Cause Inc.)"),
     ("Foo (Bar - Mezzanine Tranche)", "Foo (Bar - Mezzanine Tranche)", None, "no_instrument_word", "Mezzanine Tranche)"),
     ("Foo (Bar) - Class A Units", "Foo (Bar)", "Class A Units", None, None),
+    # L11 fix round 1 (review M2), the narrower guard: a tail with a balanced inner bracket plus the closing one is not moved back, and
+    # tail_is_name does not refuse it (its unmatched-bracket test needs a tail with no opening bracket): the plain cut is made. A KNOWN WRONG
+    # CUT (a limit, not a pass); 0 page cuts of this shape in the five funds (scripts/text/q_l11f_unbalanced_cut.sql)
+    ("Foo (Bar - Series A (Voting) Units)", "Foo (Bar", "Series A (Voting) Units)", None, None),
     # an instrument with none of the list words: stays in the issuer, the tail is held
     ("Foo - Mezzanine Tranche", "Foo - Mezzanine Tranche", None, "no_instrument_word", "Mezzanine Tranche"),
     # a dash with nothing after it, no dash, a hyphen that is not the separator

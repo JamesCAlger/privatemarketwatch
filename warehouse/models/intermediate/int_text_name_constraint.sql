@@ -166,7 +166,8 @@ with pos as (
     select p.accession, p.context_id, p.cik, p.report_date, true as is_published
         , 'N4_issuer_page_label' as constraint_name, 'flag' as kind
         , case i.status when 'agree' then 'pass' when 'differ' then 'fail' else 'not_applicable' end as result
-        , i.difference_kind as reason
+        -- ruling 38: not applicable, and visible, where the label value is the whole-label fallback (listed as unparsed)
+        , case when i.status = 'not_compared' then 'label_unparsed_listed' else i.difference_kind end as reason
         , 'issuer' as part, i.value
         , 'page' as value_source, p.page_rule_id as value_rule_id, p.label_rule_id as other_rule_id
         , null::varchar as listed_in, null::boolean as fair_value_not_positive, i.other_value as detail
@@ -178,7 +179,7 @@ with pos as (
     select p.accession, p.context_id, p.cik, p.report_date, true as is_published
         , 'N5_instrument_page_label' as constraint_name, 'flag' as kind
         , case i.status when 'agree' then 'pass' when 'differ' then 'fail' else 'not_applicable' end as result
-        , i.difference_kind as reason
+        , case when i.status = 'not_compared' then 'label_unparsed_listed' else i.difference_kind end as reason
         , 'instrument_text' as part, i.value
         , 'page' as value_source, p.page_rule_id as value_rule_id, p.label_rule_id as other_rule_id
         , null::varchar as listed_in, null::boolean as fair_value_not_positive, i.other_value as detail
@@ -224,7 +225,8 @@ with pos as (
         , case when p.issuer_origin = 'carried' and i.status = 'agree' then 'pass'
                when p.issuer_origin = 'carried' and i.status = 'differ' then 'fail'
                else 'not_applicable' end as result
-        , case when p.issuer_origin = 'carried' and i.status = 'differ' then i.difference_kind end as reason
+        , case when p.issuer_origin = 'carried' and i.status = 'differ' then i.difference_kind
+               when p.issuer_origin = 'carried' and i.status = 'not_compared' then 'label_unparsed_listed' end as reason
         , 'issuer' as part, i.value
         , 'page' as value_source, p.page_rule_id as value_rule_id, p.label_rule_id as other_rule_id
         , case when p.issuer_origin = 'carried' and i.status = 'differ' then 'N4_issuer_page_label' end as listed_in

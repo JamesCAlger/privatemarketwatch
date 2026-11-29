@@ -20,10 +20,16 @@
 --                untested     the page value where the label has no such part, or where the label differs (the page value is still
 --                             published, the label value is held in int_text_name_held); and every label value (source label).
 --                For the label-only parts: the part's own grade.
---   status       agree | differ | page_only | label_only  (page_only: the label has no such part).
---   difference_kind  where status is differ: case_only, punctuation_only, label_longer, page_longer, different.
+--   status       agree | differ | page_only | label_only | not_compared  (page_only: the label has no such part).
+--                not_compared (L11 fix round 1, controller ruling 38): the page has a value and the label's value is the whole-label
+--                fallback (int_label_outcome unparsed: no rule read the label, so its value is the whole core). Comparing a printed issuer
+--                with an uncut label says only "label not parsed", which the unparsed listing already counts (int_text_name_unit_member,
+--                ceilings per fund and reason). Not a disagreement: no held row, no finding; the page value is published, graded untested;
+--                the label value stays in other_value. A label read by a rule (split or issuer_only) that differs is still differ.
+--   difference_kind  where status is differ: case_only, punctuation_only, label_longer, page_longer, different (null on not_compared).
 --   bracket_moved  (L11 A1) true where the published value is not a verbatim slice of its source text: the cut moved a closing bracket from the
 --                tail back to the issuer ("A (B - Class A Units)" is issuer "A (B)"). The page's flag where the value is the page's, else the label's.
+--                Issuer rows only (L11 fix round 1, review M1): the instrument of such a cut is a verbatim slice, so its row is false.
 --   other_value, other_rule_id  the other source's value (normalised) and rule; null where it has none.
 --   is_published the context is a published position.
 -- Controller ruling 19 (owner Q8): where the page rule that read the position has NO instrument column, the instrument comes only from the
@@ -40,12 +46,19 @@ with src as (
     {{ name_label_parts() }}
 )
 
+, unparsed as (
+    -- ruling 38: labels no rule read (their value is the whole-label fallback)
+    select accession, context_id from {{ ref('int_label_outcome') }} where outcome = 'unparsed'
+)
+
 , compared as (
     select
         t.*
-        , case when page_value is not null and label_value is not null
-               then {{ name_difference('page_value', 'label_value') }} end as comparison
+        , case when t.page_value is not null and t.label_value is not null and u.accession is not null then 'not_compared'
+               when t.page_value is not null and t.label_value is not null
+               then {{ name_difference('t.page_value', 't.label_value') }} end as comparison
     from src t
+    left join unparsed u on u.accession = t.accession and u.context_id = t.context_id
     where (page_value is not null or label_value is not null)
       and not (part = 'instrument_text' and page_value is null and page_rule_no_instrument)
 )
@@ -64,11 +77,13 @@ with src as (
         , case when page_value is null then 'label_only'
                when label_value is null then 'page_only'
                when comparison = 'agree' then 'agree'
+               when comparison = 'not_compared' then 'not_compared'
                else 'differ' end as status
-        , case when comparison <> 'agree' then comparison end as difference_kind
+        , case when comparison not in ('agree', 'not_compared') then comparison end as difference_kind
         , case when page_value is not null then label_value else page_value end as other_value
         , case when page_value is not null then label_rule_id else page_rule_id end as other_rule_id
-        , case when page_value is not null then page_bracket_moved else label_bracket_moved end as bracket_moved
+        -- L11 fix round 1 (review M1): only an issuer can carry a moved bracket; an instrument is a verbatim slice of its text
+        , part = 'issuer' and case when page_value is not null then page_bracket_moved else label_bracket_moved end as bracket_moved
         , cik, report_date, is_published
     from compared
 )

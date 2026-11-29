@@ -21,6 +21,9 @@ unit_tests:
       fail). Positions with no heading part have N9 not applicable.
       Final fix wave (ruling 29b): q1's instrument is read from its own column, so it must EQUAL a cell of its row taken as the page rule
       takes it: the cell "Senior Secured Loan (1)" with its trailing mark removed equals it (pass).
+      L11 fix round 1 (controller ruling 38): q9, a carried issuer whose label no rule read (the read's status not_compared): N4 and N8 are
+      not applicable with reason label_unparsed_listed (the row stays visible), N9 lists the unparsed head. FALSE POSITIVE q2: a parsed label
+      that differs still fails N4 and N8.
     model: int_text_name_constraint
     given:
       - input: ref('page_name_mark_pattern')
@@ -41,7 +44,8 @@ unit_tests:
             ('q4', 'own', 'Preferred Apartment Communities', null, null, 8, 8),
             ('q5', 'carried', 'Fund (2) Holdings LLC', null, null, 9, 4),
             ('q6', null, null, null, null, null, 12),
-            ('q8', 'own', 'Relativity ODA LLC', 'Relativity', 'Software', 11, 11)) t(ctx, org, iss, h0, h1, irow, rix)
+            ('q8', 'own', 'Relativity ODA LLC', 'Relativity', 'Software', 11, 11),
+            ('q9', 'carried', 'Zeta LLC', null, null, 1, 13)) t(ctx, org, iss, h0, h1, irow, rix)
       - input: ref('int_page_cell_column')
         format: sql
         rows: |
@@ -64,13 +68,15 @@ unit_tests:
           from (values
             ('q1', 'lr1', 'lr1', 'split', null), ('q3', 'lr1', 'lr1', 'split', null),
             ('q6', 'gd', 'lr1', 'unparsed', 'head_not_cut'), ('q8', 'lr1', 'lr1', 'split', null),
-            ('n1a', 'lr1', 'lr1', 'split', null), ('n1b', 'lr1', 'lr1', 'split', null)) t(ctx, rid, cov, oc, rs)
+            ('n1a', 'lr1', 'lr1', 'split', null), ('n1b', 'lr1', 'lr1', 'split', null),
+            ('q9', 'gd', 'lr1', 'unparsed', 'head_not_cut')) t(ctx, rid, cov, oc, rs)
       - input: ref('int_label')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, lab as label, null::integer as affiliation_lead_start, null::integer as affiliation_start
           from (values ('q1', 'Software Acme Corp'), ('q3', 'Software Beta Corp'), ('q6', 'Unknown head text'),
-                       ('q8', 'Software Relativity ODA LLC'), ('n1a', 'Acme, Loan'), ('n1b', 'Acme Holdings, Loan')) t(ctx, lab)
+                       ('q8', 'Software Relativity ODA LLC'), ('n1a', 'Acme, Loan'), ('n1b', 'Acme Holdings, Loan'),
+                       ('q9', 'Software Zeta LLC Term Loan')) t(ctx, lab)
       - input: ref('int_label_read')
         format: sql
         rows: |
@@ -102,7 +108,8 @@ unit_tests:
             ('q4', 'issuer', 'Preferred Apartment Communities', 'agree', null, 'Preferred Apartment Communities'),
             ('q4', 'instrument_text', 'Senior Secured Loan', 'page_only', null, null),
             ('q5', 'issuer', 'Fund (2) Holdings LLC', 'agree', null, 'Fund (2) Holdings LLC'), ('q5', 'instrument_text', 'Common stock', 'page_only', null, null),
-            ('q8', 'issuer', 'Relativity ODA LLC', 'differ', 'different', 'ODA LLC')
+            ('q8', 'issuer', 'Relativity ODA LLC', 'differ', 'different', 'ODA LLC'),
+            ('q9', 'issuer', 'Zeta LLC', 'not_compared', null, 'Software Zeta LLC Term Loan')
           ) t(ctx, pt, val, st, dk, ov)
       - input: ref('int_text_name_word')
         format: sql
@@ -114,7 +121,8 @@ unit_tests:
             ('q3', 'instrument_text', false, true, false), ('q4', 'instrument_text', true, false, false),
             ('q5', 'instrument_text', false, true, false),
             ('q1', 'issuer', false, false, false), ('q2', 'issuer', false, false, false), ('q3', 'issuer', false, false, false),
-            ('q4', 'issuer', false, true, false), ('q5', 'issuer', false, false, true), ('q8', 'issuer', false, false, false)
+            ('q4', 'issuer', false, true, false), ('q5', 'issuer', false, false, true), ('q8', 'issuer', false, false, false),
+            ('q9', 'issuer', false, false, false)
           ) t(ctx, pt, dw, ew, fm)
       - input: ref('int_field_normalised')
         format: sql
@@ -194,6 +202,16 @@ unit_tests:
         - {context_id: q1, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q3, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q6, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N4_issuer_page_label, result: not_applicable, reason: label_unparsed_listed, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q9, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q9, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: label_unparsed_listed, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N9_head_is_headings, result: fail, reason: "head_not_cut", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: q8, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: n1a, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
         - {context_id: n1b, constraint_name: N1_label_rebuild, result: fail, reason: "gap holds more than separators", listed_in: null, fair_value_not_positive: null}

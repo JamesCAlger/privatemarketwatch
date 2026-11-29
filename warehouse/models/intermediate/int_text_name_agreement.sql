@@ -3,6 +3,9 @@
 --   compared       positions with both a page value and a label value; agree, share_agree = agree / compared (percent)
 --   case_only .. different   the disagreements by kind
 --   page_only, label_only    positions with one source only
+--   not_compared   (L11 fix round 1, ruling 38) positions with a page value whose label value is the whole-label fallback (the label is
+--                  unparsed): not in compared, agree or the kinds. Before the ruling they were counted as differ (mostly different), so
+--                  the fall of the differ counts is a change of definition, not better agreement
 --   prev_share_agree, drop_points   the share of the same fund and part in the PREVIOUS QUARTER (the quarter end three months earlier,
 --                    last_day(report_date - 3 months)), and the fall in points. If that quarter is not in the data both are null and
 --                    changed is false: a missing quarter is never bridged to an older one.
@@ -20,6 +23,7 @@ with base as (
         , count(*) filter (where difference_kind = 'different') as different
         , count(*) filter (where status = 'page_only') as page_only
         , count(*) filter (where status = 'label_only') as label_only
+        , count(*) filter (where status = 'not_compared') as not_compared
         , count(*) filter (where source = 'page') as source_page
         , count(*) filter (where source = 'label') as source_label
         , count(*) filter (where grade = 'checked') as grade_checked

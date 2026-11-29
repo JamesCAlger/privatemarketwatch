@@ -24,7 +24,8 @@
 --                  the class here. The reason changes no value.
 -- bracket_moved   (L11 A1) true where the published value is the read's and the read's cut moved a closing bracket from the tail back to
 --                  the issuer ("A (B - Class A Units)" is issuer "A (B)"): the value is then not a verbatim slice of the printed cell or the
---                  label. False where a correction set or withdrew the value.
+--                  label. False where a correction set or withdrew the value, and on every instrument row (review M1: the instrument of such a
+--                  cut is a verbatim slice).
 -- correction_id, correction_store, correction_note   the correction that set the value (two applied corrections of one name set one
 --                  value, the screen rejects different ones: the one from row_corrections_by_context wins, then the lowest id) and
 --                  its own reason text
@@ -96,7 +97,7 @@ with position as (
         , nullif({{ name_norm("case f.field when 'issuer' then n.issuer_text else n.instrument_text end", name_mark_pattern()) }}, '') as page_value
         , n.rule_id as page_rule_id
         , f.field = 'instrument_text' and r.rule_id is not null and r.instrument_column is null as page_withholds
-        , coalesce(n.bracket_moved, false) as page_bracket_moved
+        , f.field = 'issuer' and coalesce(n.bracket_moved, false) as page_bracket_moved  -- review M1: the issuer only
     from {{ ref('int_name_corrected_page_cell') }} n
     cross join (values ('issuer'), ('instrument_text')) f(field)
     left join {{ ref('int_page_name_rule') }} r on r.rule_id = n.rule_id

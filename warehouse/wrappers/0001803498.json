@@ -2090,12 +2090,13 @@
       "target": "label_split",
       "action": "label_split",
       "parameter": {
-        "pattern": "(?i)(?P<issuer>[^|]+)",
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,)?",
         "parts": [
           "issuer"
         ],
         "separators": [
-          " - "
+          " - ",
+          ","
         ],
         "format": "whole_or_dash",
         "source_grade": "untested",
@@ -2201,6 +2202,31 @@
               "issuer": "Foo",
               "instrument_text": "Common Cause"
             }
+          },
+          {
+            "label": "Kaseya, Inc.,",
+            "parts": {
+              "issuer": "Kaseya, Inc."
+            }
+          },
+          {
+            "label": "Alera Group, Inc. ,",
+            "parts": {
+              "issuer": "Alera Group, Inc."
+            }
+          },
+          {
+            "label": "Foo Inc.",
+            "parts": {
+              "issuer": "Foo Inc."
+            }
+          },
+          {
+            "label": "Jayhawk Holdings, LP - A-2 Common Units,",
+            "parts": {
+              "issuer": "Jayhawk Holdings, LP",
+              "instrument_text": "A-2 Common Units"
+            }
           }
         ],
         "cut": {
@@ -2211,7 +2237,7 @@
         }
       },
       "valid_from": "2022-09-30",
-      "evidence": "BCRED's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer and the text after it the instrument, where that text holds an instrument word and does not end a company name (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling 14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves less. It cannot detect a format change by itself. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "evidence": "BCRED's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer and the text after it the instrument, where that text holds an instrument word and does not end a company name (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling 14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves less. It cannot detect a format change by itself. L11 fix round 1 (ruling 39): a comma that ends the core (left where int_label cut the row number off) is the separator's, not the issuer's. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
       "label_examples_match": [
         "Jayhawk Holdings, LP - A-2 Common Units",
         "Hercules Borrower, LLC (dba The Vincit Group) - Class A Units",
@@ -2228,7 +2254,11 @@
         "Foo (Bar - Common Cause Inc.)",
         "Foo (Bar - Mezzanine Tranche)",
         "AGI Group Holdings LP - A2 Units Emerald JV LP",
-        "Foo - Common Cause"
+        "Foo - Common Cause",
+        "Kaseya, Inc.,",
+        "Alera Group, Inc. ,",
+        "Foo Inc.",
+        "Jayhawk Holdings, LP - A-2 Common Units,"
       ],
       "label_examples_no_match": [
         "Kaseya, Inc. | Hotel",

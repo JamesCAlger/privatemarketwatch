@@ -33,7 +33,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [agree, differ, page_only, label_only]
+                values: [agree, differ, page_only, label_only, not_compared]
       - name: difference_kind
         data_tests:
           - accepted_values:
@@ -156,6 +156,10 @@ unit_tests:
       L11 A3, the asterisk: s1 the page "Star Corp*" against the label "Star Corp": the trailing asterisk is a mark, removed, agree. FALSE
       POSITIVES: s2 an asterisk inside a name ("A*B Corp") is kept on both sides and agrees on it; s3 the page "A*B Corp" against the label
       "AB Corp" is punctuation_only: the inner asterisk is not removed.
+      L11 fix round 1 (controller ruling 38): a label no rule read (int_label_outcome unparsed) gives the whole-label fallback; the page value
+      is published and the pair is not_compared (no difference kind, grade untested), whether or not the texts are equal: a2 (equal on its
+      core, was agree/checked) and z9 (differs). FALSE POSITIVES: d1 (a label split by a rule that differs) stays differ; i9 (an issuer_only
+      label, read whole by a rule, that differs) stays differ.
     model: int_text_name_read
     given:
       - input: ref('page_name_mark_pattern')
@@ -173,8 +177,14 @@ unit_tests:
             ('l1', 'Zed', 'untested'), ('g1', 'Gamma Corp', 'untested'), ('d1', 'Acme Software', 'untested'),
             ('d2', 'Alpha Corp', 'untested'), ('n1', 'Only Page Corp', 'untested'), ('m1', 'Few Corp', 'matches_few_rows'),
             ('x1', 'Fund (2) Holdings LLC', 'untested'), ('x2', 'Fund Holdings LLC', 'untested'),
-            ('s1', 'Star Corp*', 'untested'), ('s2', 'A*B Corp', 'untested'), ('s3', 'A*B Corp', 'untested')
+            ('s1', 'Star Corp*', 'untested'), ('s2', 'A*B Corp', 'untested'), ('s3', 'A*B Corp', 'untested'),
+            ('z9', 'Zeta LLC', 'untested'), ('i9', 'Iota Corp', 'untested')
           ) t(ctx, iss, g)
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, oc as outcome
+          from (values ('a2', 'unparsed'), ('z9', 'unparsed'), ('i9', 'issuer_only'), ('d1', 'split')) t(ctx, oc)
       - input: ref('int_page_name_rule')
         format: sql
         rows: |
@@ -188,7 +198,8 @@ unit_tests:
             ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'), ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'),
             ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'), ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'),
             ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'), ('x2', 'Fund (2) Holdings LLC'),
-            ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp')
+            ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp'), ('z9', 'Software Zeta LLC Term Loan'),
+            ('i9', 'Iota Holdings Corp')
           ) t(ctx, lab)
       - input: ref('int_label_read')
         format: sql
@@ -198,7 +209,8 @@ unit_tests:
             ('a1', 'Kaseya, Inc.'), ('a2', 'Acme Corp'), ('a3', 'Foo Holdings (1)'), ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'),
             ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'), ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'),
             ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'), ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'),
-            ('x2', 'Fund (2) Holdings LLC'), ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp')) t(ctx, core)
+            ('x2', 'Fund (2) Holdings LLC'), ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp'),
+            ('z9', 'Software Zeta LLC Term Loan'), ('i9', 'Iota Holdings Corp')) t(ctx, core)
       - input: ref('int_label_part')
         format: sql
         rows: |
@@ -212,12 +224,13 @@ unit_tests:
             ('n1', 'issuer', 'Only Page Corp', 'lr1'), ('n2', 'issuer', 'Only Label Corp', 'lr1'),
             ('m1', 'issuer', 'Few Corp', 'lr1'), ('x1', 'issuer', 'Fund (2) Holdings LLC', 'lr1'),
             ('x2', 'issuer', 'Fund (2) Holdings LLC', 'lr1'), ('s1', 'issuer', 'Star Corp', 'lr1'), ('s2', 'issuer', 'A*B Corp', 'lr1'),
-            ('s3', 'issuer', 'AB Corp', 'lr1'), ('a1', 'row_number', '2', 'lp_row')) t(ctx, pt, tx, rid)
+            ('s3', 'issuer', 'AB Corp', 'lr1'), ('a1', 'row_number', '2', 'lp_row'),
+            ('z9', 'issuer', 'Software Zeta LLC Term Loan', 'gd'), ('i9', 'issuer', 'Iota Holdings Corp', 'lr1')) t(ctx, pt, tx, rid)
     expect:
       rows:
         - {context_id: a1, part: issuer, value: "Kaseya, Inc.", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Kaseya, Inc.", other_rule_id: lr1}
         - {context_id: a1, part: row_number, value: "2", source: label, status: label_only, grade: untested, rule_id: lp_row, difference_kind: null, other_value: null, other_rule_id: null}
-        - {context_id: a2, part: issuer, value: "Acme Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Acme Corp", other_rule_id: lr1}
+        - {context_id: a2, part: issuer, value: "Acme Corp", source: page, status: not_compared, grade: untested, rule_id: pr1, difference_kind: null, other_value: "Acme Corp", other_rule_id: lr1}
         - {context_id: a3, part: issuer, value: "Foo Holdings", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Foo Holdings", other_rule_id: lr1}
         - {context_id: a4, part: issuer, value: "Bar Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Bar Corp", other_rule_id: lr1}
         - {context_id: c1, part: issuer, value: "Acme Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: case_only, other_value: "ACME Corp", other_rule_id: lr1}
@@ -234,6 +247,8 @@ unit_tests:
         - {context_id: s1, part: issuer, value: "Star Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Star Corp", other_rule_id: lr1}
         - {context_id: s2, part: issuer, value: "A*B Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "A*B Corp", other_rule_id: lr1}
         - {context_id: s3, part: issuer, value: "A*B Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: punctuation_only, other_value: "AB Corp", other_rule_id: lr1}
+        - {context_id: z9, part: issuer, value: "Zeta LLC", source: page, status: not_compared, grade: untested, rule_id: pr1, difference_kind: null, other_value: "Software Zeta LLC Term Loan", other_rule_id: gd}
+        - {context_id: i9, part: issuer, value: "Iota Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Iota Holdings Corp", other_rule_id: lr1}
 
   - name: int_text_name_read_page_has_value_label_has_none
     description: >
@@ -266,6 +281,10 @@ unit_tests:
           select 'pr1' as rule_id, 'ins' as instrument_column
           union all
           select 'pr2', null::varchar
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, 'u1' as context_id, 'split' as outcome
       - input: ref('int_label')
         format: sql
         rows: |

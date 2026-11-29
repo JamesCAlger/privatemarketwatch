@@ -80,8 +80,10 @@ APOLLO_LIEN = (r"(?:First|Frist|Second)\s+Li(?:en|ne)\s+Secured\s+Debt|Unsecured
 # starts the rate text whatever heading precedes it: a reference rate and a spread ("S+600", "E+525", "SONIA+500", "STIBOR+300": letters, a plus
 # sign, digits) or a percentage ("6.25%", "0.00% Floor"). A letter group with a plus sign and no digit after it ("Class A+ Units") is not a rate
 # token. The maturity text is "Maturity Date ..." or a bare date (m/d/yyyy) at the end of the label.
+# L11 fix round 1 (review I1): the bare heading word "Interest" ("... Term Loan Interest S+411, 1.00% Floor") also starts the rate text, but only
+# where a rate token follows it, so an instrument that ends in the word ("Common Equity - Membership Interest") keeps it.
 APOLLO_RATE_TOKEN = r"(?:[A-Za-z]{1,6}\s*\+\s*\d|\d+(?:\.\d+)?\s*%)"
-APOLLO_RATE = rf"Interest\s+Rate\s.*?|(?:(?:Interest\s+(?:Rate|Date|type)|Rate)\s*)?{APOLLO_RATE_TOKEN}.*?"
+APOLLO_RATE = rf"Interest\s+Rate\s.*?|(?:(?:Interest\s+(?:Rate|Date|type)|Interest|Rate)\s*)?{APOLLO_RATE_TOKEN}.*?"
 APOLLO_MATURITY = r"Maturity\s+Date\s.*|\d+/\d+/\d{4}"
 
 PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)\s*\|\s*(?P<instrument_text>[^|]+?)"
@@ -94,6 +96,11 @@ ARES_PIPE_PATTERN = r"(?i)(?P<issuer>[^|]+?)(?:\s*,)?\s*\|\s*(?P<instrument_text
 # BCRED, HPS (ruling 22): the pattern is the whole core; the issuer is cut at the separator by the rule's `cut`, with the SAME
 # guard as the page rule: the LAST separator, the tail must hold an instrument word and must not end a company name.
 WHOLE_CORE = r"(?i)(?P<issuer>[^|]+)"
+# L11 fix round 1 (controller ruling 39): BCRED prints a comma between the name and the row number ("Kaseya, Inc., 1"); int_label cuts the number
+# off, which leaves the comma at the end of the core. That comma belongs to the separator before the row number, not to the issuer: the issuer
+# group is lazy and an optional comma may end the core (the rule declares "," a separator). An issuer that ends in other punctuation ("Inc.")
+# keeps it; an inner comma stays. HPS keeps WHOLE_CORE: none of its label issuers ends in a comma (q_l11f_comma.sql).
+WHOLE_CORE_TRAILING_COMMA = r"(?i)(?P<issuer>[^|]+?)(?:\s*,)?"
 DASH_CUT = {"separator": " - ", "occurrence": "last", "instrument_words": CUT_WORDS, "tail_is_name": TAIL_IS_NAME}
 
 SRC = "docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2"
@@ -213,14 +220,22 @@ RULES = {
              f"2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used."),
     ],
     BCRED: [
-        rule("whole_or_dash", "2022-09-30", "", WHOLE_CORE, ["issuer"], [" - "], DASH_CASES,
+        rule("whole_or_dash", "2022-09-30", "", WHOLE_CORE_TRAILING_COMMA, ["issuer"], [" - ", ","],
+             DASH_CASES + [
+                 # ruling 39: the comma that ends the core is the separator's; false positives: "Inc." keeps its full stop, an inner
+                 # comma stays, and a cut instrument loses only the trailing comma
+                 case("Kaseya, Inc.,", issuer="Kaseya, Inc."),
+                 case("Alera Group, Inc. ,", issuer="Alera Group, Inc."),
+                 case("Foo Inc.", issuer="Foo Inc."),
+                 case("Jayhawk Holdings, LP - A-2 Common Units,", issuer="Jayhawk Holdings, LP", instrument_text="A-2 Common Units")],
              ["Kaseya, Inc. | Hotel", "Align Precision Group, LLC | Smith and Sons"],
              f"BCRED's own format on the core text: the whole core is the issuer, or the text before the LAST ' - ' is the issuer "
              f"and the text after it the instrument, where that text holds an instrument word and does not end a company name "
              f"({SRC}; production's generic parser, with the guard of the page rule: controller ruling 22, which amends ruling "
              f"14). The guard is one definition shared with the label_source rule (CUT_WORDS, TAIL_IS_NAME in "
              f"label_source_rules_to_wrappers.py). Page and label now share this heuristic, so their agreement on the cut proves "
-             f"less. It cannot detect a format change by itself.",
+             f"less. It cannot detect a format change by itself. L11 fix round 1 (ruling 39): a comma that ends the core (left where "
+             f"int_label cut the row number off) is the separator's, not the issuer's.",
              cut=DASH_CUT),    ],
     BLUE_OWL: [
         rule("comma", "2023-03-31", "2026-03-31",
@@ -272,7 +287,7 @@ RULES = {
     ],
     APOLLO: [
         rule("marker_or_lien", "2023-03-31", "",
-             rf"(?i)(?P<head>.+?)(?:\s+-)?\s+(?P<instrument_text>(?:{APOLLO_LIEN}).*?)"
+             rf"(?i)(?P<head>.+?)(?:\s*,)?(?:\s+-)?\s+(?P<instrument_text>(?:{APOLLO_LIEN}).*?)"
              rf"(?:\s+(?P<rate_text>{APOLLO_RATE}))?(?:\s+(?P<maturity_text>{APOLLO_MATURITY}))?",
              ["head", "instrument_text", "rate_text", "maturity_text"], [" ", "-", ","],
              [case("Software Avetta Artifact Bidco, Inc.  First Lien Secured Debt - Delayed Draw Interest Rate S+415, 0.50% Floor Maturity Date 07/28/2031",
@@ -311,7 +326,18 @@ RULES = {
               case("Software Foo Bidco, Inc.  Preferred Equity - Class A+ Units", head="Software Foo Bidco, Inc.",
                    instrument_text="Preferred Equity - Class A+ Units"),
               case("Software Foo Bidco, Inc.  Common Equity - Series 2 Units", head="Software Foo Bidco, Inc.",
-                   instrument_text="Common Equity - Series 2 Units")],
+                   instrument_text="Common Equity - Series 2 Units"),
+              # L11 fix round 1 (I1): the bare heading word Interest before a rate token starts the rate text; false positive: an
+              # instrument that ends in the word Interest (no rate token after it) keeps it
+              case("Software Foo Bidco, Inc.  First Lien Secured Debt - Term Loan Interest S+411, 1.00% Floor",
+                   head="Software Foo Bidco, Inc.", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="Interest S+411, 1.00% Floor"),
+              case("Software Foo Bidco, Inc.  Common Equity - Membership Interest", head="Software Foo Bidco, Inc.",
+                   instrument_text="Common Equity - Membership Interest"),
+              # L11 fix round 1 (ruling 39): a comma that ends the head is the separator's; the inner comma stays
+              case("Distributors SupplyHouse LLC, SupplyHouse LLC,  First Lien Secured Debt - Term Loan Interest Rate S+400, 0.50% Floor Maturity Date 7/1/2032",
+                   head="Distributors SupplyHouse LLC, SupplyHouse LLC", instrument_text="First Lien Secured Debt - Term Loan",
+                   rate_text="Interest Rate S+400, 0.50% Floor", maturity_text="Maturity Date 7/1/2032")],
              ["Software Avetta Artifact Bidco, Inc.",
               "Software Avetta Artifact Bidco, Inc.  Interest Rate S+415, 0.50% Floor",
               "Software Avetta Artifact Bidco, Inc. Investment Type"],

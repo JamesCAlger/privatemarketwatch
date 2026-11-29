@@ -20,6 +20,9 @@
 --                                page value, detail the label value (held beside the field, never published), page_rule_id and
 --                                other_rule_id the two rules. A correction on the position does not change the comparison (the page and
 --                                the label are both read as filed).
+--                                L11 fix round 1 (controller ruling 38, as on the read): not applicable with reason label_unparsed_listed
+--                                where the label value is the whole-label fallback (int_name_corrected label_unparsed_reason not null: no
+--                                rule read the label). The row stays visible; such a position is a unit of int_name_corrected_listing.
 -- Columns as int_text_name_constraint: kind (hard, flag); result (pass, fail, not_applicable); reason; part; value; value_source;
 -- value_rule_id (the rule that gave the value); covering_rule_id (the fund label rule that covers the label's date, for an unparsed label);
 -- correction_id (where a correction set the issuer); page_rule_id, other_rule_id, detail (N4 and N5 _corrected only, else null).
@@ -76,8 +79,9 @@ with pos as (
     -- L11 part B: the page against the label, as the read compares them (macro name_difference on the two normalised values), for the
     -- positions whose printed row was found after corrections only; the read lists the others (int_text_name_held N4, N5)
     select p.accession, p.context_id, p.cik, p.report_date, n.field, n.page_value, n.label_value, n.page_rule_id, n.label_rule_id
-        , n.correction_id, n.page_row_found_by
-        , case when n.page_value is not null and n.label_value is not null
+        , n.correction_id, n.page_row_found_by, n.label_unparsed_reason
+        , case when n.page_value is not null and n.label_value is not null and n.label_unparsed_reason is not null then 'not_compared'
+               when n.page_value is not null and n.label_value is not null
                then {{ name_difference('n.page_value', 'n.label_value') }} end as comparison
     from pos p
     join {{ ref('int_name_corrected') }} n on n.accession = p.accession and n.context_id = p.context_id
@@ -89,8 +93,10 @@ with pos as (
             as constraint_name
         , 'flag' as kind
         , case when coalesce(l.page_row_found_by, '') <> 'after_corrections' or l.comparison is null then 'not_applicable'
+               when l.comparison = 'not_compared' then 'not_applicable'
                when l.comparison = 'agree' then 'pass' else 'fail' end as result
-        , case when l.page_row_found_by = 'after_corrections' and l.comparison <> 'agree' then l.comparison end as reason
+        , case when l.page_row_found_by = 'after_corrections' and l.comparison = 'not_compared' then 'label_unparsed_listed'
+               when l.page_row_found_by = 'after_corrections' and l.comparison <> 'agree' then l.comparison end as reason
         , l.field as part, l.page_value as value
         , 'page' as value_source, l.page_rule_id as value_rule_id, c.covering_rule_id, l.correction_id
         , l.page_rule_id, l.label_rule_id as other_rule_id, l.label_value as detail

@@ -42,6 +42,10 @@ with expected as (
         ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Class A) Units', true, 'Foo (Bar - Class A) Units', null),
         ('whole_or_dash', date '2023-03-31', 'Foo - Class A Units)', true, 'Foo - Class A Units)', null),
         ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Mezzanine Tranche)', true, 'Foo (Bar - Mezzanine Tranche)', null),
+        -- L11 fix round 1 (review M2), the narrower guard: a tail with a balanced inner bracket plus the closing one is not moved back and not
+        -- refused: the plain cut is made, a KNOWN WRONG CUT (a limit, not a pass; 0 label cuts of this shape, q_l11f_unbalanced_cut.sql). Here
+        -- and not in the generator's cases, where it would change the rule ids of two funds
+        ('whole_or_dash', date '2023-03-31', 'Foo (Bar - Series A (Voting) Units)', true, 'Foo (Bar', 'Series A (Voting) Units)'),
         ('marker_or_lien', date '2023-03-31', 'Software', false, null, null),
         ('marker_or_lien', date '2023-03-31', 'Software Avetta Artifact Bidco, Inc.', false, null, null)
     ) t(fmt, valid_from, label, fits, issuer, instrument)

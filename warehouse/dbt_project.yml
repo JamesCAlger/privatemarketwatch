@@ -208,11 +208,14 @@ vars:
       '0001812554': 21
       '0001837532': 0
       '0001838126': 6
+    # L11 fix round 1 (controller ruling 38): a carried issuer whose label value is the whole-label fallback is not applicable (reason
+    # label_unparsed_listed), as N4. Measured (scripts/text/q_l11f_constraints.sql): Ares 368 -> 295 (309 measured before this round: L11 A2's
+    # comma fix had lowered it without the ceiling moving; 14 now not applicable), Apollo 164 -> 87 (71 not applicable, 6 now agree).
     N8_carried_issuer_label:
-      '0001287750': 368
+      '0001287750': 295
       '0001803498': 0
       '0001812554': 0
-      '0001837532': 164
+      '0001837532': 87
       '0001838126': 0
     N9_head_is_headings:
       '0001287750': 0
@@ -266,6 +269,8 @@ vars:
       new_instrument_phrase_old_lacked: 108
       old_dash_cut_new_keeps_whole: 40
     '0001803498':
+      # L11 fix round 1 (ruling 39): the comma that ends the core is the separator's: 23 issuers and 1 cut instrument lose it (measured)
+      old_pipe_cut_keeps_comma: 24
       old_dash_cut_new_guard_refuses_no_instrument_word: 13
       old_cut_unbalanced_bracket: 42
       old_dash_cut_new_guard_refuses_tail_is_name: 229
@@ -289,7 +294,7 @@ vars:
   # L11 part B (2026-11-29): the 60 positions a correction made published now read the printed row found after corrections
   # (int_name_corrected_page_cell), so their 99 warehouse_whole_label_no_page_row rows (Apollo 50 issuer + 49 instrument) take the
   # causes of their new values (scripts/text/q_l11b_cmp_sixty.sql): Apollo issuer 49 equal + 1 not_yet_explained (production repeats
-  # the name and adds "Investment"); Apollo instrument 26 equal, convention 9 -> 13, production_instrument_keeps_label_tail 147 -> 164,
+  # the name and adds "Investment"); Apollo instrument 27 equal (26 new, 1 already equal), convention 9 -> 13, production_instrument_keeps_label_tail 147 -> 164,
   # not_yet_explained 1 -> 3 (two rows where the printed instrument says Equity Unit or Common Equity and production says Preferred);
   # Ares issuer production_keeps_label 140 -> 142 (production keeps the label typos "Cehntric" and "gSunrun", the page prints the
   # names correctly). warehouse_whole_label_no_page_row 50 -> 0 and 49 -> 0. Each number is the measured count; nothing was widened.
@@ -565,8 +570,11 @@ vars:
     # measured by scripts/text/q_l6_worklist.sql: page cuts refused 59 (BCRED 22, HPS 37), published positions of a cutting page rule whose page
     # and label instruments differ 17 (BCRED 12, HPS 5), over-cut issuers 6, known-wrong rule cases 1 (cases, not positions). A rise is a new
     # refusal or a new disagreement to look at; none of them is a rule the agent can propose.
-    int_text_name_cut_refused: 59
-    int_text_name_instrument_differs: 17
+    # L11 fix round 1: moved to the measured counts (scripts/text/q_l11f_worklist_kinds.sql): cut_refused 59 -> 37 (L11 A1 cut the 22 BCRED
+    # positions and lowered the count; the ceiling had not moved); instrument_differs 17 -> 16 (ruling 39: one BCRED label instrument loses
+    # the comma that ended its core and now agrees).
+    int_text_name_cut_refused: 37
+    int_text_name_instrument_differs: 16
     int_text_name_head_over_cut: 6
     int_text_name_known_wrong_case: 1
     # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source

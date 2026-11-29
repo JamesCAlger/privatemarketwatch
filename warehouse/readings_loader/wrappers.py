@@ -288,7 +288,11 @@ def _source_cut(cut, text):
     Bracket guard (L11 A1; the same rule as macro label_dash_cut and int_page_name_cell): a tail that tail_is_name refuses only because
     the separator sat inside a bracket is cut anyway when the tail ends in ')', holds no other bracket, the head holds more '(' than ')',
     and the tail without the bracket holds an instrument word and does not match tail_is_name. The bracket goes back to the issuer:
-    "A (B - Class A Units)" is (issuer "A (B)", instrument "Class A Units"); the issuer is then not a verbatim slice of the text."""
+    "A (B - Class A Units)" is (issuer "A (B)", instrument "Class A Units"); the issuer is then not a verbatim slice of the text.
+    L11 fix round 1 (review M12): this runs on the raw text, footnote marks included, while the page (int_page_name_cell, macro page_name_read)
+    and the label cut run the guard after removing the marks at the end. A cell "A (B - Class A Units) (3)" is therefore cut on the page and
+    refused here (its tail does not end in ')'). No such cell is in a rule's cases or in the five funds' data today; the loader uses this
+    function only to check a rule's own cases."""
     parts = text.split(cut["separator"])
     if len(parts) == 1:
         return text, None, None, None

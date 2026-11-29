@@ -14,6 +14,10 @@
 --                                                  int_name_corrected that are whole-label with no printed row, or unparsed labels on a
 --                                                  row found after corrections (L11 part B)
 --   whole-label failure not listed                 a whole_label_no_page_row failure whose position is not of those rows
+--   unparsed label not listed / listing without check  (L11 fix round 1, ruling 38 and review M8) an N4 _corrected row not applicable with
+--                                                  reason label_unparsed_listed whose position is not a listed row; and, from the other
+--                                                  side, the rows of the listing kind label_unparsed_page_row_after_corrections are not as
+--                                                  many as those N4 _corrected rows (an independent source: the constraint model)
 with pub as (
     select accession, context_id from {{ ref('int_row_corrected') }} where is_published
 )
@@ -83,3 +87,15 @@ select c.accession, c.context_id, 'whole-label failure not listed'
 from {{ ref('int_name_corrected_constraint') }} c
 anti join listed_rows r on r.accession = c.accession and r.context_id = c.context_id
 where c.constraint_name = 'whole_label_no_page_row' and c.result = 'fail'
+union all
+select c.accession, c.context_id, 'unparsed label not listed'
+from {{ ref('int_name_corrected_constraint') }} c
+anti join listed_rows r on r.accession = c.accession and r.context_id = c.context_id
+where c.constraint_name = 'N4_issuer_page_label_corrected' and c.reason = 'label_unparsed_listed'
+union all
+select null, cast(l.n as varchar) || ' against ' || cast(c.n as varchar), 'listing without check'
+from (select coalesce(sum(rows_in_unit), 0) as n from {{ ref('int_name_corrected_listing') }}
+      where unit_kind = 'label_unparsed_page_row_after_corrections') l
+cross join (select count(*) as n from {{ ref('int_name_corrected_constraint') }}
+            where constraint_name = 'N4_issuer_page_label_corrected' and reason = 'label_unparsed_listed') c
+where l.n <> c.n

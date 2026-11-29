@@ -65,6 +65,8 @@ where (status = 'page_row_after_corrections') is distinct from (coalesce(page_ro
    or (status = 'page_row_after_corrections' and page_value is not null and (value is distinct from page_value or value_grade is distinct from 'untested'
        or reason is distinct from 'after_corrections_page'))
    or (status = 'page_row_after_corrections' and page_value is null and reason = 'after_corrections_withheld' and value is not null)
+   -- L11 fix round 1 (review M9): the page reason needs a page value
+   or (status = 'page_row_after_corrections' and reason = 'after_corrections_page' and page_value is null)
    or (status = 'page_row_after_corrections' and page_value is null and reason <> 'after_corrections_withheld' and value is distinct from value_read)
    or (status = 'page_row_after_corrections' and (reason is null or reason not in ('after_corrections_page', 'after_corrections_label_read',
        'after_corrections_whole_label', 'after_corrections_withheld', 'after_corrections_no_value')))

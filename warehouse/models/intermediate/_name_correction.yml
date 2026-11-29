@@ -374,6 +374,8 @@ unit_tests:
       q8 they differ (fail; the label value held in detail); q9 the label has no instrument (not applicable).
       FALSE POSITIVE q1: a position the read has (page_row_found_by read) with page and label differing is not applicable here (the
       read lists it).
+      L11 fix round 1 (ruling 38): q10 a row found after corrections whose label is the whole-label fallback (label_unparsed_reason set):
+      N4 _corrected not applicable (reason label_unparsed_listed). q8 (a label read by a rule that differs) still fails.
     model: int_name_corrected_constraint
     given:
       - input: ref('int_row_corrected')
@@ -381,7 +383,7 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
           from (values ('q1', true), ('q2', true), ('q3', true), ('q4', true), ('q5', true), ('q6', false), ('q7', true), ('q8', true),
-                       ('q9', true)) t(ctx, pub)
+                       ('q9', true), ('q10', true)) t(ctx, pub)
       - input: ref('int_name_corrected')
         format: sql
         rows: |
@@ -396,7 +398,8 @@ unit_tests:
                        ('q7', 'issuer', 'Seven Co', 'after_corrections_page', true, null, 'after_corrections', 'Seven Co', 'Seven Co'),
                        ('q8', 'issuer', 'Eight Co', 'after_corrections_page', true, null, 'after_corrections', 'Eight Co', 'Eight Co Term Loan'),
                        ('q9', 'issuer', 'Nine Co', 'after_corrections_page', true, null, 'after_corrections', 'Nine Co', 'Nine Co'),
-                       ('q9', 'instrument_text', 'Term loan', 'after_corrections_page', true, null, 'after_corrections', 'Term loan', null)
+                       ('q9', 'instrument_text', 'Term loan', 'after_corrections_page', true, null, 'after_corrections', 'Term loan', null),
+                       ('q10', 'issuer', 'Ten Co', 'after_corrections_page', true, 'head_not_cut', 'after_corrections', 'Ten Co', 'Software Ten Co Term Loan')
                 ) t(ctx, fld, v, rs, hp, lur, fb, pv, lv)
       - input: ref('int_label_outcome')
         format: sql
@@ -436,6 +439,10 @@ unit_tests:
         - {context_id: q7, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
         - {context_id: q8, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
         - {context_id: q9, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q10, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q10, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q10, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q10, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
 
   - name: int_name_corrected_page_cell_placement
     description: >
@@ -445,14 +452,15 @@ unit_tests:
       and the issuer is carried from row 10 above ("Acme Corp"), the instrument from its own row. t2 has a fair-value fact and a cost in
       row 12: placed by the fair value, own issuer. t3's cost is in row 13 and its principal in row 14: two rows, no placement
       (several_rows, no issuer: no_printed_row). t4 has no visible fact (its only fact is hidden): not_placed. FALSE POSITIVE t5 is not
-      published after corrections: no row.
+      published after corrections: no row. L11 fix round 1 (review M7): t6 has its fair-value fact in row 12 and its cost in row 13: the
+      fair value alone would place it, but ALL its placed facts must share one row, so several_rows, no row (basis fair_value).
     model: int_name_corrected_page_cell
     given:
       - input: ref('int_row_corrected')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
-          from (values ('k0', true), ('t1', true), ('t2', true), ('t3', true), ('t4', true), ('t5', false)) t(ctx, pub)
+          from (values ('k0', true), ('t1', true), ('t2', true), ('t3', true), ('t4', true), ('t5', false), ('t6', true)) t(ctx, pub)
       - input: ref('int_page_name_cell')
         format: sql
         rows: |
@@ -478,6 +486,8 @@ unit_tests:
           - {accession: A, fact_id: f31, fact_index: 31, context_id: t3, concept_namespace: "http://fasb.org/us-gaap/2025", concept_local: InvestmentOwnedAtCost, unit_id: usd, value_numeric: 60, decimals: "0", is_nil: false}
           - {accession: A, fact_id: f32, fact_index: 32, context_id: t3, concept_namespace: "http://fasb.org/us-gaap/2025", concept_local: InvestmentOwnedBalancePrincipalAmount, unit_id: usd, value_numeric: 65, decimals: "0", is_nil: false}
           - {accession: A, fact_id: f41, fact_index: 41, context_id: t4, concept_namespace: "http://fasb.org/us-gaap/2025", concept_local: InvestmentOwnedAtCost, unit_id: usd, value_numeric: 50, decimals: "0", is_nil: false}
+          - {accession: A, fact_id: f61, fact_index: 61, context_id: t6, concept_namespace: "http://fasb.org/us-gaap/2025", concept_local: InvestmentOwnedAtFairValue, unit_id: usd, value_numeric: 40, decimals: "0", is_nil: false}
+          - {accession: A, fact_id: f62, fact_index: 62, context_id: t6, concept_namespace: "http://fasb.org/us-gaap/2025", concept_local: InvestmentOwnedAtCost, unit_id: usd, value_numeric: 45, decimals: "0", is_nil: false}
       - input: ref('stg_filed_unit')
         rows:
           - {accession: A, unit_id: usd, numerator: "iso4217:USD", denominator: null}
@@ -491,6 +501,8 @@ unit_tests:
           - {accession: A, fact_id: f31, context_id: t3, row_index: 13, cell_index: 3, displayed_text: "60", in_hidden: false}
           - {accession: A, fact_id: f32, context_id: t3, row_index: 14, cell_index: 2, displayed_text: "65", in_hidden: false}
           - {accession: A, fact_id: f41, context_id: t4, row_index: null, cell_index: null, displayed_text: "50", in_hidden: true}
+          - {accession: A, fact_id: f61, context_id: t6, row_index: 12, cell_index: 5, displayed_text: "40", in_hidden: false}
+          - {accession: A, fact_id: f62, context_id: t6, row_index: 13, cell_index: 4, displayed_text: "45", in_hidden: false}
       - input: ref('stg_filed_document_row')
         format: sql
         rows: |
@@ -529,3 +541,4 @@ unit_tests:
         - {context_id: t2, placement_status: one_row, placement_basis: fair_value, placed_facts: 2, placed_rows: 1, row_index: 12, issuer_text: "Beta LLC", issuer_origin: own, issuer_row: 12, instrument_text: Preferred equity, issuer_reason: null}
         - {context_id: t3, placement_status: several_rows, placement_basis: other_facts, placed_facts: 2, placed_rows: 2, row_index: null, issuer_text: null, issuer_origin: null, issuer_row: null, instrument_text: null, issuer_reason: no_printed_row}
         - {context_id: t4, placement_status: not_placed, placement_basis: null, placed_facts: 0, placed_rows: 0, row_index: null, issuer_text: null, issuer_origin: null, issuer_row: null, instrument_text: null, issuer_reason: no_printed_row}
+        - {context_id: t6, placement_status: several_rows, placement_basis: fair_value, placed_facts: 2, placed_rows: 2, row_index: null, issuer_text: null, issuer_origin: null, issuer_row: null, instrument_text: null, issuer_reason: no_printed_row}

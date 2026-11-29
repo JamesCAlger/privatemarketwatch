@@ -195,6 +195,11 @@ unit_tests:
       the head), q13 "Foo (Bar - Common Cause Inc.)" (the tail ends in a legal form), q14 "Foo (Bar - Mezzanine Tranche)" (no instrument
       word), q15 "AGI Group Holdings LP - A2 Units Emerald JV LP" (a known wrong non-cut: a real instrument ending in a legal form); q16
       "Foo (Bar) - Class A Units" has a balanced head and is cut as before (bracket_moved false);
+      L11 fix round 1 (review M2), the narrower guard: q21 "Foo (Bar - Series A (Voting) Units)", a tail with a balanced inner bracket plus
+      the closing one: the bracket guard does NOT move the bracket (the tail without it still holds a bracket), and tail_is_name does not
+      refuse it either (its unmatched-bracket test needs a tail with no opening bracket), so the plain cut is made: issuer "Foo (Bar",
+      instrument "Series A (Voting) Units)". A KNOWN WRONG CUT (a limit, not a pass): measured 0 page cuts of this shape in the five funds
+      (scripts/text/q_l11f_unbalanced_cut.sql);
       L11 A3, the asterisk mark (seed page_name_mark_pattern, row footnote_digit_mark_trailing): q17 "Foo (fka Bar Inc.)*" loses the asterisk that
       ends the text; q19 "Foo - Class A Units*" loses it from the tail; q20 "Foo (2)**" loses a bracketed number and two asterisks; FALSE
       POSITIVE q18 "A*B Holdings - Class A Units" keeps the asterisk inside the name; q7 "Foo - Mezzanine
@@ -213,7 +218,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '2' as cik, date '2026-03-31' as report_date, true as is_published,
                  'one_row' as placement_status, ri as row_index, 1 as table_index
           from (values ('q1', 5), ('q2', 6), ('q3', 7), ('q4', 8), ('q5', 9), ('q6', 10), ('q7', 11), ('q8', 12), ('q9', 13),
-                       ('q10', 14), ('q11', 15), ('q12', 16), ('q13', 17), ('q14', 18), ('q15', 19), ('q16', 20), ('q17', 21), ('q18', 22), ('q19', 23), ('q20', 24)) t(ctx, ri)
+                       ('q10', 14), ('q11', 15), ('q12', 16), ('q13', 17), ('q14', 18), ('q15', 19), ('q16', 20), ('q17', 21), ('q18', 22), ('q19', 23), ('q20', 24), ('q21', 25)) t(ctx, ri)
       - input: ref('int_page_schedule')
         format: sql
         rows: |
@@ -241,7 +246,8 @@ unit_tests:
             (15, 'Foo (Bar - Class A) Units'), (16, 'Foo - Class A Units)'), (17, 'Foo (Bar - Common Cause Inc.)'),
             (18, 'Foo (Bar - Mezzanine Tranche)'), (19, 'AGI Group Holdings LP - A2 Units Emerald JV LP'),
             (20, 'Foo (Bar) - Class A Units'),
-            (21, 'Foo (fka Bar Inc.)*'), (22, 'A*B Holdings - Class A Units'), (23, 'Foo - Class A Units*'), (24, 'Foo (2)**')
+            (21, 'Foo (fka Bar Inc.)*'), (22, 'A*B Holdings - Class A Units'), (23, 'Foo - Class A Units*'), (24, 'Foo (2)**'),
+            (25, 'Foo (Bar - Series A (Voting) Units)')
           ) t(ri, txt)
       - input: ref('int_position_heading')
         format: sql
@@ -265,6 +271,7 @@ unit_tests:
         - {context_id: q18, issuer_text: "A*B Holdings", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
         - {context_id: q19, issuer_text: "Foo", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
         - {context_id: q20, issuer_text: "Foo", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2, bracket_moved: false}
+        - {context_id: q21, issuer_text: "Foo (Bar", instrument_text: "Series A (Voting) Units)", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
         - {context_id: q7, issuer_text: "Foo - Mezzanine Tranche", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche", cell_has_separator: true, rule_id: r2, bracket_moved: false}
         - {context_id: q8, issuer_text: "Box, LLC - (BP Alpha, L.P.)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
         - {context_id: q9, issuer_text: "720 East CLO V Ltd", instrument_text: "Class E", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
