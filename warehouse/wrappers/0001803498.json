@@ -3048,6 +3048,2054 @@
       "valid_from": "2025-09-30",
       "valid_to": "2025-09-30",
       "evidence": "The 2024-09-30 signature with the last column headed as a percentage of partners' capital: one table, one position, 2025-09-30 (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "cashandcashequivalents",
+        "text_printed": "Cash and Cash Equivalents",
+        "category": "cash",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equity",
+        "text_printed": "Equity",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equity-controlled/affiliated",
+        "text_printed": "Equity - controlled/affiliated",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Class plus affiliation: the affiliation phrase states no class."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equity-controlled/affiliated(excludinginvestmentsinjointventures)",
+        "text_printed": "Equity - controlled/affiliated (excluding Investments in Joint Ventures)",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "The joint venture phrase is an exclusion; it states no class."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equity-non-controlled/affiliated",
+        "text_printed": "Equity - non-controlled/affiliated",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equity-non-controlled/non-affiliated",
+        "text_printed": "Equity - non-controlled/non-affiliated",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equityandother",
+        "text_printed": "Equity and other",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Controller ruling 9: equity_unspecified; a preferred / common / warrant cell refines it (ruling 8)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equityandother-controlled/affiliated(excludinginvestmentsinjointventures)",
+        "text_printed": "Equity and other - controlled/affiliated (excluding Investments in Joint Ventures)",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Ruling 9. The joint venture phrase is an exclusion."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equityandother-non-controlled/affiliated",
+        "text_printed": "Equity and other - non-controlled/affiliated",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Ruling 9."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "equityandother-non-controlled/non-affiliated",
+        "text_printed": "Equity and other - non-controlled/non-affiliated",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Ruling 9."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstlien",
+        "text_printed": "First Lien",
+        "category": "",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "category debt_unspecified (it names a debt class: ruling 5 definition)",
+        "note": "Lien only, as C2 section 5 states for a heading that states a lien and no category; the cell decides the category. One quarter (2025-03-31)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstliendebt",
+        "text_printed": "First Lien Debt",
+        "category": "debt_unspecified",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Says debt without loan / bond / note (ruling 5)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstliendebt-controlled/affiliated",
+        "text_printed": "First Lien Debt - controlled/affiliated",
+        "category": "debt_unspecified",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstliendebt-controlled/affiliated(excludinginvestmentsinjointventures)",
+        "text_printed": "First Lien Debt - controlled/affiliated (excluding Investments in Joint Ventures)",
+        "category": "debt_unspecified",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "The joint venture phrase is an exclusion."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstliendebt-non-controlled/affiliated",
+        "text_printed": "First Lien Debt - non-controlled/affiliated",
+        "category": "debt_unspecified",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "firstliendebt-non-controlled/non-affiliated",
+        "text_printed": "First Lien Debt - non-controlled/non-affiliated",
+        "category": "debt_unspecified",
+        "lien": "first_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "investmentinjointventure",
+        "text_printed": "Investment in Joint Venture",
+        "category": "fund_interest",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "The page says joint venture (ruling 1)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "investments-controlled/affiliated(excludinginvestmentsinjointventures",
+        "text_printed": "Investments - controlled/affiliated (excluding investments in joint ventures",
+        "category": "",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": true,
+        "unsure_other": "",
+        "note": "An affiliation group; the joint venture phrase is an exclusion. Bracket not closed as printed (a separate key)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "investments-controlled/affiliated(excludinginvestmentsinjointventures)",
+        "text_printed": "Investments - controlled/affiliated (excluding Investments in Joint Ventures)",
+        "category": "",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": true,
+        "unsure_other": "",
+        "note": "An affiliation group; the joint venture phrase is an exclusion."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "investmentsinjointventures",
+        "text_printed": "Investments in Joint Ventures",
+        "category": "fund_interest",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "The page says joint venture (ruling 1)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "secondlien",
+        "text_printed": "Second Lien",
+        "category": "",
+        "lien": "second_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "category debt_unspecified (it names a debt class: ruling 5 definition)",
+        "note": "Lien only, as C2 section 5 states; the cell decides the category. One quarter (2025-03-31)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "secondliendebt",
+        "text_printed": "Second Lien Debt",
+        "category": "debt_unspecified",
+        "lien": "second_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "secondliendebt-controlled/affiliated",
+        "text_printed": "Second Lien Debt - controlled/affiliated",
+        "category": "debt_unspecified",
+        "lien": "second_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "secondliendebt-non-controlled/non-affiliated",
+        "text_printed": "Second Lien Debt - non-controlled/non-affiliated",
+        "category": "debt_unspecified",
+        "lien": "second_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "secondliendebt-non-controlled/non-affiliated0",
+        "text_printed": "Second Lien Debt - non-controlled/non-affiliated (continued0",
+        "category": "debt_unspecified",
+        "lien": "second_lien",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A typo of '(continued)': the heading key keeps the '0', so it is its own text."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "structuredfinanceobligations",
+        "text_printed": "Structured Finance Obligations",
+        "category": "structured_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Does not say debt or equity tranche."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "structuredfinanceobligations-debtinstruments",
+        "text_printed": "Structured Finance Obligations - Debt Instruments",
+        "category": "structured_debt",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "structuredfinanceobligations-debtinstruments-non-controlled/non-affiliated",
+        "text_printed": "Structured Finance Obligations - Debt Instruments - non-controlled/non-affiliated",
+        "category": "structured_debt",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "structuredfinanceobligations-equityinstruments-non-controlled/non-affiliated",
+        "text_printed": "Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated",
+        "category": "structured_equity",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "structuredfinanceobligations-non-controlled/non-affiliated",
+        "text_printed": "Structured Finance Obligations - non-controlled/non-affiliated",
+        "category": "structured_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "unsecureddebt",
+        "text_printed": "Unsecured Debt",
+        "category": "debt_unspecified",
+        "lien": "unsecured",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "heading",
+        "text": "unsecureddebt-non-controlled/non-affiliated",
+        "text_printed": "Unsecured Debt - non-controlled/non-affiliated",
+        "category": "debt_unspecified",
+        "lien": "unsecured",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "Also printed as 'Unsecured Debt- non-...': the key has no spaces, so both spellings are one text."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "(bp alpha holdings, l.p.) - class c preferred units",
+        "text_printed": "(BP Alpha Holdings, L.P.) - Class C Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "The cell keeps an issuer fragment the cut left in it; the class words are plain."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a-1 common units",
+        "text_printed": "A-1 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a-1 units",
+        "text_printed": "A-1 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a-2 common units",
+        "text_printed": "A-2 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a-7 units",
+        "text_printed": "A-7 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a-8 units",
+        "text_printed": "A-8 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "a2 units",
+        "text_printed": "A2 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "additional vehicle units",
+        "text_printed": "Additional Vehicle Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "category fund_interest (the text says vehicle)",
+        "note": "Units of a co-investment vehicle: that the issuer is a vehicle is the issuer kind. Less specific value taken."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "blocker note",
+        "text_printed": "Blocker Note",
+        "category": "debt_security",
+        "lien": "",
+        "instrument_type": "bond_or_note",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "category equity_unspecified (printed in the equity section; a blocker note may be the equity route)",
+        "note": "Says note. Under an equity heading this will be a listed disagreement in C4."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "blocker units",
+        "text_printed": "Blocker Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a common shares",
+        "text_printed": "Class A Common Shares",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a common stock",
+        "text_printed": "Class A Common Stock",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a common units",
+        "text_printed": "Class A Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a convertible preferred units",
+        "text_printed": "Class A Convertible Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a preferred shares",
+        "text_printed": "Class A Preferred Shares",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a preferred units",
+        "text_printed": "Class A Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a shares",
+        "text_printed": "Class A Shares",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a units",
+        "text_printed": "Class A Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-1 common units",
+        "text_printed": "Class A-1 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-2 common units",
+        "text_printed": "Class A-2 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-2 units",
+        "text_printed": "Class A-2 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-3 units",
+        "text_printed": "Class A-3 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-7 common units",
+        "text_printed": "Class A-7 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class a-8 common units",
+        "text_printed": "Class A-8 Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class additional a common units",
+        "text_printed": "Class Additional A Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class additional a units",
+        "text_printed": "Class Additional A Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class additional b common units",
+        "text_printed": "Class Additional B Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class additional b units",
+        "text_printed": "Class Additional B Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class b common units",
+        "text_printed": "Class B Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class b preferred units",
+        "text_printed": "Class B Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class b units",
+        "text_printed": "Class B Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class c common units",
+        "text_printed": "Class C Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class c preferred units",
+        "text_printed": "Class C Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class c shares",
+        "text_printed": "Class C Shares",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class c units",
+        "text_printed": "Class C Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class d",
+        "text_printed": "Class D",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter: a CLO tranche only under a structured-finance heading (ruling 3); elsewhere it states nothing. The heading gives the category."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class dr",
+        "text_printed": "Class DR",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter (refinanced tranche); clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class dr4",
+        "text_printed": "Class DR4",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e",
+        "text_printed": "Class E",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e1",
+        "text_printed": "Class E1",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e1r",
+        "text_printed": "Class E1R",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e1r2",
+        "text_printed": "Class E1R2",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e1r3",
+        "text_printed": "Class E1R3",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e2",
+        "text_printed": "Class E2",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e2r",
+        "text_printed": "Class E2R",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class e2r2",
+        "text_printed": "Class E2R2",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class er",
+        "text_printed": "Class ER",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class er2",
+        "text_printed": "Class ER2",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class err",
+        "text_printed": "Class ERR",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class f",
+        "text_printed": "Class F",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class fr",
+        "text_printed": "Class FR",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter; clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class i",
+        "text_printed": "Class I",
+        "category": "",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": true,
+        "unsure_other": "",
+        "note": "A share-class letter (printed under the cash heading: money market fund classes). States no class by itself."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class l common units",
+        "text_printed": "Class L Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class m",
+        "text_printed": "Class M",
+        "category": "",
+        "lien": "",
+        "instrument_type": "clo_tranche",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "A bare class letter (printed under the structured equity heading); clo_tranche only under a structured-finance heading."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "class z units",
+        "text_printed": "Class Z Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "common equity",
+        "text_printed": "Common Equity",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "No form printed."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "common equity class a units",
+        "text_printed": "Common Equity Class A Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "common shares",
+        "text_printed": "Common Shares",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "common stock",
+        "text_printed": "Common Stock",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "common units",
+        "text_printed": "Common Units",
+        "category": "common_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "gp units",
+        "text_printed": "GP Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "General partner units."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "investor class",
+        "text_printed": "Investor Class",
+        "category": "",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": true,
+        "unsure_other": "",
+        "note": "A share-class name (money market fund class under the cash heading). States no class by itself."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "llc interest",
+        "text_printed": "LLC Interest",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "LLC interest: category as printed (ruling 1)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "llc units",
+        "text_printed": "LLC Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "lp interest",
+        "text_printed": "LP Interest",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "LP interest: category as printed (ruling 1); fund_interest only where a heading says joint venture or fund."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "lp interests",
+        "text_printed": "LP Interests",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "LP interest: category as printed (ruling 1)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "membership interest",
+        "text_printed": "Membership Interest",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "perpetual preferred stock",
+        "text_printed": "Perpetual Preferred Stock",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "preferred equity",
+        "text_printed": "Preferred Equity",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "No form printed."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "preferred interest",
+        "text_printed": "Preferred Interest",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": "C2 section 5."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "preferred interests",
+        "text_printed": "Preferred Interests",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "preferred shares",
+        "text_printed": "Preferred Shares",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "premier class",
+        "text_printed": "Premier Class",
+        "category": "",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": true,
+        "unsure_other": "",
+        "note": "A share-class name (money market fund class under the cash heading). States no class by itself."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "royalty equity",
+        "text_printed": "Royalty Equity",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "type other (a royalty interest)",
+        "note": "Says equity; the form is not one of the list's."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "senior preferred interest",
+        "text_printed": "Senior Preferred Interest",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "senior preferred interests",
+        "text_printed": "Senior Preferred Interests",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "lp_or_llc_interest",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "series a preferred shares",
+        "text_printed": "Series A Preferred Shares",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "series a preferred units",
+        "text_printed": "Series A Preferred Units",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "series a-1 preferred shares",
+        "text_printed": "Series A-1 Preferred Shares",
+        "category": "preferred_equity",
+        "lien": "",
+        "instrument_type": "shares",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "series a-1 units",
+        "text_printed": "Series A-1 Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "subordinated notes",
+        "text_printed": "Subordinated Notes",
+        "category": "",
+        "lien": "",
+        "instrument_type": "bond_or_note",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "category debt_security, lien subordinated (the cell as printed, C2 section 5)",
+        "note": "Printed only under the structured equity heading: CLO equity printed as subordinated notes. The heading gives the category; 'subordinated' here is the tranche, not a lien. Outside a structured heading it states nothing (none today)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "units",
+        "text_printed": "Units",
+        "category": "",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [
+          "structured_debt",
+          "structured_equity",
+          "structured_unspecified"
+        ],
+        "states_no_class": false,
+        "unsure_other": "category equity_unspecified (units are an equity form)",
+        "note": "Printed only under the structured equity heading (CLO equity units). The heading gives the category; outside a structured heading it states nothing (none today)."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "vehicle units",
+        "text_printed": "Vehicle Units",
+        "category": "equity_unspecified",
+        "lien": "",
+        "instrument_type": "units",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "category fund_interest (the text says vehicle)",
+        "note": "Units of a co-investment vehicle: that the issuer is a vehicle is the issuer kind. Less specific value taken."
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {
+        "source": "instrument_text",
+        "text": "warrants",
+        "text_printed": "Warrants",
+        "category": "warrant",
+        "lien": "",
+        "instrument_type": "warrant",
+        "under_category": [],
+        "states_no_class": false,
+        "unsure_other": "",
+        "note": ""
+      },
+      "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     }
   ]
 }
