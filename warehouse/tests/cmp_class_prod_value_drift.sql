@@ -5,6 +5,9 @@
 -- re-measured; a silent drift would let a roll-up target name a value production no longer uses, or miss a new one.
 -- Reads a mart, so it is not built in the CI fixture (like the cmp_ tests). Counts (rows_measured) are not compared:
 -- they move with every production build.
+-- Task C3 (controller ruling 7): severity warn. Production can change independently of this branch and must not stop the build;
+-- a warning here means re-measure the seed and re-check the roll-up targets (class_rollup_target_in_prod_set stays an error).
+{{ config(severity='warn', warn_if='>0') }}
 with prod as (
     select distinct field, coalesce(nullif(trim(value), ''), '(empty)') as value
     from (

@@ -47,6 +47,12 @@
       },
       "valid_from": "2026-01-01",
       "evidence": "Fixture (text slice L task L10): the schedule prints the company in the Industry/Company column (empty on a later line of the same company, carried from the row above that has facts; a heading row gives nothing) and the instrument in Investment type. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "first lien secured debt - term loan", "text_printed": "First Lien Secured Debt - Term Loan", "category": "loan", "lien": "first_lien", "instrument_type": "term_loan", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3): a class_text rule. 'First Lien Secured Debt - Revolver' is left with no rule on purpose: it is the fixture's one unmapped text (ceiling 1 for this fund in run_fixture_build.py). Invented; not accepted by a check."
     }
   ]
 }

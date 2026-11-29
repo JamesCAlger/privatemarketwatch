@@ -676,6 +676,11 @@ seeds:
       left empty for that text and the other page source decides (the class heading, owner answer 1), or the text stays
       listed as undecided. A C3 rule may depend on the category read from the heading. The lists define meanings; they
       do not make every text decidable alone.
+      Column parent (task C3, controller ruling 8): the three unspecified categories are parents. debt_unspecified is the
+      parent of loan and debt_security; equity_unspecified of common_equity, preferred_equity and warrant;
+      structured_unspecified of structured_debt and structured_equity. Empty for the parents and for values with none.
+      Where a heading gives the parent and the cell one of its children, task C4 publishes the cell's value and counts it
+      as agreement. Nothing reads the column yet.
     config:
       column_types:
         value: varchar
@@ -683,6 +688,7 @@ seeds:
         printed_example: varchar
         sort_order: integer
         takes_lien: boolean
+        parent: varchar
     columns:
       - name: value
         data_tests: [unique, not_null]
@@ -692,6 +698,8 @@ seeds:
         data_tests: [unique, not_null]
       - name: takes_lien
         data_tests: [not_null]
+      - name: parent
+        description: The parent category (a value of this list), or empty. Test class_category_parent_in_list.
   - name: class_lien
     description: >
       Text slice C task C2 (2026-11-29): the global value list of the field lien, as printed. No value means the text
@@ -783,3 +791,17 @@ seeds:
                          'index_classification']
       - name: reason
         data_tests: [not_null]
+  - name: class_screen_word
+    description: >
+      Text slice C task C3 (2026-11-29): the class screen words. Used ONLY to list heading texts above a published position
+      that hold one of these words as a whole word and have no class_text rule (int_class_text_screen, test
+      class_text_screen_fund_ceiling), never to assign a value. Plurals are rows of their own (the match is a whole word).
+      Same for every fund; no fund appears here. A heading that states no class but holds one of these words (an industry
+      such as "Equity Real Estate Investment Trusts") is given an explicit states_no_class rule with a note.
+    config:
+      column_types:
+        word: varchar
+        note: varchar
+    columns:
+      - name: word
+        data_tests: [unique, not_null]

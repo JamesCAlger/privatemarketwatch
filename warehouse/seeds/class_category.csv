@@ -1,15 +1,15 @@
-value,definition,printed_example,sort_order,takes_lien
-loan,"The page says loan (term loan, revolver, delayed draw loan, loan facility).",First lien senior secured loan,1,true
-debt_security,"A bond, note or certificate that is not a loan.",Unsecured notes,2,true
-debt_unspecified,"The page says debt, or names a debt class, without saying loan, bond or note.",First Lien Debt,3,true
-structured_debt,"A debt tranche of a CLO or other securitisation, where the page says structured finance and debt.",Structured Finance Obligations - Debt Instruments,4,false
-structured_equity,"The equity tranche of a CLO or other securitisation, where the page says structured finance and equity (a cell ""Subordinated Notes"" alone does not say it).",Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,5,false
-structured_unspecified,"A CLO or securitisation investment where the page does not say debt or equity tranche.",Structured Finance Investments,6,false
-preferred_equity,"Preferred or preference stock, units or interests.",Series A preferred stock,7,false
-common_equity,"Common or ordinary stock, units or interests.",Common stock,8,false
-equity_unspecified,"The page says equity, units, shares or interests, but not common, ordinary or preferred.",Class A Units,9,false
-warrant,A right to buy shares or units of a company.,Warrant to purchase shares of common stock,10,false
-fund_interest,"An interest the page itself calls a fund, joint venture or investment vehicle; whether the issuer is a fund is the issuer kind, not this.",Investments in Joint Ventures,11,false
-derivative,"A swap, forward, option or other derivative contract.",,12,false
-cash,Cash or a cash equivalent.,Cash and Cash Equivalents,13,false
-other,"An instrument the page names that is none of the above.",Participation rights,14,false
+value,definition,printed_example,sort_order,takes_lien,parent
+loan,"The page says loan (term loan, revolver, delayed draw loan, loan facility).",First lien senior secured loan,1,true,debt_unspecified
+debt_security,"A bond, note or certificate that is not a loan.",Unsecured notes,2,true,debt_unspecified
+debt_unspecified,"The page says debt, or names a debt class, without saying loan, bond or note.",First Lien Debt,3,true,
+structured_debt,"A debt tranche of a CLO or other securitisation, where the page says structured finance and debt.",Structured Finance Obligations - Debt Instruments,4,false,structured_unspecified
+structured_equity,"The equity tranche of a CLO or other securitisation, where the page says structured finance and equity (a cell ""Subordinated Notes"" alone does not say it).",Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,5,false,structured_unspecified
+structured_unspecified,"A CLO or securitisation investment where the page does not say debt or equity tranche.",Structured Finance Investments,6,false,
+preferred_equity,"Preferred or preference stock, units or interests.",Series A preferred stock,7,false,equity_unspecified
+common_equity,"Common or ordinary stock, units or interests.",Common stock,8,false,equity_unspecified
+equity_unspecified,"The page says equity, units, shares or interests, but not common, ordinary or preferred.",Class A Units,9,false,
+warrant,A right to buy shares or units of a company.,Warrant to purchase shares of common stock,10,false,equity_unspecified
+fund_interest,"An interest the page itself calls a fund, joint venture or investment vehicle; whether the issuer is a fund is the issuer kind, not this.",Investments in Joint Ventures,11,false,
+derivative,"A swap, forward, option or other derivative contract.",,12,false,
+cash,Cash or a cash equivalent.,Cash and Cash Equivalents,13,false,
+other,"An instrument the page names that is none of the above.",Participation rights,14,false,

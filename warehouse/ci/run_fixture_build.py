@@ -177,6 +177,10 @@ def main(argv=None):
         # L11 part B: the fixture's two (c-27, a correction supplies its fair value; c-91, an added row) are placed on their printed rows
         # after corrections (int_name_corrected_page_cell), so 2 -> 0
         "name_no_page_row_max": {"0000000001": 0},
+        # text slice C task C3: published instrument texts with no class_text rule (tests/class_text_unmapped_fund_ceiling.sql). The
+        # fixture's third fund leaves 'First Lien Secured Debt - Revolver' unmapped on purpose, so the ceiling test runs on a real
+        # unmapped text; the project's var (the five funds, all 0) is replaced by this one.
+        "class_text_unmapped_max": {"0000000003": 1},
     })
     common = ["--profiles-dir", ".", "--target", "ci", "--target-path", work / "target", "--log-path", work / "logs",
               "--vars", dbt_vars, "--no-version-check"]

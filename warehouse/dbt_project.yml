@@ -251,6 +251,14 @@ vars:
   name_no_page_row_max:
     '0001287750': 0
     '0001837532': 0
+  # Text slice C task C3 (2026-11-29): the class vocabulary ceilings, keyed by cik; a fund with no key has ceiling 0.
+  # class_text_unmapped_max: published texts with no class_text rule in force, or with overlapping rules
+  #   (tests/class_text_unmapped_fund_ceiling.sql). Measured after the C3 mapping: 0 in all five funds.
+  # class_text_dead_max: rules that match no published text in their dates (tests/class_text_dead_rule.sql). Measured 0.
+  # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
+  class_text_unmapped_max: {}
+  class_text_dead_max: {}
+  class_text_screen_max: {}
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
