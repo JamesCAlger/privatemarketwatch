@@ -168,3 +168,19 @@ in an issuer name); `structured_credit_mapping`; `old_wrong` (HPS "L.P. Interest
   layer's value and production's differ.
 - Questions 4 to 8 run on the recommendation until the owner says otherwise. The paid run of task C7 is confirmed
   with the owner before it starts.
+
+## Change of 2026-11-29 (owner, in session): task C6 leaves this slice
+
+- Task C6 (fund-level totals) is removed from slice C. The totals and subtotals work becomes its own slice, to be
+  planned with the owner. State of that discussion, the measurements behind it and the open questions:
+  `2026-11-29-totals-slice-discussion.md`.
+- Slice C finishes without it. Limit recorded: for the two funds whose class comes from the instrument cell alone,
+  nothing independent tests the class until the totals slice exists.
+- The grade rule in "Method" that a class is `checked` where "the totals check passes" does not apply in this slice:
+  a value is `checked` only where two page sources state the same value (ledger ruling 15).
+- Tasks C7 to C12 do not depend on C6. Task C7 (the paid LLM run) still waits for the owner's go.
+- Other changes made during the build, each a controller ruling in the ledger and in the baseline
+  `baseline_text_class_2026-11-29.md`: there is no `class_heading` rule kind (class is read from a heading's text at
+  any level); the vocabulary gained the field `issuer_kind`; the three "unspecified" categories are parents that a
+  more specific cell refines; a superseded section heading gives no field; the label fills a field only where the
+  page states nothing and the label does not contradict the page's category; the position model is `int_class_position`.

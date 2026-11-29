@@ -1349,3 +1349,25 @@ tail with an inner bracket (M2; 0 in the data). The 2 Apollo labels with no spac
 rate text stay (M11). M6 (fixture `no_page_row` end to end) skipped.
 - Fix round 1 test lines: full build `PASS=1431 WARN=138 ERROR=0 TOTAL=1569`; `warehouse/pytests` 390 passed; CI fixture `PASS=995 WARN=5 ERROR=0 TOTAL=1000`, unit step `PASS=107`, second build `PASS=66`, two name finding ids identical.
 - Fewer findings after ruling 38 means fewer comparisons, not more agreement. Consistency, not correctness; no page was read by a person.
+
+## Text slice C (class, lien, type): IN PROGRESS, 2026-11-29 - pointer only
+
+Branch `warehouse-text-slice-c` (off `dev` at `9f5156a0`), local, not pushed. Plan and its change notes:
+`2026-11-29-text-slice-c-plan.md`. Account of every task so far (C0 to C5, C8 when it lands), with counts, queries and
+"what this cannot show": `baseline_text_class_2026-11-29.md`. This section is a pointer; the full state is written at
+task C12.
+
+- Built and reviewed: C0 (measurements), C1 (N1 to N3 block the build), C2 (value lists and roll-up, seeds
+  `class_*`), C3 (the vocabulary, 459 `class_text` rules in the wrapper copies, loader version 14), C4 (the read:
+  `int_text_class_*`, `int_class_position`), C5 (freshness list).
+- For the owner to read: `c2_value_lists.md` (lists and 16 choices), `c3_class_vocabulary.csv` with
+  `c3_class_vocabulary.md` (every mapping, production beside it, 20 unsure lines), `c4_*.csv` (differences held),
+  `c5_class_freshness.csv`.
+- Taken out of the slice by the owner (2026-11-29): the totals check (task C6). State of that discussion:
+  `2026-11-29-totals-slice-discussion.md`.
+- Waiting for the owner: the paid LLM run of task C7 (ceiling 5 USD); whether an LP or equity interest inside a joint
+  venture section agrees with "fund interest" (22 held positions and 126 listed sub-section headings); the 16 choices
+  of `c2_value_lists.md`; the read of the vocabulary sheet.
+- Found in the page models, not fixed (baseline section C4): a heading row that carries tagged facts is not taken as a
+  heading (one fund, one quarter, 135 positions); an earlier section heading is kept above the one that replaced it
+  (BCRED 272 positions, HPS 124).
