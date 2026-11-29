@@ -63,3 +63,15 @@ where not exists (select 1 from {{ ref('int_text_class_constraint') }}
 union all
 select '0000000001', '-', 'finding', 'class constraint findings are not two'
 where (select count(*) from {{ ref('int_text_class_constraint_finding') }} where cik = '0000000001') <> 2
+union all
+-- text slice C task C9: c-31's principal is a candidate of rule no_principal_on_equity (to be emptied), and with the sign-off seed empty
+-- int_field_classed does not apply it: the published principal stays the corrected one
+select '0000000001', 'c-31', 'principal_amount', 'no candidate of no_principal_on_equity on the principal'
+where not exists (select 1 from {{ ref('int_class_value_candidate') }}
+                  where cik = '0000000001' and context_id = 'c-31' and field = 'principal_amount' and rule_name = 'no_principal_on_equity'
+                    and value_before is not null and value_after is null)
+union all
+select '0000000001', 'c-31', 'principal_amount', 'candidate applied or value changed without a signature'
+where not exists (select 1 from {{ ref('int_field_classed') }}
+                  where cik = '0000000001' and context_id = 'c-31' and field = 'principal_amount' and not applied
+                    and reason = 'candidate_not_signed' and value is not distinct from value_before and value is not null)

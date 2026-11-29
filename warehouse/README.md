@@ -514,11 +514,14 @@ finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
 | `int_class_corrected_page` | per position and field | The same read after corrections: positions a correction made published (`corrected_page`: cell, label, cash flag; no heading) and positions whose instrument text a correction changed (`corrected_text`: the corrected cell with the read's headings) |
 | `int_class_corrected_heading_rule` | per position | Positions read without headings whose filing has class-stating heading rules (test warns above 0, ruling 22) |
 | `int_class_position` | per position published after corrections | The four fields, `read_by` (read, corrected_page, corrected_text), `issuer_kind_from`, production's six fields from `int_class_rollup_resolved`, `rollup_status` |
+| `int_class_value_candidate` | per published position, field and candidate change | Task C9: the published numbers that depend on the class, as candidates (R1a to R1d no principal on equity or fund, R2a and R2b the withheld PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no principal on structured equity). Rules are seed `class_value_rule`; `value_before` (corrected) and `value_after`; `class_basis` page, label_only, unsure_rule. Owner lists `docs/c9_*.csv`, sign-off page `docs/c9_owner_sign_off.md` |
+| `int_field_classed` | per row of `int_field_corrected` | Task C9: the corrected value with a candidate applied ONLY where its rule key is in seed `class_value_rule_signed`. The seed is empty (2026-11-29): nothing is applied, `value` equals the corrected value everywhere (two error tests). Nothing reads it yet; `cmp_amount`, `cmp_rate` and `cmp_row_set` would have to read it once a rule is signed |
 
-The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule` and
-`int_class_position` sit on the corrected side (pytest `test_text_models_no_production.py`; no `int_text_` model is on the corrected
+The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule`,
+`int_class_position`, `int_class_value_candidate` and `int_field_classed` sit on the corrected side (pytest `test_text_models_no_production.py`; no `int_text_` model is on the corrected
 side). Tests and ceilings: baseline section C4; vars `class_no_category_max`, `class_held_max`, `class_no_value_max`,
-`class_rollup_incomplete_max`, `class_freshness_max` (C5), `class_constraint_fail_max` (C8). Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
+`class_rollup_incomplete_max`, `class_freshness_max` (C5), `class_constraint_fail_max` (C8), `class_value_candidate_max` (C9). To apply a
+C9 rule: add its key to `seeds/class_value_rule_signed.csv` only on the owner's word, with the HANDOFF line. Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
 `c4_class_label_differs.csv`, `c4_class_superseded_sections.csv`, `c5_class_freshness.csv` (unique-key rows only), `c8_class_constraint_failures.csv`. Agreement is consistency between texts the same filer typed.
 
 ## Where this work lives (since 2026-11-23)

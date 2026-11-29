@@ -1568,3 +1568,241 @@ The seed validity test now also checks `except_category`, `pass_note_facts` and 
 Minor review items (one line each, in the report).
 
 Test lines (C8 fix round 1): full build PASS=1590 WARN=138 ERROR=0 TOTAL=1728 (unchanged: the new constraints are seed rows, no node added); warehouse/pytests 438 passed; CI fixture (new empty folder) build PASS=1151 WARN=6 ERROR=0 TOTAL=1157, unit PASS=115, constraint finding ids identical across two builds.
+
+## C9. Class-dependent values: the candidate lists, and a gate that applies nothing until the owner signs
+
+Built: seed `class_value_rule` (17 rows: rule key, rule, field, effect, the family or category it applies to, an excepted category, the
+condition, a precedence, a plain definition, the decision it comes from); seed `class_value_rule_signed` (rule key, signed_by, signed_on,
+note: header only, NO rows); model `int_class_value_candidate` (one row per published position, field and candidate change; corrected side:
+reads `int_field_corrected`, `int_class_position`, `class_category`, `int_class_text_rule`, `stg_reading_rule`, `int_text_rate_read`); model
+`int_field_classed` (one row per row of `int_field_corrected`: the corrected value, with a candidate applied only where its rule key is
+signed). Nothing downstream reads `int_field_classed`. No class word, fund name or CIK is in either model: categories and families come from
+the seeds. Owner lists `docs/c9_r1_principal_on_equity.csv` (43 groups), `c9_r2_pik_only.csv` (50), `c9_r3_preferred_dividend.csv` (82),
+`c9_r4_structured_equity.csv` (2); sign-off page `docs/c9_owner_sign_off.md`.
+
+Rules (each a candidate; sub-rules of one rule are exclusive by precedence; the four rules never compete for one field of one position):
+
+| Key | Rule | Field(s), effect | Applies to | Condition |
+|---|---|---|---|---|
+| R1a | no_principal_on_equity | principal, dollar principal: empty | family equity or fund | non-zero principal equal to the share count |
+| R1b | no_principal_on_equity | same | category preferred_equity | non-zero principal and a rate or spread on the row |
+| R1c | no_principal_on_equity | same | family equity or fund | non-zero principal moved from a share count by `par_tagged_as_units` |
+| R1d | no_principal_on_equity | same | family equity or fund | any other non-zero principal |
+| R2a | pik_only_rate_needs_debt | interest_rate := PIK rate; interest_rate_cash := 0 | family debt | PIK-only reading withheld, no printed reference rate, fund declares `pik_only_is_coupon` |
+| R2b | pik_only_rate_needs_debt | spread := PIK rate | family debt | PIK-only reading withheld, a printed reference rate, fund declares `pik_only_is_margin` |
+| R3a | preferred_dividend_rate | interest_rate := PIK rate; interest_rate_cash := 0 | category preferred_equity | as R2a's condition |
+| R3b | preferred_dividend_rate | same | family equity or fund, not preferred | as R2a's condition |
+| R4 | structured_equity_amount | principal, dollar principal: empty | category structured_equity | non-zero principal |
+
+"PIK-only reading withheld": the corrected `interest_rate` is `unresolved` with reason `text_not_read` and the corrected PIK rate is above
+zero. "A rate on the row": a corrected interest_rate, cash leg, PIK rate or spread, or a rate or spread of the text read (as K3).
+
+### Counts per rule and sub-rule (`q_c9_3_counts.sql`; positions over all quarters, 2022-09-30 to 2026-09-30; latest = the fund's latest quarter with a published position; fair value corrected, millions)
+
+| Key | Positions | By fund | Latest quarter positions | Latest fair value | class_basis not page |
+|---|---:|---|---:|---:|---|
+| R1a | 34 | Blue Owl 31, Apollo 3 | 0 | 0 | 0 |
+| R1b | 52 | BCRED 24, Blue Owl 23, HPS 5 | 2 | 35.0 (BCRED) | 0 |
+| R1c | 17 | HPS 16, Blue Owl 1 | 1 | 184.8 (HPS) | 0 |
+| R1d | 99 | Blue Owl 73, HPS 21, Apollo 5 | 29 | 1,660.4 (Blue Owl 1,611.6, Apollo 48.8) | 1 unsure_rule (Apollo) |
+| R2a | 504 | Ares 304, Blue Owl 75, Apollo 63, HPS 62 | 32 | 1,185.8 | 13 unsure_rule (Ares) |
+| R2b | 303 | Blue Owl 215, HPS 88 | 26 | 578.4 | 0 |
+| R3a | 834 | Ares 716, Blue Owl 118 | 60 | 2,470.2 | 0 |
+| R3b | 214 | Ares 181, HPS 18, Blue Owl 15 | 12 | 103.9 | 0 |
+| R4 | 259 | BCRED 259 | 48 | 263.1 | 0 |
+
+Candidate rows: two per position for R1, R2a, R3 and R4 (both fields), one for R2b; 4,329 in all. `label_only`: 0 rows. R1 in all: 202
+positions, equal to C8's 202 K4 failures (K4 reads the read side before corrections; R1 the class after corrections and the corrected
+numbers; the count agrees). Latest-quarter R1 positions (BCRED 2, Blue Owl 28, Apollo 1, HPS 1) equal C8's latest-quarter K4 counts.
+
+### How the 166 of D17 fall across R1a to R1d (`q_c9_4_d17_across_r1.sql`)
+
+| Sub-rule | Positions | By fund and cmp detail |
+|---|---:|---|
+| R1a | 33 | Blue Owl 30, Apollo 3 (all `unverified_unit_count_read_as_principal`) |
+| R1b | 52 | BCRED 24, Blue Owl 15, HPS 5 (`par_tagged_loan_test_stand_in`); Blue Owl 8 (`unverified_unit_count`) |
+| R1c | 15 | HPS 14, Blue Owl 1 (`par_tagged_loan_test_stand_in`) |
+| R1d | 62 | Blue Owl 44, HPS 14, Apollo 4 (`unverified_unit_count`) |
+| none | 4 | Blue Owl: a tagged zero principal (3 preferred_equity, 1 equity_unspecified), as C8's `zero_principal` |
+
+Under the brief's own definition of R1c ("one of the 166 and not R1a or R1b"), R1c would be 77 (15 + 62) and R1d the 40 positions outside the
+166 (Blue Owl 30, HPS 9, Apollo 1, C8's count). See ruling 1 below for why the model does not use that definition.
+
+### The four row groups of section 6 against the candidates (`q_c9_6_groups_across_rules.sql`)
+
+- D17 166: as above (R3 also lists 18 R1b and 18 R1c/R1d positions for their PIK rate: R1b+R3a 18, R1c+R3b 15, R1d+R3b 3).
+- PIK-only 406: all 406 are R2a (302 loan, 70 debt_unspecified, 34 debt_security).
+- Ares 893: R3a 664, R3b 170 (138 equity_unspecified, 32 common_equity), R2a 12 (the read says loan), none 47. The 47 (`q_c9_7_g3_none.sql`):
+  46 carry a tagged spread as well as a PIK rate (so the row is not PIK-only and the withheld reading does not apply; its all-in rate is
+  `absent`, `no_fact`), 1 has no PIK tag (the PIK is only printed).
+- BCRED 14 "Units": all 14 are R4.
+
+### Coverage of the withheld PIK-only rows (`q_c9_14_pik_only_coverage.sql`; published, all quarters, 1,895 rows)
+
+R2a 504, R2b 303, R3a 834, R3b 214. Not reached: Blue Owl 37 equity rows with a printed reference rate (a PIK margin on a floating preferred;
+no rule lists them) and Apollo 3 debt rows with a printed reference rate (Apollo declares only the coupon reading; production has no rate on
+them either).
+
+### What the records say about R2 (quoted)
+
+- `seeds/action_field.csv`, `pik_only_is_coupon`: "unread_input printed_rate_type_and_loan_class (controller ruling 2026-11-23, slice 4 Task
+  4): production applies it only to a loan (asset_category, from text) and, for a fund with both readings, only where the row prints a fixed
+  coupon and no reference rate; neither is read here, so every row this action would decide is unresolved, reason text_not_read. WARNING: do
+  not clear unread_input without a selector on the loan class and the printed rate type in int_field_rule; without it the 841 wrong rates
+  measured in slice 4 Task 4 return."
+- `pik_only_is_margin`: "production needs a loan row with a printed reference rate (text, not read here) ... the spread is the PIK rate times
+  100 (production publishes basis_spread = pik_rate, label basis_spread:pik_margin)."
+- HANDOFF, slice 4 owner rulings: item 1 "Wait for printed text. No fund-level PIK-only rule now"; item 3 "PIK-only coupon: cash leg 0 | None
+  while item 1 stands".
+- `docs/owner_review_rate_readings_2026-11-23.md`: "Production reads a PIK-only row as the whole coupon only on a loan row (`asset_category =
+  LOAN`, a text class) ... The comparison showed why: on Ares, 838 rows that production classes as preferred or common equity or a fund were
+  given a PIK dividend as an all-in interest rate."
+
+Reading: the reading is WITHHELD pending the class (and the printed rate type), not applied and confirmed. So R2 lists the values it would
+publish. Measured (`q_c9_8_already_applied.sql`, `q_c9_9_rate_actions.sql`): no published rate row carries a PIK-only action; 0 rows. The
+printed rate type is taken from the text read's reference rate (slice R), the loan test from the class family `debt` (the brief's "a debt
+class"; ruling 2).
+
+### What the records say about R3 (quoted)
+
+- HANDOFF, slice R, rulings without the owner: "Ares "#% PIK" Coupon cells are read as the all-in rate and the PIK rate (under owner item 9).
+  1,130 all-in rates production does not hold: preferred 711, common equity 173, fund 9, loans 237. If a PIK dividend is not an all-in rate,
+  the 893 equity and fund values are wrong in meaning; decide in slice C."
+- HANDOFF, slice R, open item 2: "Is a PIK dividend on preferred stock an all-in rate (893 Ares rows)? Recommendation: decide in slice C."
+- Plan, owner question 4: "Until then the rows are listed and unchanged, and the "equity with a rate" constraint does not count them as failures."
+
+Published today on these rows (`int_field_corrected`): `pik_rate` the tag; `interest_rate` and `interest_rate_cash` empty (`text_not_read`,
+the withheld PIK-only reading); production holds no rate. The slice R read (`int_text_rate_read`, read side) holds the printed coupon as an
+all-in rate on the Ares rows, but no published model reads it. Under "yes": interest_rate := PIK rate (kind all_in), cash leg := 0 (R3a,
+R3b). Under "no": no published value changes; the read-side all-in rate is then wrong in meaning and needs a change in the rate read, outside
+this task.
+
+### R4: what is published and what production holds
+
+Published: the principal on all 259 BCRED structured equity positions. Production: the same principal on 245 (cmp equal) and empty on the 14
+"Units" rows of D27 (`old_wrong` `principal_emptied_before_section_reclass`). The C8 K8 listing counted 258 structured equity positions with a
+principal (read side, before corrections); C9 counts 259 after corrections.
+
+### What a signature would move in the comparison with production (`q_c9_5_cmp_moves.sql`; basis published, compared quarters)
+
+| Key | Field | Today | Rows | After signing |
+|---|---|---|---:|---|
+| R1a | principal (and dollar principal) | production_empty, owner_review unverified_unit_count | 33 | equal |
+| R1a | principal | equal | 1 | new_empty (production keeps it) |
+| R1b | principal | production_empty, owner_review (44 par_tagged, 8 unverified) | 52 | equal |
+| R1c | principal | production_empty, owner_review par_tagged | 15 | equal |
+| R1c | principal | equal (HPS Holdings 2, L.P., 187.5M) | 2 | new_empty |
+| R1d | principal | production_empty, owner_review unverified | 62 | equal |
+| R1d | principal | equal | 8 | new_empty |
+| R1d | principal | not compared (2026-09-30) | 29 | - |
+| R2a | interest_rate | new_empty, needs_store_not_loaded printed_rate_type_and_loan_class_not_read | 406 | equal |
+| R2a | interest_rate | new_empty, needs_store_not_loaded identifier_text_not_read (Apollo) | 54 | equal |
+| R2a | interest_rate | both_empty | 12 | production_empty |
+| R2a | interest_rate_cash | both_empty | 418 | production_empty (production leaves it empty; owner ruling 3 says 0) |
+| R2a | interest_rate_cash | new_empty, identifier_text_not_read | 54 | equal |
+| R2a | both | not compared | 32 | - |
+| R2b | spread | new_empty, needs_store_not_loaded printed_rate_type_and_loan_class_not_read | 287 | equal |
+| R2b | spread | not compared | 16 | - |
+| R3a | interest_rate, cash | both_empty | 774 each | production_empty |
+| R3b | interest_rate, cash | both_empty | 202 each | production_empty |
+| R3a, R3b | both | not compared | 60, 12 | - |
+| R4 | principal | production_empty, old_wrong principal_emptied_before_section_reclass | 14 | equal |
+| R4 | principal | equal | 245 | new_empty |
+
+The "after" column is what the comparison would show if `cmp_amount` and `cmp_rate` read `int_field_classed`; they do not (nothing reads it).
+The value check behind "equal": every one of the 406, 54, 287, 162 and 14 rows has value_after equal to production's value (to the dollar for
+amounts, 0.005 for rates).
+
+### The ten largest groups by (fund, printed class text) per rule
+
+Query `q_c9_15_top_groups.sql` (main field rows; positions over all quarters; latest fair value in millions; one example each). The full
+lists, split also by sub-rule and current cmp cause, are the four `docs/c9_*.csv`.
+
+- R1: Blue Owl heading "Equity Investments" 95 (R1a+R1c+R1d; 1,602.7; Patriot Holdings SCSp, 2023-03-31, 982,000 -> empty); HPS heading
+  "Equity Investments" 18 (R1c+R1d; 184.8; 850 Third Avenue Owner, LLC); HPS "Preferred Shares" 10 (R1d; Picard Holdco, Inc., 30,000); BCRED
+  "Preferred Equity" 8 (R1b; 1.5; Guidehouse Holding Corp., 54,010,000); BCRED "Senior Preferred Interest" 8 (R1b; 33.5; Cambium Holdings,
+  LLC, 29,194,330); BCRED "Senior Preferred Interests" 7 (R1b); Blue Owl "Series A Preferred Stock" 7 (R1b; Zoro TopCo, Inc., 17,307,000); HPS
+  heading "Equity Investments - Non-Controlled/Non-Affiliated" 7 (R1c+R1d); Apollo "Common Equity - Stock" 4 (R1d; Ishtar Co-Invest-B LP,
+  38,889,000); Blue Owl "Common Equity" 4 (R1a+R1d; 8.9).
+- R2: Ares "Senior subordinated loan" 201 (R2a; 427.4; Huskies Parent, Inc., empty -> 10.0); Blue Owl "First lien senior secured loan" 150
+  (R2a+R2b; 213.4; Bayshore Intermediate #2, L.P., -> 7.75); HPS heading "First Lien Debt" 75 (R2b; 85.6; Southern Graphics Inc., spread ->
+  7.5); Blue Owl heading "Debt Investments(5)" 54 (R2a+R2b; 297.2); Apollo "First Lien Secured Debt - Term Loan" 42 (R2a; 269.1; ERC Topco
+  Holdings, LLC, -> 11.81); HPS heading "Unsecured Debt" 42 (R2a; Wildcat Car Wash Holdings, LLC, -> 15.0); Ares "Second lien senior
+  secured loan" 40 (R2a; 11.7); Blue Owl "Unsecured notes" 40 (R2a+R2b; 224.1; Hercules Buyer, LLC, -> 0.48: a value that looks like a
+  scale question; production holds the same); Ares "First lien senior secured loan" 28 (R2a; 37.7); HPS heading "Unsecured Debt -
+  Non-Controlled/Non-Affiliated" 19 (R2a).
+- R3: Ares "Preferred units" 126 (R3a; 42.7; GraphPAD Software, LLC, -> 14.0); Ares "Series A preferred shares" 108 (R3a; 635.9); Ares "Class
+  A units" 105 (R3b; 49.4; Majesco and Magic Topco, L.P., -> 9.0); Ares "Class A preferred units" 95 (R3a; 182.1); Ares "Series A preferred
+  stock" 80 (R3a; 182.2); Ares "Series A preferred units" 70 (R3a; 636.4); Blue Owl "Series A Preferred Stock" 41 (R3a; 39.0; Zoro TopCo,
+  Inc., -> 12.5); Ares "Preferred stock" 36 (R3a; 21.2); Ares "Senior preferred units" 21 (R3a); Ares "Preferred equity" 21 (R3a).
+- R4: one group, BCRED heading "Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated" 259 (263.1; Galaxy 34
+  Clo Ltd, 2024-09-30, 20,000,000 -> empty).
+
+### Tests
+
+- `tests/int_field_classed_nothing_applied_unsigned.sql` (error, 0): no row applied without its rule key in `class_value_rule_signed`; a
+  candidate row's value is value_after where applied and the corrected value where not.
+- `tests/int_field_classed_equals_corrected.sql` (error, 0): exactly the rows of `int_field_corrected`; value_before is the corrected value;
+  with no rule signed, every value is the corrected value and nothing is applied.
+- `tests/int_class_value_candidate_unique.sql` (error, 0): one candidate per position and field (so per position, rule and field); every
+  candidate's rule key and field is a row of `class_value_rule`; one row per position and field in `int_field_classed`. Plus a relationships
+  test from `int_class_value_candidate.rule` to the seed.
+- `tests/int_class_value_candidate_fund_ceiling.sql` (warn): positions per rule key and fund at the measured counts above (var
+  `class_value_candidate_max`, 22 cells).
+- `tests/class_value_rule_seed_valid.sql` (error, 0): one row per rule key and field, one precedence and name per key, families and
+  categories exist in `class_category`. Seed column tests: accepted fields, effects and conditions; the signed seed's key unique, not null and
+  in `class_value_rule`.
+- Unit test `int_class_value_candidate_cases` (invented categories and families, no class word): precedence (a preferred-like position with a
+  principal and a spread is Xb, not Xd); principal equal to shares; label_only and unsure_rule; the coupon and margin readings; FALSE
+  POSITIVES: a debt-like position with a principal is no R1-like candidate; an equity-like position with a zero principal is none; a PIK-only
+  row in a fund declaring no reading is none; a debt row with a rate tag is no R2-like candidate.
+- Unit test `int_field_classed_one_rule_signed`: with one rule signed in the test's own seed input, exactly that rule's row is applied; the
+  unsigned candidate (another rule, and another field of the same position) keeps the corrected value.
+- `pytests/test_text_models_no_production.py`: three new tests: the two models are on the corrected side (they read `int_field_corrected` and
+  `int_class_position`; no cmp_, fact_, mart_ or dim_ ancestor; with the correction models cut, no path to `stg_holdings`; no read model
+  reads them); nothing but `int_field_classed` reads the candidates and nothing reads `int_field_classed`; the check bites on a toy graph.
+- CI fixture: c-31 (the K4 position) is the fixture's one candidate (R1d, principal and dollar principal); `tests/ci_fixture_expected_class.sql`
+  checks that it is a candidate and that `int_field_classed` does not apply it; ceiling `class_value_candidate_max` R1d 1 in
+  `ci/run_fixture_build.py`. The two error tests and the unit tests run in the fixture build.
+
+### What this cannot show
+
+- A candidate is only as good as the class. A wrong class makes a wrong candidate, and a consistent wrong class is not caught here (the C8
+  limits apply). Only 14 positions rest on an unsure vocabulary line and none on the label alone, but "page" means one filer-typed text, not a
+  checked class: for BCRED and HPS the class is the heading alone.
+- A signed rule changes published amounts and rates. R1 removes real dollar amounts where the principal column holds one (the C8 reviewer read
+  about 45 pct of K4 rows that way, not measured); R1b may remove a preferred's stated amount; R4 removes 245 principals production keeps.
+- "Equal to production after signing" is consistency with production, not correctness.
+- Whether a principal is a count, a dollar amount or a stated amount is not shown by any query except R1a (equal to the share count). No page
+  was read by a person.
+- Agreement with the page, the label, production or a correction is consistency, not correctness.
+
+### Rulings made by the implementer, with the cost if wrong
+
+1. R1c is defined without production: "a principal this layer moved from a share count (`par_tagged_as_units`)", not "one of the 166". The 166
+   are defined by `cmp_amount` (production's class and values); a model that applies values may not read a comparison model (it would put
+   production on the apply path, and D17 asks for a general rule, not a list of rows). Cost if wrong: the owner signs R1c expecting 77
+   positions and gets 17; the other 60 of the 166 are in R1d. The cross-table above gives both.
+2. R2's "debt class" is the family `debt` of `class_category` (loan, debt_security, debt_unspecified), not only `loan`. Production's test is
+   `LOAN`; the plan says "the loan test". Cost if wrong: 104 of the 406 (70 debt_unspecified, 34 debt_security) would leave R2a; all 406 equal
+   production after signing, so production treats them as loans.
+3. R2 needs a second input, the printed rate type: taken as "a reference rate is printed on the row" from `int_text_rate_read`. Coupon where
+   none is printed (and the fund declares `pik_only_is_coupon`), margin where one is printed (and the fund declares `pik_only_is_margin`).
+   Cost if wrong: a fixed coupon printed next to a reference rate, or a margin printed without one, takes the wrong reading; the 287 margin and
+   406 coupon rows all equal production after signing.
+4. R2a and R3 include the cash leg 0 (slice 4 owner ruling 3, recorded as "none while item 1 stands"). Cost if wrong: 418 + 976 cash legs
+   become `production_empty` instead of staying both empty; sign the rate without the cash leg by splitting the key.
+5. R3 is the PIK-only reading on equity and fund positions with no printed reference rate, for every fund (Ares, Blue Owl, HPS), not the 893
+   (a group defined with production). The 893's 12 rows read as loans are R2a; 47 are not reached. Cost if wrong: 151 Blue Owl and HPS positions
+   would not be part of question 4.
+6. Each rule gets sub-keys (R2a/R2b, R3a/R3b) so the owner can sign them apart. Cost if wrong: none to values; more seed rows.
+7. A candidate that would not change the value is not a row (for example a dollar principal already empty).
+8. The candidates' fair value is the corrected fair value; the latest quarter is per fund (2026-09-30 for four funds, 2026-06-30 for BCRED),
+   so latest-quarter candidates are mostly not compared with production.
+
+Test lines (C9): full build (`.\warehouse\dbt.ps1 build --threads 2`, 34 nodes more than C8) `PASS=1624 WARN=138 ERROR=0 TOTAL=1762` (warn
+count unchanged: the new ceiling test passes at the measured counts); after it, one word of the seed's decision text was changed (a fund name
+the name pytest found) and comments were reworded, and `class_value_rule+` and `class_value_rule_signed+` were rebuilt: `PASS=34 WARN=0
+ERROR=0`; `warehouse/pytests` 441 passed (438 + 3); CI fixture (new empty folder, on the final files) build `PASS=1185 WARN=6 ERROR=0
+TOTAL=1191`, unit `PASS=117`, name, class and constraint finding ids identical across two builds. Not run: `diff_outputs.py --semantic` (no
+model of this task writes under `data/output/`).

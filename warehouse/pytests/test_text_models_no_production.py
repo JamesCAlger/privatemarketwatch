@@ -20,7 +20,7 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # Text slice C task C4: the class read after corrections (int_class_corrected_page) and the position model (int_class_position, fix round 1
 # ruling 17: renamed from int_text_class_position so that no int_text_ model sits on the corrected side) are on the corrected side too.
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell"
-                       r"|int_class_corrected_page|int_class_position)$")
+                       r"|int_class_corrected_page|int_class_position|int_class_value_candidate|int_field_classed)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
@@ -375,7 +375,7 @@ CLASS_READ_MODELS = {"int_text_class_source", "int_text_class_read", "int_text_c
                      "int_text_class_agreement", "int_text_class_freshness",  # C5: the freshness listing, read side
                      "int_text_class_constraint", "int_text_class_constraint_finding"}  # C8: the class constraints, read side
 CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correction_application", "int_class_corrected_page",
-                     "int_class_position"} | NAME_CORRECTION_MODELS
+                     "int_class_position", "int_class_value_candidate", "int_field_classed"} | NAME_CORRECTION_MODELS
 
 
 def test_class_read_has_no_path_to_production_or_corrections():
@@ -414,6 +414,46 @@ def test_class_position_is_on_the_corrected_side_without_production():
     assert "stg_holdings" not in reach
     assert not any(a.startswith(("cmp_", "fact_", "mart_", "dim_")) for a in ancestors), \
         sorted(a for a in ancestors if a.startswith(("cmp_", "fact_", "mart_", "dim_")))
+
+
+# Text slice C task C9: the class-dependent value candidates and the gated application sit on the corrected side: they read the corrected
+# numbers (int_field_corrected) and the class after corrections (int_class_position); no read model reads them, and nothing in them reads a
+# comparison model or a mart. Production is reached only through the corrections (int_row_corrected, int_field_corrected and the name
+# corrections), as for int_class_position.
+CLASS_VALUE_MODELS = ("int_class_value_candidate", "int_field_classed")
+
+
+def test_class_value_models_are_on_the_corrected_side():
+    graph = _graph()
+    assert set(CLASS_VALUE_MODELS) <= set(graph)
+    for model in CLASS_VALUE_MODELS:
+        assert not _covered(model), model
+        ancestors = _ancestors(graph, model)
+        assert {"int_field_corrected", "int_class_position"} <= ancestors, model
+        assert not any(a.startswith(("cmp_", "fact_", "mart_", "dim_")) for a in ancestors), \
+            (model, sorted(a for a in ancestors if a.startswith(("cmp_", "fact_", "mart_", "dim_"))))
+        cut = {"int_row_corrected", "int_field_corrected", "int_name_corrected_page_cell", "int_name_corrected"}
+        pruned = {k: (set() if k in cut else v) for k, v in graph.items()}
+        assert "stg_holdings" not in _ancestors(pruned, model), model
+    assert "int_class_value_candidate" in _ancestors(graph, "int_field_classed")
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        for model in CLASS_VALUE_MODELS:
+            assert model not in _ancestors(graph, path.stem), (path.stem, model)
+
+
+def test_nothing_reads_the_class_value_models_yet():
+    # C9: no mart and no cmp_ model is switched to int_field_classed in this task; only int_field_classed reads the candidates
+    graph = _graph()
+    readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
+    assert readers == {"int_field_classed"}, sorted(readers)
+
+
+def test_the_class_value_check_bites():
+    # false-positive guards: a read model that gained a candidate model above it is caught; a candidate model is not covered by name
+    assert FORBIDDEN.match("int_class_value_candidate") and FORBIDDEN.match("int_field_classed")
+    toy = {"int_text_class_read": {"x"}, "x": {"int_field_classed"}}
+    assert "int_field_classed" in _ancestors(toy, "int_text_class_read")
+    assert not _covered("int_field_classed")
 
 
 def test_class_read_has_one_definition():

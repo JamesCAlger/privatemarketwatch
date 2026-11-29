@@ -751,6 +751,83 @@ seeds:
         data_tests: [not_null]
       - name: zero_rule
         data_tests: [not_null]
+  - name: class_value_rule
+    description: >
+      Text slice C task C9 (2026-11-29): the class-dependent value changes, as CANDIDATES (int_class_value_candidate). One row per rule key
+      and field. rule_key is the owner's sign-off key (R1a to R1d, R2a, R2b, R3a, R3b, R4); rule the rule's name; effect empty,
+      set_from_pik_rate or set_zero; applies_family / applies_category / except_category the positions it applies to (semicolons, empty =
+      any); condition a fact of the row (principal_nonzero, principal_equals_shares, principal_with_rate, principal_from_share_count,
+      pik_only_coupon, pik_only_margin); precedence orders the sub-rules of one rule (the lowest that matches wins); definition one plain
+      sentence; decision the record it comes from. No class word is in a model or a macro: the seed holds them. Nothing is applied unless
+      the rule key is in class_value_rule_signed. Test tests/class_value_rule_seed_valid.sql: one row per rule key and field, one
+      precedence per rule key, and every family and category named exists in class_category.
+    config:
+      column_types:
+        rule_key: varchar
+        rule: varchar
+        field: varchar
+        effect: varchar
+        applies_family: varchar
+        applies_category: varchar
+        except_category: varchar
+        condition: varchar
+        precedence: integer
+        definition: varchar
+        decision: varchar
+    columns:
+      - name: rule_key
+        data_tests: [not_null]
+      - name: rule
+        data_tests: [not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['principal_amount', 'principal_amount_usd', 'interest_rate', 'interest_rate_cash', 'spread']
+      - name: effect
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['empty', 'set_from_pik_rate', 'set_zero']
+      - name: condition
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['principal_nonzero', 'principal_equals_shares', 'principal_with_rate', 'principal_from_share_count',
+                         'pik_only_coupon', 'pik_only_margin']
+      - name: precedence
+        data_tests: [not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: decision
+        data_tests: [not_null]
+  - name: class_value_rule_signed
+    description: >
+      Text slice C task C9 (2026-11-29): the owner's sign-off of a class-dependent rule (a rule key of class_value_rule). A row is added
+      only on the owner's word, with the HANDOFF line that records it; int_field_classed applies a candidate only where its rule key is
+      here. EMPTY on 2026-11-29: nothing is applied.
+    config:
+      column_types:
+        rule_key: varchar
+        signed_by: varchar
+        signed_on: date
+        note: varchar
+    columns:
+      - name: rule_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('class_value_rule')
+                field: rule_key
+      - name: signed_by
+        data_tests: [not_null]
+      - name: signed_on
+        data_tests: [not_null]
   - name: class_lien
     description: >
       Text slice C task C2 (2026-11-29): the global value list of the field lien, as printed. No value means the text

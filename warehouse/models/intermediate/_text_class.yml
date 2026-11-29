@@ -207,6 +207,47 @@ models:
       filing whose headings carry a class_text heading rule stating a category or a lien: the case where their missing headings could
       matter. A listing; test int_class_corrected_page_heading_rules warns above 0 (measured 0). Corrected side.
 
+  - name: int_class_value_candidate
+    description: >
+      Text slice C task C9. The class-dependent value changes as CANDIDATES: one row per published position, field and change (rules R1a to
+      R1d no principal on equity or fund, R2a and R2b the PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no
+      principal on structured equity; seed class_value_rule). value_before is the corrected value, value_after what the rule would publish.
+      class_basis page, label_only or unsure_rule. Corrected side (reads int_field_corrected and int_class_position); no read model reads
+      it. Nothing is applied here (int_field_classed applies a signed rule only). Tests: int_class_value_candidate_unique (error),
+      int_class_value_candidate_fund_ceiling (warn, var class_value_candidate_max), the unit test int_class_value_candidate_cases.
+    columns:
+      - name: rule
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('class_value_rule')
+                field: rule_key
+      - name: field
+        data_tests: [not_null]
+      - name: class_basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'label_only', 'unsure_rule']
+
+  - name: int_field_classed
+    description: >
+      Text slice C task C9. The corrected value of every field of every position (one row per row of int_field_corrected), with a candidate
+      of int_class_value_candidate applied only where its rule key is in seed class_value_rule_signed. The seed is empty on 2026-11-29, so
+      applied is false everywhere and value equals the corrected value (tests int_field_classed_nothing_applied_unsigned and
+      int_field_classed_equals_corrected, error, ceiling 0). Nothing reads it yet: when a rule is signed, the readers of
+      int_field_corrected (cmp_amount, cmp_rate, cmp_row_set; no mart reads this layer's values yet) would have to read it instead.
+    columns:
+      - name: applied
+        data_tests: [not_null]
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['candidate_signed', 'candidate_not_signed']
+
 unit_tests:
   - name: int_text_class_freshness_cases
     description: >
@@ -556,3 +597,119 @@ unit_tests:
         - {context_id: p3, constraint_name: K4, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
         - {context_id: p5, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
         - {context_id: p5, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+
+  - name: int_class_value_candidate_cases
+    description: >
+      Text slice C task C9. The candidate rules on invented categories and families (no class word: families fd debt-like, fe equity-like,
+      ff fund-like) and a seven-row rule table. p3 a position of category c_pref with a principal and a spread: Xb (with a
+      rate), NOT Xd, although Xd also matches (precedence). p4 principal equal to the share count: Xa; its category is from the label
+      (label_only). p5 a fund-like position with a principal and a different share count: Xd; its category rule is on the unsure list
+      (unsure_rule). p6 a debt-like PIK-only row with no printed reference rate in a fund declaring the coupon reading: Ya sets the all-in
+      rate to the PIK rate and the cash leg to 0. p7 the same with a printed reference rate, the fund also declaring the margin reading: Yb
+      sets the spread to the PIK rate. p8 a preferred-like PIK-only row: Za. FALSE POSITIVES: p1 a debt-like position with a principal is no
+      X candidate; p2 an equity-like position with a tagged zero principal is no candidate; p9 a debt-like PIK-only row in a fund that
+      declares no PIK-only reading is no candidate; p10 a debt-like row with a rate tag (not withheld) is no Y candidate.
+    model: int_class_value_candidate
+    given:
+      - input: ref('class_value_rule')
+        format: sql
+        rows: |
+          select * from (values
+            ('Xa', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1),
+            ('Xb', 'x', 'principal_amount', 'empty', null::varchar, 'c_pref', null::varchar, 'principal_with_rate', 2),
+            ('Xd', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4),
+            ('Ya', 'y', 'interest_rate', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5),
+            ('Ya', 'y', 'interest_rate_cash', 'set_zero', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5),
+            ('Yb', 'y', 'spread', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_margin', 6),
+            ('Za', 'z', 'interest_rate', 'set_from_pik_rate', null::varchar, 'c_pref', null::varchar, 'pik_only_coupon', 7))
+            t(rule_key, rule, field, effect, applies_family, applies_category, except_category, condition, precedence)
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, f as family from (values ('c_debt', 'fd'), ('c_pref', 'fe'), ('c_com', 'fe'), ('c_fund', 'ff')) t(v, f)
+      - input: ref('int_class_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, cik, date '2026-03-31' as report_date, cat as category, rid as category_rule_id,
+                 src as category_source
+          from (values ('p1', '1', 'c_debt', 'r1', 'cell'), ('p2', '1', 'c_com', 'r2', 'cell'), ('p3', '1', 'c_pref', 'r3', 'cell'),
+                       ('p4', '1', 'c_com', 'r4', 'label'), ('p5', '1', 'c_fund', 'r_unsure', 'heading'), ('p6', '1', 'c_debt', 'r1', 'cell'),
+                       ('p7', '1', 'c_debt', 'r1', 'cell'), ('p8', '1', 'c_pref', 'r3', 'cell'), ('p9', '2', 'c_debt', 'r1', 'cell'),
+                       ('p10', '1', 'c_debt', 'r1', 'cell')) t(ctx, cik, cat, rid, src)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select 'r_unsure' as rule_id, 'c_com' as unsure_other
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, v as value, act as action, st as status, rs as reason
+          from (values
+            ('p1', 'principal_amount', 100.0, 'as_filed', 'normalised', 'applied'),
+            ('p2', 'principal_amount', 0.0, 'as_filed', 'normalised', 'applied'),
+            ('p3', 'principal_amount', 50.0, 'as_filed', 'normalised', 'applied'), ('p3', 'spread', 5.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p4', 'principal_amount', 7.0, 'as_filed', 'normalised', 'applied'), ('p4', 'shares', 7.0, 'as_filed', 'normalised', 'applied'),
+            ('p5', 'principal_amount', 9.0, 'as_filed', 'normalised', 'applied'), ('p5', 'shares', 3.0, 'as_filed', 'normalised', 'applied'),
+            ('p6', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p6', 'interest_rate_cash', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p6', 'pik_rate', 12.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p7', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p7', 'spread', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p7', 'pik_rate', 8.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p8', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p8', 'pik_rate', 11.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p9', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p9', 'pik_rate', 6.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p10', 'interest_rate', 9.0, 'rate_is_all_in', 'normalised', 'applied'),
+            ('p10', 'pik_rate', 2.0, 'fraction_to_percent', 'normalised', 'applied')) t(ctx, field, v, act, st, rs)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select '1' as cik, a as action, null::date as valid_from, null::date as valid_to
+          from (values ('pik_only_is_coupon'), ('pik_only_is_margin'), ('rate_is_all_in')) t(a)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, rr as reference_rate
+          from (values ('p7', 'SOFR')) t(ctx, rr)
+    expect:
+      rows:
+        - {context_id: p3, rule: Xb, field: principal_amount, value_before: 50.0, value_after: null, class_basis: page}
+        - {context_id: p4, rule: Xa, field: principal_amount, value_before: 7.0, value_after: null, class_basis: label_only}
+        - {context_id: p5, rule: Xd, field: principal_amount, value_before: 9.0, value_after: null, class_basis: unsure_rule}
+        - {context_id: p6, rule: Ya, field: interest_rate, value_before: null, value_after: 12.0, class_basis: page}
+        - {context_id: p6, rule: Ya, field: interest_rate_cash, value_before: null, value_after: 0.0, class_basis: page}
+        - {context_id: p7, rule: Yb, field: spread, value_before: null, value_after: 8.0, class_basis: page}
+        - {context_id: p8, rule: Za, field: interest_rate, value_before: null, value_after: 11.0, class_basis: page}
+
+  - name: int_field_classed_one_rule_signed
+    description: >
+      Text slice C task C9. With one rule key (Xa) signed in the test's own seed input, exactly that rule's candidate is applied: q1 (Xa)
+      takes value_after (empty), applied true, reason candidate_signed. q2 (candidate of Xd, not signed) keeps the corrected value, applied
+      false, reason candidate_not_signed. q3 (no candidate) keeps the corrected value with no rule and no reason. FALSE POSITIVE: q1's interest
+      rate, a candidate of Ya on another field of the same position as the signed Xa row, is not applied.
+    model: int_field_classed
+    given:
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, r as rule, va as value_after
+          from (values ('q1', 'principal_amount', 'Xa', null::double), ('q2', 'principal_amount', 'Xd', null::double),
+                       ('q1', 'interest_rate', 'Ya', 12.0)) t(ctx, field, r, va)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '1' as cik, date '2026-03-31' as report_date, v as value
+          from (values ('q1', 'principal_amount', 7.0), ('q2', 'principal_amount', 9.0), ('q3', 'fair_value', 100.0),
+                       ('q1', 'interest_rate', null::double)) t(ctx, field, v)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'Xa' as rule_key, 'owner' as signed_by, date '2026-11-29' as signed_on, 'test' as note
+    expect:
+      rows:
+        - {context_id: q1, field: principal_amount, value: null, value_before: 7.0, rule: Xa, reason: candidate_signed, applied: true}
+        - {context_id: q2, field: principal_amount, value: 9.0, value_before: 9.0, rule: Xd, reason: candidate_not_signed, applied: false}
+        - {context_id: q3, field: fair_value, value: 100.0, value_before: 100.0, rule: null, reason: null, applied: false}
+        - {context_id: q1, field: interest_rate, value: null, value_before: null, rule: Ya, reason: candidate_not_signed, applied: false}

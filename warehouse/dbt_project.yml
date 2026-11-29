@@ -323,6 +323,41 @@ vars:
     K10:
       '0001803498': 25
       '0001837532': 13
+  # Text slice C task C9 (warn, tests/int_class_value_candidate_fund_ceiling.sql): candidate positions per rule key and fund (all quarters;
+  # scripts/text/q_c9_3_counts.sql). Candidates are listed for the owner (docs/c9_*.csv) and applied only once signed (seed
+  # class_value_rule_signed, empty). The number is what the class read and the corrected numbers give today, not a pass mark.
+  class_value_candidate_max:
+    R1a:
+      '0001812554': 31
+      '0001837532': 3
+    R1b:
+      '0001803498': 24
+      '0001812554': 23
+      '0001838126': 5
+    R1c:
+      '0001812554': 1
+      '0001838126': 16
+    R1d:
+      '0001812554': 73
+      '0001837532': 5
+      '0001838126': 21
+    R2a:
+      '0001287750': 304
+      '0001812554': 75
+      '0001837532': 63
+      '0001838126': 62
+    R2b:
+      '0001812554': 215
+      '0001838126': 88
+    R3a:
+      '0001287750': 716
+      '0001812554': 118
+    R3b:
+      '0001287750': 181
+      '0001812554': 15
+      '0001838126': 18
+    R4:
+      '0001803498': 259
   # Text slice C task C5 (warn, tests/int_text_class_freshness_fund_ceiling.sql): freshness rows per kind and fund (all keys, all
   # fields; prefix_only rows included). A listing for the owner, not a pass mark: the number is what the page and the label give
   # today after fix round 1, rulings 23 to 25 (measured with scripts/text/q_c5_6_counts_fund_kind.sql). A rise means a new drift
