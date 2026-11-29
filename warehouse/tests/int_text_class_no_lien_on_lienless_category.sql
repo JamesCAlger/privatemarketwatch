@@ -14,6 +14,6 @@ left join {{ ref('class_category') }} s on s.value = c.value
 where r.field = 'lien' and r.value is not null and not coalesce(s.takes_lien, false)
 union all
 select p.accession, p.context_id, 'position'
-from {{ ref('int_text_class_position') }} p
+from {{ ref('int_class_position') }} p
 left join {{ ref('class_category') }} s on s.value = p.category
 where p.lien is not null and not coalesce(s.takes_lien, false)

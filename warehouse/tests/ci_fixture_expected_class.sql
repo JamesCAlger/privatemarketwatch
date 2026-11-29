@@ -6,6 +6,8 @@
 --             with the two positions c-2 and c-3
 --   heading   fund 3 c-4: its cell has no rule, so category debt_unspecified and type revolver come from the heading alone
 --   cash      fund 1 c-10: a cash row with no class text: category cash, source role
+--   label_only (fix round 1) fund 1 c-3: no page instrument; the label's loan and first_lien are published, graded untested
+--   corrected text (fix round 1) fund 1 c-36: a name correction supplies its instrument text; read from it by int_class_corrected_page
 --   after corrections  fund 1 c-27: published only after corrections, read by int_class_corrected_page (no category: its printed row has
 --             no instrument text and the label is a check only)
 {{ config(enabled=var('ci_fixture', false)) }}
@@ -20,7 +22,10 @@ with r as (
         ('0000000003', 'c-2', 'instrument_type', 'term_loan', 'differ', 'cell', 'untested', 'cell_differs_from_heading:revolver'),
         ('0000000003', 'c-4', 'category', 'debt_unspecified', 'one_source', 'heading', 'untested', null),
         ('0000000003', 'c-4', 'instrument_type', 'revolver', 'one_source', 'heading', 'untested', null),
-        ('0000000001', 'c-10', 'category', 'cash', 'one_source', 'role', 'untested', null)
+        ('0000000001', 'c-10', 'category', 'cash', 'one_source', 'role', 'untested', null),
+        -- fix round 1 (ruling 16): c-3's page prints no instrument; its label's category and lien are published, label_only
+        ('0000000001', 'c-3', 'category', 'loan', 'label_only', 'label', 'untested', null),
+        ('0000000001', 'c-3', 'lien', 'first_lien', 'label_only', 'label', 'untested', null)
     ) t(cik, context_id, field, value, status, source, grade, held_summary)
 )
 
@@ -31,8 +36,15 @@ where r.cik is null or r.value is distinct from e.value or r.status is distinct 
    or r.grade is distinct from e.grade or r.held_summary is distinct from e.held_summary
 union all
 select '0000000001', 'c-27', 'read_by', 'not read after corrections'
-where not exists (select 1 from {{ ref('int_text_class_position') }}
+where not exists (select 1 from {{ ref('int_class_position') }}
                   where cik = '0000000001' and context_id = 'c-27' and read_by = 'corrected_page')
+union all
+-- fix round 1 (review M3, M6): c-36's instrument text comes from a name correction; the after-corrections entry point reads it from the
+-- corrected cell (read_by corrected_text) and publishes its class
+select '0000000001', 'c-36', 'read_by', 'not read from the corrected instrument text'
+where not exists (select 1 from {{ ref('int_class_position') }}
+                  where cik = '0000000001' and context_id = 'c-36' and read_by = 'corrected_text' and category = 'loan'
+                    and category_source = 'cell')
 union all
 select '0000000003', '-', 'finding', 'no cell_differs_from_heading finding with two positions'
 where not exists (select 1 from {{ ref('int_text_class_finding') }}

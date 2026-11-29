@@ -183,14 +183,14 @@ def main(argv=None):
         # unmapped text; the project's var (the five funds, all 0) is replaced by this one.
         "class_text_unmapped_max": {"0000000003": 1},
         # text slice C task C4: the class read ceilings on the fixture (the project's vars hold the five funds' and are replaced). Fund 1:
-        # 19 positions with no category (17 whose rows print no instrument text and sit under no class heading; c-27 and c-91, read after
-        # corrections, whose printed rows have no instrument text); fund 2: its one position (no class rule). Fund 3: c-2 and c-3 hold the
+        # 12 positions with no category (fix round 1: 7 more take the label's category, ruling 16; c-27 and c-91, read after corrections,
+        # have no instrument text and no label class); fund 2: its one position (no class rule). Fund 3: c-2 and c-3 hold the
         # heading's type (cell_differs_from_heading, the fixture's differ).
-        "class_no_category_max": {"0000000001": 19, "0000000002": 1},
+        "class_no_category_max": {"0000000001": 12, "0000000002": 1},
         "class_held_max": {"cell_differs_from_heading": {"0000000003": 2}},
-        "class_no_value_max": {"category": {"0000000001": 17, "0000000002": 1},
-                               "lien": {"0000000001": 3},
-                               "instrument_type": {"0000000001": 21, "0000000002": 1}},
+        "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
+                               "lien": {"0000000001": 7},
+                               "instrument_type": {"0000000001": 14, "0000000002": 1}},
     })
     common = ["--profiles-dir", ".", "--target", "ci", "--target-path", work / "target", "--log-path", work / "logs",
               "--vars", dbt_vars, "--no-version-check"]

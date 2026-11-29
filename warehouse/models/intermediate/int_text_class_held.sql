@@ -4,12 +4,18 @@
 --   cell_differs_from_heading  heading and cell state different values for a field, outside one family (category: neither the parent of the
 --                              other). category and lien: the heading's value is published, the cell's held. instrument_type: the cell's is
 --                              published, the heading's held
---   heading_conflict           a farther class heading states a different value for the field than the nearest one that states it (category:
---                              neither the parent of the other); the nearest leads, the farther value is held
---   lien_without_debt          a page source states a lien and the published category takes none (class_category.takes_lien) or there is
---                              no category: no lien is published; each stated lien is held
+--   heading_conflict           a farther non-superseded class heading states a different value for the field than the nearest one that
+--                              states it (with ruling 18 only lien and type under headings of one category family remain); the nearest
+--                              leads, the farther value is held
+--   superseded_section_heading (fix round 1, ruling 18) a farther heading whose category conflicts with the nearest category heading: it
+--                              gives no field; listed on the category row as page layout, not a disagreement
+--   lien_without_debt          the cell or the lead heading states a lien and the published category takes none (class_category.takes_lien)
+--                              or there is no category: no lien is published; each stated lien is held (a label lien is not held)
 --   label_differs              the label's instrument part states a value for a field the page publishes, and it differs (a label value that
---                              is the parent or a child of the page value is not a difference); the page value stands
+--                              is the parent or a child of the page value is not a difference, nor one equal to the page source that lost
+--                              a differ, ruling 19); the page value stands
+--   label_contradicts_page     (fix round 1, ruling 16) no page source states the field, the label does, and the label's category
+--                              contradicts the page category: the label value is not published
 --   cash_text_differs          a cash row (the row's cash flag) whose text gives a category other than cash: the text's category is published,
 --                              the role's cash is held
 -- value, source, rule_id: the published value of the field and its rule (null for lien_without_debt: nothing is published).

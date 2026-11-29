@@ -46,6 +46,8 @@ select g.*
         when 'heading_conflict' then 'Flag. Two class headings above the position state different values for one field, neither the parent of the other. The nearest leads; the farther is held.'
         when 'lien_without_debt' then 'Flag. A lien stated where the published category takes none (or there is no category). No lien is published; the lien is held.'
         when 'label_differs' then 'Flag. The label instrument part states a value that differs from the published page value (a parent or child is not a difference). The page value stands.'
+        when 'superseded_section_heading' then 'Page layout, not a disagreement: the heading model keeps an earlier class section above the section that replaced it (slice P limit). The superseded heading gives no field; no owner decision is needed.'
+        when 'label_contradicts_page' then 'Flag. No page source states the field and the label does, but the label contradicts the page on category, so its value is not published (ruling 16 guard).'
         when 'cash_text_differs' then 'Flag. A cash row whose text gives a category other than cash. The text category is published; the role cash is held.'
       end as note
 from grouped g
