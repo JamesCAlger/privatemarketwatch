@@ -21,7 +21,8 @@
 -- Effects: empty (value_after null), set_from_pik_rate (the corrected PIK rate), set_zero (0). A candidate that would not change the
 -- value is not a row.
 -- class_basis: label_only where the category came from the label fallback; unsure_rule where the vocabulary rule that gave the category
--- is on the owner's unsure list (int_class_text_rule.unsure_other); else page.
+-- is on the owner's unsure list (int_class_text_rule.unsure_other); else page. A seed row of basis page matches only class_basis page; a row
+-- of basis unsure (rule keys <key>_unsure_basis) only label_only and unsure_rule, so the two keys of one rule never share a position.
 -- A candidate is only as good as the class read; agreement of the class with production is consistency, not correctness.
 with rule as (
     select
@@ -34,6 +35,7 @@ with rule as (
         , case when nullif(except_category, '') is null then []::varchar[] else string_split(except_category, ';') end as except_list
         , condition
         , precedence
+        , basis
     from {{ ref('class_value_rule') }}
 )
 
@@ -119,6 +121,9 @@ with rule as (
         on (len(r.family_list) = 0 or list_contains(r.family_list, c.family))
         and (len(r.category_list) = 0 or list_contains(r.category_list, c.category))
         and not list_contains(r.except_list, c.category)
+        -- fix round 1 (controller ruling 32): a class on an unsure basis (label_only, unsure_rule) takes the rule's _unsure_basis key, so
+        -- the owner can sign a rule without those positions
+        and (r.basis = 'unsure') = (c.class_basis <> 'page')
     where case r.condition
             when 'principal_nonzero' then c.principal_nonzero
             when 'principal_equals_shares' then c.c_principal_equals_shares

@@ -772,9 +772,19 @@ seeds:
         except_category: varchar
         condition: varchar
         precedence: integer
+        basis: varchar
         definition: varchar
         decision: varchar
     columns:
+      - name: basis
+        description: >
+          Fix round 1 (controller ruling 32): page (the key applies to positions whose class_basis is page) or unsure (key
+          <key>_unsure_basis: positions whose class rests on an unsure vocabulary line or on the label fallback). Every rule has both.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'unsure']
       - name: rule_key
         data_tests: [not_null]
       - name: rule

@@ -16006,3 +16006,10 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Records: the PIK-only reading is withheld pending the loan class and printed rate type (action_field unread_input), not applied: R2 lists the values it would publish. R3: published interest_rate is empty on those rows; the slice R read-side all-in is published by no model.
 - Results: full build `PASS=1624 WARN=138 ERROR=0 TOTAL=1762`; `warehouse/pytests` 441 passed; CI fixture (new empty folder) `PASS=1185 WARN=6 ERROR=0 TOTAL=1191`, unit `PASS=117`.
 - Limits: a candidate is only as good as the class; a signed rule changes published amounts; agreement with production is consistency, not correctness. No page was read by a person.
+
+## 2026-11-29 - warehouse/: text slice C task C9 fix round 1
+
+- Where: branch `warehouse-text-slice-c`, one local commit after `29d6da8c`, not pushed. Account: baseline "C9 fix round 1".
+- What changed: every rule key has a twin `<key>_unsure_basis` (seed column `basis`; controller ruling 32) for positions whose class rests on an unsure vocabulary line or the label; seed test checks the twins; unit tests updated. Owner page rewritten (If signed / If not signed / Rests on, controller's recommendations verbatim, R4 and R1d on measured numbers). New lists `warehouse/docs/c9_r1d_latest_rows.csv` and `c9_not_reached.csv`. Still nothing applied.
+- Counts: R2a 504 -> 491 plus R2a_unsure_basis 13; R1d 99 -> 98 plus R1d_unsure_basis 1; other keys unchanged. R4: principal equals cost on 14 of 14 emptied rows and 22 of 245 kept, maturity published on 0. R1d: principal within 1.5 pct of cost on 68 of 99, a share count on 6, class from a heading alone on 11 (HPS). Not reached: 40 rows (Blue Owl 37, 3 latest; Apollo 3).
+- Results (final tree): full build `PASS=1626 WARN=138 ERROR=0 TOTAL=1764`; `warehouse/pytests` 441 passed; CI fixture (new empty folder) `PASS=1187 WARN=6 ERROR=0 TOTAL=1193`, unit `PASS=117`.

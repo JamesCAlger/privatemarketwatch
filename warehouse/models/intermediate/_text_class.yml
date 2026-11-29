@@ -602,9 +602,9 @@ unit_tests:
     description: >
       Text slice C task C9. The candidate rules on invented categories and families (no class word: families fd debt-like, fe equity-like,
       ff fund-like) and a seven-row rule table. p3 a position of category c_pref with a principal and a spread: Xb (with a
-      rate), NOT Xd, although Xd also matches (precedence). p4 principal equal to the share count: Xa; its category is from the label
-      (label_only). p5 a fund-like position with a principal and a different share count: Xd; its category rule is on the unsure list
-      (unsure_rule). p6 a debt-like PIK-only row with no printed reference rate in a fund declaring the coupon reading: Ya sets the all-in
+      rate), NOT Xd, although Xd also matches (precedence). p4 principal equal to the share count, category from the label (label_only):
+      Xa_unsure_basis, not Xa (fix round 1, ruling 32). p5 a fund-like position with a principal and a different share count, category
+      rule on the unsure list (unsure_rule): Xd_unsure_basis, not Xd. p6 a debt-like PIK-only row with no printed reference rate in a fund declaring the coupon reading: Ya sets the all-in
       rate to the PIK rate and the cash leg to 0. p7 the same with a printed reference rate, the fund also declaring the margin reading: Yb
       sets the spread to the PIK rate. p8 a preferred-like PIK-only row: Za. FALSE POSITIVES: p1 a debt-like position with a principal is no
       X candidate; p2 an equity-like position with a tagged zero principal is no candidate; p9 a debt-like PIK-only row in a fund that
@@ -615,14 +615,16 @@ unit_tests:
         format: sql
         rows: |
           select * from (values
-            ('Xa', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1),
-            ('Xb', 'x', 'principal_amount', 'empty', null::varchar, 'c_pref', null::varchar, 'principal_with_rate', 2),
-            ('Xd', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4),
-            ('Ya', 'y', 'interest_rate', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5),
-            ('Ya', 'y', 'interest_rate_cash', 'set_zero', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5),
-            ('Yb', 'y', 'spread', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_margin', 6),
-            ('Za', 'z', 'interest_rate', 'set_from_pik_rate', null::varchar, 'c_pref', null::varchar, 'pik_only_coupon', 7))
-            t(rule_key, rule, field, effect, applies_family, applies_category, except_category, condition, precedence)
+            ('Xa', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1, 'page'),
+            ('Xb', 'x', 'principal_amount', 'empty', null::varchar, 'c_pref', null::varchar, 'principal_with_rate', 2, 'page'),
+            ('Xd', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4, 'page'),
+            ('Xa_unsure_basis', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1, 'unsure'),
+            ('Xd_unsure_basis', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4, 'unsure'),
+            ('Ya', 'y', 'interest_rate', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5, 'page'),
+            ('Ya', 'y', 'interest_rate_cash', 'set_zero', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5, 'page'),
+            ('Yb', 'y', 'spread', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_margin', 6, 'page'),
+            ('Za', 'z', 'interest_rate', 'set_from_pik_rate', null::varchar, 'c_pref', null::varchar, 'pik_only_coupon', 7, 'page'))
+            t(rule_key, rule, field, effect, applies_family, applies_category, except_category, condition, precedence, basis)
       - input: ref('class_category')
         format: sql
         rows: |
@@ -676,8 +678,8 @@ unit_tests:
     expect:
       rows:
         - {context_id: p3, rule: Xb, field: principal_amount, value_before: 50.0, value_after: null, class_basis: page}
-        - {context_id: p4, rule: Xa, field: principal_amount, value_before: 7.0, value_after: null, class_basis: label_only}
-        - {context_id: p5, rule: Xd, field: principal_amount, value_before: 9.0, value_after: null, class_basis: unsure_rule}
+        - {context_id: p4, rule: Xa_unsure_basis, field: principal_amount, value_before: 7.0, value_after: null, class_basis: label_only}
+        - {context_id: p5, rule: Xd_unsure_basis, field: principal_amount, value_before: 9.0, value_after: null, class_basis: unsure_rule}
         - {context_id: p6, rule: Ya, field: interest_rate, value_before: null, value_after: 12.0, class_basis: page}
         - {context_id: p6, rule: Ya, field: interest_rate_cash, value_before: null, value_after: 0.0, class_basis: page}
         - {context_id: p7, rule: Yb, field: spread, value_before: null, value_after: 8.0, class_basis: page}
@@ -688,7 +690,8 @@ unit_tests:
       Text slice C task C9. With one rule key (Xa) signed in the test's own seed input, exactly that rule's candidate is applied: q1 (Xa)
       takes value_after (empty), applied true, reason candidate_signed. q2 (candidate of Xd, not signed) keeps the corrected value, applied
       false, reason candidate_not_signed. q3 (no candidate) keeps the corrected value with no rule and no reason. FALSE POSITIVE: q1's interest
-      rate, a candidate of Ya on another field of the same position as the signed Xa row, is not applied.
+      rate, a candidate of Ya on another field of the same position as the signed Xa row, is not applied; q4, a candidate of
+      Xa_unsure_basis (fix round 1), is not applied although Xa is signed.
     model: int_field_classed
     given:
       - input: ref('int_class_value_candidate')
@@ -696,13 +699,13 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, field, r as rule, va as value_after
           from (values ('q1', 'principal_amount', 'Xa', null::double), ('q2', 'principal_amount', 'Xd', null::double),
-                       ('q1', 'interest_rate', 'Ya', 12.0)) t(ctx, field, r, va)
+                       ('q1', 'interest_rate', 'Ya', 12.0), ('q4', 'principal_amount', 'Xa_unsure_basis', null::double)) t(ctx, field, r, va)
       - input: ref('int_field_corrected')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, field, '1' as cik, date '2026-03-31' as report_date, v as value
           from (values ('q1', 'principal_amount', 7.0), ('q2', 'principal_amount', 9.0), ('q3', 'fair_value', 100.0),
-                       ('q1', 'interest_rate', null::double)) t(ctx, field, v)
+                       ('q1', 'interest_rate', null::double), ('q4', 'principal_amount', 5.0)) t(ctx, field, v)
       - input: ref('class_value_rule_signed')
         format: sql
         rows: |
@@ -713,3 +716,4 @@ unit_tests:
         - {context_id: q2, field: principal_amount, value: 9.0, value_before: 9.0, rule: Xd, reason: candidate_not_signed, applied: false}
         - {context_id: q3, field: fair_value, value: 100.0, value_before: 100.0, rule: null, reason: null, applied: false}
         - {context_id: q1, field: interest_rate, value: null, value_before: null, rule: Ya, reason: candidate_not_signed, applied: false}
+        - {context_id: q4, field: principal_amount, value: 5.0, value_before: 5.0, rule: Xa_unsure_basis, reason: candidate_not_signed, applied: false}

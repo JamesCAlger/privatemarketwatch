@@ -1806,3 +1806,62 @@ the name pytest found) and comments were reworded, and `class_value_rule+` and `
 ERROR=0`; `warehouse/pytests` 441 passed (438 + 3); CI fixture (new empty folder, on the final files) build `PASS=1185 WARN=6 ERROR=0
 TOTAL=1191`, unit `PASS=117`, name, class and constraint finding ids identical across two builds. Not run: `diff_outputs.py --semantic` (no
 model of this task writes under `data/output/`).
+
+### C9 fix round 1 (review `task-9-review.md`, controller ruling 32)
+
+What changed:
+- Split key per rule (ruling 32): seed `class_value_rule` gained the column `basis` (page, unsure) and a twin `<key>_unsure_basis` for every
+  rule key (17 to 34 rows). A position whose class rests on an unsure vocabulary line or on the label fallback takes the twin; the two keys
+  of one rule never share a position. Signing a key does not sign its twin (unit test `int_field_classed_one_rule_signed`, row q4). The seed
+  test checks that every page row has its twin and every unsure row is a twin; the candidate unit test now expects `Xa_unsure_basis` and
+  `Xd_unsure_basis` on the label_only and unsure_rule positions. Ceilings: R2a Ares 304 to 291, R1d Apollo 5 to 4, new R2a_unsure_basis
+  Ares 13, R1d_unsure_basis Apollo 1.
+- Owner page rewritten: "If signed / If not signed / Rests on" per rule, the controller's recommendations verbatim beside the implementer's
+  view, R4 and R1d restated on measured numbers, the 0.48 group explained, consistency-not-correctness on R2a and R2b.
+- New lists: `docs/c9_r1d_latest_rows.csv` (the 29 R1d latest-quarter rows one by one: printed class text, the cell's category, heading path,
+  principal, cost, principal / cost, shares, fair value) and `docs/c9_not_reached.csv` (40 rows, with the reason).
+
+Candidates per key, positions old -> new (`q_c9_3_counts.sql`): R1a 34 -> 34; R1b 52 -> 52; R1c 17 -> 17; R1d 99 -> 98; R1d_unsure_basis 0 ->
+1 (Apollo); R2a 504 -> 491 (Ares 304 -> 291); R2a_unsure_basis 0 -> 13 (Ares); R2b 303 -> 303; R3a 834 -> 834; R3b 214 -> 214; R4 259 -> 259;
+every other `_unsure_basis` key 0. Latest quarter: R1d 29 / 1,660.4M -> 28 / 1,611.6M plus R1d_unsure_basis 1 / 48.8M; R2a 32 / 1,185.8M -> 31 /
+1,163.6M plus R2a_unsure_basis 1 / 22.2M. Candidate rows 4,329 (unchanged in total). The 12 Ares rows of the 893 read as loans are all in
+R2a_unsure_basis; so are the 12 R2a rows that are both empty in `cmp_rate` (R2a's cash leg: 418 -> 406 both empty).
+
+R4 (`q_c9_16_r4_par_signals.sql`; review I1): of the 259, principal equals cost within one dollar on 36 (within 1 pct 38); on the 14 rows
+production empties 14 (14); on the 245 it keeps 22 (24). A maturity date is published on 0 of the 259 (0 of 14, 0 of 245): this fund's
+maturity is not tagged, and this layer publishes tagged maturities only; the maturity of the 14 Units rows is from the filed page (slice 5
+owner item b). Principal currency USD on 242 of 259 (14 of 14). The first-round wording "looks like a par (principal equals cost, a maturity
+date)" is withdrawn.
+
+R1d pattern (`q_c9_18_r1d_pattern.sql`; review I2), all 99 R1d and R1d_unsure_basis positions, all quarters (latest in brackets):
+
+| Fund | Positions | Principal within 1.5 pct of cost | Share count on the row | Class from a heading alone |
+|---|---:|---:|---:|---:|
+| Blue Owl | 73 (28) | 60 (25) | 2 (0) | 0 (0) |
+| HPS | 21 (0) | 8 | 0 | 11 |
+| Apollo | 5 (1) | 0 (0) | 4 (0) | 0 (0) |
+| All | 99 (29) | 68 (25) | 6 (0) | 11 (0) |
+
+"Heading alone": category from a heading and no category stated by the cell (`int_text_class_source`); the 11 HPS positions print no
+instrument text. The review's "class from the heading alone" on the 28 latest Blue Owl rows does not hold as measured: the class rule is the
+heading's, but the cell states equity too on all 28 ("LP Interest", "LLC interest", "Specialty finance equity investment"). Principal within
+1.5 pct of cost on the latest Blue Owl rows: 25 of 28 (the review counted 27 by the ratio rounded to two places; the three outside are
+1.03, 0.985 and 7.9). The two readings are on the page.
+
+Not reached (`q_c9_20_not_reached.sql`; review I4): 40 published PIK-only rows with the reading withheld and no candidate, all with a printed
+reference rate: Blue Owl 37 preferred equity (latest quarter 3: KWOR Intermediate I, Knockout Intermediate Holdings I, Zoro TopCo), Apollo 3
+debt_unspecified (2023, latest quarter 0). The review's latest-quarter cut (3) and the first round's all-quarter count (37) are the same set.
+
+Rulings (fix round 1), with the cost if wrong:
+- The controller's R1d recommendation is quoted verbatim, though its clause "the class comes from a heading alone" holds as measured only for
+  11 HPS positions; a measured note sits beside it. Cost: none to values; the owner sees both.
+- `R1d_unsure_basis` has no controller recommendation of its own; the page says so. Cost: one line for the controller.
+- The R1d latest-rows list is a companion file (`c9_r1d_latest_rows.csv`), not more columns in the group list.
+
+What this cannot show: a split by basis separates the 14 positions whose class rests on an unsure line; it says nothing about the others,
+whose class is one filer-typed text. Principal near cost does not tell an amount invested from a loan under the wrong heading. No page was read
+by a person. Agreement with production is consistency, not correctness.
+
+Test lines (C9 fix round 1, on the final tree; only this .md text was filled in after): full build (`.\warehouse\dbt.ps1 build --threads 2`)
+`PASS=1626 WARN=138 ERROR=0 TOTAL=1764` (2 nodes more: the tests of the seed column `basis`); `warehouse/pytests` 441 passed; CI fixture (new
+empty folder) build `PASS=1187 WARN=6 ERROR=0 TOTAL=1193`, unit `PASS=117`, name, class and constraint finding ids identical across two builds.

@@ -1,5 +1,6 @@
 -- Text slice C task C9: seed class_value_rule is well formed. Error, ceiling 0. Fails on: two rows for one rule key and field; a rule key
--- with two precedences or two rule names; a family or category (applies or except) that is not in class_category.
+-- with two precedences or two rule names; a family or category (applies or except) that is not in class_category; a page row without its
+-- _unsure_basis twin, or an unsure row that is no twin (fix round 1).
 with r as (select * from {{ ref('class_value_rule') }})
 
 , dup as (
@@ -28,7 +29,25 @@ with r as (select * from {{ ref('class_value_rule') }})
     where x not in (select value from {{ ref('class_category') }})
 )
 
+, twin as (
+    -- fix round 1 (ruling 32): every page row has an unsure twin (key || '_unsure_basis') with the same field, effect, scope, condition and
+    -- precedence, and every unsure row is such a twin
+    select 'page row without its unsure twin' as problem, p.rule_key, p.field as detail
+    from r p
+    where p.basis = 'page' and not exists (
+        select 1 from r u where u.basis = 'unsure' and u.rule_key = p.rule_key || '_unsure_basis' and u.field = p.field
+          and u.rule = p.rule and u.effect = p.effect and u.condition = p.condition and u.precedence = p.precedence
+          and coalesce(u.applies_family, '') = coalesce(p.applies_family, '') and coalesce(u.applies_category, '') = coalesce(p.applies_category, '')
+          and coalesce(u.except_category, '') = coalesce(p.except_category, ''))
+    union all
+    select 'unsure row that is no twin' as problem, u.rule_key, u.field
+    from r u
+    where u.basis = 'unsure' and not exists (
+        select 1 from r p where p.basis = 'page' and u.rule_key = p.rule_key || '_unsure_basis' and u.field = p.field)
+)
+
 select * from dup
+union all select * from twin
 union all select * from prec
 union all select * from fam
 union all select * from cat

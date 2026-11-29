@@ -339,10 +339,15 @@ vars:
       '0001838126': 16
     R1d:
       '0001812554': 73
-      '0001837532': 5
+      '0001837532': 4
       '0001838126': 21
+    # fix round 1 (controller ruling 32): positions whose class rests on an unsure vocabulary line or the label take <key>_unsure_basis
+    R1d_unsure_basis:
+      '0001837532': 1
+    R2a_unsure_basis:
+      '0001287750': 13
     R2a:
-      '0001287750': 304
+      '0001287750': 291
       '0001812554': 75
       '0001837532': 63
       '0001838126': 62
