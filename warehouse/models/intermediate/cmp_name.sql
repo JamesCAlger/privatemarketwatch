@@ -274,7 +274,8 @@ with base as (
             field = 'instrument_text' and result = 'empty_here' and withheld_value is not null
             and {{ name_decorated('lo_production', name_loose('withheld_value'), 'lo_row_number', 'lo_marker', 'lo_affiliation') }}
           , false) as t_withheld_label
-        , coalesce(issuer_reason = 'no_page_row_whole_label', false) as t_whole_label_no_page_row
+        -- L11 part B: also a row found after corrections that gives no issuer (after_corrections_whole_label)
+        , coalesce(issuer_reason in ('no_page_row_whole_label', 'after_corrections_whole_label'), false) as t_whole_label_no_page_row
     from parts p
 )
 

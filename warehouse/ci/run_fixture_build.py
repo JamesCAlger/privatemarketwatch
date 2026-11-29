@@ -173,9 +173,10 @@ def main(argv=None):
         # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
         # Final fix wave: the var is keyed by cik, then unparsed reason (counted after corrections, by reason).
         "label_unparsed_max": {"0000000003": {"head_brand_not_found": 1}},
-        # final fix wave: positions published after corrections with no printed row (tests/int_name_corrected_no_page_row_fund_ceiling.sql):
-        # the fixture's first fund has two, c-27 (a correction supplies its fair value) and c-91 (an added row)
-        "name_no_page_row_max": {"0000000001": 2},
+        # final fix wave: positions published after corrections with no printed row (tests/int_name_corrected_no_page_row_fund_ceiling.sql).
+        # L11 part B: the fixture's two (c-27, a correction supplies its fair value; c-91, an added row) are placed on their printed rows
+        # after corrections (int_name_corrected_page_cell), so 2 -> 0
+        "name_no_page_row_max": {"0000000001": 0},
     })
     common = ["--profiles-dir", ".", "--target", "ci", "--target-path", work / "target", "--log-path", work / "logs",
               "--vars", dbt_vars, "--no-version-check"]

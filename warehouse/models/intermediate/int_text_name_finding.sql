@@ -24,9 +24,8 @@ with held as (
 )
 
 , page_key as (
-    select rule_id, left(md5(concat_ws('|', cik, table_signature, issuer_column, coalesce(instrument_column, ''), carry,
-        coalesce(cut_separator, ''))), 16) as rule_key
-    from {{ ref('int_page_name_rule') }}
+    -- L11 part B: the key is macro name_page_rule_key (the same expression as before), shared with int_name_corrected_finding
+    {{ name_page_rule_key() }}
 )
 
 , label_key as (

@@ -2,12 +2,18 @@
 -- Ceiling 0 for each problem:
 --   page position not published after corrections  a position with a printed published row (int_page_name_cell) that is not published
 --                                                  after corrections: the page basis must be inside the one published basis
---   position lacks a check                         a position published after corrections without exactly one row per check (2)
+--   position lacks a check                         a position published after corrections without exactly one row per check (4 since
+--                                                  L11 part B: N2, the whole-label flag, N4 and N5 _corrected)
 --   fail without reason                            a failed row with no reason
 --   failure in no finding / finding id differs      each failed row is in the finding of its group, and the id recomputed from the group
---                                                  key (cik | constraint | page key | label key) equals the stored one
+--                                                  key (cik | constraint | page key | label key) equals the stored one. The page key is
+--                                                  'none' where the row names no page rule, else the page rule's key; the label key is
+--                                                  the key of other_rule_id, else covering_rule_id, else value_rule_id, else 'none'
 --   finding positions differ                       a finding's positions are not the count of its failed rows
---   listing differs from the whole-label failures  the units of int_name_corrected_listing hold exactly the whole_label_no_page_row failures
+--   listing differs from its rows                  the units of int_name_corrected_listing hold exactly the issuer rows of
+--                                                  int_name_corrected that are whole-label with no printed row, or unparsed labels on a
+--                                                  row found after corrections (L11 part B)
+--   whole-label failure not listed                 a whole_label_no_page_row failure whose position is not of those rows
 with pub as (
     select accession, context_id from {{ ref('int_row_corrected') }} where is_published
 )
@@ -23,14 +29,28 @@ with pub as (
     {{ name_label_rule_key() }}
 )
 
+, page_key as (
+    {{ name_page_rule_key() }}
+)
+
 , failed as (
     select c.cik, c.constraint_name, c.accession, c.context_id
-        , left(md5(c.cik || '|' || c.constraint_name || '|none|'
-                   || coalesce(kc.rule_key, kv.rule_key, 'none')), 16) as expected_id
+        , left(md5(c.cik || '|' || c.constraint_name || '|'
+                   || case when c.page_rule_id is null then 'none' else coalesce(pk.rule_key, c.page_rule_id) end || '|'
+                   || coalesce(ko.rule_key, kc.rule_key, kv.rule_key, 'none')), 16) as expected_id
     from {{ ref('int_name_corrected_constraint') }} c
+    left join page_key pk on pk.rule_id = c.page_rule_id
+    left join label_key ko on ko.rule_id = c.other_rule_id
     left join label_key kc on kc.rule_id = c.covering_rule_id
     left join label_key kv on kv.rule_id = c.value_rule_id
     where c.result = 'fail'
+)
+
+, listed_rows as (
+    select accession, context_id
+    from {{ ref('int_name_corrected') }}
+    where field = 'issuer'
+      and (reason = 'no_page_row_whole_label' or (page_row_found_by = 'after_corrections' and label_unparsed_reason is not null))
 )
 
 select pc.accession, pc.context_id, 'page position not published after corrections' as problem
@@ -40,7 +60,7 @@ union all
 select p.accession, p.context_id, 'position lacks a check'
 from pub p
 left join per_pos x on x.accession = p.accession and x.context_id = p.context_id
-where coalesce(x.n_rows, 0) <> 2 or coalesce(x.n_checks, 0) <> 2
+where coalesce(x.n_rows, 0) <> 4 or coalesce(x.n_checks, 0) <> 4
 union all
 select accession, context_id, 'fail without reason' from per_pos where fails_without_reason > 0
 union all
@@ -54,8 +74,12 @@ from {{ ref('int_name_corrected_finding') }} g
 left join (select expected_id, count(distinct accession || '|' || context_id) as n from failed group by 1) f on f.expected_id = g.finding_id
 where g.positions is distinct from f.n
 union all
-select null, cast(l.rows_in_unit as varchar) || ' against ' || cast(w.n as varchar), 'listing differs from the whole-label failures'
+select null, cast(l.rows_in_unit as varchar) || ' against ' || cast(w.n as varchar), 'listing differs from its rows'
 from (select coalesce(sum(rows_in_unit), 0) as rows_in_unit from {{ ref('int_name_corrected_listing') }}) l
-cross join (select count(*) as n from {{ ref('int_name_corrected_constraint') }}
-            where constraint_name = 'whole_label_no_page_row' and result = 'fail') w
+cross join (select count(*) as n from listed_rows) w
 where l.rows_in_unit <> w.n
+union all
+select c.accession, c.context_id, 'whole-label failure not listed'
+from {{ ref('int_name_corrected_constraint') }} c
+anti join listed_rows r on r.accession = c.accession and r.context_id = c.context_id
+where c.constraint_name = 'whole_label_no_page_row' and c.result = 'fail'

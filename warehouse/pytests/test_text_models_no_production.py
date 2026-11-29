@@ -16,7 +16,8 @@ JINJA = re.compile(r"\{\{.*?\}\}|\{%.*?%\}", re.S)
 CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # Text slice L task L8: the name correction models (int_correction_name, int_name_corrected) are downstream of the read, so the read may not
 # depend on them either (nor on int_correction_screen, which reads stg_correction's name rows only through them).
-FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected)$")
+# L11 part B: int_name_corrected_page_cell (the page read after corrections) is on the corrected side too.
+FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
@@ -289,7 +290,7 @@ def test_every_task_l6_model_is_covered():
 
 # Text slice L task L8: the corrected value is a step DOWNSTREAM of the read. The name correction models read the read; the read and the
 # models it reads do not read them (the covered-model test above fails on a path in the other direction).
-NAME_CORRECTION_MODELS = {"int_correction_name", "int_name_corrected"}
+NAME_CORRECTION_MODELS = {"int_correction_name", "int_name_corrected", "int_name_corrected_page_cell"}
 
 
 def test_name_corrections_are_downstream_of_the_read():
@@ -328,3 +329,37 @@ def test_a_read_model_that_gained_cmp_name_is_caught():
     toy = {"int_text_name_read": {"x"}, "x": {"cmp_name"}, "int_label": {"stg_filed_fact"}}
     assert "cmp_name" in _ancestors(toy, "int_text_name_read")
     assert "cmp_name" not in _ancestors(toy, "int_label")
+
+
+# Text slice L task L11 part B: the page read of the positions a correction made published sits AFTER the corrections
+# (int_name_corrected_page_cell reads int_row_corrected) and feeds int_name_corrected. The read's page models do not read it, and the page
+# read itself has ONE definition (macro page_name_read) that both int_page_name_cell and the new model call.
+def test_page_read_after_corrections_is_on_the_corrected_side():
+    graph = _graph()
+    assert "int_name_corrected_page_cell" in graph
+    assert not _covered("int_name_corrected_page_cell")
+    assert "int_row_corrected" in _ancestors(graph, "int_name_corrected_page_cell")
+    assert "int_name_corrected_page_cell" in _ancestors(graph, "int_name_corrected")
+    for model in ("int_page_position", "int_page_name_cell", "int_text_name_read", "int_label_outcome"):
+        assert "int_name_corrected_page_cell" not in _ancestors(graph, model), model
+        assert "int_row_corrected" not in _ancestors(graph, model), model
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_name_corrected_page_cell" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_page_read_has_one_definition():
+    # both models call the macro; neither holds the cut or carry logic itself
+    for model in ("int_page_name_cell", "int_name_corrected_page_cell"):
+        code = _code_lines(model)
+        assert "page_name_read(" in code, model
+        assert "asof left join" not in code, model
+        assert "string_split(" not in code, model
+
+
+def test_the_corrected_side_check_bites():
+    # false-positive guards: a read model that gained the new model above it is caught by the forbidden pattern; the read's own page models
+    # are not forbidden
+    assert FORBIDDEN.match("int_name_corrected_page_cell")
+    assert not FORBIDDEN.match("int_page_name_cell") and not FORBIDDEN.match("int_page_position")
+    toy = {"int_page_name_cell": {"x"}, "x": {"int_name_corrected_page_cell"}}
+    assert "int_name_corrected_page_cell" in _ancestors(toy, "int_page_name_cell")

@@ -64,9 +64,11 @@ def test_the_check_finds_a_missing_cause_and_a_bad_number():
 def test_the_unexplained_ceilings_are_the_measured_counts():
     # measured 2026-11-28 after the fix round: not_yet_explained 5 issuer rows and 3 instrument rows over the five funds, every one listed in
     # docs/l9_not_yet_explained.csv. The number rose from 3 + 3 because three causes were narrowed (no cause was widened to keep it small).
+    # L11 part B (2026-11-29): 5 -> 6 issuer and 3 -> 5 instrument rows, three Apollo positions a correction made published whose printed row
+    # is now read after corrections (they were warehouse_whole_label_no_page_row); listed in the same file.
     var = load(PROJECT)["vars"]["cmp_name_max"]
-    assert sum(f["issuer"]["not_yet_explained"] for f in var.values()) == 5
-    assert sum(f["instrument_text"]["not_yet_explained"] for f in var.values()) == 3
+    assert sum(f["issuer"]["not_yet_explained"] for f in var.values()) == 6
+    assert sum(f["instrument_text"]["not_yet_explained"] for f in var.values()) == 5
 
 
 def test_the_floor_is_stated():

@@ -26,8 +26,10 @@
 --                   instrument (c-3, c-4, c-7, ...; c-38 with the cell's held tail), it is never published.
 --   corrections     c-4 reproduced by the read, c-32 applied (the read gives 'Pavo Corp'), c-36 instrument_withheld, c-35
 --                   page_rule_gives_no_instrument, c-91 applied (the read has none). Final fix wave (ruling 34): c-27 and c-91 are
---                   published only after corrections and have no printed row: c-27 status no_page_row with the label's values, c-91 an
---                   explicit empty instrument row. The class label_text_over_page is not shown: it
+--                   published only after corrections. L11 part B: their printed rows are found after corrections
+--                   (int_name_corrected_page_cell, by principal for c-27 and by cost for c-91): c-27 status page_row_after_corrections
+--                   with the printed issuer "Sigma Corp" and its label's instrument withheld (the page rule has no instrument column,
+--                   ruling 19); c-91's corrected issuer equals the printed one (differs_from_page false), its instrument row empty. The class label_text_over_page is not shown: it
 --                   needs a published position whose page and label differ and a correction equal to the label, and the fixture has
 --                   none that a correction can reach (the position that differs is in fund 3 and has no correction).
 -- A passing fixture shows the rules run as stated on invented rows. It does not show that any name is right: agreement of page and
@@ -312,12 +314,12 @@ with rule_format as (
         , ('0000000001', 'c-35', 'instrument_text', cast(null as varchar), 'Class A notes', 'correction_applied_page_rule_gives_no_instrument', false)
         , ('0000000001', 'c-36', 'instrument_text', null, 'First lien term loan', 'correction_applied_instrument_withheld', false)
         , ('0000000001', 'c-91', 'issuer', null, 'Gamma Inc', 'correction_applied', false)
-        -- final fix wave (ruling 34): positions a correction made published, with no printed row. c-27 (a correction supplies its fair
-        -- value) has its label read by the fund rule: status no_page_row, the label's values; c-91 (an added row) has a corrected issuer
-        -- and an explicit empty instrument row
-        , ('0000000001', 'c-27', 'issuer', 'Sigma Corp', 'Sigma Corp', 'no_page_row_label_read', null)
-        , ('0000000001', 'c-27', 'instrument_text', 'Delayed draw term loan', 'Delayed draw term loan', 'no_page_row_label_read', null)
-        , ('0000000001', 'c-91', 'instrument_text', null, null, 'no_page_row_no_value', null)
+        -- final fix wave (ruling 34): positions a correction made published. L11 part B: their printed rows are found after corrections.
+        -- c-27 (a correction supplies its fair value): the printed issuer, the label's instrument withheld (no instrument column);
+        -- c-91 (an added row): a corrected issuer equal to the printed one, an explicit empty instrument row
+        , ('0000000001', 'c-27', 'issuer', 'Sigma Corp', 'Sigma Corp', 'after_corrections_page', null)
+        , ('0000000001', 'c-27', 'instrument_text', 'Delayed draw term loan', null, 'after_corrections_withheld', null)
+        , ('0000000001', 'c-91', 'instrument_text', null, null, 'after_corrections_no_value', null)
     ) v(cik, context_id, field, value_read, value, reason, differs_from_page)
 )
 
@@ -343,6 +345,7 @@ with rule_format as (
     union all select 'int_text_name_constraint', count(*) from {{ ref('int_text_name_constraint') }}
     union all select 'int_correction_name', count(*) from {{ ref('int_correction_name') }}
     union all select 'int_name_corrected', count(*) from {{ ref('int_name_corrected') }}
+    union all select 'int_name_corrected_page_cell', count(*) from {{ ref('int_name_corrected_page_cell') }}
 )
 
 -- the rule kinds the fixture must exercise: label_split in three shapes (pattern, cut, head_cut) and label_source in two (cut, columns)
