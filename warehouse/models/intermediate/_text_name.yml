@@ -1,0 +1,562 @@
+version: 2
+
+# Text slice L task L5 (2026-11-27): the name read, the page leading and the label checking. Counts and what they cannot
+# show: docs/baseline_text_label_2026-11-27.md section 5.
+
+models:
+  - name: int_text_name_read
+    description: >
+      One row per (accession, context_id, part, level): the issuer and the instrument text from the printed page where it
+      has one, else from the label, with the source, the rule, a grade, the status of the comparison between the two
+      (agree, differ, page_only, label_only) and, where they differ, the kind of difference. The label-only parts
+      (heading, rate, maturity, affiliation marker, row number, marker) are carried through. Agreement is consistency, not
+      correctness: both sources are typed by the same filer and no page was read by a person.
+    columns:
+      - name: value
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [page, label]
+      - name: rule_id
+        data_tests: [not_null]
+      - name: grade
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [agree, differ, page_only, label_only, not_compared]
+      - name: difference_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [case_only, punctuation_only, label_longer, page_longer, different]
+
+  - name: int_text_name_held
+    description: >
+      The values a name constraint failed on, held beside the field, one row per (position, constraint). N4 and N5: the label's value
+      where it differs from the published page value, with both rule ids and the kind of difference. Task L7: the failures of N1, N2,
+      N3 (hard) and N6, N7, N9, N10 (flags), with the tested value, the rule that gave it (page_rule_id where the page gave it,
+      rule_id where the label did), the reason and a detail. N8 has no row: its failures are N4 rows.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N1_label_rebuild, N2_issuer_present, N3_page_part_source, N4_issuer_page_label, N5_instrument_page_label,
+                         N6_debt_instrument_facts, N7_equity_instrument_no_spread, N9_head_is_headings, N10_issuer_text_clean]
+      - name: difference_kind
+        description: Set for N4 and N5 only (the kind of difference); null for the other constraints, which have a reason.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [case_only, punctuation_only, label_longer, page_longer, different]
+
+  - name: int_text_name_word
+    description: >
+      Text slice L task L7. One row per (accession, context_id, part) for the issuer and the instrument text of a published position: the
+      words of the seed name_word that the published value holds (debt, equity, affiliation), whether it has a letter, and whether it
+      holds a bracketed footnote number. A flag input of N6, N7 and N10; decides nothing.
+    columns:
+      - name: part
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [issuer, instrument_text]
+      - name: has_debt_word
+        data_tests: [not_null]
+      - name: has_equity_word
+        data_tests: [not_null]
+      - name: has_affiliation_word
+        data_tests: [not_null]
+
+  - name: int_text_name_constraint
+    description: >
+      Text slice L task L7. The name constraints N1 to N10, one row per (accession, context_id, constraint_name) with result pass, fail
+      or not_applicable, the reason for a fail, the tested value, the rules involved and, for N6 and N7, whether the fair value is at or
+      below zero. N1 to N3 are hard (dbt severity warn with a ceiling in this slice); N4 to N10 are flags that list and never block.
+      Consistency and a word list are proxies, not correctness.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N1_label_rebuild, N2_issuer_present, N3_page_part_source, N4_issuer_page_label, N5_instrument_page_label,
+                         N6_debt_instrument_facts, N7_equity_instrument_no_spread, N8_carried_issuer_label, N9_head_is_headings,
+                         N10_issuer_text_clean]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hard, flag]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, not_applicable]
+
+  - name: int_text_name_finding
+    description: >
+      One finding per fund, constraint, page rule and label rule over the held values, with a stable id, the number of
+      positions and three example keys.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_text_name_withheld
+    description: >
+      The label's instrument where it is not published (controller ruling 19): the page rule that read the position has no instrument column
+      and the cell gives no instrument. Held beside the field with the cell's held tail. One row per position.
+    columns:
+      - name: value
+        data_tests: [not_null]
+      - name: page_rule_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_page_name_rule')
+                field: rule_id
+
+  - name: int_text_name_agreement
+    description: >
+      Per fund, quarter and part: how many published positions have both sources, how many agree, the disagreements by
+      kind, and the fall in the share against the previous quarter (a signal, not a gate).
+
+unit_tests:
+  - name: int_text_name_read_agree_definition
+    description: >
+      The agree definition (macro name_difference), one position each. a1: the label has a trailing row number that
+      int_label took out ("Kaseya, Inc. 2", the issuer part is "Kaseya, Inc."): agrees with the page "Kaseya, Inc.", grade
+      checked, source page. a2: an unparsed label read as a whole with its affiliation text ("Acme Corp | Non-Affiliated
+      Issuer"): compared on its core "Acme Corp", agrees. a3: a footnote mark in the label part ("Foo Holdings (1)"):
+      removed, agrees. a4: white space runs ("Bar  Corp" against "Bar Corp"): agrees. c1: a case difference
+      ("ACME Corp" against "Acme Corp") is a DISAGREEMENT of kind case_only, the page value published (untested), the
+      label's held. p1: punctuation ("Foo, Inc." against "Foo Inc"): punctuation_only. l1: the page text is a prefix of the
+      label's ("Zed" against "Zed Holdings"): label_longer. g1: the label is a prefix of the page ("Gamma Corp" against
+      "Gamma"): page_longer. d1: two different companies: different. FALSE-POSITIVE GUARDS: d1 is not excused as a
+      prefix or a punctuation difference; a shared first word (d2 "Alpha Corp" against "Alpha Group") is different, not
+      a prefix. n1: both give the same text: agree. n2: the page has no
+      cell, the label has the issuer: source label, label_only, grade untested. m1: a page rule graded matches_few_rows
+      that agrees keeps matches_few_rows. FOOTNOTE MARK, one definition (fix round 1): only a TRAILING bracketed number is a mark.
+      x1: a bracket inside a name ("Fund (2) Holdings LLC") is kept on both sides and the two agree on it, value kept. x2: the
+      page "Fund Holdings LLC" against the label "Fund (2) Holdings LLC": the bracket must not make them agree, kind different.
+      L11 A3, the asterisk: s1 the page "Star Corp*" against the label "Star Corp": the trailing asterisk is a mark, removed, agree. FALSE
+      POSITIVES: s2 an asterisk inside a name ("A*B Corp") is kept on both sides and agrees on it; s3 the page "A*B Corp" against the label
+      "AB Corp" is punctuation_only: the inner asterisk is not removed.
+      L11 fix round 1 (controller ruling 38): a label no rule read (int_label_outcome unparsed) gives the whole-label fallback; the page value
+      is published and the pair is not_compared (no difference kind, grade untested), whether or not the texts are equal: a2 (equal on its
+      core, was agree/checked) and z9 (differs). FALSE POSITIVES: d1 (a label split by a rule that differs) stays differ; i9 (an issuer_only
+      label, read whole by a rule, that differs) stays differ.
+    model: int_text_name_read
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+                 null::varchar as instrument_text, null::varchar as cell_instrument_tail, 'pr1' as rule_id, g as grade
+          from (values
+            ('a1', 'Kaseya, Inc.', 'untested'), ('a2', 'Acme Corp', 'untested'), ('a3', 'Foo Holdings', 'untested'),
+            ('a4', 'Bar Corp', 'untested'), ('c1', 'Acme Corp', 'untested'), ('p1', 'Foo, Inc.', 'untested'),
+            ('l1', 'Zed', 'untested'), ('g1', 'Gamma Corp', 'untested'), ('d1', 'Acme Software', 'untested'),
+            ('d2', 'Alpha Corp', 'untested'), ('n1', 'Only Page Corp', 'untested'), ('m1', 'Few Corp', 'matches_few_rows'),
+            ('x1', 'Fund (2) Holdings LLC', 'untested'), ('x2', 'Fund Holdings LLC', 'untested'),
+            ('s1', 'Star Corp*', 'untested'), ('s2', 'A*B Corp', 'untested'), ('s3', 'A*B Corp', 'untested'),
+            ('z9', 'Zeta LLC', 'untested'), ('i9', 'Iota Corp', 'untested')
+          ) t(ctx, iss, g)
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, oc as outcome
+          from (values ('a2', 'unparsed'), ('z9', 'unparsed'), ('i9', 'issuer_only'), ('d1', 'split')) t(ctx, oc)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'pr1' as rule_id, 'ins' as instrument_column
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, lab as label
+          from (values
+            ('a1', 'Kaseya, Inc. 2'), ('a2', 'Acme Corp | Non-Affiliated Issuer'), ('a3', 'Foo Holdings (1)'),
+            ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'), ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'),
+            ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'), ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'),
+            ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'), ('x2', 'Fund (2) Holdings LLC'),
+            ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp'), ('z9', 'Software Zeta LLC Term Loan'),
+            ('i9', 'Iota Holdings Corp')
+          ) t(ctx, lab)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, core
+          from (values
+            ('a1', 'Kaseya, Inc.'), ('a2', 'Acme Corp'), ('a3', 'Foo Holdings (1)'), ('a4', 'Bar  Corp'), ('c1', 'ACME Corp'),
+            ('p1', 'Foo Inc'), ('l1', 'Zed Holdings'), ('g1', 'Gamma'), ('d1', 'Globex Hardware'), ('d2', 'Alpha Group'),
+            ('n1', 'Only Page Corp'), ('n2', 'Only Label Corp'), ('m1', 'Few Corp'), ('x1', 'Fund (2) Holdings LLC'),
+            ('x2', 'Fund (2) Holdings LLC'), ('s1', 'Star Corp'), ('s2', 'A*B Corp'), ('s3', 'AB Corp'),
+            ('z9', 'Software Zeta LLC Term Loan'), ('i9', 'Iota Holdings Corp')) t(ctx, core)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, pt as part, null::integer as level, tx as text, rid as rule_id,
+                 'untested' as grade
+          from (values
+            ('a1', 'issuer', 'Kaseya, Inc.', 'lr1'), ('a2', 'issuer', 'Acme Corp | Non-Affiliated Issuer', 'lr1'),
+            ('a3', 'issuer', 'Foo Holdings (1)', 'lr1'), ('a4', 'issuer', 'Bar  Corp', 'lr1'),
+            ('c1', 'issuer', 'ACME Corp', 'lr1'), ('p1', 'issuer', 'Foo Inc', 'lr1'), ('l1', 'issuer', 'Zed Holdings', 'lr1'),
+            ('g1', 'issuer', 'Gamma', 'lr1'), ('d1', 'issuer', 'Globex Hardware', 'lr1'), ('d2', 'issuer', 'Alpha Group', 'lr1'),
+            ('n1', 'issuer', 'Only Page Corp', 'lr1'), ('n2', 'issuer', 'Only Label Corp', 'lr1'),
+            ('m1', 'issuer', 'Few Corp', 'lr1'), ('x1', 'issuer', 'Fund (2) Holdings LLC', 'lr1'),
+            ('x2', 'issuer', 'Fund (2) Holdings LLC', 'lr1'), ('s1', 'issuer', 'Star Corp', 'lr1'), ('s2', 'issuer', 'A*B Corp', 'lr1'),
+            ('s3', 'issuer', 'AB Corp', 'lr1'), ('a1', 'row_number', '2', 'lp_row'),
+            ('z9', 'issuer', 'Software Zeta LLC Term Loan', 'gd'), ('i9', 'issuer', 'Iota Holdings Corp', 'lr1')) t(ctx, pt, tx, rid)
+    expect:
+      rows:
+        - {context_id: a1, part: issuer, value: "Kaseya, Inc.", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Kaseya, Inc.", other_rule_id: lr1}
+        - {context_id: a1, part: row_number, value: "2", source: label, status: label_only, grade: untested, rule_id: lp_row, difference_kind: null, other_value: null, other_rule_id: null}
+        - {context_id: a2, part: issuer, value: "Acme Corp", source: page, status: not_compared, grade: untested, rule_id: pr1, difference_kind: null, other_value: "Acme Corp", other_rule_id: lr1}
+        - {context_id: a3, part: issuer, value: "Foo Holdings", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Foo Holdings", other_rule_id: lr1}
+        - {context_id: a4, part: issuer, value: "Bar Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Bar Corp", other_rule_id: lr1}
+        - {context_id: c1, part: issuer, value: "Acme Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: case_only, other_value: "ACME Corp", other_rule_id: lr1}
+        - {context_id: p1, part: issuer, value: "Foo, Inc.", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: punctuation_only, other_value: "Foo Inc", other_rule_id: lr1}
+        - {context_id: l1, part: issuer, value: "Zed", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: label_longer, other_value: "Zed Holdings", other_rule_id: lr1}
+        - {context_id: g1, part: issuer, value: "Gamma Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: page_longer, other_value: "Gamma", other_rule_id: lr1}
+        - {context_id: d1, part: issuer, value: "Acme Software", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Globex Hardware", other_rule_id: lr1}
+        - {context_id: d2, part: issuer, value: "Alpha Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Alpha Group", other_rule_id: lr1}
+        - {context_id: n1, part: issuer, value: "Only Page Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Only Page Corp", other_rule_id: lr1}
+        - {context_id: n2, part: issuer, value: "Only Label Corp", source: label, status: label_only, grade: untested, rule_id: lr1, difference_kind: null, other_value: null, other_rule_id: null}
+        - {context_id: m1, part: issuer, value: "Few Corp", source: page, status: agree, grade: matches_few_rows, rule_id: pr1, difference_kind: null, other_value: "Few Corp", other_rule_id: lr1}
+        - {context_id: x1, part: issuer, value: "Fund (2) Holdings LLC", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Fund (2) Holdings LLC", other_rule_id: lr1}
+        - {context_id: x2, part: issuer, value: "Fund Holdings LLC", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Fund (2) Holdings LLC", other_rule_id: lr1}
+        - {context_id: s1, part: issuer, value: "Star Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Star Corp", other_rule_id: lr1}
+        - {context_id: s2, part: issuer, value: "A*B Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "A*B Corp", other_rule_id: lr1}
+        - {context_id: s3, part: issuer, value: "A*B Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: punctuation_only, other_value: "AB Corp", other_rule_id: lr1}
+        - {context_id: z9, part: issuer, value: "Zeta LLC", source: page, status: not_compared, grade: untested, rule_id: pr1, difference_kind: null, other_value: "Software Zeta LLC Term Loan", other_rule_id: gd}
+        - {context_id: i9, part: issuer, value: "Iota Corp", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Iota Holdings Corp", other_rule_id: lr1}
+
+  - name: int_text_name_read_page_has_value_label_has_none
+    description: >
+      The page has an issuer and an instrument, the label has an issuer but no instrument part: the issuer agrees (checked),
+      the instrument is page_only, grade untested, source page, rule the page rule; no label row exists for it. A context
+      that is a label only (no page cell) has its issuer from the label: source label, grade untested. The instrument
+      "First lien" against the label's "Second lien" (u1) is a disagreement of kind different, the page value published.
+      CONTROLLER RULING 19: u4 and u5 are read by a page rule with an instrument column (pr1). u4 has no page instrument and the label has
+      "Term loan": the label fallback is published (label_only). w1 is read by a page rule with NO instrument column (pr2): the page gives
+      no instrument, the label has "Second lien": no instrument row at all (withheld, see int_text_name_withheld). w2 (pr2): the cell
+      gives "Class A Units" and the label agrees: page value, checked. FALSE-POSITIVE GUARD: u4 is not withheld although its page
+      instrument is empty, because its rule has the column.
+    model: int_text_name_read
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+                 ins as instrument_text, null::varchar as cell_instrument_tail, rid as rule_id, 'untested' as grade
+          from (values ('u1', 'Acme Corp', 'First lien', 'pr1'), ('u2', 'Beta Corp', 'Term loan', 'pr1'),
+                       ('u4', 'Delta Corp', null, 'pr1'), ('w1', 'Omega Corp', null, 'pr2'),
+                       ('w2', 'Sigma Corp', 'Class A Units', 'pr2')) t(ctx, iss, ins, rid)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'pr1' as rule_id, 'ins' as instrument_column
+          union all
+          select 'pr2', null::varchar
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, 'u1' as context_id, 'split' as outcome
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, lab as label
+          from (values ('u1', 'Acme Corp, Second lien'), ('u2', 'Beta Corp'), ('u3', 'Label Only Corp'),
+                       ('u4', 'Delta Corp, Term loan'), ('w1', 'Omega Corp, Second lien'),
+                       ('w2', 'Sigma Corp, Class A Units')) t(ctx, lab)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, core
+          from (values ('u1', 'Acme Corp, Second lien'), ('u2', 'Beta Corp'), ('u3', 'Label Only Corp'),
+                       ('u4', 'Delta Corp, Term loan'), ('w1', 'Omega Corp, Second lien'),
+                       ('w2', 'Sigma Corp, Class A Units')) t(ctx, core)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
+                 'untested' as grade
+          from (values ('u1', 'issuer', 'Acme Corp'), ('u1', 'instrument_text', 'Second lien'), ('u2', 'issuer', 'Beta Corp'),
+                       ('u3', 'issuer', 'Label Only Corp'), ('u4', 'issuer', 'Delta Corp'), ('u4', 'instrument_text', 'Term loan'),
+                       ('w1', 'issuer', 'Omega Corp'), ('w1', 'instrument_text', 'Second lien'),
+                       ('w2', 'issuer', 'Sigma Corp'), ('w2', 'instrument_text', 'Class A Units')) t(ctx, part, tx)
+    expect:
+      rows:
+        - {context_id: u1, part: issuer, value: "Acme Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Acme Corp", other_rule_id: lr1}
+        - {context_id: u1, part: instrument_text, value: "First lien", source: page, status: differ, grade: untested, rule_id: pr1, difference_kind: different, other_value: "Second lien", other_rule_id: lr1}
+        - {context_id: u2, part: issuer, value: "Beta Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Beta Corp", other_rule_id: lr1}
+        - {context_id: u2, part: instrument_text, value: "Term loan", source: page, status: page_only, grade: untested, rule_id: pr1, difference_kind: null, other_value: null, other_rule_id: null}
+        - {context_id: u3, part: issuer, value: "Label Only Corp", source: label, status: label_only, grade: untested, rule_id: lr1, difference_kind: null, other_value: null, other_rule_id: null}
+        - {context_id: u4, part: issuer, value: "Delta Corp", source: page, status: agree, grade: checked, rule_id: pr1, difference_kind: null, other_value: "Delta Corp", other_rule_id: lr1}
+        - {context_id: u4, part: instrument_text, value: "Term loan", source: label, status: label_only, grade: untested, rule_id: lr1, difference_kind: null, other_value: null, other_rule_id: pr1}
+        - {context_id: w1, part: issuer, value: "Omega Corp", source: page, status: agree, grade: checked, rule_id: pr2, difference_kind: null, other_value: "Omega Corp", other_rule_id: lr1}
+        - {context_id: w2, part: issuer, value: "Sigma Corp", source: page, status: agree, grade: checked, rule_id: pr2, difference_kind: null, other_value: "Sigma Corp", other_rule_id: lr1}
+        - {context_id: w2, part: instrument_text, value: "Class A Units", source: page, status: agree, grade: checked, rule_id: pr2, difference_kind: null, other_value: "Class A Units", other_rule_id: lr1}
+
+  - name: int_text_name_withheld_by_rule_row
+    description: >
+      Controller ruling 19: the label's instrument is withheld where the page rule has no instrument column, and only there. w1 (rule
+      pr2, no instrument column): page instrument empty, label "Second lien": one withheld row, no cell tail. w3 (pr2): the cut was
+      refused and the cell holds the tail "Southwick, Inc." with the label's instrument "Southwick, Inc.": withheld, tail kept,
+      tail_equals_label true. w4 (pr2): tail "Other Tail", label "Second lien": withheld, tail_equals_label false. FALSE-POSITIVE GUARDS:
+      u4 (rule pr1 has an instrument column) is not withheld; w2 (pr2) has a page instrument, so nothing is withheld; a position read
+      by no page rule (nr) keeps the label fallback and is not withheld.
+    model: int_text_name_withheld
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, false as bracket_moved, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, iss as issuer_text,
+                 ins as instrument_text, tail as cell_instrument_tail, rid as rule_id, 'untested' as grade
+          from (values ('u4', 'Delta Corp', null, null, 'pr1'), ('w1', 'Omega Corp', null, null, 'pr2'),
+                       ('w2', 'Sigma Corp', 'Class A Units', null, 'pr2'), ('w3', 'Cadence - Southwick, Inc.', null, 'Southwick, Inc.', 'pr2'),
+                       ('w4', 'Foo Co', null, 'Other Tail', 'pr2'), ('nr', 'Nora Corp', null, null, null)) t(ctx, iss, ins, tail, rid)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'pr1' as rule_id, 'ins' as instrument_column
+          union all
+          select 'pr2', null::varchar
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, lab as label
+          from (values ('u4', 'Delta Corp, Term loan'), ('w1', 'Omega Corp, Second lien'), ('w2', 'Sigma Corp, Class A Units'),
+                       ('w3', 'Cadence - Southwick, Inc.'), ('w4', 'Foo Co, Second lien'), ('nr', 'Nora Corp, Term loan')) t(ctx, lab)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, core
+          from (values ('u4', 'Delta Corp, Term loan'), ('w1', 'Omega Corp, Second lien'), ('w2', 'Sigma Corp, Class A Units'),
+                       ('w3', 'Cadence - Southwick, Inc.'), ('w4', 'Foo Co, Second lien'), ('nr', 'Nora Corp, Term loan')) t(ctx, core)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, null::varchar as moved_bracket, ctx as context_id, part, null::integer as level, tx as text, 'lr1' as rule_id,
+                 'untested' as grade
+          from (values ('u4', 'issuer', 'Delta Corp'), ('u4', 'instrument_text', 'Term loan'),
+                       ('w1', 'issuer', 'Omega Corp'), ('w1', 'instrument_text', 'Second lien'),
+                       ('w2', 'issuer', 'Sigma Corp'), ('w2', 'instrument_text', 'Class A Units'),
+                       ('w3', 'issuer', 'Cadence'), ('w3', 'instrument_text', 'Southwick, Inc.'),
+                       ('w4', 'issuer', 'Foo Co'), ('w4', 'instrument_text', 'Second lien'),
+                       ('nr', 'issuer', 'Nora Corp'), ('nr', 'instrument_text', 'Term loan')) t(ctx, part, tx)
+    expect:
+      rows:
+        - {context_id: w1, value: "Second lien", rule_id: lr1, page_rule_id: pr2, cell_tail: null, tail_equals_label: false}
+        - {context_id: w3, value: "Southwick, Inc.", rule_id: lr1, page_rule_id: pr2, cell_tail: "Southwick, Inc.", tail_equals_label: true}
+        - {context_id: w4, value: "Second lien", rule_id: lr1, page_rule_id: pr2, cell_tail: "Other Tail", tail_equals_label: false}
+
+  - name: int_text_name_finding_groups_by_rule_key
+    description: >
+      One finding per fund, constraint, page rule key and label rule key. h1 and h2 are issuer disagreements of fund 1 read by
+      page rule pr_a and label rule lr_a; h3 is read by pr_a2, a second rule row with the same table signature, columns, carry
+      and separator as pr_a (only its dates or evidence would differ): the same key, so the same finding (3 positions).
+      h4 is an issuer disagreement of fund 1 under a different label rule (lr_b, another pattern): a second finding. h5 is an
+      instrument disagreement (N5) under the first pair: a third finding, so the constraint separates findings. h6 is of fund 2
+      under rules with the same columns and pattern text as fund 1: a fourth finding (the fund is in the key). The example keys
+      are the smallest accession|context_id values.
+    model: int_text_name_finding
+    given:
+      - input: ref('int_text_name_held')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, ck as cik, date '2026-03-31' as report_date, part, cn as constraint_name,
+                 'L' as value, pr as page_rule_id, lr as rule_id, 'P' as page_value, 'different' as difference_kind
+                 , null::varchar as reason, null::varchar as detail, null::boolean as fair_value_not_positive
+          from (values
+            ('A', 'h2', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_a'),
+            ('A', 'h1', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_a'),
+            ('B', 'h3', '1', 'issuer', 'N4_issuer_page_label', 'pr_a2', 'lr_a'),
+            ('A', 'h4', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_b'),
+            ('A', 'h5', '1', 'instrument_text', 'N5_instrument_page_label', 'pr_a', 'lr_a'),
+            ('A', 'h6', '2', 'issuer', 'N4_issuer_page_label', 'pr_c', 'lr_c')
+          ) t(acc, ctx, ck, part, cn, pr, lr)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, ck as cik, 'sig' as table_signature, 'co' as issuer_column, null::varchar as instrument_column,
+                 'none' as carry, null::varchar as cut_separator
+          from (values ('pr_a', '1'), ('pr_a2', '1'), ('pr_c', '2')) t(rid, ck)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, ck as cik, 'label_split' as action, pat as parameter
+          from (values
+            ('lr_a', '1', '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}'),
+            ('lr_b', '1', '{"pattern":"(?P<issuer>.+), (?P<instrument_text>.+)","parts":["issuer","instrument_text"]}'),
+            ('lr_c', '2', '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}')) t(rid, ck, pat)
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id
+    expect:
+      rows:
+        - {cik: "1", constraint_name: N4_issuer_page_label, label_rule_id: lr_a, positions: 3, example_keys: ["A|h1", "A|h2", "B|h3"]}
+        - {cik: "1", constraint_name: N4_issuer_page_label, label_rule_id: lr_b, positions: 1, example_keys: ["A|h4"]}
+        - {cik: "1", constraint_name: N5_instrument_page_label, label_rule_id: lr_a, positions: 1, example_keys: ["A|h5"]}
+        - {cik: "2", constraint_name: N4_issuer_page_label, label_rule_id: lr_c, positions: 1, example_keys: ["A|h6"]}
+
+  - name: int_text_name_agreement_changed_signal
+    description: >
+      The "changed" signal (a fall of more than var name_agreement_drop_points, 2, against the PREVIOUS QUARTER of the same fund and
+      part). Fund 1: 100 of 100 agree at 2025-12-31, 98 of 100 at 2026-03-31: a fall of exactly 2.0, NOT changed. Fund 2: 1000 of 1000, then
+      979 of 1000: a fall of 2.1, changed. Fund 3: 100 of 100 at 2025-09-30, nothing at 2025-12-31, 50 of 100 at 2026-03-31: the previous
+      quarter is missing, so prev_share_agree is null and changed is false (the older quarter is not bridged to; a large fall is not
+      signalled). Fund 4 (false positive): a rise of 2.1 (97.9 to 100) is not changed.
+    model: int_text_name_agreement
+    given:
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select ck as cik, dt::date as report_date, 'issuer' as part, case when i < ag then 'agree' else 'differ' end as status,
+                 case when i < ag then null else 'page_longer' end as difference_kind, 'page' as source,
+                 case when i < ag then 'checked' else 'untested' end as grade, true as is_published
+          from (values
+            ('1', '2025-12-31', 100, 100), ('1', '2026-03-31', 100, 98), ('2', '2025-12-31', 1000, 1000),
+            ('2', '2026-03-31', 1000, 979), ('3', '2025-09-30', 100, 100), ('3', '2026-03-31', 100, 50),
+            ('4', '2025-12-31', 1000, 979), ('4', '2026-03-31', 1000, 1000)) f(ck, dt, n, ag)
+          cross join range(0, 1000) r(i)
+          where i < n
+    expect:
+      rows:
+        - {cik: "1", report_date: 2025-12-31, compared: 100, agree: 100, prev_share_agree: null, changed: false}
+        - {cik: "1", report_date: 2026-03-31, compared: 100, agree: 98, prev_share_agree: 100, changed: false}
+        - {cik: "2", report_date: 2025-12-31, compared: 1000, agree: 1000, prev_share_agree: null, changed: false}
+        - {cik: "2", report_date: 2026-03-31, compared: 1000, agree: 979, prev_share_agree: 100, changed: true}
+        - {cik: "3", report_date: 2025-09-30, compared: 100, agree: 100, prev_share_agree: null, changed: false}
+        - {cik: "3", report_date: 2026-03-31, compared: 100, agree: 50, prev_share_agree: null, changed: false}
+        - {cik: "4", report_date: 2025-12-31, compared: 1000, agree: 979, prev_share_agree: null, changed: false}
+        - {cik: "4", report_date: 2026-03-31, compared: 1000, agree: 1000, prev_share_agree: 97.9, changed: false}
+
+  - name: int_text_name_word_lists
+    description: >
+      Text slice L task L7: what the seed words say about a published text, whole word, case ignored, one row each. DEBT: i1 "Senior
+      Secured First Lien Term Loan" (lien, loan, secured), i2 "Senior subordinated loan" is debt, i5 "Loans receivable" (the plural is its own
+      word). EQUITY: i3 "Preferred equity". BOTH: i6 "Convertible Notes and Warrants" holds a debt and an equity word (the constraint N7
+      needs equity words and NO debt word, so it is not N7). FALSE-POSITIVE GUARDS, a word must not match inside another: i4 "Loanwolf
+      Notebook" holds neither "loan" nor "note"; "Uncontrolled Holdings Inc" (s2) is not the affiliation word "controlled". An ISSUER that
+      holds a list word is flagged on the issuer row (s1 "Preferred Apartment Communities": equity word true on the issuer part) and that row
+      is a different part from the instrument: the constraints read the equity and debt flags of the instrument part only, so an issuer
+      never makes a row equity (tested in int_text_name_constraint_n6_n7_n10). AFFILIATION: s3 "Acme Non-Affiliated Issuer Corp". No letters:
+      s4 "12345". Footnote mark inside the text: s5 "Fund (2) Holdings LLC"; a bracket that holds letters is not a mark: s6 "Acme (US)
+      Holdings". An unpublished row (u1) is not read.
+    model: int_text_name_word
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark' as pattern_id, '\(\s*\d{1,3}\s*\)' as pattern
+      - input: ref('name_word')
+        format: sql
+        rows: |
+          select wl as word_list, w as word from (values
+            ('debt', 'loan'), ('debt', 'loans'), ('debt', 'lien'), ('debt', 'secured'), ('debt', 'subordinated'), ('debt', 'notes'),
+            ('debt', 'note'), ('equity', 'preferred'), ('equity', 'equity'), ('equity', 'warrants'),
+            ('affiliation', 'affiliated'), ('affiliation', 'controlled')) t(wl, w)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, part, value, 'page' as source,
+                 'pr1' as rule_id, pub as is_published
+          from (values
+            ('i1', 'instrument_text', 'Senior Secured First Lien Term Loan', true),
+            ('i2', 'instrument_text', 'Senior subordinated loan', true),
+            ('i3', 'instrument_text', 'Preferred equity', true),
+            ('i4', 'instrument_text', 'Loanwolf Notebook', true),
+            ('i5', 'instrument_text', 'Loans receivable', true),
+            ('i6', 'instrument_text', 'Convertible Notes and Warrants', true),
+            ('s1', 'issuer', 'Preferred Apartment Communities', true),
+            ('s2', 'issuer', 'Uncontrolled Holdings Inc', true),
+            ('s3', 'issuer', 'Acme Non-Affiliated Issuer Corp', true),
+            ('s4', 'issuer', '12345', true),
+            ('s5', 'issuer', 'Fund (2) Holdings LLC', true),
+            ('s6', 'issuer', 'Acme (US) Holdings', true),
+            ('u1', 'issuer', 'Unpublished Loan Corp', false)) t(ctx, part, value, pub)
+    expect:
+      rows:
+        - {context_id: i1, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:lien", "debt:loan", "debt:secured"]}
+        - {context_id: i2, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:loan", "debt:subordinated"]}
+        - {context_id: i3, part: instrument_text, has_debt_word: false, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["equity:equity", "equity:preferred"]}
+        - {context_id: i4, part: instrument_text, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}
+        - {context_id: i5, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:loans"]}
+        - {context_id: i6, part: instrument_text, has_debt_word: true, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:notes", "equity:warrants"]}
+        - {context_id: s1, part: issuer, has_debt_word: false, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["equity:preferred"]}
+        - {context_id: s2, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}
+        - {context_id: s3, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: true, has_letters: true, has_footnote_mark: false, words_hit: ["affiliation:affiliated"]}
+        - {context_id: s4, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: false, has_footnote_mark: false, words_hit: []}
+        - {context_id: s5, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: true, words_hit: []}
+        - {context_id: s6, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}
+
+  - name: int_text_name_finding_no_rule_constraints
+    description: >
+      Text slice L task L7: the key of a constraint with no rule of its own (N6, N7, N10) is the rule that gave the tested text, in the slot of
+      its source; the other slot is the literal none. h7 and h9 are read by the page (rules pr_a and pr_a2 with the same key): ONE finding of 2
+      positions with the label slot none, one of them with a fair value not positive. h8 is label-sourced (lr_a): its own finding, page slot
+      none. h10 has the same page rule and text as h7 but is constraint N7: a third finding, so the constraint separates findings. The
+      reasons of a group are listed once each. FALSE-POSITIVE GUARD: a position that fails N6 and N7 on different texts is two findings, not one.
+    model: int_text_name_finding
+    given:
+      - input: ref('int_text_name_held')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, 'instrument_text' as part,
+                 cn as constraint_name, 'Blocker Note' as value, pr as page_rule_id, lr as rule_id, null::varchar as page_value,
+                 null::varchar as difference_kind, 'debt words and no principal, rate or spread' as reason, 'debt:note' as detail,
+                 fv as fair_value_not_positive
+          from (values
+            ('A', 'h7', 'N6_debt_instrument_facts', 'pr_a', null::varchar, true),
+            ('A', 'h8', 'N6_debt_instrument_facts', null::varchar, 'lr_a', false),
+            ('B', 'h9', 'N6_debt_instrument_facts', 'pr_a2', null::varchar, false),
+            ('A', 'h10', 'N7_equity_instrument_no_spread', 'pr_a', null::varchar, false)
+          ) t(acc, ctx, cn, pr, lr, fv)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, '1' as cik, 'sig' as table_signature, 'co' as issuer_column, null::varchar as instrument_column,
+                 'none' as carry, null::varchar as cut_separator
+          from (values ('pr_a'), ('pr_a2')) t(rid)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select 'lr_a' as rule_id, '1' as cik, 'label_split' as action, '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}' as parameter
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id
+    expect:
+      rows:
+        - {constraint_name: N6_debt_instrument_facts, page_rule_id: pr_a, label_rule_id: null, positions: 2, n_fair_value_not_positive: 1, example_keys: ["A|h7", "B|h9"]}
+        - {constraint_name: N6_debt_instrument_facts, page_rule_id: null, label_rule_id: lr_a, positions: 1, n_fair_value_not_positive: 0, example_keys: ["A|h8"]}
+        - {constraint_name: N7_equity_instrument_no_spread, page_rule_id: pr_a, label_rule_id: null, positions: 1, n_fair_value_not_positive: 0, example_keys: ["A|h10"]}

@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.8,
+ "pattern": "(?P<issuer>.+?)\\s+-\\s+(?P<instrument_text>[^|]+?)(?:\\s+\\d+)?\\s*\\|",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" - ", "|"],
+ "match_cases": [
+  {"label": "Club Car Wash Preferred, LLC - Preferred Stock 1 |",
+   "parts": {"issuer": "Club Car Wash Preferred, LLC", "instrument_text": "Preferred Stock"}},
+  {"label": "CG Parent Intermediate Holdings, Inc. - Preferred Stock |",
+   "parts": {"issuer": "CG Parent Intermediate Holdings, Inc.", "instrument_text": "Preferred Stock"}}
+ ],
+ "no_match_cases": ["Kaseya, Inc."],
+ "note": "FIXTURE: hand-written for the dry run of text slice L task L6, not a model answer."
+}

@@ -1,0 +1,24 @@
+, ck as (
+    -- instrument text: the printed instrument cell where the table has one (Ares, Blue Owl, Apollo); else the headings
+    -- above the position (BCRED, HPS print the kind as a section heading) plus the label's text after " - ".
+    select cls.*, cf.has_principal, cf.has_shares, cf.has_rate, cf.has_spread, cf.has_maturity, cf.has_pik_rate
+        , case when instr_own_cell then instr_text
+               else concat_ws(' ', h1, h2, h3, case when l0 like '% - %' then substr(l0, strpos(l0, ' - ') + 3) end) end as kind_text
+    from cls join int_context_feature cf using (accession, context_id)
+)
+, ck2 as (
+    select *
+        , regexp_matches(coalesce(kind_text, ''), '(?i)\b(loans?|debt|notes?|bonds?|revolv\w*|term|delayed draw|lien|debentures?|facility)\b') as debt_word
+        , regexp_matches(coalesce(kind_text, ''), '(?i)\b(units?|shares?|stock|equity|warrants?|interests?|preferred|common|membership|partnership)\b') as equity_word
+    from ck
+)
+select cik, count(*) as positions
+    , count(*) filter (where debt_word) as debt_word
+    , count(*) filter (where debt_word and not has_principal and not has_rate and not has_spread) as debt_word_no_debt_fact
+    , count(*) filter (where equity_word and not debt_word) as equity_only_word
+    , count(*) filter (where equity_word and not debt_word and (has_spread or has_principal)) as equity_word_with_spread_or_principal
+    , count(*) filter (where not debt_word and not equity_word) as no_kind_word
+    , count(*) filter (where not debt_word and not equity_word and has_spread) as no_kind_word_with_spread
+    , count(*) filter (where issuer_source = 'carried_row') as carried_issuer
+    , count(*) filter (where issuer_source = 'carried_row' and ipos = 1) as carried_issuer_starts_label
+from ck2 group by 1 order by 1

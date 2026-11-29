@@ -41,6 +41,90 @@ vars:
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
   rate_legs_tolerance: 1.0e-9
+  # Text slice R phase 1 (2026-11-26). A column is a rate candidate when at least this share of its non-empty
+  # position-row texts look like rate text (int_text_column_unit, rule (c)).
+  text_rate_candidate_share: 0.2
+  # The SOFR level measurement (int_text_measure_sofr_level, measurement only since fix round 1): a SOFR value older
+  # than this many days before the report date is not used (same limit as fx_max_age_days); a row passes when
+  # abs(spread + base - all-in) is at most the tolerance in percentage points (spine section 10).
+  text_sofr_max_age_days: 7
+  text_spread_base_tolerance: 0.25
+  # Fix round 1. The cluster test (int_text_check_base_cluster_group): implied bases rounded to the step give up to
+  # max_centres centres; a row is in a cluster within radius (percentage points) of the nearest centre. A group with at
+  # least min_rows usable rows passes when its within share is at least min_share (bar set from the measured
+  # distribution, docs/baseline_text_rates_phase1_2026-11-26.md section 5). sofr_bound: measurement only.
+  text_cluster_centre_step: 0.05
+  text_cluster_max_centres: 3
+  text_cluster_radius: 0.30
+  text_cluster_min_rows: 10
+  text_cluster_min_share: 0.9
+  text_cluster_sofr_bound: 1.0
+  # Fix round 1. int_text_worklist: a unit is covered when at least this share of its positions is read by rules that
+  # pass a check in their own quarter.
+  text_covered_min_share: 0.95
+  # Fix round 1. sha256 of seeds/sofr_90day_avg.csv as text with CRLF read as LF (tests/seed_sofr_hash_matches.sql).
+  sofr_seed_file: "seeds/sofr_90day_avg.csv"
+  sofr_seed_sha256: "1fc3e109da22cd8ebea9b74ed84d9be34dc237781892364d98da5711ee0bde45"
+  # Text slice R phase 2. sha256 of the two base-rate seeds as text with CRLF read as LF
+  # (tests/seed_base_rate_hash_matches.sql); both files are -text in .gitattributes.
+  base_rate_fred_file: "seeds/base_rate_fred.csv"
+  base_rate_fred_sha256: "a4ab0bf9cb316d07ae5099ed459c6a083405eb4a42888984d484b9b2bfd27209"
+  base_rate_series_file: "seeds/base_rate_series.csv"
+  base_rate_series_sha256: "2f0e7b3c6919df167636c85b455c399f8be5470296b196ad0bf4f568e36fc053"
+  # Text slice R phase 2: the checks on the proposed rate read (docs/baseline_text_rates_phase2_2026-11-26.md).
+  # number_tolerance: a printed number equals a tag when they differ by at most this (percentage points; printed rates
+  # have two decimals, tags are exact). legs_tolerance: the leg identities on printed values (two numbers rounded to
+  # 0.01 each can be 0.01 apart; 0.011 leaves float room). floor_match: an implied base this close to the printed floor
+  # is the floor binding.
+  # Text slice L task L5: a fund's page-against-label agreement share (percent) that falls by MORE than this many points from the
+  # previous quarter sets int_text_name_agreement.changed. 2 points is the plan's figure (task L5 item 5), not calibrated on data;
+  # q_l5_changed.sql lists what exceeds it. A measurement only, no test fails on it.
+  name_agreement_drop_points: 2
+  # Text slice L task L6. The characters that split a label core into pieces when the labels no rule reads are grouped into units
+  # (macro label_family). A grouping only: a unit is the set of such labels of one fund, one reason and one family, so one proposed
+  # pattern has one structure to describe. Not calibrated: q_l6_families.sql lists the families.
+  name_family_separators: ",;|&/"
+  # Text slice L task L6: how many distinct label texts a name bundle shows (12: the plan's figure, enough to show a family, few enough
+  # for one request), and how many labels of the same fund that rules already read are shown as texts the rule must NOT fit (6: a
+  # pattern that fits them would make them ambiguous). The sentence cap is text_chars of the rate bundle: 300 here because a core may
+  # hold a long instrument text and a pattern must be written on the whole text.
+  name_bundle_labels: 12
+  name_bundle_negatives: 6
+  name_bundle_text_chars: 300
+  # Text slice L task L6: a proposed label rule is accepted by check only if the printed page has an issuer for at least this share of
+  # the unit's positions (so the page check covers most of the unit; 0.8 is a judgement, not calibrated). Below it the verdict is
+  # page_covers_too_few and the owner sees it.
+  name_verdict_min_page_share: 0.8
+  text_number_tolerance: 0.005
+  text_legs_tolerance: 0.011
+  text_floor_match: 0.05
+  # The base-rate level check (int_text_check_base_level): the window of series values a loan can have reset to, in
+  # days before the report date; the tolerance added to both edges of the window's range (published daily series,
+  # monthly OECD proxies); sofr_adjustment_max: the credit spread adjustment some SOFR loans add on top of SOFR
+  # (0.10 / 0.15 / 0.25 by tenor), allowed on the upper edge of SOFR only. Set from the measured distribution
+  # (docs/baseline_text_rates_phase2_2026-11-26.md section 4).
+  text_base_window_days: 190
+  text_base_tolerance_published: 0.30
+  text_base_tolerance_proxy: 0.60
+  text_base_sofr_adjustment_max: 0.26
+  # A monthly proxy whose latest value in the window ends more than this many days before the report date is stale.
+  text_base_monthly_max_age_days: 62
+  # A mapping is confirmed for a quarter when at least min_share of at least min_rows tested rows are admissible under
+  # the proposed rate; discriminating when no other rate is admissible for more than alt_max_share of them.
+  text_base_confirm_min_rows: 10
+  text_base_confirm_min_share: 0.9
+  text_base_alt_max_share: 0.5
+  # int_text_proposal_verdict: a check confirms a proposal when at least min_rows rows were compared and at least
+  # min_share agree; it contradicts when at least contradict_min_rows rows AND at least contradict_min_share of the
+  # compared rows disagree.
+  text_verdict_confirm_min_rows: 5
+  text_verdict_confirm_min_share: 0.9
+  text_verdict_contradict_min_rows: 5
+  text_verdict_contradict_min_share: 0.1
+  # Fix round 1: a check contradicts SMALL (verdict contradicted_small, never accepted) on at least small_min_rows
+  # disagreeing rows AND at least small_min_share of its compared rows: a total failure on few rows.
+  text_verdict_small_min_rows: 2
+  text_verdict_small_min_share: 0.5
   # A PIK rate above the all-in rate tag by more than this (percentage points) contradicts rate_is_all_in: production's
   # own margin (pipeline/financial_conventions.py prepare: pik > reported_rate + 0.01).
   pik_above_rate_margin: 0.01
@@ -78,6 +162,168 @@ vars:
   cmp_rate_tolerance: 1.0e-9
   # Baseline ceilings. Each baseline test warns while its count is above zero and FAILS the build if
   # the count rises above the ceiling. A count may fall freely. Raising a ceiling is a deliberate edit.
+  # Text slice L task L3 (2026-11-27): published labels per fund that a fund label_split rule covers by date and does not read
+  # (scripts/text/q_l3_outcome_fund.sql). Ares 35 (no comma, data dumps, issuer-only, instrument-only labels), BCRED 1 (a tab in
+  # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 189 (was 95; L3 fix round 2) = 80 head_not_cut (the label's industry text is not the printed
+  # level 1 heading) + 94 head_brand_not_found (new in fix round 2: a brand heading is printed and the label's text after the industry does not begin with it, so no cut is guessed;
+  # before, the brand stayed in the issuer on these labels) + 10 no_fit (money market fund and bank account labels with no lien phrase) + 5 part_spans_decoration (the label holds the
+  # marker phrase twice, 'Investment Type Investment Type': int_label cuts the first; L2 fix round 1 cleared the 63 dash cases), HPS 5
+  # (double pipe). Keys are ciks.
+  # Final fix wave (2026-11-28, ruling 34): counted on the one published basis, after corrections (int_row_corrected is_published), and by
+  # reason: keyed by cik, then unparsed reason; a position with no printed row adds the suffix _no_page_row to its reason. Old 235 (page
+  # basis, per fund) -> new 285: Apollo 189 -> 239, the 50 head_not_cut_no_page_row being the positions a correction made published whose
+  # label cannot be cut at headings because they have no printed row (their issuer is the whole label: an owner question). A reason with no
+  # key has ceiling 0 (tests/int_label_unparsed_fund_ceiling.sql).
+  # L11 part B (2026-11-29): the 50 now have a printed row found after corrections (int_name_corrected_page_cell), so their key is
+  # head_not_cut_page_row_after_corrections (the label side still has no headings for them); head_not_cut_no_page_row 50 -> 0 (key removed),
+  # head_not_cut_page_row_after_corrections 0 -> 50. Total 285 unchanged.
+  label_unparsed_max:
+    '0001287750': {no_fit: 35}
+    '0001803498': {no_fit: 1}
+    '0001812554': {no_fit: 5}
+    '0001837532': {head_not_cut: 80, head_not_cut_page_row_after_corrections: 50, head_brand_not_found: 94, no_fit: 10, part_spans_decoration: 5}
+    '0001838126': {no_fit: 5}
+  # Text slice L task L7 (2026-11-28): the name flags N6 to N10, failures per fund over all quarters (scripts/text/q_l7_constraint_by_fund.sql),
+  # tested by tests/baseline_int_text_name_flags_within_ceiling.sql. A flag blocks nothing and changes no value; a ceiling is the measured
+  # count, so a rise is a failure that is new and to be looked at. Keys are constraint names, then ciks.
+  #   N6 (debt words, no principal, rate or spread): Blue Owl 2,240 = fair value not above zero (consistent with unfunded commitment lines, not proven: 2,180 of 2,240 have a funded sibling line, 60 do not; in the
+  #      commitment table: kept, listed); Ares 41 (35 of them fair value not above zero) and BCRED 18 (Blocker Note 14, Subordinated Notes 4).
+  #      Final fix wave (ruling 29a): a row whose principal, rate and spread facts are all ZERO and whose fair value is not above zero now
+  #      fails (reason only_zero_facts_fair_value_not_positive; listed with the possibly unfunded rows, consistent with, not proven): Ares
+  #      41 -> 448 (+407, all with fair value at or below zero, final review B4). A zero fact on a row with a positive fair value still passes.
+  #   N7 (equity words only, a spread on the row): preferred stock, shares and units that carry a spread: Blue Owl 21, BCRED 17, Ares 69, HPS 6.
+  #   N8 (carried issuer: label issuer differs): Ares 368 and Apollo 164, the N4 differences on carried positions (listed under N4).
+  #   N9 (head is not the headings above): Apollo 180 = head_not_cut 80 + head_brand_not_found 94 + over_cut 6.
+  #   N10 (issuer text clean): 0 in every fund.
+  name_flag_max:
+    N6_debt_instrument_facts:
+      '0001287750': 448
+      '0001803498': 18
+      '0001812554': 2240
+      '0001837532': 0
+      '0001838126': 0
+    N7_equity_instrument_no_spread:
+      '0001287750': 69
+      '0001803498': 17
+      '0001812554': 21
+      '0001837532': 0
+      '0001838126': 6
+    # L11 fix round 1 (controller ruling 38): a carried issuer whose label value is the whole-label fallback is not applicable (reason
+    # label_unparsed_listed), as N4. Measured (scripts/text/q_l11f_constraints.sql): Ares 368 -> 295 (309 measured before this round: L11 A2's
+    # comma fix had lowered it without the ceiling moving; 14 now not applicable), Apollo 164 -> 87 (71 not applicable, 6 now agree).
+    N8_carried_issuer_label:
+      '0001287750': 295
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 87
+      '0001838126': 0
+    N9_head_is_headings:
+      '0001287750': 0
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 180
+      '0001838126': 0
+    N10_issuer_text_clean:
+      '0001287750': 0
+      '0001803498': 0
+      '0001812554': 0
+      '0001837532': 0
+      '0001838126': 0
+  # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
+  # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
+  # A ceiling above zero needs a reason written here.
+  # Final fix wave (ruling 35): ONE test per hard constraint, each warn with ceiling 0: N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
+  # labels), N2 tests/int_name_corrected_n2.sql on the published basis after corrections (0 of 63,785 positions; it replaces the two page-basis N2
+  # tests), N3 tests/int_text_name_constraint_n3.sql (0 of 63,724 positions with a page issuer or instrument, 1 not applicable). The duplicates
+  # int_label_part_rebuild (it errored: severity error above baseline_max 0), int_text_name_issuer_every_position and int_page_name_carry_source
+  # are removed; the case tests that show each check can fail stay (int_label_part_rebuild_cases, int_text_name_constraint_cases).
+  name_hard_max:
+    N1_label_rebuild: 0
+    N2_issuer_present: 0
+    N3_page_part_source: 0
+  # Final fix wave (2026-11-28, ruling 34): positions published after corrections with NO printed row, per fund (int_name_corrected
+  # has_page_row false; tests/int_name_corrected_no_page_row_fund_ceiling.sql). This is the whole gap between the two bases: 63,785 published
+  # after corrections = 63,725 with a printed row + 60. Ares 10 (8 take the issuer from a correction and have no label read; 2 have a label
+  # read, the label typo "Cehntric", equal to production); Apollo 50 (all whole-label issuers, 28 labels). A fund with no key has ceiling 0.
+  # L11 part B (2026-11-29): all 60 are placed on one printed row after corrections (int_name_corrected_page_cell) and have has_page_row true:
+  # Ares 10 -> 0, Apollo 50 -> 0 (keys kept at 0; a fund with no key has ceiling 0 too). A rise is a position a correction made published whose
+  # facts the page does not place in one row.
+  name_no_page_row_max:
+    '0001287750': 0
+    '0001837532': 0
+  # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
+  # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
+  # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
+  # has ceiling 0, so `unexplained` is 0 (measured 0; scripts/text/q_l2f2_unexplained.sql lists any). L3 fix round 3 (ruling 22): the two dash
+  # funds' rules now cut with the page rule's guard and at the LAST separator: old_dash_cut_new_guard_refuses (BCRED 284, HPS 95, every context,
+  # scripts/text/q_l3f3_old_new.sql) and old_first_dash_new_last_dash (BCRED 30); number_before_dash_kept (HPS) unchanged at its ceiling 4.
+  # Final fix wave (ruling 23 D1): old_dash_cut_new_guard_refuses is split by the guard's two causes (scripts/text/q_lf_label_refusals.sql):
+  # _no_instrument_word (the tail after the last ' - ' holds no instrument word) BCRED 13, HPS 95; _tail_is_name (the tail ends a company
+  # name) BCRED 271, of which 229 contexts (52 labels) are real instruments ending in a legal form ("... Units Emerald JV LP"): a known wrong
+  # non-cut, all 229 unpublished, 0 published (case in tests/int_label_split_cases.sql). Old 284 + 95 = new 13 + 271 + 95.
+  label_split_old_new_max:
+    '0001287750':
+      old_cut_inside_a_count: 97
+      old_pipe_cut_keeps_comma: 119
+    '0001812554':
+      new_instrument_phrase_old_lacked: 108
+      old_dash_cut_new_keeps_whole: 40
+    '0001803498':
+      # L11 fix round 1 (ruling 39): the comma that ends the core is the separator's: 23 issuers and 1 cut instrument lose it (measured)
+      old_pipe_cut_keeps_comma: 24
+      old_dash_cut_new_guard_refuses_no_instrument_word: 13
+      old_cut_unbalanced_bracket: 42
+      old_dash_cut_new_guard_refuses_tail_is_name: 229
+      old_first_dash_new_last_dash: 30
+    '0001837532':
+      old_instrument_keeps_rate_text_no_heading: 170
+    '0001838126':
+      number_before_dash_kept: 4
+      old_dash_cut_new_guard_refuses_no_instrument_word: 95
+  # cmp_name floor (text slice L task L9): a text shorter than this many letters and digits cannot explain a difference. Four keeps
+  # "Units" and "SOFR"-length parts and refuses a one-letter remainder ("Term Loan A" against "Term Loan") or a two-letter label part.
+  cmp_name_min_chars: 4
+  # Text slice L task L9 (cmp_name), fix round 1: the number of rows per fund, field and cause of the closed list, zero included, measured
+  # 2026-11-28 (query scripts/text/q_l9_ceiling_yaml.sql writes these lines). The test baseline_cmp_name_above is an error when a count is
+  # above its number, and baseline_cmp_name_moved is a warning when a count differs from it in EITHER direction, so a fall is seen and the
+  # number lowered with a reason. Every number is the measured count: nothing was widened to keep not_yet_explained small. The rows of
+  # not_yet_explained, old_wrong and production_cuts_where_page_rule_refuses are listed in docs/l9_*.csv. empty_in_production counts the
+  # rows with a warehouse value and no production value (no cause).
+  # Final fix wave (2026-11-28, ruling 34): the cause malformed_label is renamed warehouse_whole_label_no_page_row (the position has no
+  # printed row and this layer's issuer is the whole label); same rows, same numbers (one fund 50 issuer + 49 instrument rows).
+  # L11 part B (2026-11-29): the 60 positions a correction made published now read the printed row found after corrections
+  # (int_name_corrected_page_cell), so their 99 warehouse_whole_label_no_page_row rows (Apollo 50 issuer + 49 instrument) take the
+  # causes of their new values (scripts/text/q_l11b_cmp_sixty.sql): Apollo issuer 49 equal + 1 not_yet_explained (production repeats
+  # the name and adds "Investment"); Apollo instrument 27 equal (26 new, 1 already equal), convention 9 -> 13, production_instrument_keeps_label_tail 147 -> 164,
+  # not_yet_explained 1 -> 3 (two rows where the printed instrument says Equity Unit or Common Equity and production says Preferred);
+  # Ares issuer production_keeps_label 140 -> 142 (production keeps the label typos "Cehntric" and "gSunrun", the page prints the
+  # names correctly). warehouse_whole_label_no_page_row 50 -> 0 and 49 -> 0. Each number is the measured count; nothing was widened.
+  cmp_name_max:
+    '0001287750':
+      issuer: {convention: 213, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 2, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 142, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 19, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 3, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 249, production_keeps_row_number_or_marker: 6724, warehouse_from_correction: 0}
+    '0001803498':
+      issuer: {convention: 111, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 17, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 34, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 22, empty_in_production: 22, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 16, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 2, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 10, production_keeps_row_number_or_marker: 13, warehouse_from_correction: 0}
+    '0001812554':
+      issuer: {convention: 95, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 9, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 5, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
+    '0001837532':
+      issuer: {convention: 56, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 3, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 47, production_keeps_label: 10, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 13, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 3, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 164, production_instrument_keeps_rate_text: 6837, production_keeps_heading_text: 0, production_keeps_label: 3, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+    '0001838126':
+      issuer: {convention: 129, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 1, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
+  # L11 A1 (2026-11-29): the bracket guard cuts the two BCRED cells the page rule used to refuse (22 positions); production's cut of them leaves
+  # the bracket on the instrument ("Class A Common Units)") and takes it from the issuer, so the pair is equal in the loose form (punctuation
+  # ignored): cause convention. BCRED issuer convention 89 -> 111, instrument convention 0 -> 22, production_cuts_where_page_rule_refuses 22 -> 0
+  # for both fields (the 22 above are the same positions). empty_in_production 22 for the instrument is unchanged.
+  # L11 A3 (2026-11-29): the trailing asterisk is a footnote mark (seed page_name_mark_pattern), so 26 Blue Owl issuers that production prints without
+  # the asterisk and this layer printed with it are now equal, not convention: Blue Owl issuer convention 121 -> 95 (the other 4 of the 30 positions
+  # are not in the comparison: published on one side only or in a quarter production has no rows for; q_l11_a3_cmp_before.sql).
+  # L11 A4 (2026-11-29): the Apollo rate_text rule starts the rate text at a rate token as well as at "Interest Rate", so 170 label instruments lose their rate
+  # text. For 14 of them production's instrument equals the label's instrument followed by the rate text, so the cause moves from production_keeps_label to
+  # production_instrument_keeps_rate_text: Apollo instrument production_instrument_keeps_rate_text 6823 -> 6837, production_keeps_label 17 -> 3.
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -274,6 +520,111 @@ vars:
     # The 8 fund-quarters that miss the filed total on the normalised basis (Ares 3, Apollo 5) all tie once the rows
     # corrections add are in (see sum_not_tied_corrected_pinned below).
     int_field_corrected_sum_not_tied: 3
+    # Text slice P (page structure), measured 2026-11-26 on the five funds (docs/baseline_page_structure_2026-11-26.md).
+    # Published positions whose fair-value fact has no visible printed row, or several: 0 and 0.
+    int_page_position_not_placed: 0
+    int_page_position_several_rows: 0
+    # Rows of schedule tables whose width after the rowspan rule is not the table's: 31, all Blue Owl (18 header rows
+    # of its width-54 tables, 12 total rows and 1 heading row of its two-line-header tables).
+    int_page_cell_row_width: 31
+    # Rows a rowspan reaches from further than the row above (left naive, flagged): 0. A rule, not a measurement.
+    int_page_cell_deeper_span: 0
+    # Schedule tables with no header taken: 1 (Ares 0001287750-23-000021 table 91, 28 rows, no row with 3 or more
+    # non-empty cells above its first position row).
+    int_page_table_no_header: 1
+    # Published positions whose printed row has no cell under a column: the positions of that table.
+    int_page_position_no_column: 1
+    # (accession, table, field) where the placed facts read as one field (any row role since fix round 1, macro
+    # page_field_fact) fall under two or more header signatures: 35 (HPS 26, Ares 4, Apollo 3, BCRED 2; was 27 on position
+    # facts only). The filer prints the odd value in the neighbouring column (rate cases) or tags a cost under Par (Apollo).
+    int_page_field_split_columns: 35
+    # Fix round 1: placed field facts given no column (row width not the table's): 36, Blue Owl 0001812554-26-000060
+    # total rows (cost, fair value, share of net assets, 12 each, 4 tables). Before the fix they sat under wrong headers.
+    int_page_field_fact_no_column: 36
+    # Fix round 2: published positions whose level-1 and level-2 headings both name 'controlled' or 'affiliated' with
+    # different texts (a sibling section kept as a parent): 23 (Blue Owl 10, HPS 9, BCRED 4). Not structurally fixable.
+    int_position_heading_sibling_sections: 23
+    # Text slice R phase 1, measured 2026-11-26 (docs/baseline_text_rates_phase1_2026-11-26.md). Published positions
+    # whose table has no column a read_printed_column rule names: 2,272 (Blue Owl 2,271 unfunded-commitment-only rows,
+    # Ares 1 in the table without a header).
+    int_text_reference_rate_column_not_found: 2272
+    # Text slice L task L1 (2026-11-27): trailing numbers held because the page prints them (int_label), measured 7.
+    int_label_row_number_page_held: 7
+    label_split_no_fit: 56
+    # Text slice L task L3 (2026-11-27): a trailing number int_label held (the page prints it as part of the name) is inside a name
+    # part (issuer or instrument_text) of int_label_part. A guard: 0 since L2 fix round 1 (patterns on the core text); a rise is a
+    # pattern that cuts a held number off its name.
+    int_label_part_held_number_outside_name: 0
+    # The head cut's known wrong issuers (tests/baseline_int_label_head_cut_over_cut.sql): the brand heading begins the legal name but the
+    # remainder holds an unlisted word. Measured 6 (ODA LLC 4, Finco Germany GmbH 1, Parent Company LLC 1; scripts/text/q_l3f3_over_cut.sql).
+    int_label_head_cut_over_cut: 6
+    # Published labels a fund rule covers and no rule reads, total over the five funds (per fund and reason: label_unparsed_max).
+    # Final fix wave: on the published basis after corrections, 235 -> 285 (+50 positions with no printed row, see label_unparsed_max).
+    int_label_unparsed: 285
+    # Final fix wave (ruling 34): positions a correction made published, with no printed row, whose issuer is the whole label
+    # (tests/baseline_int_name_corrected_whole_label_no_page_row.sql). Measured 50 (one fund, 28 labels, 2023-03-31 to 2026-06-30). An owner
+    # question: publish the whole label, or leave the name empty until that fund's rule reads the label.
+    # L11 part B (2026-11-29): 50 -> 0. The 50 have a printed row found after corrections, and the page gives each an issuer.
+    int_name_corrected_whole_label_no_page_row: 0
+    # Text slice L task L6 (2026-11-28): the listing kinds of the name worklist (tests/baseline_int_text_name_listings.sql), positions per kind,
+    # measured by scripts/text/q_l6_worklist.sql: page cuts refused 59 (BCRED 22, HPS 37), published positions of a cutting page rule whose page
+    # and label instruments differ 17 (BCRED 12, HPS 5), over-cut issuers 6, known-wrong rule cases 1 (cases, not positions). A rise is a new
+    # refusal or a new disagreement to look at; none of them is a rule the agent can propose.
+    # L11 fix round 1: moved to the measured counts (scripts/text/q_l11f_worklist_kinds.sql): cut_refused 59 -> 37 (L11 A1 cut the 22 BCRED
+    # positions and lowered the count; the ceiling had not moved); instrument_differs 17 -> 16 (ruling 39: one BCRED label instrument loses
+    # the comma that ended its core and now agrees).
+    int_text_name_cut_refused: 37
+    int_text_name_instrument_differs: 16
+    int_text_name_head_over_cut: 6
+    int_text_name_known_wrong_case: 1
+    # Text slice L task L4 (2026-11-27): table signatures with a published position's printed row and no (or two) label_source
+    # rules by date (tests/baseline_int_page_name_rule_covers_signature.sql). Measured 0: a new header is a change to look at.
+    int_page_name_rule_covers_signature: 0
+    # Fix round 1 (2026-11-28): refused cuts of the issuer cell, measured 59 (HPS 37 Cadence - Southwick, Inc., BCRED 22 separator inside a
+    # bracket); and digit brackets left inside the page text, measured 0 (tests/baseline_int_page_name_cell_*.sql).
+    # L11 A1 (2026-11-29): the bracket guard cuts the 22 BCRED positions (two cells, 11 positions each, "(EIS Acquisition Holdings, LP - Class A Common
+    # Units)"); the 37 HPS "Cadence - Southwick, Inc." refusals stay. 59 -> 37.
+    int_page_name_cell_cut_refused: 37
+    int_page_name_cell_mark_inside_text: 0
+    # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
+    # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
+    int_text_reference_rate_code_not_mapped: 43437
+    # map_code rules the legend contradicts or defines two ways in one filing: 4, all mixed (BCRED S=SONIA, Blue Owl
+    # C=CORRA, HPS B=BBSY and C=CORRA). None contradicts.
+    int_text_legend_rule_disagrees: 4
+    # (fund, code) pairs printed in rate-candidate columns with neither a rule nor a legend entry: 12.
+    int_text_code_no_rule_no_legend: 12
+    # Text slice R phase 2, measured 2026-11-26 (docs/baseline_text_rates_phase2_2026-11-26.md).
+    # Agent proposals the checks contradict, kinds column, role and code (fix round 1 redefined it per number role; it
+    # was 3 over shapes and codes): 6. Codes 4 (two SOFR mappings failed by the base level in 2022; two codes whose
+    # legend names change over time, exposed once CDOR/CORRA and BBSY/BBSW became four names); roles 2 (spread and
+    # floor of one floor shape, all-in tag holding the spread or floor).
+    # Phase 3 check fix 1a (2026-11-26, lowered, no row hidden): 4. The two roles of Apollo "S+#, #% Floor" [b4ee19] left:
+    # identity d no longer runs where the all-in tag equals the spread or the floor (the tag holds another leg); the
+    # spread role is now accepted by its number-tag check (3,858 of 3,859), the floor needs_owner (no check exists).
+    int_text_proposal_contradicted: 4
+    # Fix round 1: proposals failing a check on 2+ rows and half of its rows (verdict contradicted_small): 9. Phase 3
+    # (lowered): 5. Out: Apollo S=SOFR in two units (the base level no longer reads its 5 all-in tags that hold the spread
+    # or floor; the legend accepts them) and the spread and floor of Apollo "S+#, #% Floor" [8900b6].
+    int_text_proposal_contradicted_small: 5
+    # Leg identity rows that fail: 18 (a 4, b 1, c 3, d 8, f 2; section 3 of the note lists each). Phase 3 (lowered): 10;
+    # the 8 d rows are not_testable (all-in tag equal to the spread or the floor).
+    int_text_leg_identity_fail: 10
+    # Text slice R phase 3, measured 2026-11-26 (docs/baseline_text_rates_phase3_2026-11-26.md).
+    # Groups (fund, column unit, shape, status) of printed rate cells the accepted rules leave unread: 41 (section 4).
+    int_text_rate_unread_groups: 41
+    # Positions failing constraint 4 (legs) or 5 (base level) on the rule-read fields: 306, all c5 (section 6 lists them
+    # by fund and rate). Rows are returned by the test, not hidden.
+    int_text_rate_constraint_fail: 306
+    # Readings not applied because they break constraints 1 to 3: 102 position-fields (section 5). Fix round 1 (lowered,
+    # rows named in the doc's fix round 1 section): 5 (Ares 1 spread with no code, Apollo 4 floors with no code); a
+    # printed code that no rule resolves now counts as a reference rate, and Blue Owl's N/A rows and BCRED [7bedc6] are
+    # read as fixed rates.
+    # task L0 fix round 2 (rulings 6 and 9): 13 = the 5 above + 4 Apollo "(Includes #% PIK)" cash margins below the PIK
+    # part, held, + the 4 PIK margins held with them (the PIK part is not a margin on those rows).
+    int_text_rate_constraint_dropped: 13
+    # Fix round 1: rows the fix 1a mechanism takes out of a check (leg d 8, base level 5, constraint 5 5), all Apollo: 18.
+    int_text_all_in_tag_is_leg: 18
   # Comparison of amounts with production (cmp_amount, slice 3 Task 4), one ceiling per basis, field and cause
   # (tests/generic/baseline_cmp_amount_cause.sql), measured 2026-11-22 (docs/baseline_amounts_2026-11-22.md). The two
   # bases are never summed. Every field carries every cause (shares and share of net assets since final fix wave F1).
@@ -526,15 +877,34 @@ vars:
   # failed legs_do_not_add, pik_above_rate, kind_not_decidable, value_not_known: 0, rules.
   # Owner decision 2026-11-25, item c: the Apollo untagged cost (0000950170-24-094137 C_f9b16d68) applies, so applied
   # 1,508 -> 1,509 and failed|conversion_unresolved 1 -> 0, now a rule.
+  # Text slice L task L1 (2026-11-27): the 202 Blue Owl relabels (one filing, 0001812554-26-000027) are applied at step
+  # label (seed correction_field, read by int_label): applied 1,509 -> 1,711 and deferred|field_not_held 2,541 -> 2,339,
+  # both by exactly 202; no other ceiling moves.
+  # Text slice L task L8 (2026-11-28): the 409 issuer and 220 instrument corrections (seed correction_field step text) are decided
+  # against the name read (int_correction_name; scripts/text/q_l8_outcomes.sql, baseline_text_label_2026-11-27.md section 8):
+  # no_op|reproduced_by_read 0 -> 549 (the read gives the corrected value: 372 issuer, 177 instrument), applied| 1,711 -> 1,789
+  # (+78: 37 issuer, 41 instrument), rejected|target_not_position 0 -> 2 (two Ares instrument corrections on contexts that are
+  # not positions after corrections), deferred|field_not_held 2,339 -> 1,710 (-629, all the name corrections), and the new
+  # pair applied|instrument_withheld 0 (a correction on an instrument the read withholds: none today). 549 + 78 + 2 = 629.
   correction_outcome_max:
-    "applied|": 1509
+    "applied|": 1765
+    "applied|instrument_withheld": 0
+    # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
+    # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
+    # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
+    # value: none; the 6 Ares instrument corrections that end the filed label do not agree with the label's part, which keeps the issuer's
+    # tail). value_is_only_a_mark 0 (a value that is only footnote marks).
+    "applied|page_rule_gives_no_instrument": 24
+    "applied|label_text_over_page": 0
+    "rejected|value_is_only_a_mark": 0
+    "no_op|reproduced_by_read": 549
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
     "no_op|already_absent": 9
     "rejected|target_not_found": 0
     "rejected|bridge_ambiguous": 1
-    "rejected|target_not_position": 0
+    "rejected|target_not_position": 2
     "rejected|conflict": 0
     "rejected|expected_value_differs": 0
     "rejected|printed_cell_not_found": 0
@@ -544,7 +914,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 2541
+    "deferred|field_not_held": 1710
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -563,6 +933,43 @@ vars:
     pik_rate: 160
     spread: 128
     maturity_date: 9
+  # Text slice L task L1 (2026-11-27): the relabel corrections int_label applies: exactly this many, on this many filings
+  # (tests/int_label_relabels.sql). Measured: 202 relabels (one fund), one filing (0001812554-26-000027), docs/
+  # baseline_text_label_2026-11-27.md section 1. Not a ceiling: a change is a different set of corrections.
+  # Text slice L task L8 (2026-11-28): the outcomes of the name corrections by field, store, fund and outcome|reason
+  # (tests/baseline_int_correction_name_outcomes.sql; query scripts/text/q_l8_outcomes.sql). A combination with no entry has ceiling 0.
+  # Issuer 409 = reproduced 372 + applied 37; instrument 220 = reproduced 177 + applied 41 + rejected 2.
+  name_correction_outcome_max:
+    issuer_name:
+      agent_investigate_rules:
+        '0001287750': {"applied|": 8}
+      row_corrections:
+        '0001803498': {"applied|": 5}
+        '0001812554': {"no_op|reproduced_by_read": 13}
+        '0001837532': {"no_op|reproduced_by_read": 135}
+        '0001838126': {"no_op|reproduced_by_read": 4}
+      row_corrections_by_context:
+        '0001287750': {"applied|": 1, "no_op|reproduced_by_read": 133}
+        '0001803498': {"applied|": 20, "no_op|reproduced_by_read": 29}
+        '0001812554': {"no_op|reproduced_by_read": 1}
+        '0001837532': {"no_op|reproduced_by_read": 52}
+        '0001838126': {"applied|": 3, "no_op|reproduced_by_read": 5}
+    instrument_description:
+      agent_investigate_rules:
+        '0001287750': {"applied|": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 7}
+        '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 4}
+        '0001812554': {"no_op|reproduced_by_read": 26}
+        '0001837532': {"no_op|reproduced_by_read": 2}
+      row_corrections_by_context:
+        '0001287750': {"applied|": 6, "no_op|reproduced_by_read": 44, "rejected|target_not_position": 2}
+        '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 20, "no_op|reproduced_by_read": 7}
+        '0001812554': {"no_op|reproduced_by_read": 34}
+        '0001837532': {"applied|": 1, "no_op|reproduced_by_read": 50}
+        '0001838126': {"no_op|reproduced_by_read": 7}
+  label_relabels_applied: 202
+  label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67
   # (Ares 6, Blue Owl 21, Apollo 1, HPS 39; one Blue Owl key names two contexts and is rejected): owner decision 2, a
   # NAMED DEBT, these corrections find their row through production's holdings file and must be re-keyed by context

@@ -134,6 +134,13 @@ views. Spec: `docs/intermediate_spine.md` (section 6.2). Counts: `docs/baseline_
   Quarters production has not been built with are left out and listed (`cmp_excluded_quarter`).
   Agreement shows the two pipelines agree. It does not show either is right.
 
+**Label split rules (text slice L task L2).** A fund rule of action `label_split` says how that fund's identifier
+labels are cut into issuer, instrument and other parts in one format between two dates (`valid_from` required). The
+pattern is matched in full and its named groups are the parts; the rule lists must-match and must-not-match labels. They
+are written by `scripts/text/label_split_rules_to_wrappers.py` and applied by a later task. Seed `label_split_default`
+(the whole label is the issuer) applies only where no fund rule covers a label's date. Counts and what this cannot show:
+`docs/baseline_text_label_2026-11-27.md` section 2.
+
 After editing a wrapper copy:
 
     .\warehouse\load_readings.ps1    # the copy into warehouse\data\readings
@@ -347,6 +354,90 @@ with production, and the comparison models (`cmp_amount`, `cmp_rate`, `cmp_row_s
 differences. That is agreement between two pipelines. It does not check any correction against the
 filing: a wrong correction is applied the same way on both sides and shows as equal. A passing build is
 not a statement that the data is correct.
+
+## Page structure (text slice P)
+
+The filed layer stores each printed table row and its cells. These models say where things sit on the
+schedule page, so later slices can read printed text by column and heading. They read the filed layer only
+and decide no field value. Counts and judgement calls: `docs/baseline_page_structure_2026-11-26.md`.
+
+| Model | Decides |
+|---|---|
+| `int_page_position` | The printed row of each position's fair-value fact (`one_row`, `several_rows`, `not_placed`) |
+| `int_page_table` | Which printed tables are schedule tables (they hold a position row), their width, their header line(s) |
+| `int_page_cell` | The true column of every non-empty cell: colspans summed, a rowspan from the row above resolved |
+| `int_page_column` | The column units under each header (two-line headers give "interest/cash"), with a signature |
+| `int_page_schedule` | Which page tables form one schedule (the fund's, a joint venture's, unfunded commitments) |
+| `int_page_cell_column` | Which column each data cell is in, by which rule (a currency marker joins the number after it; no column on a row laid out unlike the table), and the cell's shape |
+| `int_page_column_filing` | Per filing, table header and column: tables, cells by shape, tagged facts by concept (the unit later bundled) |
+| `int_page_heading` | Heading rows: no facts, one non-empty cell, below the header; the run of headings each sits in and its depth from the bottom. No meaning assigned |
+| `int_position_heading` | For each depth 0 to 3, the nearest heading above each position in its schedule |
+
+A schedule printed over many pages is many tables, each with its own header. Baseline tests count
+positions with no printed row, rows whose width is not the table's, tables with no header, and tables
+where one tagged field's facts sit under two columns. Nothing here says a value is correct, and no page
+was read by a person.
+
+## Names: issuer and instrument (text slice L)
+
+These models read the issuer name and the instrument text of each position from two places: the printed
+page (it leads) and the identifier label of the filing's XBRL (it is the check). They change no number.
+No spine, staging, `cmp_` or mart model reads them. Every value carries a rule id and a grade (`checked`,
+`matches_few_rows`, `untested`, `owner`). Agreement of page and label, and agreement with production, is
+consistency, not correctness: no page was read by a person. Counts and decisions:
+`docs/baseline_text_label_2026-11-27.md`. State and open questions: `docs/HANDOFF.md`, last section.
+
+What differs per fund is a rule row in the fund's wrapper copy (`wrappers/<cik>.json`, `reading_rules`),
+loaded by `readings_loader/` (loader version 13). No model holds a CIK or a fund name. Rule kinds:
+
+- `label_split`: how a label is cut into parts in one format between two dates. The parameter holds a
+  pattern with named groups, or a `cut` (cut the issuer at a separator where the tail holds an instrument
+  word), or a `head_cut` (cut the head at the printed headings). `label_marker` names a phrase to cut out.
+- `label_source`: where one table signature prints the issuer and the instrument (a column, a carry from
+  the row above, or a cut of the issuer cell at " - ").
+
+| Model | Grain | What it decides |
+|---|---|---|
+| `int_label` | one row per labelled context | The label as filed and as corrected (a relabel), the affiliation segment, the trailing row number (held when the page prints it as part of the name), the marker |
+| `int_label_read` | one row per labelled context | Which `label_split` rule reads the label, on what core text; the head cut |
+| `int_label_part` | one row per context, part, level | The parts: issuer, instrument_text, heading_text, rate_text, maturity_text, row_number, affiliation_marker, marker |
+| `int_label_outcome` | one row per labelled context | `split`, `issuer_only` or `unparsed` (and why) |
+| `int_page_name_rule` | one row per `label_source` rule | The rule as typed columns |
+| `int_page_name_cell` | one row per published position | The printed issuer and instrument: own cell, carried cell, cut, refused cut with its held tail |
+| `int_text_name_read` | one row per context, part, level | The published value (page first), its source, rule and grade; agree, differ, page_only, label_only |
+| `int_text_name_held` | one row per context and constraint | The label value or the failed text, held beside the field |
+| `int_text_name_withheld` | one row per context | The label's instrument where the page rule has no instrument column: never published |
+| `int_text_name_finding` | one row per finding id | One finding per fund, constraint and rule pair; the id is a function of the rules |
+| `int_text_name_agreement` | one row per fund, quarter, part | Share of positions where page and label agree (reported, not gated) |
+| `int_text_name_constraint`, `int_text_name_word` | one row per context and constraint; one per published text | Constraints N1 to N10 and the word flags they use |
+| `int_text_name_unit_member`, `_unit_label`, `_worklist`, `_bundle` | per label, per unit | The residue: labels no rule reads, grouped into units, with the bundle an agent is given |
+| `int_text_name_proposal_*` | per run and unit | Proposed rules and the checks on them; a measurement the owner reads, nothing is published |
+| `int_correction_name`, `int_name_corrected` | per correction target; per position and field | Name corrections decided against the read; the corrected text beside the read text. `int_name_corrected` is the ONE published basis for names (after corrections): a position a correction made published with no printed row has status `no_page_row` (or `corrected`) and `has_page_row` false |
+| `int_name_corrected_page_cell` | per position a correction made published that the read has no row for | (L11 part B) Its printed row, placed after corrections from the facts of its own context (all in one row), and the page read of that row by macro `page_name_read`, the one definition `int_page_name_cell` also calls. Feeds `int_name_corrected` (status `page_row_after_corrections`, `page_row_found_by`) |
+| `int_name_corrected_constraint`, `_finding`, `_listing` | per published position and check; per finding id; per unit | The checks only the corrected basis can see: N2 on every published position, the whole-label issuers of positions with no printed row (a finding, and a listing in the worklist's form), and page against label (N4 and N5 `_corrected`) on a row found after corrections |
+| `cmp_name` | per context and field | This layer against production, one cause per difference (not built in CI, like `cmp_rate`) |
+
+How to run the residue chain (from the repository root; the run folder is `text_runs/<run id>/`):
+
+1. `.\warehouse\dbt.ps1 build --select int_text_name_bundle+` to build the worklist, the bundle and the checks.
+2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\export_bundles.py <run folder>\bundles 100 --kind name`
+   writes the bundles.
+3. `propose_rules.py <run folder>\bundles <run folder> <env file> --kind name --model <model>` sends one
+   request per bundle (a paid call; `--dry-run` sends nothing). Run it only with the owner's go.
+4. `proposals_to_seeds.py <run folder> warehouse\seeds --kind name`.
+5. `.\warehouse\dbt.ps1 build --threads 2 --select "text_name_proposed_rule+ text_name_proposed_case+"`, then
+   `evaluate_proposals.py <run folder> --kind name`. It writes `verdicts.tsv`, the owner's list.
+6. `accepted_rules_to_wrappers.py --kind name --run-dir <run folder>` (`--freeze --units <key>`, then `--check`,
+   then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
+   `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
+
+The hard constraints N1 to N3 have one test each, warn, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
+`int_text_name_constraint_n3`); the owner decides whether they block. The residue worklist is `int_text_name_worklist` together with
+`int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
+
+The CI fixture exercises the label models, the page models, the read, the held, withheld and finding
+models, the constraints and the name corrections (`ci/README.md`; `tests/ci_fixture_expected_names.sql`).
+It does not build `cmp_name`, and it has no rate rule, so rate finding ids are not tested across builds.
 
 ## Where this work lives (since 2026-11-23)
 

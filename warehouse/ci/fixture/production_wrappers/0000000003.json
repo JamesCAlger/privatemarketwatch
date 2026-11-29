@@ -1,0 +1,4 @@
+{
+  "cik": "0000000003",
+  "note": "Invented production wrapper of the third CI fixture fund (warehouse/ci/README.md; text slice L task L10). It declares nothing. Stands in for data/overrides/bdc_xbrl_wrappers so the loader's drift check has a file to hash; its SHA-256 is in ../wrappers/_source.json."
+}

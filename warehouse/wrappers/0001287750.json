@@ -530,6 +530,385 @@
       "accession": "0001628280-26-050307",
       "parameter": "pik_rate percent",
       "evidence": "Owner ruling B, 2026-11-23: in this filing a PIK rate filed above 1 in a ratio unit (pure or utr:Rate) is already a percent; it is kept as filed, not multiplied by 100. Values at or below 1 in the same filing stay fractions. Measured 2026-11-23 on the warehouse build of a39354a8 with ruling A (warehouse/scripts/rate_rulings/q_b_scale_evidence.sql and q_b_scale_forms.sql): 2 rows filed above 1 (1.25 and 2.88, utr:Rate); on both the printed number equals the tag read as a percent and the cell prints it followed by a percent sign, e.g. c-36 '9.48% (2.88% PIK)', c-1394 '9.91% (1.25% PIK)'. 0 printed missing, 0 disagree. Applied per row: a row whose own print does not agree stays scale_not_decided (int_rate_scale; re-checked on every build by tests/rate_scale_rule_evidence.sql). Author: Claude (implementer agent), on the owner's ruling."
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "header_text": "Coupon (3)",
+        "column_holds": "all_in_rate",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 9 (docs/owner_review_text_rates_2026-11-26.md): column holds all_in_rate (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "reference",
+        "header_text": "Reference (7)",
+        "column_holds": "reference_rate_code",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 8 (docs/owner_review_text_rates_2026-11-26.md): column holds reference_rate_code (unit 9ecddf9faf035680)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "spread",
+        "header_text": "Spread (3)",
+        "column_holds": "spread",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 13655 tagged rows, dominant tag spread share 1.000 (unit 4f40f4afb00d1cdc)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#% (#% PIK)",
+        "number_index": 1,
+        "role": "all_in_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 1233 of 1233 compared rows equal (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#% (#%PIK)",
+        "number_index": 1,
+        "role": "all_in_rate_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "all_in_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 12407 of 12409 compared rows equal (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#% PIK",
+        "number_index": 1,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "whole_coupon": true
+      },
+      "evidence": "check number_tag: 1495 of 1496 compared rows equal; whole coupon paid in kind: also the all-in rate, owner 2026-11-26 item 9 (docs/owner_review_text_rates_2026-11-26.md), controller ruling fix round 1 (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#%PIK",
+        "number_index": 1,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows",
+        "whole_coupon": true
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (2 positions); 2 of 2 tagged rows match, under the 5-row bar; whole coupon paid in kind: also the all-in rate, owner 2026-11-26 item 9 (docs/owner_review_text_rates_2026-11-26.md), controller ruling fix round 1 (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#% (#% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 1239 of 1252 compared rows equal (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "coupon",
+        "shape": "#% (#%PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 1de53b4d55ea4050)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "spread",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 13643 of 13646 compared rows equal (unit 4f40f4afb00d1cdc)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "Base Rate",
+        "rate": "Base Rate",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 13 (docs/owner_review_text_rates_2026-11-26.md): stored as printed; it names no single benchmark"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "CAD Base Rate",
+        "rate": "CAD Base Rate",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 13 (docs/owner_review_text_rates_2026-11-26.md): stored as printed; it names no single benchmark"
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>.+?)\\s*,\\s*(?P<instrument_text>(?:[^,|\\d\\s](?:[^,|]|\\d,\\d)*)?(?:loan|notes?|units?|stock|shares?|interests?|warrants?|equity|certificates?|bonds?|debentures?|membership|preferred|common|partnership|participation rights)(?:[^,|]|\\d,\\d)*)",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          ","
+        ],
+        "format": "comma",
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+            "parts": {
+              "issuer": "Centric Brands LLC and Centric Brands GP LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "ACAS Equity Holdings Corporation, Common stock",
+            "parts": {
+              "issuer": "ACAS Equity Holdings Corporation",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
+            "parts": {
+              "issuer": "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP",
+              "instrument_text": "Series A preferred shares"
+            }
+          },
+          {
+            "label": "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
+            "parts": {
+              "issuer": "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Nordic Ferry Infrastructure AS, Senior subordinated loan",
+            "parts": {
+              "issuer": "Nordic Ferry Infrastructure AS",
+              "instrument_text": "Senior subordinated loan"
+            }
+          },
+          {
+            "label": "Acme Corp, Warrant to purchase up to 1,088,780 units",
+            "parts": {
+              "issuer": "Acme Corp",
+              "instrument_text": "Warrant to purchase up to 1,088,780 units"
+            }
+          },
+          {
+            "label": "Acme Corp 2, First lien senior secured loan",
+            "parts": {
+              "issuer": "Acme Corp 2",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Foo 1,2 Holdings, Common stock",
+            "parts": {
+              "issuer": "Foo 1,2 Holdings",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo, Warrant to purchase 1,088,780 units",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "Warrant to purchase 1,088,780 units"
+            }
+          }
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Ares' comma format on the core text: the issuer is the text before the comma that starts the instrument text, which must hold an instrument word (its wrapper's staging.hierarchy_extract, restated; docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). A comma between two digits does not end the instrument text, so a count such as 1,088,780 is not cut (the old last-comma cut did). First quarter 2022-09-30. The format still occurs in the latest quarter, so the rule has no end date. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+        "ACAS Equity Holdings Corporation, Common stock",
+        "AHR Funding Holdings, Inc. and AHR Parent Holdings, LP, Series A preferred shares",
+        "Elliott Davis Advisory, LLC and Elliott Davis Advisory HoldCo, LLC , First lien senior secured loan",
+        "Nordic Ferry Infrastructure AS, Senior subordinated loan",
+        "Acme Corp, Warrant to purchase up to 1,088,780 units",
+        "Acme Corp 2, First lien senior secured loan",
+        "Foo 1,2 Holdings, Common stock",
+        "Foo, Warrant to purchase 1,088,780 units"
+      ],
+      "label_examples_no_match": [
+        "ACAS Equity Holdings Corporation | Common stock",
+        "Acme 1,088,780 units",
+        "Acme, 1,088,780 units",
+        "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
+        "Doxim Inc. First lien senior secured loan",
+        "Acme Holdings, LLC"
+      ]
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,)?\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          "|",
+          ","
+        ],
+        "format": "pipe",
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Vista Higher Learning, LLC | First lien senior secured loan",
+            "parts": {
+              "issuer": "Vista Higher Learning, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "ACAS Equity Holdings Corporation | Common stock",
+            "parts": {
+              "issuer": "ACAS Equity Holdings Corporation",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Petvisor Holdings, LLC, | First lien senior secured loan",
+            "parts": {
+              "issuer": "Petvisor Holdings, LLC",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Foo , | Common stock",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo Inc. | Common stock",
+            "parts": {
+              "issuer": "Foo Inc.",
+              "instrument_text": "Common stock"
+            }
+          },
+          {
+            "label": "Foo, Bar & Co. | Common stock",
+            "parts": {
+              "issuer": "Foo, Bar & Co.",
+              "instrument_text": "Common stock"
+            }
+          }
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Ares' pipe format on the core text: issuer, pipe, instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). It first appears on one label of 2026-03-31, then fully from 2026-06-30; the first quarter it appears in is used. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Vista Higher Learning, LLC | First lien senior secured loan",
+        "ACAS Equity Holdings Corporation | Common stock",
+        "Petvisor Holdings, LLC, | First lien senior secured loan",
+        "Foo , | Common stock",
+        "Foo Inc. | Common stock",
+        "Foo, Bar & Co. | Common stock"
+      ],
+      "label_examples_no_match": [
+        "Centric Brands LLC and Centric Brands GP LLC, First lien senior secured loan",
+        "ACAS Equity Holdings Corporation | Common stock | Smith and Sons",
+        "ACAS Equity Holdings Corporation"
+      ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|businessdescription|investment|coupon|reference|spread|acquisitiondate|maturitydate|shares/units|principal|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Centric Brands LLC and Centric Brands GP LLC",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Centric Brands LLC and Centric Brands GP LLC",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme, Inc. and Acme Holdings, L.P. (dba Acme Co)",
+              "investment": "Limited partnership interest"
+            },
+            "issuer": "Acme, Inc. and Acme Holdings, L.P. (dba Acme Co)",
+            "instrument": "Limited partnership interest"
+          },
+          {
+            "row": {
+              "company": "Acme Corp"
+            },
+            "issuer": "Acme Corp",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Ares prints the issuer in the first column, once for several positions (the cell is empty on the following rows), and the instrument in the Investment column (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4; q_l4_signatures.sql). Carried from the nearest row above in the same schedule with an issuer cell, when that row has tagged facts. Seen in every quarter to the latest, so no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

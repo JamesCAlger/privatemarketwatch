@@ -1,0 +1,217 @@
+version: 2
+
+# Text slice L task L7 (2026-11-28): the name constraints N1 to N10. Counts and what they cannot show:
+# docs/baseline_text_label_2026-11-27.md section 7.
+
+unit_tests:
+  - name: int_text_name_constraint_n6_n7_n10
+    description: >
+      Seven invented positions and two label-only contexts, every constraint of every position (63 + 6 rows). q1: an own issuer that agrees with the
+      label, a debt instrument with a principal tag (N6 pass), page heading "SOFTWARE" against the label's "Software" (N9 pass, case ignored). N3 also checks the instrument text: q1 reads "Senior Secured Loan" and the cell of its own row holds it (pass); q3 reads "Preferred equity" that no cell of its own row holds (N3 fail, instrument text not in the position row).
+      q2: an issuer carried from a row above with facts (N3 pass) that DIFFERS from the label (N4 fail, and N8 fail LISTED UNDER N4, not
+      twice), a debt instrument with no principal, rate or spread and a fair value of -5 (N6 fail, fair_value_not_positive: consistent with an unfunded
+      commitment line, not proven; kept and listed). q3: "Preferred equity" with a spread tag (N7 fail: legitimate for a preferred equity with a PIK
+      spread, listed, slice C decides), the label's heading differs from the page's (N9 heading_differs). q4 (FALSE-POSITIVE GUARD): the
+      ISSUER is "Preferred Apartment Communities", whose issuer row holds an equity word; the instrument is a debt text with a principal: N7 is
+      NOT applicable and N6 passes, because the words are read on the instrument part only. q5: "Common stock" with no spread (N7 pass), an
+      issuer with a bracketed number inside it (N10 fail footnote_mark), a carried issuer taken from a row BELOW the position (N3 fail), the
+      label agrees (N8 pass). q6: no issuer from either source (N2 fail), no page issuer so N3 is not applicable, the head could not be cut
+      (N9 head_not_cut). q8: the level 0 heading cut off where the printed issuer is the heading and the label's issuer put together (N9
+      over_cut). Labels n1a (the parts rebuild the label, N1 pass) and n1b (the instrument part starts after text that no part holds, N1
+      fail). Positions with no heading part have N9 not applicable.
+      Final fix wave (ruling 29b): q1's instrument is read from its own column, so it must EQUAL a cell of its row taken as the page rule
+      takes it: the cell "Senior Secured Loan (1)" with its trailing mark removed equals it (pass).
+      L11 fix round 1 (controller ruling 38): q9, a carried issuer whose label no rule read (the read's status not_compared): N4 and N8 are
+      not applicable with reason label_unparsed_listed (the row stays visible), N9 lists the unparsed head. FALSE POSITIVE q2: a parsed label
+      that differs still fails N4 and N8.
+    model: int_text_name_constraint
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+      - input: ref('int_page_name_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, org as issuer_origin, iss as issuer_text,
+                 h0 as heading_text_0, h1 as heading_text_1, 'pr1' as rule_id, irow as issuer_row, rix as row_index, 1::hugeint as schedule_seq,
+                 case when ctx in ('q1', 'q3') then 'column' end as instrument_origin,
+                 case ctx when 'q1' then 'Senior Secured Loan' when 'q3' then 'Preferred equity' end as instrument_text
+          from (values
+            ('q1', 'own', 'Acme Corp', null, 'SOFTWARE', 5, 5),
+            ('q2', 'carried', 'Acme Corp', null, null, 1, 6),
+            ('q3', 'own', 'Beta Corp', null, 'Hardware', 7, 7),
+            ('q4', 'own', 'Preferred Apartment Communities', null, null, 8, 8),
+            ('q5', 'carried', 'Fund (2) Holdings LLC', null, null, 9, 4),
+            ('q6', null, null, null, null, null, 12),
+            ('q8', 'own', 'Relativity ODA LLC', 'Relativity', 'Software', 11, 11),
+            ('q9', 'carried', 'Zeta LLC', null, null, 1, 13)) t(ctx, org, iss, h0, h1, irow, rix)
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select 'A' as accession, rix as row_index, tx as text
+          from (values (5, 'Senior Secured Loan (1)'), (5, 'Acme Corp'), (7, 'Hardware'), (7, 'Beta Corp')) t(rix, tx)
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select 'A' as accession, rix as row_index, 1 as table_index, fc as fact_count
+          from (values (1, 3), (9, 2)) t(rix, fc)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, 1::hugeint as schedule_seq
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published, rid as rule_id,
+                 cov as covering_rule_id, oc as outcome, rs as unparsed_reason
+          from (values
+            ('q1', 'lr1', 'lr1', 'split', null), ('q3', 'lr1', 'lr1', 'split', null),
+            ('q6', 'gd', 'lr1', 'unparsed', 'head_not_cut'), ('q8', 'lr1', 'lr1', 'split', null),
+            ('n1a', 'lr1', 'lr1', 'split', null), ('n1b', 'lr1', 'lr1', 'split', null),
+            ('q9', 'gd', 'lr1', 'unparsed', 'head_not_cut')) t(ctx, rid, cov, oc, rs)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, lab as label, null::integer as affiliation_lead_start, null::integer as affiliation_start
+          from (values ('q1', 'Software Acme Corp'), ('q3', 'Software Beta Corp'), ('q6', 'Unknown head text'),
+                       ('q8', 'Software Relativity ODA LLC'), ('n1a', 'Acme, Loan'), ('n1b', 'Acme Holdings, Loan'),
+                       ('q9', 'Software Zeta LLC Term Loan')) t(ctx, lab)
+      - input: ref('int_label_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, lab as label, 'lr1' as rule_id, lab as core
+          from (values ('n1a', 'Acme, Loan'), ('n1b', 'Acme Holdings, Loan')) t(ctx, lab)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select 'lr1' as rule_id, 'label_split' as action, '{"separators": [", "]}' as parameter
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, pt as part, lv as level, tx as text, ps as part_start, pe as part_end, null::varchar as moved_bracket
+          from (values
+            ('n1a', 'issuer', null, 'Acme', 1, 4), ('n1a', 'instrument_text', null, 'Loan', 7, 10),
+            ('n1b', 'issuer', null, 'Acme', 1, 4), ('n1b', 'instrument_text', null, 'Loan', 16, 19),
+            ('q1', 'heading_text', 1, 'Software', 1, 8), ('q3', 'heading_text', 1, 'Software', 1, 8),
+            ('q8', 'heading_text', 1, 'Software', 1, 8), ('q8', 'heading_text', 0, 'Relativity', 10, 19)
+          ) t(ctx, pt, lv, tx, ps, pe)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, pt as part, val as value, st as status, dk as difference_kind, ov as other_value,
+                 'page' as source, 'pr1' as rule_id, 'lr1' as other_rule_id, true as is_published
+          from (values
+            ('q1', 'issuer', 'Acme Corp', 'agree', null, 'Acme Corp'), ('q1', 'instrument_text', 'Senior Secured Loan', 'agree', null, 'Senior Secured Loan'),
+            ('q2', 'issuer', 'Acme Corp', 'differ', 'different', 'Acme Co'), ('q2', 'instrument_text', 'Senior Secured Loan', 'page_only', null, null),
+            ('q3', 'issuer', 'Beta Corp', 'agree', null, 'Beta Corp'), ('q3', 'instrument_text', 'Preferred equity', 'page_only', null, null),
+            ('q4', 'issuer', 'Preferred Apartment Communities', 'agree', null, 'Preferred Apartment Communities'),
+            ('q4', 'instrument_text', 'Senior Secured Loan', 'page_only', null, null),
+            ('q5', 'issuer', 'Fund (2) Holdings LLC', 'agree', null, 'Fund (2) Holdings LLC'), ('q5', 'instrument_text', 'Common stock', 'page_only', null, null),
+            ('q8', 'issuer', 'Relativity ODA LLC', 'differ', 'different', 'ODA LLC'),
+            ('q9', 'issuer', 'Zeta LLC', 'not_compared', null, 'Software Zeta LLC Term Loan')
+          ) t(ctx, pt, val, st, dk, ov)
+      - input: ref('int_text_name_word')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, pt as part, 'x' as value, 'page' as source, 'pr1' as rule_id, dw as has_debt_word,
+                 ew as has_equity_word, false as has_affiliation_word, []::VARCHAR[] as words_hit, true as has_letters, fm as has_footnote_mark
+          from (values
+            ('q1', 'instrument_text', true, false, false), ('q2', 'instrument_text', true, false, false),
+            ('q3', 'instrument_text', false, true, false), ('q4', 'instrument_text', true, false, false),
+            ('q5', 'instrument_text', false, true, false),
+            ('q1', 'issuer', false, false, false), ('q2', 'issuer', false, false, false), ('q3', 'issuer', false, false, false),
+            ('q4', 'issuer', false, true, false), ('q5', 'issuer', false, false, true), ('q8', 'issuer', false, false, false),
+            ('q9', 'issuer', false, false, false)
+          ) t(ctx, pt, dw, ew, fm)
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, fld as field, 'normalised' as status, v::double as value
+          from (values ('q1', 'principal_amount', 100), ('q2', 'fair_value', -5), ('q3', 'spread', 4.5), ('q4', 'principal_amount', 50)) t(ctx, fld, v)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'q4' as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread
+    expect:
+      rows:
+        - {context_id: q1, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N4_issuer_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N5_instrument_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N6_debt_instrument_facts, result: pass, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q1, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q1, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N9_head_is_headings, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N4_issuer_page_label, result: fail, reason: "different", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N6_debt_instrument_facts, result: fail, reason: "debt words and no principal, rate or spread", listed_in: null, fair_value_not_positive: true}
+        - {context_id: q2, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: true}
+        - {context_id: q2, constraint_name: N8_carried_issuer_label, result: fail, reason: "different", listed_in: N4_issuer_page_label, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N9_head_is_headings, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q2, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N3_page_part_source, result: fail, reason: "instrument text not in the position row", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N4_issuer_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q3, constraint_name: N7_equity_instrument_no_spread, result: fail, reason: "equity words only and a spread on the row", listed_in: null, fair_value_not_positive: false}
+        - {context_id: q3, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N9_head_is_headings, result: fail, reason: "heading_differs", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N4_issuer_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N6_debt_instrument_facts, result: pass, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q4, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q4, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N9_head_is_headings, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q4, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N3_page_part_source, result: fail, reason: "carried row not above", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N4_issuer_page_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q5, constraint_name: N7_equity_instrument_no_spread, result: pass, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q5, constraint_name: N8_carried_issuer_label, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N9_head_is_headings, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q5, constraint_name: N10_issuer_text_clean, result: fail, reason: "footnote_mark", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N2_issuer_present, result: fail, reason: "no issuer from the page or the label", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N3_page_part_source, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N4_issuer_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q6, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q6, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N9_head_is_headings, result: fail, reason: "head_not_cut", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N10_issuer_text_clean, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N4_issuer_page_label, result: fail, reason: "different", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q8, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q8, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N9_head_is_headings, result: fail, reason: "over_cut", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q1, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q3, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q6, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N2_issuer_present, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N3_page_part_source, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N4_issuer_page_label, result: not_applicable, reason: label_unparsed_listed, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N5_instrument_page_label, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N6_debt_instrument_facts, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q9, constraint_name: N7_equity_instrument_no_spread, result: not_applicable, reason: null, listed_in: null, fair_value_not_positive: false}
+        - {context_id: q9, constraint_name: N8_carried_issuer_label, result: not_applicable, reason: label_unparsed_listed, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N9_head_is_headings, result: fail, reason: "head_not_cut", listed_in: null, fair_value_not_positive: null}
+        - {context_id: q9, constraint_name: N10_issuer_text_clean, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: q8, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: n1a, constraint_name: N1_label_rebuild, result: pass, reason: null, listed_in: null, fair_value_not_positive: null}
+        - {context_id: n1b, constraint_name: N1_label_rebuild, result: fail, reason: "gap holds more than separators", listed_in: null, fair_value_not_positive: null}

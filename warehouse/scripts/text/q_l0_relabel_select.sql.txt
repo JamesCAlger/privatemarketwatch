@@ -1,0 +1,24 @@
+, corr as (
+    -- name-bearing corrections (relabels, issuer, instrument) with their screen outcome
+    select c.correction_id, c.cik, c.accession, c.context_id, c.kind, c.field, c.store, c.expected_value, c.value
+        , a.outcome, a.reason
+    from stg_correction c
+    left join int_correction_application a using (correction_id)
+    where c.kind = 'relabel' or c.field in ('issuer_name', 'instrument_description', 'identifier')
+)
+, cj as (
+    select corr.*, cls.issuer_cell, cls.instr_text, cls.label, cls.inn, cls.nn, cls.is_published_row
+        , regexp_replace(lower(coalesce(corr.value, '')), '[^a-z0-9]', '', 'g') as vn
+    from corr
+    left join (select *, true as is_published_row from cls) cls using (accession, context_id)
+)
+select cik, kind, field, store, outcome, reason, count(*) as corrections
+    , count(*) filter (where is_published_row) as on_published_position
+    -- for a relabel, value is the label the context should carry; the page check: the new label starts with the
+    -- printed issuer cell (and, where printed, ends with the printed instrument)
+    , count(*) filter (where kind = 'relabel' and is_published_row and inn <> '' and starts_with(vn, inn)) as relabel_matches_page_issuer
+    , count(*) filter (where kind = 'relabel' and is_published_row and inn <> '' and starts_with(regexp_replace(lower(coalesce(label, '')), '[^a-z0-9]', '', 'g'), inn)) as filed_label_matches_page_issuer
+    , count(*) filter (where field = 'issuer_name' and is_published_row and vn = inn) as issuer_value_eq_page
+    , count(*) filter (where field = 'instrument_description' and is_published_row and regexp_replace(vn, '[0-9]{1,2}$', '') = nn) as instr_value_eq_page
+    , min(accession) as first_accession, max(accession) as last_accession
+from cj group by 1, 2, 3, 4, 5, 6 order by 1, 2, 3, 7 desc

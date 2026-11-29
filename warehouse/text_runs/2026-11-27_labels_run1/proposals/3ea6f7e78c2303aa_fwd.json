@@ -1,0 +1,55 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>[^,|]+?)\\s*(?P<instrument_text>(?:First lien|Second lien|Senior subordinated|Z\\d+ preferred|Membership interest).*)",
+ "parts": [
+  "issuer",
+  "instrument_text"
+ ],
+ "separators": [
+  " "
+ ],
+ "match_cases": [
+  {
+   "label": "Doxim Inc. First lien senior secured revolving loan",
+   "parts": {
+    "issuer": "Doxim Inc.",
+    "instrument_text": "First lien senior secured revolving loan"
+   }
+  },
+  {
+   "label": "Nordic Ferry Infrastructure AS Senior subordinated loan",
+   "parts": {
+    "issuer": "Nordic Ferry Infrastructure AS",
+    "instrument_text": "Senior subordinated loan"
+   }
+  },
+  {
+   "label": "MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.Z1 preferred shares",
+   "parts": {
+    "issuer": "MC Accelerate Co-Invest Feeder LP and MC CIF Wealth Management (UK) Ltd.",
+    "instrument_text": "Z1 preferred shares"
+   }
+  },
+  {
+   "label": "Titan BW Borrower L.P. First lien senior secured loan First lien senior secured loan",
+   "parts": {
+    "issuer": "Titan BW Borrower L.P.",
+    "instrument_text": "First lien senior secured loan First lien senior secured loan"
+   }
+  },
+  {
+   "label": "Acme Holdings LLC Second lien senior secured loan",
+   "parts": {
+    "issuer": "Acme Holdings LLC",
+    "instrument_text": "Second lien senior secured loan"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Pike Corporation , First lien senior secured loan",
+  "Bamboo Purchaser, Inc. | First lien senior secured loan",
+  "Series C-3 preferred shares"
+ ],
+ "note": "The instrument is cut where a known instrument phrase starts (First lien, Senior subordinated, Z# preferred, Membership interest). Issuers with commas or pipes are excluded so the comma and pipe rules keep their labels. Labels with no issuer ('Series C-3 preferred shares', 'Limited partnership interests') are not read."
+}

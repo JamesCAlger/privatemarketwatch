@@ -11,7 +11,15 @@
 --               (equal to c-91's filed cost 100).
 --   rejected    target_not_found: c-99 (no such context); the B2 leaf's three values (keyed by a production row id;
 --               the fixture's production holdings file has no rows); the second fund's identifier row (no such filing).
---   deferred    field_not_held: c-4 issuer name, the c-19 relabel, the add_row metadata fields.
+--   deferred    field_not_held: the add_row metadata fields.
+--   text        (text slice L task L8) the name corrections are decided against the name read, at step text. They were deferred
+--               field_not_held before. Since text slice L task L10 the fixture's fund has page and label rules, so c-4 'Beta LLC' is
+--               reproduced by the read (no_op, reproduced_by_read); the agent rule's c-91 issuer 'Gamma Inc' (the read has none) is
+--               applied; c-32 issuer 'Pavo Corporation' (the read gives 'Pavo Corp') is applied; c-36 instrument (the label has
+--               one, the page rule has no instrument column: the read withholds it) is applied, reason instrument_withheld; c-35
+--               instrument (no label instrument either) is applied, reason page_rule_gives_no_instrument.
+--   rejected    also: the c-19 relabel (text slice L task L1: it acts at step label now; c-19 is not a position, so it is
+--               target_not_position; it was deferred field_not_held before).
 --   untagged    the wrapper copy's c-27 fair value 0: c-27 has a principal and no fair-value fact (rule 3, not_schedule)
 --               and prints a dash in its fair-value cell, so the correction applies at step filed and makes it a
 --               position (correction_supplies_fair_value). The older c-4 principal 500 applies at step filed too, and its
@@ -32,8 +40,14 @@ with expected_outcome as (
         , ('agent_b2_corrections', '', 'interest_rate_cash', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'interest_rate_kind', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'pik_rate', 'rejected', 'target_not_found', null, null)
-        , ('row_corrections_by_context', 'c-4', 'issuer_name', 'deferred', 'field_not_held', null, null)
-        , ('wrapper:relabelled_contexts', 'c-19', 'identifier', 'deferred', 'field_not_held', null, null)
+        -- text slice L task L10: c-4's issuer correction is reproduced by the read (the page prints Beta LLC and the fund's page rule
+        -- reads it), so it changes nothing (no_op); three name corrections the read does not reproduce are applied
+        -- (tests/ci_fixture_expected_names.sql states the values and reasons)
+        , ('row_corrections_by_context', 'c-4', 'issuer_name', 'no_op', 'reproduced_by_read', null, 'Beta LLC')
+        , ('row_corrections_by_context', 'c-36', 'instrument_description', 'applied', 'instrument_withheld', 'text', 'First lien term loan')
+        , ('row_corrections_by_context', 'c-35', 'instrument_description', 'applied', 'page_rule_gives_no_instrument', 'text', 'Class A notes')
+        , ('row_corrections_by_context', 'c-32', 'issuer_name', 'applied', null, 'text', 'Pavo Corporation')
+        , ('wrapper:relabelled_contexts', 'c-19', 'identifier', 'rejected', 'target_not_position', null, null)
         , ('wrapper:untagged_values', 'c-27', 'fair_value', 'applied', null, 'filed', '0.0')
         , ('wrapper:untagged_values', 'c-4', 'principal_amount', 'applied', null, 'filed', '500.0')
         , ('row_corrections_by_context', 'c-3', 'pik_rate', 'applied', null, 'reading_input', '3.0')
@@ -44,7 +58,7 @@ with expected_outcome as (
         , ('agent_investigate_rules', 'c-91', 'cost', 'no_op', 'equal_to_normalised', null, '100.0')
         , ('agent_investigate_rules', 'c-91', 'bdc_dimensions_raw', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'bdc_investment_identifier', 'deferred', 'field_not_held', null, null)
-        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'deferred', 'field_not_held', null, null)
+        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'applied', null, 'text', 'Gamma Inc')
         , ('agent_investigate_rules', 'c-91', 'source', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'source_row_id', 'deferred', 'field_not_held', null, null)
     ) v(store, context_id, field, outcome, reason, applied_at_step, value_after)

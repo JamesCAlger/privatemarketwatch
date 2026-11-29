@@ -1,0 +1,42 @@
+{
+ "answer": "rule",
+ "confidence": 0.9,
+ "pattern": "(?P<issuer>.+?) - (?P<instrument_text>[^|]+?)\\s*\\|",
+ "parts": [
+  "issuer",
+  "instrument_text"
+ ],
+ "separators": [
+  " - ",
+  "|",
+  " |"
+ ],
+ "match_cases": [
+  {
+   "label": "Club Car Wash Preferred, LLC - Preferred Stock 2 |",
+   "parts": {
+    "issuer": "Club Car Wash Preferred, LLC",
+    "instrument_text": "Preferred Stock 2"
+   }
+  },
+  {
+   "label": "CG Parent Intermediate Holdings, Inc. - Preferred Stock |",
+   "parts": {
+    "issuer": "CG Parent Intermediate Holdings, Inc.",
+    "instrument_text": "Preferred Stock"
+   }
+  },
+  {
+   "label": "Rapid Express Preferred, LLC - Preferred Stock 1 |",
+   "parts": {
+    "issuer": "Rapid Express Preferred, LLC",
+    "instrument_text": "Preferred Stock 1"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Advarra Holdings, Inc.",
+  "QBS Parent, Inc., 1st Lien Senior Secured Revolving Loan"
+ ],
+ "note": "Labels are 'Issuer - Preferred Stock [n] |'; the first ' - ' splits issuer from instrument and the trailing pipe is a separator. The must_not_fit labels lack ' - ' and the pipe, so they do not fit."
+}

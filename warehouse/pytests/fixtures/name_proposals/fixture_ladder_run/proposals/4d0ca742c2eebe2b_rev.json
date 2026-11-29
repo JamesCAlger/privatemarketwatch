@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.7,
+ "pattern": "(?P<issuer>\\S.*?)\\s+(?P<instrument_text>First lien senior secured\\s+(?:revolving\\s+)?loan)",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "W.A. Kendall and Company, LLC  First lien senior secured loan",
+   "parts": {"issuer": "W.A. Kendall and Company, LLC", "instrument_text": "First lien senior secured loan"}},
+  {"label": "Vessco Midco Holdings, LLC  First lien senior secured revolving loan",
+   "parts": {"issuer": "Vessco Midco Holdings, LLC", "instrument_text": "First lien senior secured revolving loan"}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel"],
+ "note": "FIXTURE: a generic pattern, reversed order; hand-written for the real-ladder check of fix round 2, not a model answer."
+}

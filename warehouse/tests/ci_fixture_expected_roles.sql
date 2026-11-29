@@ -35,6 +35,19 @@ with expected_role as (
         -- their filed role does not change
         , ('0000000001-26-000011', 'c-27', 'not_schedule', 3, false, false, 'fund')
         , ('0000000001-26-000011', 'c-91', 'not_schedule', 1, false, false, 'fund')
+        -- text slice L task L10: eleven positions that each show one name case (ci_fixture_expected_names.sql); each has a
+        -- principal and a fair value, so each is a position by rule 9
+        , ('0000000001-26-000011', 'c-31', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-32', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-33', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-34', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-35', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-36', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-37', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-38', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-40', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-41', 'position', 9, false, true, 'fund')
+        , ('0000000001-26-000011', 'c-42', 'position', 9, false, true, 'fund')
         , ('0000000001-26-000012', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000001', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000002', 'c-1', 'superseded', 0, false, false, 'fund')

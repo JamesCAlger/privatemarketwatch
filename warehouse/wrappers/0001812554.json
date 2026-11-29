@@ -630,6 +630,901 @@
       "accession": "0001812554-24-000014",
       "parameter": "pik_rate percent",
       "evidence": "Owner ruling B, 2026-11-23: in this filing a PIK rate filed above 1 in a ratio unit (pure or utr:Rate) is already a percent; it is kept as filed, not multiplied by 100. Values at or below 1 in the same filing stay fractions. Measured 2026-11-23 on the warehouse build of a39354a8 with ruling A (warehouse/scripts/rate_rulings/q_b_scale_evidence.sql and q_b_scale_forms.sql): 2 rows filed above 1 (12.00, pure); on both the printed number equals the tag read as a percent and the cell prints c-1417 and c-1418 '12.00% PIK'. 0 printed missing, 0 disagree. Applied per row: a row whose own print does not agree stays scale_not_decided (int_rate_scale; re-checked on every build by tests/rate_scale_rule_evidence.sql). Author: Claude (implementer agent), on the owner's ruling."
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/pik",
+        "header_text": "PIK",
+        "column_holds": "pik_spread_or_rate",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 217 tagged rows, dominant tag pik_rate share 1.000 (unit c9749b02a5674651)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/pik",
+        "header_text": "PIK",
+        "column_holds": "pik_spread_or_rate",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 177 tagged rows, dominant tag pik_rate share 1.000 (unit 297c4b02f602dca3)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "header_text": "Interest",
+        "column_holds": "rate_terms",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 4281 tagged rows, dominant tag spread share 0.946 (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofmembers’equity",
+        "header_signature": "interest",
+        "header_text": "Interest",
+        "column_holds": "rate_terms",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 10 (docs/owner_review_text_rates_2026-11-26.md): column holds rate_terms (unit 0dd66cba8d2b8641)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/ref.rate",
+        "header_text": "Ref. Rate",
+        "column_holds": "reference_rate_code",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 8 (docs/owner_review_text_rates_2026-11-26.md): column holds reference_rate_code (unit 501a2d64caadc662)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/ref.rate",
+        "header_text": "Ref. Rate",
+        "column_holds": "reference_rate_code",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 8 (docs/owner_review_text_rates_2026-11-26.md): column holds reference_rate_code (unit aceeb6ccc5200e42)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "header_text": "Cash",
+        "column_holds": "spread",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 1771 tagged rows, dominant tag spread share 1.000 (unit 010c6461a4a6ff27)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_column",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "header_text": "Cash",
+        "column_holds": "spread",
+        "source_grade": "checked"
+      },
+      "evidence": "check column_tags: 1231 tagged rows, dominant tag spread share 1.000 (unit 0429e10a0d4a5b47)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "fixed_rate_pct",
+        "source_grade": "untested",
+        "condition_header_signature": "interest/ref.rate",
+        "condition_text": "N/A"
+      },
+      "evidence": "owner 2026-11-26 item 11 (docs/owner_review_text_rates_2026-11-26.md): a number with no reference rate is a fixed rate; the row's Ref. Rate cell prints N/A; no all-in tag, so untested, controller ruling fix round 1 (unit 010c6461a4a6ff27)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "fixed_rate_pct",
+        "source_grade": "untested",
+        "condition_header_signature": "interest/ref.rate",
+        "condition_text": "N/A"
+      },
+      "evidence": "owner 2026-11-26 item 11 (docs/owner_review_text_rates_2026-11-26.md): a number with no reference rate is a fixed rate; the row's Ref. Rate cell prints N/A; no all-in tag, so untested, controller ruling fix round 1 (unit 0429e10a0d4a5b47)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "fixed_rate_pct",
+        "source_grade": "untested"
+      },
+      "evidence": "owner 2026-11-26 item 11 (docs/owner_review_text_rates_2026-11-26.md): no rate code and a single number: a fixed rate; the fund files no all-in rate tag, so the equality check cannot run (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "#% PIK",
+        "number_index": 1,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 108 of 108 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "E+#% PIK",
+        "number_index": 1,
+        "role": "pik_spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 8 of 8 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "L+#% PIK",
+        "number_index": 1,
+        "role": "pik_spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 10 of 10 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "S+#% PIK",
+        "number_index": 1,
+        "role": "pik_spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 13 of 13 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "SA+#% PIK",
+        "number_index": 1,
+        "role": "pik_spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 6 of 6 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "SR+#% PIK",
+        "number_index": 1,
+        "role": "pik_spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 83 of 83 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "B+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "BB+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "C+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 17 of 17 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "E+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 23 of 23 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofmembers’equity",
+        "header_signature": "interest",
+        "shape": "L+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 70 of 70 compared rows equal (unit 0dd66cba8d2b8641)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "L+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 193 of 193 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "P+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 25 of 25 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofmembers’equity",
+        "header_signature": "interest",
+        "shape": "P+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (3 positions); 3 of 3 tagged rows match, under the 5-row bar (unit 0dd66cba8d2b8641)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "S+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 390 of 390 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "SA+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 19 of 19 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofmembers’equity",
+        "header_signature": "interest",
+        "shape": "SR+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 1343 of 1343 compared rows equal (unit 0dd66cba8d2b8641)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "SR+#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 3204 of 3204 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "E+#% (#% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 13 of 13 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "L+#% (#% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 5 of 5 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "S+#% (#% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 15 of 15 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "header_signature": "interest",
+        "shape": "SR+#% (#% PIK)",
+        "number_index": 2,
+        "role": "pik_rate_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 111 of 117 compared rows equal (unit 25606633f0b6d5c8)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "shape": "#",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "matches_few_rows"
+      },
+      "evidence": "owner 2026-11-26 item 7 (docs/owner_review_text_rates_2026-11-26.md): rare shape (1 positions); 1 of 1 tagged rows match, under the 5-row bar (unit 0429e10a0d4a5b47)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 1682 of 1682 compared rows equal (unit 010c6461a4a6ff27)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/cash",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "spread_pct",
+        "source_grade": "checked"
+      },
+      "evidence": "check number_tag: 1155 of 1155 compared rows equal (unit 0429e10a0d4a5b47)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/pik",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 217 of 217 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit c9749b02a5674651)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_role",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "header_signature": "interest/pik",
+        "shape": "#%",
+        "number_index": 1,
+        "role": "pik_rate_pct",
+        "source_grade": "checked",
+        "pik_margin": "also"
+      },
+      "evidence": "check number_tag: 177 of 177 compared rows equal; PIK number also the PIK margin (pik_spread), pik_margin also, owner 2026-11-27 spread ruling, controller rulings 5 and 6 (unit 297c4b02f602dca3)"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "B",
+        "rate": "BBSY",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 2 (docs/owner_review_text_rates_2026-11-26.md): 8 filings' own legends give this code this rate alone"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "C",
+        "rate": "CORRA",
+        "first_filing_date": "2025-03-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "checked"
+      },
+      "evidence": "check legend: the proposal for this code and rate is accepted; 7 filings' own legends"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "E",
+        "rate": "EURIBOR",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "checked"
+      },
+      "evidence": "check legend: the proposal for this code and rate is accepted; 8 filings' own legends"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "L",
+        "rate": "LIBOR",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 4 (docs/owner_review_text_rates_2026-11-26.md): no legend in the fund; the fund's proposals name this rate in every column, both orders"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "P",
+        "rate": "PRIME",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "checked"
+      },
+      "evidence": "check legend: the proposal for this code and rate is accepted; 8 filings' own legends"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "S",
+        "rate": "SOFR",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "checked"
+      },
+      "evidence": "check legend: the proposal for this code and rate is accepted; 8 filings' own legends"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "SA",
+        "rate": "SONIA",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2026-09-30",
+        "evidence_accession": "0001812554-26-000060",
+        "source_grade": "checked"
+      },
+      "evidence": "check legend: the proposal for this code and rate is accepted; 8 filings' own legends"
+    },
+    {
+      "target": "rate_text",
+      "action": "rate_code",
+      "parameter": {
+        "code": "SR",
+        "rate": "SOFR",
+        "first_filing_date": "2024-12-31",
+        "last_filing_date": "2024-12-31",
+        "evidence_accession": "0001812554-25-000009",
+        "source_grade": "owner"
+      },
+      "evidence": "owner 2026-11-26 item 2 (docs/owner_review_text_rates_2026-11-26.md): 1 filings' own legends give this code this rate alone"
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)(?:\\s*,\\s*(?P<instrument_text>(?:(?:firs?t?|second)[\\s-]lien\\s+(?:senior\\s+)?secured|senior\\s+(?:secured|convertible\\s+notes?|(?:[a-d]\\s+)?preferred)|unsecured\\s+(?:notes?|facility)|subordinated\\s+(?:floating\\s+rate|notes?|debt)|perpetual\\s+preferred|preferred\\s+(?:stock|equity|units?|shares?)|series\\s+[a-z0-9-]+\\s+(?:convertible\\s+)?(?:preferred|common|units?)|extended\\s+series\\s+[a-z0-9-]+\\s+warrants?|class\\s+[a-z0-9-]+\\s+(?:common|preferred|units?|interests?)|common\\s+(?:units?|equity|stock)|(?:lp|l\\.p\\.|llc)\\s+interests?|limited\\s+partner\\s+interests?|specialty\\s+finance\\s+(?:equity|debt)|partnership\\s+units?)\\b(?:[^,|]*\\b(?:loans?|units?|interests?|stock|notes?|equity|facility|warrants?|investment|shares?|debt)(?:\\s+[a-d])?)?|warrants?(?:\\s+(?:to|for)\\s+[^,|]*)?))?",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          ","
+        ],
+        "format": "comma",
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "AlphaSense, Inc., First lien senior secured delayed draw term loan",
+            "parts": {
+              "issuer": "AlphaSense, Inc.",
+              "instrument_text": "First lien senior secured delayed draw term loan"
+            }
+          },
+          {
+            "label": "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan",
+            "parts": {
+              "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
+            "parts": {
+              "issuer": "Mario Midco Holdings, Inc. (dba Len the Plumber)",
+              "instrument_text": "Unsecured facility"
+            }
+          },
+          {
+            "label": "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
+            "parts": {
+              "issuer": "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers)",
+              "instrument_text": "Series A  Preferred Stock"
+            }
+          },
+          {
+            "label": "Zoro TopCo, Inc.",
+            "parts": {
+              "issuer": "Zoro TopCo, Inc."
+            }
+          },
+          {
+            "label": "Foo, Senior Holdings LLC",
+            "parts": {
+              "issuer": "Foo, Senior Holdings LLC"
+            }
+          },
+          {
+            "label": "Bar, Unsecured Creditors Trust",
+            "parts": {
+              "issuer": "Bar, Unsecured Creditors Trust"
+            }
+          },
+          {
+            "label": "Baz Capital, Common Holdings Inc.",
+            "parts": {
+              "issuer": "Baz Capital, Common Holdings Inc."
+            }
+          },
+          {
+            "label": "Qux, Class Action Fund LP",
+            "parts": {
+              "issuer": "Qux, Class Action Fund LP"
+            }
+          },
+          {
+            "label": "Acme, Warrants Holdings Corp",
+            "parts": {
+              "issuer": "Acme, Warrants Holdings Corp"
+            }
+          },
+          {
+            "label": "Foo, Preferred Stock Holdings LLC",
+            "parts": {
+              "issuer": "Foo, Preferred Stock Holdings LLC"
+            }
+          },
+          {
+            "label": "Foo, Common Units Corp",
+            "parts": {
+              "issuer": "Foo, Common Units Corp"
+            }
+          },
+          {
+            "label": "Foo, First lien senior secured delayed draw term loan B",
+            "parts": {
+              "issuer": "Foo",
+              "instrument_text": "First lien senior secured delayed draw term loan B"
+            }
+          },
+          {
+            "label": "Foo Capital, Warrants",
+            "parts": {
+              "issuer": "Foo Capital",
+              "instrument_text": "Warrants"
+            }
+          },
+          {
+            "label": "Quux Holdings, Senior convertible notes",
+            "parts": {
+              "issuer": "Quux Holdings",
+              "instrument_text": "Senior convertible notes"
+            }
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2026-03-31",
+      "evidence": "Blue Owl's comma format on the core text: the issuer is the text before the first comma that is followed by an instrument phrase (its wrapper's dispatch.issuer_name_strip_re, restated); a label with no such phrase is the whole issuer, as production reads it ('whole + strip'). Controller ruling 14: every phrase is a real instrument phrase, so a bare 'Senior', 'Unsecured', 'Common', 'Class' or 'Series' after a comma does not cut. First quarter 2023-03-31; last quarter it appears 2026-03-31. docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2. Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "AlphaSense, Inc., First lien senior secured delayed draw term loan",
+        "Hercules Borrower, LLC (dba The Vincit Group), First lien senior secured loan",
+        "Mario Midco Holdings, Inc. (dba Len the Plumber), Unsecured facility",
+        "Romulus Intermediate Holdings 1 Inc. (dba PetVet Care Centers), Series A  Preferred Stock",
+        "Zoro TopCo, Inc.",
+        "Foo, Senior Holdings LLC",
+        "Bar, Unsecured Creditors Trust",
+        "Baz Capital, Common Holdings Inc.",
+        "Qux, Class Action Fund LP",
+        "Acme, Warrants Holdings Corp",
+        "Foo, Preferred Stock Holdings LLC",
+        "Foo, Common Units Corp",
+        "Foo, First lien senior secured delayed draw term loan B",
+        "Foo Capital, Warrants",
+        "Quux Holdings, Senior convertible notes"
+      ],
+      "label_examples_no_match": [
+        "Acrisure, LLC | First lien senior secured loan",
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan"
+      ]
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|]+?)\\s*\\|\\s*(?P<instrument_text>[^|]+?)",
+        "parts": [
+          "issuer",
+          "instrument_text"
+        ],
+        "separators": [
+          "|"
+        ],
+        "format": "pipe",
+        "source_grade": "untested",
+        "cases": [
+          {
+            "label": "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
+            "parts": {
+              "issuer": "Jellyfish US Finco, Inc. (dba JTC)",
+              "instrument_text": "First lien senior secured loan"
+            }
+          },
+          {
+            "label": "25CXBFS SCSP (dba Xplor) | Limited Partner Interest",
+            "parts": {
+              "issuer": "25CXBFS SCSP (dba Xplor)",
+              "instrument_text": "Limited Partner Interest"
+            }
+          }
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Blue Owl's pipe format on the core text: issuer, pipe, instrument (docs/baseline_text_label_inputs_2026-11-26.md section 3 and docs/baseline_text_label_2026-11-27.md section 2). From 2025-12-31 as the brief says. Five labels of 2026-06-30 put the affiliation phrase before the instrument with no pipe between the issuer and the instrument ('VCI Asset Holdings LLC |Non-Affiliated Issuer First lien ...'): once int_label cuts the segment out, the core has no separator, and a cut on an instrument word alone would be a guess, so they stay unparsed (task L6). Not accepted by a check: grade untested. That it fits the label does not show that the cut is in the right place; no page was read by a person.",
+      "label_examples_match": [
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan",
+        "25CXBFS SCSP (dba Xplor) | Limited Partner Interest"
+      ],
+      "label_examples_no_match": [
+        "EOS Finco S.A.R.L (dba Netceed), First lien senior secured delayed draw term loan",
+        "Jellyfish US Finco, Inc. (dba JTC) | First lien senior secured loan | Smith and Sons",
+        "Jellyfish US Finco, Inc. (dba JTC)",
+        "VCI Asset Holdings LLC First lien senior secured loan"
+      ]
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest|maturitydate|par/units|amortizedcost|fairvalue|percentageofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2024-12-31",
+      "evidence": "Blue Owl prints the issuer and the instrument in separate columns on every row (100% own cells), so no carry (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2023-03-31 to 2024-12-31. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "portfoliocompany|commitmenttype|commitmentexpirationdate|fundedcommitment|unfunded/commitment|unfunded/fairvalue",
+        "issuer_column": "portfoliocompany",
+        "instrument_column": "commitmenttype",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "portfoliocompany": "PPV Intermediate Holdings, LLC",
+              "commitmenttype": "First lien senior secured revolving loan"
+            },
+            "issuer": "PPV Intermediate Holdings, LLC",
+            "instrument": "First lien senior secured revolving loan"
+          }
+        ]
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Blue Owl's table of unfunded commitments: Portfolio Company and Commitment Type (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2024-12-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par/units|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2025-03-31",
+      "valid_to": "2025-12-31",
+      "evidence": "Blue Owl's schedule with the interest column in three parts (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Seen 2025-03-31 to 2025-12-31. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "company|investment|interest/ref.rate|interest/cash|interest/pik|maturitydate|par|units|amortizedcost|fairvalue|%ofnetassets",
+        "issuer_column": "company",
+        "instrument_column": "investment",
+        "carry": "none",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {
+            "row": {
+              "company": "Hercules Borrower, LLC (dba The Vincit Group)",
+              "investment": "First lien senior secured loan"
+            },
+            "issuer": "Hercules Borrower, LLC (dba The Vincit Group)",
+            "instrument": "First lien senior secured loan"
+          },
+          {
+            "row": {
+              "company": "Acme Co (fka Old Co)"
+            },
+            "issuer": "Acme Co (fka Old Co)",
+            "instrument": null
+          }
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "As above with Par and Units as two columns (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2026-03-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+ "answer": "cannot_tell",
+ "confidence": 0.6,
+ "pattern": "",
+ "parts": [],
+ "separators": [],
+ "match_cases": [],
+ "no_match_cases": [],
+ "note": "The label has issuer - instrument | industry, then tabs and an affiliation text. The industry and affiliation tail has no allowed part to hold it, and putting it in instrument_text or another part would be wrong. The unit has only one label, so I would be guessing."
+}

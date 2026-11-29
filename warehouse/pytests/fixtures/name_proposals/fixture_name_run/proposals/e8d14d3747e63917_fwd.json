@@ -1,0 +1,12 @@
+{
+ "answer": "rule",
+ "confidence": 0.5,
+ "pattern": "(?P<issuer>.+(?= Fund))",
+ "parts": ["issuer"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "State Street Institutional US Government Money Market Fund", "parts": {"issuer": "State Street Institutional US Government Money Market"}}
+ ],
+ "no_match_cases": ["US BANK GCTS0095"],
+ "note": "FIXTURE: a pattern with a look-ahead, which RE2 does not have, so the loader must refuse it; hand-written for the dry run of text slice L task L6, not a model answer."
+}

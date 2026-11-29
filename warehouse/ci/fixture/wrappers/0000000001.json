@@ -49,6 +49,115 @@
       "label_examples_match": ["Xi Corp | Revolver"],
       "label_examples_no_match": ["Xi Corporation"],
       "evidence": "Fixture: c-21, a zero-value undrawn revolver."
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?P<issuer>[^|,]+?)\\s+\\|\\s+(?P<instrument_text>.+)",
+        "parts": ["issuer", "instrument_text"],
+        "separators": ["|"],
+        "format": "pipe",
+        "source_grade": "untested",
+        "cases": [
+          {"label": "Acme Corp | First lien term loan", "parts": {"issuer": "Acme Corp", "instrument_text": "First lien term loan"}},
+          {"label": "Epsilon Inc | Term loan | Fixture JV LLC", "parts": {"issuer": "Epsilon Inc", "instrument_text": "Term loan | Fixture JV LLC"}},
+          {"label": "Quill Corp | Second lien loan", "parts": {"issuer": "Quill Corp", "instrument_text": "Second lien loan"}}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "label_examples_match": ["Acme Corp | First lien term loan", "Epsilon Inc | Term loan | Fixture JV LLC"],
+      "label_examples_no_match": ["Theta Group", "Pavo Corp, First lien term loan"],
+      "evidence": "Fixture (text slice L task L10): the pipe form, issuer then instrument. The row number, the affiliation segment and the marker are cut out by int_label before this pattern is matched. Invented; not accepted by a check."
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<issuer>[^|,]+),\\s+(?P<instrument_text>(?:First|Second)\\s+lien\\b.*|Class\\s+[A-Z]\\s+units?)",
+        "parts": ["issuer", "instrument_text"],
+        "separators": [","],
+        "format": "comma",
+        "source_grade": "untested",
+        "cases": [
+          {"label": "Pavo Corp, First lien term loan", "parts": {"issuer": "Pavo Corp", "instrument_text": "First lien term loan"}},
+          {"label": "Orion Holdings, Class A units", "parts": {"issuer": "Orion Holdings", "instrument_text": "Class A units"}}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "label_examples_match": ["Pavo Corp, First lien term loan", "Orion Holdings, Class A units"],
+      "label_examples_no_match": ["Pavo Corp, Holdings Group", "Acme Corp | First lien term loan"],
+      "evidence": "Fixture (text slice L task L10): the comma form, issuer then an instrument phrase (a lien phrase or a class of units). A comma with no such phrase after it is not this format. Invented; not accepted by a check."
+    },
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?P<issuer>[^|,]+)",
+        "parts": ["issuer"],
+        "separators": [" - "],
+        "format": "whole_or_dash",
+        "source_grade": "untested",
+        "cut": {
+          "separator": " - ",
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
+        },
+        "cases": [
+          {"label": "Rowan Holdings - Class A units", "parts": {"issuer": "Rowan Holdings", "instrument_text": "Class A units"}},
+          {"label": "Ash - Birch Partners", "parts": {"issuer": "Ash - Birch Partners"}},
+          {"label": "Ember Holdings - Common Stock Holdings LLC", "parts": {"issuer": "Ember Holdings - Common Stock Holdings LLC"}},
+          {"label": "Theta Group", "parts": {"issuer": "Theta Group"}}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "label_examples_match": ["Rowan Holdings - Class A units", "Theta Group"],
+      "label_examples_no_match": ["Acme Corp | First lien term loan", "Pavo Corp, First lien term loan"],
+      "evidence": "Fixture (text slice L task L10): a label with no pipe and no comma is one name, cut at the last ' - ' only where the tail holds an instrument word and does not end in a legal form (the same guard as the page rule). Invented; not accepted by a check."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investment|principal|rate|cost|fairvalue|%ofnetassets",
+        "issuer_column": "investment",
+        "instrument_column": null,
+        "carry": "nearest_issuer_row",
+        "cut": {
+          "separator": " - ",
+          "occurrence": "last",
+          "instrument_words": "(?i)\\b(?:class|units?|common|preferred|notes?|subordinated|interests?|shares?|stock|series|equity|warrants?)\\b",
+          "tail_is_name": "(?i)(?:\\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\\.?p)\\.?$|^[^(]*\\))"
+        },
+        "source_grade": "untested",
+        "cases": [
+          {"row": {"investment": "Rowan Holdings - Class A units"}, "issuer": "Rowan Holdings", "instrument": "Class A units", "tail": null, "refusal": null},
+          {"row": {"investment": "Ash - Birch Partners"}, "issuer": "Ash - Birch Partners", "instrument": null, "tail": "Birch Partners", "refusal": "no_instrument_word"},
+          {"row": {"investment": "Ember Holdings - Common Stock Holdings LLC"}, "issuer": "Ember Holdings - Common Stock Holdings LLC", "instrument": null, "tail": "Common Stock Holdings LLC", "refusal": "tail_is_name"},
+          {"row": {"investment": "Acme Corp"}, "issuer": "Acme Corp", "instrument": null, "tail": null, "refusal": null}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "evidence": "Fixture (text slice L task L10): the main schedule prints the issuer in the Investment column (empty on a later line of the same issuer: carried from the row above that has facts) and has no instrument column, so an instrument comes only from the text after a ' - ' in the cell. Invented; not accepted by a check."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "investment|type|principal|fairvalue",
+        "issuer_column": "investment",
+        "instrument_column": "type",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {"row": {"investment": "Upsilon Corp", "type": "Term loan"}, "issuer": "Upsilon Corp", "instrument": "Term loan"},
+          {"row": {"investment": "Upsilon Corp"}, "issuer": "Upsilon Corp", "instrument": null}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "evidence": "Fixture (text slice L task L10): the second schedule (another table signature) prints the instrument in its own Type column; a carry does not cross from the first schedule into it. Invented; not accepted by a check."
     }
   ]
 }

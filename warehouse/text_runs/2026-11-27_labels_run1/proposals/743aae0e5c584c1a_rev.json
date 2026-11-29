@@ -1,0 +1,31 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "^(?P<issuer>[^,]+(?:, Inc\\.)?,? and [^,]+)$",
+ "parts": [
+  "issuer"
+ ],
+ "separators": [
+  ", ",
+  " and "
+ ],
+ "match_cases": [
+  {
+   "label": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.",
+   "parts": {
+    "issuer": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc."
+   }
+  },
+  {
+   "label": "Expereo USA, Inc. and Ristretto Bidco B.V.",
+   "parts": {
+    "issuer": "Expereo USA, Inc. and Ristretto Bidco B.V."
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Databricks, Inc., First lien senior secured loan",
+  "Research Now Group, LLC and Dynata, LLC and New Insight Holdings, Inc., Warrants to purchase shares of common stock"
+ ],
+ "note": "Labels name co-borrowers with no stated instrument, so the whole core is the issuer. The pattern requires a single 'and' and few commas to avoid the existing rule's labels."
+}

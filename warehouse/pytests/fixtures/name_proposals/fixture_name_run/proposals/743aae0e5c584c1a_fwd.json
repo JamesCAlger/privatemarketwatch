@@ -1,0 +1,13 @@
+{
+ "answer": "rule",
+ "confidence": 0.7,
+ "pattern": "(?P<issuer>[^|]+)",
+ "parts": ["issuer"],
+ "separators": [", "],
+ "match_cases": [
+  {"label": "Expereo USA, Inc. and Ristretto Bidco B.V.", "parts": {"issuer": "Expereo USA, Inc. and Ristretto Bidco B.V."}},
+  {"label": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc.", "parts": {"issuer": "Opal Fuels Intermediate HoldCo LLC, and Opal Fuels Inc."}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel"],
+ "note": "FIXTURE: the forward order proposes a rule, the reversed order says cannot_tell; hand-written for the dry run of text slice L task L6, not a model answer."
+}

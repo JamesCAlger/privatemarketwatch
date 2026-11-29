@@ -1,0 +1,10 @@
+{
+ "answer": "cannot_tell",
+ "confidence": 0.3,
+ "pattern": "",
+ "parts": [],
+ "separators": [],
+ "match_cases": [],
+ "no_match_cases": [],
+ "note": "FIXTURE: hand-written for the dry run of text slice L task L6, not a model answer."
+}

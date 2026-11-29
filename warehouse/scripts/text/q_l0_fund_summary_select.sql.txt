@@ -1,0 +1,25 @@
+, fund as (
+    select *
+        -- "agrees with the page": Ares, Blue Owl, Apollo: issuer equals the issuer cell and instrument equals (Apollo:
+        -- starts with) the instrument cell. BCRED, HPS: issuer and instrument put together equal the one printed cell.
+        , case when cik in ('0001803498', '0001838126') then pat_instr_page else pat_issuer_page and pat_instr_page end as pat_ok
+        , case when cik in ('0001803498', '0001838126') then prod_instr_page else prod_issuer_page and prod_instr_page end as prod_ok
+    from judged
+)
+select cik, count(*) as positions
+    , count(*) filter (where pat_issuer <> '' and pat_instr <> '') as pat_two_parts
+    , count(*) filter (where pat_issuer = '') as pat_no_issuer
+    , count(*) filter (where pat_ok) as pat_agrees_page
+    , count(*) filter (where in_prod) as in_prod
+    , count(*) filter (where in_prod and coalesce(issuer_name, '') <> '') as prod_issuer_filled
+    , count(*) filter (where in_prod and coalesce(instrument_description, '') <> '') as prod_instr_filled
+    , count(*) filter (where in_prod and prod_ok) as prod_agrees_page
+    , count(*) filter (where in_prod and pat_ok) as pat_agrees_page_in_prod
+    , count(*) filter (where in_prod and pin = rin and pnn = rnn) as pat_eq_prod
+    , count(*) filter (where in_prod and pat_ok and not prod_ok) as pat_only_page
+    , count(*) filter (where in_prod and prod_ok and not pat_ok) as prod_only_page
+    , count(*) filter (where in_prod and not prod_ok and not pat_ok) as neither_page
+    , count(*) filter (where in_prod and not prod_ok and not pat_ok and ipos = 0) as neither_issuer_not_in_label
+    , count(*) filter (where in_prod and (prod_issuer_corrected or prod_instr_corrected)) as prod_corrected
+    , count(*) filter (where in_prod and (prod_issuer_corrected or prod_instr_corrected) and prod_ok) as prod_corrected_agrees_page
+from fund group by 1 order by 1

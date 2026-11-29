@@ -1,0 +1,41 @@
+{
+ "answer": "rule",
+ "confidence": 0.85,
+ "pattern": "^(?P<issuer>.+?) - (?P<instrument_text>(?:Preferred|Common|Class|Series|Units?|Membership|Equity|Warrants?)[^|]*?)\\s*\\|$",
+ "parts": [
+  "issuer",
+  "instrument_text"
+ ],
+ "separators": [
+  " - ",
+  " |"
+ ],
+ "match_cases": [
+  {
+   "label": "Club Car Wash Preferred, LLC - Preferred Stock 2 |",
+   "parts": {
+    "issuer": "Club Car Wash Preferred, LLC",
+    "instrument_text": "Preferred Stock 2"
+   }
+  },
+  {
+   "label": "CG Parent Intermediate Holdings, Inc. - Preferred Stock |",
+   "parts": {
+    "issuer": "CG Parent Intermediate Holdings, Inc.",
+    "instrument_text": "Preferred Stock"
+   }
+  },
+  {
+   "label": "Rapid Express Preferred, LLC - Preferred Stock 1 |",
+   "parts": {
+    "issuer": "Rapid Express Preferred, LLC",
+    "instrument_text": "Preferred Stock 1"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Advarra Holdings, Inc.",
+  "QBS Parent, Inc., 1st Lien Senior Secured Revolving Loan"
+ ],
+ "note": "Labels read 'Issuer - Preferred Stock N |'. The pipe makes them unreadable by the existing rule, whose pattern excludes '|'. Instrument words are limited to a fixed list, so a later label with a different instrument word would not fit."
+}

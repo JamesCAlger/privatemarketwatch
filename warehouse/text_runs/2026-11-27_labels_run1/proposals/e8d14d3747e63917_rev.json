@@ -1,0 +1,42 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>US BANK\\s+\\S+|.*(?:Money Market Fund|Government Fund)(?:\\s+\\w+)?)",
+ "parts": [
+  "issuer"
+ ],
+ "separators": [
+  " "
+ ],
+ "match_cases": [
+  {
+   "label": "US BANK GCTS0095",
+   "parts": {
+    "issuer": "US BANK GCTS0095"
+   }
+  },
+  {
+   "label": "State Street Institutional US Government Money Market Fund",
+   "parts": {
+    "issuer": "State Street Institutional US Government Money Market Fund"
+   }
+  },
+  {
+   "label": "Goldman Sachs Financial Square Government Fund Institutional",
+   "parts": {
+    "issuer": "Goldman Sachs Financial Square Government Fund Institutional"
+   }
+  },
+  {
+   "label": "State Street Institutional U.S. Government Money Market Fund Opportunity",
+   "parts": {
+    "issuer": "State Street Institutional U.S. Government Money Market Fund Opportunity"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Software Instem Ichor Management Limited  First Lien Secured Debt Interest Rate S+550, 1.00% Floor Maturity Date 12/8/2029",
+  "Construction & Engineering ASC Engineered Solutions Tailwind Fire Flow Investor, LP Common Equity - Membership Interest"
+ ],
+ "note": "Labels are cash/money-market fund names with no instrument text, so the whole core is the issuer. The pattern is anchored on 'US BANK' or Money Market Fund / Government Fund so it cannot fit the lien/equity labels."
+}

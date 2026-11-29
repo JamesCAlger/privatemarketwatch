@@ -1,0 +1,42 @@
+word_id,word_list,word,reason
+debt_loan,debt,loan,A loan is debt. The word most instrument texts of loans hold (Senior Secured First Lien Term Loan).
+debt_loans,debt,loans,Plural of loan; whole-word matching does not match the plural by itself.
+debt_lien,debt,lien,A lien ranks a debt claim (First Lien); equity has no lien.
+debt_secured,debt,secured,Secured describes a debt claim (Senior Secured).
+debt_unsecured,debt,unsecured,Unsecured describes a debt claim.
+debt_subordinated,debt,subordinated,Subordinated ranks a debt claim (Senior subordinated loan is debt).
+debt_mezzanine,debt,mezzanine,Mezzanine is a debt tranche below senior debt.
+debt_unitranche,debt,unitranche,A unitranche is a single loan that merges senior and junior debt.
+debt_revolver,debt,revolver,A revolver is a revolving credit line.
+debt_revolving,debt,revolving,Revolving describes a credit line (Revolving Credit Facility).
+debt_draw,debt,draw,Delayed draw is a loan that is drawn later; equity has no draw.
+debt_note,debt,note,A note is a debt instrument.
+debt_notes,debt,notes,Plural of note.
+debt_bond,debt,bond,A bond is a debt instrument.
+debt_bonds,debt,bonds,Plural of bond.
+debt_debenture,debt,debenture,A debenture is an unsecured debt instrument.
+debt_debentures,debt,debentures,Plural of debenture.
+debt_debt,debt,debt,Debt names the claim (Debt Investments).
+debt_credit,debt,credit,Credit as in Credit Facility or Credit Agreement names a loan.
+debt_facility,debt,facility,Facility as in Credit Facility names a loan.
+equity_common,equity,common,Common stock or common units are equity.
+equity_preferred,equity,preferred,Preferred stock or preferred equity is equity.
+equity_preference,equity,preference,Preference shares are equity.
+equity_stock,equity,stock,Stock is equity.
+equity_stocks,equity,stocks,Plural of stock.
+equity_share,equity,share,A share is an equity unit.
+equity_shares,equity,shares,Plural of share.
+equity_unit,equity,unit,A unit (Class A Unit) is an equity unit of a fund or company.
+equity_units,equity,units,Plural of unit.
+equity_equity,equity,equity,Equity names the claim (Preferred equity).
+equity_warrant,equity,warrant,A warrant is a right to buy equity.
+equity_warrants,equity,warrants,Plural of warrant.
+equity_membership,equity,membership,Membership interest is equity in an LLC.
+equity_member,equity,member,Member interest is equity in an LLC.
+equity_partnership,equity,partnership,Partnership interest is equity in a partnership.
+equity_partner,equity,partner,Limited partner interest is equity in a partnership.
+equity_ordinary,equity,ordinary,Ordinary shares are equity.
+affiliation_affiliated,affiliation,affiliated,Affiliated Issuer or Non-Affiliated is the fund's own affiliation text; the filer prints it beside the name but it is not part of it.
+affiliation_affiliate,affiliation,affiliate,Same: affiliation text.
+affiliation_affiliates,affiliation,affiliates,Same: affiliation text.
+affiliation_controlled,affiliation,controlled,Controlled or Non-Controlled is the fund's own control text (Non-Controlled/Affiliated); not part of a name.

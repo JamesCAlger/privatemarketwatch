@@ -23,7 +23,28 @@ import hashlib
 # of a scope fund in the two stores, loaded or skipped) and agent_store_skipped (why a file was not loaded).
 # 7: slice 5 Task 4. source_encodings.rate_only_contexts 'adopt_adjacent' is a rule row (rule_class convention, target
 # interest_rate, action adopt_adjacent_rate_context) instead of a not_loaded row. Other rows and ids are unchanged.
-LOADER_VERSION = "7"
+# 8: text slice R phase 3. A `reading_rules` entry's parameter may be an object, stored as canonical JSON (keys sorted,
+# no spaces). Rows and ids of every existing rule are unchanged (their parameters are text).
+# 9: text slice L task L2. A new rule kind `label_split` (target and action label_split) in `reading_rules`: a label
+# pattern with named parts, its separators, its dates (valid_from required) and its must-match / must-not-match label
+# examples (checked here with Python re). The parameter is an object, stored as canonical JSON as in version 8. Rows
+# and ids of every existing rule are unchanged.
+# 10: text slice L task L4. A new rule kind `label_source` (target and action label_source) in `reading_rules`: for one
+# table signature and dates, which printed column holds the issuer, which the instrument (or null, with an optional cut
+# of the issuer cell), and the carry rule; cases are checked here. The parameter is an object, stored as canonical
+# JSON. Rows and ids of every existing rule are unchanged.
+# 11: text slice L task L4 fix round 1. The label_source cut parameter gains occurrence and tail_is_name (the cut reads the cell alone,
+# controller ruling 18) and a cut rule's cases gain tail and refusal. Only label_source rule rows change (their parameter, so their ids).
+# 12: text slice L task L3 fix round 2 (controller ruling 20). A label_split parameter may hold the optional key head_cut ({not_a_name,
+# cases}), allowed only where the rule's parts hold `head`: the head is cut at the printed headings (macro label_head_cut); the loader
+# checks the shape of the cases, the dbt test label_head_cut_cases runs them. Only the rule that gains head_cut changes (its parameter, so
+# its id).
+# 13: text slice L task L3 fix round 3 (controller ruling 22). A label_split parameter may hold the optional key cut ({separator,
+# occurrence, instrument_words, tail_is_name}, the same object as the label_source cut, checked by one function); a rule with a cut has
+# the parts [issuer] and its cases must show a cut, a refusal for no_instrument_word, one for tail_is_name and one with no separator.
+# head_cut cases may carry known_wrong: true (the case asserts a cut known to be wrong). Only the rules that gain a cut change (their
+# parameter, so their ids).
+LOADER_VERSION = "13"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

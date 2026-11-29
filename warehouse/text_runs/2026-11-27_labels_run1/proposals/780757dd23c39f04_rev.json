@@ -1,0 +1,50 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>.+?)\\s*,\\s*(?P<instrument_text>(?:(?:First|Second) lien|Catalog of)[^,]*?)(?:\\s*,\\s*(?P<rate_text>.+))?",
+ "parts": [
+  "issuer",
+  "instrument_text",
+  "rate_text"
+ ],
+ "separators": [
+  ", ",
+  " , "
+ ],
+ "match_cases": [
+  {
+   "label": "Dundee Eros, LP, Catalog of premier music intellectual property",
+   "parts": {
+    "issuer": "Dundee Eros, LP",
+    "instrument_text": "Catalog of premier music intellectual property"
+   }
+  },
+  {
+   "label": "Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC, First lien senior secured revolving",
+   "parts": {
+    "issuer": "Pegasus Global Enterprise Holdings, LLC, Mekone Blocker Acquisition, Inc. and Mekone Parent, LLC",
+    "instrument_text": "First lien senior secured revolving"
+   }
+  },
+  {
+   "label": "Gula Buyer Inc. and Gula Co-Invest II, L.P., First lien senior secured loan, 0.0932, SOFR (M), 0.05, 45590, 48122, 125200000, 125200000, 125200000",
+   "parts": {
+    "issuer": "Gula Buyer Inc. and Gula Co-Invest II, L.P.",
+    "instrument_text": "First lien senior secured loan",
+    "rate_text": "0.0932, SOFR (M), 0.05, 45590, 48122, 125200000, 125200000, 125200000"
+   }
+  },
+  {
+   "label": "Signant Finance One Limited and Bracket Intermediate Holding Corp. , First lien senior secured loan , 63500000 , 62900000 , 62900000",
+   "parts": {
+    "issuer": "Signant Finance One Limited and Bracket Intermediate Holding Corp.",
+    "instrument_text": "First lien senior secured loan",
+    "rate_text": "63500000 , 62900000 , 62900000"
+   }
+  }
+ ],
+ "no_match_cases": [
+  "Everspin Technologies, Inc., Warrant to purchase shares of common stock"
+ ],
+ "note": "Instrument is anchored on 'First/Second lien' or 'Catalog of'; trailing numeric and rate text goes in rate_text so no text is dropped. Unseen instrument wordings would not match, and rate_text holding the numbers is a doubt."
+}

@@ -102,6 +102,15 @@ def _empty_holdings(columns_csv, out_path):
         con.close()
 
 
+def _finding_ids(db_path):
+    """The sorted finding ids of int_text_name_finding in a fixture database (an empty list is a failure to the caller)."""
+    con = duckdb.connect(Path(db_path).as_posix(), read_only=True)
+    try:
+        return [r[0] for r in con.execute("select finding_id from main.int_text_name_finding order by 1").fetchall()]
+    finally:
+        con.close()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--work", help="empty or new folder for every output (default: a new temporary folder)")
@@ -159,6 +168,15 @@ def main(argv=None):
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)
         "ci_fixture": True,
+        # text slice L task L10: the unparsed-label ceiling per fund (tests/int_label_unparsed_fund_ceiling.sql). The project's var holds
+        # the five funds' measured ceilings; the fixture's third fund has one label that is unparsed on purpose (head_brand_not_found:
+        # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
+        # Final fix wave: the var is keyed by cik, then unparsed reason (counted after corrections, by reason).
+        "label_unparsed_max": {"0000000003": {"head_brand_not_found": 1}},
+        # final fix wave: positions published after corrections with no printed row (tests/int_name_corrected_no_page_row_fund_ceiling.sql).
+        # L11 part B: the fixture's two (c-27, a correction supplies its fair value; c-91, an added row) are placed on their printed rows
+        # after corrections (int_name_corrected_page_cell), so 2 -> 0
+        "name_no_page_row_max": {"0000000001": 0},
     })
     common = ["--profiles-dir", ".", "--target", "ci", "--target-path", work / "target", "--log-path", work / "logs",
               "--vars", dbt_vars, "--no-version-check"]
@@ -169,6 +187,38 @@ def main(argv=None):
     _run("dbt run --empty (inputs of the cmp_amount unit test)", [dbt, "run", "--empty", "--select",
                                                                    *EMPTY_UNIT_TEST_INPUTS, *common], WAREHOUSE, env)
     _run("dbt test (unit tests, wrapper drift)", [dbt, "test", "--select", *TEST_SELECT, *common], WAREHOUSE, env)
+
+    # (d) text slice L task L10: the name finding ids across two builds of the fixture. The second build starts from the fixture
+    #     again (parse, load, dbt on a new database file) and builds the finding model and everything it reads, without tests.
+    #     The ids must be the same set: an id is a function of the finding's rules and fund alone (int_text_name_finding). The
+    #     rate findings (int_text_rate_finding) are not compared: the fixture has no rate text rule, so that model has no rows.
+    ids_first = _finding_ids(work / "ci.duckdb")
+    second = work / "second"
+    second.mkdir()
+    env2 = dict(env)
+    env2["WAREHOUSE_CI_DUCKDB"] = (second / "ci.duckdb").as_posix()
+    _run("second parse", [sys.executable, "-m", "filed_parser", "--raw", FIXTURE / "raw", "--out", second / "filed",
+                          "--scope-file", scope], WAREHOUSE, env2)
+    _run("second load readings", [sys.executable, "-m", "readings_loader", "--out", second / "readings",
+                                  "--scope-file", scope, "--wrappers", FIXTURE / "wrappers",
+                                  "--production-wrappers", FIXTURE / "production_wrappers",
+                                  "--row-corrections", FIXTURE / "row_corrections.csv",
+                                  "--row-corrections-by-context", FIXTURE / "row_corrections_by_context.csv",
+                                  "--agent-b2-corrections", FIXTURE / "agent_b2_corrections",
+                                  "--agent-investigate-rules", FIXTURE / "agent_investigate_rules"], WAREHOUSE, env2)
+    vars2 = json.loads(dbt_vars)
+    vars2["filed_dir"] = (second / "filed").as_posix()
+    vars2["readings_dir"] = (second / "readings").as_posix()
+    common2 = ["--profiles-dir", ".", "--target", "ci", "--target-path", second / "target", "--log-path", second / "logs",
+               "--vars", json.dumps(vars2), "--no-version-check"]
+    _run("dbt build (second build of the name findings)", [dbt, "build", "--select", "+int_text_name_finding", "--exclude",
+                                                           "resource_type:test", "resource_type:unit_test", *common2],
+         WAREHOUSE, env2)
+    ids_second = _finding_ids(second / "ci.duckdb")
+    if not ids_first or ids_first != ids_second:
+        print(f"== finding ids differ across two builds: first {ids_first}, second {ids_second}", flush=True)
+        sys.exit(1)
+    print(f"== name finding ids identical across two builds: {len(ids_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

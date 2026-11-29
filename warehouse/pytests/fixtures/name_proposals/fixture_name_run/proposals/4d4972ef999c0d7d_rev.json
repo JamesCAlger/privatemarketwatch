@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.6,
+ "pattern": "(?P<issuer>VCI Asset)\\s+(?P<instrument_text>Holdings LLC\\s+First lien senior secured loan)",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "VCI Asset Holdings LLC  First lien senior secured loan",
+   "parts": {"issuer": "VCI Asset", "instrument_text": "Holdings LLC  First lien senior secured loan"}},
+  {"label": "VCI Asset Holdings LLC First lien senior secured loan",
+   "parts": {"issuer": "VCI Asset", "instrument_text": "Holdings LLC First lien senior secured loan"}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel"],
+ "note": "FIXTURE: same as the forward answer; hand-written for the dry run of text slice L task L6, not a model answer."
+}

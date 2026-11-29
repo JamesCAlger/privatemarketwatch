@@ -25,6 +25,31 @@ In CI: `python ci/run_fixture_build.py --work "$RUNNER_TEMP/warehouse_ci"` (from
 | 5 | `dbt build`, selection below, `--indirect-selection cautious` | `ci.duckdb`, `target/`, `logs/` |
 | 6 | `dbt run --empty --select cmp_row_set cmp_excluded_quarter` | same |
 | 7 | `dbt test --select test_type:unit path:tests/baseline_production_wrapper_changed.sql path:tests/baseline_wrapper_copy_changed_since_load.sql path:tests/baseline_row_store_changed_since_load.sql path:tests/baseline_agent_store_changed_since_load.sql` | same |
+| 8 | (text slice L task L10) a second build: the parser and the loader again into `second/`, then `dbt build --select +int_text_name_finding` without tests on a new database file; the script compares the sorted `finding_id` lists of the two databases and fails if they differ or are empty | `second/` |
+
+Step 8 (text slice L task L10): the name finding ids across two builds of the fixture. An id is the first 16 hex
+characters of the md5 of the fund, the constraint and the keys of the page rule and the label rule, and a rule key
+hashes what the rule reads, not its evidence or counts. The second build starts from the fixture again, so the rule
+ids are made again too. The fixture has three name findings (N4, N5, N9); the three ids are the same in both
+builds. It shows the ids do not depend on the build; it does not show they are stable across a real quarter. The
+rate findings (`int_text_rate_finding`) are not compared: the fixture has no rate text rule, so that model has no
+rows, and a cheap rate rule does not exist (a rate text rule needs printed rate cells, a column legend and a
+reference rate series). Rates stay untested in this respect.
+
+Last local run (text slice L task L10, 2026-11-28, new empty folder): step 4 `PASS=3`; build `PASS=972 WARN=5 ERROR=0 TOTAL=977`
+(was `PASS=967 WARN=6 TOTAL=973` before task L10: four nodes more, the names test and the three constraint tests N1 to N3 that are no longer
+`baseline_`; the sixth warning, the old N2 position with no issuer, is gone); empty run `PASS=2`; step 7 `PASS=105`; step 8 (second build) `PASS=66`, three finding ids identical.
+
+Text slice L final fix wave (2026-11-28, new empty folder): build `PASS=986 WARN=5 ERROR=0 TOTAL=991` (the three corrected-basis models and
+their tests, the N6/N3 case test, one N2 test in place of two); empty run `PASS=2`; step 7 `PASS=106` (unit test
+`int_name_corrected_constraint_cases`); step 8 `PASS=66`, three finding ids identical. The names test now also expects c-27 (status
+`no_page_row`, the label's values) and c-91's explicit empty instrument row.
+
+Text slice L task L11 (2026-11-29, new empty folders). Part B: build `PASS=994 WARN=5 ERROR=0 TOTAL=999`, step 7 `PASS=107`, step 8 `PASS=66`, three
+ids identical; c-27 and c-91 are placed on their printed rows after corrections (`name_no_page_row_max` 2 -> 0; c-27's label instrument is withheld,
+ruling 19). Fix round 1: build `PASS=995 WARN=5 ERROR=0 TOTAL=1000` (test `int_text_name_unparsed_listed`), step 7 `PASS=107`, step 8 `PASS=66`, TWO
+finding ids identical: fund 3 c-3's label is unparsed, so its N4 is not applicable (ruling 38) and the N4 finding is gone (N5 and N9 remain). No
+fixture position now has status `no_page_row` end to end (review M6, skipped).
 
 Step 6 (slice 3): `--empty` makes dbt build the two comparison models with no rows. They read the
 pipeline's `data/output/`, which CI does not have, so their data cannot be built here. The unit test
@@ -38,8 +63,12 @@ script (`WAREHOUSE_CI_DUCKDB`); it never touches `target/warehouse.duckdb`. Ever
 `production_wrappers_dir`, `row_store_files`, `fx_rate_file`); no model is edited. The script
 also passes `ci_fixture: true`, which switches on `tests/ci_fixture_expected_roles.sql`,
 `tests/ci_fixture_expected_amounts.sql`, `tests/ci_fixture_expected_rates.sql` and (slice 5 Task 6)
-`tests/ci_fixture_expected_corrections.sql`, and sets
-`DBT_SEND_ANONYMOUS_USAGE_STATS=false` and `--no-version-check`. The selection is written once, in
+`tests/ci_fixture_expected_corrections.sql` and (text slice L task L10) `tests/ci_fixture_expected_names.sql`, and sets
+`DBT_SEND_ANONYMOUS_USAGE_STATS=false` and `--no-version-check`. It also passes `label_unparsed_max` (a command-line var
+replaces the whole var): the project's var holds the five funds' ceilings, the fixture's third fund has one label that is
+unparsed on purpose, so the fixture's own var is `{"0000000003": {"head_brand_not_found": 1}}` (keyed by cik then reason since the
+final fix wave of text slice L). Likewise `name_no_page_row_max` `{"0000000001": 2}`: c-27 and c-91 are published only after corrections
+and have no printed row. The selection is written once, in
 `run_fixture_build.py`.
 
 ## What it covers
@@ -143,6 +172,38 @@ step 7 tests them, and a full `dbt.ps1 build` rebuilds them with the project's v
   Shown to bite: with c-3's expected corrected cash leg changed from 6.0 to 6.1, step 5 ends
   `FAIL 1 ci_fixture_expected_corrections` (2026-11-25).
 
+- `tests/ci_fixture_expected_names.sql` (text slice L task L10): the issuer and instrument of the name positions from
+  the label (outcome, rule format, parts, decorations), from the printed page (`int_page_name_cell`), from both
+  (`int_text_name_read`: value, source, grade, status), what is held, withheld and found, the constraint failures, the
+  agreement counts, the corrected names, and that every model of the chain has rows and every rule kind is in the
+  fixture. A row with no expectation fails it too. The cases (fund 1 is `0000000001`, fund 3 `0000000003`):
+
+  | Position | What it shows | Expected |
+  |---|---|---|
+  | c-31 | a label with no pipe or comma, cut at the last " - " where the tail holds an instrument word; the page cell is cut the same way | issuer Rowan Holdings, instrument Class A units, both sources, agree |
+  | c-32 | a comma-form label; the page prints the issuer alone | issuer Pavo Corp from the page; the label's instrument First lien term loan is withheld |
+  | c-33 | a pipe label with a row number before an affiliation segment | row number 2, affiliation marker Non-Affiliated Issuer, issuer Quill Corp, instrument Second lien loan |
+  | c-34 | the page prints no issuer on the row: carried from the row above (c-33), which has facts | issuer Quill Corp, origin carried |
+  | c-35 | a trailing number the page prints as part of the name | row number held (3); the issuer stays Rune CLO 3 |
+  | c-36 | a heading row (no facts) directly above a position with no issuer cell | no page issuer, reason carry_from_heading, the heading text kept as refused; issuer Sable Health from the label |
+  | c-37 | a cell the rule refuses to cut: the tail ends in a legal form | whole cell is the issuer, refusal tail_is_name, tail held (Common Stock Holdings LLC) |
+  | c-38 | a one-name cell printed with a dash: the tail holds no instrument word | whole cell is the issuer, refusal no_instrument_word, tail Birch Partners held; the label's instrument Term loan is withheld beside it |
+  | c-40 | the first row of a second schedule prints no issuer; the row above it (first schedule) has an issuer cell and facts | no carry across the boundary (no_issuer_cell); issuer Tau Corp from the label; instrument Bridge loan from the page column |
+  | c-41, c-42 | the second schedule has an instrument column; the label spells the instrument another way | c-41 differ case_only, c-42 differ different: the page value is published, the label value is held (N5, one finding) |
+  | c-3 | a row of six cells in a table five cells wide: no column is given, so no page issuer | label issuer Acme Corp (source label); the instrument is withheld |
+  | c-4 | the fixture's old issuer correction | the read gives Beta LLC, so the correction is `no_op` `reproduced_by_read` |
+  | c-19 | the fixture's old relabel | label as filed and as corrected both kept (c-19 is not a position) |
+  | fund 2 c-2 | a fund with no label rule and no page rule | the global default reads the whole label as the issuer; the page gives none (no_rule) |
+  | fund 3 c-2, c-4 | the head format: industry and brand printed as heading rows, the label runs them together | head cut at the headings: Software, Zephyr, issuer Zephyr Holdings LLC; c-4 carried |
+  | fund 3 c-3 | the label's brand is not the printed brand | unparsed `head_brand_not_found`, read whole; page issuer Nimbus Holdings LLC published, label value held (N4), N9 finding |
+
+  Corrections: c-32 issuer, c-36 and c-35 instrument are applied (`ci_fixture_expected_corrections.sql`), the latter two with
+  the reasons `instrument_withheld` and `page_rule_gives_no_instrument`. The class `label_text_over_page` is not shown (it
+  needs a published position whose page and label differ and a correction equal to the label; none can be reached).
+  Shown to bite: with c-31's expected issuer changed to "Rowan Holding", with c-38's expected tail changed, and with the
+  expected N9 failures changed from 1 to 0, the test returns one row each (2026-11-28, on the compiled test and the
+  fixture database).
+
 The generic baselines on unresolved fields (`baseline_int_field_normalised_unresolved_*`, declared in
 `_intermediate.yml`, not files under `tests/baseline_*`) are selected in step 5. Their ceilings are
 measured on real data, so here they only warn: on the fixture's deliberate unresolved rows (c-17,
@@ -150,7 +211,9 @@ c-25) five of them warn.
 
 ## The fixture
 
-All invented. Fund cik `0000000001`, namespace `http://fixturefund.example.com/`, and since slice 5 Task 1 a second fund, cik `0000000002`, with one position. 18 files, about 45 KB.
+All invented. Fund cik `0000000001`, namespace `http://fixturefund.example.com/`, and since slice 5 Task 1 a second fund, cik `0000000002`, with one position. Since text slice L task L10 a third fund, cik `0000000003`, with three positions, and eleven more positions (c-31 to c-42) in the first fund's filing. 24 files, about 80 KB.
+
+Text slice L task L10 also changed four printed cells of the first fund's schedule: the issuer cells of c-7, c-8, c-24 and c-25 were the instrument words ("Term loan", "Revolver", "Tranche A", "Tranche B") and are now empty, as a real schedule prints a later line of the same issuer, so the issuer is carried from the row above (c-6, c-23). The first fund's schedule has two kinds of row width on purpose: its rows are five cells wide and c-3's row is six, so c-3 has no column and no page issuer (see the names test).
 
 | File | What |
 |---|---|
@@ -163,9 +226,12 @@ All invented. Fund cik `0000000001`, namespace `http://fixturefund.example.com/`
 | `fixture/row_corrections.csv`, `fixture/row_corrections_by_context.csv` | One row each for the fund, and one for the second fund naming a filing that does not exist (rejected, `target_not_found`). Slice 5 Task 6 adds four rows by context: c-7 cost (no_op), c-99 cost (rejected), c-3 PIK rate (the rate reading runs again), c-24 cost (applied). |
 | `fixture/agent_b2_corrections/0000000001/` | Slice 5 Task 2: one B2 leaf of each kind the loader reads, `all_pik_normalization` (keyed by an invented production row id) and `comparative_period_filter`. |
 | `fixture/agent_investigate_rules/1/` | Slice 5 Task 2: one `row_add` rule (one position, context c-91), one `row_exclusion` rule, and two files the loader skips and hashes (`_retired_*`, `*.proposed.json`). Since slice 5 Task 6 c-91 is in the fixture filing (an issuer-axis context with a cost only), so the rule adds the position. |
-| `fixture/scope.json` | `findings_scope.ciks`: the two funds. |
+| `fixture/scope.json` | `findings_scope.ciks`: the three funds. |
 | `fixture/raw/bdc_xbrl/2/000000000226000011.xml`, `fixture/wrappers/0000000002.json`, `fixture/production_wrappers/0000000002.json` | Slice 5 Task 1: a second invented fund (cik `0000000002`), one 10-Q at 2026-03-31 with one position (c-2) that carries a rate tag. Its wrapper copy and production stand-in declare nothing, so no rate reading: the rates test expects the rate unresolved `no_rule`. Its hash is in `fixture/wrappers/_source.json`. Its inline document is `fixture/raw/bdc_html/2/000000000226000011.html`. |
 | `fixture/output/` | Column names and types of the holdings file (the columns `stg_holdings` reads) and the header of `fund_financials.csv`. No rows. |
+| `fixture/raw/bdc_xbrl/3/000000000326000011.xml`, `fixture/raw/bdc_html/3/000000000326000011.html` | Text slice L task L10: the third fund's 10-Q at 2026-03-31, three positions with the head format of label (industry, brand, company, instrument) and two heading rows (industry, brand) printed above them |
+| `fixture/wrappers/0000000003.json`, `fixture/production_wrappers/0000000003.json` | Its wrapper copy (a `label_split` rule with a `head_cut` and a `label_source` rule with an instrument column) and its production stand-in (declares nothing; its hash is in `_source.json`) |
+| the first fund's wrapper copy, again | Since task L10 three `label_split` rules (pipe, comma, whole-or-dash with a `cut`) and two `label_source` rules (the main schedule with a `cut` and a carry; a second schedule with an instrument column). The production stand-in is unchanged |
 
 The fixture's bytes are hashed (the drift check, the parser's input hashes), so `.gitattributes` here
 turns off line-ending conversion for it.
@@ -189,7 +255,17 @@ every run instead of leaving stale committed output to be regenerated by hand.
   by unit tests only, which run in step 7.
 - Every baseline test except the three drift ones (two wrapper, one row store): their ceilings are
   measured on real data. The generic unresolved-field baselines run in step 5 but only warn here.
-- Real filings. A fixture of 31 contexts in the first fund (28 in the 10-Q since slice 5 Task 6, one
+  Text slice L task L10 moved three tests out of this list: `int_text_name_constraint_n1`, `_n2` and `_n3` (the hard
+  name constraints) were `baseline_*` because the invented fund broke N2 (one position had no issuer); the first fund's
+  page rule now reads that position, so they are plain tests and run in step 5. Two tests of the slice stay
+  `baseline_*` because the fixture breaks them on purpose: `baseline_int_page_name_rule_covers_signature` and
+  `baseline_int_text_name_worklist_no_table_without_source` list a table signature with a published position and no
+  `label_source` rule, and the second fund's table has none, so that the case "no page rule, the label is read" is
+  tested (`ci_fixture_expected_names.sql`, fund 2 c-2). The other `baseline_*` tests of the slice have ceilings measured
+  on the five funds' data (59 refused cuts, 189 unparsed Apollo labels, and so on).
+- `cmp_name` (text slice L task L9): it reads production's holdings, so it is not built here, as `cmp_rate`; its two unit
+  tests run in step 7. Rate finding ids across two builds (step 8): no rate text rule in the fixture.
+- Real filings. A fixture of 42 contexts in the first fund (39 in the 10-Q since text slice L task L10, 28 before; one
   in each of the other three filings, as in the table below) shows the rules run and give the stated roles on invented
   rows, and that the amounts come out as stated; it says nothing about whether they are right on any
   fund's filings. A passing fixture build is not a statement that the data is correct.

@@ -1,0 +1,52 @@
+{
+  "cik": "0000000003",
+  "note": "Invented wrapper copy of the third CI fixture fund (warehouse/ci/README.md; text slice L task L10). It declares no source encoding, only two name rules: a label_split rule for the head format (industry, brand, company, then the instrument) with a head_cut, and a label_source rule for its schedule (an instrument column, a company carried from the row above). Its filing is ../raw/bdc_xbrl/3/000000000326000011.xml.",
+  "reading_rules": [
+    {
+      "target": "label_split",
+      "action": "label_split",
+      "parameter": {
+        "pattern": "(?i)(?P<head>.+?)\\s+(?P<instrument_text>(?:First|Second)\\s+Lien\\s+Secured\\s+Debt.*)",
+        "parts": ["head", "instrument_text"],
+        "separators": [" ", "-"],
+        "format": "head_and_lien",
+        "source_grade": "untested",
+        "cases": [
+          {"label": "Software Zephyr Zephyr Holdings LLC First Lien Secured Debt - Term Loan", "parts": {"head": "Software Zephyr Zephyr Holdings LLC", "instrument_text": "First Lien Secured Debt - Term Loan"}},
+          {"label": "Software Nimbus Holdings LLC Second Lien Secured Debt", "parts": {"head": "Software Nimbus Holdings LLC", "instrument_text": "Second Lien Secured Debt"}}
+        ],
+        "head_cut": {
+          "not_a_name": ["llc", "inc", "corp", "holdings", "group", "ltd", "co", "company"],
+          "cases": [
+            {"head": "Software Zephyr Zephyr Holdings LLC", "h1": "Software", "h0": "Zephyr", "issuer": "Zephyr Holdings LLC", "h0_cut": true},
+            {"head": "Software Orbit Holdings LLC", "h1": "Software", "h0": "Orbit", "issuer": "Orbit Holdings LLC", "h0_cut": false},
+            {"head": "Software Nimbus Holdings LLC", "h1": "Software", "h0": "Zephyr", "issuer": null, "h0_cut": false},
+            {"head": "Zephyr Holdings LLC", "h1": "Software", "h0": "Zephyr", "issuer": null, "h0_cut": false}
+          ]
+        }
+      },
+      "valid_from": "2026-01-01",
+      "label_examples_match": ["Software Zephyr Zephyr Holdings LLC First Lien Secured Debt - Term Loan", "Software Nimbus Holdings LLC Second Lien Secured Debt"],
+      "label_examples_no_match": ["Software Zephyr Zephyr Holdings LLC", "Zephyr Holdings LLC Term Loan"],
+      "evidence": "Fixture (text slice L task L10): the head format of a fund whose labels run the printed industry, brand and company together before the instrument. The head is cut at the printed headings (head_cut), not by this pattern. Invented; not accepted by a check."
+    },
+    {
+      "target": "label_source",
+      "action": "label_source",
+      "parameter": {
+        "table_signature": "industry/company|investmenttype|principal|fairvalue",
+        "issuer_column": "industry/company",
+        "instrument_column": "investmenttype",
+        "carry": "nearest_issuer_row",
+        "cut": null,
+        "source_grade": "untested",
+        "cases": [
+          {"row": {"industry/company": "Zephyr Holdings LLC", "investmenttype": "First Lien Secured Debt - Term Loan"}, "issuer": "Zephyr Holdings LLC", "instrument": "First Lien Secured Debt - Term Loan"},
+          {"row": {"industry/company": "Software"}, "issuer": "Software", "instrument": null}
+        ]
+      },
+      "valid_from": "2026-01-01",
+      "evidence": "Fixture (text slice L task L10): the schedule prints the company in the Industry/Company column (empty on a later line of the same company, carried from the row above that has facts; a heading row gives nothing) and the instrument in Investment type. Invented; not accepted by a check."
+    }
+  ]
+}

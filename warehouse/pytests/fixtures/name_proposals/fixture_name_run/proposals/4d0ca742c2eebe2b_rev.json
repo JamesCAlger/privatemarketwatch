@@ -1,0 +1,15 @@
+{
+ "answer": "rule",
+ "confidence": 0.85,
+ "pattern": "(?P<issuer>\\S.*?)\\s\\s+(?P<instrument_text>First lien senior secured\\s+(?:revolving\\s+)?loan)",
+ "parts": ["issuer", "instrument_text"],
+ "separators": [" "],
+ "match_cases": [
+  {"label": "W.A. Kendall and Company, LLC  First lien senior secured loan",
+   "parts": {"issuer": "W.A. Kendall and Company, LLC", "instrument_text": "First lien senior secured loan"}},
+  {"label": "Vessco Midco Holdings, LLC  First lien senior secured revolving loan",
+   "parts": {"issuer": "Vessco Midco Holdings, LLC", "instrument_text": "First lien senior secured revolving loan"}}
+ ],
+ "no_match_cases": ["Acme, LLC | Hotel", "Foo Preferred Stock"],
+ "note": "FIXTURE: hand-written for the dry run of text slice L task L6, not a model answer."
+}
