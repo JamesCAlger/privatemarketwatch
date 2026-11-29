@@ -12,6 +12,6 @@ select p.cik, count(*) positions, count(f.accession) as n_matched, count(*) filt
   , count(*) filter (where p.prod_lien_position is not distinct from f.prod_lien and f.accession is not null) lien_equal
   , count(*) filter (where p.prod_lien_position is distinct from f.prod_lien and f.accession is not null) lien_differ
   , count(*) filter (where p.prod_lien_position is null and f.prod_lien is null and f.accession is not null) lien_both_empty
-from int_text_class_position p
+from int_class_position p
 left join f on f.accession = p.accession and f.context_id = p.context_id
 group by 1 order by 1

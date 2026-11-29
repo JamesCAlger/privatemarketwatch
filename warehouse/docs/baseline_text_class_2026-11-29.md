@@ -1000,7 +1000,9 @@ Owner lists: `docs/c4_class_differ.csv` (6 lines: the differ rows by fund, field
 The 60 (Ares 10, Apollo 50) are read from the cell and the label only: `int_position_heading` covers the read's positions, and the
 page read after corrections (task L11) has no headings. Every one has a category from its cell. A measurement of the headings above
 their printed rows (same schedule, no level reset, so an upper bound) finds 8 of the 10 Ares positions under "Investment Funds and
-Vehicles" (issuer kind fund_vehicle): their roll-up uses the default company instead. Apollo's headings there state nothing. Reading
+Vehicles". CORRECTED in fix round 1 (review I1): that count had no level reset and does not hold. With int_position_heading's own rule
+all 10 Ares positions sit under a level-0 industry only, and no heading above any of the 60 states a class or an issuer kind: 0 of 60
+would change. Apollo's headings there state nothing. Reading
 headings for these positions needs `int_position_heading` as a macro over a positions relation, which is more than the L11 pattern:
 not built (task C4 report, options).
 
@@ -1008,13 +1010,15 @@ not built (task C4 report, options).
 
 | Fund | complete | undecided | incomplete | no category | issuer_kind from page |
 |---|---|---|---|---|---|
-| Ares | 20,971 | 197 | 0 | 9 | 228 |
+| Ares | 20,971 (CORRECTED in fix round 1, review I2: 20,995) | 197 | 0 | 9 | 228 |
 | BCRED | 15,469 | 62 | 0 | 0 | 62 |
 | Blue Owl | 10,499 | 28 | 0 | 0 | 28 |
 | Apollo | 8,084 | 0 | 0 | 0 | 0 |
 | HPS | 8,431 | 11 | 0 | 0 | 11 |
 
-`undecided` is exactly the fund_vehicle positions (the roll-up seed leaves exposure for fund vehicles to production's name words).
+`undecided` is exactly the fund_vehicle positions. CORRECTED in fix round 1 (review I2): false for Ares, whose 228 fund_vehicle positions
+are 197 undecided, 24 complete (debt_security with subordinated and certificate or bond_or_note roll up to LOAN, FUND) and 7 with no
+category. The other funds: undecided = fund_vehicle.
 
 ### First look against production (consistency only; the comparison is task C11) (`q_c4_11_first_look_production.sql`)
 
@@ -1053,3 +1057,91 @@ stale higher-level section); those cases are listed, not resolved. The roll-up i
 Test lines: full build `PASS=1556 WARN=138 ERROR=0 TOTAL=1694` (start `PASS=1513 WARN=138 ERROR=0 TOTAL=1651`; +43: the seven models,
 their tests and the unit test); `warehouse/pytests` 438 passed (+5); CI fixture (new empty folder) `PASS=1118 WARN=6 ERROR=0
 TOTAL=1124`, unit `PASS=112`, second build `PASS=71`, two name finding ids and one class finding id identical.
+
+### C4 fix round 1 (review `task-4-review.md`, controller rulings 16 to 22)
+
+Note: the position model is renamed `int_text_class_position` -> `int_class_position` (ruling 17); the text above keeps the old name
+where it was written. No published value of the page sources changed (`q_c4f_3_position_old_new.sql` compares the old and new position
+tables: every changed position is a label_only fill or a corrected-text read, listed below). Agreement is consistency, not correctness.
+
+What changed:
+- Ruling 18, superseded section headings: the nearest heading that states a category leads; a farther heading whose category conflicts
+  with it gives no field and is listed as `superseded_section_heading` (page layout: `int_position_heading` keeps an earlier section above
+  the one that replaced it, the limit P4 recorded in `tests/baseline_int_position_heading_sibling_sections.sql`; no owner decision). All
+  31 old heading_conflict category groups were this (review M5). Positions with a superseded section heading: BCRED 272, HPS 124 (BCRED
+  327 rows: some positions have two). The heading_conflict rows that remain are 6 lien groups under headings of one category family
+  (debt_unspecified): HPS "Unsecured Debt" under "First Lien Debt - Non-Controlled/Non-Affiliated" 24, "Unsecured Debt - N-C/N-A" under
+  "Second Lien Debt" 16 and under "Other Secured Debt" 9, "Other Secured Debt" under "First Lien Debt - N-C/N-A" 8, "Second Lien Debt"
+  under "First Lien Debt - N-C/N-A" 2; BCRED "Unsecured Debt - n-c/n-a" under "Second Lien Debt" 1 (`q_c4_15_heading_conflict_groups.sql`,
+  `docs/c4_class_heading_conflicts.csv`). They look like the same page-layout limit, but the rule cannot tell, since the categories agree.
+- Ruling 16, label fallback: where no page source states a field, the label's value is published (label_only, untested) unless its
+  category contradicts the page's. Published: category 9 (Ares: "First lien senior secured loan" 2 -> loan, "Membership interest" 7 ->
+  equity_unspecified), lien 2 (the 2 loans, first_lien), instrument_type 85 (Ares 68, BCRED 3, Blue Owl 4, Apollo 1, HPS 9; the largest
+  group is 57 Ares cells "First lien senior secured loan" whose label says "... revolving loan": type revolver). Blocked by the guard and
+  held (`label_contradicts_page`): 10, all Ares (4 types, 6 liens). Same as the review's measure (9 / 2 / 85, 4 types blocked).
+  Positions with no category: 9 -> 0 (`class_no_category_max` now 0 everywhere). A label lien that the lien gate blocks is not held.
+- Ruling 19: a label equal to the cell value held as a differ is `agrees_with_other_source`, not held: label_differs 106 -> 70 (BCRED 30
+  -> 0, HPS 6 -> 0).
+- Ruling 20: the rule key (macro `class_text_rule_key`) includes the mapped values; every finding id changed once (test
+  `class_text_rule_key_cases`: a remap changes the key, a reworded note does not).
+- Ruling 22: the 60 positions published by a correction stay read without headings; model `int_class_corrected_heading_rule` and test
+  `int_class_corrected_page_heading_rules` (warn above 0, measured 0) list any such position in a filing with class-stating heading rules.
+- Review M6 (fix list item 3): positions whose instrument text a name correction changed are read from the corrected text by the
+  after-corrections entry point (read_by `corrected_text`, with the read's headings): 32 positions (Ares 6, BCRED 26); 24 BCRED values
+  change (`q_c4f_2_corrected_text_changes.sql`): equity_unspecified -> common_equity 12 and -> preferred_equity 8 (refined), type filled 12.
+- Review I1 and I2: the two wrong statements above are corrected in place.
+
+Held rows per constraint and fund, old -> new (`q_c4_5_held_by_constraint.sql`):
+
+| Constraint | Ares | BCRED | Blue Owl | Apollo | HPS | Total |
+|---|---|---|---|---|---|---|
+| cell_differs_from_heading | 0 | 32 | 135 | 0 | 6 | 173 -> 173 |
+| heading_conflict | 0 | 328 -> 1 | 0 | 0 | 183 -> 59 | 511 -> 60 |
+| superseded_section_heading (new) | 0 | 327 | 0 | 0 | 124 | 451 |
+| lien_without_debt | 0 | 201 -> 0 | 0 | 0 | 122 -> 0 | 323 -> 0 |
+| label_differs | 54 | 30 -> 0 | 6 | 10 | 6 -> 0 | 106 -> 70 |
+| label_contradicts_page (new) | 10 | 0 | 0 | 0 | 0 | 10 |
+| cash_text_differs | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Held rows 1,113 -> 764; findings 81 -> 73 (`q_c4_24_finding_counts.sql`).
+
+Status after the fix (`q_c4_4_status_by_fund_field.sql`), with coverage = compared / positions (review M2):
+
+| Fund | Field | compared | coverage pct | share agree | exact | label_only | no_value |
+|---|---|---|---|---|---|---|---|
+| Ares | category | 0 | 0.0 | - | - | 9 | 0 |
+| Ares | instrument_type | 0 | 0.0 | - | - | 68 | 11,953 |
+| BCRED | category | 931 | 5.99 | 96.56 | 36.20 | 0 | 0 |
+| Blue Owl | category | 10,517 | 99.91 | 100.00 | 5.27 | 0 | 0 |
+| Blue Owl | instrument_type | 462 | 4.39 | 70.78 | 70.78 | 4 | 5,321 |
+| HPS | category | 220 | 2.61 | 97.27 | 27.27 | 0 | 0 |
+
+Every other fund and field has compared 0 (one page source or none). Ares and Apollo print category in the cell only; BCRED and HPS
+compare on 6.0 and 2.6 pct of their positions; Blue Owl's 100 pct is 9,963 refined (heading parent, cell child) of 10,517.
+
+Roll-up status after the fix (`q_c4_8_rollup_status.sql`): Ares complete 20,997, undecided 204 (197 plus the 7 label_only fund-vehicle
+positions), no category 0; BCRED complete 15,469 (26 of them read from corrected text), undecided 62; Blue Owl 10,499 / 28; Apollo
+8,084 / 0; HPS 8,431 / 11; incomplete 0 everywhere. Fund-vehicle positions (`q_c4f_6_fund_vehicle_rollup.sql`): Ares 228 = 204
+undecided + 24 complete (debt_security subordinated, certificate 17 and bond_or_note 7, roll up to LOAN, FUND).
+
+Found in the page models, not fixed here (for slice P):
+- Heading rows that carry tagged facts. `int_page_heading` takes a row as a heading only when it has no facts (`row_fact_count` 0).
+  In Blue Owl 0001812554-25-000030 (2025-03-31) five commitment headings named by class rules carry facts and are missed
+  (`q_c4f_5_heading_rows_with_facts.sql`), among them "Non-controlled/non-affiliated - revolving debt commitments" at row 955, directly
+  above the 135 revolvers. The heading kept above them is the earlier "Non-controlled/non-affiliated - delayed draw debt commitments",
+  so the read holds 135 type differs. The vocabulary is right; the heading row is missed. Whether the facts on the row are the filer's
+  tags or a page-model error was not checked.
+- Superseded section headings (above): BCRED 272 and HPS 124 positions carry an earlier class section in their heading path. Funds
+  without class-stating headings cannot be measured this way.
+
+Minors (review): M1 test `int_text_class_source_one_rule` (error, 0). M2 coverage column in `int_text_class_agreement` and the table
+above. M3 unit cases for reverse refinement, type from the heading where the cell is silent, cash_text_differs, label_only, the guard,
+a compatible farther heading and ruling 19; the CI fixture now reads c-36 from its corrected cell and c-3 from its label. M4
+`int_text_class_held_finding_complete` checks lien_without_debt, conflicts, superseded, blocked labels and no double holding. M5 cited
+above. M6 done (corrected_text). M7 owner lists carry the fund name, the example's issuer and a question column; values stay as the
+list codes defined in `docs/c2_value_lists.md`. M8 `int_class_position` is in the pytest's FORBIDDEN list.
+
+What this cannot show: as above. label_only values rest on the label alone; the guard only stops a label that names another category.
+The remaining heading_conflict rows may be the page-layout limit too.
+
+Test lines (fix round 1): full build `PASS=1561 WARN=138 ERROR=0 TOTAL=1699` (was `PASS=1556 WARN=138 ERROR=0 TOTAL=1694`); `warehouse/pytests` 438 passed; CI fixture (new empty folder) `PASS=1122 WARN=6 ERROR=0 TOTAL=1128`, unit `PASS=113`, second build `PASS=71`, two name finding ids and one class finding id identical across two builds.

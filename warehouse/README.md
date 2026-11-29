@@ -487,29 +487,36 @@ Tests (per-fund ceilings in `dbt_project.yml`, measured 0): `class_text_unmapped
 `int_class_text_screen_cases`. Owner sheet: `docs/c3_class_vocabulary.csv` and `.md`. Counts: baseline section C3. A mapping row
 is a judgement from the printed text; agreement with production is consistency, not correctness.
 
-**The read (task C4, controller ruling 15).** One definition, macro `class_text_read` (`macros/class_text_read.sql`), reads each
-published position from four sources apart: the cell (the page instrument text through the fund's instrument_text rules; a
-conditional rule is tested against the heading's category), the nearest heading that states each field (fields one by one), the
-label's instrument part (a check only, never a value) and the row's cash flag (category cash where no text gives one). Category and
-lien: the heading leads; a heading parent with a cell child publishes the child (`refined`); outside one family the heading's value
-is published and the cell's held (`differ`). Type: the cell leads. Issuer kind: fund_vehicle where any page source says so; the
-default company is applied only at the roll-up. A lien is published only on a category that takes one. Grade `checked` only where
-cell and heading state the same value; `refined` and `one_source` are untested.
+**The read (task C4, controller rulings 15 to 22).** One definition, macro `class_text_read` (`macros/class_text_read.sql`), reads
+each published position from four sources apart: the cell (the page instrument text through the fund's instrument_text rules; a
+conditional rule is tested against the nearest category heading's category), the nearest heading that states each field (fields one
+by one), the label's instrument part and the row's cash flag (category cash where no page text gives one). Category and lien: the
+heading leads; a heading parent with a cell child publishes the child (`refined`); outside one family the heading's value is
+published and the cell's held (`differ`). Type: the cell leads. Issuer kind: fund_vehicle where any page source says so; the default
+company is applied only at the roll-up. A lien is published only on a category that takes one. Fix round 1: a farther heading whose
+category conflicts with the nearest category heading is a superseded section (the heading model keeps an earlier section above the one
+that replaced it) and gives no field; it is listed (`superseded_section_heading`), not held as a conflict (ruling 18). Where no page
+source states a field, the label's value is published (`label_only`, untested) unless the label contradicts the page on category
+(ruling 16; blocked values are held, `label_contradicts_page`). A label equal to the cell that lost a differ is not held again (ruling
+19). Grade `checked` only where cell and heading state the same value; `refined`, `one_source` and `label_only` are untested. A rule's
+finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
 
 | Model | Grain | What it holds |
 |---|---|---|
 | `int_text_class_source` | per position, source, field stated | What the cell, the nearest heading and the label state, with rule and heading distance |
-| `int_text_class_read` | per position and field | Value, source, grade, rule, status (agree, refined, differ, one_source, no_value, not_compared), the other source, the label check, held values |
-| `int_text_class_held` | per held value | cell_differs_from_heading, heading_conflict, lien_without_debt, label_differs, cash_text_differs |
+| `int_text_class_read` | per position and field | Value, source, grade, rule, status (agree, refined, differ, one_source, label_only, no_value, not_compared), the other source, the label check, held values |
+| `int_text_class_held` | per held value | cell_differs_from_heading, heading_conflict, superseded_section_heading, lien_without_debt, label_differs, label_contradicts_page, cash_text_differs |
 | `int_text_class_finding` | per fund, constraint, rule pair | Stable id (md5 of fund, constraint and the two rule keys), positions, example |
-| `int_text_class_agreement` | per fund, quarter, field | Status counts, share agree, label check |
-| `int_class_corrected_page` | per position and field | The same read for the positions a correction made published (cell, label and cash flag; no heading) |
-| `int_text_class_position` | per position published after corrections | The four fields, `read_by`, `issuer_kind_from`, production's six fields from `int_class_rollup_resolved`, `rollup_status` |
+| `int_text_class_agreement` | per fund, quarter, field | Status counts, coverage, share agree, label check |
+| `int_class_corrected_page` | per position and field | The same read after corrections: positions a correction made published (`corrected_page`: cell, label, cash flag; no heading) and positions whose instrument text a correction changed (`corrected_text`: the corrected cell with the read's headings) |
+| `int_class_corrected_heading_rule` | per position | Positions read without headings whose filing has class-stating heading rules (test warns above 0, ruling 22) |
+| `int_class_position` | per position published after corrections | The four fields, `read_by` (read, corrected_page, corrected_text), `issuer_kind_from`, production's six fields from `int_class_rollup_resolved`, `rollup_status` |
 
-The read models have no path to production or to the corrections; `int_class_corrected_page` and `int_text_class_position` sit on
-the corrected side (pytest `test_text_models_no_production.py`). Tests and ceilings: baseline section C4; vars `class_no_category_max`,
-`class_held_max`, `class_no_value_max`, `class_rollup_incomplete_max`. Owner lists `docs/c4_class_differ.csv`,
-`c4_class_heading_conflicts.csv`, `c4_class_label_differs.csv`. Agreement is consistency between texts the same filer typed.
+The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule` and
+`int_class_position` sit on the corrected side (pytest `test_text_models_no_production.py`; no `int_text_` model is on the corrected
+side). Tests and ceilings: baseline section C4; vars `class_no_category_max`, `class_held_max`, `class_no_value_max`,
+`class_rollup_incomplete_max`. Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`, `c4_class_label_differs.csv`,
+`c4_class_superseded_sections.csv`. Agreement is consistency between texts the same filer typed.
 
 ## Where this work lives (since 2026-11-23)
 
