@@ -7,7 +7,10 @@
 --   (3) every applied issuer-category correction (field_row issuer_kind) shows in int_class_position: issuer_kind and issuer_kind_rollup are the
 --       correction's issuer kind, issuer_kind_from is correction;
 --   (4) int_class_corrected has one row per published position and field (six fields): none twice, none missing;
---   (5) a class correction on a context that is not a published position has no row in int_class_corrected or int_class_position.
+--   (5) a class correction on a context that is not a published position has no row in int_class_corrected or int_class_position;
+--   (6) fix round 1, the converse of (1): every row of int_class_corrected with differs_from_read true is either an applied correction or the
+--       issuer-kind path (reason issuer_kind_correction, no correction on the field), and the issuer-kind path has an applied issuer-category
+--       correction on the position.
 with applied as (
     select a.correction_id, a.accession, a.context_id, a.field_row, a.value_before, a.value_after, a.reason
     from {{ ref('int_correction_application') }} a
@@ -51,4 +54,19 @@ select 'class correction on an unpublished context has a class row', a.correctio
 from {{ ref('int_correction_application') }} a
 join {{ ref('int_class_corrected') }} c on c.accession = a.accession and c.context_id = a.context_id and c.field = a.field_row
 join {{ ref('int_row_corrected') }} r on r.accession = a.accession and r.context_id = a.context_id
-where a.step = 'class' and a.outcome = 'rejected' and not r.is_published
+where a.step = 'class' and a.outcome = 'no_op' and a.reason = 'target_not_published' and not r.is_published
+union all
+select 'differs from the read with no applied correction and not the issuer-kind path', c.correction_id, c.accession, c.context_id, c.field
+from {{ ref('int_class_corrected') }} c
+where c.differs_from_read
+  and c.correction_outcome is distinct from 'applied'
+  and c.reason is distinct from 'issuer_kind_correction'
+union all
+select 'issuer-kind path row without an applied issuer-category correction', c.correction_id, c.accession, c.context_id, c.field
+from {{ ref('int_class_corrected') }} c
+where c.reason = 'issuer_kind_correction'
+  and (c.correction_id is not null
+       or not exists (
+           select 1 from {{ ref('int_correction_application') }} a
+           where a.step = 'class' and a.field_row = 'issuer_kind' and a.outcome = 'applied'
+             and a.accession = c.accession and a.context_id = c.context_id))

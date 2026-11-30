@@ -1887,7 +1887,7 @@ same read with no name correction (read-side positions keep the read of the prin
 row's instrument text). `int_class_position` reads `int_class_position_read` and `int_correction_class`; `int_class_corrected` reads both and
 `int_correction_class`. Pytest `test_class_correction_models_have_no_cycle` checks it (with a toy cycle that must be seen).
 Basis against the read of record (`q_c10_8_basis_vs_read.sql`): identical on 63,753 of 63,785 positions; on 32 positions read from a corrected instrument
-text, 8 differ in `asset_category` and `index_classification`. Corrections that target such positions: `q_c10_14_basis_differs_targets.sql`: none (0 of the 232).
+text, 24 differ in the read's own fields (category, instrument type) and 8 after the roll-up (fix round 1 corrects "8"). Corrections that target such positions: `q_c10_14_basis_differs_targets.sql`: none (0 of the 232).
 
 Outcomes (`q_c10_7_outcomes.sql`; per field, store and fund in var `class_correction_outcome_max`, test `baseline_int_correction_class_outcomes`):
 
@@ -1903,14 +1903,14 @@ Outcomes (`q_c10_7_outcomes.sql`; per field, store and fund in var `class_correc
 | Total | 232 | 223 | 1 | 6 | 2 |
 
 By fund: Ares 71 (all reproduced: asset_category 18, asset_class 15, index 18, exposure 8, issuer 8, lien 4; 44 of them agent add_row corrections on
-positions made published by a correction, read by the corrected-page entry point); BCRED 12 (6 reproduced, 6 rejected); Blue Owl 38 (all reproduced);
+positions made published by a correction, read by the corrected-page entry point); BCRED 12 (6 reproduced, 6 not published); Blue Owl 38 (all reproduced);
 HPS 47 (all reproduced); Apollo 64 (instrument_type: 61 reproduced, 2 already absent, 1 applied). By store: see the var.
 Applied by reason: `rollup_undecided` 0, `read_has_no_value` 0, `class_basis_label_only` 1, `class_basis_unsure_rule` 0, none 0.
-Rejected: `target_not_published` 6, all BCRED, all on JV schedule rows (Emerald JV LP 3, Verdelite JV LP 3; `q_c10_13_rejected_unpublished.sql`); the
+No-op `target_not_published` 6 (was "rejected" before fix round 1), all BCRED, all on JV schedule rows (Emerald JV LP 3, Verdelite JV LP 3; `q_c10_13_rejected_unpublished.sql`); the
 class is held for published positions only and no published position in those filings carries the identifier. `failed value_not_known` 0; conflicts 0.
 The two "already absent" are withdrawals of an instrument type (empty value) where the roll-up already holds empty; slice 5 calls that `already_absent`.
 
-The applied one in full (`docs/c10_applied_class_corrections.csv` also lists the 6 rejected): Apollo, correction 72c22145200a16a8, accession
+The applied one in full (`docs/c10_applied_class_corrections.csv` also lists the 6 not published): Apollo, correction 72c22145200a16a8, accession
 0000950170-23-041830, context C_0a00d106-..., report date 2023-06-30, store `row_corrections_by_context`, key `context`. Correction: withdraw the
 type (value empty). The read: category `debt_unspecified`, lien `first_lien`, instrument type `revolver` with status `label_only` (the page states no
 sub-type; the label fallback supplies it), issuer kind default company. Rolled up: Revolver. Why it differs: the label fallback (ruling 16). The
@@ -1928,7 +1928,7 @@ is built and tested on invented rows (unit test `int_class_position_issuer_kind_
 
 Ceilings old -> new (`q_c10_9_ceilings.sql`; var `correction_outcome_max`): `deferred|field_not_held` 1,710 -> 1,478 (-232); `no_op|reproduced_by_read`
 549 -> 772 (+223); `no_op|already_absent` 9 -> 11 (+2); `applied|` 1,765 -> 1,765 (the one applied correction carries a reason); new
-`applied|class_basis_label_only` 0 -> 1; new `rejected|target_not_published` 0 -> 6; new at 0: `applied|rollup_undecided`, `applied|read_has_no_value`,
+`applied|class_basis_label_only` 0 -> 1; new `no_op|target_not_published` (was rejected before fix round 1) 0 -> 6; new at 0: `applied|rollup_undecided`, `applied|read_has_no_value`,
 `applied|class_basis_unsure_rule`. 223 + 2 + 1 + 6 = 232.
 
 Tests added: unit `int_correction_class_decisions` (16 cases, with false positives: equal after roll-up although the read's own category is worded
@@ -1940,8 +1940,8 @@ row); application cases c1 to c4; data tests `int_class_corrected_applies`, `int
 
 Rulings I made, with the cost if wrong:
 1. Lineage: a new basis model plus the rename of `int_class_position` (instead of changing what application reads). Cost: one more model, a basis that
-   differs from the read of record on 8 positions; if the owner wants one read, the name-correction step has to move below the class step.
-2. A target that is a position but not published is `rejected|target_not_published` (new pair), not `target_not_position`. Cost: one more pair in the
+   differs from the read of record on 32 positions (24 in the read's own fields, 8 after the roll-up); if the owner wants one read, the name-correction step has to move below the class step.
+2. A target that is a position but not published is `rejected|target_not_published` (new pair; fix round 1 makes it `no_op`), not `target_not_position`. Cost: one more pair in the
    closed list; folding it into `target_not_position` moves that ceiling 2 -> 8.
 3. A withdrawal of an empty type where the roll-up holds empty is `already_absent` (slice 5), not `reproduced`. Cost: 2 rows counted there.
 4. A correction that states the value (applied, reproduced or already absent) stands over an issuer-kind effect in `int_class_corrected`. Cost: none today.
@@ -1958,3 +1958,58 @@ Test lines (final tree; was `PASS=1626 WARN=138 ERROR=0 TOTAL=1764`, 441, `PASS=
 `PASS=1657 WARN=138 ERROR=0 TOTAL=1795`; `warehouse/pytests` 444 passed; CI fixture (new empty folder) build `PASS=1216 WARN=6 ERROR=0 TOTAL=1222`, unit
 `PASS=120`, second build `PASS=74`, finding ids identical (names 2, class 1, constraints 2). No fixture expectation moved: the fixture holds no
 class-field correction (its stores hold none of the seven fields), so `ci_fixture_expected_corrections` is unchanged. Queries: `q_c10_0` to `q_c10_14` in `warehouse/scripts/text/`.
+
+### C10 fix round 1 (review `task-10-review.md`, controller rulings 34 and 35)
+
+Query files: `q_c10_15_label_fallback.sql`, `q_c10_16_label_fallback_trace.sql`, `q_c10_17_basis_counts.sql`; companion note `docs/c10_class_corrections.md`.
+
+1. Basis `default` (ruling 34). `class_basis` of a class correction says what the read's value rested on: `page`, `label_only`, `unsure_rule`, and
+   now `default`: the page states no issuer kind and the value follows from the default company. It applies to the issuer kind itself and to a
+   roll-up field whose deciding rule has the issuer kind as its only key (today `exposure_type` without a cash category). Reproduced by the default,
+   not by a reading: the page states no issuer kind on these positions. The outcome stays `no_op|reproduced_by_read`. Counts per field and basis
+   (`q_c10_17`): asset_category page 51; asset_class page 20; index_classification page 38; instrument_type page 61 (plus 2 already absent, page) and
+   label_only 1 (the applied one); lien_position page 4; exposure_type default 18; issuer_category default 31 (so 49 reproduced by the default, 174
+   by a reading); 6 not published (basis none). Unit cases u19 to u21 and u4, u13, u14 (default), u20 (the same exposure rule with the issuer kind
+   from the page: page).
+2. Not published (ruling 35). The six corrections on joint venture schedule rows are `no_op|target_not_published` (were `rejected`): not a fault of
+   the correction. Stated difference of treatment: slice 5 applies numeric corrections to such rows (the review measured 144 on converted fields),
+   the class step does not, because the class is read only for published positions. Closing it needs a class read for unpublished position rows
+   (the class read, rules and roll-up on the schedule rows of a joint venture). Ceilings moved: `rejected|target_not_published` 6 -> 0 (pair
+   removed), `no_op|target_not_published` 0 -> 6; `class_correction_outcome_max` entries renamed; the closed-list test updated.
+3. Basis against the read of record (review finding 3). Corrected: 32 positions read from a corrected instrument text differ; 24 in the read's own
+   fields (category, instrument type; BCRED equity rows read from a name-corrected text) and 8 after the roll-up (preferred shares: EQUITY_PREFERRED
+   in the read of record, EQUITY_COMMON in the basis). The earlier "8" was the roll-up count only. A future correction on one of the 8 would be
+   judged against the printed-text read. New test `int_class_read_basis_not_a_correction_target` (error, 0; from `q_c10_14`): no class correction
+   targets one of the 32 (0 today); when it fires, judge that correction against the read of record by hand, then move the name-correction step below
+   the class step or give the basis the corrected text; do not raise the ceiling.
+4. Tests: `int_class_corrected_applies` now also checks the converse (every row with `differs_from_read` true is an applied correction or the
+   issuer-kind path, and that path has an applied issuer-category correction on the position; the issuer-kind path is covered by the unit case p3 and
+   now this test). Companion note for the two lists: `docs/c10_class_corrections.md`. Which position model C8 and C9 read: the `int_text_class_*`
+   data tests of C8 and `int_class_value_candidate` of C9 read `int_class_position`, which includes the issuer-kind correction, not
+   `int_class_position_read`. It makes no difference today (0 positions differ). For C9 the corrected issuer kind is arguably right; for C8's
+   constraint tests it mixes a correction into a read check. Recorded, not changed.
+5. Label fallback for the instrument type (`q_c10_15`, `q_c10_16`; consistency only, production's type from `fact_observation.instrument_type_as_read`
+   on published rows). Positions whose type has status `label_only`:
+
+| Fund | label_only | production same type | both empty | production empty, layer holds a type | production different type | no production row |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 68 | 61 | 7 | 0 | 0 | 0 |
+| BCRED | 3 | 0 | 3 | 0 | 0 | 0 |
+| Blue Owl | 4 | 3 | 0 | 0 | 0 | 1 |
+| Apollo | 1 | 0 | 0 | 1 | 0 | 0 |
+| HPS | 9 | 0 | 9 | 0 | 0 | 0 |
+| All | 85 | 64 | 19 | 1 | 0 | 1 |
+
+   The review counted 64 / 19 / 2 / 0 with the Blue Owl row under "production empty"; it has no production row, so it is its own column here. The one
+   "production empty, layer holds a type" is the applied correction (Apollo, 2023-06-30; its label reads "... First Lien Secured Debt - Revolver ...",
+   the page prints no sub-type per the correction). The other row: Blue Owl, report date 2026-09-30, accession 0001812554-26-000060, context c-319,
+   label "Vessco Midco Holdings, LLC | First lien senior secured revolving loan | Non-Affiliated Issuer 2", read category loan, lien first_lien, type
+   revolver from the label ("revolving"); production has NO row for that position in `fact_observation` (the production build does not hold it), so
+   nothing can be compared. It is not a disagreement and not an agreement. The fallback agrees with production on 64 of 85, contradicts it on 0, and
+   supplies a type production leaves empty on 1; 19 have no type on either side. Production's types may come from the label or from corrections
+   (circular): consistency, not correctness.
+
+Test lines after fix round 1 (final tree; before: `PASS=1657 WARN=138 ERROR=0 TOTAL=1795`, 444, `PASS=1216 WARN=6 ERROR=0 TOTAL=1222` unit 120): full build
+`PASS=1658 WARN=138 ERROR=0 TOTAL=1796`; `warehouse/pytests` 444 passed; CI fixture (new empty folder) build `PASS=1217 WARN=6 ERROR=0 TOTAL=1223`, unit
+`PASS=120`, second build `PASS=74`, finding ids identical. One new data test (`int_class_read_basis_not_a_correction_target`), no new unit test case count
+change (cases added inside the existing unit tests).

@@ -20,13 +20,19 @@
 -- value_typed      what was typed (white space made one space)
 -- read_status      the roll-up's status of the field: value, undecided (production decides it from words in a fund's name), no_rule (the
 --                  combination of category, lien, type and issuer kind is not allowed), null where the read has no category
--- class_basis      page | label_only | unsure_rule (as int_class_value_candidate: the read's category came from the label only, or from a
+-- class_basis      what the read's value rested on. default (fix round 1, ruling 34): the read did not state it and it came from the default
+--                  issuer kind (company): the issuer kind itself, and a roll-up field whose deciding rule has the issuer kind as its only key.
+--                  A correction reproduced on that basis is reproduced BY THE DEFAULT, not by a reading: the page states no issuer kind on these
+--                  positions. Otherwise page | label_only | unsure_rule (as int_class_value_candidate: the read's category came from the label only, or from a
 --                  page rule on the unsure list); for lien_position and instrument_type label_only where THAT field came from the label
 --                  only (status label_only); for issuer_category label_only where the issuer kind came from the label
 -- outcome / reason, the first that holds:
 --   rejected  target_not_position   the target is not a position after corrections (int_row_corrected), as slice 5
---   rejected  target_not_published  the target is a position but not published (a JV or subsidiary schedule row): the class is held for
---                                   published positions only, so there is nothing to compare with or to set (6 on 2026-11-29)
+--   no_op     target_not_published  the target is a position but not published (a JV or subsidiary schedule row): the class is read for
+--                                   published positions only, so there is nothing to compare with or to set (6 on 2026-11-29). Not a fault of
+--                                   the correction (fix round 1, ruling 35). Slice 5 applies numeric corrections to such rows (144 on converted
+--                                   fields); the class step does not: a stated difference of treatment. Closing it needs a class read for
+--                                   unpublished position rows.
 --   failed    value_not_known       the value is not in production's set for the field (seed class_prod_value), or an issuer category with
 --                                   no issuer kind (seed class_issuer_category), or a withdrawal of an issuer category
 --   no_op     already_absent        a withdrawal of a field the read holds as empty or not at all (slice 5)
@@ -87,6 +93,11 @@ with target as (
         , b.read_by
         , case
             when b.accession is null then 'none'
+            -- fix round 1 (ruling 34): a field the read did not state and that came from the default issuer kind: the issuer kind itself
+            -- and every roll-up field whose deciding rule has the issuer kind as its only key
+            when x.field_row = 'issuer_kind' and b.issuer_kind_from = 'default' then 'default'
+            when b.issuer_kind_from = 'default' and rr.rule_id is not null and rr.category = '*' and rr.lien = '*'
+                 and rr.instrument_type = '*' and rr.issuer_kind <> '*' then 'default'
             when x.field_row = 'issuer_kind' and b.issuer_kind_from = 'label' then 'label_only'
             when x.field_row = 'issuer_kind' then 'page'
             when x.field_row = 'lien_position' and b.lien_status = 'label_only' then 'label_only'
@@ -117,6 +128,16 @@ with target as (
     left join {{ ref('int_row_corrected') }} r on r.accession = x.accession and r.context_id = x.context_id
     left join {{ ref('int_class_read_basis') }} b on b.accession = x.accession and b.context_id = x.context_id
     left join {{ ref('int_class_text_rule') }} u on u.rule_id = b.category_rule_id and u.unsure_other is not null
+    left join {{ ref('int_class_rollup') }} rr
+        on rr.target_field = x.field_row
+        and rr.rule_id = case x.field_row
+            when 'asset_category' then b.rule_asset_category
+            when 'lien_position' then b.rule_lien_position
+            when 'instrument_type' then b.rule_instrument_type
+            when 'asset_class' then b.rule_asset_class
+            when 'exposure_type' then b.rule_exposure_type
+            when 'index_classification' then b.rule_index_classification
+          end
 )
 
 select
@@ -140,7 +161,7 @@ select
     , class_basis
     , case
         when not is_position_after then 'rejected|target_not_position'
-        when not is_published then 'rejected|target_not_published'
+        when not is_published then 'no_op|target_not_published'
         when not (withdrawal_valid or set_value is not null) then 'failed|value_not_known'
         when is_withdrawal and coalesce(read_value, '(empty)') = '(empty)' and read_status is distinct from 'undecided'
             then 'no_op|already_absent'

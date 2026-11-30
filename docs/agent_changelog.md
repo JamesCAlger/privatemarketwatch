@@ -16021,3 +16021,9 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts: reproduced 223, applied 1 (Apollo instrument type withdrawn; read follows the label fallback), already absent 2, rejected 6 (BCRED JV schedule rows, not published). Issuer-kind corrections: 31, all CORPORATE and reproduced, 0 positions changed. Ceilings: deferred field_not_held 1,710 -> 1,478; reproduced 549 -> 772; already_absent 9 -> 11.
 - Results: full build `PASS=1657 WARN=138 ERROR=0 TOTAL=1795`; `warehouse/pytests` 444 passed; CI fixture `PASS=1216 WARN=6 ERROR=0 TOTAL=1222`, unit `PASS=120`.
 - Limits: reproduction is consistency, not evidence the correction is right. No page was read by a person.
+
+## 2026-11-30 - warehouse/: text slice C task C10 fix round 1
+
+- Where: branch `warehouse-text-slice-c`, one local commit after `cedc4fe8`, not pushed. Account: baseline "C10 fix round 1".
+- What changed: `int_correction_class.class_basis` gains `default` (the page states no issuer kind; the issuer kind and a roll-up field that follows only from it): 49 of the 223 reproduced corrections (31 issuer category, 18 exposure type) are reproduced by the default, not by a reading. The 6 corrections on unpublished (joint venture) rows are `no_op|target_not_published`, not `rejected`; slice 5 applies numeric corrections there, the class step does not (stated difference). Basis against the read of record corrected to 32 positions (24 own fields, 8 after roll-up); new error test `int_class_read_basis_not_a_correction_target`; converse test for `differs_from_read`; note `warehouse/docs/c10_class_corrections.md`; label-fallback measurement for the instrument type (64 same, 19 both empty, 1 production empty and a type held, 0 different, 1 no production row).
+- Counts: `rejected|target_not_published` 6 -> 0, `no_op|target_not_published` 0 -> 6; other pairs unchanged.

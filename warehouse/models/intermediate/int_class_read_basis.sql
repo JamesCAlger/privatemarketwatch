@@ -11,7 +11,11 @@
 -- read of the printed text. The difference between this basis and int_class_position_read is listed by scripts/text/q_c10_8_basis_vs_read.sql.
 -- Columns: those of int_class_position_read that int_correction_class needs, and the status of each rolled-up field
 -- (status_<field>: value, undecided or no_rule: from int_class_rollup_resolved) so that a roll-up that cannot decide a field is told from one that
--- decided it is empty. A mapping of the read, as good as the read and the mapping rows. Agreement with a correction is consistency, not correctness.
+-- decided it is empty; and the roll-up rule that decided each field (rule_<field>), so that int_correction_class can tell a field that follows
+-- only from the default issuer kind (fix round 1: class_basis default).
+-- Fix round 1 (review finding 3): this basis differs from int_class_position_read on 32 positions read from a corrected instrument text: 24 in
+-- the read's own fields and 8 after the roll-up. Test int_class_read_basis_not_a_correction_target (error, 0) fails if a class correction
+-- targets one of them. A mapping of the read, as good as the read and the mapping rows. Agreement with a correction is consistency, not correctness.
 with target as (
     select c.accession, c.context_id
     from {{ ref('int_name_corrected_page_cell') }} c
@@ -86,6 +90,12 @@ select
     , r.prod_asset_class_status as status_asset_class
     , r.prod_exposure_type_status as status_exposure_type
     , r.prod_index_classification_status as status_index_classification
+    , r.prod_asset_category_rule_id as rule_asset_category
+    , r.prod_lien_position_rule_id as rule_lien_position
+    , r.prod_instrument_type_rule_id as rule_instrument_type
+    , r.prod_asset_class_rule_id as rule_asset_class
+    , r.prod_exposure_type_rule_id as rule_exposure_type
+    , r.prod_index_classification_rule_id as rule_index_classification
     , r.rollup_status
 from pos p
 left join wide w on w.accession = p.accession and w.context_id = p.context_id

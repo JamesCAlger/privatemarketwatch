@@ -1029,7 +1029,7 @@ vars:
   # class read (int_correction_class; scripts/text/q_c10_9_ceilings.sql, baseline_text_class_2026-11-29.md section C10):
   # deferred|field_not_held 1,710 -> 1,478 (-232), no_op|reproduced_by_read 549 -> 772 (+223), no_op|already_absent 9 -> 11 (+2: two
   # withdrawals of an instrument type the roll-up holds empty), applied| 1,765 -> 1,765 (the one applied class correction has a reason),
-  # applied|class_basis_label_only 0 -> 1, rejected|target_not_published 0 -> 6 (a position that is not published: JV schedule rows).
+  # applied|class_basis_label_only 0 -> 1, no_op|target_not_published 0 -> 6 (a position that is not published: JV schedule rows; fix round 1, ruling 35: no_op, not rejected).
   # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
   # applied|class_basis_unsure_rule.
   correction_outcome_max:
@@ -1039,7 +1039,7 @@ vars:
     "applied|read_has_no_value": 0
     "applied|class_basis_label_only": 1
     "applied|class_basis_unsure_rule": 0
-    "rejected|target_not_published": 6
+    "no_op|target_not_published": 6
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -1121,8 +1121,8 @@ vars:
         '0001838126': {"no_op|reproduced_by_read": 7}
   # Text slice C task C10 (2026-11-29): the outcomes of the 232 class corrections by field, store, fund and outcome|reason
   # (tests/baseline_int_correction_class_outcomes.sql; query scripts/text/q_c10_7_outcomes.sql). A combination with no entry has ceiling 0.
-  # asset_category 53 = reproduced 51 + rejected 2; asset_class 22 = 20 + 2; exposure_type 18 = 18; index_classification 40 = 38 + 2;
-  # instrument_type 64 = reproduced 61 + absent 2 + applied 1; issuer_category 31 = 31; lien_position 4 = 4. The 6 rejected are one fund's
+  # asset_category 53 = reproduced 51 + not published 2; asset_class 22 = 20 + 2; exposure_type 18 = 18; index_classification 40 = 38 + 2;
+  # instrument_type 64 = reproduced 61 + absent 2 + applied 1; issuer_category 31 = 31; lien_position 4 = 4. The 6 not published (no_op target_not_published, ruling 35) are one fund's
   # JV schedule rows (not published positions). The one applied: an instrument type withdrawn where the read has a type from the label only.
   class_correction_outcome_max:
     asset_category:
@@ -1130,7 +1130,7 @@ vars:
         '0001287750': {"no_op|reproduced_by_read": 8}
       row_corrections:
         '0001287750': {"no_op|reproduced_by_read": 10}
-        '0001803498': {"rejected|target_not_published": 2}
+        '0001803498': {"no_op|target_not_published": 2}
         '0001812554': {"no_op|reproduced_by_read": 9}
         '0001838126': {"no_op|reproduced_by_read": 3}
       row_corrections_by_context:
@@ -1141,7 +1141,7 @@ vars:
         '0001287750': {"no_op|reproduced_by_read": 8}
       row_corrections:
         '0001287750': {"no_op|reproduced_by_read": 7}
-        '0001803498': {"rejected|target_not_published": 2}
+        '0001803498': {"no_op|target_not_published": 2}
         '0001812554': {"no_op|reproduced_by_read": 5}
     exposure_type:
       agent_investigate_rules:
@@ -1155,7 +1155,7 @@ vars:
         '0001287750': {"no_op|reproduced_by_read": 8}
       row_corrections:
         '0001287750': {"no_op|reproduced_by_read": 10}
-        '0001803498': {"rejected|target_not_published": 2}
+        '0001803498': {"no_op|target_not_published": 2}
         '0001812554': {"no_op|reproduced_by_read": 14}
         '0001838126': {"no_op|reproduced_by_read": 3}
       row_corrections_by_context:
