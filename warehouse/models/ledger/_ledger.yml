@@ -1,0 +1,160 @@
+version: 2
+
+# Totals slice T8 (2026-11-30): the warehouse ledger. The contract is ledger/README.md.
+
+models:
+  - name: stg_ledger_decision_hash
+    description: >
+      The recorded list of decision hashes (ledger/decision_hashes.txt, var ledger_hashes_file), one row per recorded
+      decision, seq = its place in the list (the order decisions were recorded). Written only by ledger/record_decision.py.
+    columns:
+      - name: decision_id
+        data_tests: [not_null]
+      - name: seq
+        data_tests: [unique, not_null]
+
+  - name: stg_ledger_decision
+    description: >
+      The decisions store (ledger/decisions/*.jsonl, var ledger_decisions_dir), one row per line. Written only by
+      ledger/record_decision.py. The hash tests are tests/ledger_decision_hash_recorded.sql; the contract tests
+      tests/ledger_decision_kind_class_valid.sql, ledger_disposition_has_evidence.sql and ledger_decision_fields_valid.sql
+      (all error, ceiling 0).
+    columns:
+      - name: decision_id
+        data_tests: [not_null]
+
+  - name: ledger_finding
+    description: >
+      Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check || ':' || the
+      model's own id. seen is the finding's numbers as a JSON object with sorted keys and text values.
+    columns:
+      - name: finding_id
+        description: Unique across all checks (the check prefix). Ceiling 0 duplicates, error.
+        data_tests: [unique, not_null]
+      - name: source_finding_id
+        data_tests: [not_null]
+      - name: check
+        quote: true
+        data_tests: [not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: seen
+        data_tests: [not_null]
+
+  - name: ledger_orphan_decision
+    description: >
+      Every recorded decision whose finding this build does not produce, listed with reason_gone (fixed, id_changed,
+      not_produced) and, for id_changed, the produced findings of the same check and fund with the same seen.
+    columns:
+      - name: decision_id
+        data_tests: [unique, not_null]
+      - name: reason_gone
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fixed', 'id_changed', 'not_produced']
+
+  - name: ledger_state
+    description: >
+      The state of every finding: produced findings and finding ids named by a decision that are no longer produced.
+      States open, proposed, disposed, reopened, check_repair_requested, fix_recorded, resolved (model header).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['open', 'proposed', 'disposed', 'reopened', 'check_repair_requested', 'fix_recorded', 'resolved']
+
+unit_tests:
+  - name: ledger_state_cases
+    description: >
+      Totals slice T8. Check c, fund 1. f1 no decision: open. f2 an agent proposal with a proposed class as_filed and seen
+      equal to today's: proposed (FALSE POSITIVE, a proposal never disposes). f3 an owner disposition, seen equal:
+      disposed. f4 a disposition whose seen differs (the numbers changed): reopened. f5 a proposal then a
+      check_repair_request: check_repair_requested, not closed. f6 a disposition then, later, a check_repair_request:
+      the latest decides, check_repair_requested. f7 a fix_recorded while the finding is still produced: fix_recorded,
+      not closed. f8 has the SAME seen, check and fund as f3 and no decision of its own: open (FALSE POSITIVE, a
+      disposition for another finding id does not apply). f9 a disposition then a later proposal: disposed, 2 decisions,
+      1 proposal. g1 not produced, a fix_recorded names it: resolved, reason fixed.
+    model: ledger_state
+    given:
+      - input: ref('ledger_finding')
+        rows:
+          - {finding_id: 'c:f1', check: 'c', cik: '1', seen: '{"n":"1"}'}
+          - {finding_id: 'c:f2', check: 'c', cik: '1', seen: '{"n":"2"}'}
+          - {finding_id: 'c:f3', check: 'c', cik: '1', seen: '{"n":"3"}'}
+          - {finding_id: 'c:f4', check: 'c', cik: '1', seen: '{"n":"40"}'}
+          - {finding_id: 'c:f5', check: 'c', cik: '1', seen: '{"n":"5"}'}
+          - {finding_id: 'c:f6', check: 'c', cik: '1', seen: '{"n":"6"}'}
+          - {finding_id: 'c:f7', check: 'c', cik: '1', seen: '{"n":"7"}'}
+          - {finding_id: 'c:f8', check: 'c', cik: '1', seen: '{"n":"3"}'}
+          - {finding_id: 'c:f9', check: 'c', cik: '1', seen: '{"n":"9"}'}
+      - input: ref('stg_ledger_decision')
+        rows:
+          - {decision_id: 'd1', finding_id: 'c:f2', check: 'c', cik: '1', kind: 'proposal', disposition_class: 'as_filed', decided_by: 'agent:r1', seen: '{"n":"2"}', seq: 1}
+          - {decision_id: 'd2', finding_id: 'c:f3', check: 'c', cik: '1', kind: 'disposition', disposition_class: 'as_filed', decided_by: 'owner', seen: '{"n":"3"}', seq: 2}
+          - {decision_id: 'd3', finding_id: 'c:f4', check: 'c', cik: '1', kind: 'disposition', disposition_class: 'informational', decided_by: 'owner', seen: '{"n":"4"}', seq: 3}
+          - {decision_id: 'd4', finding_id: 'c:f5', check: 'c', cik: '1', kind: 'proposal', decided_by: 'agent:r1', seen: '{"n":"5"}', seq: 4}
+          - {decision_id: 'd5', finding_id: 'c:f5', check: 'c', cik: '1', kind: 'check_repair_request', decided_by: 'owner', seen: '{"n":"5"}', seq: 5}
+          - {decision_id: 'd6', finding_id: 'c:f6', check: 'c', cik: '1', kind: 'disposition', disposition_class: 'not_applicable', decided_by: 'owner', seen: '{"n":"6"}', seq: 6}
+          - {decision_id: 'd7', finding_id: 'c:f6', check: 'c', cik: '1', kind: 'check_repair_request', decided_by: 'owner', seen: '{"n":"6"}', seq: 7}
+          - {decision_id: 'd8', finding_id: 'c:f7', check: 'c', cik: '1', kind: 'fix_recorded', fix_ref: 'abc1234', decided_by: 'owner', seen: '{"n":"7"}', seq: 8}
+          - {decision_id: 'd9', finding_id: 'c:f9', check: 'c', cik: '1', kind: 'disposition', disposition_class: 'as_filed', decided_by: 'check:twin_sum', seen: '{"n":"9"}', seq: 9}
+          - {decision_id: 'd10', finding_id: 'c:f9', check: 'c', cik: '1', kind: 'proposal', decided_by: 'agent:r2', seen: '{"n":"9"}', seq: 10}
+          - {decision_id: 'd11', finding_id: 'c:g1', check: 'c', cik: '1', kind: 'fix_recorded', fix_ref: 'def5678', decided_by: 'owner', seen: '{"n":"11"}', seq: 11}
+      - input: ref('ledger_decision_kind')
+        rows:
+          - {kind: 'proposal', decides: false}
+          - {kind: 'disposition', decides: true}
+          - {kind: 'fix_recorded', decides: true}
+          - {kind: 'check_repair_request', decides: true}
+      - input: ref('ledger_orphan_decision')
+        rows:
+          - {decision_id: 'd11', finding_id: 'c:g1', check: 'c', cik: '1', kind: 'fix_recorded', reason_gone: 'fixed'}
+    expect:
+      rows:
+        - {finding_id: 'c:f1', state: 'open', closed: false, produced: true, deciding_decision_id: null, decisions: 0, proposals: 0}
+        - {finding_id: 'c:f2', state: 'proposed', closed: false, produced: true, deciding_decision_id: null, decisions: 1, proposals: 1}
+        - {finding_id: 'c:f3', state: 'disposed', closed: true, produced: true, deciding_decision_id: 'd2', decisions: 1, proposals: 0}
+        - {finding_id: 'c:f4', state: 'reopened', closed: false, produced: true, deciding_decision_id: 'd3', decisions: 1, proposals: 0}
+        - {finding_id: 'c:f5', state: 'check_repair_requested', closed: false, produced: true, deciding_decision_id: 'd5', decisions: 2, proposals: 1}
+        - {finding_id: 'c:f6', state: 'check_repair_requested', closed: false, produced: true, deciding_decision_id: 'd7', decisions: 2, proposals: 0}
+        - {finding_id: 'c:f7', state: 'fix_recorded', closed: false, produced: true, deciding_decision_id: 'd8', decisions: 1, proposals: 0}
+        - {finding_id: 'c:f8', state: 'open', closed: false, produced: true, deciding_decision_id: null, decisions: 0, proposals: 0}
+        - {finding_id: 'c:f9', state: 'disposed', closed: true, produced: true, deciding_decision_id: 'd9', decisions: 2, proposals: 1}
+        - {finding_id: 'c:g1', state: 'resolved', closed: true, produced: false, deciding_decision_id: 'd11', decisions: 1, proposals: 0}
+
+  - name: ledger_orphan_decision_cases
+    description: >
+      Totals slice T8. Produced today: c:f1 (fund 1, seen 1), c:fnew (fund 1, seen 7), c:fx (fund 2, seen 8). Decisions:
+      on c:f1, produced, so NOT listed (FALSE POSITIVE). On c:g1, gone: a disposition and a fix_recorded, both listed with
+      reason fixed. On c:g2, gone, no fix, seen 7 equal to c:fnew's of the same check and fund: id_changed, candidate
+      c:fnew (the decision is listed, not carried). On c:g3, gone, seen 8 equal to c:fx's but c:fx is another fund:
+      not_produced, no candidate (FALSE POSITIVE). On c:g4, an id never produced (a line written by hand): listed,
+      not_produced.
+    model: ledger_orphan_decision
+    given:
+      - input: ref('ledger_finding')
+        rows:
+          - {finding_id: 'c:f1', check: 'c', cik: '1', seen: '{"n":"1"}'}
+          - {finding_id: 'c:fnew', check: 'c', cik: '1', seen: '{"n":"7"}'}
+          - {finding_id: 'c:fx', check: 'c', cik: '2', seen: '{"n":"8"}'}
+      - input: ref('stg_ledger_decision')
+        rows:
+          - {decision_id: 'd1', finding_id: 'c:f1', check: 'c', cik: '1', kind: 'disposition', seen: '{"n":"1"}', seq: 1}
+          - {decision_id: 'd2', finding_id: 'c:g1', check: 'c', cik: '1', kind: 'disposition', seen: '{"n":"5"}', seq: 2}
+          - {decision_id: 'd3', finding_id: 'c:g1', check: 'c', cik: '1', kind: 'fix_recorded', seen: '{"n":"5"}', seq: 3}
+          - {decision_id: 'd4', finding_id: 'c:g2', check: 'c', cik: '1', kind: 'disposition', seen: '{"n":"7"}', seq: 4}
+          - {decision_id: 'd5', finding_id: 'c:g3', check: 'c', cik: '1', kind: 'proposal', seen: '{"n":"8"}', seq: 5}
+          - {decision_id: 'd6', finding_id: 'c:g4', check: 'c', cik: '1', kind: 'proposal', seen: '{"n":"9"}', seq: 6}
+    expect:
+      rows:
+        - {decision_id: 'd2', finding_id: 'c:g1', reason_gone: 'fixed', candidate_finding_ids: null}
+        - {decision_id: 'd3', finding_id: 'c:g1', reason_gone: 'fixed', candidate_finding_ids: null}
+        - {decision_id: 'd4', finding_id: 'c:g2', reason_gone: 'id_changed', candidate_finding_ids: ['c:fnew']}
+        - {decision_id: 'd5', finding_id: 'c:g3', reason_gone: 'not_produced', candidate_finding_ids: null}
+        - {decision_id: 'd6', finding_id: 'c:g4', reason_gone: 'not_produced', candidate_finding_ids: null}

@@ -45,6 +45,9 @@ BUILD_SELECT = [
     # totals slice T7: the seeded errors and their expectations, from the fixture's own two files (var below)
     "path:models/staging/stg_totals_seeded_error.sql", "path:models/staging/stg_totals_seeded_error_expected.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
+    # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
+    # test that every finding model is listed (it reads the graph, no model)
+    "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -174,6 +177,10 @@ def main(argv=None):
         # in place of the project's cases on the five funds' filings, which the fixture does not hold
         "totals_seeded_error_file": (FIXTURE / "totals_seeded_errors.csv").as_posix(),
         "totals_seeded_error_expected_file": (FIXTURE / "totals_seeded_errors_expected.csv").as_posix(),
+        # totals slice T8: the fixture's own small decisions store (one decision of each kind against fixture findings,
+        # written by fixture/ledger/make_fixture_store.py), in place of the project's store
+        "ledger_decisions_dir": (FIXTURE / "ledger" / "decisions").as_posix(),
+        "ledger_hashes_file": (FIXTURE / "ledger" / "decision_hashes.txt").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)

@@ -1,0 +1,51 @@
+-- Totals slice T8 (2026-11-30): the warehouse ledger (ledger/README.md).
+
+-- The finding models the ledger reads, in ONE place. Adding a finding model is one entry here (one line). Each entry:
+--   check        the model's name; it is the ledger's `check` and the prefix of the ledger's finding_id
+--   report_date  an expression for the finding's period, or null where a finding spans periods
+--   summary      an expression for a short text a person reads (display only; never compared)
+--   seen_num     the numeric columns that define the finding's numbers (rendered as exact decimal text)
+--   seen_text    the text or date columns that define them (rendered as text)
+-- seen is the JSON object of seen_num and seen_text with its keys sorted; it is what a decision stores and compares.
+-- tests/ledger_finding_models_listed.sql fails when a model named *_finding is not listed here, or a listed one is gone.
+{% macro ledger_finding_sources() %}
+{{ return([
+  {'check': 'int_block_finding', 'report_date': 'report_date', 'summary': "finding_kind || ': ' || coalesce(printed_label, '(no label)') || coalesce(' | filed ' || cast(cast(filed_value as double) as varchar) || ' sum ' || cast(cast(our_sum as double) as varchar) || ' diff ' || cast(cast(difference as double) as varchar), ' | ' || cast(blocks as varchar) || ' blocks, layout ' || layout_key, '')", 'seen_num': ['filed_value', 'our_sum', 'difference', 'blocks'], 'seen_text': ['first_report_date', 'last_report_date']},
+  {'check': 'int_page_total_row_finding', 'report_date': 'report_date', 'summary': "status || ': ' || finding_key || coalesce(' | printed ' || cast(cast(printed_fair_value as double) as varchar), '')", 'seen_num': ['printed_fair_value', 'printed_rows'], 'seen_text': []},
+  {'check': 'int_text_name_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+  {'check': 'int_name_corrected_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+  {'check': 'int_text_class_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+  {'check': 'int_text_class_constraint_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+  {'check': 'int_text_rate_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+]) }}
+{% endmacro %}
+
+
+-- An exact decimal as text: the number cast to text with trailing zeros after the point removed (21928.5000000000 ->
+-- 21928.5, -1010.0000000000 -> -1010). Exact for decimal and integer types; a change of a column's scale does not change
+-- the text, so it does not reopen a decision. Null stays null.
+{% macro ledger_num(expr) -%}
+regexp_replace(regexp_replace(cast({{ expr }} as varchar), '(\.[0-9]*?)0+$', '\1'), '\.$', '')
+{%- endmacro %}
+
+
+-- The seen object of one entry: json_object with its keys in sorted order (DuckDB keeps the argument order), every value
+-- text (numbers by ledger_num) or null. Two seen objects are the same when their text is equal.
+{% macro ledger_seen(entry) -%}
+{%- set parts = [] -%}
+{%- for col in entry['seen_num'] -%}{%- do parts.append((col, ledger_num(col))) -%}{%- endfor -%}
+{%- for col in entry['seen_text'] -%}{%- do parts.append((col, 'cast(' ~ col ~ ' as varchar)')) -%}{%- endfor -%}
+json_object({%- for key, expr in parts | sort -%}'{{ key }}', {{ expr }}{{ ', ' if not loop.last }}{%- endfor -%})
+{%- endmacro %}
+
+
+-- The hash of a decision line: sha256 over its fields in a fixed order joined by the unit separator (chr 31), a missing
+-- field as the empty text. The record script computes the same (ledger/record_decision.py, FIELDS); decision_id is it.
+{% macro ledger_decision_hash() -%}
+sha256(
+    coalesce(finding_id, '') || chr(31) || coalesce("check", '') || chr(31) || coalesce(cik, '') || chr(31)
+    || coalesce(kind, '') || chr(31) || coalesce(disposition_class, '') || chr(31) || coalesce(fix_ref, '') || chr(31)
+    || coalesce(decided_by, '') || chr(31) || coalesce(decided_at_text, '') || chr(31) || coalesce(seen, '') || chr(31)
+    || coalesce(evidence, '') || chr(31) || coalesce(reason, '')
+)
+{%- endmacro %}

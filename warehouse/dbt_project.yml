@@ -45,6 +45,11 @@ vars:
   # its own two files (ci/fixture/totals_seeded_errors*.csv).
   totals_seeded_error_file: "scripts/totals/seeded_errors_2026-11-30.csv"
   totals_seeded_error_expected_file: "scripts/totals/seeded_errors_expected_2026-11-30.csv"
+  # Totals slice T8: the warehouse ledger's decisions store (append-only JSON Lines, one file per month of the decision's
+  # date) and its recorded list of decision hashes, both written only by ledger/record_decision.py. Relative to
+  # warehouse/. The CI fixture passes its own small store (ci/fixture/ledger/).
+  ledger_decisions_dir: "ledger/decisions"
+  ledger_hashes_file: "ledger/decision_hashes.txt"
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
@@ -1420,6 +1425,9 @@ models:
     marts:
       +materialized: table
     intermediate:
+      +materialized: table
+    # Totals slice T8: the warehouse ledger (ledger/README.md); tables, so the store is read once per build
+    ledger:
       +materialized: table
 
 seeds:

@@ -1,0 +1,60 @@
+-- Totals slice T8 (2026-11-30): every recorded decision whose finding this build no longer produces. One row per
+-- decision. Listed, never dropped. The record script refuses a finding id the last build did not produce, so a decision
+-- becomes an orphan only when a later build stops producing its finding.
+--
+-- reason_gone
+--   fixed         a fix_recorded decision exists for the finding id: the fix took effect (or something else removed
+--                 the finding; the ledger cannot tell which)
+--   id_changed    no fix recorded, and a finding of the same check and fund is produced today with exactly the
+--                 decision's seen numbers: probably the same finding under a new id (for example a reworded label in a
+--                 block id, T6 ruling 19). candidate_finding_ids lists them. The decision is NOT carried to the new id:
+--                 a person records it again against the new id.
+--   not_produced  neither: the finding is gone and the cause is not known (fixed by a change no decision recorded, or an
+--                 id that changed together with its numbers)
+with decision as (
+    select * from {{ ref('stg_ledger_decision') }}
+)
+
+, finding as (
+    select finding_id, "check", cik, seen from {{ ref('ledger_finding') }}
+)
+
+, orphan as (
+    select d.*
+    from decision d
+    anti join finding f on f.finding_id = d.finding_id
+)
+
+, fixed as (
+    select distinct finding_id from orphan where kind = 'fix_recorded'
+)
+
+, candidate as (
+    select o.decision_id, list_sort(list(distinct f.finding_id)) as candidate_finding_ids
+    from orphan o
+    join finding f on f."check" = o."check" and f.cik = o.cik and f.seen = o.seen
+    group by o.decision_id
+)
+
+select
+    o.decision_id
+    , o.finding_id
+    , o."check"
+    , o.cik
+    , o.kind
+    , o.disposition_class
+    , o.fix_ref
+    , o.decided_by
+    , o.decided_at
+    , o.seen
+    , o.reason
+    , o.seq
+    , case
+        when fx.finding_id is not null then 'fixed'
+        when c.decision_id is not null then 'id_changed'
+        else 'not_produced'
+      end as reason_gone
+    , c.candidate_finding_ids
+from orphan o
+left join fixed fx on fx.finding_id = o.finding_id
+left join candidate c on c.decision_id = o.decision_id

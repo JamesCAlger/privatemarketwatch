@@ -1031,3 +1031,29 @@ seeds:
     columns:
       - name: word
         data_tests: [unique, not_null]
+  - name: ledger_decision_kind
+    description: >
+      Totals slice T8 (2026-11-30): the closed list of decision kinds of the warehouse ledger (ledger/README.md). decides is
+      false for a proposal: a proposal never sets a state other than proposed. The record script
+      (ledger/record_decision.py) reads this file; a decision of any other kind fails the build
+      (tests/ledger_decision_kind_class_valid.sql).
+    config:
+      column_types:
+        kind: varchar
+        decides: boolean
+        meaning: varchar
+    columns:
+      - name: kind
+        data_tests: [unique, not_null]
+  - name: ledger_disposition_class
+    description: >
+      Totals slice T8 (2026-11-30): the disposition classes, production's three (pipeline/finding_dispositions.py CLASSES:
+      as_filed, not_applicable, informational). A misfiring check is not a class: it is the decision kind
+      check_repair_request. The record script reads this file; a disposition of any other class fails the build.
+    config:
+      column_types:
+        class: varchar
+        meaning: varchar
+    columns:
+      - name: class
+        data_tests: [unique, not_null]

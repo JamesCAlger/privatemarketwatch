@@ -1,0 +1,4 @@
+class,meaning
+as_filed,"The filing itself is the source of the difference (for example the filer's own arithmetic). Our reading is right; the evidence cites the page."
+not_applicable,"The check does not apply to this case (for example a block the rule should not test), shown by the evidence. Not for a check that misfires in general: that is a check_repair_request."
+informational,"A true observation that needs no action. Recorded so it is not reviewed again while its numbers stay the same."
