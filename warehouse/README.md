@@ -788,7 +788,7 @@ fair value after corrections (`our_sum`, on the PRINTED basis: unpublished print
 `members_unpublished` and `unpublished_sum`), the difference, the printing unit and the difference in units, a `status`
 (`ties` at exactly 0 units, `not_tied`, `partial` and `empty` when members lack a counted value, `no_membership`,
 `line_item`) and, on misses, computed `hints` (`equals_one_member`, `equals_adjacent_row`, `equals_row_in_block`,
-`neighbour_offsets`, `multiple_of_1000`, `rounding_1_2_units`, or `none`) with the rows they matched. `filing_role` comes
+`neighbour_offsets`, `multiple_of_1000`, `scale_slip_1000` (T7 fix round 1), `rounding_1_2_units`, or `none`) with the rows they matched. `filing_role` comes
 from the holdout record (`stg_totals_holdout`). Each block has a `block_id`: md5 of fund, date, the schedule's identity
 (`fund`, or a JV's entity member; the ordinal only as a fallback) and the block key, plus the label key only where two
 printed rows of one filing share a block; never the accession or a table ordinal it can avoid. `int_block_finding` gives

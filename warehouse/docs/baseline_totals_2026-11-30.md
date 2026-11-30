@@ -1616,3 +1616,50 @@ Test lines (all run on the final tree): full build `PASS=1816 WARN=150 ERROR=0 T
 nodes more, no new warning); pytest 514 passed (unchanged); CI fixture (new empty folder) build `PASS=1358 WARN=6 ERROR=0
 TOTAL=1364` (from 1342 / 6 / 0 / 1348), step 7 `PASS=136`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3). After the full
 build `q_t7_1_identical.sql` again gives 0 and 0, and `q_t7_9_trial.sql` 41 of 41 rows as expected.
+
+### Fix round 1 (controller ruling 20): hint scale_slip_1000
+
+New hint in the macro `block_check`: on a not_tied block, a member whose value, as read, explains the difference as a
+factor-1,000 slip, within less than one printing unit. `multiple_of_1000` is unchanged.
+- Read 1,000 times too large: read = 1,000 * true, so difference = read - true = 0.999 * read.
+- Read 1,000 times too small: read = true / 1,000, so difference = -999 * read.
+
+The ruling's wording ("a member's value times 999, or times -0.999") is in terms of the TRUE value; the check sees only the
+value as read, so the factors are 0.999 and -999 on the read value. Same slip, written on what the check can see. With the
+ruling's factors on the read value, t7-12 would not carry the hint.
+
+Guard (implementer ruling, fix round 1): the hint does not name a member that `equals_one_member` already names. For
+|read| under 1,000 printing units, 0.999 * read is within one unit of read itself, so every duplicated or moved small member
+would also be a "scale slip" (t7-06 at 345 units, t7-20 at 601 units, the fixture's f-duplicate and f-move). Cost if wrong: a
+real slip of a member under 1,000 units, whose difference is then also within one unit of the member, carries
+`equals_one_member` only.
+
+`hint_rows` gains 'scale member <context>'. Test `int_block_check_statuses_and_hints` accepts the new value.
+
+Expectation change, in its own commit (5989e51a) BEFORE the trial was re-run: the hint was added after the first trial,
+so the expectations of the blocks it applies to changed. Not to make a failure pass: every case had passed. Predicted from
+base data by `q_t7_10_scale_screen.sql`:
+- t7-12 (BCRED, x1,000 on 4,751 units), 6 blocks: none -> scale_slip_1000.
+- t7-13 (Blue Owl, x1,000 on 10,000 units), 4 blocks: multiple_of_1000 -> multiple_of_1000, scale_slip_1000.
+- t7-14 row 1852 (Apollo, -2 units): gains scale_slip_1000 BY CHANCE. A member of -3,000 dollars: 0.999 * -3,000 = -2,997,
+  within one unit (1,000) of the -2,000 difference, and not an equals_one_member match. At 1 to 2 units the hint is chance,
+  like the others.
+Re-run: 41 of 41 rows as expected; the predictions held.
+
+Real misses (`q_t7_11_scale_real.sql`): of the 69 not_tied blocks, 0 carry scale_slip_1000. Without the guard 1 would: Blue
+Owl 2025-12-31 row 1570 (-51 units), whose difference equals member c-1535 (already `equals_one_member` and
+`equals_adjacent_row`). `int_block_check` is otherwise unchanged: `q_t7_1_identical.sql` against the T6 snapshot still gives
+0 and 0 (no real block gained or lost a hint).
+
+Unit cases: `int_block_check_cases` filing H. h3 printed 2,000 under a total of 2 (+1,998 = 0.999 * 2,000) and h4 printed 3
+under a total of 3,000 (-2,997 = -999 * 3) carry scale_slip_1000. FALSE POSITIVE: h1's block (1,500, total 501) misses by
++999 = 0.999 * 1,000, the value of h2 printed just below it, which is no member: hints none. `int_block_seeded_trial_cases`
+u-change (x1,000 on 100, +99,900 in A and F): none -> scale_slip_1000. The CI fixture's four cases do not change.
+
+Updated "What the check cannot find": a factor-1,000 slip on a member now carries `scale_slip_1000` whatever the value
+(t7-12, t7-13), except on a member read too large whose value is under 1,000 printing units (the guard), and except when the slip sits in the printed
+total rather than a member. The hint is arithmetic like the others: at small differences it fires by chance (t7-14).
+
+Test lines (fix round 1, all run on the final tree): full build `PASS=1816 WARN=150 ERROR=0 TOTAL=1966` (unchanged: no new
+node); pytest 514 passed; CI fixture (new empty folder) build `PASS=1358 WARN=6 ERROR=0 TOTAL=1364`, step 7 `PASS=136`, step 8
+`PASS=110`, finding ids identical (2, 2, 2, 4, 3). Trial after the full build: 41 of 41 rows as expected.
