@@ -458,6 +458,8 @@ child under a generic heading (`refined`, nearly all Blue Owl: agreement at the 
 `checked` (two page sources state the same value): 955 categories (1.5 pct), 327 types, no lien; two page sources disagree on 38 categories
 and 135 types (`scripts/text/q_cf_6_one_source_share.sql`, 2026-11-30; per fund in the baseline's final section). For all five funds almost
 every published class rests on one printed source; for Ares and Apollo there is no second page source on any position.
+(Owner rulings of 2026-11-30: categories on one source 97.7 pct, agree 1,417, graded checked 1,360; the rise is 462 Blue Owl positions whose
+"revolving / delayed draw debt commitments" heading is now read as loan, like their cells. Baseline, last section.)
 
 **Structure to know (final fix wave, ruling 48).** Through `int_correction_class` and `int_correction_application`, the class read
 (`int_class_read_basis`, which calls the read macro) sits upstream of the corrected amounts and names (`int_field_corrected`,
@@ -487,6 +489,8 @@ the roll-up folds them into First Lien. Empty means "the page does not state it"
 
 - `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
   for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
+  `fund_vehicle_category` (2026-11-30, ruling 56) names the category the read publishes on a page-stated fund vehicle (fund_interest on
+  the three ownership categories of the equity family).
 - `seeds/class_rollup.csv`: from (category, lien, instrument_type, issuer kind) to production's `asset_category`,
   `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
   `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
@@ -556,6 +560,24 @@ source states a field, the label's value is published (`label_only`, untested) u
 (ruling 16; blocked values are held, `label_contradicts_page`). A label equal to the cell that lost a differ is not held again (ruling
 19). Grade `checked` only where cell and heading state the same value; `refined`, `one_source` and `label_only` are untested. A rule's
 finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
+
+**The fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56).** The owner: "economically JVs and fund interests are the same,
+i.e. there is part ownership of the underlying assets of the entity". So an ownership interest in a joint venture or fund vehicle is
+`fund_interest` in every fund. In the read: where a PAGE source (the cell or a non-superseded heading; not the label, not a correction)
+states the issuer kind fund_vehicle and the decided category has a value in seed column `class_category.fund_vehicle_category`
+(equity_unspecified, common_equity, preferred_equity), that value (`fund_interest`) is published. Status, source and rule stay those of the
+reading that gave the ownership category; `fund_vehicle_step_from` (on `int_text_class_read`, and `category_fund_vehicle_step_from` on
+`int_class_position`) keeps that category; the grade is `untested` even where heading and cell agree, because no page source states
+fund_interest itself. The label's category is compared through the same step. A debt claim on a fund vehicle (Ares subordinated
+certificates and notes), a warrant and a structured tranche keep their category (plan question 7 stands). Not modelled: the owner's
+"control differences" (a joint venture against a passive fund interest); the printed heading text stays on the row. Held values are not
+changed: a joint venture section over an equity cell is still held as `cell_differs_from_heading`. Test
+`class_category_fund_vehicle_category_valid`; unit cases p22 to p25 of `int_text_class_read_cases`.
+
+**Owner rulings of 2026-11-30 on the vocabulary (HANDOFF rulings 53 to 55).** A revolver or delayed draw is category `loan` even where the
+words do not say loan (ruling 53; the delayed-draw part is the controller's extension of the owner's answer on revolvers). "(DD)" is
+delayed draw (ruling 54). "Vehicle Units" names a fund vehicle (ruling 55, the owner's "I believe so"; no mapping change). Ruling 12
+("<lien> Secured Debt - <form>" without loan is debt_unspecified) now holds only for forms that are neither revolver nor delayed draw.
 
 | Model | Grain | What it holds |
 |---|---|---|

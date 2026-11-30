@@ -85,14 +85,13 @@ are not expected to be equal. 497 is the sum of `positions_differ` over the 17 s
 vs FUND": instrument and heading lines, and a position under two such lines counts twice. 466 counts each position once, and only
 positions whose equity cell text has a rule and where production says FUND. The gap of 31 was not split further.
 
-## The unsure list (22 lines; 20 until task C12)
+## The unsure list (21 lines since the owner rulings of 2026-11-30; 22 after task C12; 20 before it)
 
 | Fund | Text | Positions | Mine | Other candidate |
 |---|---|---:|---|---|
 | Ares | Class A to Class I redeemable shares (9 lines) | 14 each | equity_unspecified, shares | preferred_equity |
 | Ares | Loan instrument units | 13 | loan, no type (ruling 13) | equity_unspecified |
 | Ares | Series E-5 Convertible Shares | 9 | equity_unspecified, shares | preferred_equity |
-| Apollo | First Lien Secured Debt - Mortgage Loan (DD) | 5 | loan, first_lien, no type | type delayed_draw |
 | Apollo | Common Equity - Special Purpose Vehicles | 1 | common_equity, other, no issuer kind | issuer_kind fund_vehicle |
 | Apollo | heading AL GCX Fund VIII (a brand; added task C12) | 4 | states no class | issuer_kind fund_vehicle |
 | Apollo | heading AL NGPL Fund VIII (a brand; added task C12) | 2 | states no class | issuer_kind fund_vehicle |
@@ -114,6 +113,23 @@ class (no mapping changed); the flag only puts them in front of you, with the is
 (the rule id hashes the whole rule, `unsure_other` included); their rule keys and every finding id did not (a states_no_class line gives
 no value, so no finding uses it).
 
+## Owner rulings of 2026-11-30 (HANDOFF rulings 53 to 56)
+
+- Ruling 53 (owner: "Economically I believe revolvers are loans"): Apollo "First Lien Secured Debt - Revolver" (1,433 positions) and the
+  two Blue Owl "revolving debt commitments" headings (130) are now category loan (were debt_unspecified, ruling 12). The controller extended
+  the answer to delayed draws: Apollo "First Lien Secured Debt - Delayed Draw" (1,295) and the two Blue Owl "delayed draw debt commitments"
+  headings (332) are loan too. If that extension is wrong, those lines go back to debt_unspecified. "Delayed Draw Note" stays debt_security.
+- Ruling 54 (owner: "(DD)" means delayed draw): Apollo "First Lien Secured Debt - Mortgage Loan (DD)" (5 positions) takes type
+  delayed_draw and leaves the unsure list.
+- Ruling 55 (owner: "I believe so", asked whether "Vehicle Units" names a fund vehicle): no mapping change; the two BCRED lines keep
+  issuer kind fund_vehicle.
+- Ruling 56 (owner: joint ventures and fund interests are economically the same): no vocabulary line changes its category. The read
+  publishes fund_interest where a page source states the fund vehicle and the line's category is equity_unspecified, common_equity or
+  preferred_equity (seed `class_category.fund_vehicle_category`). This sheet rolls up each LINE's own fields, so an equity line under a
+  fund-vehicle heading (for example Ares "Limited partnership interest", Blue Owl "LLC Interest") still shows EQUITY_COMMON here, while the
+  published value of those positions is now FUND. The "EQUITY_COMMON vs FUND" group above is the sheet's line-level count, not what is
+  published.
+
 ## Choices I made that you may want to change
 
 - Bare class letters (BCRED 17 texts, HPS 8) have only a conditional rule: clo_tranche under a structured heading, nothing elsewhere.
@@ -123,6 +139,7 @@ no value, so no finding uses it).
   assets and to funds), and loans, facilities and lenders' equity sit under it.
 - Ruling 12 is applied to "<lien> Secured Debt - <form>" texts whose form is not a bond or note (Revolver, Delayed Draw). Texts whose
   form says bond or note ("Corporate Bond", "Convertible Bond", "Delayed Draw Note") stay debt_security: they say bond or note.
+  (Replaced for revolvers and delayed draws by ruling 53, 2026-11-30: they are loan.)
 - Money market share-class names under BCRED's cash heading state no class. No line is dated.
 
 ## What you are asked to do

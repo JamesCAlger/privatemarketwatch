@@ -16069,3 +16069,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Not shown: agreement between two models on the same words is not correctness. Almost every published class still rests on one printed source.
 - Owner 2026-11-30: the totals slice comes before slice I (industry). Records: HANDOFF "C7, the run"; baseline "C7 part 2".
 - Ran: `warehouse/pytests` (465 passed). Not run: a dbt build (no model, seed or wrapper changed), production's test suite, the semantic diff.
+
+## 2026-11-30 - warehouse/: text slice C, four owner rulings of 2026-11-30 (HANDOFF rulings 53 to 56)
+
+- Where: branch `warehouse-text-slice-c`, two local commits after `21c615b6`, not pushed. Account: baseline `warehouse/docs/baseline_text_class_2026-11-29.md`, last section "Owner rulings of 2026-11-30"; HANDOFF "Owner rulings of 2026-11-30".
+- What changed: revolvers and delayed draws are category loan (6 vocabulary lines; delayed draws are the controller's extension of the owner's answer on revolvers): Apollo 2,728 positions debt_unspecified -> loan, no roll-up change. "(DD)" is delayed draw (Apollo 5 positions; unsure list 22 -> 21). "Vehicle Units" stays a fund vehicle (owner: "I believe so"). New general step in macro `class_text_read`: an equity-family category on a page-stated fund vehicle is published as fund_interest (seed column `class_category.fund_vehicle_category`, new test, new column `fund_vehicle_step_from`): 263 positions (Ares 204, BCRED 31, Blue Owl 28) EQUITY_* -> FUND. Debt claims on fund vehicles (Ares 24) keep their debt category.
+- Counts moved: fund_interest 42 -> 305; category checked 955 -> 1,360; K4 202 -> 193; constraint findings 50 -> 54 (regrouped); freshness 635 -> 629; cmp_class non-equal 4,279 -> 4,256; held, findings, C9 candidates unchanged.
+- Results: full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808`; `warehouse/pytests` 465 passed; CI fixture `PASS=1215 WARN=6 ERROR=0 TOTAL=1221`, finding ids identical.
+- Limits: agreement is consistency, not correctness. No page was read by a person. Joint venture against passive fund interest is not modelled.

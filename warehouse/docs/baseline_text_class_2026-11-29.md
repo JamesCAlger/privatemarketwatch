@@ -2361,6 +2361,8 @@ agreement at the family level only). "Checked" = status agree: two page sources 
 | HPS | 8,376 (99.2 pct; refined 154) / 60 (0.7 pct) / 6 | 7,875 (100 pct) / 0 | 316 (100 pct) / 0 / 0 |
 | All | 62,792 (98.4 pct) / 955 (1.5 pct) / 38 | 53,026 (100 pct) / 0 | 23,154 (98.0 pct) / 327 (1.4 pct) / 135 |
 
+2026-11-30, owner rulings: this table is stale for category checked (now 1,360) and the Apollo type count; see the last section "Owner rulings of 2026-11-30".
+
 For BCRED and HPS the one source is mostly the heading (no instrument cell on about 88 and 96 pct of rows); for Ares and Apollo it is the cell;
 for Blue Owl it is the cell's child under a generic heading. For ALL five funds almost every published class rests on one printed source;
 for Ares and Apollo there is not even a second page source to compare on any position. "Checked" means only that two texts the same filer
@@ -2391,6 +2393,8 @@ Published category (the read's own value, before the roll-up). Every position ha
 | Apollo | loan 3,867; debt_unspecified 3,668; debt_security 264; common_equity 196; preferred_equity 69; cash 20 |
 | HPS | debt_unspecified 7,875; structured_unspecified 270; equity_unspecified 132; preferred_equity 86; common_equity 36; warrant 32; fund_interest 11 |
 
+2026-11-30, owner rulings: Apollo, Ares, BCRED and Blue Owl categories are stale here (loan, debt_unspecified, the equity categories and fund_interest); see the last section "Owner rulings of 2026-11-30".
+
 BCRED and HPS debt is `debt_unspecified` because their headings say "First Lien Debt" and the like, not loan, and most of their rows print no
 instrument cell.
 
@@ -2417,6 +2421,8 @@ agreement at the family level only; `differ` cell and heading disagree, the othe
 | HPS | category | 60 | 154 | 6 | 8,222 | 0 | 0 | 0 |
 | HPS | lien | 0 | 0 | 0 | 7,875 | 0 | 0 | 567 |
 | HPS | instrument_type | 0 | 0 | 0 | 307 | 9 | 8,126 | 0 |
+
+2026-11-30, owner rulings: the BCRED and Blue Owl category status and the Apollo type rows are stale here; see the last section "Owner rulings of 2026-11-30".
 
 These differ slightly from section C4's read-side tables (for example Apollo lien one_source 7,781 there): this table also holds the 92
 positions read after corrections. Two page sources are compared for category only in BCRED (6.1 pct of positions; this said 6.0 until the final fix wave: 955 / 15,531 = 6.15), Blue Owl (99.9 pct, nearly
@@ -2461,6 +2467,8 @@ All keys / unique keys / owner-list rows (unique keys, `difference_kind` not `pr
 
 635 rows, 544 unique-key rows, 499 in the owner list `docs/c5_class_freshness.csv`. Which side is stale is not shown.
 
+2026-11-30, owner rulings: Apollo page class 11 -> 7 and label class 23 -> 21; 629 rows in all; see the last section "Owner rulings of 2026-11-30".
+
 ### 5. The class constraints K1 to K12 (`q_c12_5_constraints.sql`; read side, all quarters)
 
 Pass / fail where the constraint applies. K3, K8, K9, K11 and K12 are information only: they never fail; the number is the rows they list.
@@ -2482,6 +2490,8 @@ Pass / fail where the constraint applies. K3, K8, K9, K11 and K12 are informatio
 
 Failures in all: 2,954 (K1 2,688, K2 5, K4 202, K5 19, K6 2, K10 38). K4 passes include the zero-principal rows (Blue Owl 4, HPS 2, reason
 `zero_principal`). A flag is a place to look, not an error.
+
+2026-11-30, owner rulings: Blue Owl K4 128 -> 119, K7 gains the fund_interest positions; see the last section "Owner rulings of 2026-11-30".
 
 ### 6. The candidates of task C9 by sign-off key (`q_c12_6_candidates.sql`)
 
@@ -2542,6 +2552,8 @@ rollup_drops_lien_for_fund_vehicle 16; page_sources_agree_production_differs 9; 
 the HPS "Holdings 2, L.P." position (two quarters x three fields): the page sources say equity, the numbers on the row (principal 187.5M, a rate,
 a spread; it fails K2) look like debt, production says loan; nothing here decides which is right (list
 `docs/c11_page_sources_agree_production_differs.csv`, columns k2_result and k2_reason).
+
+2026-11-30, owner rulings: the cause totals fund_vehicle_equity_keeps_equity_category, production_follows_label, class_from_label_only and production_type_empty are stale here; see the last section "Owner rulings of 2026-11-30".
 
 ### What slice C does not show
 
@@ -2717,3 +2729,131 @@ What this cannot show: agreement between two models is not correctness; both rea
 `not_stated` against an empty vocabulary value counts as agreement, so a field both leave empty is not evidence of anything. It does not
 test the page model (which heading a position sits under). The evaluator's "confident and different" counts a cell answered from its
 heading path as different; that inflates the count and is why the rows were read one by one.
+
+## Owner rulings of 2026-11-30 (HANDOFF rulings 53 to 56)
+
+Base `21c615b6`. Every old -> new count below compares the live build with a copy of the base build
+(`scratch/2026-11-30_owner_rulings/base_21c615b6.duckdb`, attached read-only by the `q_co_*` queries; the scratch folder is git-ignored, so
+the old side cannot be re-run from the repository alone once it is deleted). Queries in `warehouse/scripts/text/`, run from `warehouse/`.
+Agreement of two printed sources, with the label, with production or with a correction is consistency, not correctness. No page was read
+by a person.
+
+### What the owner said, and what changed
+
+| Ruling | Owner's words | What was built |
+|---|---|---|
+| 53 (A) | "Economically I believe revolvers are loans." | Six vocabulary lines from debt_unspecified to loan: Apollo cell "First Lien Secured Debt - Revolver", Blue Owl headings "Non-controlled/non-affiliated - revolving debt commitments" and "Non-controlled/affiliated - revolving debt commitments"; and, as the CONTROLLER's extension to delayed draws, Apollo "First Lien Secured Debt - Delayed Draw" and the two Blue Owl "... delayed draw debt commitments" headings. Seed `class_category` definition of loan says so |
+| 54 (B) | "(DD)" means delayed draw: yes. | Apollo "First Lien Secured Debt - Mortgage Loan (DD)": type delayed_draw; off the unsure list |
+| 55 (C) | "Vehicle Units" names a fund vehicle: "I believe so." | No mapping change; the note of the two BCRED lines records the answer |
+| 56 (D) | "economically JVs and fund interests are the same, i.e. there is part ownership of the underlying assets of the entity. There may be some control differences however." | A general step in macro `class_text_read`: a page-stated fund vehicle turns an equity-family ownership category into fund_interest (seed column `class_category.fund_vehicle_category`, test `class_category_fund_vehicle_category_valid`, unit cases p22 to p25). Debt claims keep their category |
+
+Rule ids that change (the rule id hashes the whole rule; `int_class_text_rule`): the seven remapped lines (A six, B one), and the notes of
+five more lines that changed wording only (the two "Vehicle Units" lines, Ares "Investment Funds and Vehicles", Blue Owl "Joint ventures"
+and "LLC Interest"; their rule KEYS do not change). Rule keys that change (mapped values): the seven remapped lines only, so their finding
+ids change once (ruling 20).
+
+### Measure first, ruling D (`q_co_1_fund_vehicle_measure.sql`; written in the report before any change)
+
+Every position with issuer kind fund_vehicle (issuer_kind_from `page` on all; no label- or correction-stated fund vehicle):
+
+| Fund | Stated at | Category | Lien / type | Positions | Latest quarter positions, FV (M) | Ruling 56 |
+|---|---|---|---|---:|---|---|
+| Ares | industry heading | equity_unspecified | - / lp_or_llc_interest | 163 | 11, 43.8 | moves |
+| Ares | industry heading | preferred_equity | - / shares or none | 24 | 1, 0.0 | moves |
+| Ares | industry heading | common_equity | - / shares | 17 | 1, 0.4 | moves |
+| Ares | industry heading | debt_security | subordinated / certificate | 17 | 1, 1,152.8 | debt claim, kept |
+| Ares | industry heading | debt_security | subordinated / bond_or_note | 7 | 0, 0.0 | debt claim, kept |
+| BCRED | cell ("Vehicle Units") | equity_unspecified | - / units | 31 | 2, 3.8 | moves |
+| BCRED | section heading | fund_interest | - / lp_or_llc_interest or none | 31 | 2, 1,660.3 | already |
+| Blue Owl | industry heading | equity_unspecified | - / lp_or_llc_interest | 28 | 3, 399.1 | moves |
+| HPS | section heading | fund_interest | - / lp_or_llc_interest or none | 11 | 1, 415.4 | already |
+
+Apollo has no fund-vehicle position. "Vehicle Units" (ruling 55) falls under the rule: 31 positions.
+
+### Positions moved, per ruling and fund (`q_co_6_position_old_new.sql`, `int_class_position`)
+
+| Ruling | Fund | Change | Positions | Latest quarter positions, FV (M) | Roll-up |
+|---|---|---|---:|---|---|
+| 53 owner (revolver) | Apollo | debt_unspecified -> loan, type revolver | 1,433 | 155, 193.3 | none (LOAN either way) |
+| 53 controller extension (delayed draw) | Apollo | debt_unspecified -> loan, type delayed_draw | 1,295 | 173, 1,755.2 | none |
+| 53 (both) | Blue Owl | category loan unchanged; status refined -> agree, grade untested -> checked (heading now states loan as the cell does); by cell type revolver 265, delayed_draw 197 | 462 | 0 | none |
+| 54 | Apollo | type none -> delayed_draw | 5 | 1, 36.5 | instrument type (empty) -> Delayed Draw Term Loan |
+| 56 | Ares | equity_unspecified 163, preferred_equity 24, common_equity 17 -> fund_interest (7 of them label_only) | 204 | 13, 44.2 | asset category EQUITY_COMMON / EQUITY_PREFERRED -> FUND |
+| 56 | BCRED | equity_unspecified -> fund_interest ("Vehicle Units"); grade checked -> untested | 31 | 2, 3.8 | EQUITY_COMMON -> FUND |
+| 56 | Blue Owl | equity_unspecified -> fund_interest; grade checked -> untested on 26 | 28 | 3, 399.1 | EQUITY_COMMON -> FUND |
+
+For the 263 positions of ruling 56, exposure stays FUND and asset class and index classification stay undecided (production decides them
+from words in the fund's name). Every combination that occurs maps to one `class_rollup` row (`class_rollup_*` tests pass); no roll-up is
+incomplete. No lien and no issuer kind changed on any position.
+
+### Other counts, old -> new (`q_co_9_counts_old_new.sql`, `q_co_10_constraint_c9_old_new.sql`, `q_co_11_freshness_old_new.sql`, `q_co_12_no_value.sql`)
+
+| Count | Old | New | Why |
+|---|---:|---:|---|
+| Categories: loan / debt_unspecified | 28,251 / 24,367 | 30,979 / 21,639 | ruling 53, Apollo |
+| fund_interest | 42 | 305 | ruling 56 |
+| Category grade checked / status agree | 955 / 955 | 1,360 / 1,417 | Blue Owl +462 (ruling 53); BCRED -31, Blue Owl -26 (ruling 56, grade untested where agree) |
+| Held rows / findings | 765 / 74 | 765 / 74 | unchanged (ruling 56c) |
+| Constraint failures K4 | 202 | 193 | 9 Blue Owl joint-venture interests with a principal are fund_interest; K7 passes on them |
+| Constraint findings | 50 | 54 | Blue Owl's 462 K1 positions (no terms, fair value not above zero) regroup under the heading rules: no new failure |
+| C9 candidates | 4,329 rows | 4,329 rows | no position entered or left a key; R1 covers the equity and fund families; R2's debt family has both loan and debt_unspecified |
+| Freshness rows | 635 | 629 | Apollo: page kind 11 -> 7, label kind 23 -> 21 (drifts between "Revolver"/"Delayed Draw" cells and loan labels close or open) |
+| Type no_value, Apollo | 973 | 968 | ruling 54 |
+| Unsure vocabulary lines | 22 | 21 | ruling 54 |
+
+### cmp_class (`q_co_7_cmp_class_old_new.sql`, `q_co_8_cmp_class_cause_totals.sql`)
+
+| Fund, field | Old -> new |
+|---|---|
+| Ares asset_category | fund_vehicle_equity_keeps_equity_category 115 -> 0 (now equal: production says FUND); production_follows_label 3 -> 56; class_from_label_only 0 -> 7; fund_vehicle_from_page 16 unchanged (value here now FUND, production OTHER) |
+| BCRED asset_category | production_follows_label 0 -> 31 ("Vehicle Units": production EQUITY_COMMON) |
+| Blue Owl asset_category | fund_vehicle_equity_keeps_equity_category 14 -> 0 (now equal); production_follows_label 0 -> 11 |
+| Apollo instrument_type | production_type_empty 0 -> 4 (ruling 54; 1 more position not in production) |
+
+`equity_against_fund_issuer_kind`, `rollup_undecided` and `not_yet_explained` are unchanged; no new unexplained group. The 101
+`production_follows_label` rows are production taking EQUITY_COMMON or EQUITY_PREFERRED from the label's words where this layer now says
+FUND: an owner choice (ruling 56) against production's word list, not a defect found. Ruling 53 moves no cmp_class row. Var `cmp_class_max`
+set to the measured counts for these four lines; `docs/c11_not_yet_explained.csv` keeps 99 rows (3 rows' read status refined -> agree).
+
+How little is tested, re-measured (`q_cf_6_one_source_share.sql`, which counts status agree): categories on one printed source 62,330
+of 63,785 (97.7 pct, was 98.4); agree 1,417 (Blue Owl 1,016, BCRED 341, HPS 60), of which 57 carry grade untested (the fund-vehicle
+step); lien and type unchanged in share (Apollo type 7,115, was 7,110). Totals (`q_co_13_totals.sql`): cmp_class non-equal rows 4,256 (was
+4,279); constraint failures 2,945 (was 2,954).
+
+### Ceilings moved (each set to the measured value)
+
+`cmp_class_max` (the four lines above), `class_constraint_fail_max` K4 Blue Owl 128 -> 119, `class_freshness_max` Apollo page kind 11 ->
+7 and label kind 23 -> 21, `class_no_value_max` instrument_type Apollo 973 -> 968. New test `class_category_fund_vehicle_category_valid`
+(error, 0).
+
+### Debt claims on fund vehicles (kept as debt; for the controller to ask the owner)
+
+Ares only: "Subordinated certificates" 17 positions (latest quarter 1 position, 1,152.8M), category debt_security, lien subordinated,
+production LOAN with exposure FUND; "Subordinated notes" 7 positions (none in the latest quarter). No other fund has one.
+
+### Owner files regenerated
+
+`c3_class_vocabulary.csv` and `.md` (new subsection on these rulings; the sheet rolls up each line's own fields, so it does not show the
+fund-vehicle step), `c5_class_freshness.csv`, `c8_class_constraint_failures.csv`, `c9_r1_principal_on_equity.csv`, `c9_r1d_latest_rows.csv`,
+`c9_r2_pik_only.csv` (category column only), `c9_owner_sign_off.md` (one dated line under R1d), `c10_reproduced_class_corrections.csv`
+(category column only), `c11_not_yet_explained.csv` (status column only). The other lists regenerate byte-identical.
+
+### Results
+
+Full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808` (one new test; 138 warnings, the count before). `warehouse/pytests` 465 passed. CI
+fixture in a new empty folder `PASS=1215 WARN=6 ERROR=0 TOTAL=1221` (one new test), unit step 121, second build 74, name, class and
+constraint finding ids identical across two builds; no fixture expectation changed (fixture fund 3's fund-vehicle heading sits over debt
+cells, so the step does not fire there; the fixture has no revolver or delayed-draw vocabulary line). After the full build two comment lines
+in the macro were reworded (a pytest reads the words "source (" in a comment as a source() call); the compiled SQL differs in comments only,
+and the fixture build ran on the final text.
+
+### What this cannot show
+
+- Whether a revolver or delayed draw line is in fact a loan facility: the owner's view for revolvers, the controller's extension for delayed
+  draws. Neither changes a production-schema value.
+- The joint venture against passive fund interest difference ("control differences") is not modelled; nothing tells the two apart.
+- Ruling 56 rests on the issuer kind, which rests on one printed text (an industry heading for Ares and Blue Owl, the cell for BCRED).
+  A misjudged industry heading moves its equity positions to fund_interest with it.
+- The 462 Blue Owl positions now graded checked agree only because a heading that says "revolving debt commitments" is now read as loan;
+  that is consistency between two texts the filer typed, not a test of the class.
+- No page was read by a person.

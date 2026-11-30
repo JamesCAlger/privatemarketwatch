@@ -81,6 +81,9 @@ be 77 (15 + 62); the model does not read the comparison with production, so it c
   "LLC interest", "Specialty finance equity investment", "Class B Units", "Common equity"): both page sources say equity. Many sit under
   "Controlled/affiliated portfolio company investments" (joint ventures, specialty finance vehicles). The three latest rows outside 1.5 pct:
   Belron 1.03, LSI Financing 1 DAC 0.985, BEHP Co-Investor II 7.9 (0.06 against 0.008).
+  Added 2026-11-30 (owner ruling on joint ventures, HANDOFF ruling 56): 9 of the 73 Blue Owl positions (3 of them in 2026-09-30) sit under
+  the "Joint ventures" heading and are now published as fund_interest, not equity_unspecified (`c9_r1d_latest_rows.csv`,
+  `q_co_10_constraint_c9_old_new.sql`). They stay under R1d (R1 covers the equity and fund families); no candidate entered or left a key.
 - Two readings, and no query here tells them apart:
   1. An amount invested printed in the principal column. Emptying loses nothing: cost holds the same number.
   2. A debt position printed under an equity heading. Then the class is wrong, and emptying would lose a real principal.
