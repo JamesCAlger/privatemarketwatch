@@ -1,0 +1,520 @@
+[
+  {
+    "cik": "0001287750",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-050307",
+        "0001628280-26-067383"
+      ],
+      "kinds": [
+        "industry"
+      ],
+      "layout": "unlabelled_open",
+      "level": 0,
+      "note": "Industry subtotals are printed unlabelled below the industry section, which opens at a level-0 heading.",
+      "opens_at": "nearest_heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-050307",
+        "0001628280-26-067383"
+      ],
+      "kinds": [
+        "issuer"
+      ],
+      "layout": "unlabelled_open",
+      "level": null,
+      "note": "Issuer groups have no heading; an issuer subtotal is printed unlabelled below its rows, and the issuer's first row prints the issuer name in the first column.",
+      "opens_at": "first_column_row"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "affiliation_keys": [
+        "controlled/affiliated",
+        "controlled/affiliated(excludinginvestmentsinjointventures)"
+      ],
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_level": 1,
+      "label_keys": [
+        "investments-controlled/affiliated(excludinginvestmentsinjointventures)"
+      ],
+      "layout": "affiliation_in_class",
+      "note": "Affiliation is printed inside each class section; the debt sections print the controlled affiliation without the joint venture words."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "affiliation_keys": [
+        "non-controlled/affiliated"
+      ],
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_level": 1,
+      "label_keys": [
+        "investments-non-controlled/affiliated"
+      ],
+      "layout": "affiliation_in_class",
+      "note": "Affiliation is printed inside each class section as '<class> - <affiliation>'."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "affiliation_keys": [
+        "non-controlled/non-affiliated"
+      ],
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_level": 1,
+      "label_keys": [
+        "investments-non-controlled/non-affiliated"
+      ],
+      "layout": "affiliation_in_class",
+      "note": "Affiliation is printed inside each class section as '<class> - <affiliation>'."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_key": "investmentsinjointventures",
+      "label_keys": [
+        "investments-investmentsinjointventures"
+      ],
+      "layout": "label_heading",
+      "note": "The summary line for the joint ventures totals the joint venture section.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_key": "structuredfinanceobligations",
+      "label_keys": [
+        "structuredfinanceobligations-non-controlled/non-affiliated"
+      ],
+      "layout": "label_heading",
+      "note": "The class total names the affiliation; the block is the whole class section.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "heading_key": null,
+      "label_keys": [
+        "investmentportfolio",
+        "portfolioinvestments,cashandcashequivalents"
+      ],
+      "layout": "label_heading",
+      "note": "The schedule's grand totals, before and after cash.",
+      "opens_at": "schedule_start"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "label_keys": [
+        "cashandcashequivalents",
+        "portfolioinvestments,cashandcashequivalents"
+      ],
+      "layout": "line_member",
+      "line_label_key": "othercashandcashequivalents",
+      "note": "The other cash line is part of the cash total and of the grand total with cash."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "parameter": {
+      "fitted_from": [
+        "0001803498-26-000031",
+        "0001803498-26-000048"
+      ],
+      "kinds": [
+        "class",
+        "industry"
+      ],
+      "layout": "unlabelled_open",
+      "level": 0,
+      "note": "Industry subtotals inside each class and affiliation section, and the joint venture subtotal, are printed unlabelled below a level-0 heading.",
+      "opens_at": "nearest_heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_key": "debtinvestments",
+      "label_keys": [
+        "controlled/affiliateddebtinvestments",
+        "controlled/affiliatedportfoliocompanydebtinvestments",
+        "non-controlled/affiliateddebtinvestments",
+        "non-controlled/affiliatedportfoliocompanydebtinvestments",
+        "non-controlled/non-affiliateddebtinvestments",
+        "non-controlled/non-affiliatedportfoliocompanydebtinvestments"
+      ],
+      "layout": "label_heading",
+      "note": "Class totals name the affiliation; the class heading inside each affiliation section is 'Debt Investments'.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_key": "equityinvestments",
+      "label_keys": [
+        "controlled/affiliatedportfoliocompanyequityinvestments",
+        "non-controlled/affiliatedportfoliocompanyequityinvestments",
+        "non-controlled/non-affiliatedportfoliocompanyequityinvestments"
+      ],
+      "layout": "label_heading",
+      "note": "Class totals name the affiliation; the class heading inside each affiliation section is 'Equity Investments'.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_key": null,
+      "label_keys": [
+        "controlled/affiliatedmisc.debtcommitments(note8)",
+        "non-controlled/affiliatedmisc.debtcommitments(note8)",
+        "non-controlled/non-affiliatedmisc.debtcommitments(note8)"
+      ],
+      "layout": "label_heading",
+      "note": "The commitments line of each affiliation holds no row of the main schedule; its rows are in the commitments schedule.",
+      "opens_at": "nothing"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "controlled/affiliated-debtcommitments",
+        "controlled/affiliated-equitycommitments"
+      ],
+      "label_keys": [
+        "controlled/affiliatedportfoliocompanyinvestments",
+        "investments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "controlled/affiliated-debtcommitments"
+      ],
+      "label_keys": [
+        "controlled/affiliatedmisc.debtcommitments(note8)",
+        "controlled/affiliatedportfoliocompanydebtinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation's debt commitments are listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "non-controlled/affiliated-debtcommitments",
+        "non-controlled/affiliated-equitycommitments"
+      ],
+      "label_keys": [
+        "investments",
+        "non-controlled/affiliatedportfoliocompanyinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "non-controlled/affiliated-debtcommitments"
+      ],
+      "label_keys": [
+        "non-controlled/affiliatedmisc.debtcommitments(note8)",
+        "non-controlled/affiliatedportfoliocompanydebtinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation's debt commitments are listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "non-controlled/non-affiliated-debtcommitments",
+        "non-controlled/non-affiliated-equitycommitments"
+      ],
+      "label_keys": [
+        "investments",
+        "non-controlled/non-affiliatedportfoliocompanyinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "heading_keys": [
+        "non-controlled/non-affiliated-debtcommitments"
+      ],
+      "label_keys": [
+        "non-controlled/non-affiliatedmisc.debtcommitments(note8)",
+        "non-controlled/non-affiliatedportfoliocompanydebtinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "The affiliation's debt commitments are listed in the commitments schedule."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-26-000047",
+        "0001812554-26-000060"
+      ],
+      "kinds": [
+        "industry"
+      ],
+      "layout": "unlabelled_open",
+      "level": 0,
+      "note": "Industry subtotals are printed unlabelled below a level-0 industry heading.",
+      "opens_at": "nearest_heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "parameter": {
+      "fitted_from": [
+        "0001193125-26-341358",
+        "0001193125-26-449955"
+      ],
+      "heading_key": null,
+      "label_keys": [
+        "investmentsbeforecashequivalents"
+      ],
+      "layout": "label_heading",
+      "note": "The grand total before cash equivalents totals every position printed above it.",
+      "opens_at": "schedule_start"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "parameter": {
+      "fitted_from": [
+        "0001193125-26-341358",
+        "0001193125-26-449955"
+      ],
+      "kinds": [
+        "issuer"
+      ],
+      "layout": "unlabelled_open",
+      "level": 0,
+      "note": "An issuer heading (level 0) may hold several legal entities; the unlabelled issuer subtotal closes the group it heads. The subtotal's own member does not always name the heading above it.",
+      "opens_at": "nearest_heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-033248",
+        "0001628280-26-056772"
+      ],
+      "heading_key": "controlled/affiliatedinvestments",
+      "label_keys": [
+        "investments-controlled/affiliated"
+      ],
+      "layout": "label_heading",
+      "note": "The affiliation total prints the words in another order than its heading.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-033248",
+        "0001628280-26-056772"
+      ],
+      "heading_key": "non-controlled/affiliatedinvestments",
+      "label_keys": [
+        "investments-non-controlled/affiliated"
+      ],
+      "layout": "label_heading",
+      "note": "The affiliation total prints the words in another order than its heading.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-033248",
+        "0001628280-26-056772"
+      ],
+      "heading_key": "non-controlled/non-affiliatedinvestments",
+      "label_keys": [
+        "investments-non-controlled/non-affiliated"
+      ],
+      "layout": "label_heading",
+      "note": "The affiliation total prints the words in another order than its heading.",
+      "opens_at": "heading"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-033248",
+        "0001628280-26-056772"
+      ],
+      "heading_key": null,
+      "label_keys": [
+        "investmentportfolioandcash"
+      ],
+      "layout": "label_heading",
+      "note": "The joint venture schedule's grand total with cash totals the schedule.",
+      "opens_at": "schedule_start"
+    },
+    "valid_from": "",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-033248",
+        "0001628280-26-056772"
+      ],
+      "label_keys": [
+        "investmentportfolioandcash"
+      ],
+      "layout": "line_member",
+      "line_label_key": "cash",
+      "note": "The joint venture schedule's cash line is part of its grand total with cash; it is a line, not a sum of rows."
+    },
+    "valid_from": "",
+    "valid_to": ""
+  }
+]

@@ -4257,6 +4257,42 @@
         "note": ""
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-050307",
+          "0001628280-26-067383"
+        ],
+        "kinds": [
+          "industry"
+        ],
+        "layout": "unlabelled_open",
+        "level": 0,
+        "note": "Industry subtotals are printed unlabelled below the industry section, which opens at a level-0 heading.",
+        "opens_at": "nearest_heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-050307",
+          "0001628280-26-067383"
+        ],
+        "kinds": [
+          "issuer"
+        ],
+        "layout": "unlabelled_open",
+        "level": null,
+        "note": "Issuer groups have no heading; an issuer subtotal is printed unlabelled below its rows, and the issuer's first row prints the issuer name in the first column.",
+        "opens_at": "first_column_row"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
     }
   ]
 }
