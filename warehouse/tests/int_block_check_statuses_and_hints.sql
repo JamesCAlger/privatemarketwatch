@@ -6,7 +6,7 @@
 select accession, row_index, 'hint not in the list: ' || h as problem
 from (select accession, row_index, unnest(hints) as h from {{ ref('int_block_check') }})
 where h not in ('equals_one_member', 'equals_adjacent_row', 'equals_row_in_block', 'neighbour_offsets', 'multiple_of_1000',
-    'rounding_1_2_units', 'none')
+    'rounding_1_2_units', 'scale_slip_1000', 'none')
 union all
 select accession, row_index, 'none beside another hint'
 from {{ ref('int_block_check') }} where list_contains(hints, 'none') and len(hints) > 1

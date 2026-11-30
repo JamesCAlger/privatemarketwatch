@@ -232,6 +232,21 @@ with blk as (
     group by 1, 2, 3
 )
 
+-- hint scale_slip_1000 (T7 fix round 1, controller ruling 20): a member whose value, as read, explains the difference
+-- as a factor-1,000 slip. Read 1,000 times too large: read = 1,000 * true, so difference = read - true = 0.999 * read.
+-- Read 1,000 times too small: read = true / 1,000, so difference = read - true = -999 * read. Within less than one
+-- printing unit. Guard: not a member that equals_one_member already names (for |read| under 1,000 units 0.999 * read is
+-- within one unit of read itself, so a duplicate or moved small member would match too)
+, hint_scale as (
+    select n.scenario_id, n.accession, n.row_index, list(distinct 'scale member ' || m.member_context_id) as hit
+    from not_tied n
+    join member m on m.scenario_id = n.scenario_id and m.accession = n.accession and m.row_index = n.row_index
+    where m.value is not null and m.value <> 0
+      and (abs(n.difference - 0.999 * m.value) < n.printing_unit or abs(n.difference + 999 * m.value) < n.printing_unit)
+      and not abs(abs(m.value) - abs(n.difference)) < n.printing_unit
+    group by 1, 2, 3
+)
+
 -- hints equals_adjacent_row and equals_row_in_block: printed rows of the block's schedule that are no member
 , printed_row as (
     select sn.scenario_id, p.accession, s.schedule_seq, p.row_index, p.context_id, 'position' as row_kind, pv.fv as value
@@ -322,6 +337,7 @@ with blk as (
         , ha.hit as adjacent_hit
         , hi.hit as inside_hit
         , hn.hit as neighbour_hit
+        , hs.hit as scale_hit
     from valued v
     left join hint_member hm
         on hm.scenario_id = v.scenario_id and hm.accession = v.accession and hm.row_index = v.row_index
@@ -331,6 +347,8 @@ with blk as (
         on hi.scenario_id = v.scenario_id and hi.accession = v.accession and hi.row_index = v.row_index
     left join hint_neighbour hn
         on hn.scenario_id = v.scenario_id and hn.accession = v.accession and hn.row_index = v.row_index
+    left join hint_scale hs
+        on hs.scenario_id = v.scenario_id and hs.accession = v.accession and hs.row_index = v.row_index
 )
 
 select
@@ -378,12 +396,13 @@ select
             , case when neighbour_hit is not null then 'neighbour_offsets' end
             , case when difference_units = round(difference_units) and round(difference_units) <> 0
                     and round(difference_units) % 1000 = 0 then 'multiple_of_1000' end
+            , case when scale_hit is not null then 'scale_slip_1000' end
             , case when abs(difference_units) <= 2 then 'rounding_1_2_units' end
           ], x -> x is not null), []), ['none'])
       end as hints
     , case when status = 'not_tied' then
         list_sort(coalesce(member_hit, []) || coalesce(adjacent_hit, []) || coalesce(inside_hit, [])
-            || coalesce(neighbour_hit, []))
+            || coalesce(neighbour_hit, []) || coalesce(scale_hit, []))
       end as hint_rows
     , member_context_ids
 from hinted

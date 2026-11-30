@@ -32,10 +32,15 @@
 --                         member: a printed position row or a printed total row; within less than one printing unit
 --   neighbour_offsets     another not_tied block of the same level in the same schedule of the filing has the opposite
 --                         difference (the two differences add to less than one printing unit)
---   multiple_of_1000      difference_units is a whole, non-zero multiple of 1,000 (a scale slip)
+--   multiple_of_1000      difference_units is a whole, non-zero multiple of 1,000 (a round difference; T7 showed a real
+--                         factor-1,000 slip on a value not a whole thousand of units does not carry it)
+--   scale_slip_1000       (T7 fix round 1, controller ruling 20) a member, as read, explains the difference as a factor-
+--                         1,000 slip: difference = 0.999 * value (read 1,000 times too large) or -999 * value (read 1,000
+--                         times too small), within less than one printing unit; not a member equals_one_member names
 --   rounding_1_2_units    |difference_units| is at most 2 (a hint, not a tolerance: the block is still not_tied)
 -- hint_rows     what each hint matched: 'member <context>', 'above|below position <context> row <n>', 'above|below
 --               total row <n>', 'inside position <context> row <n>', 'inside total row <n>', 'block row <n>' (the neighbour)
+--               (fix round 1) 'scale member <context>'
 -- filing_role   fitted, seen or holdout (stg_totals_holdout, the T0 record); 'unlisted' for a filing not in it
 --
 -- Block identity (fix round 1, controller ruling 19), for the finding id; it must survive a re-filed quarter, so it holds

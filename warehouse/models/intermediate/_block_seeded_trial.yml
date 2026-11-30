@@ -59,7 +59,7 @@ unit_tests:
       printing unit 1: block A (a1 100, a2 200, a3 300 at rows 1 to 3; total row 4 = 600), block B (b1 7, b2 11 at rows 5
       and 6; total row 7 = 18), both subtotals, and the fund total F (row 8 = 618, every position). u-drop drops a2 from A:
       -200, equals_row_in_block. u-dup counts b2 twice in B: +11, equals_one_member. u-change multiplies a1 by 1,000: A and
-      F both +99,900 (not a whole thousand of units), hints none. u-move moves a3 from A to B: A -300 (equals_row_in_block,
+      F both +99,900 (not a whole thousand of units): scale_slip_1000 (fix round 1; was none). u-move moves a3 from A to B: A -300 (equals_row_in_block,
       neighbour_offsets), B +300 (equals_one_member, neighbour_offsets); F is unchanged. FALSE POSITIVES (the trial can
       fail): u-spill adds 1 to b1 and expects only B, so F's +1 is a row with in_expected false and as_expected false;
       u-wrong drops b1 (the first member, so the hint is equals_adjacent_row) but expects equals_row_in_block: as_expected
@@ -89,8 +89,8 @@ unit_tests:
           from (values
             ('u-drop', 'tA', 'not_tied', -200, ['equals_row_in_block']),
             ('u-dup', 'tB', 'not_tied', 11, ['equals_one_member']),
-            ('u-change', 'tA', 'not_tied', 99900, ['none']),
-            ('u-change', 'tF', 'not_tied', 99900, ['none']),
+            ('u-change', 'tA', 'not_tied', 99900, ['scale_slip_1000']),
+            ('u-change', 'tF', 'not_tied', 99900, ['scale_slip_1000']),
             ('u-move', 'tA', 'not_tied', -300, ['equals_row_in_block', 'neighbour_offsets']),
             ('u-move', 'tB', 'not_tied', 300, ['equals_one_member', 'neighbour_offsets']),
             ('u-spill', 'tB', 'not_tied', 1, ['rounding_1_2_units']),
@@ -187,8 +187,8 @@ unit_tests:
         case_id,block_context_id,case_resolved,in_expected,actual_status,actual_difference_units,actual_hints,as_expected
         u-drop,tA,true,true,not_tied,-200,[equals_row_in_block],true
         u-dup,tB,true,true,not_tied,11,[equals_one_member],true
-        u-change,tA,true,true,not_tied,99900,[none],true
-        u-change,tF,true,true,not_tied,99900,[none],true
+        u-change,tA,true,true,not_tied,99900,[scale_slip_1000],true
+        u-change,tF,true,true,not_tied,99900,[scale_slip_1000],true
         u-move,tA,true,true,not_tied,-300,"[equals_row_in_block, neighbour_offsets]",true
         u-move,tB,true,true,not_tied,300,"[equals_one_member, neighbour_offsets]",true
         u-spill,tB,true,true,not_tied,1,[rounding_1_2_units],true
