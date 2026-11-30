@@ -578,7 +578,7 @@ changed: a joint venture section over an equity cell is still held as `cell_diff
 `class_category_fund_vehicle_category_valid`; unit cases p22 to p25 of `int_text_class_read_cases`.
 
 **Owner rulings of 2026-11-30 on the vocabulary (HANDOFF rulings 53 to 55).** A revolver or delayed draw is category `loan` even where the
-words do not say loan (ruling 53; the delayed-draw part is the controller's extension of the owner's answer on revolvers). "(DD)" is
+words do not say loan (ruling 53; the delayed-draw part was the controller's extension of the owner's answer on revolvers, confirmed by the owner 2026-11-30). "(DD)" is
 delayed draw (ruling 54). "Vehicle Units" names a fund vehicle (ruling 55, the owner's "I believe so"; no mapping change). Ruling 12
 ("<lien> Secured Debt - <form>" without loan is debt_unspecified) now holds only for forms that are neither revolver nor delayed draw.
 

@@ -1705,8 +1705,9 @@ by a person.
   revolving debt commitments" (130), and, as the CONTROLLER's extension of the owner's sentence to delayed draws, Apollo "First Lien
   Secured Debt - Delayed Draw" (1,295) and the two Blue Owl headings "... delayed draw debt commitments" (332). Cost if the extension is
   wrong: those 1,627 lines' positions (Apollo 1,295, Blue Owl 332 heading positions) go back to `debt_unspecified`; no roll-up value
-  moves either way (both roll up to LOAN). The owner has NOT yet confirmed the delayed-draw extension (2026-11-30: he asked for the
-  question to be explained); it stays marked as the controller's extension. "Delayed Draw Note" stays `debt_security`; plain "First Lien Secured Debt" stays
+  moves either way (both roll up to LOAN). The delayed-draw extension was the controller's; the owner CONFIRMED it on
+  2026-11-30 after the question was explained ("nothing changes"): a delayed draw facility is a loan. Notes in the vocabulary file that
+  call it the controller's extension predate that answer. "Delayed Draw Note" stays `debt_security`; plain "First Lien Secured Debt" stays
   `debt_unspecified`. Published effect: Apollo 2,728 positions change category (revolver 1,433, delayed draw 1,295; latest quarter 328
   positions, 1,948.5M); Blue Owl 462 positions under the commitment headings keep category loan but go from `refined` to `agree`
   (grade checked: the heading now states loan as the cell does). No cmp_class row moves.
