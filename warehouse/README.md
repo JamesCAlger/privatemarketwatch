@@ -747,5 +747,7 @@ Task T1 made a filer's tagged totals `aggregate` (row role rule 10, seed `aggreg
 prefix us-gaap or us-gaap-supplement since T2). Task T2 describes every aggregate in `int_aggregate`, one row per aggregate
 context (rules 4, 5, 6 and 10): how it was recognised (tag, label, sum), its level (total, subtotal, cross_subtotal,
 unknown), its kinds and members or its label, its fair value (the finer precision where two facts differ), the other facts
-it carries, its twin and a block key that leaves out the accession. A model that sums aggregates takes only rows with
-`twin_of` null. `part_of` is always null: no rule says a member is part of another. Counts in the baseline, section T2.
+it carries, its twin and a block key that leaves out the accession. A twin is one amount under two member names of the
+class axis (ruling 9); two equal industry, issuer or affiliation totals are two totals. A model that sums aggregates takes
+only rows with `twin_of` null; among those, (accession, block_key) is unique (a label row's key carries its other members,
+such as a JV's entity member, ruling 10). `part_of` is always null: no rule says a member is part of another. Counts in the baseline, section T2.

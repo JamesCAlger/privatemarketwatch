@@ -619,33 +619,42 @@ contexts carrying one: 0. No context moved (13,954 before and after).
 
 ### Twins (`q_t2_3_twins.sql`)
 
-Rule used (controller to confirm, see "Rulings taken in T2"): rule 10 aggregates of one accession and date with the
-same kinds and the same non-zero fair value whose members differ in exactly one member, not on the issuer axis. The
-kept twin is the one the filing states first (its first fair-value fact). 34 twins.
+Rule (controller ruling 9, fix round 1): a twin is one amount under two member names of the class (investment-type)
+axis. Rule 10 aggregates of one accession and date with the same kinds and the same non-zero fair value, where each side
+has exactly one member the other lacks (two-sided) and both differing members are on the class axis. A difference on
+the industry, issuer or affiliation axis is never a twin, whatever the values. The kept twin is the one the filing
+states first (its first fair-value fact). 26 twins (34 before ruling 9).
 
-| Fund | Twins | Of which |
+| Fund | Twins (old -> new) | Of which |
 |---|---:|---|
-| Ares | 4 | class 2 (Ivy Hill equity investment against Ivy Hill), industry 2 (technology hardware against telecommunication services) |
-| BCRED | 20 | class 13 (equity securities and other against equity securities), affiliation and class 7 |
-| Blue Owl | 0 | |
-| Apollo | 6 | class and industry 5 (preferred or common stock under two industries, values under 1 million), class 1 |
-| HPS | 4 | class 3 (total cash against cash), affiliation 1 |
+| Ares | 4 -> 2 | class 2 (Ivy Hill equity investment against Ivy Hill); the industry pair is no longer a twin |
+| BCRED | 20 -> 20 | class 13 (equity securities and other against equity securities), affiliation and class 7 (differ on class) |
+| Blue Owl | 0 -> 0 | |
+| Apollo | 6 -> 1 | class 1 (common equity interests against common stock); the 5 pairs under two industries are no longer twins |
+| HPS | 4 -> 3 | class 3 (total cash against cash); the affiliation pair is no longer a twin |
 
 Five examples: Ares 2025-03-31 c-4488 IvyHillAssetManagementLPEquityInvestment twin of c-4424 IvyHillAssetManagementLP,
 1,920,000,000; BCRED 2026-06-30 c-4148 EquitySecuritiesAndOther twin of c-1383 EquitySecurities, 1,857,711,000; HPS
-2026-06-30 c-3744 TotalCash twin of c-3743 Cash, 61,259,000; Apollo 2026-09-30 preferred stock under Insurance twin of
-preferred stock under Commercial Services and Supplies, 50,000; Ares 2026-03-31 c-1847 TechnologyHardwareAndEquipment
-twin of c-1835 TelecommunicationServices, 61,100,000.
+2026-06-30 c-3744 TotalCash twin of c-3743 Cash, 61,259,000; Apollo 2025-03-31 CommonEquityInterests twin of
+CommonStock, 966,000; BCRED 2024-12-31 c-1322 unaffiliated EquitySecuritiesAndOther twin of c-1321 unaffiliated
+EquitySecurities, 883,749,000.
 
-Not twins under the rule: two different issuers with the same value, 874 pairs at Ares under the literal brief rule
-(Ares prints issuer subtotals rounded to 0.1 million; for example FoundationRiskPartnersCorp and ProofpointInc at
-101,700,000); one Apollo pair differing on two axes (industry and issuer, 95,194,000). An equal zero is never a twin.
-Some twins are a whole equal to its only part, not one total under two names: BCRED's 7 affiliation and class twins
-pair InvestmentPortfolio (all classes) with EquitySecurities in the non-controlled affiliated block. Either way the two
-must not be summed side by side.
+Not twins: two different issuers with the same value (874 pairs at Ares under the brief's first rule: Ares prints
+issuer subtotals rounded to 0.1 million, for example FoundationRiskPartnersCorp and ProofpointInc at 101,700,000); two
+industries with the same value (Ares technology hardware and telecommunication services 61,100,000; Apollo preferred
+stock under Insurance and under Commercial Services 50,000); an Apollo pair differing on two axes (95,194,000); HPS
+affiliated against affiliated non-controlled (23,321,000); an equal zero. Some twins are a whole equal to its only part,
+not one total under two names: BCRED's 7 affiliation and class twins pair InvestmentPortfolio (all classes) with
+EquitySecurities in the non-controlled affiliated block. Either way the two must not be summed side by side.
 
-Invariant: no twin pair has different fair values and no kept twin is itself a twin
-(`tests/int_aggregate_twin_same_value.sql`, 0 rows).
+Invariants: no twin pair has different fair values and no kept twin is itself a twin
+(`tests/int_aggregate_twin_same_value.sql`, 0 rows). Among aggregates with `twin_of` null, (accession, block_key) is
+unique (`tests/int_aggregate_block_key_unique.sql`, error; `q_t2_9_block_key_dup.sql`): 0 groups after ruling 10. Before
+ruling 10 it found 2 groups, 5 BCRED cash-bucket rows: "Other Cash and Cash Equivalents" of the fund and of the Emerald
+and Verdelite JVs (2022-09-30 1,537,473,000 and 134,125,000; 2022-12-31 1,351,901,000, 118,005,000 and 2,767,000;
+`q_t2_9b_block_key_dup_rows.sql`): different totals under one label. Ruling 10: the block key of a label or sum
+aggregate (rules 4 to 6) carries the context's other members (axis=member, local names, sorted). Keys that changed: 3
+(the BCRED JV cash buckets; `q_t2_9c_label_keys_with_members.sql`).
 
 ### part_of candidates (`q_t2_6_part_of_candidates.sql`; listed only, `part_of` stays null)
 
@@ -703,6 +712,9 @@ filings file it twice with the same value. It is not a position term; `term_fact
 - Twins exclude two different issuers and pairs differing on two or more axes, and need a non-zero value. Under the
   literal brief rule 874 Ares issuer pairs and 1 Apollo pair would be twins, and every later sum would drop one of each.
   Cost if wrong: a real twin of one issuer under two member names is not marked (none seen); 34 twins, not 909.
+  Superseded in fix round 1 by controller ruling 9: twins differ on the class axis only, compared two-sided; 26 twins.
+- Controller ruling 10 (fix round 1): the block key of a label or sum aggregate carries the context's other members, so
+  the fund's cash bucket and each JV's cash bucket get different keys (3 keys changed).
 - Twin order is the filing's order (first fair-value fact), not the digits of the context id: Apollo's ids are UUIDs.
   Cost if wrong: only which name of a pair is kept.
 - The cash bucket's level is unknown (47 rows). Cost if wrong: T6 places them by the printed row.
@@ -718,12 +730,16 @@ New: `int_aggregate_one_row_per_aggregate` (error: unique key, every aggregate h
 `int_aggregate_twin_same_value` (error), accepted values on `role_rule`, `recognised_by`, `label_kind`, `level`,
 `fair_value_status`, not null on keys, level, status and block key. Ceilings (dbt_project.yml):
 `baseline_int_aggregate_level_unknown` 47, `baseline_int_aggregate_fair_value_conflict` 0,
-`baseline_int_aggregate_fair_value_two_precisions` 45, `baseline_int_aggregate_twins_by_fund` (warn; Ares 4, BCRED 20,
-Apollo 6, HPS 4, others 0), `baseline_int_source_row_rule_10_by_fund` (warn on any change; T1 review minor 2). Unit
+`baseline_int_aggregate_fair_value_two_precisions` 45, `baseline_int_aggregate_twins_by_fund` (warn; Ares 2, BCRED 20,
+Apollo 1, HPS 3, others 0; was 4, 20, 6, 4), `int_aggregate_block_key_unique` (error, fix round 1), `baseline_int_source_row_rule_10_by_fund` (warn on any change; T1 review minor 2). Unit
 tests: `int_aggregate_cases` (a class total, a cross subtotal, a fund total, rule 4 label totals of one industry and of
 the whole schedule, FALSE POSITIVE "Total Investments in Affiliates" stays a subtotal, the cash bucket, a rule 6 sum, a
 twin pair where the later names the earlier, the two-precision case, a conflict; FALSE POSITIVES not twins: same value
-and different kinds, two issuers, an equal zero), `int_aggregate_lists` (kinds, members, term facts).
+and different kinds, two issuers, an equal zero), `int_aggregate_lists` (kinds, members, term facts). Fix round 1
+adds to `int_aggregate_cases`: FALSE POSITIVES not twins: the same class under two industries with the same value,
+members differing on two axes, a one-sided difference (two class members against one); a twin pair whose context ids
+and filing order disagree (the first stated is kept); the same cash-bucket label with and without a legal-entity
+member (different block keys).
 `int_role_structure_aggregate_axis_totals` gains n8 (a filer-extension axis with a seed local name stays not_schedule).
 `int_row_corrected_promotion_rules` narrowed (item 1). Scripts `q_t1_5` and `q_t1_6` gain a header on how to make their
 snapshots again (T1 review minor 4).
@@ -731,7 +747,8 @@ snapshots again (T1 review minor 4).
 ### What this cannot show
 
 A twin chosen by order may keep the wrong name. Equal value is not proof of one total under two names: a whole can equal
-its only part, and two totals can be equal by chance (the issuer exclusion handles one known case, not all). A tagged
+its only part, and two class totals can be equal by chance (ruling 9 rules out chance equality across industries,
+issuers and affiliations, not within the class axis). A tagged
 total may be wrong: nothing here sums positions. The levels of rules 4 to 6 come from label words. `part_of` candidates
 are word matches. No page was read by a person; a tie of sums is consistency, not correctness.
 
