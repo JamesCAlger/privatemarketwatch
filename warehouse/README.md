@@ -450,6 +450,8 @@ production's class fields. The global lists, the roll-up and the per-fund vocabu
   `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
   `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
 - `seeds/class_prod_value.csv`: production's measured value set per field; every roll-up target must be in it.
+- `seeds/cmp_class_cause_value.csv` (task C11): the value lists the cause tests of `cmp_class` read (the structured family, the liens and
+  equity categories with no production counterpart, production's preferred, real-estate, fund and no-signal values).
 - `int_class_rollup_resolved`: one row per combination of the lists and issuer kind, with the six targets and
   `rollup_status` (`complete`, `undecided`, `incomplete`). Later tasks read only this model.
 - `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
@@ -519,6 +521,7 @@ finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
 | `int_class_position` | per position published after corrections | `int_class_position_read` plus the one class correction that changes more than its own field: an applied `issuer_category` correction sets the issuer kind (`issuer_kind_from` = `correction`, seed `class_issuer_category` maps CORPORATE to company and FUND to fund_vehicle) and the roll-up is looked up again |
 | `int_class_corrected` | per published position and production-schema class field | Task C10: the class after corrections (six fields): `value`, `value_read`, `correction_id`, `correction_outcome` (applied, reproduced, absent), `reason`, `differs_from_read`. Later tasks read this for the published production-schema class. Nothing reads it yet |
 | `int_class_value_candidate` | per published position, field and candidate change | Task C9: the published numbers that depend on the class, as candidates (R1a to R1d no principal on equity or fund, R2a and R2b the withheld PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no principal on structured equity; each with a twin `<key>_unsure_basis` for positions whose class rests on an unsure vocabulary line or the label, signed apart). Rules are seed `class_value_rule`; `value_before` (corrected) and `value_after`; `class_basis` page, label_only, unsure_rule. Owner lists `docs/c9_*.csv`, sign-off page `docs/c9_owner_sign_off.md` |
+| `cmp_class` | per published position and production-schema class field | Task C11: this layer's class after corrections against production's (`fact_observation`), one cause per difference; not built in CI |
 | `int_field_classed` | per row of `int_field_corrected` | Task C9: the corrected value with a candidate applied ONLY where its rule key is in seed `class_value_rule_signed`. The seed is empty (2026-11-29): nothing is applied, `value` equals the corrected value everywhere (two error tests). Nothing reads it yet; `cmp_amount`, `cmp_rate` and `cmp_row_set` would have to read it once a rule is signed |
 
 The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule`,
@@ -537,6 +540,16 @@ retired. Ceilings: `class_correction_outcome_max`, `class_issuer_kind_applied_ma
 `class_rollup_incomplete_max`, `class_freshness_max` (C5), `class_constraint_fail_max` (C8), `class_value_candidate_max` (C9). To apply a
 C9 rule: add its key to `seeds/class_value_rule_signed.csv` only on the owner's word, with the HANDOFF line. Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
 `c4_class_label_differs.csv`, `c4_class_superseded_sections.csv`, `c5_class_freshness.csv` (unique-key rows only), `c8_class_constraint_failures.csv`. Agreement is consistency between texts the same filer typed.
+
+Against production (task C11): `cmp_class`, one row per published position and production-schema class field, compares `int_class_corrected` with
+production's fields in `fact_observation` (production's row: `cmp_row_set` side both, published basis, outside `cmp_excluded_quarter`; a position
+with none is `not_in_production`, counted, not compared). Every differ, empty_here and empty_in_production row has one cause from a closed list of
+19, each a stated test on columns, in a fixed order (model header); `tests_matched` shows overlaps. Value lists come from seed
+`cmp_class_cause_value` (test `cmp_class_cause_value_valid`) and `class_category.family`; no class word is written in the model. `old_wrong` means
+two printed sources agree and production differs, not that production is wrong. Ceilings per fund, field and cause: var `cmp_class_max` (tests
+`baseline_cmp_class_above` and `_moved`, both warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, `old_wrong` rows in
+`docs/c11_old_wrong.csv`. Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
+cause-to-owner-choice map: baseline section C11. Agreement with production is consistency, not correctness.
 
 ## Where this work lives (since 2026-11-23)
 

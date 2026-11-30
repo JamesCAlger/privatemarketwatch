@@ -924,6 +924,21 @@ seeds:
                          'index_classification']
       - name: value
         data_tests: [not_null]
+  - name: cmp_class_cause_value
+    description: >
+      Text slice C task C11 (2026-11-30): the value lists the cause tests of cmp_class read, so that no class word is written in the
+      model. One row per value set, side and value. side family (a family of class_category), category (a value of class_category), lien
+      (a value of class_lien) or production (a value of class_prod_value for the production field named in field; '*' for the other sides).
+      used_by names the cmp_class causes that read the set. Test tests/cmp_class_cause_value_valid.sql: every value exists in the list its
+      side names. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        value_set: varchar
+        side: varchar
+        field: varchar
+        value: varchar
+        used_by: varchar
+        note: varchar
   - name: class_rollup
     description: >
       Text slice C task C2 (2026-11-29): the roll-up from slice C's three read fields (category, lien, instrument_type)

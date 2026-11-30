@@ -2013,3 +2013,229 @@ Test lines after fix round 1 (final tree; before: `PASS=1657 WARN=138 ERROR=0 TO
 `PASS=1658 WARN=138 ERROR=0 TOTAL=1796`; `warehouse/pytests` 444 passed; CI fixture (new empty folder) build `PASS=1217 WARN=6 ERROR=0 TOTAL=1223`, unit
 `PASS=120`, second build `PASS=74`, finding ids identical. One new data test (`int_class_read_basis_not_a_correction_target`), no new unit test case count
 change (cases added inside the existing unit tests).
+
+## C11. This layer's class against production, one cause per difference
+
+Built: model `cmp_class` (one row per published position and production-schema class field: 63,785 positions x 6 fields = 382,710 rows), seed
+`cmp_class_cause_value` (the value lists the cause tests read; test `cmp_class_cause_value_valid`), tests `cmp_class_key_and_cause` (error, 0),
+`baseline_cmp_class_above` and `baseline_cmp_class_moved` (warn; var `cmp_class_max`, every fund, field and cause plus `not_in_production`), unit
+test `cmp_class_causes` (40 rows, every cause with false positives), pytest `test_cmp_class.py` (nothing outside `cmp_*` reads `cmp_class`; the var
+is complete; the `not_yet_explained` ceilings equal the rows of `docs/c11_not_yet_explained.csv`). Not built in CI (it reads `fact_observation`);
+its unit test runs there. Queries `scripts/text/q_c11_0` to `q_c11_14`.
+
+Agreement with production is consistency, not correctness. Production's class comes from words in names and instrument texts; this layer's from the
+printed headings and cells. Where both agree they can both be wrong. No page was read by a person.
+
+Basis (`q_c11_2_basis.sql`, `q_c11_13_totals.sql`). Production's row: `cmp_row_set` side both, basis published, outside `cmp_excluded_quarter`,
+joined to `fact_observation` (is_published) on accession and production context id, as `cmp_name` does. Compared positions 60,737 (Ares 19,779,
+BCRED 15,499, Blue Owl 9,719, Apollo 7,298, HPS 8,442); not compared 3,048: excluded quarter 3,015 (Ares 1,422, Blue Owl 807, Apollo 786), one
+side only 33 (BCRED 32, Blue Owl 1). Every compared position has one production row (no key with two).
+
+Values: this layer's `value` of `int_class_corrected`, the roll-up's `(empty)` read as empty, null where the roll-up gives undecided (the
+"undecided marker": value null and the position's `rollup_status` undecided). Production's six fields trimmed, an empty text read as empty.
+
+### Order of the causes and each exact test (model header)
+
+"Deciding read field": category for asset_category, asset_class, exposure_type, index_classification; lien for lien_position; instrument_type for
+instrument_type. The first test that holds wins. Source facts come first (the value is undecided, set by a correction, weak, or the page disagrees
+with itself or with its label), then the mapping choices, then the claims about production. `old_wrong` is last because it is a claim and is
+made only where no stated mechanism explains the difference.
+
+1. `rollup_undecided`: value null and roll-up status undecided.
+2. `production_corrected`: `int_class_corrected.correction_id` not null.
+3. `class_from_label_only`: the deciding read field has status `label_only`.
+4. `class_from_unsure_rule`: the deciding field's vocabulary line has `unsure_other` (the test C10's class_basis unsure_rule uses).
+5. `page_sources_differ`: `int_text_class_held` holds `cell_differs_from_heading` or `heading_conflict` on the position and deciding field.
+6. `production_follows_label` (added: 43 rows; the plan names it): the label's vocabulary line for the deciding field (not a states_no_class
+   line), rolled up with the label line's category (else the position's), lien and type and the position's issuer kind, gives production's
+   value, which is held; this layer's value differs.
+7. `structured_credit_mapping`: the category's family (class_category) is in value set `structured_family`.
+8. `this_layer_lien_other_secured`: field lien_position, the lien in value set `lien_without_production_value`.
+9. `production_lien_needs_instrument_words`: field lien_position, production empty, this layer holds a lien, the lien's source is a heading.
+10. `production_type_empty`: field instrument_type, production empty, this layer holds a type.
+11. `this_layer_type_not_in_production_set`: field instrument_type, this layer empty, the read holds a type, production holds a type.
+12. `equity_common_against_preferred_rollup`: category in value set `equity_rolled_up_to_common` and production's value in `production_preferred`.
+13. `production_real_estate`: production's value in `production_real_estate`.
+14. `equity_against_fund_issuer_kind`: issuer kind from the default and production's exposure_type of the position in `production_fund`. Any of
+    the six fields: production derives every field from treating the issuer as a fund (it also drops the lien off direct lending).
+15. `fund_vehicle_from_page`: issuer kind from the page and production's exposure_type held and not in `production_fund`.
+16. `fund_vehicle_equity_keeps_equity_category` (added: 129 rows): field asset_category, issuer kind from the page, production's value in
+    `production_fund`, this layer's value held and not in it. Both sides see a fund; the roll-up keeps an equity asset category for equity in a
+    fund vehicle (C2 section 4) and production gives FUND.
+17. `production_no_signal_fallback` (added: 66 rows): production's value in `production_no_signal` (asset_category OTHER, asset_class OTHER,
+    index UNCLASSIFIED: the ELSE branch of `pipeline/classification.py`, read, not changed) and this layer holds a value.
+18. `old_wrong`: field asset_category, asset_class or index_classification; category status agree or refined (heading and cell agree, at least
+    at the parent level); both sides hold an asset_category for the position and they differ. It means "two printed sources agree and production
+    differs", not that production is proven wrong.
+19. `not_yet_explained`: the rest.
+
+Overlaps (`tests_matched` with more than one test, `q_c11_13`): rows given equity_against_fund_issuer_kind 532, rollup_undecided 344,
+fund_vehicle_from_page 34, page_sources_differ 17, production_no_signal_fallback 15, fund_vehicle_equity_keeps_equity_category 12,
+production_follows_label 10, class_from_label_only 7.
+
+### Per fund and field (`q_c11_5_results.sql`)
+
+Strict agreement = (equal + both empty) / compared. After set-aside = the same plus the rows whose cause is a numbered definitional choice of
+`c2_value_lists.md`: rollup_undecided (11), structured_credit_mapping (3, 7), this_layer_lien_other_secured (4), this_layer_type_not_in_production_set
+(14), equity_common_against_preferred_rollup (9, 15), equity_against_fund_issuer_kind (10), fund_vehicle_equity_keeps_equity_category (11, 12).
+Not set aside: fund_vehicle_from_page (ruling 11, a reading), production_lien_needs_instrument_words (owner answer: the heading leads),
+production_real_estate, production_no_signal_fallback, production_follows_label, and the source facts.
+
+| Fund | Field | Compared | Equal | Differ | Empty here | Empty in prod. | Both empty | Not in prod. | Strict % | After set-aside % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | asset_category | 19,779 | 19,349 | 430 | 0 | 0 | 0 | 1,422 | 97.83 | 99.74 |
+| Ares | lien_position | 19,779 | 13,956 | 35 | 23 | 0 | 5,765 | 1,422 | 99.71 | 99.71 |
+| Ares | instrument_type | 19,779 | 2,817 | 0 | 1 | 19 | 16,942 | 1,422 | 99.90 | 99.90 |
+| Ares | asset_class | 19,779 | 19,375 | 213 | 191 | 0 | 0 | 1,422 | 97.96 | 99.49 |
+| Ares | exposure_type | 19,779 | 19,515 | 264 | 0 | 0 | 0 | 1,422 | 98.67 | 99.50 |
+| Ares | index_classification | 19,779 | 19,251 | 337 | 191 | 0 | 0 | 1,422 | 97.33 | 99.64 |
+| BCRED | asset_category | 15,499 | 15,171 | 328 | 0 | 0 | 0 | 32 | 97.88 | 99.83 |
+| BCRED | lien_position | 15,499 | 11,588 | 0 | 0 | 1,181 | 2,730 | 32 | 92.38 | 92.38 |
+| BCRED | instrument_type | 15,499 | 0 | 0 | 8 | 0 | 15,491 | 32 | 99.95 | 99.95 |
+| BCRED | asset_class | 15,499 | 15,424 | 13 | 62 | 0 | 0 | 32 | 99.52 | 99.94 |
+| BCRED | exposure_type | 15,499 | 15,374 | 125 | 0 | 0 | 0 | 32 | 99.19 | 99.70 |
+| BCRED | index_classification | 15,499 | 15,348 | 89 | 62 | 0 | 0 | 32 | 99.03 | 99.94 |
+| Blue Owl | asset_category | 9,719 | 9,619 | 100 | 0 | 0 | 0 | 808 | 98.97 | 99.96 |
+| Blue Owl | lien_position | 9,719 | 8,831 | 17 | 0 | 0 | 871 | 808 | 99.83 | 99.83 |
+| Blue Owl | instrument_type | 9,719 | 3,869 | 2 | 0 | 0 | 5,848 | 808 | 99.98 | 99.98 |
+| Blue Owl | asset_class | 9,719 | 9,681 | 13 | 25 | 0 | 0 | 808 | 99.61 | 99.98 |
+| Blue Owl | exposure_type | 9,719 | 9,617 | 102 | 0 | 0 | 0 | 808 | 98.95 | 99.89 |
+| Blue Owl | index_classification | 9,719 | 9,601 | 93 | 25 | 0 | 0 | 808 | 98.79 | 99.98 |
+| Apollo | asset_category | 7,298 | 7,289 | 9 | 0 | 0 | 0 | 786 | 99.88 | 99.99 |
+| Apollo | lien_position | 7,298 | 7,039 | 2 | 0 | 0 | 257 | 786 | 99.97 | 99.97 |
+| Apollo | instrument_type | 7,298 | 5,869 | 0 | 0 | 0 | 1,429 | 786 | 100.00 | 100.00 |
+| Apollo | asset_class | 7,298 | 7,297 | 1 | 0 | 0 | 0 | 786 | 99.99 | 99.99 |
+| Apollo | exposure_type | 7,298 | 7,290 | 8 | 0 | 0 | 0 | 786 | 99.89 | 100.00 |
+| Apollo | index_classification | 7,298 | 7,289 | 9 | 0 | 0 | 0 | 786 | 99.88 | 99.99 |
+| HPS | asset_category | 8,442 | 8,391 | 51 | 0 | 0 | 0 | 0 | 99.40 | 99.68 |
+| HPS | lien_position | 8,442 | 7,804 | 0 | 0 | 15 | 623 | 0 | 99.82 | 99.82 |
+| HPS | instrument_type | 8,442 | 0 | 0 | 1 | 0 | 8,441 | 0 | 99.99 | 99.99 |
+| HPS | asset_class | 8,442 | 8,339 | 92 | 11 | 0 | 0 | 0 | 98.78 | 99.68 |
+| HPS | exposure_type | 8,442 | 8,427 | 15 | 0 | 0 | 0 | 0 | 99.82 | 99.87 |
+| HPS | index_classification | 8,442 | 8,326 | 105 | 11 | 0 | 0 | 0 | 98.63 | 99.81 |
+
+Both-empty rows count as agreement: for BCRED and HPS instrument_type that is 15,491 and 8,441 positions where neither side holds a type (BCRED and
+HPS print no instrument form), so 99.9 pct says nothing about their types.
+
+### Cause table (`q_c11_6_causes.sql`, `q_c11_13_totals.sql`; rows over all six fields; the counts per field are var `cmp_class_max`)
+
+| Cause | Ares | BCRED | Blue Owl | Apollo | HPS | All | Judgement (implementer) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| rollup_undecided | 382 | 124 | 50 | 0 | 22 | 578 | C |
+| production_corrected | 0 | 0 | 0 | 0 | 0 | 0 | - |
+| class_from_label_only | 7 | 0 | 0 | 0 | 0 | 7 | L |
+| class_from_unsure_rule | 36 | 0 | 0 | 0 | 0 | 36 | L |
+| page_sources_differ | 0 | 5 | 0 | 0 | 12 | 17 | U |
+| production_follows_label | 35 | 0 | 0 | 2 | 6 | 43 | P |
+| structured_credit_mapping | 0 | 223 | 0 | 0 | 130 | 353 | C |
+| this_layer_lien_other_secured | 1 | 0 | 0 | 0 | 0 | 1 | C |
+| production_lien_needs_instrument_words | 0 | 1,180 | 0 | 0 | 15 | 1,195 | P |
+| production_type_empty | 19 | 0 | 0 | 0 | 0 | 19 | P |
+| this_layer_type_not_in_production_set | 0 | 0 | 0 | 0 | 0 | 0 | C |
+| equity_common_against_preferred_rollup | 202 | 0 | 0 | 0 | 40 | 242 | C |
+| production_real_estate | 76 | 10 | 0 | 1 | 14 | 101 | C |
+| equity_against_fund_issuer_kind | 605 | 240 | 275 | 24 | 12 | 1,156 | C |
+| fund_vehicle_from_page | 154 | 57 | 11 | 0 | 10 | 232 | P |
+| fund_vehicle_equity_keeps_equity_category | 115 | 0 | 14 | 0 | 0 | 129 | C |
+| production_no_signal_fallback | 44 | 15 | 3 | 0 | 4 | 66 | P |
+| old_wrong | 0 | 0 | 5 | 0 | 6 | 11 | P |
+| not_yet_explained | 28 | 14 | 19 | 2 | 30 | 93 | U |
+| Non-equal rows | 1,704 | 1,868 | 377 | 29 | 301 | 4,279 | |
+
+The judgement column is the implementer's judgement, not a measurement: P production looks wrong or weaker, L this layer looks wrong or weaker, C a
+convention or definitional choice, U unknown. P for production_lien_needs_instrument_words and production_type_empty: the page prints the lien
+(heading) or the type (cell) and production leaves it empty. P for fund_vehicle_from_page: the page states the fund or joint venture section.
+P for production_follows_label: the owner made the page lead. P for production_no_signal_fallback: production's value says it found no signal.
+
+One real example per cause (`q_c11_11_examples.sql`; this layer / production / printed text):
+- rollup_undecided: Ares 0001287750-22-000052 i10bc6238..._I20220930, asset_class: (undecided) / PRIVATE_EQUITY / cell "Limited partnership
+  interest", issuer kind fund vehicle from the page.
+- class_from_label_only: Ares 0001287750-24-000039 c-939, exposure_type: FUND / DIRECT / label "Membership interest" (category from the label).
+- class_from_unsure_rule: Ares 0001287750-23-000045 c-1038, asset_category: LOAN / EQUITY_COMMON / cell "Loan instrument units" (unsure, ruling 13).
+- page_sources_differ: HPS 0001628280-26-020206 c-970, asset_category: FUND / OTHER / heading "Investments in Joint Ventures", cell "LLC Interest".
+- production_follows_label: Ares 0001287750-23-000010 i1ef8b949..._I20221231, lien_position: First Lien / Second Lien / cell "First lien senior
+  secured loan", label "Second lien senior secured loan" (C4's label_differs example).
+- structured_credit_mapping: BCRED 0001803498-24-000062 c-1109, asset_category: EQUITY_COMMON / LOAN / heading "Structured Finance Obligations -
+  Equity Instruments - non-controlled/non-affiliated".
+- this_layer_lien_other_secured: Ares 0001287750-22-000052 i56980bdd..._I20220930, lien_position: (empty) / First Lien / cell "Senior secured notes"
+  (secured_unspecified).
+- production_lien_needs_instrument_words: BCRED 0001803498-22-000021 i00d1dea6..._I20220930, lien_position: Second Lien / (empty) / heading "Second
+  Lien Debt".
+- production_type_empty: Ares 0001287750-23-000010 i292a52ce..._I20221231, instrument_type: Revolver / (empty) / cell "Subordinated revolving loan".
+- equity_common_against_preferred_rollup: Ares 0001287750-22-000052 i0979f753..._I20220930, asset_category: EQUITY_COMMON / EQUITY_PREFERRED / cell
+  "Warrant to purchase units of Series D preferred stock".
+- production_real_estate: Ares 0001287750-23-000036 c-910, asset_class: PRIVATE_CREDIT / REAL_ESTATE / cell "First lien senior secured revolving loan".
+- equity_against_fund_issuer_kind: Ares 0001287750-22-000052 i1c1939fd..._I20220930, exposure_type: DIRECT / FUND / cell "Limited partnership units".
+- fund_vehicle_from_page: Ares 0001287750-22-000052 i28d1e541..._I20220930, exposure_type: FUND / DIRECT / cell "Preferred shares", issuer kind
+  fund vehicle from an industry heading.
+- fund_vehicle_equity_keeps_equity_category: Ares 0001287750-22-000052 i10bc6238..._I20220930, asset_category: EQUITY_COMMON / FUND / cell "Limited
+  partnership interest".
+- production_no_signal_fallback: Ares 0001287750-22-000052 i82da948e..._I20220930, asset_category: EQUITY_COMMON / OTHER / cell "Member interest".
+- old_wrong: Blue Owl 0001812554-23-000030 c-584, asset_category: EQUITY_COMMON / LOAN / heading "Equity Investments", cell "Class A Interests".
+- not_yet_explained: Blue Owl 0001812554-25-000009 c-1261, lien_position: First Lien / Unsecured / cell "First lien senior secured delayed draw term
+  loan" (heading and cell agree on the category).
+- production_corrected and this_layer_type_not_in_production_set: no row.
+
+### old_wrong in full (`docs/c11_old_wrong.csv`, 11 rows, 5 positions; `q_c11_10_old_wrong_list.sql`)
+
+All five positions are under an "Equity Investments" heading with an interest cell (equity_unspecified, lp_or_llc_interest; heading and cell agree on
+equity), issuer kind from the default:
+- Blue Owl, production LOAN, 1 position, three fields (asset_category, asset_class PRIVATE_CREDIT, index DIRECT_LENDING): 0001812554-23-000030 c-584,
+  2023-09-30, cell "Class A Interests".
+- Blue Owl, production FUND with exposure DIRECT, 2 positions, asset_category only: 0001812554-26-000011 c-1051 (2025-12-31), 0001812554-26-000027
+  c-518 (2026-03-31).
+- HPS, production LOAN, 2 positions, three fields each: 0001628280-26-033248 c-880 (2026-03-31) and 0001628280-26-056772 c-877 (2026-06-30) (the
+  plan's expected HPS "L.P. Interest" read as a loan).
+These mean that two printed sources agree and production differs. Production is not shown wrong; no page was read by a person.
+
+### not_yet_explained in full (`docs/c11_not_yet_explained.csv`, 93 rows; `q_c11_9_nye_list.sql`, groups `q_c11_7_nye_groups.sql`)
+
+Ceilings per fund and field (var `cmp_class_max`): Ares asset_category 5, asset_class 5, index 5, instrument_type 1, lien 12; BCRED asset_category 6,
+instrument_type 8; Blue Owl instrument_type 2, lien 17; Apollo asset_category 1, index 1; HPS asset_category 7, asset_class 11, index 11,
+instrument_type 1. Every other fund and field 0. Groups:
+- Ares "Participation rights" (category other): OTHER / EQUITY_COMMON, PRIVATE_EQUITY, COMMON_EQUITY, 5 positions x 3 fields
+  (0001287750-24-000039 c-1016).
+- Ares cells "First lien senior secured (revolving) loan" with production Unsecured: 12 lien rows (0001287750-25-000007 c-969, c-968).
+- Ares "First lien senior secured loan", production Revolver: 1 type row (0001287750-26-000006 c-1832).
+- BCRED "First Lien Debt - non-controlled/non-affiliated" heading: production FUND on the asset category with a direct exposure, 6
+  (0001803498-22-000021 id82816b3..._I20220930); production Revolver where this layer reads no type, 8 (0001803498-24-000062 c-851).
+- Blue Owl first lien cells (category refined) with production Unsecured: 17 lien rows, all 0001812554-25-000009 (c-953, c-954, c-1261 and others);
+  "multi-draw term loan" Delayed Draw against Term Loan: 2.
+- Apollo "Common Equity - Equity Unit" against EQUITY_PREFERRED: 1 position x 2 fields (0000950170-25-105984 C_9650b1ab-...).
+- HPS "Equity Investments - Non-Controlled/(Non-)Affiliated" heading only (one source): production LOAN / PRIVATE_CREDIT / DIRECT_LENDING, 7 + 11 +
+  11 rows (0001838126-23-000040 i7d491808..._I20230331); "First Lien Debt" heading with production Delayed Draw Term Loan: 1.
+No group of 20 rows shares a mechanism stated as a test, so none was given a cause.
+
+### Causes and the owner choices of `c2_value_lists.md` (`q_c11_14_choice_split.sql`; rows a different choice would move)
+
+| Cause | Owner choice | Rows | What a different choice would move |
+|---|---|---:|---|
+| rollup_undecided | 11 (undecided rather than a fallback) | 578 | 289 positions x asset_class and index (equity_unspecified 208, fund_interest 42, preferred 23, common 16). A fallback (UNCLASSIFIED / OTHER) would give a value; production holds PRIVATE_EQUITY, PRIVATE_CREDIT, the fund classes or COMMON_EQUITY on these, so most would still differ |
+| structured_credit_mapping | 7 (structured_equity to EQUITY_COMMON) | 223 | BCRED structured equity asset_category: LOAN would make these 223 agree (C2 predicted about 223) |
+| structured_credit_mapping | 3 (structured_unspecified) | 130 | HPS structured_unspecified asset_class and index (65 x 2): production holds PRIVATE_CREDIT and DIRECT_LENDING. Choice 3 does not move them (both structured categories roll up to STRUCTURED_CREDIT); only reading them as direct lending would |
+| this_layer_lien_other_secured | 4 | 1 | One Ares "Senior secured notes" lien. The 77 "Other Secured Debt" positions C2 counted now agree (production empty) or fall elsewhere |
+| this_layer_type_not_in_production_set | 14 | 0 | nothing |
+| equity_common_against_preferred_rollup | 9 (warrants) | 202 | 101 Ares warrant positions x asset_category and index |
+| equity_common_against_preferred_rollup | 15 (equity_unspecified to common) | 40 | 20 HPS positions x 2 |
+| equity_against_fund_issuer_kind | 10 (default company) | 1,156 | 347 positions (339 equity_unspecified, 8 common_equity): exposure 347, index 347, asset category 335, asset class 127. A default of fund vehicle would need words in names, which this layer does not read |
+| fund_vehicle_equity_keeps_equity_category | 11, 12 (and the C2 section 4 table) | 129 | Equity in a fund vehicle rolled up to asset_category FUND would make 129 agree |
+| fund_vehicle_from_page | ruling 11 (not a numbered choice) | 232 | Ignoring the page's issuer kind would make most agree and lose what the page states |
+| production_lien_needs_instrument_words | owner answer 1 (the heading leads), not a C2 choice | 1,195 | Reading no lien from a heading would agree with production on 1,195 BCRED and HPS lien rows |
+
+No other cause changes with a C2 choice.
+
+### What this cannot show
+
+- That either side is right. Agreement is consistency; a class both pipelines read wrongly in the same way is equal here. Both-empty rows count as
+  agreement and hide fields neither side holds (types of BCRED and HPS).
+- `old_wrong` rests on two texts the same filer typed; production is not proven wrong.
+- 3,048 positions have no production row and are not compared.
+- A cause is the first test that holds; another true reason for the same row can sit in `tests_matched` or be untested. The order is a choice.
+- The judgement column is an opinion. The fund causes read production's exposure as "production treats the issuer as a fund"; why production
+  decided so (words in a name) is not checked here.
+
+Test lines (start, measured on `ff13d22e` and given by the controller: full build `PASS=1658 WARN=138 ERROR=0 TOTAL=1796`, pytests 444, CI fixture
+`PASS=1217 WARN=6 ERROR=0 TOTAL=1223`, unit 120, second build 74). After: full build `PASS=1674 WARN=138 ERROR=0 TOTAL=1812` (+16: the seed and
+its test, `cmp_class`, nine column tests, the key test, two ceiling tests, the unit test); `warehouse/pytests` 449 passed (+5); CI fixture (new
+empty folder) build `PASS=1219 WARN=6 ERROR=0 TOTAL=1225` (+2: the seed and its test, which read seeds only), unit `PASS=121` (+1, `cmp_class_causes`),
+second build `PASS=74`, finding ids identical (names 2, class 1, constraints 2). No fixture expectation moved.

@@ -1,0 +1,297 @@
+version: 2
+
+models:
+  - name: cmp_class
+    description: >
+      Text slice C task C11. This layer's class after corrections (int_class_corrected, six production-schema fields) against production's
+      (fact_observation, published rows), one row per published position and field. Production's row is the one cmp_row_set has on both
+      sides on the published basis outside the excluded quarters; a position with none is not_in_production (counted, not compared).
+      Result equal / differ / empty_here / empty_in_production / both_empty / not_in_production. Every differ, empty_here and
+      empty_in_production row has one cause from a closed list, each defined by a stated test on columns (the header of the model), in a
+      fixed order; tests_matched names every test that holds; anything no test explains is not_yet_explained, under a ceiling, every row
+      listed in docs/c11_not_yet_explained.csv. old_wrong means "two printed sources agree and production differs", not that production
+      is proven wrong. Value lists come from seed cmp_class_cause_value and class_category.family. This model reads production, so nothing
+      reads it (pytest). Not built in the CI fixture. Agreement with production is consistency, not correctness.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type', 'index_classification']
+      - name: cik
+        data_tests: [not_null]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['equal', 'differ', 'empty_here', 'empty_in_production', 'both_empty', 'not_in_production']
+      - name: cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['rollup_undecided', 'production_corrected', 'class_from_label_only', 'class_from_unsure_rule',
+                         'page_sources_differ', 'production_follows_label', 'structured_credit_mapping',
+                         'this_layer_lien_other_secured',
+                         'production_lien_needs_instrument_words', 'production_type_empty',
+                         'this_layer_type_not_in_production_set', 'equity_common_against_preferred_rollup',
+                         'production_real_estate', 'equity_against_fund_issuer_kind', 'fund_vehicle_from_page',
+                         'fund_vehicle_equity_keeps_equity_category', 'production_no_signal_fallback', 'old_wrong',
+                         'not_yet_explained']
+      - name: not_compared
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['excluded_quarter', 'one_side', 'no_production_row']
+    # Ceilings per fund, field and cause: var cmp_class_max in dbt_project.yml (the fund key lives there only). Both warn: above the
+    # recorded number, and any move from it.
+    data_tests:
+      - baseline_cmp_class_cause: {arguments: {direction: above}, name: baseline_cmp_class_above}
+      - baseline_cmp_class_cause: {arguments: {direction: moved}, name: baseline_cmp_class_moved}
+
+unit_tests:
+  - name: cmp_class_causes
+    description: >
+      One position per case, only the fields a case needs. Equal: e1 LOAN = LOAN; e2 FALSE POSITIVE: a category the roll-up maps to common
+      (equity_unspecified) whose value equals production's gets no cause. u1 rollup_undecided (value null, roll-up undecided); u2 FALSE
+      POSITIVE: an empty lien from the roll-up ('(empty)', not the undecided marker) on a fund-vehicle debt position is not rollup_undecided
+      (fund_vehicle_from_page: production's exposure is direct). c1 production_corrected (a correction states the type; production empty);
+      c2 the same without a correction: production_type_empty. lo1 class_from_label_only (the type, the deciding field, is label_only); lo2
+      FALSE POSITIVE: the category is label_only but the type row's deciding field is the type: not_yet_explained. us1
+      class_from_unsure_rule; us2 the same with a rule not on the unsure list: not_yet_explained (also a false positive of
+      equity_common_against_preferred_rollup: common_equity is not in the rolled-up set). ps1 page_sources_differ (held
+      cell_differs_from_heading on the type); ps2 FALSE POSITIVE: a held label_differs is not. s1 structured_credit_mapping. l1
+      this_layer_lien_other_secured. h1 production_lien_needs_instrument_words (lien from a heading, production empty); h2 FALSE POSITIVE:
+      the same lien from the cell: not_yet_explained. t1 this_layer_type_not_in_production_set (read type bond_or_note rolled up to empty);
+      t2 FALSE POSITIVE: no type read at all: not_yet_explained. q1 equity_common_against_preferred_rollup (warrant). re1
+      production_real_estate; re2 FALSE POSITIVE: another production class: not_yet_explained. f1 equity_against_fund_issuer_kind (default
+      issuer kind, production's exposure fund); f2 FALSE POSITIVE: production's asset category says fund but its exposure is direct:
+      not_yet_explained. fp1 fund_vehicle_from_page. fe1 fund_vehicle_equity_keeps_equity_category. ns1 production_no_signal_fallback; ns2
+      FALSE POSITIVE: the fallback value on this layer's side: not_yet_explained. o1 old_wrong on asset_category and asset_class (category
+      agree); o2 FALSE POSITIVE: the same with one page source: not_yet_explained; o3 FALSE POSITIVE: category refined and equal, a lien
+      differs: the lien is not old_wrong. n1 a position in an excluded quarter and n2 one on one side only: not_in_production, no cause. n3
+      empty_in_production gets a cause (not_yet_explained). b1 both_empty: no cause. lb1 production_follows_label (the label's line,
+      loan second_lien, rolls up to production's Second Lien; the cell says first lien); lb2 FALSE POSITIVE: the same label with production
+      Unsecured: not_yet_explained; lb3 FALSE POSITIVE: a states_no_class label line (it would roll up the position's own category with no
+      lien) is not read: not_yet_explained.
+    model: cmp_class
+    given:
+      - input: ref('int_class_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
+                 case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date, f as field, v as value,
+                 corr as correction_id
+          from (values
+            ('e1', 'asset_category', 'LOAN', null::varchar), ('e2', 'asset_category', 'EQUITY_COMMON', null),
+            ('u1', 'asset_class', null, null), ('u2', 'lien_position', '(empty)', null),
+            ('c1', 'instrument_type', 'Revolver', 'k1'), ('c2', 'instrument_type', 'Revolver', null),
+            ('lo1', 'instrument_type', 'Revolver', null), ('lo2', 'instrument_type', 'Revolver', null),
+            ('us1', 'asset_category', 'EQUITY_COMMON', null), ('us2', 'asset_category', 'EQUITY_COMMON', null),
+            ('ps1', 'instrument_type', 'Revolver', null), ('ps2', 'instrument_type', 'Revolver', null),
+            ('s1', 'asset_category', 'EQUITY_COMMON', null), ('l1', 'lien_position', '(empty)', null),
+            ('h1', 'lien_position', 'First Lien', null), ('h2', 'lien_position', 'First Lien', null),
+            ('t1', 'instrument_type', '(empty)', null), ('t2', 'instrument_type', '(empty)', null),
+            ('q1', 'asset_category', 'EQUITY_COMMON', null), ('re1', 'asset_class', 'PRIVATE_CREDIT', null),
+            ('re2', 'asset_class', 'PRIVATE_CREDIT', null), ('f1', 'exposure_type', 'DIRECT', null),
+            ('f2', 'asset_category', 'EQUITY_COMMON', null), ('fp1', 'exposure_type', 'FUND', null),
+            ('fe1', 'asset_category', 'EQUITY_COMMON', null), ('ns1', 'index_classification', 'COMMON_EQUITY', null),
+            ('ns2', 'index_classification', 'UNCLASSIFIED', null),
+            ('o1', 'asset_category', 'EQUITY_COMMON', null), ('o1', 'asset_class', 'PRIVATE_EQUITY', null),
+            ('o2', 'asset_category', 'EQUITY_COMMON', null), ('o2', 'asset_class', 'PRIVATE_EQUITY', null),
+            ('o3', 'asset_category', 'LOAN', null), ('o3', 'lien_position', 'First Lien', null),
+            ('n1', 'asset_category', 'LOAN', null), ('n2', 'asset_category', 'LOAN', null),
+            ('n3', 'index_classification', 'COMMON_EQUITY', null), ('b1', 'lien_position', '(empty)', null),
+            ('lb1', 'lien_position', 'First Lien', null), ('lb2', 'lien_position', 'First Lien', null),
+            ('lb3', 'lien_position', 'First Lien', null)
+          ) t(ctx, f, v, corr)
+      - input: ref('cmp_row_set')
+        format: sql
+        rows: |
+          select 'published' as basis, 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
+                 case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
+                 case when ctx = 'n2' then 'new_only' else 'both' end as side, null::varchar as production_context_id
+          from (values ('e1'), ('e2'), ('u1'), ('u2'), ('c1'), ('c2'), ('lo1'), ('lo2'), ('us1'), ('us2'), ('ps1'), ('ps2'), ('s1'),
+                       ('l1'), ('h1'), ('h2'), ('t1'), ('t2'), ('q1'), ('re1'), ('re2'), ('f1'), ('f2'), ('fp1'), ('fe1'), ('ns1'),
+                       ('ns2'), ('o1'), ('o2'), ('o3'), ('n1'), ('n2'), ('n3'), ('b1'), ('lb1'), ('lb2'), ('lb3')) t(ctx)
+      - input: ref('cmp_excluded_quarter')
+        format: sql
+        rows: |
+          select '2' as cik, date '2026-06-30' as report_date
+      - input: ref('fact_observation')
+        format: sql
+        rows: |
+          select 'A' as accession_number, ctx as src_context_id, true as is_published, ac as asset_category_as_read,
+                 lp as lien_position_as_read, it as instrument_type_as_read, acl as asset_class, ex as exposure_type,
+                 ix as index_classification
+          from (values
+            ('e1', 'LOAN', null::varchar, null::varchar, null::varchar, 'DIRECT', null::varchar),
+            ('e2', 'EQUITY_COMMON', null, null, null, 'DIRECT', null),
+            ('u1', null, null, null, 'PRIVATE_EQUITY', 'FUND', null),
+            ('u2', null, 'First Lien', null, null, 'DIRECT', null),
+            ('c1', null, null, '', null, 'DIRECT', null), ('c2', null, null, null, null, 'DIRECT', null),
+            ('lo1', null, null, 'Term Loan', null, 'DIRECT', null), ('lo2', null, null, 'Term Loan', null, 'DIRECT', null),
+            ('us1', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null), ('us2', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null),
+            ('ps1', null, null, 'Delayed Draw Term Loan', null, 'DIRECT', null),
+            ('ps2', null, null, 'Delayed Draw Term Loan', null, 'DIRECT', null),
+            ('s1', 'LOAN', null, null, null, 'DIRECT', null), ('l1', null, 'Unsecured', null, null, 'DIRECT', null),
+            ('h1', null, null, null, null, 'DIRECT', null), ('h2', null, null, null, null, 'DIRECT', null),
+            ('t1', null, null, 'Term Loan', null, 'DIRECT', null), ('t2', null, null, 'Revolver', null, 'DIRECT', null),
+            ('q1', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null),
+            ('re1', null, null, null, 'REAL_ESTATE', 'DIRECT', null), ('re2', null, null, null, 'PRIVATE_EQUITY', 'DIRECT', null),
+            ('f1', null, null, null, null, 'FUND', null), ('f2', 'FUND', null, null, null, 'DIRECT', null),
+            ('fp1', null, null, null, null, 'DIRECT', null), ('fe1', 'FUND', null, null, null, 'FUND', null),
+            ('ns1', null, null, null, null, 'DIRECT', 'UNCLASSIFIED'), ('ns2', null, null, null, null, 'DIRECT', 'COMMON_EQUITY'),
+            ('o1', 'LOAN', null, null, 'PRIVATE_CREDIT', 'DIRECT', null), ('o2', 'LOAN', null, null, 'PRIVATE_CREDIT', 'DIRECT', null),
+            ('o3', 'LOAN', 'Second Lien', null, null, 'DIRECT', null),
+            ('n1', 'LOAN', null, null, null, 'DIRECT', null), ('n2', 'LOAN', null, null, null, 'DIRECT', null),
+            ('n3', null, null, null, null, 'DIRECT', null), ('b1', null, null, null, null, 'DIRECT', null),
+            ('lb1', null, 'Second Lien', null, null, 'DIRECT', null), ('lb2', null, 'Unsecured', null, null, 'DIRECT', null),
+            ('lb3', null, 'Second Lien', null, null, 'DIRECT', null)
+          ) t(ctx, ac, lp, it, acl, ex, ix)
+      - input: ref('int_class_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, cat as category, cst as category_status, 'cell' as category_source,
+                 rl as category_rule_id, lien, 'one_source' as lien_status, it as instrument_type, its as instrument_type_status,
+                 case when ikf = 'page' then 'fund_vehicle' else 'company' end as issuer_kind_rollup, ikf as issuer_kind_from,
+                 rs as rollup_status
+          from (values
+            ('e1', 'loan', 'one_source', 'r_sure', 'first_lien', null::varchar, 'no_value', 'default', 'complete'),
+            ('e2', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('u1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'page', 'undecided'),
+            ('u2', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'page', 'complete'),
+            ('c1', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('c2', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('lo1', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'label_only', 'default', 'complete'),
+            ('lo2', 'loan', 'label_only', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('us1', 'common_equity', 'one_source', 'r_unsure', null, null, 'no_value', 'default', 'complete'),
+            ('us2', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('ps1', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'differ', 'default', 'complete'),
+            ('ps2', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('s1', 'structured_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('l1', 'debt_unspecified', 'one_source', 'r_sure', 'other_secured', null, 'no_value', 'default', 'complete'),
+            ('h1', 'debt_unspecified', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('h2', 'debt_unspecified', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('t1', 'debt_security', 'one_source', 'r_sure', 'unsecured', 'bond_or_note', 'one_source', 'default', 'complete'),
+            ('t2', 'debt_unspecified', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('q1', 'warrant', 'one_source', 'r_sure', null, 'warrant', 'one_source', 'default', 'complete'),
+            ('re1', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('re2', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('f1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('f2', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('fp1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'page', 'undecided'),
+            ('fe1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'page', 'undecided'),
+            ('ns1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('ns2', 'other', 'one_source', 'r_sure', null, 'other', 'one_source', 'default', 'complete'),
+            ('o1', 'equity_unspecified', 'agree', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('o2', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('o3', 'loan', 'refined', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('n1', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('n2', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('n3', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('b1', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('lb1', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('lb2', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
+            ('lb3', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete')
+          ) t(ctx, cat, cst, rl, lien, it, its, ikf, rs)
+      - input: ref('int_text_class_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, true as is_published, 'lien' as field, 'first_lien' as value, src as source,
+                 'one_source' as status, 'r_sure' as rule_id, lab as label_rule_id
+          from (values ('h1', 'heading', null::varchar), ('h2', 'cell', null), ('lb1', 'cell', 'r_lab'), ('lb2', 'cell', 'r_lab'),
+                       ('lb3', 'cell', 'r_nocls')) t(ctx, src, lab)
+      - input: ref('int_class_corrected_page')
+        format: sql
+        rows: |
+          select 'A' as accession, 'none' as context_id, 'lien' as field, 'x' as value, 'cell' as source, 'one_source' as status,
+                 'r_sure' as rule_id, null::varchar as label_rule_id
+          where false
+      - input: ref('int_class_rollup_resolved')
+        format: sql
+        rows: |
+          select cat as category, lien, it as read_instrument_type, ik as issuer_kind, ac as prod_asset_category, lp as prod_lien_position,
+                 pit as prod_instrument_type, acl as prod_asset_class, ex as prod_exposure_type, ix as prod_index_classification
+          from (values
+            ('loan', 'second_lien', '(empty)', 'company', 'LOAN', 'Second Lien', '(empty)', 'PRIVATE_CREDIT', 'DIRECT', 'DIRECT_LENDING'),
+            ('loan', '(empty)', '(empty)', 'company', 'LOAN', '(empty)', '(empty)', 'PRIVATE_CREDIT', 'DIRECT', 'DIRECT_LENDING')
+          ) t(cat, lien, it, ik, ac, lp, pit, acl, ex, ix)
+      - input: ref('int_text_class_held')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'instrument_type' as field, cn as constraint_name
+          from (values ('ps1', 'cell_differs_from_heading'), ('ps2', 'label_differs')) t(ctx, cn)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, 'printed ' || rid as text_printed, uo as unsure_other, cat as category, lien, null::varchar as instrument_type,
+                 snc as states_no_class
+          from (values ('r_sure', null::varchar, null::varchar, null::varchar, false), ('r_unsure', 'preferred_equity', null, null, false),
+                       ('r_lab', null, 'loan', 'second_lien', false), ('r_nocls', null, null, null, true)) t(rid, uo, cat, lien, snc)
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, fam as family
+          from (values ('loan', 'debt'), ('debt_security', 'debt'), ('debt_unspecified', 'debt'), ('structured_equity', 'structured'),
+                       ('common_equity', 'equity'), ('equity_unspecified', 'equity'), ('warrant', 'equity'), ('other', 'other')) t(v, fam)
+      - input: ref('cmp_class_cause_value')
+        format: sql
+        rows: |
+          select vs as value_set, sd as side, f as field, v as value
+          from (values
+            ('structured_family', 'family', '*', 'structured'),
+            ('lien_without_production_value', 'lien', '*', 'other_secured'),
+            ('equity_rolled_up_to_common', 'category', '*', 'equity_unspecified'), ('equity_rolled_up_to_common', 'category', '*', 'warrant'),
+            ('production_preferred', 'production', 'asset_category', 'EQUITY_PREFERRED'),
+            ('production_real_estate', 'production', 'asset_class', 'REAL_ESTATE'),
+            ('production_fund', 'production', 'exposure_type', 'FUND'), ('production_fund', 'production', 'asset_category', 'FUND'),
+            ('production_no_signal', 'production', 'index_classification', 'UNCLASSIFIED')
+          ) t(vs, sd, f, v)
+    expect:
+      rows:
+        - {context_id: e1, field: asset_category, result: equal, cause: null}
+        - {context_id: e2, field: asset_category, result: equal, cause: null}
+        - {context_id: u1, field: asset_class, result: empty_here, cause: rollup_undecided}
+        - {context_id: u2, field: lien_position, result: empty_here, cause: fund_vehicle_from_page}
+        - {context_id: c1, field: instrument_type, result: empty_in_production, cause: production_corrected}
+        - {context_id: c2, field: instrument_type, result: empty_in_production, cause: production_type_empty}
+        - {context_id: lo1, field: instrument_type, result: differ, cause: class_from_label_only}
+        - {context_id: lo2, field: instrument_type, result: differ, cause: not_yet_explained}
+        - {context_id: us1, field: asset_category, result: differ, cause: class_from_unsure_rule}
+        - {context_id: us2, field: asset_category, result: differ, cause: not_yet_explained}
+        - {context_id: ps1, field: instrument_type, result: differ, cause: page_sources_differ}
+        - {context_id: ps2, field: instrument_type, result: differ, cause: not_yet_explained}
+        - {context_id: s1, field: asset_category, result: differ, cause: structured_credit_mapping}
+        - {context_id: l1, field: lien_position, result: empty_here, cause: this_layer_lien_other_secured}
+        - {context_id: h1, field: lien_position, result: empty_in_production, cause: production_lien_needs_instrument_words}
+        - {context_id: h2, field: lien_position, result: empty_in_production, cause: not_yet_explained}
+        - {context_id: t1, field: instrument_type, result: empty_here, cause: this_layer_type_not_in_production_set}
+        - {context_id: t2, field: instrument_type, result: empty_here, cause: not_yet_explained}
+        - {context_id: q1, field: asset_category, result: differ, cause: equity_common_against_preferred_rollup}
+        - {context_id: re1, field: asset_class, result: differ, cause: production_real_estate}
+        - {context_id: re2, field: asset_class, result: differ, cause: not_yet_explained}
+        - {context_id: f1, field: exposure_type, result: differ, cause: equity_against_fund_issuer_kind}
+        - {context_id: f2, field: asset_category, result: differ, cause: not_yet_explained}
+        - {context_id: fp1, field: exposure_type, result: differ, cause: fund_vehicle_from_page}
+        - {context_id: fe1, field: asset_category, result: differ, cause: fund_vehicle_equity_keeps_equity_category}
+        - {context_id: ns1, field: index_classification, result: differ, cause: production_no_signal_fallback}
+        - {context_id: ns2, field: index_classification, result: differ, cause: not_yet_explained}
+        - {context_id: o1, field: asset_category, result: differ, cause: old_wrong}
+        - {context_id: o1, field: asset_class, result: differ, cause: old_wrong}
+        - {context_id: o2, field: asset_category, result: differ, cause: not_yet_explained}
+        - {context_id: o2, field: asset_class, result: differ, cause: not_yet_explained}
+        - {context_id: o3, field: asset_category, result: equal, cause: null}
+        - {context_id: o3, field: lien_position, result: differ, cause: not_yet_explained}
+        - {context_id: n1, field: asset_category, result: not_in_production, cause: null}
+        - {context_id: n2, field: asset_category, result: not_in_production, cause: null}
+        - {context_id: n3, field: index_classification, result: empty_in_production, cause: not_yet_explained}
+        - {context_id: b1, field: lien_position, result: both_empty, cause: null}
+        - {context_id: lb1, field: lien_position, result: differ, cause: production_follows_label}
+        - {context_id: lb2, field: lien_position, result: differ, cause: not_yet_explained}
+        - {context_id: lb3, field: lien_position, result: differ, cause: not_yet_explained}
