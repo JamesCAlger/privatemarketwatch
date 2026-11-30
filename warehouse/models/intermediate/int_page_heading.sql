@@ -9,8 +9,9 @@
 -- Totals slice T4 (2026-11-30), defect 2: a row that carries facts is also a heading row (heading_with_facts true) when
 -- exactly one of its non-empty cells is text (macro page_cell_shape; the other cells are numbers, percents, marks or
 -- empty markers), every fact placed on it is on a context of role aggregate or is nil (prints no value), none is on a
--- position context, its text is not a "Total" label (seed role_pattern r4_total), and the next row of its table with a
--- non-empty cell carries a fact of a position context. text and col_start are then the text cell's. Such a row is a
+-- position context, its text is not a "Total" label (seed role_pattern r4_total), it is not a position's printed row
+-- (int_page_position one_row; fix round 1), and the next row of its table with a non-empty cell carries a fact of a
+-- position context. text and col_start are then the text cell's. Such a row is a
 -- heading that opens the block below it; where it carries an aggregate's fair value it is also a printed total row
 -- (int_page_heading_total), which closes only headings above it (int_page_heading_close).
 -- col_start, text: the one cell's true first column and text (macro page_text).
@@ -117,9 +118,12 @@ with header_table as (
     select
         d.*
         , d.row_fact_count > 0 and d.text_cells = 1 and d.quiet and not d.has_position_fact and d.next_has_position_fact
-            and not regexp_matches(lower(d.label_text), tp.pattern) as heading_with_facts
+            and not regexp_matches(lower(d.label_text), tp.pattern)
+            -- fix round 1 (review minor 2): never a position's own printed row
+            and pr.row_index is null as heading_with_facts
     from with_facts d
     cross join total_pattern tp
+    left join position_row pr on pr.accession = d.accession and pr.row_index = d.row_index
 )
 
 , kinded as (

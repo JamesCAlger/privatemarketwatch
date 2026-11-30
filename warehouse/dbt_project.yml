@@ -181,9 +181,7 @@ vars:
     '0001287750': {no_fit: 35}
     '0001803498': {no_fit: 1}
     '0001812554': {no_fit: 5}
-    # Totals slice T4 (2026-11-30): head_not_cut 80 -> 82, total 285 -> 287: the two positions of N9 (an issuer subtotal tagged on
-    # the industry axis closes the industry section; scripts/totals/q_t4_13_label_read_moves.sql).
-    '0001837532': {head_not_cut: 82, head_not_cut_page_row_after_corrections: 50, head_brand_not_found: 94, no_fit: 10, part_spans_decoration: 5}
+    '0001837532': {head_not_cut: 80, head_not_cut_page_row_after_corrections: 50, head_brand_not_found: 94, no_fit: 10, part_spans_decoration: 5}
     '0001838126': {no_fit: 5}
   # Text slice L task L7 (2026-11-28): the name flags N6 to N10, failures per fund over all quarters (scripts/text/q_l7_constraint_by_fund.sql),
   # tested by tests/baseline_int_text_name_flags_within_ceiling.sql. A flag blocks nothing and changes no value; a ceiling is the measured
@@ -223,10 +221,7 @@ vars:
       '0001287750': 0
       '0001803498': 0
       '0001812554': 0
-      # Totals slice T4 (2026-11-30): 180 -> 182. Two positions of one 2025 filing lose their industry heading: the filer
-      # tags an issuer subtotal on the industry axis (member NARSMember), so it closes the industry section (defect 1,
-      # kind_level). The label head is then not cut. scripts/totals/q_t4_13_label_read_moves.sql, q_t4_18_row_detail.sql.
-      '0001837532': 182
+      '0001837532': 180
       '0001838126': 0
     N10_issuer_text_clean:
       '0001287750': 0
@@ -478,12 +473,9 @@ vars:
     '0001812554':
       issuer: {convention: 95, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 9, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 5, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 1, old_wrong: 5, production_corrected: 1, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 1, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 0, production_keeps_row_number_or_marker: 986, warehouse_from_correction: 0}
-    # Totals slice T4 (2026-11-30): instrument production_instrument_keeps_label_tail 164 -> 166 and production_instrument_keeps_rate_text
-    # 6837 -> 6835, the two positions whose label head
-    # is no longer cut (an issuer subtotal tagged on the industry axis closes their industry section; baseline totals, section T4).
     '0001837532':
       issuer: {convention: 56, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 3, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 47, production_keeps_label: 10, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
-      instrument_text: {convention: 13, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 3, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 166, production_instrument_keeps_rate_text: 6835, production_keeps_heading_text: 0, production_keeps_label: 3, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
+      instrument_text: {convention: 13, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 3, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 0, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 164, production_instrument_keeps_rate_text: 6837, production_keeps_heading_text: 0, production_keeps_label: 3, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
     '0001838126':
       issuer: {convention: 129, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 0, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 4, production_keeps_row_number_or_marker: 0, warehouse_from_correction: 0}
       instrument_text: {convention: 1, empty_in_production: 0, warehouse_whole_label_no_page_row: 0, not_yet_explained: 0, old_wrong: 0, production_corrected: 0, production_cuts_where_page_rule_refuses: 37, production_instrument_is_withheld_label: 9, production_instrument_keeps_label_tail: 0, production_instrument_keeps_rate_text: 0, production_keeps_heading_text: 0, production_keeps_label: 1, production_keeps_row_number_or_marker: 44, warehouse_from_correction: 0}
@@ -603,11 +595,12 @@ vars:
     int_page_total_row_context_not_aggregate: 48
     # several fair-value contexts on one printed row: 0 measured; kept at 0 so the first one is looked at.
     int_page_total_row_several_contexts: 0
-    # Totals slice T4 (2026-11-30, scripts/totals/q_t4_6_close_counts.sql, q_t4_7_heading_counts.sql). Printed total rows
-    # that close no heading: 8,834 (Ares 5,849: issuer subtotals with no issuer heading; BCRED 1,256, HPS 738: unlabelled
+    # Totals slice T4 (2026-11-30, fix round 1 version 4; scripts/totals/q_t4_6_close_counts.sql). Printed total rows that
+    # close no heading: 8,693 (Ares 5,795: issuer subtotals with no issuer heading; BCRED 1,203, HPS 704: unlabelled
     # industry subtotals whose members name no heading, affiliation totals whose words differ from the heading's; Apollo
-    # 875: 869 label and sum aggregates of 2023 to 2025; Blue Owl 116: class totals whose words differ). A count.
-    int_page_heading_close_unmatched: 8834
+    # 875: 869 label and sum aggregates of 2023 to 2025; Blue Owl 116: class totals whose words differ). Version 3 was 8,834.
+    # A count.
+    int_page_heading_close_unmatched: 8693
     # Heading rows that carry facts (defect 2): 5, one fund, one filing (2025-03-31), all with nil facts only.
     int_page_heading_with_facts: 5
     # cmp_row_set one-sided rows, one ceiling per basis and cause (tests/generic/baseline_cmp_cause.sql), measured
@@ -823,8 +816,7 @@ vars:
     int_label_head_cut_over_cut: 6
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund and reason: label_unparsed_max).
     # Final fix wave: on the published basis after corrections, 235 -> 285 (+50 positions with no printed row, see label_unparsed_max).
-    # Totals slice T4: 285 -> 287 (two head_not_cut, see label_unparsed_max).
-    int_label_unparsed: 287
+    int_label_unparsed: 285
     # Final fix wave (ruling 34): positions a correction made published, with no printed row, whose issuer is the whole label
     # (tests/baseline_int_name_corrected_whole_label_no_page_row.sql). Measured 50 (one fund, 28 labels, 2023-03-31 to 2026-06-30). An owner
     # question: publish the whole label, or leave the name empty until that fund's rule reads the label.
