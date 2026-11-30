@@ -12,9 +12,10 @@
 --      ALL hold: it carries the investment fair value read through seed concept_map (int_context_feature
 --      fair_value_source 'standard'; a filer concept does not count), its instant is the filing's period end, and every
 --      dimension on it is on an axis of seed aggregate_axis whose kind is class, industry, affiliation or issuer (matched
---      on the axis local name, any prefix). A context with no dimension at all qualifies when the seed has a row of kind
+--      on the axis local name under the prefix us-gaap or us-gaap-supplement, macro aggregate_axis_standard_prefix;
+--      totals slice T2: a filer-extension axis with the same local name does not qualify). A context with no dimension at all qualifies when the seed has a row of kind
 --      none (the fund total). Rows of kind excluded name axes kept out on purpose, with the reason. The seed is the only
---      place these axes are named. Every other context rule 1 catches stays not_schedule. Two fair-value facts with
+--      place these axes are named for rule 10 (seed role_pattern also names the affiliation axis, for rule 8). Every other context rule 1 catches stays not_schedule. Two fair-value facts with
 --      different numbers do not stop it (controller ruling R0b): the row is aggregate, the value is not decided here.
 --   2  the instant is not the filing's period end (an earlier instant, or a duration context) -> comparative
 --   3  no fair value -> not_schedule. Fair-value facts that carry two different numbers -> unresolved.
@@ -62,6 +63,7 @@ with filing as (
     select m.accession, m.context_id, string_agg(distinct a.kind, '+' order by a.kind) as kinds
     from {{ ref('stg_filed_context_member') }} m
     left join aggregate_axis a on a.axis = regexp_replace(m.axis, '^.*:', '')
+        and {{ aggregate_axis_standard_prefix('m.axis') }}
     group by 1, 2
     having bool_and(a.axis is not null)
 )

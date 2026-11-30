@@ -110,11 +110,15 @@ seeds:
     description: >
       Totals slice T1 (2026-11-30): the axes on which a context with no investment identifier member is a filer's
       tagged total (row role rule 10, int_role_structure), and the axes kept out on purpose. One row per axis local name
-      (any prefix: filers use us-gaap and us-gaap-supplement for the same axis). kind class, industry, affiliation or
+      (filers use us-gaap and us-gaap-supplement for the same axis). kind class, industry, affiliation or
       issuer: a context whose every dimension is on such axes is aggregate. kind none: the row for a context with no
       dimension at all (the fund total); its axis text matches no filed axis. kind excluded: measured on the five funds
       and kept not_schedule, the reason says why (scripts/totals/q_t1_1_axes.sql). An axis not listed counts as
-      excluded. The only place these axes are named (pytests/test_no_aggregate_axis_literals.py). No fund appears here.
+      excluded. The only place these axes are named in SQL (pytests/test_no_aggregate_axis_literals.py); but
+      seeds/role_pattern.csv also names the issuer affiliation axis (pattern r8_affiliation_axis, the rule 8 cash
+      companion axis), so this seed is not the only seed that names that axis. Totals slice T2: an axis qualifies only
+      under the prefix us-gaap or us-gaap-supplement (macro aggregate_axis_standard_prefix); a filer-extension axis with
+      the same local name does not. No fund appears here.
     columns:
       - name: axis
         data_tests:

@@ -2292,7 +2292,8 @@ unit_tests:
       allowed and one excluded axis (class plus hierarchy level); n3 a class total at a comparative date; n4 a class
       context without the fair-value fact (cost only); n5 a class context whose fair value comes from a filer concept
       (not the concept_map one); n6 an axis the seed does not list; n7 a cash axis beside an industry axis (not a cash
-      context, so rule 1, and the cash axis is not in the seed). An identifier context with a class axis goes on (i1). A
+      context, so rule 1, and the cash axis is not in the seed). n8 (totals slice T2) a filer-extension axis with the local name of a
+      seed axis (x: prefix): the match is on the prefixes us-gaap and us-gaap-supplement only. An identifier context with a class axis goes on (i1). A
       cash context (cash axis alone) goes on as before (c1).
     model: int_role_structure
     given:
@@ -2322,6 +2323,7 @@ unit_tests:
           - {accession: A, context_id: n6, axis: "srt:RangeAxis", member: "srt:MaximumMember"}
           - {accession: A, context_id: n7, axis: "us-gaap:CashAndCashEquivalentsAxis", member: "x:MoneyFundMember"}
           - {accession: A, context_id: n7, axis: "us-gaap:EquitySecuritiesByIndustryAxis", member: "x:SoftwareMember"}
+          - {accession: A, context_id: n8, axis: "x:InvestmentTypeAxis", member: "x:FirstLienMember"}
           - {accession: A, context_id: i1, axis: "us-gaap:InvestmentIdentifierAxis", member: "Acme | First lien"}
           - {accession: A, context_id: i1, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
           - {accession: A, context_id: c1, axis: "us-gaap:CashAndCashEquivalentsAxis", member: "x:MoneyFundMember"}
@@ -2341,6 +2343,7 @@ unit_tests:
           - {accession: A, context_id: n5, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: fc_fv}
           - {accession: A, context_id: n6, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
           - {accession: A, context_id: n7, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n8, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
           - {accession: A, context_id: i1, has_identifier_member: true, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
           - {accession: A, context_id: c1, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
       - input: ref('role_pattern')
@@ -2370,6 +2373,7 @@ unit_tests:
         - {context_id: n5, role: not_schedule, role_rule: 1}
         - {context_id: n6, role: not_schedule, role_rule: 1}
         - {context_id: n7, role: not_schedule, role_rule: 1}
+        - {context_id: n8, role: not_schedule, role_rule: 1}
         - {context_id: i1, role: null, role_rule: null}
         - {context_id: c1, role: null, role_rule: null}
 
