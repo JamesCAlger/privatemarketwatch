@@ -13,6 +13,8 @@
         , any_value(source) filter (where field = 'category') as category_source
         , any_value(grade) filter (where field = 'category') as category_grade
         , any_value(rule_id) filter (where field = 'category') as category_rule_id
+        -- owner ruling of 2026-11-30 (HANDOFF ruling 56): the ownership category the read's fund-vehicle step replaced, else null
+        , any_value(fund_vehicle_step_from) filter (where field = 'category') as category_fund_vehicle_step_from
         , any_value(value) filter (where field = 'lien') as lien
         , any_value(status) filter (where field = 'lien') as lien_status
         , any_value(value) filter (where field = 'instrument_type') as instrument_type

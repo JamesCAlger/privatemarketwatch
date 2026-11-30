@@ -10,7 +10,8 @@
 -- int_correction_class. The read side models (int_text_class_*) have no path to it.
 -- Columns: those of int_class_position_read, with issuer_kind and issuer_kind_rollup after the correction, issuer_kind_from page | label |
 -- default | correction, issuer_kind_correction_id (the applied correction, else null), and the roll-up fields looked up with the issuer kind
--- used. A roll-up is a mapping of the read; it is as good as the read and the mapping rows. Agreement with production is task C11.
+-- used. The read's fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56) fires on a PAGE-stated fund vehicle only: an applied
+-- issuer-kind correction does not turn an equity category into fund_interest here. A roll-up is a mapping of the read; it is as good as the read and the mapping rows. Agreement with production is task C11.
 with corr as (
     select accession, context_id, min(correction_id) as correction_id, min(value_after) as issuer_kind
     from {{ ref('int_correction_class') }}
@@ -21,7 +22,7 @@ with corr as (
 , base as (
     select
         p.accession, p.context_id, p.cik, p.report_date, p.is_cash, p.read_by
-        , p.category, p.category_status, p.category_source, p.category_grade, p.category_rule_id
+        , p.category, p.category_status, p.category_source, p.category_grade, p.category_rule_id, p.category_fund_vehicle_step_from
         , p.lien, p.lien_status, p.instrument_type, p.instrument_type_status
         , coalesce(c.issuer_kind, p.issuer_kind) as issuer_kind
         , coalesce(c.issuer_kind, p.issuer_kind_rollup) as issuer_kind_rollup

@@ -13,6 +13,8 @@
 --                      none            neither (a gap: test int_class_position_has_category counts it as a position with no category)
 --   category, lien, instrument_type, issuer_kind  the published values (macro class_text_read); *_status, *_source, *_grade, *_rule_id of
 --                      category; lien_status, instrument_type_status
+--   category_fund_vehicle_step_from  owner ruling of 2026-11-30 (HANDOFF ruling 56): the ownership category the read's fund-vehicle step
+--                      replaced with fund_interest (macro class_text_read), else null
 --   issuer_kind_rollup the issuer kind the roll-up is looked up with: fund_vehicle where a text states it, else company
 --   issuer_kind_from   page | label (label_only, ruling 16) | default (company is never read from a text; it is the default, ruling 11)
 --   prod_asset_category .. prod_index_classification, rollup_status  from int_class_rollup_resolved on (category, lien, instrument_type,
@@ -51,6 +53,7 @@ select
     , w.category_source
     , w.category_grade
     , w.category_rule_id
+    , w.category_fund_vehicle_step_from
     , w.lien
     , w.lien_status
     , w.instrument_type

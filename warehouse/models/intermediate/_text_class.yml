@@ -52,8 +52,14 @@ models:
           - accepted_values:
               arguments:
                 values: ['cell', 'heading', 'role', 'label']
+      - name: fund_vehicle_step_from
+        description: >
+          Owner ruling of 2026-11-30 (HANDOFF ruling 56): on a category row where the fund-vehicle step published fund_interest, the
+          ownership category the page sources gave (equity_unspecified, common_equity, preferred_equity); null elsewhere.
       - name: grade
-        description: checked (status agree), untested (refined, one_source, differ, role); null where there is no value.
+        description: >
+          checked (status agree and no fund-vehicle step), untested (refined, one_source, differ, role, and a category the fund-vehicle
+          step set); null where there is no value.
         data_tests:
           - accepted_values:
               arguments:
@@ -380,7 +386,12 @@ unit_tests:
       changes nothing: the instrument text decides; p11 a heading with no rule (Capital Markets, an industry) gives nothing; p12 a label
       that refines the page value (page debt_unspecified, label loan) is not a label_differs; p15 a label that contradicts the page is
       not published; p16 a compatible farther heading is not superseded; p17 a label equal to a held cell is not held twice. p14 an
-      unpublished position has no rows.
+      unpublished position has no rows. Owner ruling of 2026-11-30 (HANDOFF ruling 56), the fund-vehicle step: p22 an industry heading
+      states fund_vehicle, the cell equity_unspecified: fund_interest (fund_vehicle_step_from equity_unspecified), and the label's
+      common_equity is compared through the same step (agree); p23 heading Equity, cell Common Stock (refined) under a farther fund
+      heading: fund_interest from common_equity; p24 heading and cell agree on equity under a fund heading: fund_interest, grade untested
+      (not checked: no page source states fund_interest). FALSE POSITIVES: p7 a debt claim (Term Loan) under a fund heading stays loan;
+      p25 a fund vehicle stated by the LABEL only (Vehicle Units) does not fire the step: the category stays equity_unspecified.
     model: int_text_class_read
     given:
       - input: ref('page_name_mark_pattern')
@@ -390,10 +401,12 @@ unit_tests:
       - input: ref('class_category')
         format: sql
         rows: |
-          select v as value, p as parent, t as takes_lien
-          from (values ('loan', 'debt_unspecified', true), ('debt_unspecified', null, true), ('structured_unspecified', null, false),
-                       ('equity_unspecified', null, false), ('common_equity', 'equity_unspecified', false),
-                       ('preferred_equity', 'equity_unspecified', false), ('cash', null, false)) t(v, p, t)
+          select v as value, p as parent, t as takes_lien, fv as fund_vehicle_category
+          from (values ('loan', 'debt_unspecified', true, null), ('debt_unspecified', null, true, null),
+                       ('structured_unspecified', null, false, null), ('equity_unspecified', null, false, 'fund_interest'),
+                       ('common_equity', 'equity_unspecified', false, 'fund_interest'),
+                       ('preferred_equity', 'equity_unspecified', false, 'fund_interest'), ('fund_interest', null, false, null),
+                       ('cash', null, false, null)) t(v, p, t, fv)
       - input: ref('int_source_row')
         format: sql
         rows: |
@@ -402,7 +415,8 @@ unit_tests:
                        ('p6', true, true), ('p7', true, false), ('p8', true, false), ('p9', true, false), ('p10', true, false),
                        ('p11', true, false), ('p12', true, false), ('p13', true, false), ('p14', false, false), ('p15', true, false),
                        ('p16', true, false), ('p17', true, false), ('p18', true, false), ('p19', true, false), ('p20', true, true),
-                       ('p21', true, false)) t(ctx, pub, cash)
+                       ('p21', true, false), ('p22', true, false), ('p23', true, false), ('p24', true, false),
+                       ('p25', true, false)) t(ctx, pub, cash)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
@@ -413,7 +427,9 @@ unit_tests:
                        ('p11', 'instrument_text', 'Term Loan'), ('p13', 'instrument_text', 'Senior Debt'),
                        ('p14', 'instrument_text', 'Term Loan'), ('p15', 'instrument_text', 'Equity Interest'),
                        ('p17', 'instrument_text', 'Term Loan'), ('p18', 'instrument_text', 'Senior Debt'),
-                       ('p20', 'instrument_text', 'Term Loan')) t(ctx, part, v)
+                       ('p20', 'instrument_text', 'Term Loan'), ('p22', 'instrument_text', 'Equity Interest'),
+                       ('p23', 'instrument_text', 'Common Stock'), ('p24', 'instrument_text', 'Equity Interest'),
+                       ('p25', 'instrument_text', 'Equity Interest')) t(ctx, part, v)
       - input: ref('int_position_heading')
         format: sql
         rows: |
@@ -423,13 +439,14 @@ unit_tests:
                        ('p9', 1, 2, 'Equity'), ('p9', 2, 40, 'First Lien Debt'), ('p11', 1, 1, 'Capital Markets'),
                        ('p12', 1, 1, 'First Lien Debt'), ('p13', 1, 1, 'Debt'), ('p14', 1, 1, 'Equity'),
                        ('p16', 1, 2, 'Debt'), ('p16', 2, 30, 'First Lien Debt'), ('p17', 1, 1, 'Equity'), ('p18', 1, 1, 'Loans'),
-                       ('p19', 1, 1, 'Revolvers')) t(ctx, rk, d, txt)
+                       ('p19', 1, 1, 'Revolvers'), ('p22', 1, 1, 'Investment Funds'), ('p23', 1, 1, 'Equity'),
+                       ('p23', 2, 5, 'Investment Funds'), ('p24', 1, 1, 'Equity'), ('p24', 2, 5, 'Investment Funds')) t(ctx, rk, d, txt)
       - input: ref('int_label_part')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, 'instrument_text' as part, txt as text
           from (values ('p1', 'Term Loan'), ('p8', 'Common Stock'), ('p12', 'Term Loan'), ('p15', 'Term Loan'), ('p17', 'Term Loan'),
-                       ('p21', 'First Lien Loan')) t(ctx, txt)
+                       ('p21', 'First Lien Loan'), ('p22', 'Common Stock'), ('p25', 'Vehicle Units')) t(ctx, txt)
       - input: ref('int_class_text_rule')
         format: sql
         rows: |
@@ -450,90 +467,107 @@ unit_tests:
             ('c4', 'instrument_text', 'senior debt', 'debt_unspecified', null, null, null, null::varchar[]),
             ('c5', 'instrument_text', 'preferred apartment communities', 'preferred_equity', null, 'shares', null, null::varchar[]),
             ('c6', 'instrument_text', 'equity interest', 'equity_unspecified', null, null, null, null::varchar[]),
-            ('c7', 'instrument_text', 'first lien loan', 'loan', 'first_lien', null, null, null::varchar[])
+            ('c7', 'instrument_text', 'first lien loan', 'loan', 'first_lien', null, null, null::varchar[]),
+            ('c8', 'instrument_text', 'vehicle units', 'equity_unspecified', null, 'units', 'fund_vehicle', null::varchar[])
           ) t(rid, src, k, cat, li, ty, ik, cond)
     expect:
       rows:
-        - {context_id: p1, field: category, value: loan, status: refined, source: cell, grade: untested, label_check: agree, held_summary: null}
-        - {context_id: p1, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p1, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null}
-        - {context_id: p1, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p2, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: null, held_summary: 'cell_differs_from_heading:loan'}
-        - {context_id: p2, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p2, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p2, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p3, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p3, field: lien, value: second_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p3, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p3, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p4, field: category, value: structured_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p4, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p4, field: instrument_type, value: clo_tranche, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p4, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p5, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p5, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p5, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p5, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p6, field: category, value: cash, status: one_source, source: role, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p6, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p6, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p6, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p7, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p7, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p7, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p7, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p8, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:common_equity'}
-        - {context_id: p8, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p8, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:shares'}
-        - {context_id: p8, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p9, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: 'superseded_section_heading:debt_unspecified'}
-        - {context_id: p9, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p9, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p9, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p10, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p10, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p10, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p10, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p11, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p11, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p11, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p11, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p12, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: refines, held_summary: null}
-        - {context_id: p12, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p12, field: instrument_type, value: term_loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p12, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p13, field: category, value: debt_unspecified, status: agree, source: heading, grade: checked, label_check: null, held_summary: null}
-        - {context_id: p13, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p13, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p13, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p15, field: category, value: equity_unspecified, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:loan'}
-        - {context_id: p15, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p15, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: 'label_contradicts_page:term_loan'}
-        - {context_id: p15, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p16, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p16, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p16, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p16, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p17, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: agrees_with_other_source, held_summary: 'cell_differs_from_heading:loan'}
-        - {context_id: p17, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p17, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null}
-        - {context_id: p17, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p18, field: category, value: loan, status: refined, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p18, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p18, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p18, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p19, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p19, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p19, field: instrument_type, value: revolver, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p19, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p20, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: 'cash_text_differs:cash'}
-        - {context_id: p20, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p20, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p20, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p21, field: category, value: loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p21, field: lien, value: first_lien, status: label_only, source: label, grade: untested, label_check: null, held_summary: null}
-        - {context_id: p21, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
-        - {context_id: p21, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null}
+        - {context_id: p1, field: category, value: loan, status: refined, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: null, held_summary: 'cell_differs_from_heading:loan', fund_vehicle_step_from: null}
+        - {context_id: p2, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: lien, value: second_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: category, value: structured_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: instrument_type, value: clo_tranche, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: category, value: cash, status: one_source, source: role, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p8, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:common_equity', fund_vehicle_step_from: null}
+        - {context_id: p8, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p8, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:shares', fund_vehicle_step_from: null}
+        - {context_id: p8, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: 'superseded_section_heading:debt_unspecified', fund_vehicle_step_from: null}
+        - {context_id: p9, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: refines, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: instrument_type, value: term_loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: category, value: debt_unspecified, status: agree, source: heading, grade: checked, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p15, field: category, value: equity_unspecified, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:loan', fund_vehicle_step_from: null}
+        - {context_id: p15, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p15, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: 'label_contradicts_page:term_loan', fund_vehicle_step_from: null}
+        - {context_id: p15, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: agrees_with_other_source, held_summary: 'cell_differs_from_heading:loan', fund_vehicle_step_from: null}
+        - {context_id: p17, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: category, value: loan, status: refined, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: instrument_type, value: revolver, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: 'cash_text_differs:cash', fund_vehicle_step_from: null}
+        - {context_id: p20, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: category, value: loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: lien, value: first_lien, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: category, value: fund_interest, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: equity_unspecified}
+        - {context_id: p22, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: instrument_type, value: shares, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: category, value: fund_interest, status: refined, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: common_equity}
+        - {context_id: p23, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: instrument_type, value: shares, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: category, value: fund_interest, status: agree, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: equity_unspecified}
+        - {context_id: p24, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: category, value: equity_unspecified, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: instrument_type, value: units, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: issuer_kind, value: fund_vehicle, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
 
   - name: int_class_corrected_heading_rule_cases
     description: >

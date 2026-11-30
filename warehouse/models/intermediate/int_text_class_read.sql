@@ -30,6 +30,9 @@
 --   superseded          (category row) farther headings whose category conflicts with the nearest category heading: superseded sections
 --                       that give no field (ruling 18), listed as superseded_section_heading
 --   label_blocked       the label states the field, no page source does, and the guard blocked it (held: label_contradicts_page)
+--   fund_vehicle_step_from  (category row) owner ruling of 2026-11-30 (HANDOFF ruling 56): a page source states the issuer kind
+--                       fund_vehicle and the decided category is an ownership category (seed class_category.fund_vehicle_category):
+--                       value is fund_interest and this column holds the category the page sources gave; grade untested; null elsewhere
 --   held                the values held beside the field (constraint_name, held_value, held_source, held_rule_id, held_rule_key,
 --                       against_rule_key); int_text_class_held unnests it
 --   is_published, is_cash   true on every row / the row's cash flag

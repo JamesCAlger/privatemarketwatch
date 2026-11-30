@@ -1648,7 +1648,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "An industry-level heading that names joint ventures: it states the kind of issuer (ruling 11), no category; the LLC interests under it keep their own (the same answer as 'Investment funds & vehicles')."
+        "note": "An industry-level heading that names joint ventures: it states the kind of issuer (ruling 11), no category; the LLC interests under it keep their own (the same answer as 'Investment funds & vehicles'). The read turns an equity category under it into fund_interest (owner 2026-11-30, ruling 56)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -1677,14 +1677,14 @@
         "source": "heading",
         "text": "non-controlled/affiliated-delayeddrawdebtcommitments",
         "text_printed": "Non-controlled/affiliated - delayed draw debt commitments",
-        "category": "debt_unspecified",
+        "category": "loan",
         "lien": "",
         "instrument_type": "delayed_draw",
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "The heading states the form; the cell leads for type (owner answer 1)."
+        "note": "The heading states the form; the cell leads for type (owner answer 1). Category loan: ruling 53, the controller's extension of the owner's 2026-11-30 answer on revolvers to delayed draws (was debt_unspecified, ruling 12)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -1713,14 +1713,14 @@
         "source": "heading",
         "text": "non-controlled/affiliated-revolvingdebtcommitments",
         "text_printed": "Non-controlled/affiliated - revolving debt commitments",
-        "category": "debt_unspecified",
+        "category": "loan",
         "lien": "",
         "instrument_type": "revolver",
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "Says debt and revolving, not loan (ruling 12: one form, one answer); the cell leads for type."
+        "note": "Says debt and revolving. Owner 2026-11-30 (ruling 53): a revolver is a loan (was debt_unspecified, ruling 12). The cell leads for type."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -1749,14 +1749,14 @@
         "source": "heading",
         "text": "non-controlled/non-affiliated-delayeddrawdebtcommitments",
         "text_printed": "Non-controlled/non-affiliated - delayed draw debt commitments",
-        "category": "debt_unspecified",
+        "category": "loan",
         "lien": "",
         "instrument_type": "delayed_draw",
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "The heading states the form; the cell leads for type."
+        "note": "The heading states the form; the cell leads for type. Category loan: ruling 53, the controller's extension of the owner's 2026-11-30 answer on revolvers to delayed draws (was debt_unspecified, ruling 12)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -1785,14 +1785,14 @@
         "source": "heading",
         "text": "non-controlled/non-affiliated-revolvingdebtcommitments",
         "text_printed": "Non-controlled/non-affiliated - revolving debt commitments",
-        "category": "debt_unspecified",
+        "category": "loan",
         "lien": "",
         "instrument_type": "revolver",
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "Says debt and revolving, not loan (ruling 12: one form, one answer); the cell leads for type."
+        "note": "Says debt and revolving. Owner 2026-11-30 (ruling 53): a revolver is a loan (was debt_unspecified, ruling 12). The cell leads for type."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -2476,7 +2476,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "LLC interest: category as printed (ruling 1). Under this fund's \"Joint ventures\" heading the heading states only the issuer kind fund_vehicle (ruling 11), not the category fund_interest, so the position stays equity (corrected in the final fix wave; the note said the heading gives fund_interest)."
+        "note": "LLC interest: category as printed (ruling 1). Under this fund's \"Joint ventures\" heading the heading states only the issuer kind fund_vehicle (ruling 11), not the category; since 2026-11-30 the read's fund-vehicle step publishes fund_interest for an equity category on a position the page names a fund vehicle (owner, ruling 56)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

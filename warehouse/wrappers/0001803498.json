@@ -3765,7 +3765,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "Units, category as printed (equity). The text names a vehicle: issuer_kind fund_vehicle (ruling 11)."
+        "note": "Units, category as printed (equity). The text names a vehicle: issuer_kind fund_vehicle (ruling 11); the owner, asked 2026-11-30, said 'I believe so' (ruling 55). Published category fund_interest by the read's fund-vehicle step (ruling 56)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -5191,7 +5191,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "Units, category as printed (equity). The text names a vehicle: issuer_kind fund_vehicle (ruling 11)."
+        "note": "Units, category as printed (equity). The text names a vehicle: issuer_kind fund_vehicle (ruling 11); the owner, asked 2026-11-30, said 'I believe so' (ruling 55). Published category fund_interest by the read's fund-vehicle step (ruling 56)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

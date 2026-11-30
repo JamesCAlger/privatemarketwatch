@@ -1,15 +1,15 @@
-value,definition,printed_example,sort_order,takes_lien,parent,family
-loan,"The page says loan (term loan, revolver, delayed draw loan, loan facility).",First lien senior secured loan,1,true,debt_unspecified,debt
-debt_security,"A bond, note or certificate that is not a loan.",Unsecured notes,2,true,debt_unspecified,debt
-debt_unspecified,"The page says debt, or names a debt class, without saying loan, bond or note.",First Lien Debt,3,true,,debt
-structured_debt,"A debt tranche of a CLO or other securitisation, where the page says structured finance and debt.",Structured Finance Obligations - Debt Instruments,4,false,structured_unspecified,structured
-structured_equity,"The equity tranche of a CLO or other securitisation, where the page says structured finance and equity (a cell ""Subordinated Notes"" alone does not say it).",Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,5,false,structured_unspecified,structured
-structured_unspecified,"A CLO or securitisation investment where the page does not say debt or equity tranche.",Structured Finance Investments,6,false,,structured
-preferred_equity,"Preferred or preference stock, units or interests.",Series A preferred stock,7,false,equity_unspecified,equity
-common_equity,"Common or ordinary stock, units or interests.",Common stock,8,false,equity_unspecified,equity
-equity_unspecified,"The page says equity, units, shares or interests, but not common, ordinary or preferred.",Class A Units,9,false,,equity
-warrant,A right to buy shares or units of a company.,Warrant to purchase shares of common stock,10,false,equity_unspecified,equity
-fund_interest,"An interest the page itself calls a fund, joint venture or investment vehicle; whether the issuer is a fund is the issuer kind, not this.",Investments in Joint Ventures,11,false,,fund
-derivative,"A swap, forward, option or other derivative contract.",,12,false,,derivative
-cash,Cash or a cash equivalent.,Cash and Cash Equivalents,13,false,,cash
-other,"An instrument the page names that is none of the above.",Participation rights,14,false,,other
+value,definition,printed_example,sort_order,takes_lien,parent,family,fund_vehicle_category
+loan,"The page says loan (term loan, revolver, delayed draw loan, loan facility). A revolver or delayed draw is a loan even where the words do not say loan (owner 2026-11-30).",First lien senior secured loan,1,true,debt_unspecified,debt,
+debt_security,"A bond, note or certificate that is not a loan.",Unsecured notes,2,true,debt_unspecified,debt,
+debt_unspecified,"The page says debt, or names a debt class, without saying loan, bond or note.",First Lien Debt,3,true,,debt,
+structured_debt,"A debt tranche of a CLO or other securitisation, where the page says structured finance and debt.",Structured Finance Obligations - Debt Instruments,4,false,structured_unspecified,structured,
+structured_equity,"The equity tranche of a CLO or other securitisation, where the page says structured finance and equity (a cell ""Subordinated Notes"" alone does not say it).",Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,5,false,structured_unspecified,structured,
+structured_unspecified,"A CLO or securitisation investment where the page does not say debt or equity tranche.",Structured Finance Investments,6,false,,structured,
+preferred_equity,"Preferred or preference stock, units or interests.",Series A preferred stock,7,false,equity_unspecified,equity,fund_interest
+common_equity,"Common or ordinary stock, units or interests.",Common stock,8,false,equity_unspecified,equity,fund_interest
+equity_unspecified,"The page says equity, units, shares or interests, but not common, ordinary or preferred.",Class A Units,9,false,,equity,fund_interest
+warrant,A right to buy shares or units of a company.,Warrant to purchase shares of common stock,10,false,equity_unspecified,equity,
+fund_interest,"An ownership interest in a joint venture or fund vehicle (owner 2026-11-30): the page calls the interest a fund or joint venture interest, or the page names the issuer a fund vehicle and the instrument is equity. A debt claim on a fund vehicle is not one.",Investments in Joint Ventures,11,false,,fund,
+derivative,"A swap, forward, option or other derivative contract.",,12,false,,derivative,
+cash,Cash or a cash equivalent.,Cash and Cash Equivalents,13,false,,cash,
+other,"An instrument the page names that is none of the above.",Participation rights,14,false,,other,

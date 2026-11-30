@@ -924,7 +924,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "An industry heading (level 0 is the industry in this fund) that names investment funds and vehicles: it states the kind of issuer (ruling 11), not the instrument. No category: the cells under it (LP interests, preferred, common, subordinated certificates and notes) keep their own."
+        "note": "An industry heading (level 0 is the industry in this fund) that names investment funds and vehicles: it states the kind of issuer (ruling 11), not the instrument. No category: the cells under it (LP interests, preferred, common, subordinated certificates and notes) keep their own. The read turns an equity category under it into fund_interest; a debt claim keeps its debt category (owner 2026-11-30, ruling 56)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

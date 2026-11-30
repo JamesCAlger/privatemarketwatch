@@ -223,7 +223,7 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, false as is_cash, 'read' as read_by,
                  'c_debt' as category, 'value' as category_status, 'cell' as category_source, 'checked' as category_grade, 'r1' as category_rule_id,
-                 null::varchar as lien, null::varchar as lien_status, null::varchar as instrument_type, null::varchar as instrument_type_status,
+                 null::varchar as category_fund_vehicle_step_from, null::varchar as lien, null::varchar as lien_status, null::varchar as instrument_type, null::varchar as instrument_type_status,
                  null::varchar as issuer_kind, 'company' as issuer_kind_rollup, 'default' as issuer_kind_from
           from (values ('p1'), ('p2'), ('p3'), ('p4'), ('p5')) t(ctx)
       - input: ref('int_correction_class')

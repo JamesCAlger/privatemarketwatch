@@ -42,6 +42,15 @@
               heading's held (cell_differs_from_heading), differ; no page source: the label's (label_only).
     issuer_kind  fund_vehicle where any page source states it (ruling 11), else the label's (label_only), else empty (no_value). The
               default company is applied only where the roll-up is looked up (int_class_position).
+    fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56: an ownership interest in a joint venture or fund vehicle is
+              fund_interest in every fund)  where a PAGE text, that is the cell or a non-superseded heading and not the label, states the issuer kind
+              fund_vehicle and the category decided above has a fund_vehicle_category in seed class_category (equity_unspecified,
+              common_equity, preferred_equity), that value (fund_interest) is published. Status, source and rule stay those of the
+              reading that gave the ownership category; fund_vehicle_step_from holds that category; the grade is untested (no page
+              source states fund_interest itself). The label's category is compared through the same step. A debt claim, a warrant
+              and a structured tranche keep their category. Joint venture against passive fund interest (the owner's "control
+              differences") is not modelled; the printed heading text stays available. Held values are unchanged (a joint venture
+              section over an equity cell is still held as cell_differs_from_heading).
     label fallback (ruling 16)  only where NO page source states the field, and only where the label does not contradict the page on
               category: the label's category is empty, or the page has no category, or the two are equal or parent and child. A
               label value the guard blocks is held (label_contradicts_page). Grade untested, status label_only, source label.
@@ -179,7 +188,16 @@
     )
 
     , cat_seed as (
-        select value, parent, takes_lien from {{ ref('class_category') }}
+        select value, parent, takes_lien, nullif(trim(fund_vehicle_category), '') as fund_vehicle_category
+        from {{ ref('class_category') }}
+    )
+
+    , page_fund_vehicle as (
+        -- positions where a PAGE text, the cell or a non-superseded heading and not the label, states the issuer kind fund_vehicle
+        -- (owner ruling of 2026-11-30, HANDOFF ruling 56)
+        select distinct accession, context_id
+        from src
+        where field = 'issuer_kind' and value = 'fund_vehicle' and source in ('cell', 'heading') and not is_superseded
     )
 
     , p as (
@@ -280,14 +298,30 @@
         from labelled
     )
 
-    , resolved as (
+    , resolved0 as (
         select *
-            , case when label_used then l_value else value0 end as value1
+            , case when label_used then l_value else value0 end as value_read
             , case when label_used then 'label' else source0 end as source1
             , case when label_used then l_rule_id else rule_id0 end as rule_id1
             , case when label_used then l_rule_key else rule_key0 end as rule_key1
             , case when label_used then 'label_only' else status0 end as status1
         from fallen
+    )
+
+    , resolved as (
+        -- the fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56): where a page source states the issuer kind
+        -- fund_vehicle, a category with a fund_vehicle_category in seed class_category (the ownership categories of the equity family)
+        -- is published as that value (fund_interest). Source, status and rule stay those of the reading that gave the ownership
+        -- category; fund_vehicle_step_from keeps that category; the grade is untested (no page source states fund_interest itself).
+        -- A debt claim on a fund vehicle keeps its debt category (plan question 7).
+        select r.*
+            , case when r.field = 'category' and fv.accession is not null and cs.fund_vehicle_category is not null
+                   then r.value_read end as fund_vehicle_step_from
+            , case when r.field = 'category' and fv.accession is not null and cs.fund_vehicle_category is not null
+                   then cs.fund_vehicle_category else r.value_read end as value1
+        from resolved0 r
+        left join page_fund_vehicle fv on fv.accession = r.accession and fv.context_id = r.context_id
+        left join cat_seed cs on cs.value = r.value_read
     )
 
     , category_value as (
@@ -333,7 +367,7 @@
             , case when g.lien_blocked then null else g.value1 end as value
             , case when g.lien_blocked then null else g.source1 end as source
             , case when g.lien_blocked or g.value1 is null then null
-                   when g.status1 = 'agree' then 'checked' else 'untested' end as grade
+                   when g.status1 = 'agree' and g.fund_vehicle_step_from is null then 'checked' else 'untested' end as grade
             , case when g.lien_blocked then null else g.rule_id1 end as rule_id
             , case when g.lien_blocked then null else g.rule_key1 end as rule_key
             , case when g.lien_blocked then 'not_compared' else g.status1 end as status
@@ -348,6 +382,7 @@
             , g.h_rule_key as heading_rule_key, g.c_rule_key as cell_rule_key
             , g.published_category, g.category_rule_id, g.category_rule_key
             , g.label_blocked
+            , g.fund_vehicle_step_from
             , c.conflicts
             , s.superseded
         from gated g
@@ -356,9 +391,11 @@
     )
 
     , checked as (
+        -- where the fund-vehicle step fired, the label's category is compared through the same step (its fund_vehicle_category)
         select o.*
             , case when o.value is null or o.source not in ('cell', 'heading') or o.label_value is null then null
                    when o.label_value = o.value then 'agree'
+                   when o.fund_vehicle_step_from is not null and pl.fund_vehicle_category = o.value then 'agree'
                    when o.field = 'category' and (pl.parent = o.value or pv.parent = o.label_value) then 'refines'
                    when o.status = 'differ' and o.label_value = o.other_value then 'agrees_with_other_source'
                    else 'differ' end as label_check
