@@ -349,3 +349,14 @@ builds. Task C12 also removed five duplicate column tests (four on `int_class_te
 build has five nodes fewer. Run on the final tree (new empty folder): build `PASS=1214 WARN=6 ERROR=0 TOTAL=1220` (was 1219/6/0/1225),
 step 7 `PASS=121`, step 8 `PASS=74`, name, class and constraint finding ids identical across two builds (2, 2, 2). The six warnings are the
 six named above.
+
+### Totals slice T3 (printed total rows)
+
+The fixture gains one context, c-43: a class subtotal with no identifier (one member on the class axis, a cost of 61 and a
+fair value of 60), printed on a row whose first non-empty cell is its cost, so it is the unlabelled subtotal of
+`int_page_total_row` (aggregate by rule 10; `ci_fixture_expected_roles` lists it). The fixture already had a labelled total
+(c-5 "Total investments"), the cash bucket (c-11) and printed rows on unresolved contexts (c-19, c-22, c-26 "Total Rho
+Corp"). `tests/ci_fixture_expected_total_rows.sql` states each fixture total row (label kind, status, printed fair value)
+and the three findings. Step 8 also compares the ids of `int_page_total_row_finding` across two builds (3 ids). Run in a
+new empty folder (2026-11-30): build `PASS=1262 WARN=6 ERROR=0 TOTAL=1268` (was 1242/6/0/1248), step 7 `PASS=128`, step 8
+`PASS=85`, name, class, constraint and total row finding ids identical (2, 2, 2, 3).

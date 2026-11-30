@@ -752,3 +752,155 @@ issuers and affiliations, not within the class axis). A tagged
 total may be wrong: nothing here sums positions. The levels of rules 4 to 6 come from label words. `part_of` candidates
 are word matches. No page was read by a person; a tie of sums is consistency, not correctness.
 
+## T3: printed total rows
+
+Built: model `int_page_total_row`, one row per printed total row, and `int_page_total_row_finding`, one row per finding.
+A printed total row is a row of a schedule table (`int_page_schedule`) with a visible fair-value fact (seed `concept_map`,
+not hidden, not nil) that is not the printed row of any position (`int_page_position` one_row, published or not, or a row
+`int_name_corrected_page_cell` places; controller ruling R13), and none of whose fair-value contexts has role position or
+comparative (ruling R11). The model gives the row's fair-value context, `printed_label` (the first non-empty cell; null
+when macro `page_cell_shape` calls it a number, a percent or an empty marker such as `$` alone), `label_kind` (total and
+cash through the seed `role_pattern` patterns r4_total and r5_cash_bucket, other, none), the printed fair value, the
+context's role and rule, and from `int_aggregate` recognised_by, level, kinds, members, twin_of and block_key. Seed
+`aggregate_axis` gains a column `entity_axis` (true on the four entity axes). Queries: `scripts/totals/q_t3_*.sql`, run on
+`target/warehouse.duckdb` after the T3 build.
+
+The T3 stop (measured before any model, `q_t3_1_candidates.sql`, `q_t3_2_not_aggregate.sql`, `q_t3_4_position_rows.sql`):
+the brief's single `context_not_aggregate` status (roles position, unresolved, not_schedule) would have held 1,820 rows
+against the baseline's 72. The 72 counted only labelled unresolved rows (section 4); it reproduces exactly. Controller
+rulings 11 to 13: R11 rows whose context is a position or comparative are not candidates (6 position rows, the second
+printed row of a position's own context; 21 comparative rows, prior-period positions of one 2023 filing); R12 four
+statuses besides aggregate (below); R13 the rows of all positions, published or not, are excluded.
+
+| Status | Meaning | Rows | Treatment |
+|---|---|---:|---|
+| aggregate | the context is an aggregate (any rule) | 12,579 | joined to `int_aggregate` |
+| context_unresolved | the context's role is unresolved | 157 | findings; ceiling 157; none published (error) |
+| entity_schedule_total | not_schedule, an entity axis on the context, not in the filing's first schedule (a JV or subsidiary schedule's own total, ruling R7) | 1,641 | count, ceiling 1,641 |
+| not_period_end | not_schedule, the context dated other than the report date | 8 | count, ceiling 8 |
+| context_not_aggregate | any other role | 8 | findings; ceiling 8 |
+| several_contexts | two fair-value contexts on one row | 0 | ceiling 0 |
+
+The ruling text said entity_schedule_total 1,642 and context_not_aggregate 8. My stop report counted one row twice: the
+Ares 2024-09-30 row on the equity-method investee axis (unlabelled "29.9") is on an entity axis AND in the fund's first
+schedule. The model puts it in context_not_aggregate, as the ruling's text names it, so entity_schedule_total is 1,641
+(BCRED 1,357, Blue Owl 203, HPS 81). The separating rule is the schedule: an entity-axis total in the filing's first
+schedule is not a JV schedule's own total. Cost if wrong: a JV schedule printed first would give findings, not a count
+(none today). A rule on "the row's schedule holds a published position" was measured and not used: it would move 40 BCRED
+JV rows into findings (`q_t3_5_entity_rows.sql`).
+
+### Counts per fund, all filings (`q_t3_6_counts.sql`)
+
+| Fund | Status | total | cash | other | none | All |
+|---|---|---:|---:|---:|---:|---:|
+| Ares | aggregate | 16 | 0 | 0 | 6,119 | 6,135 |
+| Ares | context_unresolved | 0 | 0 | 0 | 1 | 1 |
+| Ares | not_period_end | 0 | 0 | 0 | 6 | 6 |
+| Ares | context_not_aggregate | 0 | 0 | 0 | 1 | 1 |
+| BCRED | aggregate | 318 | 47 | 2 | 1,102 | 1,469 |
+| BCRED | entity_schedule_total | 154 | 0 | 5 | 1,198 | 1,357 |
+| Blue Owl | aggregate | 167 | 0 | 0 | 796 | 963 |
+| Blue Owl | entity_schedule_total | 13 | 0 | 0 | 190 | 203 |
+| Apollo | aggregate | 726 | 0 | 0 | 2,209 | 2,935 |
+| Apollo | context_unresolved | 72 | 0 | 0 | 84 | 156 |
+| Apollo | not_period_end | 0 | 0 | 0 | 2 | 2 |
+| HPS | aggregate | 374 | 0 | 3 | 700 | 1,077 |
+| HPS | entity_schedule_total | 35 | 0 | 2 | 44 | 81 |
+| HPS | context_not_aggregate | 7 | 0 | 0 | 0 | 7 |
+
+All: 14,393 printed total rows. Apollo's 726 labelled aggregate rows include its 382 rule 6 and 2 rule 4 rows of 2023 to
+2025 printed "Total ..." (section 4's double recognition: the label or sum context is the one placed on the row). Only
+BCRED prints the cash bucket label ("Other Cash and Cash Equivalents", rule 5, 47 rows). The rows whose first cell is `$`
+alone (Ares 91, Blue Owl 4, HPS 13, from `q_t3_1_candidates.sql`) are label_kind none.
+
+### Latest two filings per fund (`q_t3_9_latest_two.sql`)
+
+| Fund | Date | aggregate (total / cash / other / none) | Other statuses |
+|---|---|---|---|
+| Ares | 2026-09-30 | 1 / 0 / 0 / 412 | none |
+| Ares | 2026-06-30 | 1 / 0 / 0 / 419 | none |
+| BCRED | 2026-06-30 | 25 / 3 / 0 / 78 | entity_schedule_total 94 (10 total, 84 none) |
+| BCRED | 2026-03-31 | 24 / 3 / 0 / 79 | entity_schedule_total 99 (10 total, 89 none) |
+| Blue Owl | 2026-09-30 | 16 / 0 / 0 / 61 | none |
+| Blue Owl | 2026-06-30 | 16 / 0 / 0 / 60 | none |
+| Apollo | 2026-09-30 | 57 / 0 / 0 / 242 | not_period_end 1 |
+| Apollo | 2026-06-30 | 58 / 0 / 0 / 242 | none |
+| HPS | 2026-06-30 | 109 / 0 / 1 / 0 | entity_schedule_total 8 (3 total, 5 none) |
+| HPS | 2026-03-31 | 108 / 0 / 1 / 0 | entity_schedule_total 8 (3 total, 5 none) |
+
+No finding in any fund's latest two filings. The BCRED and HPS entity rows are the JV schedules T1 listed ("Rows that do
+not move"); the Apollo row is T1's comparative-date row 1005.
+
+### Several contexts on one row
+
+0 rows on any filing: no printed total row carries fair-value facts of two contexts, so T2's 682 label or sum aggregates
+that share a value with a tagged aggregate never meet on one printed row (`q_t3_1_candidates.sql`, one context on every
+row). The status, its handling (the first placed context named, the others in `also_contexts`) and a unit case stay.
+
+### Findings (`q_t3_10_findings.sql`, `q_t3_11_empty_key.sql`)
+
+165 findings, one printed row each.
+
+| Fund | Status | Years | Findings | Keyed by label / identifier / members |
+|---|---|---|---:|---|
+| Apollo | context_unresolved | 2023 to 2025 | 156 | 72 / 84 / 0 |
+| HPS | context_not_aggregate | 2023 to 2025 | 7 | 7 / 0 / 0 ("Total Investments in Joint Ventures", with or without "- Controlled/Affiliated", on the related-party axis) |
+| Ares | context_unresolved | 2024 | 1 | 0 / 1 / 0 (2024-03-31, an identifier context, first cell "0.5") |
+| Ares | context_not_aggregate | 2024 | 1 | 0 / 0 / 1 (2024-09-30, equity-method investee member) |
+
+Apollo: the 72 labelled rows are section 4's leaks ("Total Health Care Providers & Services", "Total Media"); the 84
+unlabelled rows are issuer subtotals tagged on identifier contexts whose label is industry plus issuer ("Chemicals AOC").
+One Apollo finding (2024-12-31) has an identifier label of "." only, so its key is `identifier:` (empty).
+
+### The reverse: rule 10 aggregates on no printed total row (`q_t3_8_not_on_page.sql`, a count, no finding)
+
+| Fund | Rule 10 contexts | On a printed total row | Visible on a schedule row, not a total row | Only in a note table | Hidden only | Not placed |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 6,360 | 6,129 | 8 | 204 | 0 | 0 |
+| BCRED | 1,769 | 1,405 | 0 | 356 | 0 | 0 |
+| Blue Owl | 964 | 963 | 0 | 1 | 0 | 0 |
+| Apollo | 3,056 | 1,682 | 0 | 1,374 | 0 | 0 |
+| HPS | 1,805 | 1,074 | 0 | 731 | 0 | 0 |
+
+Note-table totals (placed visibly only outside the schedule tables): 2,666. The 8 Ares rows on a schedule row are the 8
+add_row correction contexts (section T2 item 1): `int_name_corrected_page_cell` places them as positions, so their row is a
+position's row (I: not checked row by row). A context can sit on more than one printed total row (BCRED: 1,422
+aggregate/10 rows on 1,405 contexts).
+
+### Agreement with measurement 1 (`q_t3_7_agreement.sql` against `q_t3_3_m1_filings.sql` and `q_t0_1b_kinds.sql`)
+
+On the 13 filings measurement 1 read, the row counts agree in every filing but one: Ares 2026-03-31, 414 against 415. The
+missing row is row 1101, the second printed row of position c-929 (ruling R11; `q_t3_4_position_rows.sql`). Before the
+rulings, `q_t3_3_m1_filings.sql` reproduced measurement 1 exactly (all 13 filings). label_kind total equals measurement
+1's "first cell starts with total" on every one of those filings (BCRED 35 / 34, HPS 112 / 111 labelled).
+
+### Tests
+
+`int_page_total_row_one_row` (error: one row per (accession, schedule, table, row); every aggregate row has its
+`int_aggregate` row), accepted values on status and label_kind, not null on keys; baselines
+`baseline_int_page_total_row_context_unresolved` (157), `_entity_schedule_total` (1,641), `_not_period_end` (8),
+`_context_not_aggregate` (8), `_several_contexts` (0), each warning above 0 and failing above its ceiling;
+`int_page_total_row_finding_not_published` (error: no finding row's context is published, before or after corrections; 0);
+`int_page_total_row_finding_ids_stable` (error: the id is md5 of its key); unique and not null on finding_id; seed column
+`aggregate_axis.entity_axis` not null. Unit tests: `int_page_total_row_cases` (a labelled class total; an unlabelled issuer
+subtotal, first cell a number; a first cell `$` alone; the fund total; a row carrying two aggregate contexts; a total on an
+unresolved context; the cash bucket label; a label of kind other; a JV schedule total on an entity axis; FALSE POSITIVE the
+same kind of context in the first schedule; a context dated before the report date; FALSE POSITIVES that are no total row:
+a position's own row, a row with a cost fact only, a row whose fair-value fact is hidden, a comparative context's row, a
+second row of a position's context, a row the corrected page cell places) and `int_page_total_row_finding_cases` (the three
+keys; two rows of one key are one finding; aggregate and entity rows are no findings; another accession of the same
+quarter gives the same id). CI fixture: new context c-43 (a class subtotal, rule 10, printed with its cost first: the
+unlabelled subtotal; `ci_fixture_expected_roles` gains it); `tests/ci_fixture_expected_total_rows.sql` states every
+fixture total row (c-5 total, c-6 and c-23 other, c-11 cash, c-43 none, all aggregate; c-19, c-22, c-26
+context_unresolved) and the three findings; step 8 compares the total row finding ids of two builds (3 ids). The fixture
+already had a labelled total (c-5) and unresolved total rows; it has no context_not_aggregate row (none added).
+
+### What this cannot show
+
+A total tagged on a position context is not seen (ruling R11: 0 labelled measured; an unlabelled one cannot be told from a
+position row). A printed total whose fair value is untagged or tagged hidden is not here. Whether a row is a total is read
+from its tags and the page layout, not from a sum: nothing here adds positions (T6 does). The label kinds come from two
+text patterns. On a row with two contexts the first placed one is named, not judged (none today). Two unlabelled findings
+of one quarter with the same identifier text (or none, as the "." row) would share one id. No page was read by a person; a
+tie of sums is consistency, not correctness, and T3 ties nothing.
+

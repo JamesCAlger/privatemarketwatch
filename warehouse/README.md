@@ -751,3 +751,17 @@ it carries, its twin and a block key that leaves out the accession. A twin is on
 class axis (ruling 9); two equal industry, issuer or affiliation totals are two totals. A model that sums aggregates takes
 only rows with `twin_of` null; among those, (accession, block_key) is unique (a label row's key carries its other members,
 such as a JV's entity member, ruling 10). `part_of` is always null: no rule says a member is part of another. Counts in the baseline, section T2.
+
+Task T3 places aggregates on the printed page. `int_page_total_row` has one row per printed row of a schedule table that
+carries a visible investment fair-value fact (seed `concept_map`) and is not a position's row (any position, published or
+not; a row whose fair-value context is a position or a comparative is not a total row, rulings R11 and R13). It gives the
+row's fair-value context, the printed label (the first non-empty cell; null when that cell is a number, a percent or an
+empty marker such as `$` alone: an unlabelled subtotal), `label_kind` (total and cash read the seed `role_pattern` patterns
+r4_total and r5_cash_bucket; other; none), the printed fair value, the context's role, and from `int_aggregate` the level,
+kinds, members, twin and block key. `status`: `aggregate`; `context_unresolved` (a finding); `not_period_end` (a count);
+`entity_schedule_total` (a JV or subsidiary schedule's own total on an entity axis, seed column `aggregate_axis.entity_axis`,
+outside the filing's first schedule; a count, ruling R7); `context_not_aggregate` (any other role; a finding);
+`several_contexts` (two fair-value contexts on one row; none today). `int_page_total_row_finding` lists the findings with an
+id from fund, date, status, schedule and the printed label (or the context's label or members), never the accession; the CI
+fixture compares the ids of two builds. Each status but aggregate has a ceiling. A total tagged on a position context is not
+seen here. Counts in the baseline, section T3.
