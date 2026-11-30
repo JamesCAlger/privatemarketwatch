@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Class A common interest', which states a common ownership interest; the headings are industry labels and say nothing about lien or issuer kind."
+}

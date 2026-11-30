@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Partnership units', which states units of unspecified equity class (not common or preferred), while the industry headings state no lien or issuer kind."
+}

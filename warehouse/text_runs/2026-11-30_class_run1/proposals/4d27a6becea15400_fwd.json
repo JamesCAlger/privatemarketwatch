@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Investment partnership', which names an investment vehicle, and the headings say Equity Investments, but no lien or specific form such as units or LP interest is printed."
+}

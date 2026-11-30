@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'Softbank ARM Loan' says loan but states no lien, form or issuer kind itself; the lien and form appear only in the cells below, not in the heading's words."
+}

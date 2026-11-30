@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Investment funds & vehicles' names funds/vehicles as the group and the cell beneath prints 'LLC Interest', while no lien is printed anywhere."
+}

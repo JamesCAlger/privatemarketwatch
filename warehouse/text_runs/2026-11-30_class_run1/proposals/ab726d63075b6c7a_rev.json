@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Common Equity' (category common) and 'Special Purpose Vehicles' (investment vehicle issuer), but states no lien and no form such as shares or units."
+}

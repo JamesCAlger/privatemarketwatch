@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "subordinated",
+ "instrument_type": "certificate",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Subordinated certificates' (subordinated, certificate) and sits under the heading 'Investment Funds and Vehicles', which names the issuer as a fund or vehicle and makes the category fund_interest."
+}

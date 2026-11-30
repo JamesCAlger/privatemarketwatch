@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "subordinated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Subordinated notes', which states a note and subordination, and the heading 'Investment Funds and Vehicles' names the issuer as a fund or vehicle; there is no structured-finance wording, so it is not classed as structured debt."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Class A-1 Units' and the heading path says Equity Investments, so it is equity in the form of units, but neither common nor preferred is stated; no lien or issuer kind is printed."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "subordinated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Subordinated Floating Rate Notes', which states a note that is subordinated; the heading 'Debt Investments' agrees but adds nothing on issuer kind."
+}

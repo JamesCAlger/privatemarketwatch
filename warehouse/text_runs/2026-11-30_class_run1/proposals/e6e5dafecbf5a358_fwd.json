@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "first_lien",
+ "instrument_type": "delayed_draw",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First Lien Secured Debt - Delayed Draw', which states first lien, debt (not loan, bond or note) and delayed draw; the industry headings say nothing about issuer kind."
+}

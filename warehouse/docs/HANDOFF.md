@@ -1377,8 +1377,8 @@ page source to compare on any position. (Corrected in the final fix wave, ruling
 and the label. Where two of them agree, that is consistency between two readings of the same filer's words, not correctness. Agreement with
 production, or with a correction, is consistency too. The totals check that would have tested the class against a number the filer computed
 separately (task C6) was taken out of the slice. The vocabulary (459 lines) was mapped
-by an agent and re-read by a second agent; the owner has not read it. No page was read by a person. The LLM second reader (task C7) was not
-run. A passing CI fixture shows the rules run as stated on invented rows, nothing about the five funds' data.
+by an agent and re-read by a second agent; the owner has not read it. No page was read by a person. The LLM second reader (task C7) was run on
+2026-11-30 (see "C7, the run" below): it found no mapping error, and it is a second model on the same words, not an independent source. A passing CI fixture shows the rules run as stated on invented rows, nothing about the five funds' data.
 
 ### What is built
 
@@ -1409,7 +1409,7 @@ should stop the layers below it. Cost: a defect in the class-correction model st
 | C4 | The read: the heading leads category and lien, the cell leads type, the label is a check, with a guarded label fallback | `int_text_class_source` (per position, source, field), `int_text_class_read` (per position and field), `int_text_class_held` (per held value), `int_text_class_finding` (per finding id), `int_text_class_agreement` (per fund, quarter, field), `int_class_corrected_page` (the read after corrections), `int_class_corrected_heading_rule` (per position) |
 | C5 | Freshness: page against label across consecutive quarters, keyed on text; a listing only | `int_text_class_freshness` (per fund, quarter, kind, field, key text) |
 | C6 | Fund-level totals: TAKEN OUT of the slice by the owner (2026-11-29); its own slice, to be planned | none |
-| C7 | The LLM second reader: NOT RUN (waits for the owner's go on a paid run) | none |
+| C7 | The LLM second reader: RUN 2026-11-30 on the owner's go (459 texts, 918 requests, 1.80 USD). A check only; no model, no seed, no flag built. Run folder `text_runs/2026-11-30_class_run1/` | none |
 | C8 | Constraints K1 to K12 between the class and the numbers on the row (flags) | seed `class_constraint`; `int_text_class_constraint` (per position and constraint), `int_text_class_constraint_finding` (per finding id) |
 | C9 | Class-dependent values as candidates, and a gate that applies nothing until the owner signs | seeds `class_value_rule`, `class_value_rule_signed` (empty); `int_class_value_candidate` (per position, field, candidate), `int_field_classed` (per row of `int_field_corrected`) |
 | C10 | The 232 class corrections tested against the rolled-up read, then applied | `int_class_read_basis`, `int_correction_class` (per correction target), `int_class_position_read`, `int_class_position` (per position published after corrections), `int_class_corrected` (per position and production-schema field) |
@@ -1424,7 +1424,7 @@ should stop the layers below it. Cost: a defect in the class-correction model st
 | Unitranche and last-out keep the printed value; rolled up to first lien only in the mapping | Lien values `unitranche` and `first_lien_last_out` exist; no row prints either today |
 | The page leads; add a freshness check | The label is a check and a guarded fallback (ruling 16); C5 lists page and label drifting apart |
 | Principal stays empty on equity; cost holds the amount invested | C9 rule R1 (four sub-rules), listed, not applied |
-| An LLM second reader, as a check only, tested first | C7, not run: waits for the owner's go |
+| An LLM second reader, as a check only, tested first | C7, run 2026-11-30. Result: it only agrees or restates open questions, so by the plan's adoption rule it is NOT adopted as a flag |
 | N1 to N3 may block | C1: severity error, ceiling 0 |
 | Question 1: the class heading leads for category and lien; the cell leads for type; every difference held and listed | Ruling 15, macro `class_text_read`; `int_text_class_held`, `int_text_class_finding` |
 | Question 2: the owner reviews the three value lists; lists and roll-up are global seeds; a wrapper rule may use only listed values | Seeds `class_*`; tests `class_text_rule_values` and the loader. The owner has NOT yet read `c2_value_lists.md` |
@@ -1574,7 +1574,10 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 
 ### Open for the owner, in order
 
-1. The paid LLM run of task C7 (about 450 texts, two requests each, ceiling 5 USD). Recommendation: go. Nothing is built for it yet.
+1. The paid LLM run of task C7: DONE 2026-11-30 (owner's go the same day; 1.80 USD of the 5 USD ceiling). What is left for the owner is the
+   short list it produced, under "C7, the run" at the end of this section: is a revolver or delayed draw a `loan` (Apollo, ruling 12);
+   does "(DD)" mean delayed draw; is "Vehicle Units" a fund vehicle; and the joint-venture category (question 5), where the reader reads
+   `fund_interest`.
 2. The C9 sign-off page `c9_owner_sign_off.md`. Nothing is signed; nothing is applied. The controller's recommendations, one line each:
    R1a sign (the principal is the share count); R1b do not sign yet (decide R3a first); R1c read the 17 lines, then sign; R1d do not sign yet
    (for the fund with most rows both printed sources say equity and the principal is within 1.5 pct of cost on 60 of 73, so an amount invested
@@ -1621,7 +1624,8 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 
 ### Not done
 
-- Task C6 (totals) is out of the slice by the owner's decision; task C7 is not run.
+- Task C6 (totals) is out of the slice by the owner's decision. Task C7 was run on 2026-11-30; the reader is not adopted as a standing flag
+  (no `int_text_class_reader`, no seed).
 - Limits each task recorded (detail in the baseline): C0's member reading table was fitted to the sums; C3 maps no dated rule, and a class in
   heading words outside the screen list is not seen; C4's 60 positions published only after corrections are read without headings, and their
   held values are not findings; C5 is keyed on text, not position, and cannot say which side is stale; C8's K1 passes a debt position with only a
@@ -1647,3 +1651,40 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 
 Slice I (industry: what an industry heading means). Then the totals slice, to be planned with the owner (`2026-11-29-totals-slice-discussion.md`).
 Then F (footnotes).
+
+### C7, the run (2026-11-30), and the order of work after slice C
+
+Owner, 2026-11-30: go on the paid run; push slice C and open the pull request into `dev` once C7 is in; the totals slice comes BEFORE
+slice I (industry), then F.
+
+The run: `warehouse/text_runs/2026-11-30_class_run1/` (`evaluation.txt`, `class_reader_rows.tsv`, `proposals/`, `usage.csv`). 459 texts,
+each read twice by `claude-sonnet-5-5` with the option lists forward and reversed: 918 requests, 913 valid replies, 5 invalid (malformed
+JSON, one order each), 1.80 USD. The system prompt is cached (prompt caching); without that the dry run estimated 6.47 USD.
+
+| Field | Repeat agreement (fwd = rev) | Agrees with the vocabulary | Confident and different |
+|---|---|---|---|
+| category | 448 of 454 | 410 of 448 (92 pct) | 17 |
+| lien | 453 of 454 | 452 of 453 | 0 |
+| instrument type | 450 of 454 | 442 of 450 (98 pct) | 0 |
+| issuer kind | 454 of 454 | 445 of 454 (98 pct) | 0 |
+
+What it shows, read line by line by the controller (no person read a page):
+- The 17 confident differences are NOT conflicts. All are cells of one fund's structured-finance section that print only a class letter
+  ("Class E") or "Subordinated Notes": the vocabulary gives the cell no category because the heading gives it, and the reader, which was
+  shown the heading path, answered from the path. The published value is the same. The same holds for most of the 38 category differences.
+- No difference is a mapping error by the rules of this slice. The differences that are real questions, all at medium or low confidence:
+  (1) "First Lien Secured Debt - Revolver" (one fund, 1,433 positions): the vocabulary says `debt_unspecified` because the words do not
+  say loan (ruling 12); the reader says `loan`. (2) "... Mortgage Loan (DD)" (5 positions): the reader takes delayed draw; the vocabulary
+  takes no type (already on the unsure list). (3) "Vehicle Units", "Additional Vehicle Units" (31 positions): the vocabulary sets issuer
+  kind fund vehicle (ruling 11); the reader says the words do not state it, at low confidence. (4) Headings "Investment Funds and
+  Vehicles", "Joint ventures", and cells "Investment partnership", "Limited partnership interest": the reader reads the category
+  `fund_interest`; the vocabulary sets issuer kind only. This is open owner question 5 seen again, not new. (5) Headings "First Lien",
+  "Second Lien": the vocabulary infers `debt_unspecified` from a lien; the reader says no category is stated.
+- By the adoption rule written before the run (not adopted on agreement alone; adopted only if its disagreements include real mapping
+  errors): the reader is NOT adopted. Nothing reads its output. The run folder stays as evidence.
+
+What it does not show. Agreement of two models on the same printed words is not correctness, and the second model may share the first's
+reading habits. It reads the mapping lines; it does not test whether a position sits under the heading the page model gives it. It does
+not change the fact that almost every published class rests on one printed source: the totals slice is still the only independent check.
+Controller's change to the built sender, with cost if wrong: prompt caching on the system block and a reply limit of 2,000 tokens
+(the first build's 600 risked cut-off replies). If wrong, cost only; the cost stop bounded it at 4.50 USD.

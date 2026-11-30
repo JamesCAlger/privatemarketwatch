@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'L.P. Interest', which is an ownership interest in a partnership without saying common or preferred; one path says 'Equity Investments' while the other path's 'First Lien Debt' heading is inconsistent and is not taken to state a lien for this equity interest."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "second_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'Second Lien Debt', which names a debt class and a second lien but not a loan, bond or note form, and 'controlled/affiliated' describes the ownership relationship rather than a fund issuer."
+}

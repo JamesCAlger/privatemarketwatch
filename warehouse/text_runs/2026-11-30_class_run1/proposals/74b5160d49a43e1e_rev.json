@@ -1,0 +1,13 @@
+{
+ "category": "structured_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "clo_tranche",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading path says Structured Finance and the cell prints only a class letter ('Class ER'), so it is a securitisation tranche, but neither debt nor equity is stated and no lien or issuer kind is given."
+}

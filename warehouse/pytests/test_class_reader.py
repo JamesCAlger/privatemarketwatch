@@ -179,11 +179,14 @@ class _R:
         class U:
             input_tokens = 1000000
             output_tokens = 0
+            cache_read_input_tokens = 0
+            cache_creation_input_tokens = 0
         self.usage = U()
 class _M:
     def create(self, **kw):
         import json
-        assert kw["max_tokens"] == 600, kw["max_tokens"]
+        assert kw["max_tokens"] == 2000, kw["max_tokens"]
+        assert kw["system"][0]["cache_control"] == {"type": "ephemeral"}
         return _R(json.dumps(REPLY))
 class Anthropic:
     def __init__(self, **kw):

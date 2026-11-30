@@ -2681,3 +2681,39 @@ What this cannot show: agreement with a model is not correctness. The vocabulary
 agent; it may share the first agent's reading habits. A confident-and-different row is a lead for the owner, not an error. Issuer-name
 removal from paths is by equality or first words only; an issuer printed as a heading in another form can remain. No page was read by a
 person.
+
+## C7 part 2: the run (2026-11-30)
+
+Owner's go 2026-11-30. Run by the controller: a pilot of 20 units (40 requests, 0.11 USD), then the rest. Folder
+`text_runs/2026-11-30_class_run1/`. Before the run the controller added prompt caching on the system block and raised the reply limit
+from 600 to 2,000 tokens; the dry-run estimate without caching was 6.47 USD.
+
+| Measure | Value | Source |
+|---|---|---|
+| Units (distinct fund, source, text) | 459 | `manifest.tsv` |
+| Requests sent / valid / invalid | 918 / 913 / 5 | `usage.csv`, `proposals/*.raw.txt` |
+| Cost | 1.80 USD (input 119208 uncached, 1886016 cache read, 12408 cache write, 134597 output tokens; computed 1.80) | `usage.csv` |
+| Stop reasons | `end_turn` only | `usage.csv` |
+
+| Field | Repeat agreement | Agrees with the vocabulary where fwd = rev | Confident and different |
+|---|---|---|---|
+| category | 448 / 454 | 410 / 448 | 17 |
+| lien | 453 / 454 | 452 / 453 | 0 |
+| instrument type | 450 / 454 | 442 / 450 | 0 |
+| issuer kind | 454 / 454 | 445 / 454 | 0 |
+
+Per fund and split by the unsure list: `evaluation.txt`. Every row: `class_reader_rows.tsv`.
+
+Reading of the differences (controller; no person read a page): the 17 confident differences are cells that print only a class letter,
+or "Subordinated Notes", under a structured-finance heading; the vocabulary leaves the cell's category empty because the heading states
+it, and the reader was shown the heading path. Not conflicts; the published value is the same. No difference is a mapping error under
+the slice's rules. The real questions it restates are listed in the HANDOFF ("C7, the run"): a revolver as `loan` (1,433 positions of
+one fund), "(DD)", "Vehicle Units", joint-venture and fund headings as `fund_interest`, a bare lien heading as debt.
+
+Decision by the rule stated before the run: the reader only agrees or restates open questions, so it is not adopted as a flag. No model
+and no seed were built.
+
+What this cannot show: agreement between two models is not correctness; both read the same words and may share habits. The reader's
+`not_stated` against an empty vocabulary value counts as agreement, so a field both leave empty is not evidence of anything. It does not
+test the page model (which heading a position sits under). The evaluator's "confident and different" counts a cell answered from its
+heading path as different; that inflates the count and is why the rows were read one by one.

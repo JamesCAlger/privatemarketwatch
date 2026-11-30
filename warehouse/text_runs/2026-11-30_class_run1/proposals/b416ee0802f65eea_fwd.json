@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Royalty Equity' and the heading says 'Equity and other', so it states equity without saying common or preferred, and it gives no lien, form or issuer kind."
+}

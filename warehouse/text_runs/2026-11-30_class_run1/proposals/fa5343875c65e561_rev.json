@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Equity Investments' states equity generally without saying common or preferred, and the cells beneath it mix preferred, common, warrants and units, so it states no single form, lien or issuer kind."
+}

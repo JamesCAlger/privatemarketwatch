@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says only 'Equity' for everything under it, without common or preferred; the cell 'Class A Common Units' is not part of the heading text, so the heading alone does not state a form, lien or issuer kind."
+}

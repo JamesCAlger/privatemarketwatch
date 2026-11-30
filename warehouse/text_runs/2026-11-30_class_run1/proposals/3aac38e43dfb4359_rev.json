@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading prints 'First Lien Debt', which states a debt class and first lien but no form such as loan or note, and it does not name the issuer kind."
+}

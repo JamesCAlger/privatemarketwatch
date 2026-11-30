@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First lien senior secured loan', which states a loan with a first lien, but it gives no specific form such as term loan or revolver, and no issuer kind."
+}

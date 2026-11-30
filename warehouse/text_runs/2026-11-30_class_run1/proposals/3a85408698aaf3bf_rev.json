@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Loan instrument units', which names a loan and units, while the headings give only industry and state no lien or issuer kind."
+}

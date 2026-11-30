@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'L.P. Interest', an ownership interest that is not called common or preferred, and the 'Equity Investments' heading supports the equity category; the second path's 'First Lien Debt' wording conflicts with that heading and is not applied to this cell, so no lien is taken and no fund is named."
+}

@@ -16061,3 +16061,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts moved: label-only types 85 -> 84; held 764 -> 765, findings 73 -> 74; freshness 634 -> 635 (owner list 498 -> 499).
 - Results: full build `PASS=1667 WARN=140 ERROR=0 TOTAL=1807` (two ceilings moved by ruling 49, then set to the measured counts and re-tested: `PASS=2`); `warehouse/pytests` 449 passed; CI fixture `PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit 121, second build 74, finding ids identical.
 - Limits: agreement is consistency, not correctness. No page was read by a person. Nothing is signed or applied.
+
+## 2026-11-30 - warehouse/: text slice C, task C7 (the LLM class reader), run on the owner's go
+
+- What: a second read of the 459 class vocabulary texts by `claude-sonnet-5-5`, twice each with the option lists reversed. A check only: it sets no value, and no model or seed reads it. New: `warehouse/scripts/text/class_proposal_contract.py`, the class bundle export, `cost_guard.py` (a running cost stop for every kind of `propose_rules.py`, default 4.50 USD), the class kind of `propose_rules.py` (prompt caching on the system block) and of the evaluator; `warehouse/pytests/test_class_reader.py` (16 tests).
+- Run: `warehouse/text_runs/2026-11-30_class_run1/`. 918 requests, 913 valid, 1.80 USD of a 5 USD ceiling. Repeat agreement 99 to 100 pct per field; agreement with the vocabulary 92 pct (category), 100 pct (lien), 98 pct (type, issuer kind). The 17 confident differences are cells answered from their heading path, not conflicts. No mapping error found; by the adoption rule stated before the run the reader is not adopted as a flag.
+- Not shown: agreement between two models on the same words is not correctness. Almost every published class still rests on one printed source.
+- Owner 2026-11-30: the totals slice comes before slice I (industry). Records: HANDOFF "C7, the run"; baseline "C7 part 2".
+- Ran: `warehouse/pytests` (465 passed). Not run: a dbt build (no model, seed or wrapper changed), production's test suite, the semantic diff.

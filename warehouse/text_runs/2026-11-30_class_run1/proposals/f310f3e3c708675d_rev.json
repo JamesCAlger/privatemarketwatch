@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'equity commitments' so the category is equity without common or preferred, while it gives no lien, instrument form, or issuer kind (the cells beneath mix interest types, so no single form is stated)."
+}

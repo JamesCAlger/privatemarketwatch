@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "low",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell 'Investor Class' names only a share class, and the headings say 'Equity' (under a Cash and Cash Equivalents top heading) without saying common or preferred, so the category is equity_unspecified while lien, form and issuer kind are not stated."
+}

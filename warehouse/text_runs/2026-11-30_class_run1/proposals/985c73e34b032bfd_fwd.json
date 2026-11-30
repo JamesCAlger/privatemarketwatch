@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "revolver",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First Lien Secured Debt - Revolver', stating first lien and a revolver form; the revolver implies a loan, though the word 'loan' is not printed, and the industry headings state no issuer kind."
+}

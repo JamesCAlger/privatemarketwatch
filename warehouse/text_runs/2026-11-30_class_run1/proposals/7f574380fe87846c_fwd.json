@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Limited partnership interest' (form), and the heading 'Investment Funds and Vehicles' names the issuer/investment as a fund or vehicle; no lien is stated."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Class D Units', which states units without saying common or preferred; the 'First Lien Debt' in one path sits under an 'Equity Investments' heading, so it is not a reliable lien for these units, and no issuer kind is stated."
+}

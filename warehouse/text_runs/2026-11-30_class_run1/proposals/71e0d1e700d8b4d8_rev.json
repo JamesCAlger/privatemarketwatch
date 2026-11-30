@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "second_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading prints 'Second Lien Debt', which states a debt class and a second lien but no loan, note or bond form and no issuer kind."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'Asset based lending and fund finance' names an industry or strategy grouping, not a category, lien, form or issuer kind, and the cells under it mix loans, facilities, units and interests."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "not_stated",
+ "instrument_type": "revolver",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'revolving debt commitments', which points to revolving loans, but it prints no lien (the first-lien wording appears only in the cell beneath it) and names no issuer kind."
+}

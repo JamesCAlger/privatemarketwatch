@@ -1,0 +1,13 @@
+{
+ "category": "warrant",
+ "lien": "not_stated",
+ "instrument_type": "warrant",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Warrant to purchase shares of series D-1 preferred stock', so it is a warrant; no lien or issuer kind is stated, and the headings are industry names only."
+}

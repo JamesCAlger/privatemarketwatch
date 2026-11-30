@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "revolver",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'revolving debt commitments', which names debt and a revolving form but no lien; the first lien wording appears only in the cell under it, not in the heading."
+}

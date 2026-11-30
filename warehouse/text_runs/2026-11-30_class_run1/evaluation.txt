@@ -1,0 +1,120 @@
+The vocabulary (scripts/text/class_vocabulary.csv) was written by an agent and re-read here by a second agent. The owner has not
+accepted it. So (b) is agreement between two readers, not correctness. Agreement with a model is not correctness; the second reader
+may share the first agent's reading habits. No page was read by a person.
+Adoption rule (plan, section The LLM run): the reader is NOT adopted on agreement alone. It is adopted as a flag only if repeat-run
+agreement and agreement with owner-accepted rows are both high AND its disagreements, read one by one, include real mapping errors.
+If it only agrees, it adds nothing and is dropped. It never sets a value.
+
+units in the manifest 459; evaluated (at least one reply file) 459; not sent 0
+
+(d) invalid or missing replies, by fund and order (ok / invalid / missing):
+  0001287750  fwd 186/0/0  rev 185/1/0
+  0001803498  fwd 116/0/0  rev 115/1/0
+  0001812554  fwd 79/1/0  rev 79/1/0
+  0001837532  fwd 28/0/0  rev 28/0/0
+  0001838126  fwd 49/0/0  rev 48/1/0
+
+== all units ==
+(a) repeat agreement fwd against rev; (b) agreement with the vocabulary where fwd and rev agree; (c) confident and different
+fund / field               units            (a) repeat agreement     (b) vocabulary agreement (c) confident+different
+ALL category               459              448/454 (99%)            410/448 (92%)            17
+ALL lien                   459              453/454 (100%)           452/453 (100%)           0
+ALL instrument_type        459              450/454 (99%)            442/450 (98%)            0
+ALL issuer_kind            459              454/454 (100%)           445/454 (98%)            0
+0001287750 category        186              183/185 (99%)            181/183 (99%)            0
+0001287750 lien            186              185/185 (100%)           185/185 (100%)           0
+0001287750 instrument_type 186              185/185 (100%)           184/185 (99%)            0
+0001287750 issuer_kind     186              185/185 (100%)           182/185 (98%)            0
+0001803498 category        116              114/115 (99%)            93/114 (82%)             17
+0001803498 lien            116              114/115 (99%)            114/114 (100%)           0
+0001803498 instrument_type 116              114/115 (99%)            111/114 (97%)            0
+0001803498 issuer_kind     116              115/115 (100%)           113/115 (98%)            0
+0001812554 category        80               76/78 (97%)              73/76 (96%)              0
+0001812554 lien            80               78/78 (100%)             78/78 (100%)             0
+0001812554 instrument_type 80               78/78 (100%)             76/78 (97%)              0
+0001812554 issuer_kind     80               78/78 (100%)             77/78 (99%)              0
+0001837532 category        28               27/28 (96%)              24/27 (89%)              0
+0001837532 lien            28               28/28 (100%)             28/28 (100%)             0
+0001837532 instrument_type 28               27/28 (96%)              25/27 (93%)              0
+0001837532 issuer_kind     28               28/28 (100%)             25/28 (89%)              0
+0001838126 category        49               48/48 (100%)             39/48 (81%)              0
+0001838126 lien            49               48/48 (100%)             47/48 (98%)              0
+0001838126 instrument_type 49               46/48 (96%)              46/46 (100%)             0
+0001838126 issuer_kind     49               48/48 (100%)             48/48 (100%)             0
+
+== vocabulary line NOT on the unsure list ==
+(a) repeat agreement fwd against rev; (b) agreement with the vocabulary where fwd and rev agree; (c) confident and different
+fund / field               units            (a) repeat agreement     (b) vocabulary agreement (c) confident+different
+ALL category               437              427/432 (99%)            393/427 (92%)            16
+ALL lien                   437              432/432 (100%)           432/432 (100%)           0
+ALL instrument_type        437              428/432 (99%)            425/428 (99%)            0
+ALL issuer_kind            437              432/432 (100%)           427/432 (99%)            0
+0001287750 category        175              173/174 (99%)            171/173 (99%)            0
+0001287750 lien            175              174/174 (100%)           174/174 (100%)           0
+0001287750 instrument_type 175              174/174 (100%)           174/174 (100%)           0
+0001287750 issuer_kind     175              174/174 (100%)           171/174 (98%)            0
+0001803498 category        112              110/111 (99%)            91/110 (83%)             16
+0001803498 lien            112              111/111 (100%)           111/111 (100%)           0
+0001803498 instrument_type 112              110/111 (99%)            108/110 (98%)            0
+0001803498 issuer_kind     112              111/111 (100%)           109/111 (98%)            0
+0001812554 category        78               74/76 (97%)              72/74 (97%)              0
+0001812554 lien            78               76/76 (100%)             76/76 (100%)             0
+0001812554 instrument_type 78               76/76 (100%)             75/76 (99%)              0
+0001812554 issuer_kind     78               76/76 (100%)             76/76 (100%)             0
+0001837532 category        24               23/24 (96%)              20/23 (87%)              0
+0001837532 lien            24               24/24 (100%)             24/24 (100%)             0
+0001837532 instrument_type 24               23/24 (96%)              23/23 (100%)             0
+0001837532 issuer_kind     24               24/24 (100%)             24/24 (100%)             0
+0001838126 category        48               47/47 (100%)             39/47 (83%)              0
+0001838126 lien            48               47/47 (100%)             47/47 (100%)             0
+0001838126 instrument_type 48               45/47 (96%)              45/45 (100%)             0
+0001838126 issuer_kind     48               47/47 (100%)             47/47 (100%)             0
+
+== vocabulary line ON the unsure list ==
+(a) repeat agreement fwd against rev; (b) agreement with the vocabulary where fwd and rev agree; (c) confident and different
+fund / field               units            (a) repeat agreement     (b) vocabulary agreement (c) confident+different
+ALL category               22               21/22 (95%)              17/21 (81%)              1
+ALL lien                   22               21/22 (95%)              20/21 (95%)              0
+ALL instrument_type        22               22/22 (100%)             17/22 (77%)              0
+ALL issuer_kind            22               22/22 (100%)             18/22 (82%)              0
+0001287750 category        11               10/11 (91%)              10/10 (100%)             0
+0001287750 lien            11               11/11 (100%)             11/11 (100%)             0
+0001287750 instrument_type 11               11/11 (100%)             10/11 (91%)              0
+0001287750 issuer_kind     11               11/11 (100%)             11/11 (100%)             0
+0001803498 category        4                4/4 (100%)               2/4 (50%)                1
+0001803498 lien            4                3/4 (75%)                3/3 (100%)               0
+0001803498 instrument_type 4                4/4 (100%)               3/4 (75%)                0
+0001803498 issuer_kind     4                4/4 (100%)               4/4 (100%)               0
+0001812554 category        2                2/2 (100%)               1/2 (50%)                0
+0001812554 lien            2                2/2 (100%)               2/2 (100%)               0
+0001812554 instrument_type 2                2/2 (100%)               1/2 (50%)                0
+0001812554 issuer_kind     2                2/2 (100%)               1/2 (50%)                0
+0001837532 category        4                4/4 (100%)               4/4 (100%)               0
+0001837532 lien            4                4/4 (100%)               4/4 (100%)               0
+0001837532 instrument_type 4                4/4 (100%)               2/4 (50%)                0
+0001837532 issuer_kind     4                4/4 (100%)               1/4 (25%)                0
+0001838126 category        1                1/1 (100%)               0/1 (0%)                 0
+0001838126 lien            1                1/1 (100%)               0/1 (0%)                 0
+0001838126 instrument_type 1                1/1 (100%)               1/1 (100%)               0
+0001838126 issuer_kind     1                1/1 (100%)               1/1 (100%)               0
+
+(c) confident and different, in full (fwd and rev agree, both high, differ from the vocabulary; most positions first):
+positions	unsure	cik	source	field	reader	vocabulary	text
+226	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E
+212	yes	0001803498	instrument_text	category	structured_equity	(empty)	Subordinated Notes
+197	no	0001803498	instrument_text	category	structured_debt	(empty)	Class ER
+54	no	0001803498	instrument_text	category	structured_debt	(empty)	Class ER2
+23	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E2R
+19	no	0001803498	instrument_text	category	structured_debt	(empty)	Class F
+16	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E1R
+16	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E2
+11	no	0001803498	instrument_text	category	structured_debt	(empty)	Class D
+9	no	0001803498	instrument_text	category	structured_debt	(empty)	Class DR
+9	no	0001803498	instrument_text	category	structured_equity	(empty)	Class M
+8	no	0001803498	instrument_text	category	structured_debt	(empty)	Class FR
+6	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E1R2
+6	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E2R2
+4	no	0001803498	instrument_text	category	structured_debt	(empty)	Class DR4
+4	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E1R3
+2	no	0001803498	instrument_text	category	structured_debt	(empty)	Class E1
+rows listed: 17

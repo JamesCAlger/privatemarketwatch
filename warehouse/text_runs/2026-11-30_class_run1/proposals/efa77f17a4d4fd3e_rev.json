@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "delayed_draw",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'delayed draw debt commitments', which names debt and delayed draw but gives no lien, and the cells under it differ (revolver, delayed draw term loan), so the heading's own words state only debt and delayed draw."
+}

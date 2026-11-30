@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'LP Interest' (a limited partnership interest) and the headings say 'Equity and other' without common or preferred; no lien is stated, and the 'Joint Ventures' heading applies to only one of the paths, so the issuer kind is not stated."
+}

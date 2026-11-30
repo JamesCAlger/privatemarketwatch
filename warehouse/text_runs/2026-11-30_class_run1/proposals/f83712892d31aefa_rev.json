@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "delayed_draw",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First lien senior secured delayed draw term loan B', which states a loan, first lien and delayed draw form, and neither it nor the heading names a fund or vehicle as issuer."
+}

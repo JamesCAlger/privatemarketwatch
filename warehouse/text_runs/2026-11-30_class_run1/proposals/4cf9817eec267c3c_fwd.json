@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says only 'debt commitments' with no loan, lien or form; the first-lien and loan wording appears only in the cells under it, not in the heading itself."
+}

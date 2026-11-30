@@ -9,11 +9,15 @@ import threading
 
 INPUT_USD_PER_MTOK = 2.0
 OUTPUT_USD_PER_MTOK = 10.0
+CACHE_READ_USD_PER_MTOK = 0.10  # prompt caching (kind class): a cached system prompt read back
+CACHE_WRITE_USD_PER_MTOK = 2.50  # 1.25 x input, the 5-minute cache write
 DEFAULT_MAX_USD = 4.50
 
 
-def cost_usd(tokens_in, tokens_out):
-    return tokens_in * INPUT_USD_PER_MTOK / 1e6 + tokens_out * OUTPUT_USD_PER_MTOK / 1e6
+def cost_usd(tokens_in, tokens_out, cache_read=0, cache_write=0):
+    """tokens_in is the UNCACHED input (the API's usage.input_tokens); cached tokens are counted apart."""
+    return (tokens_in * INPUT_USD_PER_MTOK + tokens_out * OUTPUT_USD_PER_MTOK
+            + cache_read * CACHE_READ_USD_PER_MTOK + cache_write * CACHE_WRITE_USD_PER_MTOK) / 1e6
 
 
 class CostGuard:
@@ -22,9 +26,9 @@ class CostGuard:
         self.spent = float(spent_usd)  # includes what earlier invocations on the same run folder already cost
         self._lock = threading.Lock()
 
-    def add(self, tokens_in, tokens_out):
+    def add(self, tokens_in, tokens_out, cache_read=0, cache_write=0):
         with self._lock:
-            self.spent += cost_usd(tokens_in, tokens_out)
+            self.spent += cost_usd(tokens_in, tokens_out, cache_read, cache_write)
             return self.spent
 
     def reached(self):
@@ -41,5 +45,5 @@ def spent_in_usage_csv(path):
     total = 0.0
     with open(path, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
-            total += cost_usd(int(r["in"] or 0), int(r["out"] or 0))
+            total += cost_usd(int(r["in"] or 0), int(r["out"] or 0), int(r.get("cache_read") or 0), int(r.get("cache_write") or 0))
     return total

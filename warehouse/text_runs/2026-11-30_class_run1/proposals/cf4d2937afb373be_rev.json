@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Investments in Joint Ventures' names joint ventures as the issuer and the investment vehicle; it states no lien, and the form 'LP Interest' appears only in the cell beneath, not in the heading itself."
+}

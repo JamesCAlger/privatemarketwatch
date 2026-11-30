@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Debt Investments' names a debt class for everything under it without saying loan or bond, and it states no lien (the liens appear only in the cells below), form or issuer kind."
+}

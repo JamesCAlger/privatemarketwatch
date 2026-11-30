@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "delayed_draw",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First Lien Secured Debt - Mortgage Loan (DD)', stating first lien and a loan, with DD read as delayed draw; the headings name an industry and a project but no fund issuer."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "structured_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Structured Finance' names a CLO or securitisation class but does not say debt or equity tranche, and it gives no lien, form or issuer kind; the cells under it are only class letters."
+}

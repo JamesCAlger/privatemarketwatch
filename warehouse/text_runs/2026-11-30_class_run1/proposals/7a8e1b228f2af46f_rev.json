@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading prints only an industry name (Equity REITs); the 'First Lien Secured Debt' cell below is separate cell text and not part of this heading's own words, and an industry is not an issuer kind of fund vehicle."
+}

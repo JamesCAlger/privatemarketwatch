@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "second_lien",
+ "instrument_type": "term_loan",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell itself prints 'Second Lien Secured Debt - Term Loan', stating a second lien term loan; the heading paths are industry or company names that say nothing about issuer kind."
+}

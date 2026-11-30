@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "other_secured",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'Other Secured Debt', which names a debt class without saying loan, bond or note and prints the lien as other secured; it states no instrument form or issuer kind."
+}

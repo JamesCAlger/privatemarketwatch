@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "first_lien",
+ "instrument_type": "delayed_draw",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First Lien Secured Debt - Delayed Draw Note', which states a first lien, a note form and a delayed draw feature; the heading path 'April > Insurance' says nothing on issuer kind."
+}

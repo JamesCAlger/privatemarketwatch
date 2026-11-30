@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "second_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Second lien senior secured loan', which states a loan and second lien, but it does not say whether it is a term loan, revolver or delayed draw."
+}

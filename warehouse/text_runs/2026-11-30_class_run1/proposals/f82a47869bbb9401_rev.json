@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading says 'First Lien Debt', which names a debt class and a first lien without saying loan, bond or note; the exclusion of Joint Ventures does not name an issuer kind or an instrument form."
+}

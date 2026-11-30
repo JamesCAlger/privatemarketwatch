@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Common Equity', which states a common equity category; it gives no lien, no specific form such as shares or units, and no issuer kind, and the headings only say Equity Investments in non-controlled/non-affiliated portfolio companies."
+}

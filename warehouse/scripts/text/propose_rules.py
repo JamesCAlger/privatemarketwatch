@@ -68,9 +68,12 @@ KIND = sys.argv[sys.argv.index("--kind") + 1] if "--kind" in sys.argv else "rate
 if "--model" in sys.argv:
     MODEL = sys.argv[sys.argv.index("--model") + 1]
 DRY_RUN = "--dry-run" in sys.argv
+if "--effort" in sys.argv:
+    EFFORT = sys.argv[sys.argv.index("--effort") + 1]
 if KIND not in ("rate", "name", "class"):
     sys.exit("--kind is rate or name (or class, text slice C task C7)")
-CLASS_MAX_TOKENS = 600  # kind class: the reply is one small JSON object (four values, four confidences, one sentence)
+CLASS_MAX_TOKENS = 2000  # kind class: the reply is one small JSON object, but the model's thinking counts against the limit;
+# 600 risked cut-off replies. The cost stop, not this limit, bounds the spend.
 CLASS_DRY_OUT_TOKENS = 300  # the output a class reply is assumed to have, for the dry-run cost estimate only
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cost_guard import CostGuard, DEFAULT_MAX_USD, INPUT_USD_PER_MTOK, OUTPUT_USD_PER_MTOK, cost_usd, spent_in_usage_csv  # noqa: E402
@@ -200,16 +203,19 @@ def call_name(path, order):
 def call_class(path, order):
     bundle = path.read_text(encoding="utf-8")
     t0 = time.time()
-    row = {"unit_key": path.stem, "order": order, "in": 0, "out": 0, "secs": 0.0, "stop": "", "ok": False}
+    row = {"unit_key": path.stem, "order": order, "in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "secs": 0.0, "stop": "", "ok": False}
     try:
-        r = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS, system=class_system_prompt(order),
+        # the system prompt is the same for every unit of one order: cached (prompt caching), so it is paid in full once per order
+        r = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS,
+                                   system=[{"type": "text", "text": class_system_prompt(order), "cache_control": {"type": "ephemeral"}}],
                                    output_config={"effort": EFFORT},
                                    messages=[{"role": "user", "content": bundle}])
     except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
         row.update(stop="error:" + type(e).__name__, secs=time.time() - t0)
         return row
     text = "".join(b.text for b in r.content if b.type == "text")
-    row.update({"in": r.usage.input_tokens, "out": r.usage.output_tokens, "secs": time.time() - t0, "stop": r.stop_reason})
+    row.update({"in": r.usage.input_tokens, "out": r.usage.output_tokens, "cache_read": r.usage.cache_read_input_tokens or 0,
+                "cache_write": r.usage.cache_creation_input_tokens or 0, "secs": time.time() - t0, "stop": r.stop_reason})
     parsed, why = parse_class_reply(text)
     if parsed is None or valid_class_reply(parsed) is not None:
         (out / "proposals" / f"{path.stem}_{order}.raw.txt").write_text(text, encoding="utf-8")
@@ -258,7 +264,7 @@ def guarded(j):
     if guard.reached():
         return {"unit_key": j[0].stem, "order": j[1], "in": 0, "out": 0, "secs": 0.0, "stop": "not_sent", "ok": False}
     r = call_one(*j)
-    guard.add(r["in"], r["out"])
+    guard.add(r["in"], r["out"], r.get("cache_read", 0), r.get("cache_write", 0))
     return r
 
 
@@ -279,8 +285,9 @@ if rows:
             w.writeheader()
         w.writerows(sent)
 tin, tout = sum(r["in"] for r in sent), sum(r["out"] for r in sent)
-print(f"requests {len(sent)} ok {sum(r['ok'] for r in sent)} input {tin} output {tout} "
-      f"cost_usd {cost_usd(tin, tout):.2f} stops {sorted(set(r['stop'] for r in sent))}")
+tcr, tcw = sum(r.get("cache_read", 0) for r in sent), sum(r.get("cache_write", 0) for r in sent)
+print(f"requests {len(sent)} ok {sum(r['ok'] for r in sent)} input {tin} cache_read {tcr} cache_write {tcw} output {tout} "
+      f"cost_usd {cost_usd(tin, tout, tcr, tcw):.2f} stops {sorted(set(r['stop'] for r in sent))}")
 if not_sent:
     print(f"COST STOP: ceiling {MAX_USD:g} USD reached (running cost {guard.spent:.2f}); {not_sent} requests were NOT sent. "
           f"Raise --max-usd only with the owner's go.")

@@ -656,8 +656,10 @@ after reading the evaluation; plan: not adopted on agreement alone). Steps, from
    fund, issuer, amount). A heading that is an issuer of the fund, or the first words of one, is left out of a path.
 2. `propose_rules.py <run folder>\bundles <run folder> <env file> --kind class --dry-run` sends nothing and prints the request count and
    the cost estimate. The real run is paid and needs the owner's go: same command without `--dry-run`; `--limit 20` is a pilot (the units
-   already answered are skipped on the next run). Model `claude-sonnet-5-5`, `--max-tokens` 600 per reply, two requests per unit (option
-   lists forward and reversed). Cost stop: `--max-usd` (default 4.50; at 2 and 10 USD per million input and output tokens), counted across
+   already answered are skipped on the next run). Model `claude-sonnet-5-5`, `--max-tokens` 2000 per reply, two requests per unit (option
+   lists forward and reversed). The system prompt is cached (prompt caching), so it is paid in full once per order; `usage.csv` records
+   `cache_read` and `cache_write`. Cost stop: `--max-usd` (default 4.50; at 2 and 10 USD per million input and output tokens, 0.10 and
+   2.50 for cache reads and writes), counted across
    invocations on the same folder; at the ceiling nothing more is sent, what came back is written, exit code 3.
 3. `evaluate_proposals.py <run folder> --kind class` (or `evaluate_class_reader.py <run folder>`) writes `evaluation.txt` and
    `class_reader_rows.tsv`: repeat agreement, agreement with the vocabulary, confident-and-different rows (listed in full), invalid replies;

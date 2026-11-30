@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'AL GCX Fund VIII' only names a fund-type entity as the issuer and states no category, lien or form itself; the lien and form appear only in the cell beneath, not in this heading text."
+}

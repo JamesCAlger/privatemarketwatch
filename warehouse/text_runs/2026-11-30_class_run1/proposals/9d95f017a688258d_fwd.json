@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "low",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints only 'Class I', while the headings say 'Equity' or 'Equity and other' (under a Cash and Cash Equivalents top heading), so equity is stated without common or preferred, and no lien, form or issuer kind is given."
+}

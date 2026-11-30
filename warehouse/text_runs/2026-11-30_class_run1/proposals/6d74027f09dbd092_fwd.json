@@ -1,0 +1,13 @@
+{
+ "category": "structured_equity",
+ "lien": "not_stated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading path says Structured Finance Obligations - Equity Instruments, which with the cell 'Subordinated Notes' makes it a structured equity position; the cell names a note form, and 'Subordinated' here describes the tranche rather than a stated lien, so no lien is stated."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The headings place it under Equity (and other), so it is equity of unspecified kind, while 'Investor Class' alone does not say shares or units, nor common or preferred; the 'Cash and Cash Equivalents' outer heading looks like a parsing artifact."
+}
