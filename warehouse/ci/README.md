@@ -360,3 +360,10 @@ Corp"). `tests/ci_fixture_expected_total_rows.sql` states each fixture total row
 and the three findings. Step 8 also compares the ids of `int_page_total_row_finding` across two builds (3 ids). Run in a
 new empty folder (2026-11-30): build `PASS=1262 WARN=6 ERROR=0 TOTAL=1268` (was 1242/6/0/1248), step 7 `PASS=128`, step 8
 `PASS=85`, name, class, constraint and total row finding ids identical (2, 2, 2, 3).
+
+Fix round 1 (controller ruling 14): the JV positions c-14 and c-15 move to their own table `schedule_jv` (a schedule of
+their own, unpublished positions only), and two legal-entity totals are added: c-44 in the fund schedule (a
+`context_not_aggregate` finding, the false positive of the JV-schedule rule) and c-45 in `schedule_jv`
+(`entity_schedule_total`). `ci_fixture_expected_roles` gains both; `ci_fixture_expected_total_rows` gains both rows and
+checks the four findings by status and key. Run in a new empty folder: build `PASS=1263 WARN=6 ERROR=0 TOTAL=1269`, step 7
+`PASS=128`, step 8 `PASS=85`, total row finding ids identical (4).

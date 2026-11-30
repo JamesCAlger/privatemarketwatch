@@ -776,9 +776,9 @@ statuses besides aggregate (below); R13 the rows of all positions, published or 
 |---|---|---:|---|
 | aggregate | the context is an aggregate (any rule) | 12,579 | joined to `int_aggregate` |
 | context_unresolved | the context's role is unresolved | 157 | findings; ceiling 157; none published (error) |
-| entity_schedule_total | not_schedule, an entity axis on the context, not in the filing's first schedule (a JV or subsidiary schedule's own total, ruling R7) | 1,641 | count, ceiling 1,641 |
+| entity_schedule_total | not_schedule, an entity axis on the context, not in the filing's first schedule, and its schedule holds no published position's row (a JV or subsidiary schedule's own total, ruling R7; ruling 14) | 1,601 | count, ceiling 1,601 (was 1,641) |
 | not_period_end | not_schedule, the context dated other than the report date | 8 | count, ceiling 8 |
-| context_not_aggregate | any other role | 8 | findings; ceiling 8 |
+| context_not_aggregate | any other role | 48 | findings; ceiling 48 (was 8) |
 | several_contexts | two fair-value contexts on one row | 0 | ceiling 0 |
 
 The ruling text said entity_schedule_total 1,642 and context_not_aggregate 8. My stop report counted one row twice: the
@@ -787,7 +787,7 @@ schedule. The model puts it in context_not_aggregate, as the ruling's text names
 (BCRED 1,357, Blue Owl 203, HPS 81). The separating rule is the schedule: an entity-axis total in the filing's first
 schedule is not a JV schedule's own total. Cost if wrong: a JV schedule printed first would give findings, not a count
 (none today). A rule on "the row's schedule holds a published position" was measured and not used: it would move 40 BCRED
-JV rows into findings (`q_t3_5_entity_rows.sql`).
+JV rows into findings (`q_t3_5_entity_rows.sql`). Superseded by controller ruling 14 (fix round 1, below): that rule is now added.
 
 ### Counts per fund, all filings (`q_t3_6_counts.sql`)
 
@@ -798,7 +798,8 @@ JV rows into findings (`q_t3_5_entity_rows.sql`).
 | Ares | not_period_end | 0 | 0 | 0 | 6 | 6 |
 | Ares | context_not_aggregate | 0 | 0 | 0 | 1 | 1 |
 | BCRED | aggregate | 318 | 47 | 2 | 1,102 | 1,469 |
-| BCRED | entity_schedule_total | 154 | 0 | 5 | 1,198 | 1,357 |
+| BCRED | entity_schedule_total | 150 | 0 | 5 | 1,162 | 1,317 |
+| BCRED | context_not_aggregate | 4 | 0 | 0 | 36 | 40 |
 | Blue Owl | aggregate | 167 | 0 | 0 | 796 | 963 |
 | Blue Owl | entity_schedule_total | 13 | 0 | 0 | 190 | 203 |
 | Apollo | aggregate | 726 | 0 | 0 | 2,209 | 2,935 |
@@ -839,18 +840,21 @@ row). The status, its handling (the first placed context named, the others in `a
 
 ### Findings (`q_t3_10_findings.sql`, `q_t3_11_empty_key.sql`)
 
-165 findings, one printed row each.
+205 findings, one printed row each (165 before fix round 1).
 
 | Fund | Status | Years | Findings | Keyed by label / identifier / members |
 |---|---|---|---:|---|
-| Apollo | context_unresolved | 2023 to 2025 | 156 | 72 / 84 / 0 |
+| Apollo | context_unresolved | 2023 to 2025 | 156 | 72 / 83 / 1 (was 72 / 84 / 0; the "." row, below) |
 | HPS | context_not_aggregate | 2023 to 2025 | 7 | 7 / 0 / 0 ("Total Investments in Joint Ventures", with or without "- Controlled/Affiliated", on the related-party axis) |
+| BCRED | context_not_aggregate | 2025 | 40 | 4 / 0 / 36 (2025-09-30, the Verdelite JV's own totals, ruling 14; see fix round 1) |
 | Ares | context_unresolved | 2024 | 1 | 0 / 1 / 0 (2024-03-31, an identifier context, first cell "0.5") |
 | Ares | context_not_aggregate | 2024 | 1 | 0 / 0 / 1 (2024-09-30, equity-method investee member) |
 
 Apollo: the 72 labelled rows are section 4's leaks ("Total Health Care Providers & Services", "Total Media"); the 84
 unlabelled rows are issuer subtotals tagged on identifier contexts whose label is industry plus issuer ("Chemicals AOC").
-One Apollo finding (2024-12-31) has an identifier label of "." only, so its key is `identifier:` (empty).
+One Apollo finding (2024-12-31) has an identifier label of "." only. Its key was `identifier:` (empty, id 5637bfb8b3fa9dfc);
+since fix round 1 it is `members:InvestmentIdentifierAxis=.` (id 1227d893f7e5b801): the empty text falls through to the
+members, which hold the identifier member "." itself.
 
 ### The reverse: rule 10 aggregates on no printed total row (`q_t3_8_not_on_page.sql`, a count, no finding)
 
@@ -878,8 +882,8 @@ rulings, `q_t3_3_m1_filings.sql` reproduced measurement 1 exactly (all 13 filing
 
 `int_page_total_row_one_row` (error: one row per (accession, schedule, table, row); every aggregate row has its
 `int_aggregate` row), accepted values on status and label_kind, not null on keys; baselines
-`baseline_int_page_total_row_context_unresolved` (157), `_entity_schedule_total` (1,641), `_not_period_end` (8),
-`_context_not_aggregate` (8), `_several_contexts` (0), each warning above 0 and failing above its ceiling;
+`baseline_int_page_total_row_context_unresolved` (157), `_entity_schedule_total` (1,601; 1,641 before fix round 1), `_not_period_end` (8),
+`_context_not_aggregate` (48; 8 before), `_several_contexts` (0), each warning above 0 and failing above its ceiling;
 `int_page_total_row_finding_not_published` (error: no finding row's context is published, before or after corrections; 0);
 `int_page_total_row_finding_ids_stable` (error: the id is md5 of its key); unique and not null on finding_id; seed column
 `aggregate_axis.entity_axis` not null. Unit tests: `int_page_total_row_cases` (a labelled class total; an unlabelled issuer
@@ -893,7 +897,38 @@ quarter gives the same id). CI fixture: new context c-43 (a class subtotal, rule
 unlabelled subtotal; `ci_fixture_expected_roles` gains it); `tests/ci_fixture_expected_total_rows.sql` states every
 fixture total row (c-5 total, c-6 and c-23 other, c-11 cash, c-43 none, all aggregate; c-19, c-22, c-26
 context_unresolved) and the three findings; step 8 compares the total row finding ids of two builds (3 ids). The fixture
-already had a labelled total (c-5) and unresolved total rows; it has no context_not_aggregate row (none added).
+already had a labelled total (c-5) and unresolved total rows; it had no context_not_aggregate row until fix round 1.
+
+### Fix round 1 (review `task-3-review.md`, controller ruling 14)
+
+1. Ruling 14: `entity_schedule_total` now also needs the row's schedule to hold no published position's printed row
+   (`int_page_position` one_row, `is_published`). The first-schedule test alone counted 40 rows as JV totals that sit in a
+   schedule holding a published position. Measured old -> new: entity_schedule_total 1,641 -> 1,601 (BCRED 1,357 ->
+   1,317); context_not_aggregate 8 -> 48 (BCRED 0 -> 40); findings 165 -> 205. Every other status unchanged (aggregate
+   12,579, context_unresolved 157, not_period_end 8, several_contexts 0). What the 40 are
+   (`q_t3_12_moved_entity.sql`, `q_t3_13_published_in_jv.sql`): one filing, BCRED 2025-09-30, schedule 3, tables 253 to
+   263, entity member Verdelite JV; labels "Total First Lien Debt", "Total Investment Portfolio", "Total Cash and Cash
+   Equivalents", "Total Portfolio Investments, Cash and Cash Equivalents". By their member and labels they are the
+   Verdelite JV's own schedule totals (I). The schedule counts as published because of ONE published position printed in
+   it: c-6276 (row 7460), "Fidelity Investments Money Market Treasury Portfolio - Class I, 1", a cash position with scope
+   fund (its context carries no JV member), published. That row is itself a question: the JV's money-market holding may be
+   published as the fund's (not checked against the page by a person). The 40 findings point at it.
+2. Finding key: each branch is normalised and an empty result falls through (printed label, identifier label, members,
+   'context'). A first cell with no letter or digit is no label in `int_page_total_row` (no row changed label kind: all
+   label counts above are unchanged). New test `int_page_total_row_finding_key_not_empty` (error: no key empty or ending
+   with ':'). The Apollo "." finding: key `identifier:` -> `members:InvestmentIdentifierAxis=.`, id 5637bfb8b3fa9dfc ->
+   1227d893f7e5b801 (`q_t3_11_empty_key.sql`). No other id changed.
+3. CI fixture: the JV's two positions c-14 and c-15 (rule 7, unpublished) move from the fund's schedule table to a new
+   table `schedule_jv` (its own schedule: a table gap above 1), and two contexts are added on the legal-entity axis: c-44
+   (also on the affiliation axis) printed in the fund's schedule, "Total investments in Fixture JV LLC", 460 (status
+   context_not_aggregate, a finding: the false positive of the JV-schedule rule), and c-45 printed in `schedule_jv`, "Total
+   Fixture JV LLC", 460 (entity_schedule_total, a count). Both are not_schedule by rule 1 (`ci_fixture_expected_roles`
+   gains them). `ci_fixture_expected_total_rows` gains the two rows and now checks the findings by (status, key) instead
+   of a bare count (review minor 4): four findings, step 8 compares 4 ids. No other expectation moved. Unit tests: r21 an
+   entity-axis total in a later schedule that holds a published position (context_not_aggregate); r22 a first cell "."
+   (none); finding cases t8 (identifier "." -> members key) and t9 (printed label "." -> identifier key).
+4. Minors: 4 done (above); 5 done as the separate test of item 2 rather than a fourth branch of the id test; 6 done
+   (`roles` coalesces a null role or rule to `(none)` or `-`).
 
 ### What this cannot show
 

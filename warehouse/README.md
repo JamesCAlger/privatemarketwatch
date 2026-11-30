@@ -760,8 +760,10 @@ empty marker such as `$` alone: an unlabelled subtotal), `label_kind` (total and
 r4_total and r5_cash_bucket; other; none), the printed fair value, the context's role, and from `int_aggregate` the level,
 kinds, members, twin and block key. `status`: `aggregate`; `context_unresolved` (a finding); `not_period_end` (a count);
 `entity_schedule_total` (a JV or subsidiary schedule's own total on an entity axis, seed column `aggregate_axis.entity_axis`,
-outside the filing's first schedule; a count, ruling R7); `context_not_aggregate` (any other role; a finding);
+outside the filing's first schedule, in a schedule with no published position's row (ruling 14); a count, ruling R7);
+`context_not_aggregate` (any other role, including an entity-axis total inside the fund's schedule; a finding);
 `several_contexts` (two fair-value contexts on one row; none today). `int_page_total_row_finding` lists the findings with an
-id from fund, date, status, schedule and the printed label (or the context's label or members), never the accession; the CI
+id from fund, date, status, schedule and the printed label (or the context's label or members; an empty text falls
+through to the next), never the accession; the CI
 fixture compares the ids of two builds. Each status but aggregate has a ceiling. A total tagged on a position context is not
 seen here. Counts in the baseline, section T3.
