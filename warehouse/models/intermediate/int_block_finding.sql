@@ -6,6 +6,7 @@
 --   block_not_tied        one per block of status not_tied
 --   block_empty           one per block of status empty (an opening was decided, no member carries a counted value;
 --                         none today)
+--   block_partial         one per block of status partial (fix round 1: some members carry no counted value; none today)
 --   layout_not_described  ONE per fund and layout over the blocks of status no_membership (owner answer 1), not one per
 --                         block. Layout = (level, kinds, recognised_by, label_kind) of the block's aggregate
 --                         (int_aggregate; kinds sorted, '-' when none, joined by '+'). It carries the block count, the
@@ -13,10 +14,12 @@
 --
 -- finding_id: the first 16 hex characters of md5 over stable parts only, never the accession, a row number or a count
 -- (T5 ruling 1, owner answer 2: a re-filed quarter is the same finding when fund, period and block match):
---   block findings   md5('block' | cik | report_date | schedule_seq | block_key | label_key). block_key is
---                    int_aggregate's (no accession); label_key (int_block_open, the printed label's key, '' when
---                    unlabelled) separates two printed rows of one aggregate context (for example a total printed under
---                    two labels).
+--   block findings   int_block_check.block_id: md5('block' | cik | report_date | schedule_identity | block_key
+--                    [ | id_label_key ]). Fix round 1 (controller ruling 19): the schedule is named by what it holds
+--                    ('fund', or the JV's or subsidiary's entity member), not by its table ordinal, so a re-filing that
+--                    adds or reorders schedules keeps the id; the label key enters only where two printed rows of one
+--                    aggregate context would otherwise share an id. A label reworded in a re-filing still gives a new
+--                    id (T8 may match a decision by its numbers). block_key is int_aggregate's (no accession).
 --   layout findings  md5('layout' | cik | layout_key). No period: the finding stays one while the layout is undescribed;
 --                    its numbers (blocks, filings, period range) change as quarters are added, which is what T8 compares.
 -- tests/int_block_finding_ids_stable.sql recomputes the ids; the CI fixture compares the ids of two builds.
@@ -25,16 +28,17 @@
 -- difference_units, member_count; and the hints and member_context_ids of the block. Basis: printed (int_block_check).
 with block_finding as (
     select
-        left(md5('block|' || cik || '|' || cast(report_date as varchar) || '|' || cast(schedule_seq as varchar) || '|'
-            || block_key || '|' || label_key), 16) as finding_id
-        , case status when 'not_tied' then 'block_not_tied' else 'block_empty' end as finding_kind
+        block_id as finding_id
+        , 'block_' || status as finding_kind
         , cik
         , report_date
         , report_date as first_report_date
         , report_date as last_report_date
         , schedule_seq
+        , schedule_identity
         , block_key
         , label_key
+        , id_label_key
         , cast(null as varchar) as layout_key
         , level
         , filing_role
@@ -54,7 +58,7 @@ with block_finding as (
         , hint_rows
         , member_context_ids
     from {{ ref('int_block_check') }}
-    where status in ('not_tied', 'empty')
+    where status in ('not_tied', 'empty', 'partial')
 )
 
 , no_membership as (
@@ -75,8 +79,10 @@ with block_finding as (
         , min(report_date) as first_report_date
         , max(report_date) as last_report_date
         , cast(null as hugeint) as schedule_seq
+        , cast(null as varchar) as schedule_identity
         , cast(null as varchar) as block_key
         , cast(null as varchar) as label_key
+        , cast(null as varchar) as id_label_key
         , layout_key
         , any_value(level) as level
         , array_to_string(list_sort(list(distinct filing_role)), ',') as filing_role
