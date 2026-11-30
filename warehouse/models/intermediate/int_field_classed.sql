@@ -5,7 +5,8 @@
 --   value_before  the corrected value
 --   rule          the candidate's rule key (null where the position and field have no candidate)
 --   reason        candidate_signed, candidate_not_signed, or null (no candidate)
---   applied       true only where a signed candidate changed the value
+--   applied       true wherever the row has a candidate whose rule key is signed (whether or not the value changes; a candidate is a row only
+--                 where it would change the value, so today the two coincide; comment corrected in the final fix wave, minor M10)
 -- The sign-off seed is empty (2026-11-29), so applied is false on every row and value equals the corrected value everywhere (tests in
 -- _text_class.yml). Nothing reads this model yet: when the owner signs a rule, the readers of int_field_corrected (cmp_amount, cmp_rate,
 -- cmp_row_set; no mart reads this layer's values yet, slice 6) would have to read it instead. A rate set here carries no rate kind: a

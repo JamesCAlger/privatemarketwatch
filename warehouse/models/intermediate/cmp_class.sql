@@ -58,7 +58,10 @@
 --   The three fund causes fire on asset_category, exposure_type, asset_class and index_classification only (ruling 38). They describe a
 --   vocabulary difference: production's issuer is FUND from its word list (above) and its exposure follows; this layer's issuer kind is the
 --   default unless the page states a fund vehicle. They read production's exposure_type of the position as the trace of that decision.
---   equity_against_fund_issuer_kind  issuer_kind_from default and production's exposure_type of the position in value_set production_fund.
+--   equity_against_fund_issuer_kind  issuer_kind_from default and production's exposure_type of the position in value_set production_fund;
+--                             or (final fix wave, ruling 46) field asset_category, issuer_kind_from default, production's asset category in
+--                             value_set production_fund and this layer's rolled-up asset category in value_set equity_asset_category (side
+--                             rolled_up): production's word list on the instrument text gave FUND although its exposure stayed DIRECT.
 --   fund_vehicle_from_page    issuer_kind_from page and production's exposure_type of the position held and not in value_set production_fund
 --                             (DIRECT, or LIQUID: production's cash checks come first).
 --   fund_vehicle_equity_keeps_equity_category  field asset_category, issuer kind from the page, production's value is in value_set
@@ -67,10 +70,10 @@
 --   production_no_signal_fallback  production's value is in value_set production_no_signal for the field (production's fallback where its
 --                             keywords find nothing) and this layer holds a value. A statement about production only, like
 --                             production_real_estate.
---   old_wrong                 field asset_category, asset_class or index_classification; this layer's category has status agree or refined
---                             (two page sources, heading and cell, agree, at least at the parent level); both sides hold an asset_category
---                             for the position and they differ. A last-resort claim: no earlier cause took the row. It means "two printed
---                             sources agree and production differs", not that production is proven wrong.
+--   page_sources_agree_production_differs  (named old_wrong until the final fix wave, ruling 46) field asset_category, asset_class or
+--                             index_classification; this layer's category has status agree or refined (two page sources, heading and cell,
+--                             agree, at least at the parent level); both sides hold an asset_category for the position and they differ.
+--                             Exactly that and nothing more: no earlier cause took the row; it does not say which side is right.
 --   not_yet_explained         anything else. Ceiling per fund, field and cause (dbt_project.yml var cmp_class_max); every row listed in
 --                             docs/c11_not_yet_explained.csv.
 -- Production is the comparison side only: nothing reads this model (pytest), and no value of production feeds anything else. Agreement with
@@ -274,6 +277,8 @@ with base as (
                   and v.field = r.field and v.value = r.value_production) as production_value_fund
         , exists (select 1 from value_set v where v.value_set = 'production_fund' and v.side = 'production'
                   and v.field = r.field and v.value = r.value_here) as here_value_fund
+        , exists (select 1 from value_set v where v.value_set = 'equity_asset_category' and v.side = 'rolled_up'
+                  and v.field = 'asset_category' and v.value = r.value_here) as here_asset_category_equity
         , exists (select 1 from value_set v where v.value_set = 'production_no_signal' and v.side = 'production'
                   and v.field = r.field and v.value = r.value_production) as production_no_signal
         , exists (select 1 from value_set v where v.value_set = 'production_loan' and v.side = 'production'
@@ -305,7 +310,9 @@ with base as (
             as t_type_not_in_set
         , category_rolled_up_to_common and production_preferred as t_common_against_preferred
         , production_real_estate as t_real_estate
-        , coalesce(fund_cause_field and issuer_kind_from = 'default' and production_exposure_fund, false) as t_fund_default
+        , coalesce(fund_cause_field and issuer_kind_from = 'default'
+                   and (production_exposure_fund
+                        or (field = 'asset_category' and production_value_fund and here_asset_category_equity)), false) as t_fund_default
         , coalesce(fund_cause_field and issuer_kind_from = 'page' and production_exposure_type is not null and not production_exposure_fund, false)
             as t_fund_page
         , coalesce(field = 'asset_category' and issuer_kind_from = 'page' and production_value_fund and value_here is not null
@@ -313,7 +320,7 @@ with base as (
         , coalesce(production_no_signal and value_here is not null, false) as t_no_signal
         , coalesce(field in ('asset_category', 'asset_class', 'index_classification') and category_status in ('agree', 'refined')
                    and asset_category_here is not null and production_asset_category is not null
-                   and asset_category_here <> production_asset_category, false) as t_old_wrong
+                   and asset_category_here <> production_asset_category, false) as t_page_sources_agree
     from parts p
 )
 
@@ -346,7 +353,7 @@ select
         when t_fund_page then 'fund_vehicle_from_page'
         when t_fund_equity_category then 'fund_vehicle_equity_keeps_equity_category'
         when t_no_signal then 'production_no_signal_fallback'
-        when t_old_wrong then 'old_wrong'
+        when t_page_sources_agree then 'page_sources_agree_production_differs'
         else 'not_yet_explained'
       end as cause
     , case when result in ('differ', 'empty_here', 'empty_in_production') then array_to_string(list_filter([
@@ -368,7 +375,7 @@ select
         , case when t_fund_page then 'fund_vehicle_from_page' end
         , case when t_fund_equity_category then 'fund_vehicle_equity_keeps_equity_category' end
         , case when t_no_signal then 'production_no_signal_fallback' end
-        , case when t_old_wrong then 'old_wrong' end
+        , case when t_page_sources_agree then 'page_sources_agree_production_differs' end
       ], x -> x is not null), ',') end as tests_matched
     , not_compared
     , category

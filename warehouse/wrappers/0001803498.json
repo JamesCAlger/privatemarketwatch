@@ -5016,12 +5016,12 @@
         "text_printed": "Royalty Equity",
         "category": "equity_unspecified",
         "lien": "",
-        "instrument_type": "",
+        "instrument_type": "other",
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": false,
-        "unsure_other": "type other (a royalty interest)",
-        "note": "Says equity; the form is not one of the list's."
+        "unsure_other": "no type (a royalty may not be a form the type list means)",
+        "note": "Says equity; the page names a form (royalty) that is none of the listed types, so type other (final fix wave, ruling 49; it had no type, and the label filled warrant)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

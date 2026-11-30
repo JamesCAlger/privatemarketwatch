@@ -1,7 +1,7 @@
 -- Text slice C task C11: cmp_class has one row per (accession, context_id, field); six fields for every position int_class_corrected holds and
 -- nothing else; a result from its list; a cause from the closed list exactly on the differ, empty_here and empty_in_production rows and on no
 -- other; the cause is one of the tests that hold (tests_matched) and not_yet_explained only where none holds; not_compared exactly on the rows
--- not in production; an old_wrong row has a category that two page sources agree on (status agree or refined); this layer's value is
+-- not in production; a page_sources_agree_production_differs row (old_wrong until the final fix wave) has a category that two page sources agree on (status agree or refined); this layer's value is
 -- int_class_corrected's ('(empty)' read as empty); an equal row has the same value on both sides. Ceiling 0 (error).
 select accession, context_id, field, 'duplicate key' as problem
 from {{ ref('cmp_class') }}
@@ -37,9 +37,9 @@ select accession, context_id, field, 'not_compared on a compared row, or missing
 from {{ ref('cmp_class') }}
 where (result = 'not_in_production') is distinct from (not_compared is not null)
 union all
-select accession, context_id, field, 'old_wrong without two agreeing page sources'
+select accession, context_id, field, 'page_sources_agree_production_differs without two agreeing page sources'
 from {{ ref('cmp_class') }}
-where cause = 'old_wrong' and (category_status not in ('agree', 'refined') or category_status is null)
+where cause = 'page_sources_agree_production_differs' and (category_status not in ('agree', 'refined') or category_status is null)
 union all
 select c.accession, c.context_id, c.field, 'value differs from int_class_corrected'
 from {{ ref('cmp_class') }} c

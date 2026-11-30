@@ -2476,7 +2476,7 @@
         "under_category": [],
         "states_no_class": false,
         "unsure_other": "",
-        "note": "LLC interest: category as printed (ruling 1); under the joint ventures heading the heading gives fund_interest."
+        "note": "LLC interest: category as printed (ruling 1). Under this fund's \"Joint ventures\" heading the heading states only the issuer kind fund_vehicle (ruling 11), not the category fund_interest, so the position stays equity (corrected in the final fix wave; the note said the heading gives fund_interest)."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

@@ -928,7 +928,7 @@ seeds:
     description: >
       Text slice C task C11 (2026-11-30): the value lists the cause tests of cmp_class read, so that no class word is written in the
       model. One row per value set, side and value. side family (a family of class_category), category (a value of class_category), lien
-      (a value of class_lien), issuer_kind (a value of class_issuer_category.issuer_kind, fix round 1) or production (a value of class_prod_value for the production field named in field; '*' for the other sides).
+      (a value of class_lien), issuer_kind (a value of class_issuer_category.issuer_kind, fix round 1), production (a value of class_prod_value for the production field named in field; '*' for the other sides) or rolled_up (final fix wave, ruling 46: this layer's value in production's schema, checked the same way as production).
       used_by names the cmp_class causes that read the set. Test tests/cmp_class_cause_value_valid.sql: every value exists in the list its
       side names. Same for every fund; no fund appears here.
     config:

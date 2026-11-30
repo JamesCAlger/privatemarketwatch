@@ -9,7 +9,7 @@ models:
       Result equal / differ / empty_here / empty_in_production / both_empty / not_in_production. Every differ, empty_here and
       empty_in_production row has one cause from a closed list, each defined by a stated test on columns (the header of the model), in a
       fixed order; tests_matched names every test that holds; anything no test explains is not_yet_explained, under a ceiling, every row
-      listed in docs/c11_not_yet_explained.csv. old_wrong means "two printed sources agree and production differs", not that production
+      listed in docs/c11_not_yet_explained.csv. page_sources_agree_production_differs (old_wrong until the final fix wave) means exactly that, not that production
       is proven wrong. Value lists come from seed cmp_class_cause_value and class_category.family. This model reads production, so nothing
       reads it (pytest). Not built in the CI fixture. Agreement with production is consistency, not correctness.
     columns:
@@ -41,7 +41,7 @@ models:
                          'production_keyword_rule_finds_no_lien', 'production_type_empty',
                          'this_layer_type_not_in_production_set', 'equity_common_against_preferred_rollup',
                          'production_real_estate', 'equity_against_fund_issuer_kind', 'fund_vehicle_from_page',
-                         'fund_vehicle_equity_keeps_equity_category', 'production_no_signal_fallback', 'old_wrong',
+                         'fund_vehicle_equity_keeps_equity_category', 'production_no_signal_fallback', 'page_sources_agree_production_differs',
                          'not_yet_explained']
       - name: not_compared
         data_tests:
@@ -70,11 +70,11 @@ unit_tests:
       the same lien from the cell: not_yet_explained; h3 FALSE POSITIVE (ruling 39): from a heading but production's asset category FUND: not_yet_explained. t1 this_layer_type_not_in_production_set (read type bond_or_note rolled up to empty);
       t2 FALSE POSITIVE: no type read at all: not_yet_explained. q1 equity_common_against_preferred_rollup (warrant). re1
       production_real_estate; re2 FALSE POSITIVE: another production class: not_yet_explained. f1 equity_against_fund_issuer_kind (default
-      issuer kind, production's exposure fund); f2 FALSE POSITIVE: production's asset category says fund but its exposure is direct:
+      issuer kind, production's exposure fund); f2 (final fix wave, ruling 46; it was a false positive) production's asset category FUND with exposure direct, this layer EQUITY_COMMON, default issuer kind: equity_against_fund_issuer_kind (production's word list); f4 FALSE POSITIVE: the same with this layer LOAN:
       not_yet_explained. fp1 fund_vehicle_from_page. fe1 fund_vehicle_equity_keeps_equity_category. ns1 production_no_signal_fallback; ns2
-      FALSE POSITIVE: the fallback value on this layer's side: not_yet_explained. o1 old_wrong on asset_category and asset_class (category
+      FALSE POSITIVE: the fallback value on this layer's side: not_yet_explained. o1 page_sources_agree_production_differs on asset_category and asset_class (category
       agree); o2 FALSE POSITIVE: the same with one page source: not_yet_explained; o3 FALSE POSITIVE: category refined and equal, a lien
-      differs: the lien is not old_wrong. n1 a position in an excluded quarter and n2 one on one side only: not_in_production, no cause. n3
+      differs: the lien is not page_sources_agree_production_differs. n1 a position in an excluded quarter and n2 one on one side only: not_in_production, no cause. n3
       empty_in_production gets a cause (not_yet_explained). b1 both_empty: no cause. lb1 production_follows_label (the label's line,
       loan second_lien, rolls up to production's Second Lien; the cell says first lien); lb2 FALSE POSITIVE: the same label with production
       Unsecured: not_yet_explained; lb3 FALSE POSITIVE: a states_no_class label line (it would roll up the position's own category with no
@@ -99,7 +99,7 @@ unit_tests:
             ('t1', 'instrument_type', '(empty)', null), ('t2', 'instrument_type', '(empty)', null),
             ('q1', 'asset_category', 'EQUITY_COMMON', null), ('re1', 'asset_class', 'PRIVATE_CREDIT', null),
             ('re2', 'asset_class', 'PRIVATE_CREDIT', null), ('f1', 'exposure_type', 'DIRECT', null),
-            ('f2', 'asset_category', 'EQUITY_COMMON', null), ('fp1', 'exposure_type', 'FUND', null),
+            ('f2', 'asset_category', 'EQUITY_COMMON', null), ('f4', 'asset_category', 'LOAN', null), ('fp1', 'exposure_type', 'FUND', null),
             ('fe1', 'asset_category', 'EQUITY_COMMON', null), ('ns1', 'index_classification', 'COMMON_EQUITY', null),
             ('ns2', 'index_classification', 'UNCLASSIFIED', null),
             ('o1', 'asset_category', 'EQUITY_COMMON', null), ('o1', 'asset_class', 'PRIVATE_EQUITY', null),
@@ -118,7 +118,7 @@ unit_tests:
                  case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
                  case when ctx = 'n2' then 'new_only' else 'both' end as side, null::varchar as production_context_id
           from (values ('e1'), ('e2'), ('u1'), ('u2'), ('c1'), ('c2'), ('lo1'), ('lo2'), ('us1'), ('us2'), ('ps1'), ('ps2'), ('s1'),
-                       ('l1'), ('h1'), ('h2'), ('t1'), ('t2'), ('q1'), ('re1'), ('re2'), ('f1'), ('f2'), ('fp1'), ('fe1'), ('ns1'),
+                       ('l1'), ('h1'), ('h2'), ('t1'), ('t2'), ('q1'), ('re1'), ('re2'), ('f1'), ('f2'), ('f4'), ('fp1'), ('fe1'), ('ns1'),
                        ('ns2'), ('o1'), ('o2'), ('o3'), ('n1'), ('n2'), ('n3'), ('b1'), ('lb1'), ('lb2'), ('lb3'), ('h3'), ('dl2'), ('f3')) t(ctx)
       - input: ref('cmp_excluded_quarter')
         format: sql
@@ -145,7 +145,7 @@ unit_tests:
             ('t1', null, null, 'Term Loan', null, 'DIRECT', null), ('t2', null, null, 'Revolver', null, 'DIRECT', null),
             ('q1', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null),
             ('re1', null, null, null, 'REAL_ESTATE', 'DIRECT', null), ('re2', null, null, null, 'PRIVATE_EQUITY', 'DIRECT', null),
-            ('f1', null, null, null, null, 'FUND', null), ('f2', 'FUND', null, null, null, 'DIRECT', null),
+            ('f1', null, null, null, null, 'FUND', null), ('f2', 'FUND', null, null, null, 'DIRECT', null), ('f4', 'FUND', null, null, null, 'DIRECT', null),
             ('fp1', null, null, null, null, 'DIRECT', null), ('fe1', 'FUND', null, null, null, 'FUND', null),
             ('ns1', null, null, null, null, 'DIRECT', 'UNCLASSIFIED'), ('ns2', null, null, null, null, 'DIRECT', 'COMMON_EQUITY'),
             ('o1', 'LOAN', null, null, 'PRIVATE_CREDIT', 'DIRECT', null), ('o2', 'LOAN', null, null, 'PRIVATE_CREDIT', 'DIRECT', null),
@@ -188,6 +188,7 @@ unit_tests:
             ('re2', 'loan', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
             ('f1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
             ('f2', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
+            ('f4', 'debt_unspecified', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
             ('fp1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'page', 'undecided'),
             ('fe1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'page', 'undecided'),
             ('ns1', 'equity_unspecified', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
@@ -258,7 +259,8 @@ unit_tests:
             ('production_real_estate', 'production', 'asset_class', 'REAL_ESTATE'),
             ('production_fund', 'production', 'exposure_type', 'FUND'), ('production_fund', 'production', 'asset_category', 'FUND'),
             ('production_no_signal', 'production', 'index_classification', 'UNCLASSIFIED'),
-            ('production_loan', 'production', 'asset_category', 'LOAN'), ('fund_vehicle_issuer', 'issuer_kind', '*', 'fund_vehicle')
+            ('production_loan', 'production', 'asset_category', 'LOAN'), ('fund_vehicle_issuer', 'issuer_kind', '*', 'fund_vehicle'),
+            ('equity_asset_category', 'rolled_up', 'asset_category', 'EQUITY_COMMON')
           ) t(vs, sd, f, v)
     expect:
       rows:
@@ -284,13 +286,14 @@ unit_tests:
         - {context_id: re1, field: asset_class, result: differ, cause: production_real_estate}
         - {context_id: re2, field: asset_class, result: differ, cause: not_yet_explained}
         - {context_id: f1, field: exposure_type, result: differ, cause: equity_against_fund_issuer_kind}
-        - {context_id: f2, field: asset_category, result: differ, cause: not_yet_explained}
+        - {context_id: f2, field: asset_category, result: differ, cause: equity_against_fund_issuer_kind}
+        - {context_id: f4, field: asset_category, result: differ, cause: not_yet_explained}
         - {context_id: fp1, field: exposure_type, result: differ, cause: fund_vehicle_from_page}
         - {context_id: fe1, field: asset_category, result: differ, cause: fund_vehicle_equity_keeps_equity_category}
         - {context_id: ns1, field: index_classification, result: differ, cause: production_no_signal_fallback}
         - {context_id: ns2, field: index_classification, result: differ, cause: not_yet_explained}
-        - {context_id: o1, field: asset_category, result: differ, cause: old_wrong}
-        - {context_id: o1, field: asset_class, result: differ, cause: old_wrong}
+        - {context_id: o1, field: asset_category, result: differ, cause: page_sources_agree_production_differs}
+        - {context_id: o1, field: asset_class, result: differ, cause: page_sources_agree_production_differs}
         - {context_id: o2, field: asset_category, result: differ, cause: not_yet_explained}
         - {context_id: o2, field: asset_class, result: differ, cause: not_yet_explained}
         - {context_id: o3, field: asset_category, result: equal, cause: null}

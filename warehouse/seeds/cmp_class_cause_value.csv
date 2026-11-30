@@ -15,3 +15,5 @@ production_fund,production,asset_category,FUND,fund_vehicle_equity_keeps_equity_
 production_no_signal,production,asset_category,OTHER,production_no_signal_fallback,"Production's fallback where its keywords find no class (pipeline/classification.py, ELSE branch). Any difference with this production value takes the cause, whatever this layer read."
 production_no_signal,production,asset_class,OTHER,production_no_signal_fallback,"Same."
 production_no_signal,production,index_classification,UNCLASSIFIED,production_no_signal_fallback,"Same."
+equity_asset_category,rolled_up,asset_category,EQUITY_COMMON,equity_against_fund_issuer_kind,"This layer's rolled-up asset category is equity (final fix wave, ruling 46): with production's asset category FUND and the default issuer kind, production's word list on the instrument text (pipeline/classification.py:134-137) explains the difference even where production's exposure stayed DIRECT."
+equity_asset_category,rolled_up,asset_category,EQUITY_PREFERRED,equity_against_fund_issuer_kind,"Same."
