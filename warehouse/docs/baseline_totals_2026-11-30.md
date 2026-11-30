@@ -278,8 +278,10 @@ allowed; it reads no block.
   also `holdout_2026-11-30.csv` (cik, accession, report_date, role); it is read by T5's acceptance query, not by any model.
 - Known contamination (M, see "Reproduction in T0"): the measuring run's tables and queries also read the 2026-03-31 filing of
   Ares, Blue Owl and Apollo (counts of total rows, roles and the Ares row-1523 block), and the double-recognition and leak
-  measures (section 4) read the role of total-row contexts in every filing of every fund. Those 2026-03-31 filings are listed
-  as holdout as the brief says, but they are not unseen: T5's acceptance should treat the three of them as weaker evidence.
+  measures (section 4) read the role of total-row contexts in every filing of every fund. Controller ruling (T0 review,
+  2026-11-30): those three 2026-03-31 filings carry role `seen` in `holdout_2026-11-30.csv`, not `holdout`. T5 may not write
+  rules from them; its acceptance run reports `fitted`, `seen` and `holdout` apart, and only `holdout` counts as unseen
+  evidence. The section-4 role reads (every filing) read roles, not block membership, and do not disqualify a filing.
   The role measures in section 4 read no block sums.
 
 Counts per fund (`q_t0_holdout.sql`):
