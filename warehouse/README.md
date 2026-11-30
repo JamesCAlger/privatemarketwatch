@@ -726,3 +726,11 @@ Two operating notes:
    `.\warehouse\load_readings.ps1` once (the recorded hashes changed format).
 2. A seed that gains a column needs `.\warehouse\dbt.ps1 seed --full-refresh --select <seed>` once in an
    existing database. A new database needs nothing.
+
+## Totals
+
+The totals slice reconciles each fund's printed subtotals against the positions printed in their blocks. The measurements of
+2026-11-30 are in `docs/baseline_totals_2026-11-30.md`; their queries are in `scripts/totals/` (prefix `q_t0_`, read-only). A
+tie of sums is consistency, not correctness. The baseline's "Holdout" section lists, per fund, the two filings layout rules
+may be written from and every other filing (`scripts/totals/holdout_2026-11-30.csv`). Do not read blocks of a holdout filing
+before task T5's single acceptance run.
