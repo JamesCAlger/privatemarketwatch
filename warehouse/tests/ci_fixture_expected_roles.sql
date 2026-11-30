@@ -48,6 +48,8 @@ with expected_role as (
         , ('0000000001-26-000011', 'c-40', 'position', 9, false, true, 'fund')
         , ('0000000001-26-000011', 'c-41', 'position', 9, false, true, 'fund')
         , ('0000000001-26-000011', 'c-42', 'position', 9, false, true, 'fund')
+        -- totals slice T3: a tagged class subtotal (no identifier, a class member, a fair value): aggregate by rule 10
+        , ('0000000001-26-000011', 'c-43', 'aggregate', 10, false, false, 'fund')
         , ('0000000001-26-000012', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000001', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000002', 'c-1', 'superseded', 0, false, false, 'fund')

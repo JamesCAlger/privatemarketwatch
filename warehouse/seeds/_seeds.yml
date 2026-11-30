@@ -118,7 +118,11 @@ seeds:
       seeds/role_pattern.csv also names the issuer affiliation axis (pattern r8_affiliation_axis, the rule 8 cash
       companion axis), so this seed is not the only seed that names that axis. Totals slice T2: an axis qualifies only
       under the prefix us-gaap or us-gaap-supplement (macro aggregate_axis_standard_prefix); a filer-extension axis with
-      the same local name does not. No fund appears here.
+      the same local name does not. No fund appears here. Totals slice T3: entity_axis marks the four entity axes (a JV or
+      subsidiary schedule's own totals, ruling R7); int_page_total_row reads it for status entity_schedule_total.
+    config:
+      column_types:
+        entity_axis: boolean
     columns:
       - name: axis
         data_tests:
@@ -130,6 +134,12 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['class', 'industry', 'affiliation', 'issuer', 'none', 'excluded']
+      - name: entity_axis
+        description: >
+          True for an entity axis (legal entity, nonconsolidated subsidiary, equity-method investee): a total on it in a
+          schedule other than the filing's first is a JV or subsidiary schedule total (T3 status entity_schedule_total).
+        data_tests:
+          - not_null
       - name: reason
         data_tests:
           - not_null

@@ -235,8 +235,11 @@ def main(argv=None):
     class_first = _finding_ids(work / "ci.duckdb", "int_text_class_finding")
     # text slice C task C8: and the class constraint finding ids (the fixture has two)
     constraint_first = _finding_ids(work / "ci.duckdb", "int_text_class_constraint_finding")
+    # totals slice T3: and the printed-total-row finding ids (the fixture has three: c-19, c-22, c-26)
+    total_row_first = _finding_ids(work / "ci.duckdb", "int_page_total_row_finding")
     _run("dbt build (second build of the name and class findings)",
-         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding", "--exclude",
+         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
+          "+int_page_total_row_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -253,6 +256,11 @@ def main(argv=None):
         print(f"== class constraint finding ids differ across two builds: first {constraint_first}, second {constraint_second}", flush=True)
         sys.exit(1)
     print(f"== class constraint finding ids identical across two builds: {len(constraint_first)} ids", flush=True)
+    total_row_second = _finding_ids(second / "ci.duckdb", "int_page_total_row_finding")
+    if not total_row_first or total_row_first != total_row_second:
+        print(f"== total row finding ids differ across two builds: first {total_row_first}, second {total_row_second}", flush=True)
+        sys.exit(1)
+    print(f"== total row finding ids identical across two builds: {len(total_row_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

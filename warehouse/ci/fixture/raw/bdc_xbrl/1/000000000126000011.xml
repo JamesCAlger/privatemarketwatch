@@ -180,6 +180,11 @@
     <context id="c-42"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
         <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Upsilon Corp | Revolving credit facility</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T3: a filer's tagged class subtotal (rule 10 aggregate, no identifier, a class member only), printed
+         on a row whose first non-empty cell is its cost: an unlabelled subtotal (int_page_total_row label_kind none) -->
+    <context id="c-43"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:InvestmentTypeAxis">ffx:FirstLienMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -280,4 +285,7 @@
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-41" unitRef="usd" decimals="0" id="f-79">120</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-42" unitRef="usd" decimals="0" id="f-80">131</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-42" unitRef="usd" decimals="0" id="f-81">130</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T3: the class subtotal c-43, its cost and fair value -->
+    <us-gaap:InvestmentOwnedAtCost contextRef="c-43" unitRef="usd" decimals="0" id="f-82">61</us-gaap:InvestmentOwnedAtCost>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-43" unitRef="usd" decimals="0" id="f-83">60</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>
