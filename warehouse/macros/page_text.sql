@@ -43,3 +43,14 @@ regexp_replace(
                    '\(\s*[a-z0-9]{1,3}\s*\)', '', 'g'),
     '[\s\x{00A0}]', '', 'g')
 {%- endmacro %}
+
+{#- A printed total label's key, to find the heading it totals (totals slice T4, 2026-11-30): lower case; a leading word
+    total or subtotal (with a following 'of' or ':' if any) removed, and a trailing word total removed ("First Lien
+    Debt Total"); then macro page_heading_key. "Total First Lien Debt" gives "firstliendebt", the key of the heading
+    "First Lien Debt" and of "First Lien Debt (continued)". -#}
+{% macro page_total_label_key(expr) -%}
+{%- set stripped -%}
+regexp_replace(regexp_replace(lower(coalesce({{ expr }}, '')), '^[\s\x{00A0}]*(sub-?[\s\x{00A0}]*)?total\b[\s\x{00A0}]*(of\b|:)?', ''), '[\s\x{00A0}]*\btotal[\s\x{00A0}]*$', '')
+{%- endset -%}
+{{ page_heading_key(stripped) }}
+{%- endmacro %}

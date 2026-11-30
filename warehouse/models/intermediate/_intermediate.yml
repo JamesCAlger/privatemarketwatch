@@ -6021,6 +6021,28 @@ unit_tests:
           - {accession: D, row_index: 23, placement_status: one_row}
           - {accession: D, row_index: 27, placement_status: one_row}
           - {accession: D, row_index: 29, placement_status: one_row}
+      # totals slice T4: no facts placed, no total rows (the T4 cases are int_page_heading_totals_t4)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as row_index, 'f' as fact_id, 'c' as context_id where false
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, 'f' as fact_id, false as is_nil, 1.0::decimal(38, 10) as value_numeric,
+                 '1' as value_text where false
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, 'c' as context_id, 'position' as role where false
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select 'r4_total' as pattern_id, '^(sub-?\s*)?total\b' as pattern
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, '' as label_key, false as closes_all where false
     expect:
       rows:
         - {accession: A, row_index: 11, text: Biotechnology, schedule_seq: 1, run_length: 2, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: null}
@@ -6077,6 +6099,11 @@ unit_tests:
             (1, 50, 2, 'NewSection', 1, false), (1, 54, 2, 'Ind2b', 0, false),
             (1, 60, 2, 'NewSection (continued)', 1, true)
           ) t(seq, ri, ti, txt, lvl, cont)
+      # totals slice T4: no total rows (the T4 cases are int_position_heading_closed_by_totals)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, 0 as close_level where false
     expect:
       rows:
         - {context_id: p1, heading_level: 0, heading_rank: 1, heading_row_index: 6, distance_rows: 2, same_table: true}

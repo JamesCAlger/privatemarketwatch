@@ -6,6 +6,13 @@
 -- below the last header line, with no facts (fact_count 0) and exactly one non-empty cell (int_page_cell). Rows above
 -- the first position row count too ("Biotechnology" under the header, before the first loan). Rows of tables without
 -- a header are not read here.
+-- Totals slice T4 (2026-11-30), defect 2: a row that carries facts is also a heading row (heading_with_facts true) when
+-- exactly one of its non-empty cells is text (macro page_cell_shape; the other cells are numbers, percents, marks or
+-- empty markers), every fact placed on it is on a context of role aggregate or is nil (prints no value), none is on a
+-- position context, its text is not a "Total" label (seed role_pattern r4_total), and the next row of its table with a
+-- non-empty cell carries a fact of a position context. text and col_start are then the text cell's. Such a row is a
+-- heading that opens the block below it; where it carries an aggregate's fair value it is also a printed total row
+-- (int_page_heading_total), which closes only headings above it (int_page_heading_close).
 -- col_start, text: the one cell's true first column and text (macro page_text).
 -- schedule_seq: the schedule of the heading's table (int_page_schedule).
 -- Runs: the data rows of one schedule (rows below the header lines that have a non-empty cell, in every table of the
@@ -22,8 +29,13 @@
 --                         bracketed marks of 1 to 3 letters or digits and all white space removed.
 --   is_page_top_run       the run's first heading is the first data row of its table, and that table is not the first
 --                         table of the schedule (the run sits directly under a repeated header at a page top).
---   is_continuation       the text contains 'continued', or the heading is in a page-top run and its norm_text appeared
---                         earlier in the same schedule (a repeat of the running stack).
+--   is_continuation       the text contains 'continued', or the heading is in a page-top run, its norm_text appeared
+--                         earlier in the same schedule (a repeat of the running stack), and (totals slice T4, defect 3)
+--                         the section it repeats is still open: no printed total row of the schedule
+--                         (int_page_heading_total) lies between the latest earlier heading of that norm_text and this one
+--                         whose label_key equals the norm_text or that totals the whole schedule (closes_all).
+--   page_top_repeat_closed  (T4) a page-top heading whose norm_text appeared earlier but whose section such a total
+--                         closed: a new heading, not a continuation.
 --   level                 the most frequent depth_from_bottom of the heading's norm_text in its schedule (the filing's
 --                         schedules are counted apart: a joint venture's schedule has fewer levels, and mixing them
 --                         gave the fund's 'First Lien Debt' the joint venture's level), counting only occurrences that
@@ -56,10 +68,43 @@ with header_table as (
         , count(*) as non_empty_cells
         , min(c.col_start) as col_start
         , min(c.text) as first_text
+        , count(*) filter (where {{ page_cell_shape('c.text') }} = 'text') as text_cells
+        , arg_min(c.text, c.col_start) filter (where {{ page_cell_shape('c.text') }} = 'text') as label_text
+        , min(c.col_start) filter (where {{ page_cell_shape('c.text') }} = 'text') as label_col_start
     from {{ ref('int_page_cell') }} c
     join header_table h
         on h.accession = c.accession and h.table_index = c.table_index and c.row_in_table > h.header_last_row_in_table
     group by 1, 2, 3, 4
+)
+
+, row_fact as (
+    -- T4 defect 2: what the facts placed on a data row are
+    select
+        p.accession
+        , p.row_index
+        , bool_and(coalesce(x.role, '') = 'aggregate'
+            or coalesce(f.is_nil, false) or (f.value_numeric is null and coalesce(f.value_text, '') = '')) as quiet
+        , bool_or(coalesce(x.role, '') = 'position') as has_position_fact
+    from {{ ref('stg_filed_fact_placement') }} p
+    semi join data_row d on d.accession = p.accession and d.row_index = p.row_index
+    join {{ ref('stg_filed_fact') }} f on f.accession = p.accession and f.fact_id = p.fact_id
+    left join {{ ref('int_source_row') }} x on x.accession = p.accession and x.context_id = p.context_id
+    group by 1, 2
+)
+
+, total_pattern as (
+    select max(pattern) filter (where pattern_id = 'r4_total') as pattern from {{ ref('role_pattern') }}
+)
+
+, with_facts as (
+    select
+        d.*
+        , coalesce(rf.quiet, true) as quiet
+        , coalesce(rf.has_position_fact, false) as has_position_fact
+        , coalesce(lead(coalesce(rf.has_position_fact, false)) over (
+            partition by d.accession, d.table_index order by d.row_in_table), false) as next_has_position_fact
+    from data_row d
+    left join row_fact rf on rf.accession = d.accession and rf.row_index = d.row_index
 )
 
 , position_row as (
@@ -68,17 +113,28 @@ with header_table as (
     where placement_status = 'one_row'
 )
 
-, kinded as (
+, kinded0 as (
     select
         d.*
+        , d.row_fact_count > 0 and d.text_cells = 1 and d.quiet and not d.has_position_fact and d.next_has_position_fact
+            and not regexp_matches(lower(d.label_text), tp.pattern) as heading_with_facts
+    from with_facts d
+    cross join total_pattern tp
+)
+
+, kinded as (
+    select
+        d.* exclude (col_start, first_text)
+        , case when d.heading_with_facts then d.label_col_start else d.col_start end as col_start
+        , case when d.heading_with_facts then d.label_text else d.first_text end as first_text
         , h.schedule_seq
-        , d.row_fact_count = 0 and d.non_empty_cells = 1 as is_heading
+        , (d.row_fact_count = 0 and d.non_empty_cells = 1) or d.heading_with_facts as is_heading
         , case
-            when d.row_fact_count = 0 and d.non_empty_cells = 1 then 'heading'
+            when (d.row_fact_count = 0 and d.non_empty_cells = 1) or d.heading_with_facts then 'heading'
             when p.row_index is not null then 'position'
             else 'other'
         end as row_kind
-    from data_row d
+    from kinded0 d
     join header_table h on h.accession = d.accession and h.table_index = d.table_index
     left join position_row p on p.accession = d.accession and p.row_index = d.row_index
 )
@@ -106,6 +162,7 @@ with header_table as (
         , w.schedule_seq
         , w.col_start
         , w.first_text as text
+        , w.heading_with_facts
         , w.next_row_kind
         , w.table_first_data_row
         , w.schedule_first_table
@@ -133,14 +190,41 @@ with header_table as (
     from heading h
 )
 
-, continued as (
+, repeat as (
     select
         f.*
-        , f.is_continued
-            or (f.is_page_top_run and row_number() over (
-                partition by f.accession, f.schedule_seq, f.norm_text order by f.row_index) > 1)
-            as is_continuation
+        , max(f.row_index) over (
+            partition by f.accession, f.schedule_seq, f.norm_text order by f.row_index
+            rows between unbounded preceding and 1 preceding) as prev_row_index
     from featured f
+)
+
+, closer as (
+    -- T4 defect 3: printed totals that close a section by name, or the whole schedule
+    select accession, schedule_seq, row_index, label_key, closes_all
+    from {{ ref('int_page_heading_total') }}
+    where label_key <> '' or closes_all
+)
+
+, closed_repeat as (
+    select distinct r.accession, r.row_index
+    from repeat r
+    join closer t
+        on t.accession = r.accession and t.schedule_seq = r.schedule_seq
+        and t.row_index > r.prev_row_index and t.row_index < r.row_index
+        and (t.closes_all or t.label_key = r.norm_text)
+    where r.is_page_top_run and r.prev_row_index is not null
+)
+
+, continued as (
+    select
+        r.*
+        , r.is_page_top_run and r.prev_row_index is not null and cr.row_index is not null as page_top_repeat_closed
+        , r.is_continued
+            or (r.is_page_top_run and r.prev_row_index is not null and cr.row_index is null)
+            as is_continuation
+    from repeat r
+    left join closed_repeat cr on cr.accession = r.accession and cr.row_index = r.row_index
 )
 
 , text_level as (
@@ -196,6 +280,8 @@ select
         when f.filing_seq = 1 then null
         else pt.text is not null
     end as seen_in_prior_filing
+    , c.heading_with_facts
+    , c.page_top_repeat_closed
 from continued c
 join filing_order f on f.accession = c.accession
 left join text_level tl on tl.accession = c.accession and tl.schedule_seq = c.schedule_seq and tl.norm_text = c.norm_text
