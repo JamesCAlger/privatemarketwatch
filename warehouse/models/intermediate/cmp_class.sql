@@ -16,8 +16,17 @@
 -- overlap is visible. Value lists come from seeds: cmp_class_cause_value (value_set, side, field, value) and class_category.family; no class
 -- word is written here. "Deciding read field": category for asset_category, asset_class, exposure_type, index_classification; lien for
 -- lien_position; instrument_type for instrument_type.
+-- Production's code, read only (fix round 1, ruling 37): production's lien is a keyword rule on the issuer name plus the instrument description
+-- and on the full identifier, in the order second lien, unsecured, first lien (pipeline/lien_classification.py:81-105; its unsecured words are
+-- "unsecured", "subordinat", "mezzanine", lines 55-59), with the staged iXBRL section-header lien as a fallback (pipeline/unified_holdings.py:
+-- 1235-1239), kept only where production's index class is DIRECT_LENDING (unified_holdings.py:1364-1365). Production's issuer is FUND where its
+-- asset category is FUND, which a word list on the instrument description and the identifier gives ("lp interest", "limited partner",
+-- "co-invest", "co-investment", "limited partnership interest", and the word fund: pipeline/classification.py:134-137, 439-447), or, for
+-- equity and other, where the issuer name holds "asset management" (within its first characters) or "senior loan program"
+-- (pipeline/staging_bdc.py:2742-2753, 1590-1606; classification.py:212-219); its exposure is FUND where the issuer is FUND, after the cash and
+-- government checks (classification.py:584-591). This layer's issuer kind is the default company unless the page states a fund vehicle.
 --   rollup_undecided          value_here is the undecided marker: int_class_corrected.value is null and the position's roll-up status is
---                             undecided (production decides the field from words in the issuer's name; the roll-up gives no value).
+--                             undecided (the C2 roll-up gives no value for this field of a fund vehicle, choice 11; production gives one).
 --   production_corrected      int_class_corrected.correction_id is not null: a class correction states this layer's value (applied,
 --                             reproduced or absent), and production's value differs from it.
 --   class_from_label_only     the deciding read field has status label_only (the label fallback, ruling 16).
@@ -28,29 +37,40 @@
 --   production_follows_label  the label carries a vocabulary line for the deciding read field (int_text_class_read.label_rule_id, not a
 --                             states_no_class line); that line rolled up (int_class_rollup_resolved on the label line's category, else the
 --                             position's, the label line's lien and type, the position's issuer kind) gives production's value, which is
---                             held; this layer's value differs. Added in C11 (a group of 33 rows; the plan names the cause).
+--                             held; this layer's value differs. Added in C11 (a group of 43 rows; the plan names the cause).
 --   structured_credit_mapping this layer's category is in value_set structured_family (its family in class_category).
---   this_layer_lien_other_secured  field lien_position and this layer's lien is in value_set lien_without_production_value.
---   production_lien_needs_instrument_words  field lien_position, production empty, this layer holds a lien and the lien's source is a heading.
+--   this_layer_lien_without_production_value  field lien_position and this layer's read lien is in value_set lien_without_production_value
+--                             (other_secured, secured_unspecified: they roll up to an empty lien, C2 choice 4), whatever production holds.
+--   rollup_drops_lien_for_fund_vehicle  field lien_position, this layer's value empty, the read holds a lien, and the issuer kind used by the
+--                             roll-up is in value_set fund_vehicle_issuer (the roll-up gives no lien for a fund-vehicle issuer, C2 section 4
+--                             lien rule and choice 8). Added in fix round 1 (ruling 38: these rows were under fund_vehicle_from_page).
+--   production_keyword_rule_finds_no_lien  field lien_position, production empty, production's asset category of the position in value_set
+--                             production_loan, this layer holds a lien and the lien's source is a heading. Production's keyword rule finds no
+--                             lien word in the name, description or identifier, and its header fallback gives none; this layer reads the lien
+--                             from a heading (ruling 39; it was production_lien_needs_instrument_words).
 --   production_type_empty     field instrument_type, production empty, this layer holds a type.
 --   this_layer_type_not_in_production_set  field instrument_type, this layer empty although the read holds a type (the roll-up maps it to
 --                             empty), production holds a type.
 --   equity_common_against_preferred_rollup  this layer's category is in value_set equity_rolled_up_to_common and production's value is in
 --                             value_set production_preferred for the field.
---   production_real_estate    production's value is in value_set production_real_estate for the field.
---   equity_against_fund_issuer_kind  this layer's issuer kind is the default (issuer_kind_from default: the page states none) and production's
---                             exposure_type of the position is in value_set production_fund (production treats the issuer as a fund).
---   fund_vehicle_from_page    this layer's issuer kind is from the page (ruling 11) and production's exposure_type of the position is held
---                             and not in value_set production_fund (production treats the issuer as direct).
+--   production_real_estate    production's value is in value_set production_real_estate for the field. A statement about production only:
+--                             any difference with such a production value takes this cause whatever this layer read.
+--   The three fund causes fire on asset_category, exposure_type, asset_class and index_classification only (ruling 38). They describe a
+--   vocabulary difference: production's issuer is FUND from its word list (above) and its exposure follows; this layer's issuer kind is the
+--   default unless the page states a fund vehicle. They read production's exposure_type of the position as the trace of that decision.
+--   equity_against_fund_issuer_kind  issuer_kind_from default and production's exposure_type of the position in value_set production_fund.
+--   fund_vehicle_from_page    issuer_kind_from page and production's exposure_type of the position held and not in value_set production_fund
+--                             (DIRECT, or LIQUID: production's cash checks come first).
 --   fund_vehicle_equity_keeps_equity_category  field asset_category, issuer kind from the page, production's value is in value_set
 --                             production_fund for the field, this layer's value is held and is not (the roll-up keeps an equity asset category
 --                             for equity in a fund vehicle, C2 section 4).
 --   production_no_signal_fallback  production's value is in value_set production_no_signal for the field (production's fallback where its
---                             keywords find nothing) and this layer holds a value.
+--                             keywords find nothing) and this layer holds a value. A statement about production only, like
+--                             production_real_estate.
 --   old_wrong                 field asset_category, asset_class or index_classification; this layer's category has status agree or refined
 --                             (two page sources, heading and cell, agree, at least at the parent level); both sides hold an asset_category
---                             for the position and they differ. It means "two printed sources agree and production differs", not that
---                             production is proven wrong.
+--                             for the position and they differ. A last-resort claim: no earlier cause took the row. It means "two printed
+--                             sources agree and production differs", not that production is proven wrong.
 --   not_yet_explained         anything else. Ceiling per fund, field and cause (dbt_project.yml var cmp_class_max); every row listed in
 --                             docs/c11_not_yet_explained.csv.
 -- Production is the comparison side only: nothing reads this model (pytest), and no value of production feeds anything else. Agreement with
@@ -256,6 +276,11 @@ with base as (
                   and v.field = r.field and v.value = r.value_here) as here_value_fund
         , exists (select 1 from value_set v where v.value_set = 'production_no_signal' and v.side = 'production'
                   and v.field = r.field and v.value = r.value_production) as production_no_signal
+        , exists (select 1 from value_set v where v.value_set = 'production_loan' and v.side = 'production'
+                  and v.field = 'asset_category' and v.value = r.production_asset_category) as production_asset_category_loan
+        , exists (select 1 from value_set v where v.value_set = 'fund_vehicle_issuer' and v.side = 'issuer_kind' and v.value = r.issuer_kind)
+            as issuer_is_fund_vehicle
+        , r.field in ('asset_category', 'exposure_type', 'asset_class', 'index_classification') as fund_cause_field
     from rows_ r
 )
 
@@ -270,16 +295,19 @@ with base as (
         , coalesce(label_rule_id is not null and label_value_rolled_up is not null and label_value_rolled_up = value_production
                    and value_here is distinct from value_production, false) as t_follows_label
         , in_structured_family as t_structured
-        , coalesce(field = 'lien_position' and lien_without_production_value, false) as t_lien_other_secured
-        , coalesce(field = 'lien_position' and value_production is null and value_here is not null and lien_source = 'heading', false)
-            as t_lien_needs_instrument_words
+        , coalesce(field = 'lien_position' and lien_without_production_value, false) as t_lien_without_production_value
+        , coalesce(field = 'lien_position' and value_here is null and lien is not null and issuer_is_fund_vehicle, false)
+            as t_rollup_drops_lien
+        , coalesce(field = 'lien_position' and value_production is null and production_asset_category_loan and value_here is not null
+                   and lien_source = 'heading', false) as t_keyword_rule_no_lien
         , coalesce(field = 'instrument_type' and value_production is null and value_here is not null, false) as t_type_empty
         , coalesce(field = 'instrument_type' and value_here is null and instrument_type is not null and value_production is not null, false)
             as t_type_not_in_set
         , category_rolled_up_to_common and production_preferred as t_common_against_preferred
         , production_real_estate as t_real_estate
-        , coalesce(issuer_kind_from = 'default' and production_exposure_fund, false) as t_fund_default
-        , coalesce(issuer_kind_from = 'page' and production_exposure_type is not null and not production_exposure_fund, false) as t_fund_page
+        , coalesce(fund_cause_field and issuer_kind_from = 'default' and production_exposure_fund, false) as t_fund_default
+        , coalesce(fund_cause_field and issuer_kind_from = 'page' and production_exposure_type is not null and not production_exposure_fund, false)
+            as t_fund_page
         , coalesce(field = 'asset_category' and issuer_kind_from = 'page' and production_value_fund and value_here is not null
                    and not here_value_fund, false) as t_fund_equity_category
         , coalesce(production_no_signal and value_here is not null, false) as t_no_signal
@@ -307,8 +335,9 @@ select
         when t_page_sources_differ then 'page_sources_differ'
         when t_follows_label then 'production_follows_label'
         when t_structured then 'structured_credit_mapping'
-        when t_lien_other_secured then 'this_layer_lien_other_secured'
-        when t_lien_needs_instrument_words then 'production_lien_needs_instrument_words'
+        when t_lien_without_production_value then 'this_layer_lien_without_production_value'
+        when t_rollup_drops_lien then 'rollup_drops_lien_for_fund_vehicle'
+        when t_keyword_rule_no_lien then 'production_keyword_rule_finds_no_lien'
         when t_type_empty then 'production_type_empty'
         when t_type_not_in_set then 'this_layer_type_not_in_production_set'
         when t_common_against_preferred then 'equity_common_against_preferred_rollup'
@@ -328,8 +357,9 @@ select
         , case when t_page_sources_differ then 'page_sources_differ' end
         , case when t_follows_label then 'production_follows_label' end
         , case when t_structured then 'structured_credit_mapping' end
-        , case when t_lien_other_secured then 'this_layer_lien_other_secured' end
-        , case when t_lien_needs_instrument_words then 'production_lien_needs_instrument_words' end
+        , case when t_lien_without_production_value then 'this_layer_lien_without_production_value' end
+        , case when t_rollup_drops_lien then 'rollup_drops_lien_for_fund_vehicle' end
+        , case when t_keyword_rule_no_lien then 'production_keyword_rule_finds_no_lien' end
         , case when t_type_empty then 'production_type_empty' end
         , case when t_type_not_in_set then 'this_layer_type_not_in_production_set' end
         , case when t_common_against_preferred then 'equity_common_against_preferred_rollup' end

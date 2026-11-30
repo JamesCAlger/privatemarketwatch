@@ -451,7 +451,8 @@ production's class fields. The global lists, the roll-up and the per-fund vocabu
   `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
 - `seeds/class_prod_value.csv`: production's measured value set per field; every roll-up target must be in it.
 - `seeds/cmp_class_cause_value.csv` (task C11): the value lists the cause tests of `cmp_class` read (the structured family, the liens and
-  equity categories with no production counterpart, production's preferred, real-estate, fund and no-signal values).
+  equity categories with no production counterpart, the fund-vehicle issuer kind, production's preferred, loan, real-estate, fund and no-signal
+  values).
 - `int_class_rollup_resolved`: one row per combination of the lists and issuer kind, with the six targets and
   `rollup_status` (`complete`, `undecided`, `incomplete`). Later tasks read only this model.
 - `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
@@ -544,10 +545,10 @@ C9 rule: add its key to `seeds/class_value_rule_signed.csv` only on the owner's 
 Against production (task C11): `cmp_class`, one row per published position and production-schema class field, compares `int_class_corrected` with
 production's fields in `fact_observation` (production's row: `cmp_row_set` side both, published basis, outside `cmp_excluded_quarter`; a position
 with none is `not_in_production`, counted, not compared). Every differ, empty_here and empty_in_production row has one cause from a closed list of
-19, each a stated test on columns, in a fixed order (model header); `tests_matched` shows overlaps. Value lists come from seed
+20, each a stated test on columns, in a fixed order (model header); `tests_matched` shows overlaps. Value lists come from seed
 `cmp_class_cause_value` (test `cmp_class_cause_value_valid`) and `class_category.family`; no class word is written in the model. `old_wrong` means
 two printed sources agree and production differs, not that production is wrong. Ceilings per fund, field and cause: var `cmp_class_max` (tests
-`baseline_cmp_class_above` and `_moved`, both warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, `old_wrong` rows in
+`baseline_cmp_class_above` error, `_moved` warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, `old_wrong` rows in
 `docs/c11_old_wrong.csv`. Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
 cause-to-owner-choice map: baseline section C11. Agreement with production is consistency, not correctness.
 

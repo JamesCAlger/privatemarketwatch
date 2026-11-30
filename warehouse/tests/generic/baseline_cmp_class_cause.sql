@@ -1,14 +1,18 @@
 {#- Baseline (text slice C task C11): the rows of cmp_class per fund, field and cause (or, for the rows that are not compared, the result
     not_in_production), against the number recorded in var('cmp_class_max')[fund][field][key]. The var holds an entry for every fund, field
     and cause of the closed list plus not_in_production, zero included, so a fund or cause missing from it is a failure, not a pass
-    (pytest test_cmp_class_ceilings.py checks the var against the closed list).
+    (pytest test_cmp_class.py checks the var against the closed list).
     direction=above: every key whose actual count is HIGHER than the recorded number (or has no record).
     direction=moved: every key whose actual count differs from the recorded number in either direction, so a fall is seen too and the
     recorded number is lowered with a reason.
-    Both are warnings (the brief of task C11): production is rebuilt independently of this branch. The fund key is in dbt_project.yml only;
+    Fix round 1 (ruling 40): above is an error, moved a warning, as for cmp_name. The fund key is in dbt_project.yml only;
     no model or test SQL names a fund. -#}
 {% test baseline_cmp_class_cause(model, direction) %}
+{%- if direction == 'above' -%}
+{{ config(severity='error', error_if='>0', warn_if='>0') }}
+{%- else -%}
 {{ config(severity='warn', warn_if='>0') }}
+{%- endif %}
 with recorded(cik, field, key, recorded_count) as (
     values
     {%- set ns = namespace(first=true) -%}

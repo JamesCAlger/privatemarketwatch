@@ -2,7 +2,7 @@
 -- included), from the measured counts of cmp_class.
 with keys(key) as (
     values ('rollup_undecided'), ('production_corrected'), ('class_from_label_only'), ('class_from_unsure_rule'), ('page_sources_differ'), ('production_follows_label'),
-           ('structured_credit_mapping'), ('this_layer_lien_other_secured'), ('production_lien_needs_instrument_words'),
+           ('structured_credit_mapping'), ('this_layer_lien_without_production_value'), ('rollup_drops_lien_for_fund_vehicle'), ('production_keyword_rule_finds_no_lien'),
            ('production_type_empty'), ('this_layer_type_not_in_production_set'), ('equity_common_against_preferred_rollup'),
            ('production_real_estate'), ('equity_against_fund_issuer_kind'), ('fund_vehicle_from_page'),
            ('fund_vehicle_equity_keeps_equity_category'), ('production_no_signal_fallback'), ('old_wrong'), ('not_yet_explained'),

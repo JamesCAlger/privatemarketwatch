@@ -181,7 +181,10 @@ Each is built as recommended. Change any by editing a seed row.
 8. **A debt claim on a fund vehicle** (owner question 7) rolls up to PRIVATE_CREDIT, PRIVATE_CREDIT_FUND, exposure FUND,
    no lien. The one example, subordinated certificates (17 positions, 16 with a production row), is now debt_security,
    subordinated, certificate (controller ruling 4). Production holds those 16 as LOAN, Unsecured, DIRECT_LENDING,
-   DIRECT. Alternative: a loan to a company, matching production and losing the fund nature.
+   DIRECT. Alternative: a loan to a company, matching production and losing the fund nature. Measured in task C11 (fix
+   round 1): the no-lien part of this choice explains 16 lien rows (cause `rollup_drops_lien_for_fund_vehicle`, this layer
+   empty, production Unsecured); the fund-vehicle exposure and index rows of the same positions sit under
+   `fund_vehicle_from_page` (ruling 11).
 9. **Warrants roll up to COMMON_EQUITY and PRIVATE_EQUITY,** as production's word list does.
 10. **The issuer kind defaults to company** where neither fund_interest nor a C10 correction says fund (production's
     default). Cost: equity in a fund vehicle printed as plain equity rolls up as company equity.

@@ -1,5 +1,6 @@
 -- Text slice C task C11: every value of seed cmp_class_cause_value exists in the list its side names (family and category in
--- class_category, lien in class_lien, production in class_prod_value for the field named), the side is one of the four, field is '*'
+-- class_category, lien in class_lien, issuer_kind in class_issuer_category (fix round 1), production in class_prod_value for the field
+-- named), the side is one of the five, field is '*'
 -- exactly where the side is not production, and a row is not repeated. Ceiling 0 (error): a misspelt value would make a cause test of
 -- cmp_class silently match nothing. Reads seeds only.
 with s as (
@@ -8,8 +9,12 @@ with s as (
 
 select value_set, side, field, value, 'unknown side or field marker' as problem
 from s
-where side not in ('family', 'category', 'lien', 'production')
+where side not in ('family', 'category', 'lien', 'issuer_kind', 'production')
    or (side = 'production') = (field = '*')
+union all
+select value_set, side, field, value, 'issuer kind not in class_issuer_category'
+from s
+where side = 'issuer_kind' and value not in (select issuer_kind from {{ ref('class_issuer_category') }} where issuer_kind is not null)
 union all
 select value_set, side, field, value, 'family not in class_category'
 from s
