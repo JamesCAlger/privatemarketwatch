@@ -378,8 +378,10 @@ and decide no field value. Counts and judgement calls: `docs/baseline_page_struc
 | `int_page_schedule` | Which page tables form one schedule (the fund's, a joint venture's, unfunded commitments) |
 | `int_page_cell_column` | Which column each data cell is in, by which rule (a currency marker joins the number after it; no column on a row laid out unlike the table), and the cell's shape |
 | `int_page_column_filing` | Per filing, table header and column: tables, cells by shape, tagged facts by concept (the unit later bundled) |
-| `int_page_heading` | Heading rows: no facts, one non-empty cell, below the header; the run of headings each sits in and its depth from the bottom. No meaning assigned |
-| `int_position_heading` | For each depth 0 to 3, the nearest heading above each position in its schedule |
+| `int_page_heading` | Heading rows: no facts, one non-empty cell, below the header; the run of headings each sits in and its depth from the bottom. No meaning assigned. Since totals T4 also a label row whose facts are all aggregate or nil, above a position (`heading_with_facts`); a page-top repeat is a continuation only while its section is open |
+| `int_page_heading_total` | (totals T4) The printed total rows the heading model reads, before corrections (`int_page_total_row`'s aggregate rows, same macro `page_total_row_core`) |
+| `int_page_heading_close` | (totals T4) Which headings each total row closes: the heading its label names, every level for a fund total, or the level its innermost kind's member names in the schedule; else none (`close_unmatched`) |
+| `int_position_heading` | For each level 0 to 3, the nearest heading above each position in its schedule, dropped when a higher section heading or (T4) a total row that closes its level lies between |
 
 A schedule printed over many pages is many tables, each with its own header. Baseline tests count
 positions with no printed row, rows whose width is not the table's, tables with no header, and tables

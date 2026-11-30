@@ -939,3 +939,136 @@ text patterns. On a row with two contexts the first placed one is named, not jud
 of one quarter with the same identifier text (or none, as the "." row) would share one id. No page was read by a person; a
 tie of sums is consistency, not correctness, and T3 ties nothing.
 
+
+## T4: total rows close sections
+
+Built (heading model only; no role, amount, rate or correction changes): macro `page_total_row_core` (the candidate rows of
+`int_page_total_row`, moved unchanged; `int_page_total_row` is identical row for row to the 5b6056eb snapshot, EXCEPT ALL
+0 / 0), model `int_page_heading_total` (the same rows before corrections, status aggregate, with a label key, the innermost
+kind and its member key), model `int_page_heading_close` (how each total row closes), and changes to `int_page_heading`
+(defects 2 and 3) and `int_position_heading` (defect 1). Macro `page_total_label_key`. Snapshots of the 5b6056eb build:
+`scratch/2026-11-30_totals_t4/snap` (`scripts/slice5/snapshot_tables.py`). Queries `scripts/totals/q_t4_*.sql`.
+
+### The rule as implemented
+
+Defect 1 (`int_page_heading_close`, `int_position_heading`). A printed total row of status aggregate closes, the first that
+applies: label_match (the label less a leading "total"/"subtotal" and a trailing "total", through `page_heading_key`, equals
+the norm_text of the nearest heading above in the schedule that is still in the stack: its level and everything below);
+fund_total (the aggregate totals the schedule: every level); kind_level (the innermost kind of the aggregate, order issuer,
+industry, class, affiliation, has a level in the schedule: the level of the headings its members name, if that level is
+supported by more than half of the schedule's total rows of that kind); else close_unmatched (nothing, counted). A position
+drops a heading of level L when a closing row with level >= L lies between them. A heading on the total's own row stays.
+
+The kind level was changed twice AFTER seeing results (all three versions are in the model header):
+- Version 1 (stated first): label evidence first, member evidence second. Apollo tags single-issuer industry totals
+  ("Total Distributors") on industry and issuer members, so the issuer kind took the industry level: 2,424 Apollo label
+  reads lost their headings (`q_t4_13_label_read_moves.sql`, `q_t4_14_kind_evidence.sql`). Published fields moved: Apollo
+  issuer 1, HPS category 12 and lien 20.
+- Version 2: member first, label second. Apollo fixed (2 left); HPS still 12 categories and 20 liens lost their class
+  section: a class total "Total Second Lien Debt - Non-Controlled/Affiliated" carries an industry member (a single-industry
+  section), so the label evidence made the industry kind's level the class level (`q_t4_15_industry_evidence.sql`).
+- Version 3 (chosen): member evidence only. Published fields moved: 0.
+
+Defect 2 (`int_page_heading`). A row with facts is a heading (`heading_with_facts`) when exactly one non-empty cell is text,
+every fact on it is on an aggregate context OR is nil, none is on a position context, the next non-empty row of its table
+carries a position's fact, and the text is not a "Total" label. The nil branch is NOT in the brief: the known row (Blue Owl
+2025-03-31 row 955, "Non-controlled/non-affiliated - revolving debt commitments") carries three nil facts on an identifier
+context of role unresolved (rule 3), and T3 has no row for it (`q_t4_4_row_facts.sql`). The brief's aggregate-only rule
+admits 0 rows in all five funds (`q_t4_5_label_only_rows_with_facts.sql`; the six Apollo "Total Investments before Cash
+Equivalents" rows above a position are Total labels). The nil branch was decided from the row's structure before any move
+was seen.
+
+Defect 3 (`int_page_heading`). A page-top repeat (`is_page_top_run`, norm_text seen earlier in the schedule) is a
+continuation only if no total row lies between the latest earlier heading of that norm_text and it whose label key equals
+the norm_text or that totals the schedule (`page_top_repeat_closed` otherwise). Kind-level closings are not used here
+(levels are computed after continuations).
+
+### Counts per defect, before -> after
+
+Closing rows (`q_t4_6_close_counts.sql`, version 3), 12,587 rows = int_page_total_row's 12,579 aggregate rows plus 8 Ares
+rows a correction places as positions (the T2 add_row contexts; they close nothing). Test
+`int_page_heading_total_matches_total_row` (error, 0).
+
+| Fund | label_match | fund_total | kind_level | close_unmatched |
+|---|---:|---:|---:|---:|
+| Ares | 0 | 16 | 278 (industry) | 5,849 |
+| BCRED | 213 | 0 | 0 | 1,256 |
+| Blue Owl | 38 | 15 | 794 (industry) | 116 |
+| Apollo | 720 | 0 | 1,340 (issuer 1,338, industry 2) | 875 |
+| HPS | 323 | 16 | 0 | 738 |
+
+Defect 1, published positions whose heading path changed (`q_t4_8_path_moves.sql`): Ares 9, BCRED 264, Apollo 22, HPS 46,
+Blue Owl 0. Held rows `superseded_section_heading` (`q_t4_16_held_by_constraint.sql`): 451 -> 110 (BCRED 327 -> 16, HPS
+124 -> 94); `heading_conflict` BCRED 1 -> 0, HPS 59 -> 43. (The 2026-11-29 pointer's "BCRED 272 positions" is 327 held rows
+in this build.) What is left (`q_t4_17_superseded_left.sql`): HPS 2025-03-31 and 2025-06-30, 82 rows, "Structured Finance
+Investments" under "First Lien Debt - Non-Controlled/Non-Affiliated", which in those filings is the affiliation section's
+heading (printed with a class word) and is still open; HPS 2024-03-31, 12 rows; BCRED 15 under "Equity" or "Equity and other"
+sections no labelled total names; BCRED 1, the cash position c-6276 of the T3 owner item.
+
+Defect 2: heading rows with facts 0 -> 5 (Blue Owl, one filing; all with nil facts). Positions whose path changed: Blue Owl
+136. `cell_differs_from_heading` Blue Owl 135 -> 0; `int_class_position.instrument_type_status` moved on 135 and
+`category_rule_id` on 136 positions (now the heading's rule); values unchanged.
+
+Defect 3, page-top repeats read as continuations (`q_t4_7_heading_counts.sql`): Ares 0 -> 0, BCRED 181 -> 180, Blue Owl 25 ->
+25, Apollo 1 -> 1, HPS 13 -> 10 (the 2026-06-30 "Financial Services" row 1220 among them). No heading level changed.
+
+### Published fields moved (`q_t4_10_field_moves.sql`, old against new for every published position)
+
+Issuer, instrument (`int_name_corrected.value`), category, lien, instrument type, issuer kind (`int_class_position`): 0 in
+every fund and field. Nothing near the 600 stop.
+
+Other columns that moved (`q_t4_12_column_moves.sql`), each explained:
+- Apollo, 2 positions (2025-09-30, "Signature Aviation" under "Transportation Infrastructure"): the label head is no longer
+  cut (`head_not_cut`), so the label check of issuer and instrument is lost (grade, label value); the published value is
+  unchanged. Cause: the filer tags the NARS issuer subtotal (row 1845) on the industry axis (member NARSMember), so it reads
+  as an industry subtotal and closes the industry section (`q_t4_18_row_detail.sql`). A filer tagging error read faithfully
+  by defect 1's rule. Ceilings moved: N9 Apollo 180 -> 182, `label_unparsed_max` Apollo head_not_cut 80 -> 82,
+  `int_label_unparsed` 285 -> 287.
+- Blue Owl, 135 and 136 positions: type status and category rule (defect 2, above).
+
+Ceilings moved, each with its reason in `dbt_project.yml`: `class_held_max` (cell_differs Blue Owl 135 -> 0; heading_conflict
+BCRED 1 -> 0, HPS 59 -> 43; superseded BCRED 327 -> 16, HPS 124 -> 94), `name_flag_max.N9` Apollo 180 -> 182,
+`label_unparsed_max` and `int_label_unparsed` (+2), `cmp_name_max` Apollo instrument production_instrument_keeps_label_tail
+164 -> 166 and production_instrument_keeps_rate_text 6,837 -> 6,835 (the same 2 positions), `cmp_class_max` BCRED lien
+page_sources_differ 1 -> 0 and production_keyword_rule_finds_no_lien 1,174 -> 1,175 (the one BCRED heading_conflict position,
+now read under its own section), `int_position_heading_sibling_sections` 23 -> 19 (BCRED 4 -> 0). New:
+`int_page_heading_close_unmatched` 8,834, `int_page_heading_with_facts` 5. No ceiling was raised beyond its measured value;
+the raises are the 2 Apollo positions only.
+
+Unchanged row for row against the 5b6056eb snapshot (EXCEPT ALL both ways, 0 / 0): `int_page_total_row`, `int_aggregate`,
+`int_source_row`, `int_row_corrected`, `int_field_corrected`, `cmp_row_set`, `cmp_amount`, `cmp_rate` (`q_t4_11_unchanged.sql`).
+
+CI fixture: the T4 rule admits three of the fixture's label rows that carry an aggregate fact above positions ("Gamma
+Holdings" and "Theta Group", rule 6 issuer totals; "Cash and cash equivalents", the rule 5 cash bucket) as headings, so the
+aggregate branch of defect 2 is exercised there (in the five funds only the nil branch fires). "Cash and cash equivalents" is a
+class screen word, so the fixture fund gets a heading rule `states_no_class` in its wrapper copy (the screen test otherwise
+fails). No fixture expectation moved.
+
+Test lines: full build `PASS=1734 WARN=147 ERROR=0 TOTAL=1881` (from 1721 / 144 / 0 / 1865: 16 nodes more, 3 models, 3 unit
+tests, 10 data tests; warnings: the 2 new baselines, and `baseline_cmp_name_moved` at 1 (the Apollo rate_text cause), whose
+ceiling was then set to the measured 6,835 and the `cmp_name` tests re-run: `PASS=15 WARN=0`); pytest 468 passed; CI fixture
+build `PASS=1277 WARN=6 ERROR=0 TOTAL=1283` (from 1263 / 6 / 0 / 1269), every step passes, finding ids identical across two
+builds.
+
+### Tests
+
+Unit tests `int_page_heading_close_cases` (a labelled total closes its matching heading; an unlabelled issuer subtotal closes
+only level 0; a labelled total that matches nothing falls to its kind's level and closes nothing above it; a kind with no
+level closes nothing; the fund total closes every level; a heading a later section replaced is not matched; a lone issuer row
+of another schedule has no level), `int_position_heading_closed_by_totals` (a closing reaches the nested headings and not the
+higher ones; a heading on the total's own row opens below it; schedules apart), `int_page_heading_totals_t4` (a label row with
+an aggregate fact opens a block; a label row with only a nil fact does; FALSE POSITIVES a "Total" row, a row with a position
+fact and a row with a non-nil unresolved fact are never headings; a page-top repeat of an open section stays a continuation;
+a page-top heading whose section was closed is new). The two older heading unit tests get empty inputs for the new
+references. Error test `int_page_heading_total_matches_total_row`; baselines `baseline_int_page_heading_close_unmatched`
+(8,834) and `baseline_int_page_heading_with_facts` (5).
+
+### What this cannot show
+
+That the new heading is the right one. A closing is read from tags and labels: a filer tag on the wrong axis closes the
+wrong section (the 2 Apollo positions). An unlabelled subtotal whose members name no heading closes nothing (8,834 rows), so
+a section only such a row ends stays open. The kind's level rests on member names matching heading words. No page was read
+by a person; the rows looked at as query output (not as the filed page) are BCRED 2022-09-30 rows 225 to 1209, HPS
+2026-06-30 rows 1103 to 1298 and 2025-03-31 headings, Blue Owl 2025-03-31 rows 950 to 958, Apollo 2023 rows 709 to 721 and
+2025-09-30 rows 1435 to 1447 and 1800 to 1847, HPS 2023 rows 685 to 710. A tie of sums is consistency, not correctness; T4
+ties nothing.

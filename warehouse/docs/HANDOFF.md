@@ -1639,6 +1639,9 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 - Two page-model defects found, not fixed (for slice P): a heading row that carries tagged facts is not taken as a heading (Blue Owl, one
   filing, 135 revolvers read under the earlier "delayed draw" commitments heading); an earlier section heading is kept above the one that replaced
   it (BCRED 272 positions, HPS 124).
+  - Heading row with facts: fixed by totals T4 (its facts are nil, on an unresolved context; 5 rows admitted; Blue Owl cell_differs_from_heading 135 -> 0).
+  - Superseded section heading: fixed by totals T4 for sections a labelled total closes (superseded_section_heading held rows 451 -> 110: BCRED
+    327 -> 16, HPS 124 -> 94; the rest have no matching total). Baseline totals, section T4.
 - Found, not fixed, for the rates layer (slice 4 normalisation): 15 Blue Owl positions of R2a ("Unsecured notes", 2023-03-31 to 2026-09-30)
   carry a PIK rate of 0.48 after the upstream `fraction_to_percent` step, which looks unscaled; production holds the same value; not examined.
 - Not exercised in the CI fixture (unit tests only): a conditional rule that fires (the fixture prints no structured heading); a label blocked

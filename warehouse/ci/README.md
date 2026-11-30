@@ -367,3 +367,9 @@ their own, unpublished positions only), and two legal-entity totals are added: c
 (`entity_schedule_total`). `ci_fixture_expected_roles` gains both; `ci_fixture_expected_total_rows` gains both rows and
 checks the four findings by status and key. Run in a new empty folder: build `PASS=1263 WARN=6 ERROR=0 TOTAL=1269`, step 7
 `PASS=128`, step 8 `PASS=85`, total row finding ids identical (4).
+
+Totals slice T4 (2026-11-30): total rows close sections in the heading model. The fixture's label rows that carry an aggregate
+fact above positions ("Gamma Holdings", "Theta Group", "Cash and cash equivalents") are now headings (`heading_with_facts`), so
+fund 1 gets a `states_no_class` heading rule for "Cash and cash equivalents" (a class screen word). Run in a new empty folder:
+build `PASS=1277 WARN=6 ERROR=0 TOTAL=1283`, step 7 `PASS=131`, step 8 `PASS=87`, finding ids identical (names 2, class 2,
+class constraints 2, total rows 4).
