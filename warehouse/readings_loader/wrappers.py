@@ -504,6 +504,135 @@ def _class_text(cik, key, entry, e):
     return param["source"], param["text"], under, e.get("valid_from", ""), e.get("valid_to", "")
 
 
+# Rule kind block_layout (loader version 15, totals slice task T5): one layout fact of one fund's printed schedule that decides
+# which rows belong to a printed total's block. It never changes an amount. The parameter is an object:
+#   layout       one of the keys of _BLOCK_LAYOUTS (below)
+#   fitted_from  the accessions of the FITTED filings the rule was written from (sorted, distinct, at least one;
+#                pytest test_block_layout_rules checks them against warehouse/scripts/totals/holdout_2026-11-30.csv)
+#   note         why, short ("" allowed)
+# and the layout's own keys. A "key" is a page key: a printed total label through macro page_total_label_key, or a heading
+# text through macro page_heading_key (lower case, no white space); the loader checks only the shape, the dbt models match
+# exactly. Layouts (model int_block_open says how each is applied):
+#   unlabelled_open       kinds (sorted list of issuer, industry, class, affiliation), opens_at (nearest_heading: the nearest
+#                         heading of `level` above; first_column_row: the row above the nearest position row whose first
+#                         column cell is printed, not above the nearest heading), level (an integer for nearest_heading,
+#                         null for first_column_row). An unlabelled total whose innermost kind is in kinds opens there.
+#   label_heading         label_keys (sorted list), opens_at (heading: the nearest heading above whose key is heading_key;
+#                         schedule_start: every position above in the schedule; nothing: no position of its own schedule),
+#                         heading_key (a key for heading, null otherwise). The label words differ from the heading's.
+#   affiliation_in_class  label_keys, heading_level, affiliation_keys (sorted list). The members are the positions above the
+#                         total in its schedule whose heading at heading_level ends in " - " and an affiliation whose key is
+#                         in affiliation_keys (affiliation printed inside each class section).
+#   other_schedule        label_keys, heading_keys (sorted list). The block also holds the positions printed in ANOTHER
+#                         schedule of the filing whose nearest heading's key is in heading_keys.
+#   line_member           line_label_key, label_keys. The printed line whose label key is line_label_key (a cash line, not a
+#                         sum of rows) is a member of the blocks whose label key is in label_keys; it is no block itself.
+# Two rules of one fund in force at the same time may not decide the same thing: unlabelled_open rules sharing a kind;
+# label_heading or affiliation_in_class rules sharing a label key (both open the block); other_schedule rules sharing a
+# label key and a heading key; line_member rules sharing a line_label_key.
+_BLOCK_COMMON = {"layout", "fitted_from", "note"}
+_BLOCK_LAYOUTS = {
+    "unlabelled_open": {"kinds", "opens_at", "level"},
+    "label_heading": {"label_keys", "opens_at", "heading_key"},
+    "affiliation_in_class": {"label_keys", "heading_level", "affiliation_keys"},
+    "other_schedule": {"label_keys", "heading_keys"},
+    "line_member": {"line_label_key", "label_keys"},
+}
+_BLOCK_KINDS = ("issuer", "industry", "class", "affiliation")
+_PAGE_KEY = re.compile(r"[^\sA-Z]+")
+
+
+def _page_key(cik, key, entry, name, value):
+    if not isinstance(value, str) or not _PAGE_KEY.fullmatch(value):
+        raise LoadError(f"{cik} {key}: block_layout {name} must be a page key (lower case, no white space) in {entry!r}")
+    return value
+
+
+def _key_list(cik, key, entry, name, values, allowed=None):
+    if (not isinstance(values, list) or not values or len(set(values)) != len(values) or values != sorted(values)
+            or any(not isinstance(v, str) for v in values)):
+        raise LoadError(f"{cik} {key}: block_layout {name} must be a sorted list of distinct texts in {entry!r}")
+    for v in values:
+        if allowed is not None:
+            if v not in allowed:
+                raise LoadError(f"{cik} {key}: block_layout {name} value {v!r} is not one of {', '.join(allowed)}")
+        else:
+            _page_key(cik, key, entry, name, v)
+    return values
+
+
+def _level(cik, key, entry, name, value):
+    if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+        raise LoadError(f"{cik} {key}: block_layout {name} must be an integer of 0 or more in {entry!r}")
+    return value
+
+
+def _block_layout(cik, key, entry, e):
+    """Check one block_layout entry (e: its stripped fields). Returns (layout, [claims], valid_from, valid_to): a claim is
+    what two rules in force at once may not both decide."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    layout = param.get("layout") if isinstance(param, dict) else None
+    if layout not in _BLOCK_LAYOUTS:
+        raise LoadError(f"{cik} {key}: block_layout parameter must be an object whose layout is one of "
+                        f"{', '.join(_BLOCK_LAYOUTS)} in {entry!r}")
+    if set(param) != _BLOCK_COMMON | _BLOCK_LAYOUTS[layout]:
+        raise LoadError(f"{cik} {key}: block_layout {layout} parameter must have exactly "
+                        f"{', '.join(sorted(_BLOCK_COMMON | _BLOCK_LAYOUTS[layout]))} in {entry!r}")
+    if e["target"] != "block_layout" or e["action"] != "block_layout":
+        raise LoadError(f"{cik} {key}: a block_layout rule has target and action block_layout in {entry!r}")
+    if any(e.get(k) for k in _RULE_SELECTORS):
+        raise LoadError(f"{cik} {key}: a block_layout rule has no selector in {entry!r}")
+    fitted = param["fitted_from"]
+    if (not isinstance(fitted, list) or not fitted or len(set(fitted)) != len(fitted) or fitted != sorted(fitted)
+            or any(not isinstance(a, str) or not _ACCESSION.fullmatch(a) for a in fitted)):
+        raise LoadError(f"{cik} {key}: block_layout fitted_from must be a sorted list of distinct accessions in {entry!r}")
+    if not isinstance(param["note"], str):
+        raise LoadError(f"{cik} {key}: block_layout note must be a text in {entry!r}")
+    claims = []
+    if layout == "unlabelled_open":
+        kinds = _key_list(cik, key, entry, "kinds", param["kinds"], _BLOCK_KINDS)
+        if param["opens_at"] == "nearest_heading":
+            _level(cik, key, entry, "level", param["level"])
+        elif param["opens_at"] == "first_column_row":
+            if param["level"] is not None:
+                raise LoadError(f"{cik} {key}: block_layout first_column_row takes level null in {entry!r}")
+        else:
+            raise LoadError(f"{cik} {key}: block_layout unlabelled_open opens_at must be nearest_heading or "
+                            f"first_column_row in {entry!r}")
+        claims = [("kind", k) for k in kinds]
+    else:
+        if layout == "line_member":
+            _page_key(cik, key, entry, "line_label_key", param["line_label_key"])
+            claims = [("line", param["line_label_key"])]
+        labels = _key_list(cik, key, entry, "label_keys", param["label_keys"])
+        if layout == "label_heading":
+            if param["opens_at"] == "heading":
+                _page_key(cik, key, entry, "heading_key", param["heading_key"])
+            elif param["opens_at"] in ("schedule_start", "nothing"):
+                if param["heading_key"] is not None:
+                    raise LoadError(f"{cik} {key}: block_layout {param['opens_at']} takes heading_key null in {entry!r}")
+            else:
+                raise LoadError(f"{cik} {key}: block_layout label_heading opens_at must be heading, schedule_start or "
+                                f"nothing in {entry!r}")
+            claims = [("open", k) for k in labels]
+        elif layout == "affiliation_in_class":
+            _level(cik, key, entry, "heading_level", param["heading_level"])
+            _key_list(cik, key, entry, "affiliation_keys", param["affiliation_keys"])
+            claims = [("open", k) for k in labels]
+        elif layout == "other_schedule":
+            headings = _key_list(cik, key, entry, "heading_keys", param["heading_keys"])
+            claims = [("other", k, h) for k in labels for h in headings]
+    for d in ("valid_from", "valid_to"):
+        if e.get(d) and not re.fullmatch(_DATE, e[d]):
+            raise LoadError(f"{cik} {key}: {d} must read YYYY-MM-DD in {entry!r}")
+    if e.get("valid_to") and e.get("valid_from") and e["valid_to"] < e["valid_from"]:
+        raise LoadError(f"{cik} {key}: valid_to is before valid_from in {entry!r}")
+    return layout, claims, e.get("valid_from", ""), e.get("valid_to", "")
+
+
 def _reading_rules(cik, entries):
     """(rule rows, example rows) for a wrapper's `reading_rules` list (rules: origin wrapper:reading_rules). Raises
     LoadError on anything unknown. Which actions exist is not checked here: dbt tests every action against
@@ -512,7 +641,7 @@ def _reading_rules(cik, entries):
     key = "reading_rules"
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
-    rules, examples, splits, sources, classes = [], [], [], [], []
+    rules, examples, splits, sources, classes, blocks = [], [], [], [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -553,6 +682,8 @@ def _reading_rules(cik, entries):
             sources.append(_label_source(cik, key, entry, e))
         if e["action"] == "class_text" or e["target"] == "class_text":
             classes.append(_class_text(cik, key, entry, e))
+        if e["action"] == "block_layout" or e["target"] == "block_layout":
+            blocks.append(_block_layout(cik, key, entry, e))
         cols = {col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -581,6 +712,13 @@ def _reading_rules(cik, entries):
                     and (vf2 or "0000-01-01") <= (vt or "9999-12-31") and (not under or not under2 or set(under) & set(under2)):
                 raise LoadError(f"{cik} {key}: two class_text rules of {src} {text!r} overlap in time and condition "
                                 f"({vf or 'open'}..{vt or 'open'} {under} and {vf2 or 'open'}..{vt2 or 'open'} {under2})")
+    # two block_layout rules of one fund in force at the same time may not decide the same thing (an open end is unbounded)
+    for i, (layout, claims, vf, vt) in enumerate(blocks):
+        for layout2, claims2, vf2, vt2 in blocks[i + 1:]:
+            shared = set(claims) & set(claims2)
+            if shared and (vf or "0000-01-01") <= (vt2 or "9999-12-31") and (vf2 or "0000-01-01") <= (vt or "9999-12-31"):
+                raise LoadError(f"{cik} {key}: two block_layout rules ({layout}, {layout2}) decide {sorted(shared)[0]} "
+                                f"in overlapping dates ({vf or 'open'}..{vt or 'open'} and {vf2 or 'open'}..{vt2 or 'open'})")
     return rules, examples
 
 

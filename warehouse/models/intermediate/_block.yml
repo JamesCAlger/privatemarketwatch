@@ -1,0 +1,275 @@
+version: 2
+
+# Totals slice T5 (2026-11-30): block membership and per-filer layout rules. Counts and rulings:
+# docs/baseline_totals_2026-11-30.md, section "T5: block membership and layout rules".
+
+models:
+  - name: int_block_layout_rule
+    description: >
+      One row per block_layout rule of a wrapper copy (loader version 15): the layout, its keys as typed columns, the
+      fitted filings it was written from and its dates. A layout rule decides which rows belong to a block, never an
+      amount. Rules in the model's header.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: layout
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [unlabelled_open, label_heading, affiliation_in_class, other_schedule, line_member]
+      - name: fitted_from
+        data_tests: [not_null]
+
+  - name: int_block_open
+    description: >
+      One row per printed total row of status aggregate whose aggregate is not a twin: how its block opens (general step
+      or the fund's layout rule), whether it is a printed line (is_line_item), the opening row. Rules in the model's
+      header.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: open_by
+        data_tests: [not_null]
+      - name: is_line_item
+        data_tests: [not_null]
+
+  - name: int_block_member
+    description: >
+      One row per (block total row, member): the printed positions (after corrections, published or not) and printed
+      lines that belong to the block, and how (via open, affiliation, other_schedule, line). A position belongs to every
+      block that holds it. Sums nothing.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: member_context_id
+        data_tests: [not_null]
+      - name: member_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [position, line]
+      - name: via
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [open, affiliation, other_schedule, line]
+
+  - name: int_block
+    description: >
+      One row per printed total row of status aggregate whose aggregate is not a twin (int_page_total_row): the block's
+      membership status (determined, line_item, no_membership), what decided it (membership_source, open_rule_id,
+      add_rule_ids), the opening row and member counts. T6 sums the blocks.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: block_key
+        data_tests: [not_null]
+      - name: membership_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [determined, line_item, no_membership]
+      - name: membership_source
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_block_open_cases
+    description: >
+      Totals slice T5. Filing A (fund 1, 2026-03-31), schedule 1: "First Lien Debt" (level 1) at 10 and "Aerospace"
+      (level 0) at 11; positions at 12 to 15 (first-column text at 12 and 14); a page-top "First Lien Debt (continued)"
+      at 20 and "Aerospace (continued)" at 21 (continuations); a position at 22. t16, an unlabelled issuer subtotal, is
+      opened by fund 1's first_column_row rule at 13 (the row above the issuer's first row 14; the heading at 11 is
+      earlier). t23, an unlabelled industry subtotal, is opened by fund 1's nearest_heading rule (level 0): the nearest
+      level-0 heading is the continuation at 21, taken back to the start of its chain, 11. t24 "Total First Lien Debt"
+      (general label_match on the continuation at 20) opens at the chain start 10. t25 the fund total (general
+      fund_total) opens at -1. t26 is a twin: no row. t27 "Other Cash and Cash Equivalents" (cash, role rule 5) is a line
+      item. t28 "Total Unknown" (close_unmatched, no rule): none. t29 "Total Commitments" (fund 1 rule label_heading
+      nothing): rule, no opening row. t30 "Total Investments before Cash" (fund 1 rule label_heading schedule_start, in
+      force from 2025-01-01): -1. FALSE POSITIVES: filing B of fund 2 (t40, an unlabelled issuer subtotal): fund 1's
+      issuer rule does not apply, none. Filing C of fund 1 dated 2023-12-31 (t50 "Total Investments before Cash"): the
+      rule dated from 2025-01-01 does not apply, none.
+    model: int_block_open
+    given:
+      - input: ref('int_page_total_row')
+        format: sql
+        rows: |
+          select acc as accession, cik, d::date as report_date, 1 as schedule_seq, ri as row_index, 'c' || ri as context_id,
+                 lbl as printed_label, lk as label_kind, 1.0::decimal(38, 10) as printed_fair_value, 'subtotal' as level,
+                 'k' || ri as block_key, rr as role_rule, 'aggregate' as status, tw as twin_of
+          from (values
+            ('A', '1', '2026-03-31', 16, null, 'none', 10, null),
+            ('A', '1', '2026-03-31', 23, null, 'none', 10, null),
+            ('A', '1', '2026-03-31', 24, 'Total First Lien Debt', 'total', 10, null),
+            ('A', '1', '2026-03-31', 25, 'Total Investments', 'total', 10, null),
+            ('A', '1', '2026-03-31', 26, 'Total Investments', 'total', 10, 'c25'),
+            ('A', '1', '2026-03-31', 27, 'Other Cash and Cash Equivalents', 'cash', 5, null),
+            ('A', '1', '2026-03-31', 28, 'Total Unknown', 'total', 10, null),
+            ('A', '1', '2026-03-31', 29, 'Total Commitments', 'total', 10, null),
+            ('A', '1', '2026-03-31', 30, 'Total Investments before Cash', 'total', 10, null),
+            ('B', '2', '2026-03-31', 40, null, 'none', 10, null),
+            ('C', '1', '2023-12-31', 50, 'Total Investments before Cash', 'total', 10, null)
+          ) t(acc, cik, d, ri, lbl, lk, rr, tw)
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, ik as innermost_kind
+          from (values ('A', 16, 'issuer'), ('A', 23, 'industry'), ('A', 24, 'class'), ('A', 25, 'none'),
+                       ('A', 27, null), ('A', 28, 'class'), ('A', 29, 'class'), ('A', 30, 'none'), ('B', 40, 'issuer'),
+                       ('C', 50, 'none')) t(acc, ri, ik)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select acc as accession, 1 as schedule_seq, ri as row_index, cb as close_by, mr as matched_row_index,
+                 cl as close_level
+          from (values ('A', 16, 'close_unmatched', null, null), ('A', 23, 'close_unmatched', null, null),
+                       ('A', 24, 'label_match', 20, 1), ('A', 25, 'fund_total', null, 99),
+                       ('A', 27, 'close_unmatched', null, null), ('A', 28, 'close_unmatched', null, null),
+                       ('A', 29, 'close_unmatched', null, null), ('A', 30, 'close_unmatched', null, null),
+                       ('B', 40, 'close_unmatched', null, null), ('C', 50, 'close_unmatched', null, null)
+          ) t(acc, ri, cb, mr, cl)
+      - input: ref('int_block_layout_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, lay as layout, ks::varchar[] as kinds, oa as opens_at, lv as level,
+                 lks::varchar[] as label_keys, null::varchar as heading_key, null::integer as heading_level,
+                 null::varchar[] as affiliation_keys, null::varchar[] as heading_keys, null::varchar as line_label_key,
+                 ['A']::varchar[] as fitted_from, null::varchar as note, vf::date as valid_from, null::date as valid_to,
+                 'x' as evidence
+          from (values
+            ('r1', '1', 'unlabelled_open', ['issuer'], 'first_column_row', null, null, null),
+            ('r2', '1', 'unlabelled_open', ['industry'], 'nearest_heading', 0, null, null),
+            ('r3', '1', 'label_heading', null, 'nothing', null, ['commitments'], null),
+            ('r4', '1', 'label_heading', null, 'schedule_start', null, ['investmentsbeforecash'], '2025-01-01')
+          ) t(rid, cik, lay, ks, oa, lv, lks, vf)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, ri as row_index, lvl as level, nt as norm_text,
+                 cont as is_continuation
+          from (values (10, 1, 'firstliendebt', false), (11, 0, 'aerospace', false), (20, 1, 'firstliendebt', true),
+                       (21, 0, 'aerospace', true)) t(ri, lvl, nt, cont)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, 'p' || ri as context_id, ri as row_index, 1 as table_index, 'one_row' as placement_status
+          from (values ('A', 12), ('A', 13), ('A', 14), ('A', 15), ('A', 22), ('B', 39)) t(acc, ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, 1 as table_index, 1 as schedule_seq from (values ('A'), ('B'), ('C')) t(acc)
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::integer as row_index,
+                 null::hugeint as schedule_seq
+          where false
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, 0 as col_start, txt as text
+          from (values ('A', 12, 'Acme Corp'), ('A', 13, ''), ('A', 14, 'Beta LLC'), ('A', 15, ''), ('A', 22, ''),
+                       ('B', 39, 'Gamma Inc')) t(acc, ri, txt)
+    expect:
+      rows:
+        - {accession: A, row_index: 16, open_by: "rule:unlabelled_open", open_row: 13, is_line_item: false}
+        - {accession: A, row_index: 23, open_by: "rule:unlabelled_open", open_row: 11, is_line_item: false}
+        - {accession: A, row_index: 24, open_by: "general:label_match", open_row: 10, is_line_item: false}
+        - {accession: A, row_index: 25, open_by: "general:fund_total", open_row: -1, is_line_item: false}
+        - {accession: A, row_index: 27, open_by: none, open_row: null, is_line_item: true}
+        - {accession: A, row_index: 28, open_by: none, open_row: null, is_line_item: false}
+        - {accession: A, row_index: 29, open_by: "rule:label_heading", open_row: null, is_line_item: false}
+        - {accession: A, row_index: 30, open_by: "rule:label_heading", open_row: -1, is_line_item: false}
+        - {accession: B, row_index: 40, open_by: none, open_row: null, is_line_item: false}
+        - {accession: C, row_index: 50, open_by: none, open_row: null, is_line_item: false}
+
+  - name: int_block_member_cases
+    description: >
+      Totals slice T5. Filing A (fund 1), schedule 1: positions p1 (row 5), p2 (6), p3 (8, not published) and cx (3,
+      placed by a correction, int_name_corrected_page_cell); schedule 2: q1 (50) under "Debt commitments", q2 (52) under
+      "Other". b7, a labelled block opened at 4: p1 and p2. b9, the fund total (open -1, label key investments): cx, p1,
+      p2, p3, and q1 from the commitments schedule (fund 1 rule other_schedule): a position in two blocks (nested) and a
+      block whose members sit in another schedule. b10 "Total Commitments" (no opening): q1 only. b11 is a printed line
+      (other cash); b12 "Total Cash" (opened at 10, nothing between) holds the line b11 (fund 1 rule line_member). b13
+      "Total Investments - Affiliated" (fund 1 rule affiliation_in_class, level 1, affiliation "affiliated"): p2, whose
+      level-1 heading is "First Lien - Affiliated"; not p1 ("First Lien - Non-Affiliated"). FALSE POSITIVE: filing B of
+      fund 2, b20 (open -1, label key investments): r1 only; fund 1's other_schedule rule does not bring r2 of B's
+      schedule 2 under "Debt commitments".
+    model: int_block_member
+    given:
+      - input: ref('int_block_open')
+        format: sql
+        rows: |
+          select acc as accession, cik, '2026-03-31'::date as report_date, 1 as schedule_seq, ri as row_index,
+                 'c' || ri as context_id, 'k' || ri as block_key, lk as label_key, il as is_line_item, op as open_row
+          from (values
+            ('A', '1', 7, 'firstlien', false, 4), ('A', '1', 9, 'investments', false, -1),
+            ('A', '1', 10, 'commitments', false, null), ('A', '1', 11, 'othercash', true, null),
+            ('A', '1', 12, 'cash', false, 10), ('A', '1', 13, 'investments-affiliated', false, null),
+            ('B', '2', 20, 'investments', false, -1)
+          ) t(acc, cik, ri, lk, il, op)
+      - input: ref('int_block_layout_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, '1' as cik, lay as layout, null::varchar[] as kinds, null::varchar as opens_at,
+                 null::integer as level, lks::varchar[] as label_keys, null::varchar as heading_key, hl as heading_level,
+                 aks::varchar[] as affiliation_keys, hks::varchar[] as heading_keys, llk as line_label_key,
+                 ['A']::varchar[] as fitted_from, null::varchar as note, null::date as valid_from, null::date as valid_to,
+                 'x' as evidence
+          from (values
+            ('r1', 'other_schedule', ['commitments', 'investments'], null, null, ['debtcommitments'], null),
+            ('r2', 'line_member', ['cash'], null, null, null, 'othercash'),
+            ('r3', 'affiliation_in_class', ['investments-affiliated'], 1, ['affiliated'], null, null)
+          ) t(rid, lay, lks, hl, aks, hks, llk)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, ri as row_index, ti as table_index, 'one_row' as placement_status
+          from (values ('A', 'p1', 5, 1), ('A', 'p2', 6, 1), ('A', 'p3', 8, 1), ('A', 'q1', 50, 2), ('A', 'q2', 52, 2),
+                       ('B', 'r1', 5, 1), ('B', 'r2', 50, 2)) t(acc, ctx, ri, ti)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, ti as schedule_seq
+          from (values ('A', 1), ('A', 2), ('B', 1), ('B', 2)) t(acc, ti)
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'cx' as context_id, 3 as row_index, 1::hugeint as schedule_seq
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, lvl as heading_level, rk as heading_rank, txt as text
+          from (values ('A', 'p1', 1, 1, 'First Lien - Non-Affiliated'), ('A', 'p2', 1, 1, 'First Lien - Affiliated'),
+                       ('A', 'q1', 0, 1, 'Debt commitments'), ('A', 'q2', 0, 1, 'Other'),
+                       ('B', 'r2', 0, 1, 'Debt commitments')) t(acc, ctx, lvl, rk, txt)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, pub as is_published
+          from (values ('A', 'p1', true), ('A', 'p2', true), ('A', 'p3', false), ('A', 'q1', true), ('A', 'cx', true),
+                       ('B', 'r1', true)) t(acc, ctx, pub)
+    expect:
+      rows:
+        - {accession: A, row_index: 7, member_context_id: p1, member_kind: position, via: open, is_published: true}
+        - {accession: A, row_index: 7, member_context_id: p2, member_kind: position, via: open, is_published: true}
+        - {accession: A, row_index: 9, member_context_id: cx, member_kind: position, via: open, is_published: true}
+        - {accession: A, row_index: 9, member_context_id: p1, member_kind: position, via: open, is_published: true}
+        - {accession: A, row_index: 9, member_context_id: p2, member_kind: position, via: open, is_published: true}
+        - {accession: A, row_index: 9, member_context_id: p3, member_kind: position, via: open, is_published: false}
+        - {accession: A, row_index: 9, member_context_id: q1, member_kind: position, via: other_schedule, is_published: true}
+        - {accession: A, row_index: 10, member_context_id: q1, member_kind: position, via: other_schedule, is_published: true}
+        - {accession: A, row_index: 12, member_context_id: c11, member_kind: line, via: line, is_published: null}
+        - {accession: A, row_index: 13, member_context_id: p2, member_kind: position, via: affiliation, is_published: true}
+        - {accession: B, row_index: 20, member_context_id: r1, member_kind: position, via: open, is_published: true}

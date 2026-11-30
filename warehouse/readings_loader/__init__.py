@@ -50,7 +50,12 @@ import hashlib
 # an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
 # Task C3 fix round 1 (still version 14: the kind has no rows outside this branch yet): class_text gains the optional key
 # issuer_kind ("" or fund_vehicle, ruling 11), and a lien with no category is refused (ruling 10).
-LOADER_VERSION = "14"
+# 15: totals slice task T5. A new rule kind `block_layout` (target and action block_layout) in `reading_rules`: one layout
+# fact of one fund's printed schedule that decides which rows belong to a printed total's block (never an amount). The
+# parameter is an object with a `layout` (unlabelled_open, label_heading, affiliation_in_class, other_schedule,
+# line_member), the fitted filings it was written from (`fitted_from`) and the layout's own keys; stored as canonical
+# JSON. Rows and ids of every existing rule are unchanged.
+LOADER_VERSION = "15"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",
