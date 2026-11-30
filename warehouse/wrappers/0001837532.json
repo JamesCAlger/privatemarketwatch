@@ -2318,8 +2318,8 @@
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": true,
-        "unsure_other": "",
-        "note": "A brand heading (level 0 is the portfolio company group in this fund): an issuer name holding the word fund. States no class."
+        "unsure_other": "issuer_kind fund_vehicle (a brand named Fund may be a fund vehicle)",
+        "note": "A brand heading (level 0 is the portfolio company group in this fund): an issuer name holding the word fund. States no class. Unsure since task C12 (C3 re-review): the name may make the issuer a fund vehicle."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },
@@ -2336,8 +2336,8 @@
         "issuer_kind": "",
         "under_category": [],
         "states_no_class": true,
-        "unsure_other": "",
-        "note": "A brand heading: an issuer name holding the word fund. States no class."
+        "unsure_other": "issuer_kind fund_vehicle (a brand named Fund may be a fund vehicle)",
+        "note": "A brand heading: an issuer name holding the word fund. States no class. Unsure since task C12 (C3 re-review): the name may make the issuer a fund vehicle."
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
     },

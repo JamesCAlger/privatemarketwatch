@@ -187,7 +187,8 @@ def main(argv=None):
         # have no instrument text and no label class); fund 2: its one position (no class rule). Fund 3: c-2 and c-3 hold the
         # heading's type (cell_differs_from_heading, the fixture's differ).
         "class_no_category_max": {"0000000001": 12, "0000000002": 1},
-        "class_held_max": {"cell_differs_from_heading": {"0000000003": 2}},
+        # C12: and c-2, c-3 and c-4 each hold the farther heading Software as a superseded section (its category conflicts with Zephyr's)
+        "class_held_max": {"cell_differs_from_heading": {"0000000003": 2}, "superseded_section_heading": {"0000000003": 3}},
         # C8: fund 1 has one K1 (c-21: a loan from the label, no terms) and one K4 (c-31: an equity position with a principal)
         "class_constraint_fail_max": {"K1": {"0000000001": 1}, "K4": {"0000000001": 1}},
         # C9: c-31 (the K4 position, an equity position with a principal) is the fixture's one class-dependent candidate (rule R1d, its

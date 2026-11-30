@@ -239,12 +239,11 @@ models:
       int_class_value_candidate_fund_ceiling (warn, var class_value_candidate_max), the unit test int_class_value_candidate_cases.
     columns:
       - name: rule
+        description: >
+          The rule key (seed class_value_rule). Task C12: its relationships test was removed as a duplicate;
+          int_class_value_candidate_unique checks that every (rule key, field) of a candidate is a row of the seed.
         data_tests:
           - not_null
-          - relationships:
-              arguments:
-                to: ref('class_value_rule')
-                field: rule_key
       - name: field
         data_tests: [not_null]
       - name: class_basis
