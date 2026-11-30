@@ -1,12 +1,13 @@
--- Owner ruling of 2026-11-30 (HANDOFF ruling 56): every non-empty fund_vehicle_category of seed class_category is a value of the list
--- whose family is fund, it sits only on a category of the equity family, and the fund-family value takes no lien. Ceiling 0, error: a
--- value outside the list or on a debt category would let the read's fund-vehicle step publish a value no roll-up row knows, or turn a
--- debt claim on a fund vehicle into an ownership interest (plan question 7 stands: a debt claim keeps its debt category).
-select c.value, c.fund_vehicle_category, 'fund_vehicle_category not a fund-family value of the list' as problem
+-- Owner rulings of 2026-11-30 (HANDOFF rulings 56 and 57): every non-empty fund_vehicle_category of seed class_category is a value of the
+-- list whose family is fund and which takes no lien, and it sits only on a category of the equity family or on debt_security. Ceiling 0,
+-- error. Ruling 57 (owner): a bond, note or certificate of a page-stated fund vehicle is fund_interest "for consistency". The boundary that
+-- loan and debt_unspecified are NOT stepped is the controller's: a loan to a fund (fund finance, a subscription or NAV facility) is a real
+-- loan, not part ownership. A value on loan or debt_unspecified, or a value outside the list, fails here.
+select c.value, c.fund_vehicle_category, 'fund_vehicle_category not a fund-family value of the list that takes no lien' as problem
 from {{ ref('class_category') }} c
 left join {{ ref('class_category') }} t on t.value = c.fund_vehicle_category
 where nullif(trim(c.fund_vehicle_category), '') is not null and (t.value is null or t.family <> 'fund' or t.takes_lien)
 union all
-select c.value, c.fund_vehicle_category, 'fund_vehicle_category on a category outside the equity family'
+select c.value, c.fund_vehicle_category, 'fund_vehicle_category on a category outside the equity family and debt_security'
 from {{ ref('class_category') }} c
-where nullif(trim(c.fund_vehicle_category), '') is not null and c.family <> 'equity'
+where nullif(trim(c.fund_vehicle_category), '') is not null and c.family <> 'equity' and c.value <> 'debt_security'

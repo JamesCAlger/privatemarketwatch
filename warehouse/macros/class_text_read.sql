@@ -47,8 +47,10 @@
               fund_vehicle and the category decided above has a fund_vehicle_category in seed class_category (equity_unspecified,
               common_equity, preferred_equity), that value (fund_interest) is published. Status, source and rule stay those of the
               reading that gave the ownership category; fund_vehicle_step_from holds that category; the grade is untested (no page
-              source states fund_interest itself). The label's category is compared through the same step. A debt claim, a warrant
-              and a structured tranche keep their category. Joint venture against passive fund interest (the owner's "control
+              source states fund_interest itself). The label's category is compared through the same step. Ruling 57 (owner
+              2026-11-30): debt_security (a bond, note or certificate of the vehicle) is stepped too; its printed lien is then held
+              as lien_without_debt (fund_interest takes no lien) and its type stays. A loan, debt_unspecified, a warrant and a
+              structured tranche keep their category (the loan boundary is the controller's). Joint venture against passive fund interest (the owner's "control
               differences") is not modelled; the printed heading text stays available. Held values are unchanged (a joint venture
               section over an equity cell is still held as cell_differs_from_heading).
     label fallback (ruling 16)  only where NO page source states the field, and only where the label does not contradict the page on
@@ -313,7 +315,8 @@
         -- fund_vehicle, a category with a fund_vehicle_category in seed class_category (the ownership categories of the equity family)
         -- is published as that value (fund_interest). Source, status and rule stay those of the reading that gave the ownership
         -- category; fund_vehicle_step_from keeps that category; the grade is untested (no page source states fund_interest itself).
-        -- A debt claim on a fund vehicle keeps its debt category (plan question 7).
+        -- Ruling 57 (owner 2026-11-30): debt_security of a fund vehicle is stepped too (seed column); a loan or debt_unspecified keeps
+        -- its category (controller's boundary). The lien gate below then blocks the printed lien and holds it (lien_without_debt).
         select r.*
             , case when r.field = 'category' and fv.accession is not null and cs.fund_vehicle_category is not null
                    then r.value_read end as fund_vehicle_step_from

@@ -392,6 +392,9 @@ unit_tests:
       heading: fund_interest from common_equity; p24 heading and cell agree on equity under a fund heading: fund_interest, grade untested
       (not checked: no page source states fund_interest). FALSE POSITIVES: p7 a debt claim (Term Loan) under a fund heading stays loan;
       p25 a fund vehicle stated by the LABEL only (Vehicle Units) does not fire the step: the category stays equity_unspecified.
+      Ruling 57 (owner 2026-11-30): p26 a certificate (debt_security, subordinated) under a fund heading is fund_interest
+      (fund_vehicle_step_from debt_security), its lien not published and held (lien_without_debt), its type kept. FALSE POSITIVE: p27
+      a debt_unspecified cell under a fund heading keeps its category (the controller's loan boundary; p7 shows the same for a loan).
     model: int_text_class_read
     given:
       - input: ref('page_name_mark_pattern')
@@ -403,6 +406,7 @@ unit_tests:
         rows: |
           select v as value, p as parent, t as takes_lien, fv as fund_vehicle_category
           from (values ('loan', 'debt_unspecified', true, null), ('debt_unspecified', null, true, null),
+                       ('debt_security', 'debt_unspecified', true, 'fund_interest'),
                        ('structured_unspecified', null, false, null), ('equity_unspecified', null, false, 'fund_interest'),
                        ('common_equity', 'equity_unspecified', false, 'fund_interest'),
                        ('preferred_equity', 'equity_unspecified', false, 'fund_interest'), ('fund_interest', null, false, null),
@@ -416,7 +420,7 @@ unit_tests:
                        ('p11', true, false), ('p12', true, false), ('p13', true, false), ('p14', false, false), ('p15', true, false),
                        ('p16', true, false), ('p17', true, false), ('p18', true, false), ('p19', true, false), ('p20', true, true),
                        ('p21', true, false), ('p22', true, false), ('p23', true, false), ('p24', true, false),
-                       ('p25', true, false)) t(ctx, pub, cash)
+                       ('p25', true, false), ('p26', true, false), ('p27', true, false)) t(ctx, pub, cash)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
@@ -429,7 +433,8 @@ unit_tests:
                        ('p17', 'instrument_text', 'Term Loan'), ('p18', 'instrument_text', 'Senior Debt'),
                        ('p20', 'instrument_text', 'Term Loan'), ('p22', 'instrument_text', 'Equity Interest'),
                        ('p23', 'instrument_text', 'Common Stock'), ('p24', 'instrument_text', 'Equity Interest'),
-                       ('p25', 'instrument_text', 'Equity Interest')) t(ctx, part, v)
+                       ('p25', 'instrument_text', 'Equity Interest'), ('p26', 'instrument_text', 'Subordinated Certificates'),
+                       ('p27', 'instrument_text', 'Senior Debt')) t(ctx, part, v)
       - input: ref('int_position_heading')
         format: sql
         rows: |
@@ -440,7 +445,8 @@ unit_tests:
                        ('p12', 1, 1, 'First Lien Debt'), ('p13', 1, 1, 'Debt'), ('p14', 1, 1, 'Equity'),
                        ('p16', 1, 2, 'Debt'), ('p16', 2, 30, 'First Lien Debt'), ('p17', 1, 1, 'Equity'), ('p18', 1, 1, 'Loans'),
                        ('p19', 1, 1, 'Revolvers'), ('p22', 1, 1, 'Investment Funds'), ('p23', 1, 1, 'Equity'),
-                       ('p23', 2, 5, 'Investment Funds'), ('p24', 1, 1, 'Equity'), ('p24', 2, 5, 'Investment Funds')) t(ctx, rk, d, txt)
+                       ('p23', 2, 5, 'Investment Funds'), ('p24', 1, 1, 'Equity'), ('p24', 2, 5, 'Investment Funds'),
+                       ('p26', 1, 1, 'Investment Funds'), ('p27', 1, 1, 'Investment Funds')) t(ctx, rk, d, txt)
       - input: ref('int_label_part')
         format: sql
         rows: |
@@ -468,7 +474,8 @@ unit_tests:
             ('c5', 'instrument_text', 'preferred apartment communities', 'preferred_equity', null, 'shares', null, null::varchar[]),
             ('c6', 'instrument_text', 'equity interest', 'equity_unspecified', null, null, null, null::varchar[]),
             ('c7', 'instrument_text', 'first lien loan', 'loan', 'first_lien', null, null, null::varchar[]),
-            ('c8', 'instrument_text', 'vehicle units', 'equity_unspecified', null, 'units', 'fund_vehicle', null::varchar[])
+            ('c8', 'instrument_text', 'vehicle units', 'equity_unspecified', null, 'units', 'fund_vehicle', null::varchar[]),
+            ('c9', 'instrument_text', 'subordinated certificates', 'debt_security', 'subordinated', 'certificate', null, null::varchar[])
           ) t(rid, src, k, cat, li, ty, ik, cond)
     expect:
       rows:
@@ -568,6 +575,14 @@ unit_tests:
         - {context_id: p25, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
         - {context_id: p25, field: instrument_type, value: units, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
         - {context_id: p25, field: issuer_kind, value: fund_vehicle, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p26, field: category, value: fund_interest, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: debt_security}
+        - {context_id: p26, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: 'lien_without_debt:subordinated', fund_vehicle_step_from: null}
+        - {context_id: p26, field: instrument_type, value: certificate, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p26, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: category, value: debt_unspecified, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
 
   - name: int_class_corrected_heading_rule_cases
     description: >

@@ -724,9 +724,11 @@ seeds:
         description: >
           Owner ruling of 2026-11-30 (HANDOFF ruling 56): the category the read publishes in place of this one where a page source
           (cell or heading, not the label) states the issuer kind fund_vehicle: an ownership interest in a joint venture or fund
-          vehicle is fund_interest in every fund. Set on equity_unspecified, common_equity and preferred_equity; empty elsewhere (a
-          debt claim, a warrant, a structured tranche keep their category). Read by macro class_text_read only. Test
-          class_category_fund_vehicle_category_valid.
+          vehicle is fund_interest in every fund. Set on equity_unspecified, common_equity and preferred_equity, and since ruling 57
+          (owner 2026-11-30, "fund interest, for consistency") on debt_security: a bond, note or certificate of a fund vehicle. Empty on
+          loan and debt_unspecified (the controller's boundary: a loan to a fund is a real loan; cost if wrong: none today, no such
+          position exists) and elsewhere (a warrant, a structured tranche keep their category). Read by macro class_text_read only.
+          Test class_category_fund_vehicle_category_valid.
       - name: definition
         data_tests: [not_null]
       - name: sort_order
