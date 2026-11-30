@@ -53,6 +53,8 @@ with expected_role as (
         -- totals slice T3 fix round 1: two totals on the legal-entity axis (excluded from rule 10): not_schedule by rule 1
         , ('0000000001-26-000011', 'c-44', 'not_schedule', 1, false, false, 'fund')
         , ('0000000001-26-000011', 'c-45', 'not_schedule', 1, false, false, 'fund')
+        -- totals slice T6: a tagged industry subtotal ("Total Healthcare"): aggregate by rule 10
+        , ('0000000001-26-000011', 'c-46', 'aggregate', 10, false, false, 'fund')
         , ('0000000001-26-000012', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000001', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000002', 'c-1', 'superseded', 0, false, false, 'fund')

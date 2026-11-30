@@ -194,6 +194,11 @@
     <context id="c-45"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
         <xbrldi:explicitMember dimension="dei:LegalEntityAxis">ffx:FixtureJvMember</xbrldi:explicitMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T6: a labelled industry subtotal (rule 10 aggregate, industry member only) printed as "Total
+         Healthcare" below the heading Healthcare and its three positions (c-36, c-37, c-38: 30 + 20 + 10): a block that ties -->
+    <context id="c-46"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">ffx:HealthcareMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -300,4 +305,6 @@
     <!-- totals slice T3 fix round 1: the two legal-entity totals c-44 and c-45 -->
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-44" unitRef="usd" decimals="0" id="f-84">460</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-45" unitRef="usd" decimals="0" id="f-85">460</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T6: the industry subtotal c-46 (a block that ties) -->
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-46" unitRef="usd" decimals="0" id="f-86">60</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>

@@ -17,6 +17,8 @@ with expected as (
         , ('c-43', 'none', 'aggregate', 60.0)
         , ('c-44', 'total', 'context_not_aggregate', 460.0)
         , ('c-45', 'total', 'entity_schedule_total', 460.0)
+        -- totals slice T6: "Total Healthcare", a labelled industry subtotal (a block that ties)
+        , ('c-46', 'total', 'aggregate', 60.0)
     ) v(context_id, label_kind, status, printed_fair_value)
 )
 

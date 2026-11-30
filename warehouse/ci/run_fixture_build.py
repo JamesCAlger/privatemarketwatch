@@ -39,6 +39,9 @@ UNIT_TEST_INPUTS = ["stg_v05_scope", "stg_holdings", "stg_fund_financials"]
 #    1 staging views other than the unit-test inputs, the marts, cmp_row_set, cmp_excluded_quarter).
 BUILD_SELECT = [
     "path:models/staging/filed", "path:models/staging/readings", "path:models/staging/stg_v05_scope.sql",
+    # totals slice T6: the holdout record (scripts/totals/holdout_2026-11-30.csv, inside warehouse/); no fixture filing is
+    # in it, so every fixture block is 'unlisted'
+    "path:models/staging/stg_totals_holdout.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
@@ -237,9 +240,11 @@ def main(argv=None):
     constraint_first = _finding_ids(work / "ci.duckdb", "int_text_class_constraint_finding")
     # totals slice T3: and the printed-total-row finding ids (the fixture has four: c-19, c-22, c-26, c-44)
     total_row_first = _finding_ids(work / "ci.duckdb", "int_page_total_row_finding")
+    # totals slice T6: and the block finding ids (block_not_tied, block_empty, layout_not_described)
+    block_first = _finding_ids(work / "ci.duckdb", "int_block_finding")
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
-          "+int_page_total_row_finding", "--exclude",
+          "+int_page_total_row_finding", "+int_block_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -261,6 +266,11 @@ def main(argv=None):
         print(f"== total row finding ids differ across two builds: first {total_row_first}, second {total_row_second}", flush=True)
         sys.exit(1)
     print(f"== total row finding ids identical across two builds: {len(total_row_first)} ids", flush=True)
+    block_second = _finding_ids(second / "ci.duckdb", "int_block_finding")
+    if not block_first or block_first != block_second:
+        print(f"== block finding ids differ across two builds: first {block_first}, second {block_second}", flush=True)
+        sys.exit(1)
+    print(f"== block finding ids identical across two builds: {len(block_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

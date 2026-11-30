@@ -37,3 +37,15 @@ sources:
           currency, series, usd_per_unit. CSV, all text. Path from the variable fx_rate_file.
         meta:
           external_location: "read_csv('{{ var('fx_rate_file') }}', header=true, all_varchar=true)"
+
+  - name: totals
+    description: Records of the totals slice kept in warehouse/scripts/totals. Read-only.
+    tables:
+      - name: holdout
+        description: >
+          The holdout record of task T0 (scripts/totals/holdout_2026-11-30.csv): one row per filing of the five funds
+          with its role for the layout rules (fitted, seen, holdout). Columns cik, accession, report_date, role. CSV, all
+          text. Path from the variable totals_holdout_file. Read as a source, not a seed: its accessions carry the funds'
+          CIKs, which no file under seeds/ may hold (pytests/test_no_fund_names_in_sql.py).
+        meta:
+          external_location: "read_csv('{{ var('totals_holdout_file') }}', header=true, all_varchar=true)"

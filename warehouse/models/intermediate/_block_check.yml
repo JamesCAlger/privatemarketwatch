@@ -1,0 +1,286 @@
+version: 2
+
+# Totals slice T6 (2026-11-30): block reconciliation, hints and findings. Counts, the agreement with the fund check and
+# what this cannot show: docs/baseline_totals_2026-11-30.md, section "T6: block reconciliation". A tie of sums is
+# consistency, not correctness.
+
+models:
+  - name: int_block_check
+    description: >
+      One row per int_block row: the printed total (filed_value), the sum of its members after corrections (our_sum),
+      the difference, the printing unit, the difference in printing units, a status (ties, not_tied, no_membership,
+      empty, line_item) and computed hints on not_tied rows. Tolerance 0 printing units. PRINTED basis: unpublished
+      printed positions are members and counted (members_unpublished, unpublished_sum show them); the published basis is
+      task T10's. Nothing is corrected from a total. Rules in the model's header. Tests:
+      tests/int_block_check_one_row_per_block.sql, tests/int_block_check_statuses_and_hints.sql (errors),
+      tests/baseline_int_block_not_tied.sql and tests/baseline_int_block_check_fund_agreement.sql (warn, ceilings).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: block_key
+        data_tests: [not_null]
+      - name: label_key
+        data_tests: [not_null]
+      - name: filing_role
+        description: fitted, seen or holdout (stg_totals_holdout, the T0 record); unlisted for a filing not in it.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [fitted, seen, holdout, unlisted]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ties, not_tied, no_membership, empty, line_item]
+
+  - name: int_block_finding
+    description: >
+      The findings of the block reconciliation: one per not_tied block (block_not_tied), one per empty block
+      (block_empty), and ONE per fund and layout over the no_membership blocks (layout_not_described, owner answer 1).
+      The id is md5 of stable parts only (no accession, row or count; tests/int_block_finding_ids_stable.sql); the CI
+      fixture compares the ids of two builds. The numbers the finding saw are kept for the ledger (T8).
+    columns:
+      - name: finding_id
+        data_tests: [not_null, unique]
+      - name: finding_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [block_not_tied, block_empty, layout_not_described]
+
+  - name: stg_totals_holdout
+    description: >
+      The holdout record of task T0 (scripts/totals/holdout_2026-11-30.csv, var totals_holdout_file), one row per filing
+      with its role for the layout rules: fitted, seen, holdout.
+    columns:
+      - name: accession
+        data_tests: [not_null, unique]
+      - name: filing_role
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [fitted, seen, holdout]
+
+unit_tests:
+  - name: int_block_check_cases
+    description: >
+      Totals slice T6. Filing A (fund 1, 2026-03-31, holdout), schedule 1, printing unit 1. t3 TIES (p1 10 and p2 20,
+      p2 unpublished: printed basis, counted and shown in unpublished_sum). t6 (members p3 100, p4 200, printed 200)
+      misses by +100 = p3: equals_one_member. t9 (p5 1000, p6 2000, printed 3500) misses by -500 = p7, the position
+      printed directly below it that is no member: equals_adjacent_row. t12 (-40) and t14 (+40), two cross_subtotals of
+      the schedule offsetting: neighbour_offsets on both. t18 misses by +2,000 units: multiple_of_1000. t19 a cash line
+      (line_item, never tied). t20 no_membership. t22 empty (its one member has no counted fair value, status withdrawn);
+      t23 empty (an opening row, no member). t25 ties with a printed line (t19, 80) and a position (p13, 20) as members.
+      Row 26 is a twin printed total (in int_page_total_row, not in int_block): FALSE POSITIVE, no check row. Filing B
+      (fund 2, not in the holdout record: unlisted): a subtotal off by -100, the opposite of A's t6, but in another
+      filing: FALSE POSITIVE for neighbour_offsets on either; hints none. Filing C (fund 1, 2025-12-31, fitted): a
+      total printed in thousands (scale 3, unit 1,000) off by 1,000 dollars = 1 unit: rounding_1_2_units, still
+      not_tied.
+    model: int_block_check
+    given:
+      - input: ref('int_block')
+        format: sql
+        rows: |
+          select acc as accession, cik, d::date as report_date, 1::hugeint as schedule_seq, ri as row_index, 't' || ri as context_id,
+                 'k' || ri as block_key, '' as label_key, lvl as level, null::varchar as printed_label, lk as label_kind,
+                 null::varchar as innermost_kind, cast(pv as decimal(38, 10)) as printed_fair_value, ms as membership_status,
+                 'general:label_match' as membership_source, orow as open_row_index
+          from (values
+            ('A', '1', '2026-03-31', 3, 'subtotal', 'total', 30, 'determined', 0),
+            ('A', '1', '2026-03-31', 6, 'subtotal', 'total', 200, 'determined', 3),
+            ('A', '1', '2026-03-31', 9, 'subtotal', 'total', 3500, 'determined', 6),
+            ('A', '1', '2026-03-31', 12, 'cross_subtotal', 'none', 340, 'determined', 10),
+            ('A', '1', '2026-03-31', 14, 'cross_subtotal', 'none', 560, 'determined', 12),
+            ('A', '1', '2026-03-31', 18, 'subtotal', 'total', 3000, 'determined', 16),
+            ('A', '1', '2026-03-31', 19, 'unknown', 'cash', 80, 'line_item', null),
+            ('A', '1', '2026-03-31', 20, 'subtotal', 'total', 999, 'no_membership', null),
+            ('A', '1', '2026-03-31', 22, 'subtotal', 'total', 7, 'determined', 20),
+            ('A', '1', '2026-03-31', 23, 'subtotal', 'total', 8, 'no_membership', 22),
+            ('A', '1', '2026-03-31', 25, 'subtotal', 'total', 100, 'determined', 23),
+            ('B', '2', '2026-03-31', 6, 'subtotal', 'total', 100, 'determined', 4),
+            ('C', '1', '2025-12-31', 3, 'total', 'total', 51000, 'determined', 1)
+          ) t(acc, cik, d, ri, lvl, lk, pv, ms, orow)
+      - input: ref('int_aggregate')
+        format: sql
+        rows: |
+          select acc as accession, 't' || ri as context_id, 'tag' as recognised_by, ['class']::varchar[] as kinds
+          from (values ('A', 3), ('A', 6), ('A', 9), ('A', 12), ('A', 14), ('A', 18), ('A', 19), ('A', 20), ('A', 22),
+                       ('A', 23), ('A', 25), ('B', 6), ('C', 3)) t(acc, ri)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, ri as row_index, 't' || ri as context_id, sc as scale,
+                 txt as displayed_text, false as in_hidden
+          from (values ('A', 3, null, '30'), ('A', 6, null, '200'), ('A', 9, null, '3,500'), ('A', 12, null, '340'),
+                       ('A', 14, null, '560'), ('A', 18, null, '3,000'), ('A', 19, null, '80'), ('A', 20, null, '999'),
+                       ('A', 22, null, '7'), ('A', 23, null, '8'), ('A', 25, null, '100'), ('B', 6, '0', '100'),
+                       ('C', 3, '3', '51')) t(acc, ri, sc, txt)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, 'InvestmentOwnedAtFairValue' as concept_local,
+                 'http://fasb.org/us-gaap/2025' as concept_namespace
+          from (values ('A', 3), ('A', 6), ('A', 9), ('A', 12), ('A', 14), ('A', 18), ('A', 19), ('A', 20), ('A', 22),
+                       ('A', 23), ('A', 25), ('B', 6), ('C', 3)) t(acc, ri)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'fair_value' as field, v::double as value, st as status
+          from (values ('A', 'p1', 10, 'normalised'), ('A', 'p2', 20, 'normalised'), ('A', 'p3', 100, 'corrected'),
+                       ('A', 'p4', 200, 'normalised'), ('A', 'p5', 1000, 'normalised'), ('A', 'p6', 2000, 'normalised'),
+                       ('A', 'p7', 500, 'normalised'), ('A', 'p8', 300, 'normalised'), ('A', 'p9', 600, 'normalised'),
+                       ('A', 'p11', 5000, 'normalised'), ('A', 'p12', 7, 'withdrawn'), ('A', 'p13', 20, 'normalised'),
+                       ('B', 'q1', 0, 'normalised'), ('C', 'c1', 50000, 'normalised')) t(acc, ctx, v, st)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, 1::hugeint as schedule_seq, mk as member_kind, ctx as member_context_id,
+                 mr as member_row_index, 1::hugeint as member_schedule_seq, pub as is_published
+          from (values
+            ('A', 3, 'position', 'p1', 1, true), ('A', 3, 'position', 'p2', 2, false),
+            ('A', 6, 'position', 'p3', 4, true), ('A', 6, 'position', 'p4', 5, true),
+            ('A', 9, 'position', 'p5', 7, true), ('A', 9, 'position', 'p6', 8, true),
+            ('A', 12, 'position', 'p8', 11, true), ('A', 14, 'position', 'p9', 13, true),
+            ('A', 18, 'position', 'p11', 17, true), ('A', 22, 'position', 'p12', 21, true),
+            ('A', 25, 'line', 't19', 19, null), ('A', 25, 'position', 'p13', 24, true),
+            ('B', 6, 'position', 'q1', 5, true), ('C', 3, 'position', 'c1', 2, true)
+          ) t(acc, ri, mk, ctx, mr, pub)
+      - input: ref('stg_totals_holdout')
+        format: sql
+        rows: |
+          select acc as accession, r as filing_role from (values ('A', 'holdout'), ('C', 'fitted')) t(acc, r)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, ri as row_index, 1 as table_index, 'one_row' as placement_status
+          from (values ('A', 'p1', 1), ('A', 'p2', 2), ('A', 'p3', 4), ('A', 'p4', 5), ('A', 'p5', 7), ('A', 'p6', 8),
+                       ('A', 'p7', 10), ('A', 'p8', 11), ('A', 'p9', 13), ('A', 'p11', 17), ('A', 'p12', 21),
+                       ('A', 'p13', 24), ('B', 'q1', 5), ('C', 'c1', 2)) t(acc, ctx, ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, 1 as table_index, 1::hugeint as schedule_seq from (values ('A'), ('B'), ('C')) t(acc)
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::integer as row_index,
+                 null::hugeint as schedule_seq
+          where false
+      - input: ref('int_page_total_row')
+        format: sql
+        rows: |
+          select acc as accession, 1::hugeint as schedule_seq, ri as row_index, ctx as context_id,
+                 cast(pv as decimal(38, 10)) as printed_fair_value
+          from (values ('A', 3, 't3', 30), ('A', 6, 't6', 200), ('A', 9, 't9', 3500), ('A', 12, 't12', 340),
+                       ('A', 14, 't14', 560), ('A', 18, 't18', 3000), ('A', 19, 't19', 80), ('A', 20, 't20', 999),
+                       ('A', 22, 't22', 7), ('A', 23, 't23', 8), ('A', 25, 't25', 100), ('A', 26, 'tw', 100),
+                       ('B', 6, 't6', 100), ('C', 3, 't3', 51000)) t(acc, ri, ctx, pv)
+    expect:
+      format: sql
+      rows: |
+        select acc as accession, cik, d::date as report_date, 1::hugeint as schedule_seq, ri as row_index,
+               't' || ri as context_id, 'k' || ri as block_key, '' as label_key, lvl as level, null::varchar as printed_label,
+               lk as label_kind, null::varchar as innermost_kind, 'tag' as recognised_by, ['class']::varchar[] as kinds,
+               r as filing_role, ms as membership_status, 'general:label_match' as membership_source, orow as open_row_index,
+               cast(fv as decimal(38, 10)) as filed_value, cast(s as decimal(38, 10)) as our_sum, mc::bigint as member_count,
+               mp::bigint as members_published, mu::bigint as members_unpublished, ml::bigint as member_lines,
+               mw::bigint as members_without_value, cast(us as decimal(38, 10)) as unpublished_sum,
+               cast(ls as decimal(38, 10)) as line_sum, cast(df as decimal(38, 10)) as difference, pu::double as printing_unit,
+               du::double as difference_units, st as status, h::varchar[] as hints, hr::varchar[] as hint_rows,
+               mids::varchar[] as member_context_ids
+        from (values
+          ('A', '1', '2026-03-31', 3, 'subtotal', 'total', 'holdout', 'determined', 0, 30, 30, 2, 1, 1, 0, 0, 20, 0, 0, 1, 0,
+           'ties', null, null, ['p1', 'p2']),
+          ('A', '1', '2026-03-31', 6, 'subtotal', 'total', 'holdout', 'determined', 3, 200, 300, 2, 2, 0, 0, 0, 0, 0, 100, 1, 100,
+           'not_tied', ['equals_one_member'], ['member p3'], ['p3', 'p4']),
+          ('A', '1', '2026-03-31', 9, 'subtotal', 'total', 'holdout', 'determined', 6, 3500, 3000, 2, 2, 0, 0, 0, 0, 0, -500, 1,
+           -500, 'not_tied', ['equals_adjacent_row'], ['below position p7 row 10'], ['p5', 'p6']),
+          ('A', '1', '2026-03-31', 12, 'cross_subtotal', 'none', 'holdout', 'determined', 10, 340, 300, 1, 1, 0, 0, 0, 0, 0, -40,
+           1, -40, 'not_tied', ['neighbour_offsets'], ['block row 14'], ['p8']),
+          ('A', '1', '2026-03-31', 14, 'cross_subtotal', 'none', 'holdout', 'determined', 12, 560, 600, 1, 1, 0, 0, 0, 0, 0, 40,
+           1, 40, 'not_tied', ['neighbour_offsets'], ['block row 12'], ['p9']),
+          ('A', '1', '2026-03-31', 18, 'subtotal', 'total', 'holdout', 'determined', 16, 3000, 5000, 1, 1, 0, 0, 0, 0, 0, 2000, 1,
+           2000, 'not_tied', ['multiple_of_1000'], [], ['p11']),
+          ('A', '1', '2026-03-31', 19, 'unknown', 'cash', 'holdout', 'line_item', null, 80, null, 0, 0, 0, 0, 0, null, null, null,
+           1, null, 'line_item', null, null, null),
+          ('A', '1', '2026-03-31', 20, 'subtotal', 'total', 'holdout', 'no_membership', null, 999, null, 0, 0, 0, 0, 0, null, null,
+           null, 1, null, 'no_membership', null, null, null),
+          ('A', '1', '2026-03-31', 22, 'subtotal', 'total', 'holdout', 'determined', 20, 7, 0, 1, 1, 0, 0, 1, 0, 0, -7, 1, -7,
+           'empty', null, null, ['p12']),
+          ('A', '1', '2026-03-31', 23, 'subtotal', 'total', 'holdout', 'no_membership', 22, 8, 0, 0, 0, 0, 0, 0, null, null, -8, 1,
+           -8, 'empty', null, null, null),
+          ('A', '1', '2026-03-31', 25, 'subtotal', 'total', 'holdout', 'determined', 23, 100, 100, 2, 1, 0, 1, 0, 0, 80, 0, 1, 0,
+           'ties', null, null, ['t19', 'p13']),
+          ('B', '2', '2026-03-31', 6, 'subtotal', 'total', 'unlisted', 'determined', 4, 100, 0, 1, 1, 0, 0, 0, 0, 0, -100, 1, -100,
+           'not_tied', ['none'], [], ['q1']),
+          ('C', '1', '2025-12-31', 3, 'total', 'total', 'fitted', 'determined', 1, 51000, 50000, 1, 1, 0, 0, 0, 0, 0, -1000, 1000,
+           -1, 'not_tied', ['rounding_1_2_units'], [], ['c1'])
+        ) t(acc, cik, d, ri, lvl, lk, r, ms, orow, fv, s, mc, mp, mu, ml, mw, us, ls, df, pu, du, st, h, hr, mids)
+
+  - name: int_block_finding_cases
+    description: >
+      Totals slice T6. A not_tied block gives one block finding whose id is md5 of fund, date, schedule, block key and
+      label key (no accession, row or count), and which keeps the numbers it saw. An empty block gives a block_empty
+      finding. Two no_membership blocks of ONE layout (fund 1, subtotal, class, tag, label kind none) in two filings give
+      ONE layout_not_described finding with 2 blocks, 2 filings and the period range; a no_membership block of another
+      layout (label kind total) gives a second. FALSE POSITIVES: a block that ties, a line_item and a no_membership block
+      of another fund's same layout key give no finding of fund 1 (the last gives fund 2's own layout finding). A
+      re-filed quarter: block t7 of filing A2 (same fund, date, schedule, block and label as a block of an earlier
+      filing would have) has the id computed without the accession.
+    model: int_block_finding
+    given:
+      - input: ref('int_block_check')
+        format: sql
+        rows: |
+          select acc as accession, cik, d::date as report_date, 1::hugeint as schedule_seq, ri as row_index,
+                 'k' || ri as block_key, '' as label_key, lvl as level, null::varchar as printed_label, lk as label_kind,
+                 'tag' as recognised_by, ['class']::varchar[] as kinds, 'holdout' as filing_role,
+                 'general:label_match' as membership_source, cast(fv as decimal(38, 10)) as filed_value,
+                 cast(s as decimal(38, 10)) as our_sum, cast(s - fv as decimal(38, 10)) as difference, 1.0::double as printing_unit,
+                 (s - fv)::double as difference_units, 2::bigint as member_count, 0::bigint as members_unpublished,
+                 hs as hints, null::varchar[] as hint_rows, ['m1', 'm2']::varchar[] as member_context_ids, st as status
+          from (values
+            ('A', '1', '2026-03-31', 3, 'subtotal', 'total', 30, 30, 'ties', null::varchar[]),
+            ('A2', '1', '2026-03-31', 7, 'subtotal', 'total', 30, 40, 'not_tied', ['none']),
+            ('A', '1', '2026-03-31', 8, 'subtotal', 'total', 5, 0, 'empty', null),
+            ('A', '1', '2026-03-31', 9, 'unknown', 'cash', 80, null, 'line_item', null),
+            ('A', '1', '2026-03-31', 10, 'subtotal', 'none', 50, null, 'no_membership', null),
+            ('B', '1', '2025-12-31', 11, 'subtotal', 'none', 60, null, 'no_membership', null),
+            ('B', '1', '2025-12-31', 12, 'subtotal', 'total', 70, null, 'no_membership', null),
+            ('Z', '2', '2026-03-31', 10, 'subtotal', 'none', 50, null, 'no_membership', null)
+          ) t(acc, cik, d, ri, lvl, lk, fv, s, st, hs)
+    expect:
+      format: sql
+      rows: |
+        select fid as finding_id, fk as finding_kind, cik, rd::date as report_date, fd::date as first_report_date,
+               ld::date as last_report_date, sq::hugeint as schedule_seq, bk as block_key, lbk as label_key, lyk as layout_key,
+               'subtotal' as level, 'holdout' as filing_role, n::bigint as blocks, accs::varchar[] as accessions,
+               ex::varchar[] as example_rows, null::varchar as printed_label, 'general:label_match' as membership_source,
+               cast(fv as decimal(38, 10)) as filed_value, cast(s as decimal(38, 10)) as our_sum,
+               cast(df as decimal(38, 10)) as difference, pu::double as printing_unit, du::double as difference_units,
+               mc::bigint as member_count, mu::bigint as members_unpublished, h::varchar[] as hints,
+               null::varchar[] as hint_rows, mids::varchar[] as member_context_ids
+        from (values
+          (left(md5('block|1|2026-03-31|1|k7|'), 16), 'block_not_tied', '1', '2026-03-31', '2026-03-31', '2026-03-31', 1, 'k7',
+           '', null, 1, ['A2'], ['A2|7'], 30, 40, 10, 1, 10, 2, 0, ['none'], ['m1', 'm2']),
+          (left(md5('block|1|2026-03-31|1|k8|'), 16), 'block_empty', '1', '2026-03-31', '2026-03-31', '2026-03-31', 1, 'k8',
+           '', null, 1, ['A'], ['A|8'], 5, 0, -5, 1, -5, 2, 0, null, ['m1', 'm2']),
+          (left(md5('layout|1|subtotal|class|tag|none'), 16), 'layout_not_described', '1', null, '2025-12-31', '2026-03-31',
+           null, null, null, 'subtotal|class|tag|none', 2, ['A', 'B'], ['A|10', 'B|11'], null, null, null, null, null, null,
+           null, null, null),
+          (left(md5('layout|1|subtotal|class|tag|total'), 16), 'layout_not_described', '1', null, '2025-12-31', '2025-12-31',
+           null, null, null, 'subtotal|class|tag|total', 1, ['B'], ['B|12'], null, null, null, null, null, null, null, null,
+           null),
+          (left(md5('layout|2|subtotal|class|tag|none'), 16), 'layout_not_described', '2', null, '2026-03-31', '2026-03-31',
+           null, null, null, 'subtotal|class|tag|none', 1, ['Z'], ['Z|10'], null, null, null, null, null, null, null, null,
+           null)
+        ) t(fid, fk, cik, rd, fd, ld, sq, bk, lbk, lyk, n, accs, ex, fv, s, df, pu, du, mc, mu, h, mids)

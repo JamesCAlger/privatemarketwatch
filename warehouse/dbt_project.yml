@@ -37,6 +37,9 @@ vars:
   # A rate older than this many days before the report date is not used (scripts/programme_closeout/fx.py convert,
   # max_age_days=7: FX_stale).
   fx_max_age_days: 7
+  # Totals slice T6: the holdout record of task T0 (stg_totals_holdout gives each block its filing role). Relative to
+  # warehouse/.
+  totals_holdout_file: "scripts/totals/holdout_2026-11-30.csv"
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
@@ -265,6 +268,25 @@ vars:
   # aggregates of 2023 to 2025 (rules 4 and 6, no kind, so no rule selects them). HPS 677: 666 unlabelled industry
   # subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count; the test warns.
   block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 7, '0001837532': 869, '0001838126': 677}
+  # Totals slice T6 (2026-11-30), measured on the full build with scripts/totals/q_t6_4_status.sql and q_t6_10_findings.sql;
+  # tolerance 0 printing units, printed basis. Both tests warn while any row remains; over_ceiling marks a rise.
+  # block_not_tied_max (tests/baseline_int_block_not_tied.sql): blocks of status not_tied per fund, each one a finding.
+  #   Ares 7 (6 holdout, 1 seen: the shared line of 2026-03-31); BCRED 40 (35 of 1 or 2 units in 2022, 5 larger); Blue Owl 7
+  #   (each with a cause named in the baseline, section T6); Apollo 15 (all of 1 or 2 units); HPS 0.
+  block_not_tied_max: {'0001287750': 7, '0001803498': 40, '0001812554': 7, '0001837532': 15}
+  # block_layout_findings_max (tests/baseline_int_block_layout_not_described.sql): layout_not_described findings per fund (one
+  #   per fund and layout over the no_membership blocks above, owner answer 1). Ares 1 (6 blocks), BCRED 3 (19), Blue Owl 2
+  #   (7), Apollo 1 (869), HPS 3 (677).
+  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 2, '0001837532': 1, '0001838126': 3}
+  # block_fund_agreement_max (tests/baseline_int_block_check_fund_agreement.sql): fund-quarters where the fund-total block
+  #   and fact_fund_period's published-vs-filed check disagree, per fund and kind, measured with
+  #   scripts/totals/q_t6_7_fund_agreement.sql. Each is explained in the baseline, section T6: Ares 1 disagree (one published
+  #   position of 1 unit printed below the total) and 1 no_fund_total_block (2023-09-30: no printed row equals the filed
+  #   total); BCRED 2 disagree (1 and 2 units: the fund check's tolerance is 500,000 dollars, the block's 0 units); Blue Owl
+  #   2 disagree (unfunded commitments printed below the fund total, published, not members); Apollo 9 no_fund_total_block
+  #   (2023-03-31 to 2025-03-31: the grand total row's context is unresolved, a T3 finding).
+  block_fund_agreement_max: {'0001287750': {'disagree': 1, 'no_fund_total_block': 1}, '0001803498': {'disagree': 2},
+                             '0001812554': {'disagree': 2}, '0001837532': {'no_fund_total_block': 9}}
   class_text_dead_max: {}
   class_text_screen_max: {}
   # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,
