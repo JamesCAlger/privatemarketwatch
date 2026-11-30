@@ -85,3 +85,18 @@ Order: T0, T1, T2, T3, then T4 (measured on its own), T5, T6, T7, T8, T9 (waits 
 - Class for the two funds that print no class subtotal on the schedule stays untested by any total.
 - The computed all-in rate (base rate plus spread) is a later piece of work.
 - Withholding a published metric on low coverage, and a refusal state on the public site, are publishing decisions.
+
+## Owner answers (2026-11-30)
+
+The owner approved the recommendation on all five questions and asked what T4 and T11 touch. Recorded answers:
+
+1. A block with no membership: one finding per fund and layout ("layout not described"), not one per block.
+2. A re-filed quarter: the same finding if fund, period and block match; its decision reopens only if the numbers
+   changed.
+3. T9: Sonnet, ceiling 10 USD, run on the seeded errors of T7 first. The paid run still waits for the owner's go.
+4. T11: kept, last. Read-only: production's holdings are read through the existing comparison bridge; nothing is
+   written to production. It localises where production's numbers fail to tie.
+5. T4: accept only moves that are listed and explained; if more than about 600 positions move, stop and bring the list
+   to the owner. "Published" here means the warehouse's own published rows, not the website.
+
+Clarified with the owner: nothing in this slice writes to production or changes the website.
