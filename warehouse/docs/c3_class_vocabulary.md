@@ -99,7 +99,7 @@ positions whose equity cell text has a rule and where production says FUND. The 
 | BCRED | Subordinated Notes | 212 | type bond_or_note, under a structured heading only | debt_security, subordinated |
 | BCRED | Units | 37 | type units, under a structured heading only | equity_unspecified |
 | BCRED | Blocker Note | 14 | debt_security, bond_or_note | equity_unspecified |
-| BCRED | Royalty Equity | 5 | equity_unspecified, no type | type other |
+| BCRED | Royalty Equity | 5 | equity_unspecified, type other (final fix wave, ruling 49; it had no type and the label filled warrant) | no type |
 | Blue Owl | Unsecured facility | 45 | debt_unspecified, unsecured, other | loan |
 | Blue Owl | Investment partnership | 2 | equity_unspecified, lp_or_llc_interest, no issuer kind | issuer_kind fund_vehicle |
 | HPS | Subordinated Note | 4 | type bond_or_note, under a structured heading only | debt_security, subordinated |
@@ -134,7 +134,7 @@ other fund, every line with `differs_from_production` = yes, and every line with
 
 ## What this sheet cannot show
 
-- That a mapping is right. A line can be wrong for every position that uses it; the checks of tasks C4 to C7 test it.
+- That a mapping is right. A line can be wrong for every position that uses it; only the C4 heading-against-cell check tests it, and only where a fund prints both (corrected 2026-11-30: this said "the checks of tasks C4 to C7"; C6 was removed and C7 was not run).
 - Which value a position gets: that needs the heading and the cell together (task C4).
 - Agreement with production is consistency. Production's values come partly from words in issuer names.
 - Heading texts with no screen word got no rule and are not listed (industries, brands, affiliation groups).

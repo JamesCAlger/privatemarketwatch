@@ -1359,20 +1359,41 @@ section "Final counts of slice C" re-measures everything below. Results at C12 (
 `warehouse/pytests` 449 passed; CI fixture build `PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit step `PASS=121`, second build `PASS=74`, name,
 class and constraint finding ids identical across two builds (2, 2, 2). WARN was 138 before the slice and is 138 after it (the same tests);
 the fixture's six warnings are named in `ci/README.md`. Start of the slice: `PASS=1431 WARN=138 ERROR=0 TOTAL=1569`, 390 pytests, fixture
-`PASS=995 WARN=5`.
+`PASS=995 WARN=5`. Final fix wave (rulings 45 to 50, 2026-11-30): full build `PASS=1667 WARN=140 ERROR=0 TOTAL=1807`, the two extra warnings
+being the held and freshness ceilings that ruling 49's vocabulary change moved by one row each; the two vars were then set to the measured
+counts and both tests pass (`PASS=2`), so the standing state is 1,669 pass, 138 warn. pytest 449; CI fixture unchanged
+(`PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit 121, second build 74, ids identical). Account: baseline subsection "Final fix wave".
 
-**What this slice does not show.** Slice C reads the class of each position from texts one filer typed: the heading above the row, the
-instrument cell and the label. Where two of them agree, that is consistency between two readings of the same filer's words, not
-correctness. Agreement with production, or with a correction, is consistency too. For the two funds whose class comes from the instrument
-cell alone (Ares, Apollo), nothing independent tests the class at all; the totals check that would have done so (task C6) was taken out of the
-slice. `refined` means agreement at the family level only (the heading says debt, the cell says loan). The vocabulary (459 lines) was mapped
+**What this slice does not show.** First, how little of it is tested (`q_cf_6_one_source_share.sql`, every position published after
+corrections). 98.4 pct of published categories (62,792 of 63,785), every published lien (53,026 of 53,026) and 98.0 pct of published
+instrument types (23,154 of 23,616) rest on ONE printed source: the heading alone (BCRED, HPS), the cell alone (Ares, Apollo), or a cell's
+child under a generic heading (`refined`: 10,699 categories, 9,963 of them Blue Owl; the published child rests on the cell alone, and
+refined is agreement at the family level only). Graded `checked` (two page sources state the same value): 955 categories (1.5 pct: BCRED
+341, Blue Owl 554, HPS 60), 327 types (Blue Owl only), no lien. Two page sources disagree on 38 categories (BCRED 32, HPS 6) and 135 types
+(Blue Owl). So for ALL five funds almost every published class rests on one printed source; for Ares and Apollo there is not even a second
+page source to compare on any position. (Corrected in the final fix wave, ruling 45: this paragraph said that only for Ares and Apollo
+"nothing independent tests the class".) Slice C reads the class from texts one filer typed: the heading above the row, the instrument cell
+and the label. Where two of them agree, that is consistency between two readings of the same filer's words, not correctness. Agreement with
+production, or with a correction, is consistency too. The totals check that would have tested the class against a number the filer computed
+separately (task C6) was taken out of the slice. The vocabulary (459 lines) was mapped
 by an agent and re-read by a second agent; the owner has not read it. No page was read by a person. The LLM second reader (task C7) was not
 run. A passing CI fixture shows the rules run as stated on invented rows, nothing about the five funds' data.
 
 ### What is built
 
 Account of each task: `baseline_text_class_2026-11-29.md`, one section per task. What differs per fund is a `class_text` rule row in the
-wrapper copies (loader version 14). No model holds a CIK, a fund name or a class word.
+wrapper copies (loader version 14). No model holds a CIK or a fund name. Class values live in the seeds, except the cash-flag value and the
+two issuer kinds (and `fund_interest`) written in the read macro and the roll-up and position models; they are global, not per fund.
+(Corrected in the final fix wave, minor M2: this said no model holds "a class word".)
+
+**Structure to know (final fix wave, ruling 48).** Through `int_correction_class` and `int_correction_application`, the class read
+(`int_class_read_basis`) now sits upstream of the corrected amounts and names (`int_field_corrected`, `int_name_corrected`) and of
+`cmp_amount` and `cmp_rate`. Values are not affected: those models take no class step. In `dbt build` a failing error test skips everything
+downstream of its model, so `baseline_int_correction_class_outcomes` (on `int_correction_application`) and
+`int_class_read_basis_not_a_correction_target` (on `int_class_read_basis`, `int_correction_class`) are now warnings, ceilings unchanged. The
+other six tests of ruling 44 stay errors: checked from the lineage, a failure of theirs can skip only class and comparison models
+(`int_class_text_coverage` and `int_class_text_screen` have no children; `int_class_position` feeds only `int_class_corrected`,
+`int_class_value_candidate`, `int_field_classed` and `cmp_class`; `cmp_class` feeds nothing).
 
 | Task | What | Models (grain) |
 |---|---|---|
@@ -1412,20 +1433,24 @@ wrapper copies (loader version 14). No model holds a CIK, a fund name or a class
 |---|---|
 | Positions published after corrections | 63,785 (Ares 21,201, BCRED 15,531, Blue Owl 10,527, Apollo 8,084, HPS 8,442); every one has a category |
 | Read by | the printed page 63,693; after corrections 92 (60 a correction made published, 32 whose instrument text a correction changed) |
-| Category compared between two page sources | BCRED 955 positions (agree 341, refined 582, differ 32), Blue Owl 10,517 (agree 554, refined 9,963), HPS 220 (agree 60, refined 154, differ 6); Ares and Apollo 0 (cell only) |
-| Label fallback published | category 9, lien 2, type 85 (63 of the types are revolver) |
-| Held rows, findings | 764 held rows, 73 findings (superseded section heading 451 rows, cell_differs_from_heading 173, label_differs 70, heading_conflict 60, label_contradicts_page 10) |
-| Freshness | 634 rows, 543 unique keys, 498 in the owner list |
+| Resting on one printed source | category 98.4 pct, lien 100 pct, type 98.0 pct (the paragraph above; per fund in the baseline) |
+| Graded checked (two page sources state the same value) | category 955 (BCRED 341, Blue Owl 554, HPS 60), type 327 (Blue Owl), lien 0 |
+| Category where both page sources print a class | BCRED 955 positions (agree 341; refined 582, agreement at the family level only; differ 32), Blue Owl 10,517 (agree 554; refined 9,963), HPS 220 (agree 60; refined 154; differ 6); Ares and Apollo 0 (cell only). A refined value rests on the cell alone. (Corrected in the final fix wave: this row was labelled "compared" with no family-level qualification) |
+| Label fallback published | category 9, lien 2, type 84 (63 of the types are revolver; was 85 before ruling 49) |
+| Held rows, findings | 765 held rows, 74 findings (superseded section heading 451 rows, cell_differs_from_heading 173, label_differs 71, heading_conflict 60, label_contradicts_page 10; was 764 and 73 before ruling 49) |
+| Freshness | 635 rows, 544 unique keys, 499 in the owner list (was 634, 543, 498 before ruling 49) |
 | Constraints K1 to K12 | 2,954 failures (K1 2,688, of which Blue Owl 2,240 all with fair value not above zero; K4 202; K10 38; K5 19; K2 5; K6 2) |
 | C9 candidates | 2,316 position-and-key pairs over 11 keys (a position can be under two rules), 4,329 rows; 0 signed, 0 applied |
 | Class corrections | 232: reproduced 223 (49 by the default company), applied 1, already absent 2, not published 6 |
-| Against production | 60,737 positions compared; 4,279 non-equal rows, each with one cause; not_yet_explained 99; old_wrong 11; strict agreement 92.38 to 100 pct per fund and field |
+| Against production | 60,737 positions compared; 4,279 non-equal rows, each with one cause; not_yet_explained 99; page_sources_agree_production_differs 9 (named old_wrong, 11, before the final fix wave: 2 rows moved to equity_against_fund_issuer_kind, 1,156 -> 1,158); strict agreement 92.38 to 100 pct per fund and field |
 | Vocabulary | 459 rules (Ares 186, BCRED 116, Blue Owl 80, Apollo 28, HPS 49), unmapped 0, dead 0, unsure 22 |
 
 ### Controller rulings, with the cost if wrong
 
-The ledger is `.superpowers/sdd/2026-11-29-text-slice-c-plan/progress.md` (43 rulings; the task brief said 41, rulings 42 and 43 were made
-during C11's fix round). The cost is as the ledger states it; where the ledger gives none, that is said.
+The ledger is `.superpowers/sdd/2026-11-29-text-slice-c-plan/progress.md`: rulings 1 to 50 (corrected in the final fix wave; this said "43
+rulings": ruling 44 came after C12, rulings 45 to 50 with the final review). There is no ruling numbered 45 to 50 in the ledger text itself;
+45 to 50 are written in `final-fix-list.md` in the same folder and the ledger points to them. The cost is as the ledger states it; where the
+ledger gives none, that is said.
 
 Group A: rulings that change a published value or what is held.
 
@@ -1452,7 +1477,7 @@ Group A: rulings that change a published value or what is held.
   refinement; cell leads type, heading type only where the cell is silent; issuer kind from any page source; cash category from the row flag;
   label a check only; `checked` only where two page sources state the same value. Cost: refined values rest on one source and are graded untested.
 - Ruling 16. A guarded label fallback (`label_only`, untested) where no page source states a field and the label does not contradict the page's
-  category. No cost stated in the ledger; measured: category 9, lien 2, type 85 published from the label, 10 blocked and held.
+  category. No cost stated in the ledger; measured: category 9, lien 2, type 85 published from the label (84 since ruling 49), 10 blocked and held.
 - Ruling 18. A farther heading whose category conflicts with the nearest category heading is a superseded section: it gives no field and is listed
   as `superseded_section_heading`; the heading model is not changed. Cost: a true nested conflict is listed under the layout name.
 - Ruling 19. No `label_differs` where the label equals an already held cell value. No cost stated.
@@ -1483,7 +1508,28 @@ Group B: rulings on rules and checks.
   production's loan category and is named `production_keyword_rule_finds_no_lien`; the above-ceiling test is an error; a keyword-precedence cause
   only if the word is found on at least 20 of 29 rows (it was found on 0, so not added). No cost stated.
 - Ruling 42. The 29 rows of one issuer stay `not_yet_explained`, with the "mezzanine" lead recorded; no cause keyed on one issuer. Cost: 29 rows
-  unexplained in the count, explained in the note.
+  unexplained in the count, explained in the note. (Final review, minor M9: "mezzanine" is on production's own unsecured keyword list,
+  `lien_classification.py:55-59`, so a cause keyed on that list, not on the issuer, would be a mechanism; the ruling stands, but its stated
+  reason does not describe such a cause. Left for the controller.)
+- Ruling 44. The seven ceiling tests (three above-ceiling: `baseline_cmp_class_above`, `baseline_int_correction_class_outcomes`,
+  `baseline_int_class_position_issuer_kind_applied`; four coverage: `class_text_unmapped_fund_ceiling`, `class_text_dead_rule`,
+  `class_text_screen_fund_ceiling`, `int_class_position_has_category`) stay errors. Cost: a legitimate new row stops a build until a person
+  raises its ceiling. Partly replaced by ruling 48.
+- Ruling 46 (final fix wave). `old_wrong` in `cmp_class` is renamed `page_sources_agree_production_differs` and means exactly that; the fund
+  cause `equity_against_fund_issuer_kind` also takes the asset-category rows where production's word list on the instrument text gave FUND
+  though its exposure stayed DIRECT. No cost stated in the ledger.
+- Ruling 48 (final fix wave). The class step is upstream of the amounts layer; `baseline_int_correction_class_outcomes` and
+  `int_class_read_basis_not_a_correction_target` become warnings with their ceilings unchanged; the other error tests stay errors only if a
+  failure cannot skip a model outside the class and comparison models (checked: none can; see "Structure to know"). No cost stated in the ledger.
+
+Group A additions from the final fix wave (they change a published value, a recommendation or what the owner is told):
+- Ruling 49. "Royalty Equity" (one fund) gets type `other`, so the label no longer fills it. No cost stated in the ledger.
+- Ruling 45. The records state first how little of the class is tested (the share on one printed source, the share checked, the count that
+  disagree) and stop saying that only two funds lack an independent test. No cost stated (records only).
+- Ruling 47. The controller's recommendations on R2a and R1d are corrected (R2a: do not sign until the 0.48 rows are examined or split out;
+  R1d: do not sign yet, read two or three filings, with the reason restated). No cost stated (records only; nothing is signed).
+- Ruling 50. The false note on the Blue Owl "LLC Interest" line is corrected and owner question 5 restated for every fund it touches. No cost
+  stated (records only).
 
 Process rulings (one line): no separate re-review of a fix round for C0, C1, C5, C8, C9, C10 and C11 (rulings 2, 6, 26, 30, 33, 36, 43; each
 costs that a wording slip or a weak case survives to the final review); rulings 7 to 9 were sent to the C3 implementer mid-task.
@@ -1510,7 +1556,7 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 - C10: a withdrawal of an empty type where the roll-up holds empty is `already_absent`; a value outside production's set fails
   `value_not_known`; a correction that states a value stands over an issuer-kind effect.
 - C11: production's row found through `cmp_row_set`; every differ and one-side-empty row gets a cause; the causes in a fixed order with
-  `old_wrong` last; three causes added on measured groups (43, 129, 66 rows) and one below 20 rows (16, allowed by ruling 38); `old_wrong` on
+  `old_wrong` (now `page_sources_agree_production_differs`) last; three causes added on measured groups (43, 129, 66 rows) and one below 20 rows (16, allowed by ruling 38); the same cause on
   three fields; set-aside only for causes tied to a numbered C2 choice.
 - C12: see "C12 rulings" in the baseline's final section (the fixture's invented rows, the sweep).
 
@@ -1518,21 +1564,48 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 
 1. The paid LLM run of task C7 (about 450 texts, two requests each, ceiling 5 USD). Recommendation: go. Nothing is built for it yet.
 2. The C9 sign-off page `c9_owner_sign_off.md`. Nothing is signed; nothing is applied. The controller's recommendations, one line each:
-   R1a sign (the principal is the share count); R1b do not sign yet (decide R3a first); R1c read the 17 lines, then sign; R1d do not sign (read
-   three filings first); R1d_unsure_basis no controller recommendation (implementer: do not sign); R2a sign without its unsure-basis rows; R2a's
-   unsure-basis rows do not sign yet; R2b sign with R2a; R3a the owner's question, no recommendation to sign today (it changes what the all-in
-   rate means on 834 preferred positions); R3b do not sign (wait for R3a); R4 do not sign (production keeps 245 of 259 principals).
+   R1a sign (the principal is the share count); R1b do not sign yet (decide R3a first); R1c read the 17 lines, then sign; R1d do not sign yet
+   (for the fund with most rows both printed sources say equity and the principal is within 1.5 pct of cost on 60 of 73, so an amount invested
+   is the likelier reading, but that is a reading of numbers: a person should read two or three filings first); R1d_unsure_basis no controller
+   recommendation (implementer: do not sign); R2a do not sign until the 15 rows at 0.48 are examined or split out (no existing column marks
+   them, so no split key was built); R2a's unsure-basis rows do not sign yet; R2b sign with R2a (no R2b value is below 1); R3a the owner's
+   question, no recommendation to sign today (it changes what the all-in rate means on 834 preferred positions); R3b do not sign (wait for
+   R3a); R4 do not sign (production keeps 245 of 259 principals). (Corrected in the final fix wave, ruling 47: R2a said "sign without its
+   unsure-basis rows" and R1d said the class "comes from a heading alone", which holds for 11 HPS positions only.)
 3. The 16 choices of `c2_value_lists.md` (the lists and the roll-up). Not yet read.
 4. The vocabulary sheet `c3_class_vocabulary.csv` with `c3_class_vocabulary.md`: the first 100 lines, every line that differs from production,
    and the 22 unsure lines (20 until C12 added the two Apollo brand headings that name a "Fund"). Not yet read.
-5. Does an LP or equity interest inside a joint venture section agree with "fund interest"? Measured 2026-11-30 (`q_c12_m2_jv_interest.sql`):
-   24 positions where a joint venture heading and an equity cell differ (BCRED 18, HPS 6; held), and 31 positions whose superseded heading
-   pairs fund interest with equity (BCRED 29, HPS 2). (The pointer of 2026-11-29 said 22 and 126; those did not reproduce.) Asked, not answered.
+5. Should a joint-venture (or fund-vehicle) interest have ONE category across the funds, and which? Today the same kind of position rolls up
+   differently by how the page prints it (`q_cf_7_jv_by_fund.sql`; positions over all quarters, latest-quarter positions and fair value):
+   - Printed as a SECTION of the schedule ("Investments in Joint Ventures"): category `fund_interest`, rolls up to production's FUND. BCRED 31
+     positions (latest 2, 1,660.3M), HPS 11 (latest 1, 415.4M).
+   - Named at the industry level ("Joint ventures", "Investment Funds and Vehicles") or only in the cell ("Vehicle Units"): the cell's equity
+     category with issuer kind fund vehicle, rolls up to EQUITY_COMMON (or EQUITY_PREFERRED) with exposure FUND. Blue Owl "Joint ventures" 27
+     (latest 3, 399.1M) and "Investment funds & vehicles" 1; Ares "Investment Funds and Vehicles" equity 204 (equity_unspecified 163, preferred
+     24, common 17; latest 13, 44.2M) and debt claims 24 (the subordinated certificates, LOAN with exposure FUND; latest 1, 1,152.8M); BCRED
+     "Vehicle Units" and "Additional Vehicle Units" 31 (latest 2, 3.7M).
+   Within BCRED and HPS the same question shows as held differences: 24 positions where a joint-venture heading and an equity cell differ
+   (BCRED 18, HPS 6) and 31 whose superseded heading pairs fund interest with equity (BCRED 29, HPS 2) (`q_c12_m2_jv_interest.sql`; the
+   pointer of 2026-11-29 said 22 and 126, which did not reproduce). Asked 2026-11-29, not answered. (Restated in the final fix wave, ruling
+   50: it was asked for BCRED and HPS only.)
 6. The vocabulary leads of C11 (`c11_vocabulary_leads.csv`, 3 lines: a printed cell text whose line gives a value production does not hold).
-7. The freshness list `c5_class_freshness.csv` (498 rows: the page and the label drifting apart between quarters; which side is stale is not
+7. The freshness list `c5_class_freshness.csv` (499 rows; 498 before ruling 49: the page and the label drifting apart between quarters; which side is stale is not
    known).
 8. From C10: should the label fallback give a type the page does not state? (The one applied class correction withdraws such a type.)
-9. Nothing is pushed.
+9. Vocabulary or definition questions from the final review (each follows the stated rules; each is questionable):
+   (a) The roll-up row that sends `structured_unspecified` to asset category LOAN was written to match production; 5 HPS asset-category
+   corrections to LOAN on CLO rows count as reproduced only through it (`q_cf_8_minor_counts.sql`): consistency by construction.
+   (b) A warrant read differently in two quarters: HPS "ONE Group" is `equity_unspecified` (heading "Equity Investments", type warrant from the
+   label) in 2024-09-30 and `warrant` (cell "Warrants") in 2026-03-31, because the label fills an empty field but never refines a category the
+   page states (the review's hand-worked positions 23 and 31; not re-measured here).
+   (c) BCRED "Blocker Note" under "Equity and other": published category `equity_unspecified` (the heading leads) with type `bond_or_note` (the
+   cell leads type): 14 positions published as "equity, bond or note".
+   (d) The joint-venture interest of item 5.
+   (e) Ares "Subordinated notes" of one CLO (7 positions, 2022-09-30 to 2024-03-31) read as `debt_security`, subordinated, fund-vehicle issuer
+   (LOAN), while BCRED's "Subordinated Notes" under a structured heading are `structured_equity`; K5 flags 6 of the 7 (counted in shares, no
+   principal; the review's counts, not re-measured here). The review asked to put this line on the unsure list; not done in the fix wave, because the flag would move cmp_class rows
+   (cause `class_from_unsure_rule`) and C9 candidates (to `_unsure_basis` keys), and ruling 49 allowed one vocabulary change only.
+10. Nothing is pushed.
 
 ### Not done
 
@@ -1540,16 +1613,21 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 - Limits each task recorded (detail in the baseline): C0's member reading table was fitted to the sums; C3 maps no dated rule, and a class in
   heading words outside the screen list is not seen; C4's 60 positions published only after corrections are read without headings, and their
   held values are not findings; C5 is keyed on text, not position, and cannot say which side is stale; C8's K1 passes a debt position with only a
-  spread or only a rate, and K2 does not see a fixed rate on common equity (K11 lists it); C9's 40 PIK-only rows are reached by no rule and the
-  0.48 rate group's scale is unexamined; C10's 6 corrections on joint venture schedule rows are judged against no read, and the issuer-kind and
+  spread or only a rate, and K2 does not see a fixed rate on common equity (K11 lists it); C9's 40 PIK-only rows are reached by no rule, and
+  the C9 candidates read `int_class_position` (the read plus the issuer-kind correction), so an applied asset_category or type correction (none
+  today on a candidate) would not reach them; C10's 6 corrections on joint venture schedule rows are judged against no read, and the issuer-kind and
   undecided paths are exercised on invented rows only; C11's fund causes read production's exposure as the trace of its word list (which word
   fired is not checked) and 99 rows stay `not_yet_explained`.
 - Two page-model defects found, not fixed (for slice P): a heading row that carries tagged facts is not taken as a heading (Blue Owl, one
   filing, 135 revolvers read under the earlier "delayed draw" commitments heading); an earlier section heading is kept above the one that replaced
   it (BCRED 272 positions, HPS 124).
+- Found, not fixed, for the rates layer (slice 4 normalisation): 15 Blue Owl positions of R2a ("Unsecured notes", 2023-03-31 to 2026-09-30)
+  carry a PIK rate of 0.48 after the upstream `fraction_to_percent` step, which looks unscaled; production holds the same value; not examined.
 - Not exercised in the CI fixture (unit tests only): a conditional rule that fires (the fixture prints no structured heading); a label blocked
   because it contradicts the page (`label_contradicts_page`; it needs a vocabulary line that is wrong on purpose). `cmp_class` is not built in
-  CI (it reads `fact_observation`); its unit test runs. Freshness has 0 rows in the fixture (one quarter per fund).
+  CI (it reads `fact_observation`); its unit test runs. Freshness has 0 rows in the fixture (one quarter per fund). The final review adds:
+  the baseline ceiling tests (excluded from the fixture by path), a signed C9 rule (unit test only), an applied issuer-kind correction
+  (invented rows in a unit test only), and `int_class_read_basis` differing from the read of record.
 - The stale table `int_text_class_position` is still in the local `target/warehouse.duckdb` (README, section "Class", says how to drop it).
 - No change to production, `pipeline/`, `data/` or `AGENTS.md`.
 

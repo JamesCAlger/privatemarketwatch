@@ -5,7 +5,7 @@ with keys(key) as (
            ('structured_credit_mapping'), ('this_layer_lien_without_production_value'), ('rollup_drops_lien_for_fund_vehicle'), ('production_keyword_rule_finds_no_lien'),
            ('production_type_empty'), ('this_layer_type_not_in_production_set'), ('equity_common_against_preferred_rollup'),
            ('production_real_estate'), ('equity_against_fund_issuer_kind'), ('fund_vehicle_from_page'),
-           ('fund_vehicle_equity_keeps_equity_category'), ('production_no_signal_fallback'), ('old_wrong'), ('not_yet_explained'),
+           ('fund_vehicle_equity_keeps_equity_category'), ('production_no_signal_fallback'), ('page_sources_agree_production_differs'), ('not_yet_explained'),
            ('not_in_production')
 ), fields(field, ord) as (
     values ('asset_category', 1), ('lien_position', 2), ('instrument_type', 3), ('asset_class', 4), ('exposure_type', 5),

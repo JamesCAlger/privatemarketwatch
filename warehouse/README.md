@@ -447,6 +447,24 @@ changes and applies none until the owner signs). State, rulings and open questio
 C". Counts: `docs/baseline_text_class_2026-11-29.md` (final section "Final counts of slice C"). Agreement between two printed sources,
 with the label, with production or with a correction is consistency, not correctness. No page was read by a person.
 
+**How little of the published class is tested (read this before any agreement figure).** 98.4 pct of published categories, every published
+lien and 98.0 pct of published types rest on ONE printed source: the heading alone (BCRED, HPS), the cell alone (Ares, Apollo), or a cell's
+child under a generic heading (`refined`, nearly all Blue Owl: agreement at the family level only, the child rests on the cell). Graded
+`checked` (two page sources state the same value): 955 categories (1.5 pct), 327 types, no lien; two page sources disagree on 38 categories
+and 135 types (`scripts/text/q_cf_6_one_source_share.sql`, 2026-11-30; per fund in the baseline's final section). For all five funds almost
+every published class rests on one printed source; for Ares and Apollo there is no second page source on any position.
+
+**Structure to know (final fix wave, ruling 48).** Through `int_correction_class` and `int_correction_application`, the class read
+(`int_class_read_basis`, which calls the read macro) sits upstream of the corrected amounts and names (`int_field_corrected`,
+`int_name_corrected`) and of `cmp_amount` and `cmp_rate`. Values are not affected: those models take no class step. But in `dbt build` a
+failing error test on a model skips everything downstream of it, so the two class tests on that path,
+`baseline_int_correction_class_outcomes` and `int_class_read_basis_not_a_correction_target`, are warnings (ceilings unchanged): a new class
+correction in a production store lists itself without stopping the amounts layer. The other error tests of the class read stay errors; the
+fix report lists which models each can skip.
+
+No model holds a CIK or a fund name. Class values live in the seeds, except the cash-flag value (`cash`, macro `class_text_read`) and the two
+issuer kinds (`company`, `fund_vehicle`) and `fund_interest` written in the roll-up and position models; these are global, not per fund.
+
 **The fields and their value lists.** Each field takes only the values of a global seed, the same for every fund (a wrapper rule may
 use only these values; tests `class_text_rule_values`, `int_text_class_values_in_list`):
 
@@ -576,10 +594,10 @@ Against production (task C11): `cmp_class`, one row per published position and p
 production's fields in `fact_observation` (production's row: `cmp_row_set` side both, published basis, outside `cmp_excluded_quarter`; a position
 with none is `not_in_production`, counted, not compared). Every differ, empty_here and empty_in_production row has one cause from a closed list of
 20, each a stated test on columns, in a fixed order (model header); `tests_matched` shows overlaps. Value lists come from seed
-`cmp_class_cause_value` (test `cmp_class_cause_value_valid`) and `class_category.family`; no class word is written in the model. `old_wrong` means
-two printed sources agree and production differs, not that production is wrong. Ceilings per fund, field and cause: var `cmp_class_max` (tests
-`baseline_cmp_class_above` error, `_moved` warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, `old_wrong` rows in
-`docs/c11_old_wrong.csv`. Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
+`cmp_class_cause_value` (test `cmp_class_cause_value_valid`) and `class_category.family`; no class word is written in the model. `page_sources_agree_production_differs` (named `old_wrong` until the final fix wave) means exactly
+that: two printed sources agree and production differs; it does not say which side is right. Ceilings per fund, field and cause: var `cmp_class_max` (tests
+`baseline_cmp_class_above` error, `_moved` warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, its rows in
+`docs/c11_page_sources_agree_production_differs.csv` (was `c11_old_wrong.csv`). Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
 cause-to-owner-choice map: baseline section C11. Agreement with production is consistency, not correctness.
 
 **Statuses of a read field** (`int_text_class_read.status`, and `category_status`, `lien_status`, `instrument_type_status` on
@@ -620,7 +638,7 @@ mapping line, production beside it, the unsure lines); `c4_class_differ.csv`, `c
 `c4_class_label_differs.csv`, `c4_class_superseded_sections.csv` (held values); `c5_class_freshness.csv`; `c8_class_constraint_failures.csv`;
 `c9_owner_sign_off.md` with `c9_r1_principal_on_equity.csv`, `c9_r2_pik_only.csv`, `c9_r3_preferred_dividend.csv`,
 `c9_r4_structured_equity.csv`, `c9_r1d_latest_rows.csv`, `c9_not_reached.csv`; `c10_class_corrections.md` with
-`c10_reproduced_class_corrections.csv` and `c10_applied_class_corrections.csv`; `c11_old_wrong.csv`, `c11_not_yet_explained.csv`,
+`c10_reproduced_class_corrections.csv` and `c10_applied_class_corrections.csv`; `c11_page_sources_agree_production_differs.csv`, `c11_not_yet_explained.csv`,
 `c11_vocabulary_leads.csv`. Each is a list to read, not a statement that a value is wrong.
 
 **How to sign a C9 rule** (only on the owner's word, recorded in `docs/HANDOFF.md`):

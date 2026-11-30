@@ -2342,6 +2342,26 @@ above each table; none is copied from an earlier section. Queries are in `wareho
 (2022-09-30 to 2026-09-30), the five funds. Agreement of two printed sources, with the label, with production or with a correction is
 consistency, not correctness. No page was read by a person.
 
+### 0. How little is tested (final fix wave, ruling 45; `q_cf_6_one_source_share.sql`; read this before any agreement figure)
+
+Per fund and field, on every position published after corrections that has a value in the field. "One source" = status one_source,
+refined or label_only: the published value rests on one printed text (for `refined` the published child rests on the cell alone; refined is
+agreement at the family level only). "Checked" = status agree: two page sources state the same value. "Disagree" = status differ.
+
+| Fund | Category: one source / checked / disagree | Lien: one source / checked | Type: one source / checked / disagree |
+|---|---|---|---|
+| Ares | 21,201 (100.0 pct) / 0 / 0 | 15,023 (100 pct) / 0 | 9,242 (100 pct) / 0 / 0 |
+| BCRED | 15,158 (97.6 pct; refined 582) / 341 (2.2 pct) / 32 | 12,769 (100 pct) / 0 | 1,742 (100 pct) / 0 / 0 |
+| Blue Owl | 9,973 (94.7 pct; refined 9,963) / 554 (5.3 pct) / 0 | 9,560 (100 pct) / 0 | 4,744 (91.1 pct) / 327 (6.3 pct) / 135 |
+| Apollo | 8,084 (100.0 pct) / 0 / 0 | 7,799 (100 pct) / 0 | 7,110 (100 pct) / 0 / 0 |
+| HPS | 8,376 (99.2 pct; refined 154) / 60 (0.7 pct) / 6 | 7,875 (100 pct) / 0 | 316 (100 pct) / 0 / 0 |
+| All | 62,792 (98.4 pct) / 955 (1.5 pct) / 38 | 53,026 (100 pct) / 0 | 23,154 (98.0 pct) / 327 (1.4 pct) / 135 |
+
+For BCRED and HPS the one source is mostly the heading (no instrument cell on about 88 and 96 pct of rows); for Ares and Apollo it is the cell;
+for Blue Owl it is the cell's child under a generic heading. For ALL five funds almost every published class rests on one printed source;
+for Ares and Apollo there is not even a second page source to compare on any position. "Checked" means only that two texts the same filer
+typed agree. (BCRED type 1,742 here, 1,738 in the review: ruling 49 gave 4 more positions a type.)
+
 ### 1. Positions and categories per fund (`q_c12_1_positions_categories.sql`)
 
 Positions are counted on `int_class_position` (one row per position published after corrections). "Read by": `read` is the class read
@@ -2383,7 +2403,7 @@ agreement at the family level only; `differ` cell and heading disagree, the othe
 | Ares | instrument_type | 0 | 0 | 0 | 9,174 | 68 | 11,959 | 0 |
 | BCRED | category | 341 | 582 | 32 | 14,576 | 0 | 0 | 0 |
 | BCRED | lien | 0 | 0 | 0 | 12,769 | 0 | 0 | 2,762 |
-| BCRED | instrument_type | 0 | 0 | 0 | 1,735 | 3 | 13,793 | 0 |
+| BCRED | instrument_type | 0 | 0 | 0 | 1,740 | 2 | 13,789 | 0 |
 | Blue Owl | category | 554 | 9,963 | 0 | 10 | 0 | 0 | 0 |
 | Blue Owl | lien | 0 | 0 | 0 | 9,560 | 0 | 15 | 952 |
 | Blue Owl | instrument_type | 327 | 0 | 135 | 4,740 | 4 | 5,321 | 0 |
@@ -2395,7 +2415,7 @@ agreement at the family level only; `differ` cell and heading disagree, the othe
 | HPS | instrument_type | 0 | 0 | 0 | 307 | 9 | 8,126 | 0 |
 
 These differ slightly from section C4's read-side tables (for example Apollo lien one_source 7,781 there): this table also holds the 92
-positions read after corrections. Two page sources are compared for category only in BCRED (6.0 pct of positions), Blue Owl (99.9 pct, nearly
+positions read after corrections. Two page sources are compared for category only in BCRED (6.1 pct of positions; this said 6.0 until the final fix wave: 955 / 15,531 = 6.15), Blue Owl (99.9 pct, nearly
 all `refined`) and HPS (2.6 pct); Ares and Apollo print the class in the cell only, so nothing is compared there.
 
 Label-only revolver types (parked minor: reported as 57, 61 and 63 in different places; `q_c12_m1_label_only_revolver.sql`). One number, with
@@ -2411,10 +2431,10 @@ corrections 62 positions publish a label-only Revolver.
 | cell_differs_from_heading | BCRED 32, Blue Owl 135, HPS 6 | BCRED 4, Blue Owl 1, HPS 1 |
 | heading_conflict | BCRED 1, HPS 59 | BCRED 1, HPS 5 |
 | superseded_section_heading | BCRED 327, HPS 124 | BCRED 17, HPS 5 |
-| label_differs | Ares 54, Blue Owl 6, Apollo 10 | Ares 21, Blue Owl 5, Apollo 5 |
+| label_differs | Ares 54, BCRED 1, Blue Owl 6, Apollo 10 | Ares 21, BCRED 1, Blue Owl 5, Apollo 5 |
 | label_contradicts_page | Ares 10 | Ares 8 |
 | lien_without_debt, cash_text_differs | 0 | 0 |
-| Total | 764 | 73 |
+| Total | 765 | 74 |
 
 The joint-venture question (`q_c12_m2_jv_interest.sql`): positions where a joint-venture heading (fund_interest) and an equity cell differ
 (cell_differs_from_heading, category): BCRED 18, HPS 6 (24 positions); positions whose superseded heading pairs fund_interest with
@@ -2429,13 +2449,13 @@ All keys / unique keys / owner-list rows (unique keys, `difference_kind` not `pr
 | Fund | page class (kind 1) | label class (kind 2) | page text (kind 3) | label text (kind 4) |
 |---|---|---|---|---|
 | Ares | 32 / 32 / 32 | 51 / 44 / 44 | 131 / 130 / 127 | 219 / 147 / 116 |
-| BCRED | 1 / 1 / 1 | 3 / 3 / 3 | 6 / 6 / 4 | 9 / 9 / 7 |
+| BCRED | 1 / 1 / 1 | 4 / 4 / 4 | 6 / 6 / 4 | 9 / 9 / 7 |
 | Blue Owl | 5 / 5 / 5 | 5 / 3 / 3 | 21 / 21 / 21 | 8 / 6 / 6 |
 | Apollo | 11 / 11 / 11 | 23 / 23 / 23 | 8 / 8 / 8 | 92 / 85 / 79 |
 | HPS | 8 / 8 / 8 | 0 / 0 / 0 | 0 / 0 / 0 | 1 / 1 / 0 |
-| All | 57 / 57 / 57 | 82 / 73 / 73 | 166 / 165 / 160 | 329 / 248 / 208 |
+| All | 57 / 57 / 57 | 83 / 74 / 74 | 166 / 165 / 160 | 329 / 248 / 208 |
 
-634 rows, 543 unique-key rows, 498 in the owner list `docs/c5_class_freshness.csv`. Which side is stale is not shown.
+635 rows, 544 unique-key rows, 499 in the owner list `docs/c5_class_freshness.csv`. Which side is stale is not shown.
 
 ### 5. The class constraints K1 to K12 (`q_c12_5_constraints.sql`; read side, all quarters)
 
@@ -2508,18 +2528,37 @@ cause is a numbered choice of `c2_value_lists.md`, every other figure is 99.49 p
 and HPS type look perfect (neither side holds a type there).
 
 Non-equal rows 4,279 (Ares 1,704, BCRED 1,868, Blue Owl 377, Apollo 29, HPS 301). Cause totals: production_keyword_rule_finds_no_lien 1,189;
-equity_against_fund_issuer_kind 1,156; rollup_undecided 578; structured_credit_mapping 353; equity_common_against_preferred_rollup 242;
+equity_against_fund_issuer_kind 1,158; rollup_undecided 578; structured_credit_mapping 353; equity_common_against_preferred_rollup 242;
 fund_vehicle_from_page 216; fund_vehicle_equity_keeps_equity_category 129; production_real_estate 101; not_yet_explained 99;
 production_no_signal_fallback 66; production_follows_label 43; class_from_unsure_rule 36; production_type_empty 19; page_sources_differ 17;
-rollup_drops_lien_for_fund_vehicle 16; old_wrong 11; class_from_label_only 7; this_layer_lien_without_production_value 1; production_corrected
-0; this_layer_type_not_in_production_set 0. Every figure equals section C11 after its fix round: C12 changed no compared row.
+rollup_drops_lien_for_fund_vehicle 16; page_sources_agree_production_differs 9; class_from_label_only 7; this_layer_lien_without_production_value 1; production_corrected
+0; this_layer_type_not_in_production_set 0. C12 changed no compared row. The final fix wave moved 2 rows (Blue Owl asset_category, the
+"Limited Partner Interest" of one issuer, production FUND from its word list on the instrument text, exposure DIRECT) from `old_wrong` to
+`equity_against_fund_issuer_kind` (1,156 -> 1,158) and renamed `old_wrong` `page_sources_agree_production_differs` (11 -> 9). Of the 9, 6 are
+the HPS "Holdings 2, L.P." position (two quarters x three fields): the page sources say equity, the numbers on the row (principal 187.5M, a rate,
+a spread; it fails K2) look like debt, production says loan; nothing here decides which is right (list
+`docs/c11_page_sources_agree_production_differs.csv`, columns k2_result and k2_reason).
 
 ### What slice C does not show
 
+- How little is tested (section 0): 98.4 pct of categories, every lien and 98.0 pct of types rest on one printed source; 955 categories (1.5
+  pct) and 327 types are checked, no lien. For ALL five funds almost every published class rests on one printed source; for Ares and Apollo
+  there is not even a second page source to compare on any position. (Corrected in the final fix wave: this list said that for the two
+  cell-only funds "nothing independent tests the class", implying the other three were tested.) The totals check (task C6) would have tested
+  the class against numbers the filer computed separately; it was taken out of the slice.
 - That a class is right. Agreement of two printed sources (heading and cell), of the page and the label, or with production, is consistency:
   the same filer typed the heading, the cell and the label, and production's class comes from keyword rules on the same texts.
-- For the two funds whose class comes from the instrument cell alone (Ares and Apollo), nothing independent tests the class. The totals check
-  (task C6) would have; it was taken out of the slice.
+- The class step is upstream of the amounts and names layers in the model graph (through `int_correction_class` and
+  `int_correction_application`); values there are not affected. Its two tests on that path are warnings (ruling 48).
+- Joint-venture interests roll up to FUND where a fund prints them as a schedule section (BCRED, HPS) and to common equity with fund exposure
+  where the page names them at the industry level or in the cell (Blue Owl, Ares, BCRED "Vehicle Units") (HANDOFF open item 5).
+- "Reproduced" class corrections include 5 reproduced only through a roll-up row written to match production (`structured_unspecified` to
+  LOAN; HPS CLO rows).
+- The label fallback can fill a field the page leaves empty even when the page names a form outside the specific types (fixed for "Royalty
+  Equity" by ruling 49; the guard tests the category only).
+- The C9 candidates read the class before the class corrections other than the issuer kind.
+- On a `differ` category the category (heading) and the type (cell) can come from different families: 14 BCRED "Blocker Note" positions are
+  published as equity with type bond_or_note.
 - `refined` is agreement at the family level only: the heading says debt and the cell says loan. A wrong child under a right parent passes.
 - The vocabulary (459 lines) is exact text, mapped by an agent and re-read by a second agent, not yet by the owner. A line can be wrong for
   every position that uses it.
@@ -2567,3 +2606,41 @@ Test lines (C12; start on `a2e1e871`: full build `PASS=1674 WARN=138 ERROR=0 TOT
 TOTAL=1225`, unit 121): full build `PASS=1669 WARN=138 ERROR=0 TOTAL=1807` (-5: the duplicate tests); `warehouse/pytests` 449 passed; CI
 fixture (new empty folder) build `PASS=1214 WARN=6 ERROR=0 TOTAL=1220` (-5, the same tests), unit `PASS=121`, second build `PASS=74`, finding
 ids identical across two builds (names 2, class 2, constraints 2). WARN unchanged in both builds: the same 138 and the same six.
+
+### Final fix wave (review `final-review.md`, controller rulings 45 to 50; 2026-11-30)
+
+- Ruling 45: section 0 above, the HANDOFF caveat paragraph and the README state first how little is tested.
+- Ruling 46: `cmp_class` cause `old_wrong` renamed `page_sources_agree_production_differs`. `equity_against_fund_issuer_kind` also fires on an
+  asset_category row with the default issuer kind where production's asset category is FUND and this layer's rolled-up asset category is
+  equity (new seed value set `equity_asset_category`, side `rolled_up`, in `cmp_class_cause_value`; the seed test accepts the side). Why it
+  missed the two rows before: it required production's EXPOSURE to be FUND, and on these two rows production's exposure stayed DIRECT although
+  its asset category is FUND. Unit case f2 (was a false positive) now expects the fund cause; new false positive f4 (this layer LOAN, production
+  FUND, exposure DIRECT: not_yet_explained, the 6 BCRED rows of group E). Counts (`q_c11_13_totals.sql`): equity_against_fund_issuer_kind
+  1,156 -> 1,158; old_wrong 11 -> page_sources_agree_production_differs 9 (Blue Owl 5 -> 3, HPS 6); every other cause unchanged; var
+  `cmp_class_max` Blue Owl asset_category moved; list `docs/c11_old_wrong.csv` replaced by `docs/c11_page_sources_agree_production_differs.csv`
+  (query `q_cf_5_page_sources_agree_list.sql`, with the K2 result).
+- Ruling 47: `docs/c9_owner_sign_off.md` R2a and R1d recommendations corrected. No split key for the 0.48 rows: the existing column
+  `int_field_corrected.action` reads `fraction_to_percent` on 489 of 491 R2a positions (`q_cf_3_pik_action.sql`), so it does not mark them.
+  The 0.48 group re-measured: 15 R2a positions (`q_cf_4_low_pik.sql`), not 23 as the page said.
+- Ruling 48: `baseline_int_correction_class_outcomes` and `int_class_read_basis_not_a_correction_target` are warnings (ceilings unchanged).
+  The other six tests of ruling 44 stay errors; from the lineage each can skip only class and comparison models.
+- Ruling 49: "Royalty Equity" (BCRED, 5 positions) gets type `other`. Rule id of that line changed (and of the Blue Owl "LLC Interest" line,
+  whose note changed for ruling 50). Published type: 1 position warrant (label) -> other (cell), 4 positions empty -> other. Moved: label-only
+  types 85 -> 84 (BCRED 3 -> 2); BCRED type one_source 1,735 -> 1,740, no_value 13,793 -> 13,789; held rows 764 -> 765 and findings 73 -> 74
+  (BCRED label_differs 0 -> 1: the label "Warrants" is now held against the cell's other); freshness kind 2 BCRED 3 -> 4 (the 2025-09-30
+  label "Royalty Equity" now states a type, so its change from "Warrants" is listed for type too); freshness 634 -> 635 rows, 543 -> 544 unique,
+  owner list 498 -> 499; ceilings `class_held_max` and `class_freshness_max` set to the measured counts.
+- Ruling 50: the Blue Owl "LLC Interest" note corrected (the "Joint ventures" heading states the issuer kind, not `fund_interest`); the
+  joint-venture question restated for all funds with positions and latest fair value (`q_cf_7_jv_by_fund.sql`, HANDOFF open item 5).
+- Minors: M1 "C4 to C7" corrected in `c3_class_vocabulary.md` and `c2_value_lists.md`; M2 wording on class values in code (HANDOFF, README);
+  M3 all rulings listed; M4 6.0 -> 6.1 pct; M5 the 0.48 group moved to "found, not fixed" in the HANDOFF; M6 the 14 "Blocker Note" positions
+  in "What slice C does not show" and the owner list; M7 the 5 structured corrections reproduced through a production-fitted roll-up row
+  (`q_cf_8_minor_counts.sql`); M8 Ares CLO "Subordinated notes" on the owner list, NOT on the unsure list (the flag would move cmp_class rows
+  and C9 keys; ruling 49 allowed one vocabulary change); M9 noted beside ruling 42; M10 two stale comments corrected; M11 in "Not done".
+
+Test lines (final fix wave; start `PASS=1669 WARN=138 ERROR=0 TOTAL=1807`, pytest 449, fixture `PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit
+121): full build `PASS=1667 WARN=140 ERROR=0 TOTAL=1807`: the two extra warnings were `int_text_class_held_fund_ceiling` and
+`int_text_class_freshness_fund_ceiling`, the ruling 49 rows above their old ceilings; after the two vars were set to the measured counts both
+pass (`dbt test --select` of the two: `PASS=2`), so the build's state is 1,669 pass and 138 warn as before; the two tests moved to warn change
+no line while they pass. `warehouse/pytests` 449 passed; CI fixture (new empty folder) `PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit `PASS=121`
+(the cmp_class unit test gained case f4 inside the existing test), second build `PASS=74`, finding ids identical (2, 2, 2).

@@ -91,9 +91,14 @@ be 77 (15 + 62); the model does not read the comparison with production, so it c
 - If signed: 98 principals become empty (1,611.6 of latest fair value on positions whose principal goes); cost is unchanged.
 - If not signed: they stay published; 62 keep differing from production.
 - Rests on: the class only; on 68 of 99 the principal is within 1.5 pct of cost.
-- Controller's recommendation: do not sign. Principal is close to cost on most rows and the class comes from a heading alone: read three filings first (a person, on the page).
-  Measured note beside it: on the latest Blue Owl rows the cell states equity as well; the heading is alone on 11 HPS positions only.
-- Implementer's view (mine): ask, as the controller says: read three filings first.
+- Controller's recommendation (final fix wave, ruling 47): R1d: do not sign yet. For the fund with most of these rows both printed sources
+  state equity and the principal is within 1.5 percent of cost on 60 of 73: an amount invested printed in the principal column is the
+  likelier reading, and emptying it would lose nothing, since cost holds it. That is a reading of numbers, not of a page: a person should
+  read two or three filings first. The 11 positions whose class comes from a heading alone and the 5 with share counts are the doubtful part.
+  (Re-measured: 6 positions carry a share count, Blue Owl 2 and Apollo 4, in the table above; the ruling's "5" is kept as written and this
+  note gives the measured 6.) The first version of this recommendation said the class "comes from a heading alone" as a general statement;
+  that was wrong: it holds for 11 HPS positions only.
+- Implementer's view (mine): as the controller: read two or three filings first.
 - R1d_unsure_basis: controller's recommendation not given for this key separately; implementer's view: do not sign.
 - Owner: sign / do not sign / ask
 
@@ -112,13 +117,21 @@ type. The list is the values the reading would publish.
   compared. Cash leg: 406 rows both empty today become `production_empty` (production leaves it empty), 54 Apollo rows move to equal.
   R2a_unsure_basis: 12 rate and 12 cash rows both empty today would become `production_empty` (production has no rate); 1 not compared.
   Equality with production after signing is consistency, not correctness.
-- The 0.48 group: 23 Blue Owl positions, "Unsecured notes" (every quarter), get a rate of 0.48. That number is the PIK tag after the
-  normalisation step `fraction_to_percent`, upstream of this task; production holds the same value. It is not examined here.
+- The 0.48 group: 15 Blue Owl positions of R2a, "Unsecured notes" (2023-03-31 to 2026-09-30), get a rate of 0.48 (`q_cf_4_low_pik.sql`,
+  re-measured 2026-11-30 as candidate positions whose value after is below 1; this page said 23 before, a count that was not the candidates'
+  and could not be reproduced). That number is the PIK tag after the normalisation step `fraction_to_percent`, upstream of this task;
+  production holds the same value. It is not examined here. Every signed R2a position would publish it as the all-in rate.
+- Why no separate sign-off key for the 0.48 group (final fix wave, ruling 47): the only existing column that records the normalisation of
+  the PIK value is `int_field_corrected.action`, and it reads `fraction_to_percent` on 489 of the 491 R2a positions (the default scaling of
+  the five funds, `q_cf_3_pik_action.sql`), not only on the 15. It does not mark the group, and the ruling forbids new logic to find it.
 - If signed: the all-in rate is set to the PIK rate (kind all_in) and the cash leg becomes 0 on 491 positions.
 - If not signed: these rows keep no all-in rate and no cash leg; 460 rate rows keep differing from production.
 - Rests on: the class family debt, the absence of a printed reference rate, and the fund's declared coupon reading.
-- Controller's recommendation (R2a, without its unsure-basis rows): sign. This is the reading slice 4 held back until the class was read; the class is now read from the page as debt. Its unsure-basis rows: do not sign yet.
-- Implementer's view (mine): sign R2a; do not sign R2a_unsure_basis yet.
+- Controller's recommendation (final fix wave, ruling 47): R2a: do not sign until the 15 rows at 0.48 are examined or split out (the ruling's
+  text said 23; re-measured 15). R2a_unsure_basis: do not sign yet. No split key was built: no existing column marks the 0.48 rows (above).
+  The first version of this recommendation said "R2a, without its unsure-basis rows: sign", which would have published 0.48 as the all-in
+  rate on those positions.
+- Implementer's view (mine): as the controller: examine the 0.48 rows first; do not sign R2a_unsure_basis yet.
 - Owner: sign / do not sign / ask
 
 ### R2b: margin reading (a printed reference rate, fund declares the margin reading)
@@ -132,6 +145,8 @@ type. The list is the values the reading would publish.
 - Rests on: the class family debt, a printed reference rate on the row, the fund's declared margin reading, and the owner's 2026-11-27
   answer that `spread` is the total margin (on a PIK-only row the total margin is the PIK margin; `pik_spread` is not set here).
 - Controller's recommendation: sign with R2a.
+  Note (final fix wave): R2a's recommendation is now "do not sign until the 0.48 rows are examined"; no R2b value is below 1
+  (`q_cf_4_low_pik.sql`), so the 0.48 group is not in R2b. Whether "with R2a" still binds R2b to R2a is the controller's to say.
 - Implementer's view (mine): sign.
 - Owner: sign / do not sign / ask
 

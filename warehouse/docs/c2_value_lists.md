@@ -209,7 +209,7 @@ Each is built as recommended. Change any by editing a seed row.
 
 ## What these lists cannot show
 
-- That a mapping row is right. Whether a printed text takes a value is C3 and the checks of C4 to C7.
+- That a mapping row is right. Whether a printed text takes a value is C3; only the C4 heading-against-cell check tests it, where a fund prints both (corrected 2026-11-30: this said "the checks of C4 to C7"; C6 was removed and C7 was not run).
 - Whether production's roll-up definitions are right. The roll-up copies production's rules where they are rules on
   these fields, and departs from them where production reads words in names (structured credit, real estate, fund kind).
 - The draft counts are a word-pattern reading of the inventories, not a measurement of the C3 mapping.
