@@ -1109,3 +1109,136 @@ ties nothing.
 
 What this cannot show: a member name that equals a heading's words is consistency of tags with page text, not proof that the
 row totals that heading's block; no page was read by a person.
+
+## T5: block membership and layout rules
+
+Built: models `int_block_layout_rule` (the rules as typed columns), `int_block_open` (how each block opens), `int_block_member`
+(one row per block and member) and `int_block` (one row per printed total row of status aggregate whose aggregate is not a
+twin: membership status, source, opening row, member counts). Loader version 15 adds the rule kind `block_layout`; the rules
+live in `scripts/totals/layout_rules.json` and are written into the wrapper copies by `scripts/totals/layout_rules_to_wrappers.py`
+(`--check` writes nothing). No amount, role, name or class changes. Queries: `scripts/totals/q_t5_*.sql`.
+
+### General steps (no fund rule)
+
+- Members are printed position rows after corrections, published or not (`int_page_position` one_row, and
+  `int_name_corrected_page_cell` for a position a correction placed), in the total's schedule, printed above it. In the fitted
+  filings the only unpublished printed positions are the joint venture schedules' (`q_t5_4_unpublished_rows.sql`).
+- fund_total (T4 `close_by` fund_total): every position above the total in its schedule.
+- label_match and member_match (T4): the positions between the heading T4 matched and the total, after taking that heading back
+  to the start of its continuation chain (earlier headings of the same text while the later one is a continuation and no closing
+  total row of its level or higher and no new higher section lies between). Without the chain, 14 BCRED class totals in the
+  fitted filings opened at a "(continued)" page-top heading (`q_t5_2_general_fitted.sql`).
+- A cash bucket (label kind cash, role rule 5) is a printed line (`line_item`), no block. A twin is never its own block.
+- Statuses: `determined` (at least one member), `line_item`, `no_membership`.
+- A layout rule of the fund, where it applies, comes before the general step (it describes the fund's layout).
+
+General steps alone on the fitted filings (`q_t5_6_fitted_sums.sql` with no rule loaded): Ares 33 determined of 833 (800 no
+membership); BCRED 36 of 212 (2 not tied); Blue Owl 86 of 153 (8 not tied); Apollo 552 of 599 (3 not tied); HPS 207 of 217.
+
+### The rules
+
+All written from the two fitted filings of the fund. Open dates, so the acceptance run tests them on every older filing.
+
+| Fund | Rules | Kinds | Fitted filings |
+|---|---:|---|---|
+| Ares | 2 | unlabelled_open issuer first_column_row; unlabelled_open industry nearest_heading level 0 | 0001628280-26-050307, 0001628280-26-067383 |
+| BCRED | 8 | unlabelled_open class and industry level 0; label_heading 3 (structured finance by affiliation, joint ventures, two grand totals from the schedule start); affiliation_in_class 3; line_member 1 (other cash) | 0001803498-26-000031, 0001803498-26-000048 |
+| Blue Owl | 10 | unlabelled_open industry level 0; label_heading 3 (debt, equity, commitments with no own row); other_schedule 6 (commitments schedule, per affiliation) | 0001812554-26-000047, 0001812554-26-000060 |
+| Apollo | 2 | unlabelled_open issuer nearest_heading level 0; label_heading 1 (grand total before cash, schedule start) | 0001193125-26-341358, 0001193125-26-449955 |
+| HPS | 5 | label_heading 4 (three affiliation totals with the words in another order, the joint venture grand total with cash); line_member 1 (the joint venture's cash line) | 0001628280-26-033248, 0001628280-26-056772 |
+
+27 rules. Each names its fitted filings in `fitted_from` (pytest checks them against the holdout record). The Apollo issuer rule
+overrides T4's member_match because the filer's issuer members do not always name the heading above (fitted 2026-09-30: three
+subtotals under "Valor 1" to "Valor 3" carry other issuers' members). A guard "no other unlabelled total of the same kind between
+the heading and the total" was tried on the fitted filings and dropped: an Ares issuer subtotal tagged on the industry axis sits
+between an industry heading and its industry total (2026-06-30 row 2104), and the guard left the industry total with no
+membership.
+
+With the rules, fitted filings (`q_t5_6_fitted_sums.sql`): every block is determined or a printed line, and every determined block
+ties exactly (Ares 833/833, BCRED 206/206 plus 6 lines, Blue Owl 153/153, Apollo 599/599, HPS 215/215 plus 2 lines). These are
+FITTED rates: the rules were written from these filings.
+
+Rules frozen in commit 1e929fca before the acceptance run. Nothing of a seen or holdout filing (blocks, sums, layout) was read
+while writing them; exploration queries filter to the fitted filings through the holdout record. The models and their invariant
+tests were built on every filing (pass or fail only).
+
+### Acceptance run (once, `q_t5_acceptance.sql`, 2026-11-30, on 1e929fca)
+
+Tolerance 0 printing units. Sum: members' corrected fair values (status normalised or corrected) plus printed lines.
+
+| Fund | Role | Filings | Blocks | Determined | Tie | Not tied | Line item | No membership |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Ares | fitted | 2 | 833 | 833 | 833 | 0 | 0 | 0 |
+| Ares | seen | 1 | 414 | 414 | 413 | 1 | 0 | 0 |
+| Ares | holdout | 14 | 4,888 | 4,882 | 4,876 | 6 | 0 | 6 |
+| BCRED | fitted | 2 | 212 | 206 | 206 | 0 | 6 | 0 |
+| BCRED | holdout | 14 | 1,250 | 1,186 | 1,146 | 40 | 41 | 23 |
+| Blue Owl | fitted | 2 | 153 | 153 | 153 | 0 | 0 | 0 |
+| Blue Owl | seen | 1 | 76 | 76 | 76 | 0 | 0 | 0 |
+| Blue Owl | holdout | 12 | 734 | 727 | 720 | 7 | 0 | 7 |
+| Apollo | fitted | 2 | 599 | 599 | 599 | 0 | 0 | 0 |
+| Apollo | seen | 1 | 283 | 283 | 283 | 0 | 0 | 0 |
+| Apollo | holdout | 12 | 2,053 | 1,184 | 1,169 | 15 | 0 | 869 |
+| HPS | fitted | 2 | 217 | 215 | 215 | 0 | 2 | 0 |
+| HPS | holdout | 12 | 857 | 179 | 179 | 0 | 1 | 677 |
+
+Holdout filings with no aggregate total row are not counted (Ares 14 of 15, Blue Owl 12 of 13, Apollo 12 of 13). Of the
+determined holdout blocks, 8,090 of 8,158 tie (99.2 pct). 1,582 holdout blocks have no membership (42 pct of Apollo's holdout
+blocks, 79 pct of HPS's). The seen Ares miss (2026-03-31) was not listed by the query (it lists holdout only).
+
+No membership (holdout only; part no_membership): Ares 6 unlabelled rows with no aggregate kind; BCRED 12 class totals no rule or
+step reaches, 6 affiliation and 1 class total the affiliation_in_class rules find no row for, 4 the label_heading rules find no
+heading for; Blue Owl 3 unlabelled and 4 labelled class rows; Apollo 869 unlabelled rows with no aggregate kind (the rule 4 and 6
+label and sum aggregates of 2023 to 2025, section 4); HPS 666 unlabelled industry subtotals (older HPS filings print unlabelled
+industry subtotals; no HPS rule describes them) and 11 affiliation totals the label_heading rules find no heading for. These are
+layouts the rules do not describe. Ceiling: `baseline_int_block_no_membership` per fund (var `block_no_membership_max`).
+
+Holdout blocks that do not tie (68; part holdout_miss; difference = our sum minus the printed total, in printing units):
+- 52 differ by 1 or 2 units: BCRED 2022-09-30 (32 blocks) and 2022-12-31 (3), Apollo 2023-06-30 (11), 2024-09-30 (1), 2025-09-30
+  (3, one an issuer subtotal), Ares 2023-03-31 (2). By size these look like the filer rounding a total computed from unrounded
+  values (I); none was read on the page. The two Ares ones match a nearby position within one unit, which is chance at that size.
+- 16 larger:
+  - Ares 2024-12-31 row 1287 issuer subtotal, +265 units, equals printed row 1283 (a total row inside the block: the opening
+    reached into the previous issuer).
+  - Ares 2025-03-31 rows 1502 (+12,570) and 1945 (+1,216), 2025-06-30 row 1993 (+1,240): industry subtotals that open at a
+    level-0 heading too far up; no one row.
+  - BCRED 2023-03-31 row 1285 "Total Equity", +3,155, equals one position.
+  - BCRED "Total Investments - non-controlled/non-affiliated" 2023-12-31 (-18,171), 2024-03-31 (-26,403), 2024-06-30 (-27,365),
+    2025-03-31 (-1,601,057): the affiliation_in_class rule misses rows (older affiliation headings are printed differently, I).
+  - Blue Owl "Total controlled/affiliated portfolio company equity investments" 2023-03-31 (+79,273) and 2023-06-30 (+76,348),
+    each equal to one position.
+  - Blue Owl 2024-12-31 fund total, +9,837; no one row.
+  - Blue Owl 2025-03-31 rows 668, 765, 813 (class, affiliation and fund total), each +12,008, equal to printed row 667.
+  - Blue Owl 2025-12-31 row 1570 (controlled debt with commitments), -51, equals printed row 1571.
+
+No rule was changed after this run. For the controller: whether dated rule versions follow for the layouts listed (HPS unlabelled
+industry subtotals; BCRED older affiliation headings; Ares industry headings of 2025; Apollo's 2023 to 2025 label and sum
+aggregates), each losing the filings it is written from as holdout. Raw output: the query re-runs read-only.
+
+### Tests
+
+Error, ceiling 0 (invariants): `int_block_one_row_per_total`, `int_block_member_once`, `int_block_status_members`,
+`int_block_open_one_rule`, `int_block_twin_not_a_block`, `int_block_layout_rule_fitted` (every rule's fitted filings are its
+fund's, and it decides at least one block in them). Generic: accepted values of layout, member kind, via and membership status;
+not null on keys. Baseline `baseline_int_block_no_membership` (per fund, var `block_no_membership_max`, ceilings Ares 6, BCRED 23,
+Blue Owl 7, Apollo 869, HPS 677: the acceptance run's counts). Unit tests `int_block_open_cases` (a labelled block opened at its
+continuation chain's start; the fund total; an unlabelled issuer subtotal opened by a first_column_row rule; an unlabelled
+industry subtotal by a nearest_heading rule through a continuation; a cash line; a label_heading nothing rule; FALSE POSITIVES:
+another fund's rule does not apply, a rule dated after the filing does not apply, a twin has no row) and `int_block_member_cases`
+(a labelled block; the fund total; a position in two blocks; a total whose members sit in another schedule; a printed line as a
+member; affiliation inside class; a correction-placed position; FALSE POSITIVE: one fund's other_schedule rule does not reach
+another fund). Pytest `test_block_layout_rules.py` (each layout loads; 27 refusals; overlapping rules refused; rule file, wrappers
+and the holdout record agree; generator `--check`).
+
+### What this cannot show
+
+A tie shows the rows add up, not that any row is right. A rule written from two filings may not hold in older layouts (the
+holdout shows where it did not). A block that ties because a wrong row offsets another is not seen. The 1 and 2 unit differences
+are not shown to be rounding. No page was read by a person: the rules were written from headings and total rows as query output
+(`q_t5_5_layout.sql` on the fitted filings Blue Owl 2026-09-30, BCRED 2026-06-30, HPS 2026-06-30, Apollo 2026-09-30, Ares
+2026-09-30, and Ares 2026-06-30 rows 2080 to 2125).
+
+Test lines (records commit, all run): full build `PASS=1771 WARN=146 ERROR=0 TOTAL=1917` (from 1735 / 146 / 0 / 1881: 36 nodes
+more, no new warning); pytest 514 passed (from 468: 46 in `test_block_layout_rules.py`); CI fixture (new
+empty folder) build `PASS=1312 WARN=6 ERROR=0 TOTAL=1318` (from 1277 / 6 / 0 / 1283), step 7 `PASS=133`, step 8 `PASS=87`, finding
+ids identical (2, 2, 2, 4). The fixture has no block_layout rule; its blocks run on the general steps only.

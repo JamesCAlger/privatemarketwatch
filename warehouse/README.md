@@ -398,7 +398,7 @@ consistency, not correctness: no page was read by a person. Counts and decisions
 `docs/baseline_text_label_2026-11-27.md`. State and open questions: `docs/HANDOFF.md`, last section.
 
 What differs per fund is a rule row in the fund's wrapper copy (`wrappers/<cik>.json`, `reading_rules`),
-loaded by `readings_loader/` (loader version 13 at the end of slice L; 14 since text slice C task C3). No model holds a CIK or a fund name. Rule kinds:
+loaded by `readings_loader/` (loader version 13 at the end of slice L; 14 since text slice C task C3; 15 since totals task T5, kind `block_layout`). No model holds a CIK or a fund name. Rule kinds:
 
 - `label_split`: how a label is cut into parts in one format between two dates. The parameter holds a
   pattern with named groups, or a `cut` (cut the issuer at a separator where the tail holds an instrument
@@ -769,3 +769,16 @@ id from fund, date, status, schedule and the printed label (or the context's lab
 through to the next), never the accession; the CI
 fixture compares the ids of two builds. Each status but aggregate has a ceiling. A total tagged on a position context is not
 seen here. Counts in the baseline, section T3.
+
+Task T5 decides which printed rows belong to each printed total's block (it sums nothing; T6 does). `int_block` has one row per
+printed total row of status aggregate whose aggregate is not a twin, with `membership_status` (`determined`, `line_item` for a
+printed line such as a cash bucket, `no_membership`) and what decided it; `int_block_member` lists the members (printed
+positions after corrections, published or not, and printed lines); `int_block_open` says how each block opens. General steps
+first: a fund total holds every position above it in its schedule; a total whose heading T4 matched (label or member) holds the
+positions between that heading, taken back over its "(continued)" repeats, and the total. Per-filer layout rules (wrapper rule
+kind `block_layout`, loader version 15) describe what the general steps cannot: how an unlabelled subtotal opens, label words
+that differ from the heading's, affiliation printed inside class sections, members printed in another schedule, a printed line
+that belongs to a block. A layout rule never changes an amount. Edit the rules in `scripts/totals/layout_rules.json` only, then
+`warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\layout_rules_to_wrappers.py --check` and without `--check`,
+`.\warehouse\load_readings.ps1`, a full build. Every rule names the fitted filings it was written from (`fitted_from`); the
+holdout acceptance run is `scripts/totals/q_t5_acceptance.sql`. Counts in the baseline, section T5.
