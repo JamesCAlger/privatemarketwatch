@@ -1,0 +1,16 @@
+{
+ "heading_paths": [
+  {
+   "path": "Health Care Services"
+  },
+  {
+   "path": "Power Generation"
+  },
+  {
+   "path": "Gas Utilities"
+  }
+ ],
+ "more_paths": 2,
+ "source_kind": "instrument_cell",
+ "text": "Senior preferred units"
+}

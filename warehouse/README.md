@@ -431,6 +431,11 @@ How to run the residue chain (from the repository root; the run folder is `text_
    then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
    `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
 
+Kind `class` (text slice C task C7, owner go for the paid run 2026-11-30, ceiling 5 USD) uses the same chain with its own scripts and no
+dbt model: `export_class_bundles.py`, `propose_rules.py --kind class`, `evaluate_proposals.py --kind class`. It is a check on the class
+vocabulary and sets no value; see the paragraph "The class reader" in section Class. Every kind of `propose_rules.py` now has a cost stop
+(`--max-usd`, default 4.50).
+
 The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
 `int_text_name_constraint_n3`). Since text slice C task C1 (owner, 2026-11-28) each is an error and blocks the build; before that they warned. The residue worklist is `int_text_name_worklist` together with
 `int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
@@ -640,6 +645,23 @@ mapping line, production beside it, the unsure lines); `c4_class_differ.csv`, `c
 `c9_r4_structured_equity.csv`, `c9_r1d_latest_rows.csv`, `c9_not_reached.csv`; `c10_class_corrections.md` with
 `c10_reproduced_class_corrections.csv` and `c10_applied_class_corrections.csv`; `c11_page_sources_agree_production_differs.csv`, `c11_not_yet_explained.csv`,
 `c11_vocabulary_leads.csv`. Each is a list to read, not a statement that a value is wrong.
+
+**The class reader (task C7 part 1; a CHECK ONLY).** A second, independent read of each of the 459 vocabulary texts by a model, to
+test the mapping lines. It never sets a value and has no dbt model and no seed (`int_text_class_reader` comes only if the owner adopts it
+after reading the evaluation; plan: not adopted on agreement alone). Steps, from the repository root, run folder
+`warehouse/text_runs/2026-11-30_class_run1/`:
+1. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\export_class_bundles.py <run folder>` (read-only on the warehouse) writes one
+   bundle per (fund, source, text) to `bundles/` and `manifest.tsv` (unit key to the vocabulary line; OUTSIDE `bundles/`, never sent). A bundle
+   holds the printed text, up to 3 heading paths (cell) or the level and up to 5 cell texts (heading); nothing of ours (no value, rule id,
+   fund, issuer, amount). A heading that is an issuer of the fund, or the first words of one, is left out of a path.
+2. `propose_rules.py <run folder>\bundles <run folder> <env file> --kind class --dry-run` sends nothing and prints the request count and
+   the cost estimate. The real run is paid and needs the owner's go: same command without `--dry-run`; `--limit 20` is a pilot (the units
+   already answered are skipped on the next run). Model `claude-sonnet-5-5`, `--max-tokens` 600 per reply, two requests per unit (option
+   lists forward and reversed). Cost stop: `--max-usd` (default 4.50; at 2 and 10 USD per million input and output tokens), counted across
+   invocations on the same folder; at the ceiling nothing more is sent, what came back is written, exit code 3.
+3. `evaluate_proposals.py <run folder> --kind class` (or `evaluate_class_reader.py <run folder>`) writes `evaluation.txt` and
+   `class_reader_rows.tsv`: repeat agreement, agreement with the vocabulary, confident-and-different rows (listed in full), invalid replies;
+   split by the unsure list. Agreement is between two readers, not correctness. Counts and the dry-run estimate: baseline section C7.
 
 **How to sign a C9 rule** (only on the owner's word, recorded in `docs/HANDOFF.md`):
 1. Read the rule's section of `docs/c9_owner_sign_off.md` (if signed, if not signed, what it rests on) and its list.

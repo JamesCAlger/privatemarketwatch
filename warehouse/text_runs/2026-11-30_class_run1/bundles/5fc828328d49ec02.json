@@ -1,0 +1,16 @@
+{
+ "heading_paths": [
+  {
+   "path": "Insurance"
+  },
+  {
+   "path": "Power Generation"
+  },
+  {
+   "path": "Insurance Services"
+  }
+ ],
+ "more_paths": 1,
+ "source_kind": "instrument_cell",
+ "text": "Class A2 units"
+}

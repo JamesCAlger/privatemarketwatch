@@ -2648,3 +2648,36 @@ Test lines (final fix wave; start `PASS=1669 WARN=138 ERROR=0 TOTAL=1807`, pytes
 pass (`dbt test --select` of the two: `PASS=2`), so the build's state is 1,669 pass and 138 warn as before; the two tests moved to warn change
 no line while they pass. `warehouse/pytests` 449 passed; CI fixture (new empty folder) `PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit `PASS=121`
 (the cmp_class unit test gained case f4 inside the existing test), second build `PASS=74`, finding ids identical (2, 2, 2).
+
+## C7 part 1: the reader, before the run (2026-11-30)
+
+What was built (no model or API call was made; no dbt model, no seed, no wrapper, no vocabulary change):
+- `scripts/text/export_class_bundles.py`: one bundle per distinct (fund, source, text) of `class_vocabulary.csv`, read-only on the
+  warehouse. A cell bundle holds the printed text, up to 3 heading paths (outer first, most positions first) and the number of further
+  paths. A heading bundle holds the text, its level and up to 5 cell texts under it, and the number of further cells. No value of ours,
+  rule id, fund, CIK, issuer name or amount. A heading that equals a published issuer of the fund, or is the first words of one (an Apollo
+  brand heading), is left out of a path. The manifest `text_runs/2026-11-30_class_run1/manifest.tsv` (unit key to vocabulary line) sits
+  outside `bundles/` and is never sent.
+- `scripts/text/class_proposal_contract.py`: system prompt for `fwd` and `rev`, reply schema, `valid_class_reply`, `parse_class_reply`.
+  The answer lists are the seeds `class_category`, `class_lien`, `class_type` with their definitions, and issuer kind = `fund_vehicle`
+  only (company is never stated by a text), each plus `not_stated` and `cannot_tell`.
+- `scripts/text/propose_rules.py --kind class` (600 reply tokens, effort medium, model `claude-sonnet-5-5`), `scripts/text/cost_guard.py`
+  (cost stop for every kind, `--max-usd` default 4.50, exit 3), resume by existing proposal file, `--workers`.
+- `scripts/text/evaluate_class_reader.py` (also `evaluate_proposals.py --kind class`): `evaluation.txt`, `class_reader_rows.tsv`.
+- `pytests/test_class_reader.py`: 16 tests (bundle content, contract, cost stop end to end with a fake client, evaluator).
+
+Counts (queries `q_c7_vocab.sql`, `q_c7_bundle_stats.sql`, `q_c7_issuer_in_text.sql`, from `warehouse/`):
+- Vocabulary lines 459, all distinct (fund, source, text); bundles 459 (385 instrument_text, 74 heading). No date or under_category
+  collision. Unsure lines (unsure_other not empty): 22.
+- By fund (instrument_text / heading): 0001287750 185/1, 0001803498 84/32, 0001812554 65/15, 0001837532 21/7, 0001838126 30/19.
+- Bundle size (characters of the file, indent included): min 112, median 245, max 573.
+- 2 cell bundles have no heading path; 27 heading bundles have no cell text under them.
+- Issuer names equal to a bundle text, path part or cell: 7 before the issuer-heading filter, 0 after.
+- Dry run (`--dry-run`, 918 requests): estimated input tokens 1,856,534 (characters / 3.2, a high estimate); cost 6.47 USD at 2 and 10 USD
+  per million with 300 output tokens per request. This EXCEEDS the 4 USD line and the 5 USD ceiling. The system prompt is about 6,100
+  characters of the 6,300 to 6,800 of every request. Pilot of 20 units (40 requests): 0.28 USD.
+
+What this cannot show: agreement with a model is not correctness. The vocabulary was written by an agent and the reader is a second
+agent; it may share the first agent's reading habits. A confident-and-different row is a lead for the owner, not an error. Issuer-name
+removal from paths is by equality or first words only; an issuer printed as a heading in another form can remain. No page was read by a
+person.

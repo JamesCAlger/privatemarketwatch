@@ -1,0 +1,460 @@
+unit_key	cik	source	text_key	text_printed	positions	category	lien	instrument_type	issuer_kind	under_category	states_no_class	unsure_other	bundle_chars
+00d9b23188e7ecba	0001812554	instrument_text	series a preferred stock	Series A Preferred Stock	47	preferred_equity		shares			false		527
+01a9178311281121	0001287750	instrument_text	warrant to purchase series b preferred stock	Warrant to purchase series B preferred stock	2	warrant		warrant			false		192
+03698c88b56443ca	0001838126	instrument_text	l.p. interest	L.P. Interest	3	equity_unspecified		lp_or_llc_interest			false		337
+03a62f7f7f7dc5c9	0001287750	instrument_text	series e-5 convertible shares	Series E-5 Convertible Shares	9	equity_unspecified		shares			false	category preferred_equity (convertible shares are often preferred)	220
+03a8c01e63297a37	0001803498	instrument_text	class f	Class F	19			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		256
+04bfa07ec30be0da	0001287750	instrument_text	z2 preferred shares	Z2 preferred shares	5	preferred_equity		shares			false		151
+04fcb1748af38949	0001287750	instrument_text	series b preferred stock	Series B preferred stock	24	preferred_equity		shares			false		274
+054eadcf74b462b6	0001838126	instrument_text	lp interest	LP Interest	5	equity_unspecified		lp_or_llc_interest			false		441
+0688bd44efda815c	0001803498	instrument_text	preferred equity	Preferred Equity	15	preferred_equity					false		437
+06a7dc98cb41dd7f	0001812554	instrument_text	first lien senior secured loan	First lien senior secured loan	4843	loan	first_lien				false		536
+070f150f6e928242	0001287750	instrument_text	first lien senior secured note	First lien senior secured note	7	debt_security	first_lien	bond_or_note			false		180
+0720bb0b3d2f8bac	0001838126	instrument_text	class a-1 units	Class A-1 Units	12	equity_unspecified		units			false		331
+0752618491b153cb	0001803498	instrument_text	class c units	Class C Units	13	equity_unspecified		units			false		475
+08de527f67632bc6	0001812554	instrument_text	specialty finance equity investment	Specialty finance equity investment	57	equity_unspecified					false		464
+0912c2affcccf03c	0001287750	instrument_text	second lien notes	Second lien notes	11	debt_security	second_lien	bond_or_note			false		148
+091ff45e3f16eab4	0001287750	instrument_text	class a-1 units	Class A-1 units	92	equity_unspecified		units			false		245
+092a92b07bb8cf32	0001803498	instrument_text	class e1r2	Class E1R2	6			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		259
+0b8a27beb0148ccf	0001287750	instrument_text	class a -1 units	Class A -1 units	2	equity_unspecified		units			false		156
+0b92d4aa098bd1ca	0001287750	instrument_text	series b shares	Series B shares	17	equity_unspecified		shares			false		138
+0bb91dfd14ec20ee	0001812554	instrument_text	common units	Common Units	73	common_equity		units			false		477
+0e518c913f393a04	0001803498	instrument_text	class a-8 common units	Class A-8 Common Units	4	common_equity		units			false		449
+0f899524a7e77279	0001837532	instrument_text	unsecured debt - convertible bond	Unsecured Debt - Convertible Bond	20	debt_security	unsecured	bond_or_note			false		204
+0f8e7d09c5fba688	0001838126	heading	structuredfinance-non-controlled/non-affiliated	Structured Finance - Non-Controlled/Non-Affiliated	40	structured_unspecified					false		152
+105eac6e33abb33e	0001287750	instrument_text	membership interest	Membership interest	67	equity_unspecified		lp_or_llc_interest			false		238
+120c09c257bb2295	0001287750	instrument_text	first lien senior secured loan 2	First lien senior secured loan 2	2	loan	first_lien				false		122
+1227bdad23f75ecd	0001287750	instrument_text	warrant to purchase units of shares	Warrant to purchase units of shares	2	warrant		warrant			false		166
+14818f897a6aca98	0001803498	instrument_text	vehicle units	Vehicle Units	16	equity_unspecified		units	fund_vehicle		false		419
+14ad2b63098250cf	0001803498	heading	equity-controlled/affiliated	Equity - controlled/affiliated	8	equity_unspecified					false		224
+151ab1568f6f4e64	0001287750	instrument_text	senior secured notes	Senior secured notes	1	debt_security	secured_unspecified	bond_or_note			false		153
+1580ab9800ee65c2	0001803498	instrument_text	class m	Class M	9			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+16ac5bb1cd3635f2	0001837532	instrument_text	preferred equity - preferred stocks	Preferred Equity - Preferred Stocks	46	preferred_equity		shares			false		294
+17ed682ddeba384c	0001287750	instrument_text	series c common units	Series C common units	14	common_equity		units			false		185
+18af26560d7b7a5e	0001837532	heading	alngplfundviii	AL NGPL Fund VIII	2						true	issuer_kind fund_vehicle (a brand named Fund may be a fund vehicle)	161
+18be26ab836fb404	0001803498	instrument_text	blocker note	Blocker Note	14	debt_security		bond_or_note			false	category equity_unspecified (printed in the equity section; a blocker note may be the equity route)	442
+18e365b74230ded6	0001287750	instrument_text	warrant to purchase a percentage of common units	Warrant to purchase a percentage of common units	1	warrant		warrant			false		179
+1a09ce4b72f92f2c	0001803498	instrument_text	class a convertible preferred units	Class A Convertible Preferred Units	1	preferred_equity		units			false		234
+1a5463099151119a	0001838126	instrument_text	class a-2 units	Class A-2 Units	12	equity_unspecified		units			false		331
+1ae956ecf1d45612	0001287750	instrument_text	series b common units	Series B common units	12	common_equity		units			false		152
+1cda34d89c6cbc66	0001803498	instrument_text	class a-2 units	Class A-2 Units	16	equity_unspecified		units			false		451
+1db761f1d2a9813c	0001287750	instrument_text	member interest	Member interest	52	equity_unspecified		lp_or_llc_interest			false		258
+1dc3b1cdf4af5e8c	0001803498	instrument_text	preferred interests	Preferred Interests	1	preferred_equity		lp_or_llc_interest			false		215
+1dc453a17e7ed5fc	0001812554	instrument_text	series a-2 units	Series A-2 Units	15	equity_unspecified		units			false		246
+1de62f8caa99913f	0001812554	instrument_text	first lien senior secured cad term loan	First lien senior secured CAD term loan	2	loan	first_lien	term_loan			false		270
+1e1199044c2adea6	0001803498	heading	secondlien	Second Lien	41	debt_unspecified	second_lien				false		113
+1e645c76e2e74873	0001287750	instrument_text	class a-3 units	Class A-3 units	3	equity_unspecified		units			false		160
+1e6b27be7bd11173	0001287750	instrument_text	class c common stock	Class C common stock	2	common_equity		shares			false		165
+1e96657416c26730	0001838126	heading	secondliendebt	Second Lien Debt	96	debt_unspecified	second_lien				false		118
+1ef01f3dc3159a20	0001803498	instrument_text	class additional b units	Class Additional B Units	7	equity_unspecified		units			false		461
+1f0c361c32b663e6	0001812554	instrument_text	llc interest	LLC Interest	48	equity_unspecified		lp_or_llc_interest			false		465
+1fcae3af1cb893ad	0001803498	instrument_text	class a-2 common units	Class A-2 Common Units	38	common_equity		units			false		431
+200757b149a25341	0001287750	instrument_text	class b preferred units	Class B preferred units	14	preferred_equity		units			false		214
+20cf1c17a117ce96	0001812554	heading	debtinvestments	Debt Investments(5)	7335	debt_unspecified					false		341
+210b333ccaadb054	0001803498	instrument_text	investor class	Investor Class	6						true		531
+21a10e1884ca6f61	0001287750	instrument_text	member units	Member Units	7	equity_unspecified		units			false		139
+223717a7ea46e383	0001812554	heading	controlled/affiliated-equitycommitments	Controlled/affiliated - equity commitments	11	equity_unspecified					false		186
+225f7344c86a7e79	0001812554	instrument_text	second lien senior secured term loan	Second lien senior secured term loan	4	loan	second_lien	term_loan			false		198
+22a3595bcdf9cf69	0001812554	instrument_text	first lien senior secured gbp term loan	First lien senior secured GBP term loan	33	loan	first_lien	term_loan			false		532
+22aa8684a79004e2	0001287750	instrument_text	equity interests	Equity interests	1	equity_unspecified		lp_or_llc_interest			false		152
+240175b9682fe277	0001812554	heading	non-controlled/affiliated-delayeddrawdebtcommitments	Non-controlled/affiliated - delayed draw debt commitments	1	debt_unspecified		delayed_draw			false		214
+25a4e5ea1e9d5b3a	0001803498	instrument_text	class e1r3	Class E1R3	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		259
+25a50d261856d57c	0001287750	instrument_text	series a preferred units	Series A preferred units	88	preferred_equity		units			false		228
+25a515eb22fda327	0001803498	heading	structuredfinanceobligations-non-controlled/non-affiliated	Structured Finance Obligations - non-controlled/non-affiliated	292	structured_unspecified					false		164
+25f8a4291c081c28	0001287750	instrument_text	class b limited liability company interest	Class B limited liability company interest	14	equity_unspecified		lp_or_llc_interest			false		251
+27339d8e3e82d45b	0001287750	instrument_text	a ordinary shares	A ordinary shares	13	common_equity		shares			false		248
+27688c03325c0be9	0001803498	instrument_text	a2 units	A2 Units	8	equity_unspecified		units			false		400
+2896b9847118a0a8	0001287750	instrument_text	warrant to purchase class a-2 units	Warrant to purchase Class A-2 units	2	warrant		warrant			false		169
+2972745d55f93ba4	0001803498	instrument_text	blocker units	Blocker Units	7	equity_unspecified		units			false		443
+29a435b84c83c500	0001838126	heading	assetbasedlendingandfundfinance	Asset Based Lending and Fund Finance	30						true		138
+2a45dd0319c5e8d2	0001287750	instrument_text	participation rights	Participation rights	11	other		other			false		151
+2be27b8b81305c50	0001838126	instrument_text	class d units	Class D Units	3	equity_unspecified		units			false		284
+2c57cc48f1f9b782	0001287750	instrument_text	class b common stock	Class B common stock	39	common_equity		shares			false		269
+2d2f78c479490a8e	0001837532	heading	softbankarmloan	Softbank ARM Loan	7						true		205
+2dacc03d1987b98c	0001803498	heading	equity-controlled/affiliated(excludinginvestmentsinjointventures)	Equity - controlled/affiliated (excluding Investments in Joint Ventures)	57	equity_unspecified					false		278
+2db3826ecb0dc330	0001287750	instrument_text	series b common stock	Series B common stock	1	common_equity		shares			false		159
+2e7686d6dc2e0362	0001287750	instrument_text	class i redeemable shares	Class I redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+2ec26ed26f70ddfa	0001287750	instrument_text	class e redeemable shares	Class E redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+2f490352273e4186	0001803498	heading	secondliendebt-non-controlled/non-affiliated0	Second Lien Debt - non-controlled/non-affiliated (continued0	24	debt_unspecified	second_lien				false		162
+2fe3e467dd47b1b8	0001837532	instrument_text	common equity - limited partnership	Common Equity - Limited Partnership	9	common_equity		lp_or_llc_interest			false		240
+307b073b9658b464	0001287750	instrument_text	warrant to purchase units of class b units	Warrant to purchase units of class B units	5	warrant		warrant			false		165
+30be8643550a6f97	0001287750	instrument_text	limited partnership class a-2 units	Limited partnership class A-2 units	14	equity_unspecified		units			false		242
+30d9b4e023f2e11c	0001837532	instrument_text	unsecured debt - corporate bond	Unsecured Debt - Corporate Bond	31	debt_security	unsecured	bond_or_note			false		315
+3162315c9c4c04cf	0001812554	instrument_text	class a-1 preferred units	Class A-1 Preferred Units	8	preferred_equity		units			false		238
+328aedf928de3c15	0001838126	instrument_text	class c	Class C	8			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		440
+34128142279879e5	0001287750	instrument_text	warrant to purchase units of ordinary shares	Warrant to purchase units of ordinary shares	6	warrant		warrant			false		231
+360b874f36971f44	0001287750	instrument_text	first lien senior secured revolving loan	First lien senior secured revolving loan	2955	loan	first_lien	revolver			false		275
+361de8cdbaa6695a	0001287750	instrument_text	class c redeemable shares	Class C redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+371005049371e35e	0001803498	instrument_text	class e2	Class E2	16			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		257
+389f7c2e3287fcab	0001287750	instrument_text	class z preferred units	Class Z preferred units	5	preferred_equity		units			false		155
+38acd76aa8a42e90	0001287750	instrument_text	second lien senior secured notes	Second lien senior secured notes	13	debt_security	second_lien	bond_or_note			false		167
+390f26b804592456	0001803498	heading	unsecureddebt-non-controlled/non-affiliated	Unsecured Debt - non-controlled/non-affiliated	200	debt_unspecified	unsecured				false		148
+396d698f84fcd98f	0001838126	instrument_text	ordinary shares	Ordinary Shares	6	common_equity		shares			false		387
+3a67e5ea8af8e488	0001287750	instrument_text	common equity	Common equity	20	common_equity					false		231
+3a85408698aaf3bf	0001287750	instrument_text	loan instrument units	Loan instrument units	13	loan					false	category equity_unspecified (units are an equity form)	212
+3aac38e43dfb4359	0001803498	heading	firstliendebt-non-controlled/non-affiliated	First Lien Debt - non-controlled/non-affiliated	10065	debt_unspecified	first_lien				false		149
+3ad4d31835afe114	0001287750	instrument_text	first lien senior secured notes	First lien senior secured notes	37	debt_security	first_lien	bond_or_note			false		257
+3b3a4cfd3bbb4e53	0001287750	instrument_text	common stock	Common stock	366	common_equity		shares			false		257
+3d80710b25eaf4b8	0001287750	instrument_text	z3 preferred shares	Z3 preferred shares	2	preferred_equity		shares			false		151
+3d89c4fcb8cd79dc	0001803498	instrument_text	llc interest	LLC Interest	17	equity_unspecified		lp_or_llc_interest			false		520
+3d8bcd3368211578	0001287750	instrument_text	class a-2 common units	Class A-2 common units	53	common_equity		units			false		238
+3e181b4df9fe7535	0001287750	instrument_text	class d preferred units	Class D preferred units	1	preferred_equity		units			false		155
+3f6c777586441c9f	0001838126	instrument_text	class a units	Class A Units	6	equity_unspecified		units			false		329
+3fb2a85882e4d8a5	0001812554	instrument_text	class d common units	Class D Common Units	3	common_equity		units			false		235
+40512f0a71752504	0001803498	heading	equity	Equity	412	equity_unspecified					false		222
+4058b06ed5f6f978	0001287750	instrument_text	series c-1 preferred shares	Series C-1 preferred shares	17	preferred_equity		shares			false		218
+406731fa23b486ca	0001287750	instrument_text	class h redeemable shares	Class H redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+419c3bb67258700b	0001803498	instrument_text	class e2r2	Class E2R2	6			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		259
+41e9fcc79e11f10a	0001803498	instrument_text	class fr	Class FR	8			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		257
+442602523372e0d4	0001803498	instrument_text	llc units	LLC Units	6	equity_unspecified		units			false		326
+44dba5e7cbd4f59c	0001812554	instrument_text	first lien senior secured delayed draw term loan a	First lien senior secured delayed draw term loan A	4	loan	first_lien	delayed_draw			false		328
+464d58a87415c1bb	0001287750	instrument_text	class f redeemable shares	Class F redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+46d3fce7c83a9950	0001287750	instrument_text	perpetual preferred stock	Perpetual preferred stock	2	preferred_equity		shares			false		160
+471d60336088f0b5	0001287750	instrument_text	first lien senior secured loan	First lien senior secured loan	10537	loan	first_lien				false		265
+474a5737e1c2a0a9	0001287750	instrument_text	class x common units	Class X common units	1	common_equity		units			false		166
+47a27f2e1af4d135	0001287750	instrument_text	series b redeemable preferred stock	Series B redeemable preferred stock	6	preferred_equity		shares			false		180
+4887f6073c1f5064	0001803498	instrument_text	class e1	Class E1	2			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		257
+490b4a2e165998e6	0001287750	instrument_text	preferred membership units	Preferred membership units	17	preferred_equity		units			false		157
+492e9ec3dcda8cd7	0001837532	instrument_text	second lien secured debt - term loan	Second Lien Secured Debt - Term Loan	8	loan	second_lien	term_loan			false		328
+4be489fcb67a920d	0001287750	instrument_text	subordinated revolving loan	Subordinated revolving loan	14	loan	subordinated	revolver			false		204
+4c733ca06c737dea	0001803498	heading	firstliendebt	First Lien Debt	11083	debt_unspecified	first_lien				false		131
+4cd856f67f24dfc8	0001803498	heading	structuredfinanceobligations-equityinstruments-non-controlled/non-affiliated	Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated	265	structured_equity					false		234
+4cf9817eec267c3c	0001812554	heading	non-controlled/non-affiliated-debtcommitments	Non-controlled/non-affiliated - debt commitments	1762	debt_unspecified					false		420
+4d27a6becea15400	0001812554	instrument_text	investment partnership	Investment partnership	2	equity_unspecified		lp_or_llc_interest			false	issuer_kind fund_vehicle (an investment partnership may be a fund)	333
+4e752cd359e9decd	0001837532	instrument_text	common equity - stock	Common Equity - Stock	69	common_equity		shares			false		249
+4ed825bd5ac8360a	0001287750	instrument_text	membership units	Membership units	39	equity_unspecified		units			false		254
+4fc8bfdc32160218	0001287750	instrument_text	series d units	Series D units	20	equity_unspecified		units			false		245
+4fcd5bd5a8c154ad	0001812554	instrument_text	senior preferred stock	Senior Preferred Stock	15	preferred_equity		shares			false		249
+505fc4ba00582a41	0001812554	instrument_text	class a unit warrants	Class A Unit Warrants	7	warrant		warrant			false		227
+5094d8d216b2073a	0001812554	instrument_text	series e preferred stock	Series E Preferred Stock	3	preferred_equity		shares			false		239
+50c20cfea04cae4f	0001812554	instrument_text	class a-1 common stock	Class A-1 Common Stock	7	common_equity		shares			false		228
+51362703425a7388	0001803498	instrument_text	class c common units	Class C Common Units	7	common_equity		units			false		450
+524b176e4bb09191	0001838126	instrument_text	series a preferred units	Series A Preferred Units	1	preferred_equity		units			false		235
+53e54ebc738bf86c	0001838126	instrument_text	class d	Class D	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		440
+54e3c6fb250ebeaf	0001287750	instrument_text	warrant to purchase units of class c interests	Warrant to purchase units of Class C interests	1	warrant		warrant			false		177
+551dd4b287e72f3d	0001287750	instrument_text	warrant to purchase shares of class a common stock	Warrant to purchase shares of Class A common stock	16	warrant		warrant			false		237
+557a21b004af099d	0001287750	instrument_text	series d preferred units	Series D preferred units	14	preferred_equity		units			false		202
+55b382269a492667	0001287750	instrument_text	warrant to purchase units of series d-1 preferred stock	Warrant to purchase units of series D-1 preferred stock	1	warrant		warrant			false		185
+5653a248701a85eb	0001287750	instrument_text	series a convertible preferred stock	Series A convertible preferred stock	17	preferred_equity		shares			false		229
+568b47b233cbea2b	0001812554	instrument_text	partnership units	Partnership Units	15	equity_unspecified		units			false		235
+570248921801a95c	0001837532	heading	softbankopenailoan	Softbank OpenAI Loan	3						true		164
+58830e3cbbe3f063	0001838126	heading	unsecureddebt	Unsecured Debt	121	debt_unspecified	unsecured				false		116
+589115a50ce4e4dc	0001287750	instrument_text	z1 preferred shares	Z1 preferred shares	5	preferred_equity		shares			false		151
+59d6b2b2c169e1b7	0001287750	instrument_text	senior preferred stock	Senior preferred stock	18	preferred_equity		shares			false		258
+5a49f42aa4188f42	0001803498	instrument_text	series a-1 units	Series A-1 Units	4	equity_unspecified		units			false		229
+5ac955cd16b13d19	0001287750	instrument_text	second lien senior secured loan	Second lien senior secured loan	742	loan	second_lien				false		269
+5b0f5bdc3055b8a2	0001287750	instrument_text	warrants to purchase shares of common stock	Warrants to purchase shares of common stock	18	warrant		warrant			false		293
+5b7e43a03aeba44c	0001812554	heading	investmentfunds&vehicles	Investment funds & vehicles	1				fund_vehicle		false		148
+5c1e921658b92e79	0001812554	instrument_text	senior convertible notes	Senior convertible notes	5	debt_security		bond_or_note			false		252
+5c620a6841a41009	0001287750	instrument_text	limited partnership interest	Limited partnership interest	328	equity_unspecified		lp_or_llc_interest			false		275
+5ceffe3ac5d9e3b2	0001838126	instrument_text	a2 ordinary shares	A2 Ordinary Shares	5	common_equity		shares			false		324
+5d2f0877501e54b6	0001812554	instrument_text	subordinated floating rate notes	Subordinated Floating Rate Notes	9	debt_security	subordinated	bond_or_note			false		373
+5daf38d6815f1962	0001803498	instrument_text	class a common stock	Class A Common Stock	8	common_equity		shares			false		384
+5e65456f20d1a82e	0001287750	instrument_text	senior subordinated revolving loan	Senior subordinated revolving loan	14	loan	subordinated	revolver			false		240
+5e6987aee6846a2a	0001287750	instrument_text	warrant to purchase of common units	Warrant to purchase of common units	1	warrant		warrant			false		166
+5ef22e9357496797	0001287750	instrument_text	senior preferred units	Senior preferred units	39	preferred_equity		units			false		231
+5faf6d911e1bd5b9	0001837532	heading	publicpartnerships	Public Partnerships	42						true		306
+5fc828328d49ec02	0001287750	instrument_text	class a2 units	Class A2 units	19	equity_unspecified		units			false		217
+5ffb73a222957e72	0001803498	instrument_text	preferred interest	Preferred Interest	22	preferred_equity		lp_or_llc_interest			false		421
+60e3dad12f8e995a	0001803498	instrument_text	class d	Class D	11			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		256
+60fcfc0c329342b9	0001838126	instrument_text	class e	Class E	44			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		440
+6101a6854f7f5705	0001287750	instrument_text	ordinary shares	Ordinary shares	32	common_equity		shares			false		263
+61f696de560a97aa	0001287750	instrument_text	series a common stock	Series A common stock	1	common_equity		shares			false		159
+636a0b91f491f107	0001803498	instrument_text	class a common shares	Class A Common Shares	6	common_equity		shares			false		320
+637e8e00d5c6110a	0001803498	instrument_text	class c preferred units	Class C Preferred Units	7	preferred_equity		units			false		399
+63c948432f779bf7	0001838126	instrument_text	class a common units	Class A Common Units	14	common_equity		units			false		445
+63e58518059f198f	0001803498	instrument_text	premier class	Premier Class	7						true		530
+642fdb53b84d106e	0001287750	instrument_text	class c preferred units	Class C preferred units	5	preferred_equity		units			false		216
+6450423414274172	0001287750	instrument_text	warrant to purchase class a units	Warrant to purchase Class A units	1	warrant		warrant			false		162
+646a77e9e75c8efb	0001803498	heading	equityandother-non-controlled/non-affiliated	Equity and other - non-controlled/non-affiliated	357	equity_unspecified					false		268
+649e877f896a0bd8	0001838126	heading	secondliendebt-non-controlled/non-affiliated	Second Lien Debt - Non-Controlled/Non-Affiliated	15	debt_unspecified	second_lien				false		150
+65221dfa34934344	0001287750	instrument_text	class a-2 preferred units	Class A-2 preferred units	10	preferred_equity		units			false		160
+6555958b560cebf9	0001803498	instrument_text	class a units	Class A Units	52	equity_unspecified		units			false		440
+65b9aea32d23a189	0001812554	instrument_text	first lien senior secured delayed draw term loan	First lien senior secured delayed draw term loan	1602	loan	first_lien	delayed_draw			false		435
+66a7d390b6add9ca	0001803498	instrument_text	series a preferred shares	Series A Preferred Shares	43	preferred_equity		shares			false		389
+6805e22f008b94dd	0001287750	instrument_text	warrant to purchase units	Warrant to purchase units	17	warrant		warrant			false		218
+6875b9977bc85a40	0001287750	instrument_text	limited partnership units	Limited partnership units	57	equity_unspecified		units			false		259
+690017a7852231ec	0001287750	instrument_text	warrant to purchase common stock	Warrant to purchase common stock	19	warrant		warrant			false		281
+692df78683bab12e	0001812554	instrument_text	series a preferred equity	Series A Preferred Equity	8	preferred_equity					false		252
+6a035b4e9b602192	0001287750	instrument_text	vested class b units	Vested Class B units	3	equity_unspecified		units			false		165
+6a1753307215f31f	0001803498	heading	secondliendebt	Second Lien Debt	833	debt_unspecified	second_lien				false		118
+6a8111b25057d82c	0001812554	instrument_text	lp interest	LP Interest	177	equity_unspecified		lp_or_llc_interest			false		481
+6a8d602ba03177ff	0001837532	instrument_text	first lien secured debt - mortgage loan (dd)	First Lien Secured Debt - Mortgage Loan (DD)	5	loan	first_lien				false	type delayed_draw (DD may mean delayed draw)	250
+6ad1340be00719bb	0001287750	instrument_text	warrant to purchase shares of series e-1 preferred stock	Warrant to purchase shares of Series E-1 preferred stock	17	warrant		warrant			false		225
+6b8667f91bcdab67	0001287750	instrument_text	class a convertible preferred units	Class A convertible preferred units	1	preferred_equity		units			false		166
+6ba99215ac9f88ee	0001287750	instrument_text	series e preferred units	Series E preferred units	5	preferred_equity		units			false		159
+6c85b60f77796966	0001838126	heading	equityinvestments-non-controlled/non-affiliated	Equity Investments - Non-Controlled/Non-Affiliated	25	equity_unspecified					false		175
+6d36a92a74202acb	0001287750	instrument_text	warrant to purchase shares of series d-1 preferred stock	Warrant to purchase shares of series D-1 preferred stock	13	warrant		warrant			false		262
+6d74027f09dbd092	0001803498	instrument_text	subordinated notes	Subordinated Notes	212			bond_or_note		structured_debt|structured_equity|structured_unspecified	false	category debt_security, lien subordinated (the cell as printed, C2 section 5)	573
+6e37a0ce06be4505	0001838126	instrument_text	class a-3 units	Class A-3 Units	12	equity_unspecified		units			false		331
+6f03f77dc14bcff7	0001803498	instrument_text	class b common units	Class B Common Units	16	common_equity		units			false		486
+6f6167e24af3ae0f	0001803498	instrument_text	class err	Class ERR	10			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+6f81bef6c9754f2a	0001287750	instrument_text	warrant to purchase class a common stock	Warrant to purchase class A common stock	2	warrant		warrant			false		188
+70bae6b14854b225	0001803498	instrument_text	common equity	Common Equity	71	common_equity					false		458
+7137b2efc3a08815	0001803498	instrument_text	class b preferred units	Class B Preferred Units	2	preferred_equity		units			false		262
+71e0d1e700d8b4d8	0001803498	heading	secondliendebt-non-controlled/non-affiliated	Second Lien Debt - non-controlled/non-affiliated	510	debt_unspecified	second_lien				false		150
+72066538d9ea7548	0001837532	instrument_text	first lien secured debt - convertible bond	First Lien Secured Debt - Convertible Bond	14	debt_security	first_lien	bond_or_note			false		161
+724b54ce587ac331	0001803498	instrument_text	class e1r	Class E1R	16			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+7255d97d5d91f1e1	0001812554	instrument_text	first lien senior secured cad revolving loan	First lien senior secured CAD revolving loan	2	loan	first_lien	revolver			false		275
+72b35bb72c7fe77f	0001287750	instrument_text	series a preferred stock	Series A preferred stock	131	preferred_equity		shares			false		251
+72d4b281bfafc728	0001812554	instrument_text	common equity	Common Equity	33	common_equity					false		494
+737c97250ad7ae98	0001803498	instrument_text	class a-3 units	Class A-3 Units	4	equity_unspecified		units			false		214
+73ea4d8c09b79cd6	0001803498	instrument_text	perpetual preferred stock	Perpetual Preferred Stock	8	preferred_equity		shares			false		389
+74496f56cb01b4ac	0001287750	instrument_text	class x units	Class X units	11	equity_unspecified		units			false		190
+74706bd984d2fc52	0001837532	instrument_text	first lien secured debt	First Lien Secured Debt	935	debt_unspecified	first_lien				false		234
+74b5160d49a43e1e	0001838126	instrument_text	class er	Class ER	7			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		441
+74e3f31ca3dc5759	0001287750	instrument_text	class a-1 common units	Class A-1 common units	4	common_equity		units			false		145
+74e6386429a4ef3e	0001287750	instrument_text	series c-3 preferred shares	Series C-3 preferred shares	17	preferred_equity		shares			false		218
+750db14a258723b8	0001287750	instrument_text	senior preferred series a-1 shares	Senior preferred series A-1 shares	2	preferred_equity		shares			false		157
+75337e94526d8a13	0001803498	instrument_text	senior preferred interest	Senior Preferred Interest	8	preferred_equity		lp_or_llc_interest			false		452
+754a53ae02228958	0001287750	instrument_text	class a lp interests	Class A LP interests	5	equity_unspecified		lp_or_llc_interest			false		213
+75cedb064f30395a	0001838126	instrument_text	class a	Class A	8			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		440
+75d4cbfd6ce9f1be	0001812554	instrument_text	membership interest	Membership Interest	2	equity_unspecified		lp_or_llc_interest			false		225
+76ef9dcd82d5f808	0001287750	instrument_text	preferred equity	Preferred equity	40	preferred_equity					false		229
+77e705300726fd47	0001812554	instrument_text	perpetual preferred stock	Perpetual Preferred Stock	15	preferred_equity		shares			false		239
+7a6ae648648f9cf0	0001287750	heading	investmentfundsandvehicles	Investment Funds and Vehicles	228				fund_vehicle		false		252
+7a6f96a913e3e068	0001838126	instrument_text	b-2 warrants	B-2 Warrants	3	warrant		warrant			false		220
+7a8e1b228f2af46f	0001837532	heading	equityrealestateinvestmenttrusts(reits)	Equity Real Estate Investment Trusts (REITs)	1						true		176
+7aca05f1f0da1883	0001287750	instrument_text	senior preference shares	Senior preference shares	3	preferred_equity		shares			false		211
+7b089ee3d6acb28f	0001838126	heading	firstliendebt-non-controlled/non-affiliated	First Lien Debt - Non-Controlled/Non-Affiliated	2624	debt_unspecified	first_lien				false		248
+7c76be70031c5847	0001287750	instrument_text	class a-0 common units	Class A-0 common units	5	common_equity		units			false		154
+7c934101726eb35d	0001287750	instrument_text	partnership units	Partnership units	43	equity_unspecified		units			false		252
+7efa341ccf8ec109	0001803498	heading	cashandcashequivalents	Cash and Cash Equivalents	31	cash					false		180
+7f574380fe87846c	0001287750	instrument_text	limited partnership interest (8.50% interest)	Limited partnership interest (8.50% interest)	1	equity_unspecified		lp_or_llc_interest			false		188
+7f6e0efe83ecdf32	0001287750	instrument_text	series c units	Series C units	3	equity_unspecified		units			false		137
+7fdd8fe482c522cf	0001803498	instrument_text	class a preferred shares	Class A Preferred Shares	8	preferred_equity		shares			false		388
+80a57acea3cc262d	0001812554	heading	assetbasedlendingandfundfinance	Asset based lending and fund finance	110						true		277
+814ab378cd5b4bee	0001287750	instrument_text	warrant to purchase shares of common stock	Warrant to purchase shares of common stock	163	warrant		warrant			false		284
+818171300206c94c	0001812554	instrument_text	class a common units	Class A Common Units	23	common_equity		units			false		362
+82cfd715a3999c92	0001287750	instrument_text	series e-1 preferred stock	Series E-1 preferred stock	21	preferred_equity		shares			false		195
+85480c11bce78a3a	0001287750	instrument_text	series a-2 preferred shares	Series A-2 preferred shares	16	preferred_equity		shares			false		204
+8606f924d6dc5453	0001287750	instrument_text	limited partner interest	Limited partner interest	17	equity_unspecified		lp_or_llc_interest			false		231
+86bcfa95405ef5b3	0001287750	instrument_text	warrant to purchase units of series d preferred stock	Warrant to purchase units of Series D preferred stock	1	warrant		warrant			false		176
+8781a42cfaf1acdb	0001803498	instrument_text	a-2 common units	A-2 Common Units	8	common_equity		units			false		435
+87c7312488c65a95	0001287750	instrument_text	series a preferred shares	Series A preferred shares	139	preferred_equity		shares			false		274
+88a2e4b9aea660ee	0001838126	heading	othersecureddebt	Other Secured Debt	77	debt_unspecified	other_secured				false		120
+8ae3d8a647c5d0e2	0001803498	instrument_text	class additional a units	Class Additional A Units	7	equity_unspecified		units			false		461
+8b685adc46fd5062	0001803498	heading	investmentinjointventure	Investment in Joint Venture	7	fund_interest			fund_vehicle		false		148
+8b9a4563bdb1e775	0001812554	instrument_text	class a-2 common units	Class A-2 Common Units	21	common_equity		units			false		366
+8be73770e85ff87b	0001812554	instrument_text	first lien senior secured eur term loan	First lien senior secured EUR term loan	81	loan	first_lien	term_loan			false		544
+8c376c85d0b3a39e	0001812554	heading	non-controlled/non-affiliated-revolvingdebtcommitments	Non-controlled/non-affiliated - revolving debt commitments	129	debt_unspecified		revolver			false		207
+8defd132f441ca04	0001812554	instrument_text	common stock	Common stock	11	common_equity		shares			false		468
+8f49ab08df0e167e	0001287750	instrument_text	series a common units	Series A common units	41	common_equity		units			false		233
+8fca03fd1dc765c9	0001287750	instrument_text	series b-3 units	Series B-3 units	5	equity_unspecified		units			false		148
+91db187f3bf71ba0	0001812554	instrument_text	second lien senior secured loan	Second lien senior secured loan	350	loan	second_lien				false		496
+920832f30bd09fde	0001287750	instrument_text	membership interests	Membership interests	8	equity_unspecified		lp_or_llc_interest			false		257
+9217ab849450a622	0001838126	instrument_text	warrants	Warrants	26	warrant		warrant			false		450
+925ce0576b7082d7	0001287750	instrument_text	class b interests	Class B interests	1	equity_unspecified		lp_or_llc_interest			false		140
+925d9909783157e5	0001837532	instrument_text	second lien secured debt	Second Lien Secured Debt	5	debt_unspecified	second_lien				false		162
+9282acba333496b7	0001812554	instrument_text	specialty finance debt investment	Specialty finance debt investment	10	debt_unspecified					false		398
+92c7deb333901641	0001803498	instrument_text	common shares	Common Shares	21	common_equity		shares			false		479
+940f72e7d312129d	0001812554	instrument_text	second lien senior secured delayed draw term loan	Second lien senior secured delayed draw term loan	1	loan	second_lien	delayed_draw			false		268
+94ad304be6327c5c	0001803498	instrument_text	common units	Common Units	25	common_equity		units			false		410
+95239f8dbbf086ac	0001287750	instrument_text	senior subordinated loan	Senior subordinated loan	647	loan	subordinated				false		260
+9635f11466ef6048	0001838126	instrument_text	preferred units	Preferred Units	7	preferred_equity		units			false		408
+96ef98d9be452d86	0001287750	instrument_text	middle preferred shares	Middle preferred shares	9	preferred_equity		shares			false		214
+97aa611395478e3c	0001837532	instrument_text	common equity - membership interest	Common Equity - Membership Interest	19	common_equity		lp_or_llc_interest			false		343
+985c73e34b032bfd	0001837532	instrument_text	first lien secured debt - revolver	First Lien Secured Debt - Revolver	1433	debt_unspecified	first_lien	revolver			false		262
+98614da44725e57a	0001287750	instrument_text	co-invest units	Co-invest units	34	equity_unspecified		units			false		234
+987dc35538d0ca89	0001803498	instrument_text	membership interest	Membership Interest	1	equity_unspecified		lp_or_llc_interest			false		244
+9901414cedcae5aa	0001287750	instrument_text	class y common units	Class Y common units	1	common_equity		units			false		166
+995b12ed0f4ceb44	0001812554	instrument_text	class a-2 units	Class A-2 Units	15	equity_unspecified		units			false		245
+99a0c027c4ff4344	0001803498	instrument_text	class a shares	Class A Shares	3	equity_unspecified		shares			false		207
+99a395744f9f0562	0001287750	instrument_text	common unit	Common unit	15	common_equity		units			false		218
+99fc2c3181066807	0001287750	instrument_text	first lien senior secured loan 3	First lien senior secured loan 3	2	loan	first_lien				false		122
+9a1b3e3099c4509b	0001803498	instrument_text	lp interest	LP Interest	122	equity_unspecified		lp_or_llc_interest			false		474
+9ac25889f5eaa8e7	0001287750	instrument_text	warrant to purchase shares of series c preferred stock	Warrant to purchase shares of Series C preferred stock	28	warrant		warrant			false		231
+9bb4a77911c0d343	0001803498	heading	equity-non-controlled/non-affiliated	Equity - non-controlled/non-affiliated	419	equity_unspecified					false		254
+9c27a11df869685b	0001803498	heading	structuredfinanceobligations-debtinstruments	Structured Finance Obligations - Debt Instruments	201	structured_debt					false		151
+9c6be78ed6211def	0001803498	instrument_text	class a-1 common units	Class A-1 Common Units	16	common_equity		units			false		474
+9c875cbd3c2cc479	0001287750	instrument_text	class a-1 common stock	Class A-1 common stock	17	common_equity		shares			false		199
+9d3ac6e89aa2c6ef	0001287750	instrument_text	series b preferred shares	Series B preferred shares	8	preferred_equity		shares			false		216
+9d76257e57e857ed	0001803498	instrument_text	a-1 common units	A-1 Common Units	8	common_equity		units			false		435
+9d95f017a688258d	0001803498	instrument_text	class i	Class I	8						true		524
+9f14cb204b5b6174	0001812554	instrument_text	class c common stock	Class C Common Stock	1	common_equity		shares			false		247
+9f81a37bee652d3d	0001287750	instrument_text	class a-2 units	Class A-2 units	110	equity_unspecified		units			false		242
+9f8340c4bee76572	0001812554	instrument_text	first lien senior secured term loan	First lien senior secured term loan	1	loan	first_lien	term_loan			false		263
+9fd4c09da155212f	0001812554	instrument_text	preferred equity	Preferred equity	24	preferred_equity					false		475
+a03cd31dc23effca	0001287750	instrument_text	member interest (100.00% interest)	Member interest (100.00% interest)	1	equity_unspecified		lp_or_llc_interest			false		166
+a13dd4c290a86330	0001803498	instrument_text	a-8 units	A-8 Units	2	equity_unspecified		units			false		314
+a18eb606119d015d	0001803498	instrument_text	units	Units	37			units		structured_debt|structured_equity|structured_unspecified	false	category equity_unspecified (units are an equity form)	256
+a1969a688a722a04	0001803498	heading	structuredfinanceobligations-debtinstruments-non-controlled/non-affiliated	Structured Finance Obligations - Debt Instruments - non-controlled/non-affiliated	941	structured_debt					false		255
+a1b65689e6ffcd6b	0001838126	instrument_text	a-2 warrants	A-2 Warrants	3	warrant		warrant			false		220
+a1efbf036fd64d58	0001812554	heading	controlled/affiliated-debtcommitments	Controlled/affiliated - debt commitments	4	debt_unspecified					false		189
+a2535ebc7536a02a	0001812554	instrument_text	class a interests	Class A Interests	15	equity_unspecified		lp_or_llc_interest			false		247
+a42517a7dd3ad351	0001803498	instrument_text	(bp alpha holdings, l.p.) - class c preferred units	(BP Alpha Holdings, L.P.) - Class C Preferred Units	1	preferred_equity		units			false		237
+a4749b5ae79780dd	0001803498	instrument_text	class e	Class E	226			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		256
+a48f98998fdde9fd	0001287750	instrument_text	class a2 shares	Class A2 shares	6	equity_unspecified		shares			false		138
+a4ecb1e2aa0b5314	0001287750	instrument_text	ordinary a shares	Ordinary A shares	2	common_equity		shares			false		179
+a5804d46d1a4c06d	0001287750	instrument_text	class d redeemable shares	Class D redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+a5ddaef801375223	0001287750	instrument_text	class a interests	Class A interests	15	equity_unspecified		lp_or_llc_interest			false		208
+a6ebb456876293a5	0001287750	instrument_text	limited liability company interests	Limited liability company interests	2	equity_unspecified		lp_or_llc_interest			false		166
+a77da56de10d3f73	0001803498	heading	equityandother-controlled/affiliated(excludinginvestmentsinjointventures)	Equity and other - controlled/affiliated (excluding Investments in Joint Ventures)	71	equity_unspecified					false		271
+a80abd0822d773ee	0001803498	instrument_text	warrants	Warrants	15	warrant		warrant			false		393
+a8e3334a5983a6c7	0001287750	instrument_text	warrant to purchase shares of series d preferred stock	Warrant to purchase shares of Series D preferred stock	1	warrant		warrant			false		177
+a96add0ab067e03e	0001287750	instrument_text	senior subordinated loan 1	Senior subordinated loan 1	3	loan	subordinated				false		176
+a9f82bbf2e32a8c4	0001803498	instrument_text	class z units	Class Z Units	14	equity_unspecified		units			false		443
+ab726d63075b6c7a	0001837532	instrument_text	common equity - special purpose vehicles	Common Equity - Special Purpose Vehicles	1	common_equity		other			false	issuer_kind fund_vehicle (a special purpose vehicle need not be a fund)	205
+acd1de43c4ad2c96	0001803498	heading	structuredfinanceobligations	Structured Finance Obligations	1418	structured_unspecified					false		211
+ad0d78a323963b5d	0001287750	instrument_text	common interests	Common interests	1	common_equity		lp_or_llc_interest			false		159
+ade93ef4fc03711f	0001812554	instrument_text	class a units	Class A Units	113	equity_unspecified		units			false		489
+ae20dc28b3b0a237	0001838126	instrument_text	preferred shares	Preferred Shares	17	preferred_equity		shares			false		454
+ae25e0b3b70841fa	0001837532	instrument_text	first lien secured debt - delayed draw note	First Lien Secured Debt - Delayed Draw Note	5	debt_security	first_lien	delayed_draw			false		174
+aebe8d638c0f8383	0001287750	instrument_text	series a units	Series A units	95	equity_unspecified		units			false		225
+aee8f04cbd38056a	0001287750	instrument_text	subordinated certificates	Subordinated certificates	17	debt_security	subordinated	certificate			false		168
+af6d006ed65ef9a8	0001838126	heading	unsecureddebt-non-controlled/non-affiliated	Unsecured Debt - Non-Controlled/Non-Affiliated	25	debt_unspecified	unsecured				false		148
+afc979806d403199	0001287750	instrument_text	class c units	Class C units	53	equity_unspecified		units			false		233
+afcc6ea1ce50ec77	0001838126	instrument_text	preferred stock	Preferred Stock	61	preferred_equity		shares			false		428
+affc85baf863fd39	0001812554	instrument_text	first lien senior secured revolving loan	First lien senior secured revolving loan	2447	loan	first_lien	revolver			false		424
+b00ae00bcd578bf5	0001803498	instrument_text	class b units	Class B Units	22	equity_unspecified		units			false		467
+b029905f4669b13f	0001812554	instrument_text	series e preferred shares	Series E Preferred Shares	9	preferred_equity		shares			false		252
+b09e95e3620e612f	0001287750	instrument_text	class a redeemable shares	Class A redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+b263dc108b5ff70f	0001812554	heading	equityinvestments	Equity Investments	911	equity_unspecified					false		247
+b33108a1bf10b5fc	0001287750	instrument_text	warrant to purchase shares of ordinary shares	Warrant to purchase shares of ordinary shares	35	warrant		warrant			false		268
+b3b0bb9858e407c7	0001803498	heading	equity-non-controlled/affiliated	Equity - non-controlled/affiliated	9	equity_unspecified					false		163
+b416ee0802f65eea	0001803498	instrument_text	royalty equity	Royalty Equity	5	equity_unspecified		other			false	no type (a royalty may not be a form the type list means)	213
+b4bd4eb7dfe399df	0001803498	heading	unsecureddebt	Unsecured Debt	203	debt_unspecified	unsecured				false		116
+b6165f75d9536528	0001812554	instrument_text	series a convertible preferred stock	Series A Convertible Preferred Stock	13	preferred_equity		shares			false		368
+b6a0ddc3473560e1	0001287750	instrument_text	warrant to purchase shares of series b preferred stock	Warrant to purchase shares of Series B preferred stock	11	warrant		warrant			false		245
+b6cce3d688678364	0001803498	heading	equityandother-non-controlled/affiliated	Equity and other - non-controlled/affiliated	16	equity_unspecified					false		213
+b6ed4afc82d11ea1	0001803498	instrument_text	class c shares	Class C Shares	3	equity_unspecified		shares			false		207
+b70c88bd799e3151	0001287750	instrument_text	series c preferred stock	Series C preferred stock	13	preferred_equity		shares			false		247
+b713b6590996d365	0001837532	instrument_text	first lien secured debt - term loan	First Lien Secured Debt - Term Loan	3854	loan	first_lien	term_loan			false		246
+b7c5ac83c5fa661b	0001287750	instrument_text	warrant to purchase units of class a common stock	Warrant to purchase units of Class A common stock	9	warrant		warrant			false		287
+b7f20fbbbc0be6e7	0001287750	instrument_text	limited partnership interests	Limited partnership interests	249	equity_unspecified		lp_or_llc_interest			false		262
+b8404415a6c33dd3	0001287750	instrument_text	company units	Company units	15	equity_unspecified		units			false		148
+b865a1e360dabfd5	0001803498	instrument_text	class additional a common units	Class Additional A Common Units	8	common_equity		units			false		485
+b8b956d1a9c335bf	0001803498	instrument_text	additional vehicle units	Additional Vehicle Units	15	equity_unspecified		units	fund_vehicle		false		430
+ba0b71f90341174f	0001287750	instrument_text	series g preferred shares	Series G preferred shares	8	preferred_equity		shares			false		173
+ba8903142fb2713a	0001812554	instrument_text	class b units	Class B Units	30	equity_unspecified		units			false		514
+bb7ef35026fb6e6f	0001287750	instrument_text	series a-3 preferred shares	Series A-3 preferred shares	17	preferred_equity		shares			false		204
+bbf8f1a3d8e418c4	0001838126	heading	structuredfinanceinvestments	Structured Finance Investments	270	structured_unspecified					false		199
+bc73ea5514b6a831	0001287750	instrument_text	limited partner interests	Limited partner interests	109	equity_unspecified		lp_or_llc_interest			false		273
+bde8ba23ebb18377	0001838126	instrument_text	class e1	Class E1	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		441
+beba1a232ee0600b	0001287750	instrument_text	limited liability company interest	Limited liability company interest	2	equity_unspecified		lp_or_llc_interest			false		177
+bf0f796599c80dfc	0001287750	instrument_text	series g-4 preferred stock	Series G-4 preferred stock	2	preferred_equity		shares			false		160
+bf32183d01d6f7e2	0001287750	instrument_text	subordinated loan	Subordinated loan	12	loan	subordinated				false		208
+bfb1d6febfb46f2b	0001812554	heading	jointventures	Joint ventures	27				fund_vehicle		false		153
+c0947c20f46a56b5	0001812554	instrument_text	class b common stock	Class B Common Stock	3	common_equity		shares			false		343
+c0ec0400f1c28ffb	0001838126	heading	equityinvestments-non-controlled/affiliated	Equity Investments - Non-Controlled/Affiliated	6	equity_unspecified					false		148
+c148c1633617b1e0	0001803498	heading	secondliendebt-controlled/affiliated	Second Lien Debt - controlled/affiliated	1	debt_unspecified	second_lien				false		142
+c16af2fffa1039ce	0001803498	instrument_text	class a common units	Class A Common Units	84	common_equity		units			false		432
+c1d3949f36cb9d54	0001812554	instrument_text	class a common stock	Class A Common Stock	10	common_equity		shares			false		247
+c1d8fb2ddbfe245a	0001287750	instrument_text	warrant to purchase units of common stock	Warrant to purchase units of common stock	56	warrant		warrant			false		281
+c23a503a2a8847de	0001812554	instrument_text	series b preferred shares	Series B Preferred Shares	5	preferred_equity		shares			false		252
+c25eb8567f0ac048	0001803498	instrument_text	gp units	GP Units	3	equity_unspecified		units			false		200
+c35b180e8e4fbc4a	0001812554	instrument_text	warrants	Warrants	22	warrant		warrant			false		477
+c464a61fe3cb9012	0001287750	instrument_text	preferred shares	Preferred shares	45	preferred_equity		shares			false		274
+c4d338ed3ae358bf	0001287750	instrument_text	warrant to purchase common units	Warrant to purchase common units	10	warrant		warrant			false		217
+c4d523b3a80e57bd	0001812554	instrument_text	first lien senior secured eur delayed draw term loan	First lien senior secured EUR delayed draw term loan	21	loan	first_lien	delayed_draw			false		438
+c4f0c032dcc95ec9	0001287750	instrument_text	class a units	Class A units	721	equity_unspecified		units			false		248
+c59ac20b1239a218	0001287750	instrument_text	warrant to purchase shares of series e preferred stock	Warrant to purchase shares of Series E preferred stock	2	warrant		warrant			false		187
+c6461ed4417a173c	0001287750	instrument_text	class a common stock	Class A common stock	90	common_equity		shares			false		250
+c6a40c11ea0ab695	0001837532	heading	assetbackedsecurities	Asset Backed Securities	10						true		240
+c6c9c8fa0ae13126	0001838126	heading	structuredfinance	Structured Finance	230	structured_unspecified					false		187
+c6de9eb47a73c3b9	0001837532	instrument_text	common equity - equity unit	Common Equity - Equity Unit	98	common_equity		units			false		247
+c722250b9eac8781	0001287750	instrument_text	class r common units	Class R common units	17	common_equity		units			false		211
+c75aad6cd8a6867c	0001287750	instrument_text	series b units	Series B units	11	equity_unspecified		units			false		205
+c886a1136f308967	0001812554	instrument_text	unsecured facility	Unsecured facility	45	debt_unspecified	unsecured	other			false	category loan (a loan facility in the C2 definition)	520
+c93fcfbcd5fd1cd9	0001803498	heading	investments-controlled/affiliated(excludinginvestmentsinjointventures	Investments - controlled/affiliated (excluding investments in joint ventures	4						true		227
+cb155ddac3ec6854	0001837532	instrument_text	secured debt - corporate bond	Secured Debt - Corporate Bond	2	debt_security	secured_unspecified	bond_or_note			false		148
+cb7bf8b8b44ed88d	0001812554	instrument_text	senior a preferred stock	Senior A Preferred Stock	8	preferred_equity		shares			false		242
+cd0a1d6c2645d45d	0001812554	instrument_text	series a preferred units	Series A Preferred Units	26	preferred_equity		units			false		488
+ce7bbca8b6843cd4	0001803498	instrument_text	lp interests	LP Interests	7	equity_unspecified		lp_or_llc_interest			false		377
+ce909f8bfdeeaac7	0001812554	instrument_text	unsecured notes	Unsecured notes	65	debt_security	unsecured	bond_or_note			false		486
+ceb8723b6e38b2c7	0001838126	instrument_text	common units	Common Units	4	common_equity		units			false		312
+cf4d2937afb373be	0001803498	heading	investmentsinjointventures	Investments in Joint Ventures	24	fund_interest			fund_vehicle		false		149
+cf5b27d08c29a207	0001812554	instrument_text	series d preferred stock	Series D Preferred Stock	12	preferred_equity		shares			false		239
+cf65f73658b61532	0001812554	heading	non-controlled/affiliated-debtcommitments	Non-controlled/affiliated - debt commitments	12	debt_unspecified					false		247
+d09988e752576d6c	0001838126	heading	othersecureddebt-non-controlled/non-affiliated	Other Secured Debt - Non-Controlled/Non-Affiliated	1	debt_unspecified	other_secured				false		152
+d10e3a384f65920c	0001287750	instrument_text	class a1 units	Class A1 units	7	equity_unspecified		units			false		144
+d1ac693d8c87d5f2	0001812554	heading	non-controlled/affiliated-equitycommitments	Non-controlled/affiliated - equity commitments	3	equity_unspecified					false		190
+d2110cd9ad5ace1d	0001803498	heading	firstlien	First Lien	810	debt_unspecified	first_lien				false		112
+d333ee02e4c8851b	0001287750	instrument_text	warrant to purchase class c common stock	Warrant to purchase class C common stock	1	warrant		warrant			false		186
+d3d2f1673adb039b	0001803498	instrument_text	common equity class a units	Common Equity Class A Units	3	common_equity		units			false		219
+d4c6de6e4959a67a	0001803498	instrument_text	senior preferred interests	Senior Preferred Interests	8	preferred_equity		lp_or_llc_interest			false		436
+d57d3574ec337c7c	0001287750	instrument_text	class a limited partnership interests	Class A limited partnership interests	6	equity_unspecified		lp_or_llc_interest			false		180
+d5e74c3fb51cf07a	0001803498	heading	firstliendebt-non-controlled/affiliated	First Lien Debt - non-controlled/affiliated	14	debt_unspecified	first_lien				false		145
+d6725a97efcfbb78	0001812554	instrument_text	class a interest	Class A Interest	10	equity_unspecified		lp_or_llc_interest			false		246
+d6901adf3e656529	0001838126	instrument_text	llc interest	LLC Interest	13	equity_unspecified		lp_or_llc_interest			false		453
+d6cac53a64097177	0001837532	heading	algcxfundviii	AL GCX Fund VIII	4						true	issuer_kind fund_vehicle (a brand named Fund may be a fund vehicle)	160
+d7015d8c2eb17088	0001803498	instrument_text	class dr4	Class DR4	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+d712fce281d5e71f	0001838126	heading	investmentsinjointventures	Investments in Joint Ventures	11	fund_interest			fund_vehicle		false		150
+d75b86a2f53485a8	0001838126	instrument_text	common stock	Common Stock	6	common_equity		shares			false		411
+d7f5f3ca8e6025bb	0001287750	instrument_text	class a common interests	Class A common interests	3	common_equity		lp_or_llc_interest			false		169
+d836ed3cdc7d13c2	0001287750	instrument_text	warrant to purchase units of class a common units	Warrant to purchase units of Class A common units	19	warrant		warrant			false		199
+d98a03c08b878938	0001803498	instrument_text	class e2r	Class E2R	23			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+d9960902150d42f9	0001803498	instrument_text	preferred shares	Preferred Shares	40	preferred_equity		shares			false		439
+dad94dd8bdcba9a2	0001287750	instrument_text	class a membership units	Class A membership units	34	equity_unspecified		units			false		237
+daed75c5d8391573	0001287750	instrument_text	series a-2preferred shares	Series A-2preferred shares	1	preferred_equity		shares			false		161
+dbe85fdd8842692a	0001287750	instrument_text	warrant to purchase units of series c preferred stock	Warrant to purchase units of Series C preferred stock	4	warrant		warrant			false		186
+dc67abff0526de8b	0001838126	heading	firstliendebt	First Lien Debt	7621	debt_unspecified	first_lien				false		117
+dd30f49d126b9e70	0001803498	instrument_text	class a preferred units	Class A Preferred Units	2	preferred_equity		units			false		262
+dd84c15a526097c4	0001837532	instrument_text	preferred equity - equity unit	Preferred Equity - Equity Unit	13	preferred_equity		units			false		236
+dde06f4552731533	0001812554	heading	non-controlled/affiliated-revolvingdebtcommitments	Non-controlled/affiliated - revolving debt commitments	1	debt_unspecified		revolver			false		203
+de2c9fd437c708a9	0001287750	instrument_text	class a preferred units	Class A preferred units	183	preferred_equity		units			false		247
+de3c1cf8fed7a493	0001287750	instrument_text	warrant to purchase shares of series d-2 preferred stock	Warrant to purchase shares of Series D-2 preferred stock	14	warrant		warrant			false		247
+de9fb77472267083	0001812554	instrument_text	class a preferred units	Class A Preferred Units	7	preferred_equity		units			false		244
+df40dcc8dbcd4e46	0001287750	instrument_text	series a convertible perpetual preferred stock	Series A convertible perpetual preferred stock	8	preferred_equity		shares			false		227
+df4629cc806868b8	0001803498	instrument_text	class additional b common units	Class Additional B Common Units	8	common_equity		units			false		485
+dfdd6911caf8d514	0001287750	instrument_text	class b units	Class B units	114	equity_unspecified		units			false		248
+e0469b128d7794cf	0001287750	instrument_text	series e preferred stock	Series E preferred stock	14	preferred_equity		shares			false		259
+e0a60b1e78e69086	0001803498	heading	firstliendebt-controlled/affiliated	First Lien Debt - controlled/affiliated	75	debt_unspecified	first_lien				false		141
+e1162ee9b63175e1	0001812554	instrument_text	first lien senior secured multi-draw term loan	First lien senior secured multi-draw term loan	2	loan	first_lien	delayed_draw			false		269
+e2b0a5c15489eb41	0001803498	heading	investments-controlled/affiliated(excludinginvestmentsinjointventures)	Investments - controlled/affiliated (excluding Investments in Joint Ventures)	4						true		228
+e39b88ed762fed6b	0001812554	instrument_text	preferred stock	Preferred Stock	14	preferred_equity		shares			false		352
+e39ca47b9f7ade49	0001287750	instrument_text	subordinated notes	Subordinated notes	7	debt_security	subordinated	bond_or_note			false		161
+e4ec25fe2d451fd2	0001287750	instrument_text	class e units	Class E units	5	equity_unspecified		units			false		144
+e65aec7c0472ee65	0001803498	instrument_text	class a-7 common units	Class A-7 Common Units	4	common_equity		units			false		449
+e6c9882b8aa977c9	0001287750	instrument_text	warrant to purchase units of class a units	Warrant to purchase units of Class A units	16	warrant		warrant			false		211
+e6e5dafecbf5a358	0001837532	instrument_text	first lien secured debt - delayed draw	First Lien Secured Debt - Delayed Draw	1295	debt_unspecified	first_lien	delayed_draw			false		247
+e765755393735542	0001287750	instrument_text	class a ordinary shares	Class A ordinary shares	2	common_equity		shares			false		185
+e78ae8eaeeb5f384	0001287750	instrument_text	warrant to purchase units of series d-2 preferred stock	Warrant to purchase units of series D-2 preferred stock	1	warrant		warrant			false		189
+e7d37a233779a8ad	0001812554	instrument_text	extended series c warrants	Extended Series C Warrants	15	warrant		warrant			false		253
+e7d623742ad9ee04	0001287750	instrument_text	preferred units	Preferred units	249	preferred_equity		units			false		243
+e85a845cf78a8283	0001837532	instrument_text	first lien secured debt - corporate bond	First Lien Secured Debt - Corporate Bond	192	debt_security	first_lien	bond_or_note			false		254
+e865976a2d56c224	0001838126	instrument_text	class b	Class B	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		440
+ea75b066906956d3	0001803498	instrument_text	a-1 units	A-1 Units	4	equity_unspecified		units			false		316
+ec0fe7cdf5d224d0	0001838126	instrument_text	class er2	Class ER2	4			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		442
+ec6a780584dcf9f6	0001287750	instrument_text	warrant to purchase shares of series 1 preferred stock	Warrant to purchase shares of Series 1 preferred stock	8	warrant		warrant			false		231
+ece63ae94e8e94d9	0001287750	instrument_text	limited partnership class a-1 units	Limited partnership class A-1 units	14	equity_unspecified		units			false		242
+ed08f38959fac59f	0001287750	instrument_text	series c-2 preferred shares	Series C-2 preferred shares	17	preferred_equity		shares			false		218
+ed661c3c0a44e470	0001838126	heading	secondliendebt-non-controlled/affiliated	Second Lien Debt - Non-Controlled/Affiliated	3	debt_unspecified	second_lien				false		146
+ed99257a8690579a	0001287750	instrument_text	class b redeemable shares	Class B redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+ed9c3ccef6f2cad7	0001803498	instrument_text	class l common units	Class L Common Units	16	common_equity		units			false		384
+ee9002749cdfe2e9	0001803498	instrument_text	series a preferred units	Series A Preferred Units	23	preferred_equity		units			false		510
+ee9ab8ad03a4545e	0001287750	instrument_text	class g redeemable shares	Class G redeemable shares	14	equity_unspecified		shares			false	category preferred_equity (redeemable shares often carry a preference)	260
+ee9f72ec1ae8df23	0001838126	heading	investmentsinjointventures-controlled/affiliated	Investments in Joint Ventures - Controlled/Affiliated	2	fund_interest			fund_vehicle		false		155
+eee05efb9bff560f	0001287750	instrument_text	common units	Common units	524	common_equity		units			false		263
+efa77f17a4d4fd3e	0001812554	heading	non-controlled/non-affiliated-delayeddrawdebtcommitments	Non-controlled/non-affiliated - delayed draw debt commitments	331	debt_unspecified		delayed_draw			false		322
+efc597dedd4841de	0001812554	instrument_text	first lien senior secured gbp delayed draw term loan	First lien senior secured GBP delayed draw term loan	7	loan	first_lien	delayed_draw			false		351
+f0c4c205a254b3fe	0001812554	instrument_text	limited partner interest	Limited Partner Interest	10	equity_unspecified		lp_or_llc_interest			false		487
+f137b95a2f9fd2c9	0001287750	instrument_text	class b interest	Class B Interest	7	equity_unspecified		lp_or_llc_interest			false		161
+f250c12ddcdfe3c6	0001812554	instrument_text	first lien senior secured eur revolving loan	First lien senior secured EUR revolving loan	15	loan	first_lien	revolver			false		486
+f25ebdceffb6d11b	0001838126	heading	firstliendebt-non-controlled/affiliated	First Lien Debt - Non-Controlled/Affiliated	4	debt_unspecified	first_lien				false		145
+f310f3e3c708675d	0001812554	heading	non-controlled/non-affiliated-equitycommitments	Non-controlled/non-affiliated - equity commitments	17	equity_unspecified					false		266
+f331bfd7c82e5774	0001287750	instrument_text	series a-1 preferred stock	Series A-1 preferred stock	17	preferred_equity		shares			false		221
+f3a325523a35d4dc	0001803498	instrument_text	class er	Class ER	197			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		257
+f3d0690538b53624	0001803498	instrument_text	series a-1 preferred shares	Series A-1 Preferred Shares	17	preferred_equity		shares			false		473
+f5d438a15c00184c	0001287750	instrument_text	warrant to purchase class c interests	Warrant to purchase Class C interests	1	warrant		warrant			false		168
+f61e0490f097b903	0001287750	instrument_text	class a shares	Class A shares	17	equity_unspecified		shares			false		205
+f6a5c507418a886a	0001803498	heading	equityandother	Equity and other	659	equity_unspecified					false		229
+f71cfbd37ff90cf5	0001287750	instrument_text	first lien senior secured loans	First lien senior secured Loans	2	loan	first_lien				false		166
+f82a47869bbb9401	0001803498	heading	firstliendebt-controlled/affiliated(excludinginvestmentsinjointventures)	First Lien Debt - controlled/affiliated (excluding Investments in Joint Ventures)	10	debt_unspecified	first_lien				false		183
+f83712892d31aefa	0001812554	instrument_text	first lien senior secured delayed draw term loan b	First lien senior secured delayed draw term loan B	4	loan	first_lien	delayed_draw			false		212
+f907d378dcb57583	0001287750	instrument_text	preferred stock	Preferred stock	79	preferred_equity		shares			false		239
+f9bcde27ef653f65	0001803498	instrument_text	class er2	Class ER2	54			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		258
+fa500e99c7ebfe22	0001838126	instrument_text	class b common units	Class B Common Units	1	common_equity		units			false		231
+fa5343875c65e561	0001838126	heading	equityinvestments	Equity Investments	288	equity_unspecified					false		226
+faada3df748281f9	0001803498	instrument_text	class dr	Class DR	9			clo_tranche		structured_debt|structured_equity|structured_unspecified	false		257
+fab7bd26cce62389	0001287750	instrument_text	class b common units	Class B common units	100	common_equity		units			false		258
+faf2eab9ffdfcb40	0001287750	instrument_text	common member units	Common member units	17	common_equity		units			false		226
+fb209b337d2c9c1e	0001803498	instrument_text	a-7 units	A-7 Units	2	equity_unspecified		units			false		314
+fb733982d0f4dc6f	0001838126	instrument_text	subordinated note	Subordinated Note	4			bond_or_note		structured_debt|structured_equity|structured_unspecified	false	category debt_security, lien subordinated (the cell as printed, C2 section 5)	450
+fc02a9b06991b469	0001287750	instrument_text	class a common interest	Class A common interest	32	common_equity		lp_or_llc_interest			false		214
+fdc61dcc600575a9	0001803498	instrument_text	common stock	Common Stock	11	common_equity		shares			false		391
+fe36d6a61237b27e	0001812554	instrument_text	first lien senior secured multi-currency revolving loan	First lien senior secured multi-currency revolving loan	13	loan	first_lien	revolver			false		489
+fe5beca379d0feef	0001287750	instrument_text	junior preferred stock	Junior preferred stock	9	preferred_equity		shares			false		172
+feb568cfc0c86e74	0001837532	instrument_text	preferred equity - cumulative preferred	Preferred Equity - Cumulative Preferred	10	preferred_equity					false		246
+ff0830cd37aa18f8	0001287750	instrument_text	class a common units	Class A common units	291	common_equity		units			false		264
+ffdbb22002f1b168	0001812554	instrument_text	first lien senior secured aud term loan	First lien senior secured AUD term loan	9	loan	first_lien	term_loan			false		410

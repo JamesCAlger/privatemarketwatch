@@ -39,6 +39,12 @@ def name_main():
     print("units %d, by verdict %s; accepted_by_check still need the owner's acceptance (once per fund and format)" % (len(rows), dict(counts)))
 
 
+if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "class":
+    # text slice C task C7: the class reader's evaluation (standard library only; see evaluate_class_reader.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from evaluate_class_reader import class_main
+    sys.exit(class_main(run))
+
 if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "name":
     name_main()
     sys.exit(0)

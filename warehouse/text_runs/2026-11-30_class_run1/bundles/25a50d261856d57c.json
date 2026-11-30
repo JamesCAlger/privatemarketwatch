@@ -1,0 +1,16 @@
+{
+ "heading_paths": [
+  {
+   "path": "Insurance"
+  },
+  {
+   "path": "Consumer Services"
+  },
+  {
+   "path": "Financial Services"
+  }
+ ],
+ "more_paths": 3,
+ "source_kind": "instrument_cell",
+ "text": "Series A preferred units"
+}
