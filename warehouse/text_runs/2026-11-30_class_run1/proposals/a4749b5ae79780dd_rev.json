@@ -1,0 +1,13 @@
+{
+ "category": "structured_debt",
+ "lien": "not_stated",
+ "instrument_type": "clo_tranche",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading path says 'Structured Finance Obligations - Debt Instruments', so the bare 'Class E' is a debt tranche of a securitisation; no lien or issuer kind is printed."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'A-1 Units' and the headings say 'Equity', so it is equity in units, but neither says common or preferred; no lien or issuer kind is stated."
+}

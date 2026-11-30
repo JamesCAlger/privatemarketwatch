@@ -1,0 +1,13 @@
+{
+ "category": "structured_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "clo_tranche",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints only 'Class C', and the headings say Structured Finance without stating debt or equity, so it is a securitisation tranche of unspecified type with no lien or issuer kind stated."
+}

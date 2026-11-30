@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Junior preferred stock', which states preferred stock (shares); 'junior' describes ranking among preferred and does not state a debt lien, and the heading is only an industry."
+}

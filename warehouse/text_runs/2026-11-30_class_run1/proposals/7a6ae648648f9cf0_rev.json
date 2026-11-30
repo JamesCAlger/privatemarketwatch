@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Investment Funds and Vehicles' groups positions as interests in funds or vehicles, but it states no lien or specific instrument form, since the cells under it vary (partnership interest, preferred shares, common stock)."
+}

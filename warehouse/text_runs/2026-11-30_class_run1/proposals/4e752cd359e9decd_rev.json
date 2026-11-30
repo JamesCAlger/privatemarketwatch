@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Common Equity - Stock', which states common stock (shares); it gives no lien, and the headings are industry or company names that do not describe a fund issuer."
+}

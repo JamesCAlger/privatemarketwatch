@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Senior preferred units', which states preferred units; 'senior' describes the preferred ranking and is not a debt lien, and the industry headings state no category, lien or issuer kind."
+}

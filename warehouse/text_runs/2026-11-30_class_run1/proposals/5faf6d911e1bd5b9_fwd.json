@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'Public Partnerships' names only an issuer group, and the cells under it differ in category, lien and form, so the heading states none of the four fields."
+}

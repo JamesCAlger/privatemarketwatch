@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "second_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Second Lien Secured Debt', which states a debt class and a second lien but no loan, note or other form, and the heading is only an industry."
+}

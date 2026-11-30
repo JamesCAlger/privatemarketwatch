@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'A-2 Common Units', which states common units; no lien or issuer kind is printed in the cell or the headings."
+}

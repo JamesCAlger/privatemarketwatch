@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Senior Preferred Interests', which names a preferred interest; 'Senior' refers to the preferred ranking and is not a lien, and no fund or vehicle issuer is named."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Preferred Equity - Preferred Stocks', which states preferred equity in the form of stock; it gives no lien, and the heading paths are industry or company names that state no issuer kind."
+}

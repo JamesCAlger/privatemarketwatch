@@ -1,0 +1,13 @@
+{
+ "category": "common_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Common Stock', which states common equity in the form of shares; one path mentions 'First Lien Debt' but the headings above it say 'Equity Investments', so no lien applies to this equity, and no issuer kind is printed."
+}

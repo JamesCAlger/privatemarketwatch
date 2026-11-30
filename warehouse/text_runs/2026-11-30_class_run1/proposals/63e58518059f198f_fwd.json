@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints only 'Premier Class', a share class name with no stated form; the headings mix 'Cash and Cash Equivalents' with 'Equity', so the category cannot be set, and no lien or issuer kind is stated."
+}

@@ -47,6 +47,24 @@
       },
       "valid_from": "2026-01-01",
       "evidence": "Fixture (text slice L task L10): the schedule prints the company in the Industry/Company column (empty on a later line of the same company, carried from the row above that has facts; a heading row gives nothing) and the instrument in Investment type. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "first lien secured debt - term loan", "text_printed": "First Lien Secured Debt - Term Loan", "category": "loan", "lien": "first_lien", "instrument_type": "term_loan", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3): a class_text rule. 'First Lien Secured Debt - Revolver' is left with no rule on purpose: it is the fixture's one unmapped text (ceiling 1 for this fund in run_fixture_build.py). Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {"source": "heading", "text": "zephyr", "text_printed": "Zephyr", "category": "debt_unspecified", "lien": "first_lien", "instrument_type": "revolver", "issuer_kind": "fund_vehicle", "under_category": [], "states_no_class": false, "unsure_other": "", "note": "Fixture only: a heading that states a parent category, a lien, a type and the issuer kind."},
+      "evidence": "Fixture (text slice C task C4): a heading rule, so that the class read has a refined category (cell loan under heading debt_unspecified), an agreeing lien and a differing type (cell term_loan, heading revolver) on c-2 and c-3, and a heading-only value on c-4 (its cell has no rule). Task C12: it also states issuer_kind fund_vehicle, so the three positions take their issuer kind from the page (int_class_position.issuer_kind_from page). Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text",
+      "action": "class_text",
+      "parameter": {"source": "heading", "text": "software", "text_printed": "Software", "category": "equity_unspecified", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": false, "unsure_other": "", "note": "Fixture only: the industry heading is given a category so that a farther heading conflicts with the nearer Zephyr."},
+      "evidence": "Fixture (text slice C task C12): Software is printed above Zephyr. Its category (equity) conflicts with Zephyr's (debt), so it is a superseded section heading (controller ruling 18): it gives no field and each of c-2, c-3 and c-4 holds one superseded_section_heading row (one finding). Invented; not accepted by a check."
     }
   ]
 }

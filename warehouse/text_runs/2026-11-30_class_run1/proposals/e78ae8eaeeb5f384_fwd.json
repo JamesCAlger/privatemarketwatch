@@ -1,0 +1,13 @@
+{
+ "category": "warrant",
+ "lien": "not_stated",
+ "instrument_type": "warrant",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Warrant to purchase units of series D-2 preferred stock', which states a warrant; it gives no lien or issuer kind, and the heading 'Health Care Services' is only an industry."
+}

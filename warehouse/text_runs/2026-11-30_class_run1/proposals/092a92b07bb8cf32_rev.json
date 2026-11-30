@@ -1,0 +1,13 @@
+{
+ "category": "structured_debt",
+ "lien": "not_stated",
+ "instrument_type": "clo_tranche",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading path says 'Structured Finance Obligations - Debt Instruments' and the cell prints only a class letter 'Class E1R2', so it is a debt tranche; no lien or issuer kind is stated."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "low",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell says 'Preferred Equity - Cumulative Preferred', which states preferred equity but gives no lien, no explicit form such as shares or units, and no issuer kind; the headings are industries or company names only."
+}

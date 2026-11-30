@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "unsecured",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Unsecured Debt - Convertible Bond', which states a bond that is unsecured; the headings are only industries and state nothing about issuer kind."
+}

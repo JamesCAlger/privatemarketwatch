@@ -1,0 +1,13 @@
+{
+ "category": "fund_interest",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading says 'Joint Ventures', which names a joint venture as the investment vehicle, but it states no lien or instrument form."
+}

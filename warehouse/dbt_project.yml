@@ -230,9 +230,9 @@ vars:
       '0001837532': 0
       '0001838126': 0
   # Text slice L task L7: the hard constraints N1 to N3 on names, failures over all quarters (tests/int_text_name_constraint_n1.sql, _n2, _n3: plain tests since task L10, so they run in the CI fixture too).
-  # Each warns above its ceiling and never fails the build (ruling 28: the owner decides whether it blocks). Measured 0 each (controller ruling 4: these do not block in this slice).
+  # Since text slice C task C1 each is severity error above its ceiling (0) and blocks the build (owner 2026-11-28, item 5); before that it warned. Measured 0 each.
   # A ceiling above zero needs a reason written here.
-  # Final fix wave (ruling 35): ONE test per hard constraint, each warn with ceiling 0: N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
+  # Final fix wave (ruling 35): ONE test per hard constraint, each error above ceiling 0 (since text slice C task C1): N1 tests/int_text_name_constraint_n1.sql (0 of 177,182
   # labels), N2 tests/int_name_corrected_n2.sql on the published basis after corrections (0 of 63,785 positions; it replaces the two page-basis N2
   # tests), N3 tests/int_text_name_constraint_n3.sql (0 of 63,724 positions with a page issuer or instrument, 1 not applicable). The duplicates
   # int_label_part_rebuild (it errored: severity error above baseline_max 0), int_text_name_issuer_every_position and int_page_name_carry_source
@@ -251,6 +251,167 @@ vars:
   name_no_page_row_max:
     '0001287750': 0
     '0001837532': 0
+  # Text slice C task C3 (2026-11-29): the class vocabulary ceilings, keyed by cik; a fund with no key has ceiling 0.
+  # class_text_unmapped_max: published texts with no class_text rule in force, or with overlapping rules
+  #   (tests/class_text_unmapped_fund_ceiling.sql). Measured after the C3 mapping: 0 in all five funds.
+  # class_text_dead_max: rules that match no published text in their dates (tests/class_text_dead_rule.sql). Measured 0.
+  # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
+  class_text_unmapped_max: {}
+  class_text_dead_max: {}
+  class_text_screen_max: {}
+  # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,
+  # q_c4_4_status_by_fund_field.sql, q_c4_7_no_value.sql and q_c4_8_rollup_status.sql. A missing key has ceiling 0.
+  # class_no_category_max (error, tests/int_class_position_has_category.sql): positions published after corrections with no category.
+  #   Fix round 1 (ruling 16): 0 in every fund; the 9 positions whose page prints no instrument text take the label's category.
+  # class_held_max (warn, tests/int_text_class_held_fund_ceiling.sql): held rows per constraint and fund. Every one is a finding for the
+  #   owner; the numbers are what the read gives today, not a pass mark. cash_text_differs and lien_without_debt are 0 everywhere
+  #   (fix round 1: the 323 lien_without_debt rows came from superseded section headings, ruling 18). superseded_section_heading is
+  #   page layout (slice P limit), listed, not a disagreement. label_contradicts_page: labels the ruling 16 guard blocked.
+  # class_no_value_max (warn, tests/int_text_class_no_value_fund_ceiling.sql): read positions with no value, per field and fund. Type is
+  #   empty wherever neither the cell nor a heading nor the label names a form (the rows of the two heading funds with no cell
+  #   instrument; cells that say only "loan"). Lien no_value: a debt category with no lien stated.
+  # class_rollup_incomplete_max (warn): positions whose roll-up is incomplete. Measured 0.
+  class_no_category_max: {}
+  class_held_max:
+    cell_differs_from_heading:
+      '0001803498': 32
+      '0001812554': 135
+      '0001838126': 6
+    heading_conflict:
+      '0001803498': 1
+      '0001838126': 59
+    superseded_section_heading:
+      '0001803498': 327
+      '0001838126': 124
+    label_differs:
+      '0001287750': 54
+      # final fix wave (ruling 49): the Royalty Equity cell now states type other, so its label 'Warrants' is held as a differ (0 -> 1)
+      '0001803498': 1
+      '0001812554': 6
+      '0001837532': 10
+    label_contradicts_page:
+      '0001287750': 10
+    # owner ruling 57 (2026-11-30): the printed lien "subordinated" of the 24 Ares certificates and notes now published as fund_interest (a
+    # category that takes no lien) is held, not lost (0 -> 24)
+    lien_without_debt:
+      '0001287750': 24
+  class_no_value_max:
+    lien:
+      '0001287750': 13
+      '0001812554': 15
+    instrument_type:
+      '0001287750': 11953
+      '0001803498': 13805
+      '0001812554': 5321
+      # owner rulings of 2026-11-30 (HANDOFF ruling 54): "Mortgage Loan (DD)" now gives type delayed_draw (973 -> 968, scripts/text/q_co_12_no_value.sql)
+      '0001837532': 968
+      '0001838126': 8126
+  class_rollup_incomplete_max: {}
+  # Text slice C task C8 (warn, tests/int_text_class_constraint_fund_ceiling.sql): failed class constraints per constraint and fund (read
+  # side, all quarters; scripts/text/q_c8_1b_results.sql). The number is what the class read and the tagged numbers give today, not a pass
+  # mark; each is a flag listed in docs/c8_class_constraint_failures.csv. K1 Blue Owl 2240 and Ares 448: all but 6 have a fair value not
+  # above zero (consistent with unfunded commitment lines, not proven). K4: equity with a tagged principal (D17 and others). K10: cash
+  # rows with a rate or principal (money market funds). K3, K8 and K9 never fail.
+  class_constraint_fail_max:
+    K1:
+      # owner ruling 57 (2026-11-30): 6 Ares "Subordinated notes" with no terms are fund_interest now, K1 (debt) does not test them (448 -> 442)
+      '0001287750': 442
+      '0001812554': 2240
+    K2:
+      '0001838126': 5
+    K4:
+      '0001803498': 24
+      # owner rulings of 2026-11-30 (HANDOFF ruling 56): 9 Blue Owl joint-venture LLC interests with a tagged principal are now fund_interest,
+      # which K4 (equity) does not test; K7 (fund interest: no debt terms) passes on them (128 -> 119, scripts/text/q_co_10_constraint_c9_old_new.sql)
+      '0001812554': 119
+      '0001837532': 8
+      '0001838126': 42
+    K5:
+      # owner ruling 57: the 6 Ares "Subordinated notes" counted in shares are fund_interest now (19 -> 13)
+      '0001287750': 13
+    K6:
+      '0001812554': 2
+    K7:
+      # owner ruling 57: the 17 Ares "Subordinated certificates" (fund_interest now) carry a rate and a spread; an expected consequence of the
+      # ruling, listed, not suppressed (0 -> 17; scripts/text/q_co2_3_constraints_old_new.sql)
+      '0001287750': 17
+    K10:
+      '0001803498': 25
+      '0001837532': 13
+  # Text slice C task C9 (warn, tests/int_class_value_candidate_fund_ceiling.sql): candidate positions per rule key and fund (all quarters;
+  # scripts/text/q_c9_3_counts.sql). Candidates are listed for the owner (docs/c9_*.csv) and applied only once signed (seed
+  # class_value_rule_signed, empty). The number is what the class read and the corrected numbers give today, not a pass mark.
+  class_value_candidate_max:
+    R1a:
+      '0001812554': 31
+      '0001837532': 3
+    R1b:
+      '0001803498': 24
+      '0001812554': 23
+      '0001838126': 5
+    # owner ruling 57 (2026-11-30): 18 Ares fund-vehicle certificates and notes, now fund_interest, enter R1 (R1c 1, R1d 17; nothing applied;
+    # scripts/text/q_co2_4_c9_entered.sql). Emptying them would lose a real principal: see docs/c9_owner_sign_off.md
+    R1c:
+      '0001287750': 1
+      '0001812554': 1
+      '0001838126': 16
+    R1d:
+      '0001287750': 17
+      '0001812554': 73
+      '0001837532': 4
+      '0001838126': 21
+    # fix round 1 (controller ruling 32): positions whose class rests on an unsure vocabulary line or the label take <key>_unsure_basis
+    R1d_unsure_basis:
+      '0001837532': 1
+    R2a_unsure_basis:
+      '0001287750': 13
+    R2a:
+      '0001287750': 291
+      '0001812554': 75
+      '0001837532': 63
+      '0001838126': 62
+    R2b:
+      '0001812554': 215
+      '0001838126': 88
+    R3a:
+      '0001287750': 716
+      '0001812554': 118
+    R3b:
+      '0001287750': 181
+      '0001812554': 15
+      '0001838126': 18
+    R4:
+      '0001803498': 259
+  # Text slice C task C5 (warn, tests/int_text_class_freshness_fund_ceiling.sql): freshness rows per kind and fund (all keys, all
+  # fields; prefix_only rows included). A listing for the owner, not a pass mark: the number is what the page and the label give
+  # today after fix round 1, rulings 23 to 25 (measured with scripts/text/q_c5_6_counts_fund_kind.sql). A rise means a new drift
+  # to read, or a text the read newly splits.
+  class_freshness_max:
+    page_class_changed_label_same:
+      '0001287750': 32
+      '0001803498': 1
+      '0001812554': 5
+      # owner rulings of 2026-11-30 (HANDOFF ruling 53): Apollo revolver and delayed-draw cells are loan, so drifts between them and labels
+      # that say loan, or "Term Loan" cells, close or open: page kind 11 -> 7, label kind 23 -> 21 (scripts/text/q_co_11_freshness_old_new.sql)
+      '0001837532': 7
+      '0001838126': 8
+    label_class_changed_page_same:
+      '0001287750': 51
+      # final fix wave (ruling 49): the Royalty Equity label of 2025-09-30 now gives type other, so the change from the 2025-06-30 label (Warrants) is listed for type too (3 -> 4)
+      '0001803498': 4
+      '0001812554': 5
+      '0001837532': 21
+    page_text_changed_label_same:
+      '0001287750': 131
+      '0001803498': 6
+      '0001812554': 21
+      '0001837532': 8
+    label_text_changed_page_same:
+      '0001287750': 219
+      '0001803498': 9
+      '0001812554': 8
+      '0001837532': 92
+      '0001838126': 1
   # Text slice L task L2 fix round 1: labels where a label_split rule's cut differs from the cut of the production pattern it
   # was restated from (tests/label_split_old_new_cut.sql), by reason, over every context a fund rule reads; measured with
   # scripts/text/q_l2f_old_new_reason.sql. Keyed by cik, then reason (fix round 2: per fund, not totals); a reason with no key
@@ -324,6 +485,61 @@ vars:
   # L11 A4 (2026-11-29): the Apollo rate_text rule starts the rate text at a rate token as well as at "Interest Rate", so 170 label instruments lose their rate
   # text. For 14 of them production's instrument equals the label's instrument followed by the rate text, so the cause moves from production_keeps_label to
   # production_instrument_keeps_rate_text: Apollo instrument production_instrument_keeps_rate_text 6823 -> 6837, production_keeps_label 17 -> 3.
+  # Text slice C task C11 (2026-11-30): the rows of cmp_class per fund, field and cause of the closed list, plus not_in_production (positions not
+  # compared), zero included, measured on the build of 2026-11-30 (scripts/text/q_c11_8_ceiling_yaml.sql). Read by the generic tests
+  # baseline_cmp_class_above and baseline_cmp_class_moved (above an error, moved a warning, fix round 1) and by pytests/test_cmp_class.py (every key present; the
+  # not_yet_explained numbers equal the rows of docs/c11_not_yet_explained.csv, each row named there). Fix round 1 (rulings 38, 39): new cause rollup_drops_lien_for_fund_vehicle, two causes renamed.
+  # Final fix wave (ruling 46): old_wrong renamed page_sources_agree_production_differs; equity_against_fund_issuer_kind also takes asset_category
+  # rows where production says FUND and this layer equity (production's word list), so Blue Owl asset_category moves 2 rows: old_wrong 3 -> 1,
+  # equity_against_fund_issuer_kind 82 -> 84.
+  # Owner rulings of 2026-11-30 (HANDOFF rulings 54, 56; scripts/text/q_co_8_cmp_class_cause_totals.sql): the fund-vehicle step publishes
+  # fund_interest (FUND) for 263 equity positions on a page-stated fund vehicle. asset_category: Ares fund_vehicle_equity_keeps_equity_category
+  # 115 -> 0, production_follows_label 3 -> 56, class_from_label_only 0 -> 7; BCRED production_follows_label 0 -> 31; Blue Owl
+  # fund_vehicle_equity_keeps_equity_category 14 -> 0, production_follows_label 0 -> 11 (production holds EQUITY_COMMON or EQUITY_PREFERRED
+  # there, from the label's words). Apollo instrument_type production_type_empty 0 -> 4: "(DD)" is delayed draw (ruling 54) and production
+  # holds no type on those rows. Ruling 53 (revolvers and delayed draws are loans) moves no cmp_class row: debt_unspecified and loan both roll up
+  # to LOAN.
+  # Owner ruling 57 of 2026-11-30 (scripts/text/q_co2_2_counts_old_new.sql): the 24 Ares subordinated certificates and notes of a fund vehicle are
+  # fund_interest. Ares asset_category production_follows_label 56 -> 79; asset_class and index_classification fund_vehicle_from_page 7 -> 0 and
+  # 23 -> 0, rollup_undecided 191 -> 214; lien_position rollup_drops_lien_for_fund_vehicle 16 -> 0 and not_yet_explained 0 -> 16: production holds
+  # Unsecured, this layer no lien (fund_interest takes none; the printed lien is held as lien_without_debt), and no cause of the closed list
+  # describes that. Listed in docs/c11_not_yet_explained.csv, not given a cause (no cause tuned to hide a new difference).
+  cmp_class_max:
+    '0001287750':
+      asset_category: {class_from_label_only: 7, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 162, equity_common_against_preferred_rollup: 101, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 16, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 79, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 16, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 28, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 29, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 1, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 1, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 19, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 113, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 14, production_real_estate: 62, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 214, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 7, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 165, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 92, not_in_production: 1422, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 165, equity_common_against_preferred_rollup: 101, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 14, production_real_estate: 14, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 214, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+    '0001803498':
+      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 13, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 31, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 223, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 1, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 1174, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 8, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 3, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 44, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+    '0001812554':
+      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 84, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 0, page_sources_agree_production_differs: 1, page_sources_differ: 0, production_corrected: 0, production_follows_label: 11, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 1, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 17, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 2, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 11, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 0, page_sources_agree_production_differs: 1, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 1, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 25, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 91, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 11, not_in_production: 808, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 91, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 0, page_sources_agree_production_differs: 1, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 1, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 25, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+    '0001837532':
+      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 8, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 1, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 2, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 4, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 1, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 8, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 8, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 786, not_yet_explained: 1, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+    '0001838126':
+      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 4, equity_common_against_preferred_rollup: 20, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 5, not_in_production: 0, not_yet_explained: 7, page_sources_agree_production_differs: 2, page_sources_differ: 6, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 4, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 15, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 1, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 11, page_sources_agree_production_differs: 2, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 14, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 11, structured_credit_mapping: 65, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 4, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 5, not_in_production: 0, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 6, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 4, equity_common_against_preferred_rollup: 20, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 11, page_sources_agree_production_differs: 2, page_sources_differ: 0, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 11, structured_credit_mapping: 65, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -886,9 +1102,21 @@ vars:
   # (+78: 37 issuer, 41 instrument), rejected|target_not_position 0 -> 2 (two Ares instrument corrections on contexts that are
   # not positions after corrections), deferred|field_not_held 2,339 -> 1,710 (-629, all the name corrections), and the new
   # pair applied|instrument_withheld 0 (a correction on an instrument the read withholds: none today). 549 + 78 + 2 = 629.
+  # Text slice C task C10 (2026-11-29): the 232 class corrections (seed correction_field step class) are decided against the roll-up of the
+  # class read (int_correction_class; scripts/text/q_c10_9_ceilings.sql, baseline_text_class_2026-11-29.md section C10):
+  # deferred|field_not_held 1,710 -> 1,478 (-232), no_op|reproduced_by_read 549 -> 772 (+223), no_op|already_absent 9 -> 11 (+2: two
+  # withdrawals of an instrument type the roll-up holds empty), applied| 1,765 -> 1,765 (the one applied class correction has a reason),
+  # applied|class_basis_label_only 0 -> 1, no_op|target_not_published 0 -> 6 (a position that is not published: JV schedule rows; fix round 1, ruling 35: no_op, not rejected).
+  # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
+  # applied|class_basis_unsure_rule.
   correction_outcome_max:
     "applied|": 1765
     "applied|instrument_withheld": 0
+    "applied|rollup_undecided": 0
+    "applied|read_has_no_value": 0
+    "applied|class_basis_label_only": 1
+    "applied|class_basis_unsure_rule": 0
+    "no_op|target_not_published": 6
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -897,11 +1125,11 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 549
+    "no_op|reproduced_by_read": 772
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
-    "no_op|already_absent": 9
+    "no_op|already_absent": 11
     "rejected|target_not_found": 0
     "rejected|bridge_ambiguous": 1
     "rejected|target_not_position": 2
@@ -914,7 +1142,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 1710
+    "deferred|field_not_held": 1478
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -968,6 +1196,64 @@ vars:
         '0001812554': {"no_op|reproduced_by_read": 34}
         '0001837532': {"applied|": 1, "no_op|reproduced_by_read": 50}
         '0001838126': {"no_op|reproduced_by_read": 7}
+  # Text slice C task C10 (2026-11-29): the outcomes of the 232 class corrections by field, store, fund and outcome|reason
+  # (tests/baseline_int_correction_class_outcomes.sql; query scripts/text/q_c10_7_outcomes.sql). A combination with no entry has ceiling 0.
+  # asset_category 53 = reproduced 51 + not published 2; asset_class 22 = 20 + 2; exposure_type 18 = 18; index_classification 40 = 38 + 2;
+  # instrument_type 64 = reproduced 61 + absent 2 + applied 1; issuer_category 31 = 31; lien_position 4 = 4. The 6 not published (no_op target_not_published, ruling 35) are one fund's
+  # JV schedule rows (not published positions). The one applied: an instrument type withdrawn where the read has a type from the label only.
+  class_correction_outcome_max:
+    asset_category:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 10}
+        '0001803498': {"no_op|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 9}
+        '0001838126': {"no_op|reproduced_by_read": 3}
+      row_corrections_by_context:
+        '0001803498': {"no_op|reproduced_by_read": 3}
+        '0001838126': {"no_op|reproduced_by_read": 18}
+    asset_class:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 7}
+        '0001803498': {"no_op|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 5}
+    exposure_type:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001812554': {"no_op|reproduced_by_read": 5}
+      row_corrections_by_context:
+        '0001838126': {"no_op|reproduced_by_read": 5}
+    index_classification:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 10}
+        '0001803498': {"no_op|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 14}
+        '0001838126': {"no_op|reproduced_by_read": 3}
+      row_corrections_by_context:
+        '0001803498': {"no_op|reproduced_by_read": 3}
+    instrument_type:
+      row_corrections_by_context:
+        '0001837532': {"applied|class_basis_label_only": 1, "no_op|already_absent": 2, "no_op|reproduced_by_read": 61}
+    issuer_category:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001812554': {"no_op|reproduced_by_read": 5}
+      row_corrections_by_context:
+        '0001838126': {"no_op|reproduced_by_read": 18}
+    lien_position:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 4}
+  # C10: the issuer-kind corrections applied to the roll-up (positions whose issuer kind a correction set): 0 today, all 31 issuer_category
+  # corrections say CORPORATE and agree with the read's company. A rise is a first applied issuer-kind correction to look at (it moves the
+  # exposure, asset class and index classification of the position).
+  class_issuer_kind_applied_max: 0
   label_relabels_applied: 202
   label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67

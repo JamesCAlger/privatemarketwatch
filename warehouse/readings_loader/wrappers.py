@@ -1,5 +1,7 @@
 """One wrapper's reading declarations as rule rows, correction rows and a not-loaded list."""
+import csv
 import json
+import os
 import re
 
 from . import CORRECTION_COLUMNS, RULE_COLUMNS, LoadError, content_id
@@ -404,6 +406,104 @@ def _label_source(cik, key, entry, e):
     return sig, e["valid_from"], e.get("valid_to", "")
 
 
+# Rule kind class_text (loader version 14, text slice C task C3): one printed text of one fund, mapped once to the three class
+# fields. The parameter is an object with exactly these keys:
+#   source           instrument_text (the published instrument text of a position) or heading (a heading text above it)
+#   text             the match key: the printed text normalised as the page models normalise it, case-folded (instrument text:
+#                    lower(name_norm); heading: page_heading_key, which also removes '(continued)', bracketed marks and white
+#                    space). The dbt test class_text_rule_key_matches_printed checks it against text_printed with the same
+#                    macros; this loader does not normalise text (no second definition).
+#   text_printed     one verbatim spelling
+#   category, lien, instrument_type   a value of seed class_category / class_lien / class_type, or "" (the text does not state it)
+#   under_category   a list of class_category values: the rule fires only under a heading of one of them ([] = always). Only an
+#                    instrument_text rule may have one
+#   states_no_class  true for a text deliberately mapped to nothing (the three fields empty, note says why)
+#   unsure_other     "" or the other candidate the mapper weighed (the text is on the owner's unsure list)
+#   note             why, for a non-obvious mapping ("" allowed only where the mapping is plain)
+#   issuer_kind      OPTIONAL key (task C3 fix round 1, controller ruling 11): "" or fund_vehicle. The text states that the issuer
+#                    is a fund, joint venture or vehicle; it is a statement about the issuer, apart from the instrument's category
+#                    (an industry heading "Investment Funds and Vehicles" states fund_vehicle and no category). company is never
+#                    stated by a text: it is the default applied later. A missing key reads as "".
+# A lien needs a category that takes one (class_category.takes_lien); a lien with no category is refused (ruling 10: in these
+# lists only debt takes a lien, and a lien with no category cannot roll up).
+# Two rules of one fund, source and text may not be in force at the same time under overlapping conditions (an empty condition
+# overlaps every condition).
+_CLASS_TEXT_KEYS = {"source", "text", "text_printed", "category", "lien", "instrument_type", "under_category",
+                    "states_no_class", "unsure_other", "note"}
+_CLASS_TEXT_OPTIONAL = {"issuer_kind"}
+_CLASS_ISSUER_KINDS = ("", "fund_vehicle")
+_CLASS_SOURCES = ("instrument_text", "heading")
+# the three global value lists are read from the dbt project's seeds (one definition; the loader runs inside warehouse/)
+_SEEDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "seeds")
+_CLASS_LISTS = None
+
+
+def class_lists():
+    """{'category': {value: takes_lien}, 'lien': {value: False}, 'instrument_type': {value: False}} from the three global seeds."""
+    global _CLASS_LISTS
+    if _CLASS_LISTS is None:
+        out = {}
+        for field, seed in (("category", "class_category"), ("lien", "class_lien"), ("instrument_type", "class_type")):
+            with open(os.path.join(_SEEDS, f"{seed}.csv"), encoding="utf-8", newline="") as fh:
+                out[field] = {r["value"]: (r.get("takes_lien") == "true") for r in csv.DictReader(fh)}
+        _CLASS_LISTS = out
+    return _CLASS_LISTS
+
+
+def _class_text(cik, key, entry, e):
+    """Check one class_text entry (e: its stripped fields). Returns (source, text, under_category, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    if not isinstance(param, dict) or not (_CLASS_TEXT_KEYS <= set(param) <= _CLASS_TEXT_KEYS | _CLASS_TEXT_OPTIONAL):
+        raise LoadError(f"{cik} {key}: class_text parameter must be an object with exactly "
+                        f"{', '.join(sorted(_CLASS_TEXT_KEYS))} (and optionally issuer_kind) in {entry!r}")
+    issuer_kind = param.get("issuer_kind", "")
+    if not isinstance(issuer_kind, str) or issuer_kind not in _CLASS_ISSUER_KINDS:
+        raise LoadError(f"{cik} {key}: class_text issuer_kind must be empty or fund_vehicle in {entry!r}")
+    if e["target"] != "class_text" or e["action"] != "class_text":
+        raise LoadError(f"{cik} {key}: a class_text rule has target and action class_text in {entry!r}")
+    if any(e.get(k) for k in _RULE_SELECTORS):
+        raise LoadError(f"{cik} {key}: a class_text rule has no selector in {entry!r}")
+    if param["source"] not in _CLASS_SOURCES:
+        raise LoadError(f"{cik} {key}: class_text source must be one of {', '.join(_CLASS_SOURCES)} in {entry!r}")
+    for k in ("text", "text_printed"):
+        if not isinstance(param[k], str) or not param[k].strip() or param[k] != param[k].strip():
+            raise LoadError(f"{cik} {key}: class_text {k} must be a non-empty text without outer spaces in {entry!r}")
+    if param["text"] != param["text"].lower():
+        raise LoadError(f"{cik} {key}: class_text text is the case-folded key in {entry!r}")
+    for k in ("unsure_other", "note"):
+        if not isinstance(param[k], str):
+            raise LoadError(f"{cik} {key}: class_text {k} must be a text in {entry!r}")
+    lists = class_lists()
+    for k in ("category", "lien", "instrument_type"):
+        if not isinstance(param[k], str) or (param[k] and param[k] not in lists[k]):
+            raise LoadError(f"{cik} {key}: class_text {k} {param[k]!r} is not a value of its list in {entry!r}")
+    if param["lien"] and not param["category"]:
+        raise LoadError(f"{cik} {key}: class_text lien {param['lien']!r} with no category (ruling 10) in {entry!r}")
+    if param["lien"] and not lists["category"][param["category"]]:
+        raise LoadError(f"{cik} {key}: class_text lien {param['lien']!r} on category {param['category']!r}, which takes no lien")
+    under = param["under_category"]
+    if (not isinstance(under, list) or len(set(under)) != len(under)
+            or any(not isinstance(u, str) or u not in lists["category"] for u in under)):
+        raise LoadError(f"{cik} {key}: class_text under_category must be a list of distinct category values in {entry!r}")
+    if under and param["source"] != "instrument_text":
+        raise LoadError(f"{cik} {key}: only an instrument_text rule may have under_category in {entry!r}")
+    if under != sorted(under):
+        raise LoadError(f"{cik} {key}: class_text under_category must be sorted in {entry!r}")
+    if not isinstance(param["states_no_class"], bool):
+        raise LoadError(f"{cik} {key}: class_text states_no_class must be true or false in {entry!r}")
+    stated = any(param[k] for k in ("category", "lien", "instrument_type")) or bool(issuer_kind)
+    if param["states_no_class"] and (stated or not param["note"].strip() or under):
+        raise LoadError(f"{cik} {key}: a states_no_class rule has no value, no condition and a note in {entry!r}")
+    if not param["states_no_class"] and not stated:
+        raise LoadError(f"{cik} {key}: a class_text rule states a value or is states_no_class in {entry!r}")
+    if e.get("valid_to") and e.get("valid_from") and e["valid_to"] < e["valid_from"]:
+        raise LoadError(f"{cik} {key}: valid_to is before valid_from in {entry!r}")
+    return param["source"], param["text"], under, e.get("valid_from", ""), e.get("valid_to", "")
+
+
 def _reading_rules(cik, entries):
     """(rule rows, example rows) for a wrapper's `reading_rules` list (rules: origin wrapper:reading_rules). Raises
     LoadError on anything unknown. Which actions exist is not checked here: dbt tests every action against
@@ -412,7 +512,7 @@ def _reading_rules(cik, entries):
     key = "reading_rules"
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
-    rules, examples, splits, sources = [], [], [], []
+    rules, examples, splits, sources, classes = [], [], [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -451,6 +551,8 @@ def _reading_rules(cik, entries):
             splits.append(_label_split(cik, key, entry, e, listed))
         if e["action"] == "label_source" or e["target"] == "label_source":
             sources.append(_label_source(cik, key, entry, e))
+        if e["action"] == "class_text" or e["target"] == "class_text":
+            classes.append(_class_text(cik, key, entry, e))
         cols = {col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -471,6 +573,14 @@ def _reading_rules(cik, entries):
             if sig == sig2 and vf <= (vt2 or "9999-12-31") and vf2 <= (vt or "9999-12-31"):
                 raise LoadError(f"{cik} {key}: two label_source rules of table signature {sig!r} overlap in time "
                                 f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two class_text rules of one fund, source and text may not be in force at the same time under overlapping conditions
+    # (an open start or end is unbounded; an empty condition overlaps every condition)
+    for i, (src, text, under, vf, vt) in enumerate(classes):
+        for src2, text2, under2, vf2, vt2 in classes[i + 1:]:
+            if (src, text) == (src2, text2) and (vf or "0000-01-01") <= (vt2 or "9999-12-31") \
+                    and (vf2 or "0000-01-01") <= (vt or "9999-12-31") and (not under or not under2 or set(under) & set(under2)):
+                raise LoadError(f"{cik} {key}: two class_text rules of {src} {text!r} overlap in time and condition "
+                                f"({vf or 'open'}..{vt or 'open'} {under} and {vf2 or 'open'}..{vt2 or 'open'} {under2})")
     return rules, examples
 
 

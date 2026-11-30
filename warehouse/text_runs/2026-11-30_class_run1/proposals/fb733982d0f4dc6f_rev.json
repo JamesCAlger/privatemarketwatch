@@ -1,0 +1,13 @@
+{
+ "category": "structured_unspecified",
+ "lien": "subordinated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Subordinated Note' under Structured Finance headings, which says it is a securitisation investment but does not say a debt or equity tranche, and the cell itself states the note form and subordination."
+}

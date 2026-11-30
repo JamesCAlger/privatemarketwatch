@@ -1,0 +1,16 @@
+{
+ "heading_paths": [
+  {
+   "path": "Capital Goods"
+  },
+  {
+   "path": "Consumer Services"
+  },
+  {
+   "path": "Automobiles and Components"
+  }
+ ],
+ "more_paths": 3,
+ "source_kind": "instrument_cell",
+ "text": "Class A-2 common units"
+}

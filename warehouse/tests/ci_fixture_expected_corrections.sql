@@ -26,6 +26,8 @@
 --               dollar principal is derived from it.
 --   rate        c-3 PIK rate 3.0 (filed 2.0): the rate reading runs again (step reading_input), so the cash leg is
 --               derived again: 9.0 all-in minus 3.0 PIK = 6.0 (was 7.0); the all-in rate stays 9.0.
+--   class       (text slice C task C12) c-31 asset_category EQUITY_COMMON: reproduced by the class read (no_op); c-3 instrument_type
+--               Revolver: applied at step class, reason class_basis_label_only (the read's type came from the label alone).
 --   row_add     the agent rule's position on c-91 (rule 1, not_schedule: an issuer-axis context with a cost only):
 --               fair value 100, principal 100 USD applied (correction_adds_row).
 -- A passing fixture shows the mechanisms run as stated on invented rows; it does not show any correction is right.
@@ -61,6 +63,12 @@ with expected_outcome as (
         , ('agent_investigate_rules', 'c-91', 'issuer_name', 'applied', null, 'text', 'Gamma Inc')
         , ('agent_investigate_rules', 'c-91', 'source', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'source_row_id', 'deferred', 'field_not_held', null, null)
+        -- text slice C task C12: two class corrections, decided at step class against the rolled-up class read
+        -- (tests/ci_fixture_expected_class.sql checks int_class_corrected). c-31's asset category EQUITY_COMMON is what its read
+        -- (equity_unspecified, rolled up) gives: no_op. c-3's type rests on the label alone (label_only term_loan, Term Loan), so the
+        -- correction's Revolver is applied, reason class_basis_label_only.
+        , ('row_corrections_by_context', 'c-31', 'asset_category', 'no_op', 'reproduced_by_read', null, 'EQUITY_COMMON')
+        , ('row_corrections_by_context', 'c-3', 'instrument_type', 'applied', 'class_basis_label_only', 'class', 'Revolver')
     ) v(store, context_id, field, outcome, reason, applied_at_step, value_after)
 )
 

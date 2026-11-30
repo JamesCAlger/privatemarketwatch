@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First lien senior secured Loans', which states loan and first lien; it gives no term, revolver or delayed-draw form, and the heading 'Software and Services' is an industry, not an issuer kind."
+}

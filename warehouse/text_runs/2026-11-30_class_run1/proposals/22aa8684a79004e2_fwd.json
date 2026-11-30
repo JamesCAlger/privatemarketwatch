@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Equity interests', which states equity and an interest but not common or preferred, and neither the cell nor the heading 'Diversified Financials' (an industry) states a lien or a fund issuer."
+}

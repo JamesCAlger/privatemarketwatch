@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "subordinated",
+ "instrument_type": "certificate",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Subordinated certificates', which gives a certificate form and subordinated seniority, and the heading 'Investment Funds and Vehicles' names the issuer as a fund or vehicle."
+}

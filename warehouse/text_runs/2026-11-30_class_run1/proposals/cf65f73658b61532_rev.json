@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading only says 'Non-controlled/affiliated - debt commitments', which names an affiliation status and a general debt grouping but no loan form, lien or issuer kind; those details appear only in the cells below it, not in the heading itself."
+}

@@ -1,0 +1,33 @@
+field,value,rows_measured
+asset_category,LOAN,52492
+asset_category,EQUITY_COMMON,5733
+asset_category,EQUITY_PREFERRED,1933
+asset_category,FUND,475
+asset_category,OTHER,86
+asset_category,CASH,18
+lien_position,First Lien,46355
+lien_position,(empty),11442
+lien_position,Second Lien,1759
+lien_position,Unsecured,1181
+instrument_type,(empty),48170
+instrument_type,Revolver,6345
+instrument_type,Term Loan,3581
+instrument_type,Delayed Draw Term Loan,2641
+asset_class,PRIVATE_CREDIT,50630
+asset_class,PRIVATE_EQUITY,7940
+asset_class,STRUCTURED_CREDIT,1910
+asset_class,OTHER,157
+asset_class,REAL_ESTATE,82
+asset_class,CASH,18
+exposure_type,DIRECT,60227
+exposure_type,FUND,492
+exposure_type,LIQUID,18
+index_classification,DIRECT_LENDING,50634
+index_classification,COMMON_EQUITY,5680
+index_classification,PREFERRED_EQUITY,1933
+index_classification,STRUCTURED_CREDIT,1910
+index_classification,PRIVATE_EQUITY_FUND,326
+index_classification,UNCLASSIFIED,157
+index_classification,PRIVATE_CREDIT_FUND,60
+index_classification,DIRECT_REAL_ESTATE,19
+index_classification,CASH,18

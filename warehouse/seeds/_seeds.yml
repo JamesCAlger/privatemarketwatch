@@ -288,6 +288,10 @@ seeds:
       fx_rate), label (text slice L task L1: a relabel; the text of the identifier, applied in int_label, no field row),
       text (text slice L task L8: issuer_name and instrument_description; layer_field issuer or instrument_text, decided against
       the name read in int_correction_name and held in int_name_corrected, no field row of int_field_corrected),
+      class (text slice C task C10: the seven class fields asset_category, instrument_type, lien_position, issuer_category,
+      index_classification, asset_class, exposure_type; layer_field is production's field name, or issuer_kind for issuer_category;
+      decided against the roll-up of the class read in int_correction_class and held in int_class_corrected, no field row of
+      int_field_corrected),
       deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
@@ -301,7 +305,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -311,7 +315,29 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class')"
+  - name: class_issuer_category
+    description: >
+      Text slice C task C10 (2026-11-29): production's issuer category (CORPORATE, FUND, GOVERNMENT, OTHER; pipeline/classification.py
+      _NPORT_ISSUER_MAP and its BDC rules) mapped to the issuer kind the roll-up is looked up with (company, fund_vehicle). CORPORATE
+      and FUND are the only two the roll-up knows; GOVERNMENT and OTHER have no issuer kind (empty). The 31 issuer_category
+      corrections in the correction stores all say CORPORATE (query scripts/text/q_c10_1_values.sql). Read by int_correction_class;
+      a correction to a category with no kind is failed value_not_known. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        issuer_category: varchar
+        issuer_kind: varchar
+        definition: varchar
+    columns:
+      - name: issuer_category
+        data_tests: [unique, not_null]
+      - name: issuer_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['company', 'fund_vehicle']
+      - name: definition
+        data_tests: [not_null]
   - name: sofr_90day_avg
     description: >
       Text slice R phase 1 (2026-11-26): the SOFR 90-day average in percent, one row per published date. Read by the
@@ -664,3 +690,307 @@ seeds:
         case_index: varchar
         label: varchar
         parts_json: varchar
+  - name: class_category
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field category (what kind of claim a position is,
+      read from what the filing prints; tasks C3 and C4). One row per value with a plain definition, one printed text that
+      would take the value (empty where no position of the five funds prints such a text today), and takes_lien: true
+      for the debt categories, the only ones that may carry a lien (macro class_rollup_combinations). Same for every
+      fund; no fund appears here. A wrapper rule may use only a value in this list (task C3). Owner sheet:
+      docs/c2_value_lists.md. The rule for mapping a text to any of the three lists (controller ruling 3, fix round 1):
+      a text is mapped only to what it states by itself in that fund; where a text can mean two things, the field is
+      left empty for that text and the other page source decides (the class heading, owner answer 1), or the text stays
+      listed as undecided. A C3 rule may depend on the category read from the heading. The lists define meanings; they
+      do not make every text decidable alone.
+      Column parent (task C3, controller ruling 8): the three unspecified categories are parents. debt_unspecified is the
+      parent of loan and debt_security; equity_unspecified of common_equity, preferred_equity and warrant;
+      structured_unspecified of structured_debt and structured_equity. Empty for the parents and for values with none.
+      Where a heading gives the parent and the cell one of its children, task C4 publishes the cell's value and counts it
+      as agreement. Nothing reads the column yet.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+        takes_lien: boolean
+        parent: varchar
+        family: varchar
+        fund_vehicle_category: varchar
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: fund_vehicle_category
+        description: >
+          Owner ruling of 2026-11-30 (HANDOFF ruling 56): the category the read publishes in place of this one where a page source
+          (cell or heading, not the label) states the issuer kind fund_vehicle: an ownership interest in a joint venture or fund
+          vehicle is fund_interest in every fund. Set on equity_unspecified, common_equity and preferred_equity, and since ruling 57
+          (owner 2026-11-30, "fund interest, for consistency") on debt_security: a bond, note or certificate of a fund vehicle. Empty on
+          loan and debt_unspecified (the controller's boundary: a loan to a fund is a real loan; cost if wrong: none today, no such
+          position exists) and elsewhere (a warrant, a structured tranche keep their category). Read by macro class_text_read only.
+          Test class_category_fund_vehicle_category_valid.
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+      - name: takes_lien
+        data_tests: [not_null]
+      - name: parent
+        description: The parent category (a value of this list), or empty. Test class_category_parent_in_list.
+      - name: family
+        description: >
+          Text slice C task C8 (2026-11-29): the family of the category, one of debt, structured, equity, fund, derivative, cash,
+          other. The constraints of seed class_constraint apply to a family or to one category. Read by int_text_class_constraint
+          only. Every value has one (the tests below).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
+  - name: class_constraint
+    description: >
+      Text slice C task C8 (2026-11-29): the constraints K1 to K12 between the class of a position and the numbers on its row, as
+      data (macro class_constraint_eval reads it; no class word is in a model or a macro). One row per constraint.
+      kind: require (fails when none of the facts is on the row), forbid (fails when one of the facts is on the row, unless one of
+      unless_facts is too), info (never fails: not_applicable, with a reason where a fact is on the row). applies_family /
+      applies_category / except_category: the positions the constraint applies to (empty = any). facts, unless_facts: names from
+      principal, principal_nonzero, no_principal, rate, spread, reference_rate, shares, no_lien, separated by semicolons. Fix round 1: K11 and K12 (information), K4 fails only on a non-zero principal (pass_note_facts and pass_note give a pass the reason zero_principal), split_facts splits the reason of an information constraint by what else is on the row; except_category may list several categories (semicolons). info_reason: the reason text (empty: the facts
+      found, joined by +). zero_rule: a row whose facts are all zero and whose fair value is not above zero fails with reason
+      no_terms_fair_value_not_positive (ruling 29a of slice L, macro name_n6_result). Flags only: nothing blocks, nothing changes a value.
+    config:
+      column_types:
+        constraint_id: varchar
+        in_words: varchar
+        kind: varchar
+        applies_family: varchar
+        applies_category: varchar
+        except_category: varchar
+        facts: varchar
+        unless_facts: varchar
+        info_reason: varchar
+        zero_rule: boolean
+        pass_note_facts: varchar
+        pass_note: varchar
+        split_facts: varchar
+    columns:
+      - name: constraint_id
+        data_tests: [unique, not_null]
+      - name: in_words
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['require', 'forbid', 'info']
+      - name: facts
+        data_tests: [not_null]
+      - name: zero_rule
+        data_tests: [not_null]
+  - name: class_value_rule
+    description: >
+      Text slice C task C9 (2026-11-29): the class-dependent value changes, as CANDIDATES (int_class_value_candidate). One row per rule key
+      and field. rule_key is the owner's sign-off key (R1a to R1d, R2a, R2b, R3a, R3b, R4); rule the rule's name; effect empty,
+      set_from_pik_rate or set_zero; applies_family / applies_category / except_category the positions it applies to (semicolons, empty =
+      any); condition a fact of the row (principal_nonzero, principal_equals_shares, principal_with_rate, principal_from_share_count,
+      pik_only_coupon, pik_only_margin); precedence orders the sub-rules of one rule (the lowest that matches wins); definition one plain
+      sentence; decision the record it comes from. No class word is in a model or a macro: the seed holds them. Nothing is applied unless
+      the rule key is in class_value_rule_signed. Test tests/class_value_rule_seed_valid.sql: one row per rule key and field, one
+      precedence per rule key, and every family and category named exists in class_category.
+    config:
+      column_types:
+        rule_key: varchar
+        rule: varchar
+        field: varchar
+        effect: varchar
+        applies_family: varchar
+        applies_category: varchar
+        except_category: varchar
+        condition: varchar
+        precedence: integer
+        basis: varchar
+        definition: varchar
+        decision: varchar
+    columns:
+      - name: basis
+        description: >
+          Fix round 1 (controller ruling 32): page (the key applies to positions whose class_basis is page) or unsure (key
+          <key>_unsure_basis: positions whose class rests on an unsure vocabulary line or on the label fallback). Every rule has both.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'unsure']
+      - name: rule_key
+        data_tests: [not_null]
+      - name: rule
+        data_tests: [not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['principal_amount', 'principal_amount_usd', 'interest_rate', 'interest_rate_cash', 'spread']
+      - name: effect
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['empty', 'set_from_pik_rate', 'set_zero']
+      - name: condition
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['principal_nonzero', 'principal_equals_shares', 'principal_with_rate', 'principal_from_share_count',
+                         'pik_only_coupon', 'pik_only_margin']
+      - name: precedence
+        data_tests: [not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: decision
+        data_tests: [not_null]
+  - name: class_value_rule_signed
+    description: >
+      Text slice C task C9 (2026-11-29): the owner's sign-off of a class-dependent rule (a rule key of class_value_rule). A row is added
+      only on the owner's word, with the HANDOFF line that records it; int_field_classed applies a candidate only where its rule key is
+      here. EMPTY on 2026-11-29: nothing is applied.
+    config:
+      column_types:
+        rule_key: varchar
+        signed_by: varchar
+        signed_on: date
+        note: varchar
+    columns:
+      - name: rule_key
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('class_value_rule')
+                field: rule_key
+      - name: signed_by
+        data_tests: [not_null]
+      - name: signed_on
+        data_tests: [not_null]
+  - name: class_lien
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field lien, as printed. No value means the text
+      does not state a lien; equity has none. Unitranche and last-out are values of their own (owner decision
+      2026-11-29) and roll up to First Lien only in class_rollup. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+  - name: class_type
+    description: >
+      Text slice C task C2 (2026-11-29): the global value list of the field instrument_type, the form of the
+      instrument as printed in the cell. No value means the form is not stated (a plain "loan" states no form). Same for
+      every fund; no fund appears here. Mapping rule: as class_category (ruling 3); a bare class letter gives no type
+      unless a C3 rule conditional on a structured-finance heading gives clo_tranche.
+    config:
+      column_types:
+        value: varchar
+        definition: varchar
+        printed_example: varchar
+        sort_order: integer
+    columns:
+      - name: value
+        data_tests: [unique, not_null]
+      - name: definition
+        data_tests: [not_null]
+      - name: sort_order
+        data_tests: [unique, not_null]
+  - name: class_prod_value
+    description: >
+      Text slice C task C2 (2026-11-29): the values production holds for each of its six class fields on a published
+      row of fact_observation, all quarters, the five funds, measured by scripts/text/q_c2_1_prod_value_sets.sql
+      (rows_measured is that count; '(empty)' is production's empty or null). Every target of class_rollup must be in it
+      (tests/class_rollup_target_in_prod_set.sql). Values production's code knows but no published row holds (DEBT,
+      Unitranche as a type) are not in it. Measured 2026-11-29. Test cmp_class_prod_value_drift re-measures the set on
+      every full build and fails when production gains or loses a value (not built in CI: it reads a mart).
+    config:
+      column_types:
+        field: varchar
+        value: varchar
+        rows_measured: integer
+    columns:
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type',
+                         'index_classification']
+      - name: value
+        data_tests: [not_null]
+  - name: cmp_class_cause_value
+    description: >
+      Text slice C task C11 (2026-11-30): the value lists the cause tests of cmp_class read, so that no class word is written in the
+      model. One row per value set, side and value. side family (a family of class_category), category (a value of class_category), lien
+      (a value of class_lien), issuer_kind (a value of class_issuer_category.issuer_kind, fix round 1), production (a value of class_prod_value for the production field named in field; '*' for the other sides) or rolled_up (final fix wave, ruling 46: this layer's value in production's schema, checked the same way as production).
+      used_by names the cmp_class causes that read the set. Test tests/cmp_class_cause_value_valid.sql: every value exists in the list its
+      side names. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        value_set: varchar
+        side: varchar
+        field: varchar
+        value: varchar
+        used_by: varchar
+        note: varchar
+  - name: class_rollup
+    description: >
+      Text slice C task C2 (2026-11-29): the roll-up from slice C's three read fields (category, lien, instrument_type)
+      and the issuer kind (company or fund_vehicle) to production's six class fields. One row per rule and target
+      field. Keys: '*' any value including none, '(empty)' no value, otherwise that value. target_status value (the
+      target is production's value; '(empty)' is empty) or undecided (production decides the field from words in a
+      fund's name, which these keys do not hold; no value). The most specific matching rule wins (int_class_rollup,
+      macro class_rollup_match). Same for every fund; no fund appears here. Owner sheet: docs/c2_value_lists.md.
+    config:
+      column_types:
+        rule_id: varchar
+        category: varchar
+        lien: varchar
+        instrument_type: varchar
+        issuer_kind: varchar
+        target_field: varchar
+        target_value: varchar
+        target_status: varchar
+        reason: varchar
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: target_field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type',
+                         'index_classification']
+      - name: reason
+        data_tests: [not_null]
+  - name: class_screen_word
+    description: >
+      Text slice C task C3 (2026-11-29): the class screen words. Used ONLY to list heading texts above a published position
+      that hold one of these words as a whole word and have no class_text rule (int_class_text_screen, test
+      class_text_screen_fund_ceiling), never to assign a value. Plurals are rows of their own (the match is a whole word).
+      Same for every fund; no fund appears here. A heading that states no class but holds one of these words (an industry
+      such as "Equity Real Estate Investment Trusts") is given an explicit states_no_class rule with a note.
+    config:
+      column_types:
+        word: varchar
+        note: varchar
+    columns:
+      - name: word
+        data_tests: [unique, not_null]

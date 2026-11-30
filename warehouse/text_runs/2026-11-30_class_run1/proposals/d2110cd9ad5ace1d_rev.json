@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading prints only 'First Lien', which states a lien but no category, instrument form or issuer kind."
+}

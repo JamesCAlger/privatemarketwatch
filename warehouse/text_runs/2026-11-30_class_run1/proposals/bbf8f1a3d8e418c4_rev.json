@@ -1,0 +1,13 @@
+{
+ "category": "structured_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says structured finance but not debt or equity tranche, and the class-letter cells below do not state a form or lien. The clo_tranche type needs the heading to say so, which it does only generally, so I left the type as not_stated."
+}

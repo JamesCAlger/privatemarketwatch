@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "subordinated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Subordinated notes' (a note, subordinated), and the heading 'Investment Funds and Vehicles' names the issuer group as a fund or vehicle."
+}

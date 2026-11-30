@@ -337,7 +337,7 @@ field to this value. The list of stores is in `docs/baseline_corrections_2026-11
 | `no_op` | Nothing to change: the row already holds the value, or the correction is a note | `equal_to_normalised` |
 | `rejected` | It cannot be applied as written | `target_not_found`: no such row |
 | `failed` | It was tried and could not be executed | `no_fx_rate`: a foreign amount with no exchange rate |
-| `deferred` | It sets a field this layer does not hold yet (names, classes, industry) | `field_not_held` |
+| `deferred` | It sets a field this layer does not hold yet (industry, the agent position metadata; names since task L8 and classes since task C10 are held) | `field_not_held` |
 
 Nothing is dropped. A test fails the build if a loaded correction has no outcome, and each outcome and
 reason has a ceiling (the build fails if its count grows).
@@ -388,7 +388,7 @@ consistency, not correctness: no page was read by a person. Counts and decisions
 `docs/baseline_text_label_2026-11-27.md`. State and open questions: `docs/HANDOFF.md`, last section.
 
 What differs per fund is a rule row in the fund's wrapper copy (`wrappers/<cik>.json`, `reading_rules`),
-loaded by `readings_loader/` (loader version 13). No model holds a CIK or a fund name. Rule kinds:
+loaded by `readings_loader/` (loader version 13 at the end of slice L; 14 since text slice C task C3). No model holds a CIK or a fund name. Rule kinds:
 
 - `label_split`: how a label is cut into parts in one format between two dates. The parameter holds a
   pattern with named groups, or a `cut` (cut the issuer at a separator where the tail holds an instrument
@@ -431,13 +431,284 @@ How to run the residue chain (from the repository root; the run folder is `text_
    then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
    `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
 
-The hard constraints N1 to N3 have one test each, warn, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
-`int_text_name_constraint_n3`); the owner decides whether they block. The residue worklist is `int_text_name_worklist` together with
+Kind `class` (text slice C task C7, owner go for the paid run 2026-11-30, ceiling 5 USD) uses the same chain with its own scripts and no
+dbt model: `export_class_bundles.py`, `propose_rules.py --kind class`, `evaluate_proposals.py --kind class`. It is a check on the class
+vocabulary and sets no value; see the paragraph "The class reader" in section Class. Every kind of `propose_rules.py` now has a cost stop
+(`--max-usd`, default 4.50).
+
+The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
+`int_text_name_constraint_n3`). Since text slice C task C1 (owner, 2026-11-28) each is an error and blocks the build; before that they warned. The residue worklist is `int_text_name_worklist` together with
 `int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
 
 The CI fixture exercises the label models, the page models, the read, the held, withheld and finding
 models, the constraints and the name corrections (`ci/README.md`; `tests/ci_fixture_expected_names.sql`).
 It does not build `cmp_name`, and it has no rate rule, so rate finding ids are not tested across builds.
+
+## Class: category, lien, instrument type (text slice C)
+
+Text slice C (2026-11-29 to 2026-11-30; closed by task C12). Slice C reads the class of each position from what the filing
+prints: four fields, then maps them to production's six class fields. It changes no amount or rate (task C9 lists the class-dependent
+changes and applies none until the owner signs). State, rulings and open questions: `docs/HANDOFF.md`, section "State after text slice
+C". Counts: `docs/baseline_text_class_2026-11-29.md` (final section "Final counts of slice C"). Agreement between two printed sources,
+with the label, with production or with a correction is consistency, not correctness. No page was read by a person.
+
+**How little of the published class is tested (read this before any agreement figure).** 98.4 pct of published categories, every published
+lien and 98.0 pct of published types rest on ONE printed source: the heading alone (BCRED, HPS), the cell alone (Ares, Apollo), or a cell's
+child under a generic heading (`refined`, nearly all Blue Owl: agreement at the family level only, the child rests on the cell). Graded
+`checked` (two page sources state the same value): 955 categories (1.5 pct), 327 types, no lien; two page sources disagree on 38 categories
+and 135 types (`scripts/text/q_cf_6_one_source_share.sql`, 2026-11-30; per fund in the baseline's final section). For all five funds almost
+every published class rests on one printed source; for Ares and Apollo there is no second page source on any position.
+(Owner rulings of 2026-11-30: categories on one source 97.7 pct, agree 1,417, graded checked 1,360; the rise is 462 Blue Owl positions whose
+"revolving / delayed draw debt commitments" heading is now read as loan, like their cells. Baseline, last section.)
+
+**Structure to know (final fix wave, ruling 48).** Through `int_correction_class` and `int_correction_application`, the class read
+(`int_class_read_basis`, which calls the read macro) sits upstream of the corrected amounts and names (`int_field_corrected`,
+`int_name_corrected`) and of `cmp_amount` and `cmp_rate`. Values are not affected: those models take no class step. But in `dbt build` a
+failing error test on a model skips everything downstream of it, so the two class tests on that path,
+`baseline_int_correction_class_outcomes` and `int_class_read_basis_not_a_correction_target`, are warnings (ceilings unchanged): a new class
+correction in a production store lists itself without stopping the amounts layer. The other error tests of the class read stay errors; the
+fix report lists which models each can skip.
+
+No model holds a CIK or a fund name. Class values live in the seeds, except the cash-flag value (`cash`, macro `class_text_read`) and the two
+issuer kinds (`company`, `fund_vehicle`) and `fund_interest` written in the roll-up and position models; these are global, not per fund.
+
+**The fields and their value lists.** Each field takes only the values of a global seed, the same for every fund (a wrapper rule may
+use only these values; tests `class_text_rule_values`, `int_text_class_values_in_list`):
+
+| Field | Seed | Values |
+|---|---|---|
+| `category` | `seeds/class_category.csv` | loan, debt_security, debt_unspecified, structured_debt, structured_equity, structured_unspecified, preferred_equity, common_equity, equity_unspecified, warrant, fund_interest, derivative, cash, other |
+| `lien` | `seeds/class_lien.csv` | first_lien, first_lien_last_out, unitranche, second_lien, other_secured, secured_unspecified, unsecured, subordinated |
+| `instrument_type` | `seeds/class_type.csv` | term_loan, delayed_draw, revolver, bond_or_note, certificate, clo_tranche, shares, units, lp_or_llc_interest, warrant, other |
+| `issuer_kind` | (no seed) | fund_vehicle where a printed text names a fund, joint venture or vehicle as the issuer; empty otherwise (company is the default, applied only at the roll-up) |
+
+Each value has a plain definition and one printed example in its seed. `class_category.takes_lien` marks the categories that may carry
+a lien (the debt family only); `parent` marks the three unspecified categories as parents; `family` (debt, structured, equity, fund,
+derivative, cash, other) is what the constraints and the C9 rules read. Unitranche and first lien last out keep the printed value; only
+the roll-up folds them into First Lien. Empty means "the page does not state it", never a guess.
+
+- `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
+  for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
+  `fund_vehicle_category` (2026-11-30, ruling 56) names the category the read publishes on a page-stated fund vehicle (fund_interest on
+  the three ownership categories of the equity family, and on debt_security since ruling 57).
+- `seeds/class_rollup.csv`: from (category, lien, instrument_type, issuer kind) to production's `asset_category`,
+  `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
+  `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
+- `seeds/class_prod_value.csv`: production's measured value set per field; every roll-up target must be in it.
+- `seeds/cmp_class_cause_value.csv` (task C11): the value lists the cause tests of `cmp_class` read (the structured family, the liens and
+  equity categories with no production counterpart, the fund-vehicle issuer kind, production's preferred, loan, real-estate, fund and no-signal
+  values).
+- `int_class_rollup_resolved`: one row per combination of the lists and issuer kind, with the six targets and
+  `rollup_status` (`complete`, `undecided`, `incomplete`). Later tasks read only this model.
+- `int_class_rollup` (one row per rule, with specificity) and macros `class_rollup_match` (best rule per combination
+  and field) and `class_rollup_combinations` (every combination of the lists, with the allowed rule).
+
+- `class_category.parent` (controller ruling 8): the three unspecified categories are parents (debt_unspecified of loan and
+  debt_security; equity_unspecified of common_equity, preferred_equity, warrant; structured_unspecified of structured_debt and
+  structured_equity). Where a heading gives the parent and the cell a child, task C4 publishes the child and counts agreement.
+  Test `class_category_parent_in_list`.
+
+Owner sheet: `docs/c2_value_lists.md`. Counts: `docs/baseline_text_class_2026-11-29.md` section C2.
+
+**The vocabulary (task C3).** Every distinct printed instrument text, and every heading text that holds a class word, is
+mapped once per fund to the three fields: a rule of kind `class_text` in the fund's wrapper copy (loader version 14). The
+mapping is edited in ONE file, `scripts/text/class_vocabulary.csv` (cik, source, text key, printed text, category, lien,
+instrument_type, issuer_kind, under_category, states_no_class, dates, unsure_other, note); `scripts/text/class_rules_to_wrappers.py` writes
+it into the wrappers (`--check` writes nothing), then `load_readings.ps1` and a build. Match is exact on the key: the published
+instrument text case-folded (macro `class_text_key_instrument`), or the heading key (macro `class_text_key_heading`, the page
+models' `page_heading_key`). A new spelling is a new text and shows as unmapped. A rule may be conditional on the category the
+heading gives (`under_category`; macro `class_text_rule_fires`); outside its condition the text states nothing. A rule may also
+carry `issuer_kind = fund_vehicle` (fix round 1, controller ruling 11): the text names a fund, joint venture or vehicle as the
+issuer, apart from the instrument's category (an industry heading "Investment Funds and Vehicles" states it with no category);
+company is never stated, it is the default. A lien always needs a category (ruling 10).
+
+| Model | Grain | What it holds |
+|---|---|---|
+| `int_class_text_rule` | one row per rule | The rules as typed columns |
+| `int_class_text_coverage` | per fund, source, text key | Positions, rules, unmapped, conflict, dead rules, status |
+| `int_class_text_screen` | per fund, heading key | Headings with a screen word (seed `class_screen_word`) and no rule: a listing, never a value |
+| `int_class_text_conditional_unfired` | per published position | Positions whose instrument text has only conditional rules and none fires under the heading categories above (test `class_text_conditional_unfired`, warn above 0) |
+
+Tests (per-fund ceilings in `dbt_project.yml`, measured 0): `class_text_unmapped_fund_ceiling`, `class_text_dead_rule`,
+`class_text_screen_fund_ceiling`; error at 0: `class_text_rule_overlap`, `class_text_rule_values`,
+`class_text_rule_key_matches_printed`, `class_text_rule_fires_cases`; unit tests `int_class_text_coverage_cases`,
+`int_class_text_screen_cases`. Owner sheet: `docs/c3_class_vocabulary.csv` and `.md`. Counts: baseline section C3. A mapping row
+is a judgement from the printed text; agreement with production is consistency, not correctness. (Task C12: the column tests on
+`int_class_text_rule` were removed as duplicates of `class_text_rule_values`.)
+
+How to change a mapping (one text, one fund), from the repository root:
+
+1. Edit the row in `warehouse/scripts/text/class_vocabulary.csv` (empty field = not stated; `unsure_other` non-empty puts the line on
+   the owner's unsure list). Do not edit the wrapper copies by hand: they are hash-bound.
+2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\class_rules_to_wrappers.py --check` (from `warehouse/`: shows which
+   wrappers would change), then the same without `--check` (writes them, LF bytes, sorted).
+3. `.\warehouse\load_readings.ps1` (reloads the readings; the wrapper drift test fails until this is done).
+4. `.\warehouse\dbt.ps1 build --threads 2` (a full build; 4 threads run out of memory). A changed mapping changes the rule's id and its
+   finding key (ruling 20), so finding ids that use it change once. Regenerate the owner sheet with `scripts/text/q_c3_6_owner_sheet.sql`
+   through `scripts/text/l8_export_list.py` (header of the query).
+
+**The read (task C4, controller rulings 15 to 22).** One definition, macro `class_text_read` (`macros/class_text_read.sql`), reads
+each published position from four sources apart: the cell (the page instrument text through the fund's instrument_text rules; a
+conditional rule is tested against the nearest category heading's category), the nearest heading that states each field (fields one
+by one), the label's instrument part and the row's cash flag (category cash where no page text gives one). Category and lien: the
+heading leads; a heading parent with a cell child publishes the child (`refined`); outside one family the heading's value is
+published and the cell's held (`differ`). Type: the cell leads. Issuer kind: fund_vehicle where any page source says so; the default
+company is applied only at the roll-up. A lien is published only on a category that takes one. Fix round 1: a farther heading whose
+category conflicts with the nearest category heading is a superseded section (the heading model keeps an earlier section above the one
+that replaced it) and gives no field; it is listed (`superseded_section_heading`), not held as a conflict (ruling 18). Where no page
+source states a field, the label's value is published (`label_only`, untested) unless the label contradicts the page on category
+(ruling 16; blocked values are held, `label_contradicts_page`). A label equal to the cell that lost a differ is not held again (ruling
+19). Grade `checked` only where cell and heading state the same value; `refined`, `one_source` and `label_only` are untested. A rule's
+finding key includes its mapped values (ruling 20, macro `class_text_rule_key`).
+
+**The fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56).** The owner: "economically JVs and fund interests are the same,
+i.e. there is part ownership of the underlying assets of the entity". So an ownership interest in a joint venture or fund vehicle is
+`fund_interest` in every fund. In the read: where a PAGE source (the cell or a non-superseded heading; not the label, not a correction)
+states the issuer kind fund_vehicle and the decided category has a value in seed column `class_category.fund_vehicle_category`
+(equity_unspecified, common_equity, preferred_equity), that value (`fund_interest`) is published. Status, source and rule stay those of the
+reading that gave the ownership category; `fund_vehicle_step_from` (on `int_text_class_read`, and `category_fund_vehicle_step_from` on
+`int_class_position`) keeps that category; the grade is `untested` even where heading and cell agree, because no page source states
+fund_interest itself. The label's category is compared through the same step. Ruling 57 (owner, 2026-11-30: "fund interest, for
+consistency"): `debt_security` is stepped too, so a bond, note or certificate of a fund vehicle (the 24 Ares subordinated certificates and
+notes) is fund_interest; its printed lien is held (`lien_without_debt`, fund_interest takes no lien) and its type stays. A loan or
+`debt_unspecified` of a fund vehicle keeps its category (the controller's boundary: fund finance is a real loan; none exists today), and so
+do a warrant and a structured tranche. Look-through (tagging a fund interest by its underlying holdings) is deferred by the owner. Not modelled: the owner's
+"control differences" (a joint venture against a passive fund interest); the printed heading text stays on the row. Held values are not
+changed: a joint venture section over an equity cell is still held as `cell_differs_from_heading`. Test
+`class_category_fund_vehicle_category_valid`; unit cases p22 to p25 of `int_text_class_read_cases`.
+
+**Owner rulings of 2026-11-30 on the vocabulary (HANDOFF rulings 53 to 55).** A revolver or delayed draw is category `loan` even where the
+words do not say loan (ruling 53; the delayed-draw part was the controller's extension of the owner's answer on revolvers, confirmed by the owner 2026-11-30). "(DD)" is
+delayed draw (ruling 54). "Vehicle Units" names a fund vehicle (ruling 55, the owner's "I believe so"; no mapping change). Ruling 12
+("<lien> Secured Debt - <form>" without loan is debt_unspecified) now holds only for forms that are neither revolver nor delayed draw.
+
+| Model | Grain | What it holds |
+|---|---|---|
+| `int_text_class_source` | per position, source, field stated | What the cell, the nearest heading and the label state, with rule and heading distance |
+| `int_text_class_read` | per position and field | Value, source, grade, rule, status (agree, refined, differ, one_source, label_only, no_value, not_compared), the other source, the label check, held values |
+| `int_text_class_held` | per held value | cell_differs_from_heading, heading_conflict, superseded_section_heading, lien_without_debt, label_differs, label_contradicts_page, cash_text_differs |
+| `int_text_class_finding` | per fund, constraint, rule pair | Stable id (md5 of fund, constraint and the two rule keys), positions, example |
+| `int_text_class_agreement` | per fund, quarter, field | Status counts, coverage, share agree, label check |
+| `int_text_class_freshness` | per fund, quarter, kind, field, key text | Task C5: where the printed page and the label drift apart between a fund's consecutive quarters (four kinds: page class or text changed under the same label, label class or text changed under the same printed issuer and instrument). Keyed on text, not on a position; value sets compared on a letters-and-digits form for text (fix round 1); kind 1 only where the label states the class; text rows carry `difference_kind` (`prefix_only`, `other`); `key_is_unique` marks the clean rows. A listing: it changes no value and does not say which side is stale |
+| `int_text_class_constraint` | per published position and constraint | Task C8: the constraints K1 to K10 between the class and the numbers on the row (a debt position carries debt terms, an equity position no principal or floating terms, a warrant, fund interest and cash no debt terms; three information constraints list preferred with a rate, structured equity with terms, and debt with no lien). The table of constraints is seed `class_constraint`; the families are `class_category.family`. result pass, fail, not_applicable; reason. Flags only: nothing changes a value or blocks a build. Reads the class read, so a constraint is as good as the class |
+| `int_text_class_constraint_finding` | per fund, constraint, category rule | Stable id (md5 of fund, constraint and the category rule key), positions, example; the owner list is `docs/c8_class_constraint_failures.csv` |
+| `int_class_corrected_page` | per position and field | The same read after corrections: positions a correction made published (`corrected_page`: cell, label, cash flag; no heading) and positions whose instrument text a correction changed (`corrected_text`: the corrected cell with the read's headings) |
+| `int_class_corrected_heading_rule` | per position | Positions read without headings whose filing has class-stating heading rules (test warns above 0, ruling 22) |
+| `int_class_position_read` | per position published after corrections | Task C10 (it was `int_class_position`): the class as the READ gives it, no class correction: the four fields, `read_by` (read, corrected_page, corrected_text), `issuer_kind_from` (page, label, default), production's six fields from `int_class_rollup_resolved`, `rollup_status` |
+| `int_class_read_basis` | per position published after corrections | Task C10: the read each class correction is tested against, rolled up. The same read without any name correction (a cycle otherwise, see below); per-field roll-up status (`value`, `undecided`, `no_rule`) |
+| `int_correction_class` | per class correction target | Task C10: the seven class fields (`asset_category`, `instrument_type`, `lien_position`, `issuer_category`, `index_classification`, `asset_class`, `exposure_type`; seed `correction_field` step `class`) tested against the ROLLED-UP value of the read in production's schema, then decided: `no_op reproduced_by_read`, `no_op already_absent`, `applied` (reason `rollup_undecided`, `read_has_no_value`, `class_basis_label_only`, `class_basis_unsure_rule`, or none), `no_op target_not_published`, `failed value_not_known`. `int_correction_application` takes its outcomes from here (no class field is `deferred` any more) |
+| `int_class_position` | per position published after corrections | `int_class_position_read` plus the one class correction that changes more than its own field: an applied `issuer_category` correction sets the issuer kind (`issuer_kind_from` = `correction`, seed `class_issuer_category` maps CORPORATE to company and FUND to fund_vehicle) and the roll-up is looked up again |
+| `int_class_corrected` | per published position and production-schema class field | Task C10: the class after corrections (six fields): `value`, `value_read`, `correction_id`, `correction_outcome` (applied, reproduced, absent), `reason`, `differs_from_read`. Later tasks read this for the published production-schema class. Nothing reads it yet |
+| `int_class_value_candidate` | per published position, field and candidate change | Task C9: the published numbers that depend on the class, as candidates (R1a to R1d no principal on equity or fund, R2a and R2b the withheld PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no principal on structured equity; each with a twin `<key>_unsure_basis` for positions whose class rests on an unsure vocabulary line or the label, signed apart). Rules are seed `class_value_rule`; `value_before` (corrected) and `value_after`; `class_basis` page, label_only, unsure_rule. Owner lists `docs/c9_*.csv`, sign-off page `docs/c9_owner_sign_off.md` |
+| `cmp_class` | per published position and production-schema class field | Task C11: this layer's class after corrections against production's (`fact_observation`), one cause per difference; not built in CI |
+| `int_field_classed` | per row of `int_field_corrected` | Task C9: the corrected value with a candidate applied ONLY where its rule key is in seed `class_value_rule_signed`. The seed is empty (2026-11-29): nothing is applied, `value` equals the corrected value everywhere (two error tests). Nothing reads it yet; `cmp_amount`, `cmp_rate` and `cmp_row_set` would have to read it once a rule is signed |
+
+The read models have no path to production or to the corrections; `int_class_corrected_page`, `int_class_corrected_heading_rule`,
+`int_class_position`, `int_class_value_candidate` and `int_field_classed` sit on the corrected side (pytest `test_text_models_no_production.py`; no `int_text_` model is on the corrected
+side). Lineage of the class corrections (task C10): `int_class_corrected_page` reads `int_name_corrected`, which reads `int_correction_application`,
+which now reads `int_correction_class`; so `int_correction_class` cannot read `int_class_position_read` (a cycle) and reads `int_class_read_basis`
+instead. The basis differs from the read of record on 32 positions read from a corrected instrument text (24 in the read's own fields, 8 after the
+roll-up); test `int_class_read_basis_not_a_correction_target` (error, 0) fails if a class correction targets one. `class_basis` of a correction says
+what the read's value rested on (page, label_only, unsure_rule, default: reproduced BY THE DEFAULT, not by a reading). A correction on a position that
+is not published is `no_op target_not_published` (slice 5 applies numeric corrections there; the class is read for published positions only). Notes:
+`docs/c10_class_corrections.md`. `int_class_position` reads `int_class_position_read` and `int_correction_class`; `int_class_corrected` reads those three. The read models
+have no path to any of them (pytest). A class correction is compared with the ROLLED-UP value of the read, never with the read's own field;
+"reproduced" is consistency between this layer and a correction production already applied, not evidence the correction is right, and nothing is
+retired. Ceilings: `class_correction_outcome_max`, `class_issuer_kind_applied_max` (C10). Owner lists `docs/c10_reproduced_class_corrections.csv` (225 rows) and `docs/c10_applied_class_corrections.csv`
+(1 applied, 6 not published). Tests and ceilings: baseline section C4; vars `class_no_category_max`, `class_held_max`, `class_no_value_max`,
+`class_rollup_incomplete_max`, `class_freshness_max` (C5), `class_constraint_fail_max` (C8), `class_value_candidate_max` (C9). To apply a
+C9 rule: add its key to `seeds/class_value_rule_signed.csv` only on the owner's word, with the HANDOFF line. Owner lists `docs/c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
+`c4_class_label_differs.csv`, `c4_class_superseded_sections.csv`, `c5_class_freshness.csv` (unique-key rows only), `c8_class_constraint_failures.csv`. Agreement is consistency between texts the same filer typed.
+
+Against production (task C11): `cmp_class`, one row per published position and production-schema class field, compares `int_class_corrected` with
+production's fields in `fact_observation` (production's row: `cmp_row_set` side both, published basis, outside `cmp_excluded_quarter`; a position
+with none is `not_in_production`, counted, not compared). Every differ, empty_here and empty_in_production row has one cause from a closed list of
+20, each a stated test on columns, in a fixed order (model header); `tests_matched` shows overlaps. Value lists come from seed
+`cmp_class_cause_value` (test `cmp_class_cause_value_valid`) and `class_category.family`; no class word is written in the model. `page_sources_agree_production_differs` (named `old_wrong` until the final fix wave) means exactly
+that: two printed sources agree and production differs; it does not say which side is right. Ceilings per fund, field and cause: var `cmp_class_max` (tests
+`baseline_cmp_class_above` error, `_moved` warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, its rows in
+`docs/c11_page_sources_agree_production_differs.csv` (was `c11_old_wrong.csv`). Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
+cause-to-owner-choice map: baseline section C11. Agreement with production is consistency, not correctness.
+
+**Statuses of a read field** (`int_text_class_read.status`, and `category_status`, `lien_status`, `instrument_type_status` on
+`int_class_position`):
+
+| Status | Meaning | Grade |
+|---|---|---|
+| `agree` | cell and heading state the same value | checked |
+| `refined` | the heading states a parent (for example debt_unspecified) and the cell a child (loan); the child is published. Agreement at the family level only | untested |
+| `differ` | cell and heading state values outside one family; the leading source's value is published (heading for category and lien, cell for type) and the other is held | untested |
+| `one_source` | one page source states the field (most positions: Ares and Apollo print class in the cell only, BCRED and HPS mostly in a heading only) | untested |
+| `label_only` | no page source states it; the label's value is published because it does not contradict the page's category (ruling 16) | untested |
+| `no_value` | nothing states it (for example the type of a heading-only position) | - |
+| `not_compared` | lien only: the category takes no lien, or there is no category | - |
+
+`checked` means only that two texts the same filer typed agree. Held values (`int_text_class_held.constraint_name`):
+`cell_differs_from_heading`, `heading_conflict`, `superseded_section_heading` (page layout: an earlier section heading kept above the one
+that replaced it; it gives no field), `lien_without_debt`, `label_differs`, `label_contradicts_page`, `cash_text_differs`. One finding per
+fund, constraint and rule pair (`int_text_class_finding`).
+
+**Which side each model is on** (pytest `pytests/test_text_models_no_production.py`, list `FORBIDDEN` and the `int_text_` prefix; the
+label-side pytest `test_label_side_reads_the_page_only_where_a_ruling_allows` is slice L's):
+- Read side (no path to production, to `cmp_` models or to the correction step): every `int_text_class_*` model (`_source`, `_read`,
+  `_held`, `_finding`, `_agreement`, `_freshness`, `_constraint`, `_constraint_finding`), and the vocabulary models `int_class_text_rule`,
+  `int_class_text_coverage`, `int_class_text_screen`, `int_class_text_conditional_unfired`. `int_class_rollup` and
+  `int_class_rollup_resolved` read seeds only.
+- Corrected side (after the correction step; read models may not read them): `int_class_corrected_page`,
+  `int_class_corrected_heading_rule`, `int_class_read_basis`, `int_correction_class`, `int_class_position_read`, `int_class_position`,
+  `int_class_corrected`, `int_class_value_candidate`, `int_field_classed`.
+- `cmp_`: `cmp_class` (production's values; nothing outside `cmp_*` reads it, pytest `test_cmp_class.py`; not built in CI).
+
+**Filtering the constraint reasons.** `int_text_class_constraint.reason` carries the suffix `; label_only` where the position's category
+came from the label fallback, on pass rows too (for example `no_terms; label_only`). Filter with `reason like 'no_terms%'`, not
+`reason = 'no_terms'`, or a label-only row is missed.
+
+**Owner files** (in `docs/`): `c2_value_lists.md` (the lists, the roll-up and 16 choices); `c3_class_vocabulary.csv` and `.md` (every
+mapping line, production beside it, the unsure lines); `c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
+`c4_class_label_differs.csv`, `c4_class_superseded_sections.csv` (held values); `c5_class_freshness.csv`; `c8_class_constraint_failures.csv`;
+`c9_owner_sign_off.md` with `c9_r1_principal_on_equity.csv`, `c9_r2_pik_only.csv`, `c9_r3_preferred_dividend.csv`,
+`c9_r4_structured_equity.csv`, `c9_r1d_latest_rows.csv`, `c9_not_reached.csv`; `c10_class_corrections.md` with
+`c10_reproduced_class_corrections.csv` and `c10_applied_class_corrections.csv`; `c11_page_sources_agree_production_differs.csv`, `c11_not_yet_explained.csv`,
+`c11_vocabulary_leads.csv`. Each is a list to read, not a statement that a value is wrong.
+
+**The class reader (task C7 part 1; a CHECK ONLY).** A second, independent read of each of the 459 vocabulary texts by a model, to
+test the mapping lines. It never sets a value and has no dbt model and no seed (`int_text_class_reader` comes only if the owner adopts it
+after reading the evaluation; plan: not adopted on agreement alone). Steps, from the repository root, run folder
+`warehouse/text_runs/2026-11-30_class_run1/`:
+1. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\export_class_bundles.py <run folder>` (read-only on the warehouse) writes one
+   bundle per (fund, source, text) to `bundles/` and `manifest.tsv` (unit key to the vocabulary line; OUTSIDE `bundles/`, never sent). A bundle
+   holds the printed text, up to 3 heading paths (cell) or the level and up to 5 cell texts (heading); nothing of ours (no value, rule id,
+   fund, issuer, amount). A heading that is an issuer of the fund, or the first words of one, is left out of a path.
+2. `propose_rules.py <run folder>\bundles <run folder> <env file> --kind class --dry-run` sends nothing and prints the request count and
+   the cost estimate. The real run is paid and needs the owner's go: same command without `--dry-run`; `--limit 20` is a pilot (the units
+   already answered are skipped on the next run). Model `claude-sonnet-5-5`, `--max-tokens` 2000 per reply, two requests per unit (option
+   lists forward and reversed). The system prompt is cached (prompt caching), so it is paid in full once per order; `usage.csv` records
+   `cache_read` and `cache_write`. Cost stop: `--max-usd` (default 4.50; at 2 and 10 USD per million input and output tokens, 0.10 and
+   2.50 for cache reads and writes), counted across
+   invocations on the same folder; at the ceiling nothing more is sent, what came back is written, exit code 3.
+3. `evaluate_proposals.py <run folder> --kind class` (or `evaluate_class_reader.py <run folder>`) writes `evaluation.txt` and
+   `class_reader_rows.tsv`: repeat agreement, agreement with the vocabulary, confident-and-different rows (listed in full), invalid replies;
+   split by the unsure list. Agreement is between two readers, not correctness. Counts and the dry-run estimate: baseline section C7.
+
+**How to sign a C9 rule** (only on the owner's word, recorded in `docs/HANDOFF.md`):
+1. Read the rule's section of `docs/c9_owner_sign_off.md` (if signed, if not signed, what it rests on) and its list.
+2. Add one row to `seeds/class_value_rule_signed.csv`: `rule_key` (for example `R2a`; its twin `R2a_unsure_basis` is a separate key and
+   is NOT signed with it), `signed_by`, `signed_on`, `note`. A key that is not in `class_value_rule` fails the build.
+3. `.\warehouse\dbt.ps1 build --threads 2 --select class_value_rule_signed+` then a full build. `int_field_classed` now applies that key's
+   candidates (`applied` true, reason `candidate_signed`). Nothing reads `int_field_classed` yet: for a signed rule to change what
+   `cmp_amount`, `cmp_rate` and `cmp_row_set` see, they must be switched to read it (a separate, reviewed change).
+
+**How to run the comparison with production.** `.\warehouse\dbt.ps1 build --threads 2 --select cmp_class` (it needs `fact_observation`
+and `int_class_corrected` built). Read the rows with `scripts/text/q_c11_5_results.sql` (agreement per fund and field, strict and after
+set-aside) and `q_c11_6_causes.sql` (causes per fund), from `warehouse/` with `scripts/slice5/run_sql_db.py target/warehouse.duckdb
+<file> <rows>`. If a cause count changes, `baseline_cmp_class_above` (error) or `baseline_cmp_class_moved` (warn) says so; re-measure with
+`q_c11_8_ceiling_yaml.sql`, update var `cmp_class_max` with a reason, and keep `docs/c11_not_yet_explained.csv` equal to the
+not_yet_explained ceilings (pytest).
+
+**The stale table `int_text_class_position`.** A database built before task C4's fix round still holds the old position table under
+that name (dbt does not drop a renamed model's table). Nothing reads it; `scripts/text/q_c4f_3_position_old_new.sql` (a dated proof of
+the rename) is the only query that does and stops working once it is gone. To drop it, with no dbt process running, run one statement in
+DuckDB on `target/warehouse.duckdb`: `drop table if exists main.int_text_class_position;`. A new database never has it.
 
 ## Where this work lives (since 2026-11-23)
 

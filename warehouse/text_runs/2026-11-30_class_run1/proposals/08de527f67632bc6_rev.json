@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell and the 'Equity Investments' heading say equity without common or preferred, but no form such as shares or units, no lien, and no fund issuer is stated."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "first_lien",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First Lien Secured Debt - Convertible Bond', which states a first lien and a bond form (not a loan), and the Media path names an industry rather than an issuer kind."
+}

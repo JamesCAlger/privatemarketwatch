@@ -1,0 +1,13 @@
+{
+ "category": "warrant",
+ "lien": "not_stated",
+ "instrument_type": "warrant",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'B-2 Warrants', which names a warrant; neither the cell nor its heading path states a lien or an issuer kind."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading only groups investments by controlled/affiliated status and excludes joint ventures, so it states no category, lien, form or issuer kind."
+}

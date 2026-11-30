@@ -1,0 +1,13 @@
+{
+ "category": "structured_equity",
+ "lien": "not_stated",
+ "instrument_type": "clo_tranche",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading path says 'Structured Finance Obligations - Equity Instruments', so the equity tranche is stated by the path; the cell 'Class M' is a class letter under a structured-finance heading, and no lien or issuer kind is printed."
+}

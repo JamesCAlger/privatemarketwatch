@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Senior preferred stock', which states preferred stock (shares); 'senior' here describes the rank of the preferred stock, not a debt lien, and the headings are only industry names that give no issuer kind."
+}

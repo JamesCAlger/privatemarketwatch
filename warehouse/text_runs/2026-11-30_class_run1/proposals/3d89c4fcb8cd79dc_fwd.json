@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'LLC Interest', an ownership interest, and the headings say 'Equity' without common or preferred; the 'Joint Ventures' wording appears only in an exclusion, so no fund issuer is stated."
+}

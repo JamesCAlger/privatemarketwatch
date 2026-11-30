@@ -1,0 +1,13 @@
+{
+ "category": "warrant",
+ "lien": "not_stated",
+ "instrument_type": "warrant",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Warrant to purchase class A common stock', which states a warrant; it gives no lien, and the heading is only an industry name, so no issuer kind is stated."
+}

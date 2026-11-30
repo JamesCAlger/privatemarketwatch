@@ -1,0 +1,13 @@
+{
+ "category": "debt_security",
+ "lien": "not_stated",
+ "instrument_type": "bond_or_note",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "medium",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Senior convertible notes', which is a note and not a loan; 'Senior' is not a stated lien, and neither the cell nor the heading path names an issuer kind."
+}

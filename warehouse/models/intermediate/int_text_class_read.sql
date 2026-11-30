@@ -1,0 +1,42 @@
+-- Text slice C task C4 (2026-11-29, controller ruling 15): the class of each published position, one value per field from the page,
+-- with the label as a check. One row per (accession, context_id, field) for every position published before corrections and every
+-- field (category, lien, instrument_type, issuer_kind): a field with no value has a row too (status no_value or not_compared).
+-- The logic is macro class_text_read (macros/class_text_read.sql, which states the rules in full); int_class_corrected_page calls the
+-- same macro for the positions a correction made published. Nothing here reads a correction or production
+-- (pytests/test_text_models_no_production.py).
+-- Columns:
+--   value, source       the published value and where it came from: heading, cell, role (category cash from the row's cash flag,
+--                       ruling 14, only where no page text gives a category) or label (fix round 1, ruling 16: no page source states
+--                       the field and the label does not contradict the page on category). Null where the field has no value.
+--   rule_id             the class_text rule that gave the value (null only for source role)
+--   rule_key            the rule's stable key (macro class_text_rule_key: fund, source, text key, dates and the mapped values; 'role' for
+--                       the cash flag): finding ids use it
+--   grade               checked (cell and heading state the same value: status agree), untested (refined, one_source, differ, role,
+--                       label_only)
+--   status              agree | refined | differ | one_source | label_only | no_value | not_compared
+--                       refined: heading and cell are parent and child (seed class_category.parent); the child is published. This is
+--                       agreement at the parent level only: the child rests on one source, so it is graded untested.
+--                       not_compared: lien only, where the published category takes no lien (or there is no category): no lien is
+--                       published; a lien a page source stated is held (lien_without_debt)
+--   other_value, other_source, other_rule_id  the other page source's value where both state the field
+--   heading_value, heading_rule_id, heading_distance, heading_rule_key  the nearest heading that states the field
+--   cell_value, cell_rule_id, cell_rule_key, label_value, label_rule_id, label_rule_key   what the cell and the label state
+--   label_check         agree | refines | differ, where the label states a value for a field the page publishes (source cell or
+--                       heading; null otherwise). refines: one is the parent of the other (not a disagreement). agrees_with_other_source:
+--                       the field is a differ and the label equals the page source that lost (held once, as the differ; ruling 19). differ: held
+--                       (label_differs); the page value stands
+--   published_category, category_rule_id, category_rule_key  the position's published category (the lien gate reads it)
+--   conflicts           farther non-superseded class headings that state a different value for the field (heading_conflict)
+--   superseded          (category row) farther headings whose category conflicts with the nearest category heading: superseded sections
+--                       that give no field (ruling 18), listed as superseded_section_heading
+--   label_blocked       the label states the field, no page source does, and the guard blocked it (held: label_contradicts_page)
+--   fund_vehicle_step_from  (category row) owner ruling of 2026-11-30 (HANDOFF ruling 56): a page source states the issuer kind
+--                       fund_vehicle and the decided category is an ownership category (seed class_category.fund_vehicle_category):
+--                       value is fund_interest and this column holds the category the page sources gave; grade untested; null elsewhere
+--   held                the values held beside the field (constraint_name, held_value, held_source, held_rule_id, held_rule_key,
+--                       against_rule_key); int_text_class_held unnests it
+--   is_published, is_cash   true on every row / the row's cash flag
+-- Agreement is consistency between texts the same filer typed, not correctness. No page was read by a person.
+with {{ class_read_side_inputs() }}
+
+select * from {{ class_text_read('pos', 'cell', 'heading', 'label') }}

@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "fund_vehicle",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading only names 'AL NGPL Fund VIII', which reads as a fund, but states no category, lien or form; the lien and term loan appear only in the cell beneath, not in the heading."
+}

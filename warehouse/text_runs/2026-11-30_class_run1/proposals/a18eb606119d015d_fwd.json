@@ -1,0 +1,13 @@
+{
+ "category": "structured_equity",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading path says Structured Finance Obligations - Equity Instruments, which gives structured equity, and the cell itself prints only 'Units' as the form; no lien or issuer kind is stated."
+}

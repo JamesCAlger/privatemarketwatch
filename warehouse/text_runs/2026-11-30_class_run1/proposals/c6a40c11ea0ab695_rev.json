@@ -1,0 +1,13 @@
+{
+ "category": "other",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "low",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading 'Asset Backed Securities' names a securitisation-type group but does not say debt or equity tranche, CLO or structured finance, and states no lien, form or issuer kind itself (liens appear only in the cells below)."
+}

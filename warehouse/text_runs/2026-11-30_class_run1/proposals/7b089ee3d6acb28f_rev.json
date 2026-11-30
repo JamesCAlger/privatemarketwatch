@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'First Lien Debt', which states a debt class and a first lien without naming a loan, bond or note form, though the cells under it (preferred stock, warrants, units) conflict with the debt label, which lowers confidence in the category."
+}

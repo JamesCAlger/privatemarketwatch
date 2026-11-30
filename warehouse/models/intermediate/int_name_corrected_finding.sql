@@ -53,7 +53,7 @@ select
     , min_by('value=' || coalesce(value, '') || ' reason=' || coalesce(reason, '') || coalesce(' label=' || detail, ''), pos_key) as example
     , list(distinct reason order by reason) filter (where reason is not null) as reasons
     , case constraint_name
-        when 'N2_issuer_present_corrected' then 'Hard (warn in this slice). A position published after corrections with no issuer from the page, the label or a correction.'
+        when 'N2_issuer_present_corrected' then 'Hard (blocks the build). A position published after corrections with no issuer from the page, the label or a correction.'
         when 'whole_label_no_page_row' then 'Flag. A position a correction made published has no printed row (or its row, found after corrections, gives no issuer), and its label could not be read: the issuer is the whole label, graded untested. Owner question: publish the whole label, or leave the name empty until the fund''s rule reads the label.'
         when 'N4_issuer_page_label_corrected' then 'Flag. A position a correction made published, its printed row found after corrections: page issuer and label issuer differ; the page value is published, the label value is held.'
         when 'N5_instrument_page_label_corrected' then 'Flag. A position a correction made published, its printed row found after corrections: page instrument and label instrument differ; the page value is published, the label value is held.'

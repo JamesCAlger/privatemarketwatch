@@ -1,0 +1,13 @@
+{
+ "category": "not_stated",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "low",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints only 'Premier Class', which names a share class without saying shares, units or a fund, and the headings conflict (Cash and Cash Equivalents versus Equity), so no field is clearly stated."
+}

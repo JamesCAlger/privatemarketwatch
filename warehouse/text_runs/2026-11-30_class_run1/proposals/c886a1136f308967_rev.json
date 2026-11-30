@@ -1,0 +1,13 @@
+{
+ "category": "debt_unspecified",
+ "lien": "unsecured",
+ "instrument_type": "other",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Unsecured facility' (lien unsecured, form a facility) and the heading says Debt Investments, so it is debt without saying loan, bond or note."
+}

@@ -4948,6 +4948,10 @@ unit_tests:
       rows name several contexts (rejected bridge_ambiguous: never applied to one of them) and y8 one whose key finds no context
       (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: a conflict
       (the conflict key collapses white space but does not strip footnote marks; conservative, none in the data).
+      Text slice C task C10, step class (a class value is text, not tested as a number): z1 and z2 'LOAN' and 'OTHER' on one target
+      (both rejected conflict: a conflicting pair is decided at the screen, neither reaches the class model); z3 a lien 'First Lien' (passes:
+      not tested as a number); z4 and z5 'First  Lien' and 'First Lien' on one target (both pass: white space only, no conflict); z6 an empty
+      instrument type (passes, a withdrawal).
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
@@ -4990,7 +4994,13 @@ unit_tests:
             ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'production_bridge', null),
             ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null),
             ('y9', 'row_corrections', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
-            ('y10', 'row_corrections_by_context', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position')
+            ('y10', 'row_corrections_by_context', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
+            ('z1', 'row_corrections', 'value', 'k16', 'asset_category', 'asset_category', 'class', 'context', 'position'),
+            ('z2', 'row_corrections_by_context', 'value', 'k16', 'asset_category', 'asset_category', 'class', 'context', 'position'),
+            ('z3', 'row_corrections', 'value', 'k17', 'lien_position', 'lien_position', 'class', 'context', 'position'),
+            ('z4', 'row_corrections', 'value', 'k18', 'lien_position', 'lien_position', 'class', 'context', 'position'),
+            ('z5', 'row_corrections_by_context', 'value', 'k18', 'lien_position', 'lien_position', 'class', 'context', 'position'),
+            ('z6', 'row_corrections', 'value', 'k19', 'instrument_type', 'instrument_type', 'class', 'context', 'position')
           ) t(id, store, kind, ctx, field, lf, step, kr, role)
       - input: ref('stg_correction')
         format: sql
@@ -5007,7 +5017,9 @@ unit_tests:
             ('q3', 'all_in', null, null), ('y1', 'Acme Corp', null, null), ('y2', 'First lien  term loan', null, null),
             ('y3', 'First lien term loan', null, null), ('y4', 'Acme One', null, null), ('y5', 'Acme Two', null, null),
             ('y6', '', null, null), ('y7', 'Acme Corp', null, null), ('y8', 'First lien term loan', null, null),
-            ('y9', 'Acme X', null, null), ('y10', 'Acme X (1)', null, null)
+            ('y9', 'Acme X', null, null), ('y10', 'Acme X (1)', null, null),
+            ('z1', 'LOAN', null, null), ('z2', 'OTHER', null, null), ('z3', 'First Lien', null, null),
+            ('z4', 'First  Lien', null, null), ('z5', 'First Lien', null, null), ('z6', '', null, null)
           ) t(id, val, unit, expv)
       - input: ref('correction_field')
         rows:
@@ -5067,6 +5079,12 @@ unit_tests:
         - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: y9, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: y10, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: z1, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: z2, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: z3, screen_outcome: null, screen_reason: null}
+        - {correction_id: z4, screen_outcome: null, screen_reason: null}
+        - {correction_id: z5, screen_outcome: null, screen_reason: null}
+        - {correction_id: z6, screen_outcome: null, screen_reason: null}
 
   - name: int_row_corrected_row_rules
     description: >
@@ -5143,6 +5161,10 @@ unit_tests:
       (value_before the read value, value_after the corrected text, applied_at_step text); t2 no_op reproduced_by_read; t3 a name
       correction on a context that is not a position after corrections (rejected target_not_position: the name model's row is
       not used, value_before and value_after null); t4 applied instrument_withheld; t5 a withdrawal (applied, value_after null).
+      Text slice C task C10, step class (the decision is int_correction_class's): c1 applied with a reason class (value_before the roll-up
+      value, value_after the correction's, applied_at_step class); c2 no_op reproduced_by_read; c3 a class correction on a context that is not
+      a position after corrections (rejected target_not_position, the class model's applied row is not used); c4 an issuer-category correction
+      (field_row issuer_kind; applied, the issuer kinds as values).
     model: int_correction_application
     given:
       - input: ref('int_correction_screen')
@@ -5176,7 +5198,11 @@ unit_tests:
             ('t2', 'k2', 'issuer', 'text', 'value', false, null, null, null, null),
             ('t3', 'z7', 'issuer', 'text', 'value', false, null, null, null, null),
             ('t4', 'k3', 'instrument_text', 'text', 'value', false, null, null, null, null),
-            ('t5', 'k4', 'issuer', 'text', 'value', false, null, null, null, null)
+            ('t5', 'k4', 'issuer', 'text', 'value', false, null, null, null, null),
+            ('c1', 'k1', 'asset_category', 'class', 'value', false, null, null, null, null),
+            ('c2', 'k2', 'instrument_type', 'class', 'value', false, null, null, null, null),
+            ('c3', 'z6', 'asset_category', 'class', 'value', false, null, null, null, null),
+            ('c4', 'k3', 'issuer_kind', 'class', 'value', false, null, null, null, null)
           ) t(id, ctx, fr, step, vc, w, num, txt, so, sr)
       - input: ref('int_correction_name')
         format: sql
@@ -5188,6 +5214,16 @@ unit_tests:
             ('t3', 'z7', 'applied|', 'Old Name', 'New Name'),
             ('t4', 'k3', 'applied|instrument_withheld', null::varchar, 'First lien term loan'),
             ('t5', 'k4', 'applied|', 'Old Name', null)
+          ) t(id, ctx, oc, vb, va)
+      - input: ref('int_correction_class')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, oc as outcome_key, vb as value_before, va as value_after
+          from (values
+            ('c1', 'k1', 'applied|class_basis_label_only', 'LOAN', 'OTHER'),
+            ('c2', 'k2', 'no_op|reproduced_by_read', 'Revolver', 'Revolver'),
+            ('c3', 'z6', 'applied|read_has_no_value', null::varchar, 'LOAN'),
+            ('c4', 'k3', 'applied|', 'company', 'fund_vehicle')
           ) t(id, ctx, oc, vb, va)
       - input: ref('int_row_corrected')
         format: sql
@@ -5257,6 +5293,10 @@ unit_tests:
         - {correction_id: t3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
         - {correction_id: t4, outcome: applied, reason: instrument_withheld, value_before: null, value_after: First lien term loan, applied_at_step: text}
         - {correction_id: t5, outcome: applied, reason: null, value_before: Old Name, value_after: null, applied_at_step: text}
+        - {correction_id: c1, outcome: applied, reason: class_basis_label_only, value_before: LOAN, value_after: OTHER, applied_at_step: class}
+        - {correction_id: c2, outcome: no_op, reason: reproduced_by_read, value_before: Revolver, value_after: Revolver, applied_at_step: null}
+        - {correction_id: c3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
+        - {correction_id: c4, outcome: applied, reason: null, value_before: company, value_after: fund_vehicle, applied_at_step: class}
 
   - name: int_field_corrected_applies_values
     description: >

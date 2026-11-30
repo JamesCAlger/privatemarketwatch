@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The heading says 'Equity Investments' without specifying common or preferred, and it states no lien, form or issuer kind; 'Non-Controlled/Affiliated' describes the control relationship, not the issuer kind."
+}

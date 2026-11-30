@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "low"
+ },
+ "reason": "The cell prints 'Vehicle Units' under Equity headings, which states units with no common or preferred label; 'Vehicle' is part of the name and does not clearly state that the issuer is a fund or investment vehicle."
+}

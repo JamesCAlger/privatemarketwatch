@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "low",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Loan instrument units', which names units but not common or preferred, and the headings are only industry names that state no lien or issuer kind; the word 'Loan' makes the category ambiguous, so confidence is low."
+}

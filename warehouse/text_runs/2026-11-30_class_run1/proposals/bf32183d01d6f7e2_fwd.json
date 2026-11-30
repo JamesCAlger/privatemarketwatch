@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "subordinated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Subordinated loan', which states a loan and subordinated seniority, but not a specific form such as term loan or revolver, and the headings only give industry groupings."
+}

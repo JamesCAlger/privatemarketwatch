@@ -158,6 +158,41 @@
       },
       "valid_from": "2026-01-01",
       "evidence": "Fixture (text slice L task L10): the second schedule (another table signature) prints the instrument in its own Type column; a carry does not cross from the first schedule into it. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "heading", "text": "healthcare", "text_printed": "Healthcare", "category": "", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": true, "unsure_other": "", "note": "An industry heading: states no class."},
+      "evidence": "Fixture (text slice C task C3): a heading rule, states_no_class. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "bridge loan", "text_printed": "Bridge loan", "category": "loan", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": false, "unsure_other": "type term_loan", "note": "Says loan; no form from the list."},
+      "evidence": "Fixture (text slice C task C3): an unconditional rule with an unsure candidate. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "class a notes", "text_printed": "Class A notes", "category": "", "lien": "", "instrument_type": "clo_tranche", "under_category": ["structured_debt", "structured_unspecified"], "states_no_class": false, "unsure_other": "", "note": "A class letter: a tranche only under a structured heading."},
+      "evidence": "Fixture (text slice C task C3): a conditional rule; the fixture prints no structured heading, so it never fires, and the text still counts as mapped. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "class a units", "text_printed": "Class A units", "category": "equity_unspecified", "lien": "", "instrument_type": "units", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3). Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "first lien term loan", "text_printed": "First lien term loan", "category": "loan", "lien": "first_lien", "instrument_type": "term_loan", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3). Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "revolver", "text_printed": "Revolver", "category": "loan", "lien": "", "instrument_type": "revolver", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3). Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
+      "parameter": {"source": "instrument_text", "text": "term loan", "text_printed": "Term loan", "category": "loan", "lien": "", "instrument_type": "term_loan", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},
+      "evidence": "Fixture (text slice C task C3). Invented; not accepted by a check."
     }
   ]
 }

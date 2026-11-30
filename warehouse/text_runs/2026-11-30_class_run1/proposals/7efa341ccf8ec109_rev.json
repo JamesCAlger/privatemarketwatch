@@ -1,0 +1,13 @@
+{
+ "category": "cash",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'Cash and Cash Equivalents' states the category as cash, while the cells under it (Class I, Premier Class, Investor Class) are only share class names and state no lien, instrument form or issuer kind."
+}

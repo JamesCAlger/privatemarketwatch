@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "shares",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Preferred shares', which states preferred equity in share form; it states no lien, and the headings (one of which is Investment Funds and Vehicles) are industry-style groupings that do not clearly name the issuer kind for this cell."
+}

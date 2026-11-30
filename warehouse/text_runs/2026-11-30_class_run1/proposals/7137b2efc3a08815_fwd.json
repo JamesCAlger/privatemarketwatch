@@ -1,0 +1,13 @@
+{
+ "category": "preferred_equity",
+ "lien": "not_stated",
+ "instrument_type": "units",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "medium"
+ },
+ "reason": "The cell prints 'Class B Preferred Units', which states preferred units; neither the cell nor the heading path states a lien, and 'excluding Investments in Joint Ventures' does not name the issuer as a fund or vehicle."
+}

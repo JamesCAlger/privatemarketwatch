@@ -1,0 +1,1062 @@
+cik,heading_level,text,positions,fair_value_latest,first_quarter,last_quarter,prod_category_top,prod_category_n,prod_lien_top,prod_lien_n,prod_type_top,prod_type_n,positions_with_prod,role_guess
+0001287750,0,Software and Services,3895,6303800000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,1,3637,industry_or_brand
+0001287750,0,Commercial and Professional Services,2466,2734500000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,1,2284,industry_or_brand
+0001287750,0,Consumer Services,1837,1823900000.0,2022-09-30,2026-09-30,LOAN,5,First Lien,3,Revolver,1,1694,industry_or_brand
+0001287750,0,Financial Services,1251,4229900000.0,2023-03-31,2026-09-30,LOAN,5,First Lien,3,Revolver,1,1150,industry_or_brand
+0001287750,0,Health Care Services,1166,,2022-09-30,2024-09-30,LOAN,3,First Lien,3,Revolver,1,1166,industry_or_brand
+0001287750,0,Health Care Equipment and Services,1134,2939300000.0,2024-12-31,2026-09-30,LOAN,3,First Lien,3,Revolver,1,999,industry_or_brand
+0001287750,0,Capital Goods,1063,1326300000.0,2022-09-30,2026-09-30,LOAN,4,First Lien,3,Revolver,1,973,industry_or_brand
+0001287750,0,Insurance,622,1649900000.0,2024-12-31,2026-09-30,LOAN,3,First Lien,2,Revolver,1,540,industry_or_brand
+0001287750,0,Materials,603,685600000.0,2022-09-30,2026-09-30,LOAN,3,First Lien,2,Revolver,1,560,industry_or_brand
+0001287750,0,Consumer Distribution and Retail,598,1396300000.0,2024-12-31,2026-09-30,LOAN,5,First Lien,3,Revolver,1,523,industry_or_brand
+0001287750,0,Consumer Durables and Apparel,594,585400000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,1,544,industry_or_brand
+0001287750,0,Food and Beverage,556,333200000.0,2023-03-31,2026-09-30,LOAN,5,First Lien,3,Revolver,1,512,industry_or_brand
+0001287750,0,Insurance Services,532,,2022-09-30,2024-09-30,LOAN,3,First Lien,3,Revolver,1,532,industry_or_brand
+0001287750,0,"Pharmaceuticals, Biotechnology and Life Sciences",468,713900000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,1,436,industry_or_brand
+0001287750,0,"Sports, Media and Entertainment",455,1151000000.0,2025-03-31,2026-09-30,EQUITY_COMMON,4,First Lien,3,Revolver,1,391,industry_or_brand
+0001287750,0,Software & Services,441,,2022-09-30,2022-12-31,LOAN,4,First Lien,3,Revolver,1,441,industry_or_brand
+0001287750,0,Media and Entertainment,366,,2023-03-31,2024-12-31,EQUITY_COMMON,3,First Lien,3,Revolver,1,366,industry_or_brand
+0001287750,0,Automobiles and Components,363,287500000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,3,Revolver,1,334,industry_or_brand
+0001287750,0,Household and Personal Products,302,307800000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,1,275,industry_or_brand
+0001287750,0,Retailing and Distribution,299,,2022-09-30,2024-09-30,LOAN,4,First Lien,1,Revolver,1,299,industry_or_brand
+0001287750,0,Consumer Staples Distribution and Retail,231,,2023-03-31,2024-09-30,LOAN,4,First Lien,2,Revolver,1,231,industry_or_brand
+0001287750,0,Investment Funds and Vehicles,228,1197000000.0,2022-09-30,2026-09-30,FUND,5,Unsecured,1,,0,214,industry_or_brand
+0001287750,0,Commercial & Professional Services,227,,2022-09-30,2022-12-31,LOAN,5,First Lien,3,Revolver,1,227,industry_or_brand
+0001287750,0,Energy,210,293200000.0,2022-09-30,2026-09-30,LOAN,3,First Lien,2,,0,197,industry_or_brand
+0001287750,0,Technology Hardware and Equipment,196,156600000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,1,186,industry_or_brand
+0001287750,0,Power Generation,147,,2022-09-30,2024-09-30,LOAN,3,Unsecured,2,Revolver,1,147,industry_or_brand
+0001287750,0,Consumer Durables & Apparel,125,,2022-09-30,2025-09-30,LOAN,3,First Lien,3,Revolver,1,125,industry_or_brand
+0001287750,0,Diversified Financials,98,,2022-09-30,2022-12-31,LOAN,4,First Lien,3,Revolver,1,98,industry_or_brand
+0001287750,0,Transportation,86,154300000.0,2022-09-30,2026-09-30,LOAN,3,First Lien,3,Revolver,1,77,industry_or_brand
+0001287750,0,Automobiles & Components,83,,2022-09-30,2025-09-30,LOAN,3,First Lien,2,Revolver,1,83,industry_or_brand
+0001287750,0,Independent Power and Renewable Electricity Producers,72,459400000.0,2024-12-31,2026-09-30,LOAN,3,Unsecured,2,Revolver,1,65,industry_or_brand
+0001287750,0,Education,64,,2022-09-30,2024-09-30,LOAN,3,First Lien,1,Revolver,1,64,industry_or_brand
+0001287750,0,Food & Beverage,64,,2022-09-30,2022-12-31,LOAN,3,First Lien,3,Revolver,1,64,industry_or_brand
+0001287750,0,Media & Entertainment,63,,2022-09-30,2022-12-31,EQUITY_COMMON,3,First Lien,3,,0,63,industry_or_brand
+0001287750,0,"Pharmaceuticals, Biotechnology & Life Sciences",58,,2022-09-30,2022-12-31,LOAN,4,First Lien,2,Revolver,1,58,industry_or_brand
+0001287750,0,Household & Personal Products,48,,2022-09-30,2025-09-30,LOAN,4,First Lien,3,Revolver,1,48,industry_or_brand
+0001287750,0,Technology Hardware & Equipment,48,,2022-09-30,2025-12-31,LOAN,2,First Lien,2,Revolver,1,48,industry_or_brand
+0001287750,0,Food & Staples Retailing,41,,2022-09-30,2022-12-31,LOAN,3,First Lien,2,Revolver,1,41,industry_or_brand
+0001287750,0,Telecommunication Services,40,62200000.0,2022-09-30,2026-09-30,LOAN,1,First Lien,2,Revolver,1,36,industry_or_brand
+0001287750,0,Gas Utilities,32,89600000.0,2024-12-31,2026-09-30,EQUITY_COMMON,3,First Lien,1,,0,28,industry_or_brand
+0001287750,0,Real Estate Management and Development,12,52400000.0,2024-06-30,2026-09-30,LOAN,2,Unsecured,2,,0,6,industry_or_brand
+0001287750,0,Data Centers,6,279600000.0,2025-12-31,2026-09-30,LOAN,1,Unsecured,2,,0,4,industry_or_brand
+0001803498,0,Software,2658,20051990000.0,2022-09-30,2026-06-30,LOAN,4,First Lien,3,,0,2658,industry_or_brand
+0001803498,0,Health Care Providers & Services,1272,6492123000.0,2022-09-30,2026-06-30,LOAN,4,First Lien,2,,0,1272,industry_or_brand
+0001803498,0,Financial Services,1220,2007295000.0,2024-09-30,2026-06-30,LOAN,3,First Lien,1,,0,1220,industry_or_brand
+0001803498,0,Professional Services,1152,8879279000.0,2022-09-30,2026-06-30,LOAN,4,First Lien,2,,0,1152,industry_or_brand
+0001803498,0,Commercial Services & Supplies,889,6456369000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,2,,0,889,industry_or_brand
+0001803498,0,Insurance,870,4783349000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,2,,0,870,industry_or_brand
+0001803498,0,Diversified Financial Services,539,,2022-09-30,2024-06-30,LOAN,4,First Lien,1,,0,539,industry_or_brand
+0001803498,0,IT Services,523,3617560000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,3,,0,523,industry_or_brand
+0001803498,0,Health Care Technology,514,4394946000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,3,,0,514,industry_or_brand
+0001803498,0,Diversified Consumer Services,441,2251273000.0,2022-09-30,2026-06-30,LOAN,4,First Lien,2,,0,441,industry_or_brand
+0001803498,0,Transportation Infrastructure,392,1626629000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,2,,0,392,industry_or_brand
+0001803498,0,Aerospace & Defense,365,1923817000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,2,,0,365,industry_or_brand
+0001803498,0,Air Freight & Logistics,299,1574828000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,2,,0,299,industry_or_brand
+0001803498,0,Building Products,265,619337000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,265,industry_or_brand
+0001803498,0,Health Care Equipment & Supplies,256,552679000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,3,,0,256,industry_or_brand
+0001803498,0,"Hotels, Restaurants & Leisure",227,133469000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,2,,0,227,industry_or_brand
+0001803498,0,Distributors,225,282684000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,1,,0,224,industry_or_brand
+0001803498,0,Pharmaceuticals,222,724659000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,3,,0,222,industry_or_brand
+0001803498,0,Construction & Engineering,211,1372685000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,2,,0,211,industry_or_brand
+0001803498,0,Capital Markets,196,387969000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,2,,0,196,industry_or_brand
+0001803498,0,Containers & Packaging,187,81421000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,187,industry_or_brand
+0001803498,0,"Electronic Equipment, Instruments & Components",176,764745000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,176,industry_or_brand
+0001803498,0,Trading Companies & Distributors,175,325113000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,2,,0,175,industry_or_brand
+0001803498,0,Real Estate Management & Development,170,1010760000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,2,,0,170,industry_or_brand
+0001803498,0,Life Sciences Tools & Services,158,545647000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,3,,0,158,industry_or_brand
+0001803498,0,Machinery,158,217936000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,3,,0,158,industry_or_brand
+0001803498,0,Chemicals,153,255658000.0,2022-09-30,2026-06-30,LOAN,3,First Lien,2,,0,153,industry_or_brand
+0001803498,0,Media,148,844932000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,2,,0,148,industry_or_brand
+0001803498,0,Industrial Conglomerates,135,196066000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,2,,0,135,industry_or_brand
+0001803498,0,Structured Finance Obligations,133,,2022-09-30,2022-12-31,LOAN,1,,0,,0,133,class
+0001803498,0,Interactive Media & Services,130,647742000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,2,,0,130,industry_or_brand
+0001803498,0,Diversified Telecommunication Services,112,29983000.0,2022-09-30,2026-06-30,EQUITY_COMMON,2,First Lien,1,,0,112,industry_or_brand
+0001803498,0,Specialty Retail,97,67033000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,97,industry_or_brand
+0001803498,0,Biotechnology,78,294816000.0,2023-09-30,2026-06-30,LOAN,2,Unsecured,2,,0,78,industry_or_brand
+0001803498,0,"Oil, Gas & Consumable Fuels",64,275719000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,64,industry_or_brand
+0001803498,0,Electrical Equipment,58,1013194000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,58,industry_or_brand
+0001803498,0,Electric Utilities,56,97311000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,56,industry_or_brand
+0001803498,0,Energy Equipment & Services,51,33962000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,51,industry_or_brand
+0001803498,0,Internet & Direct Marketing Retail,40,,2022-09-30,2025-03-31,LOAN,1,First Lien,1,,0,40,industry_or_brand
+0001803498,0,Auto Components,38,,2022-09-30,2025-12-31,LOAN,1,First Lien,1,,0,38,industry_or_brand
+0001803498,0,Paper & Forest Products,37,66945000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,37,industry_or_brand
+0001803498,0,Entertainment,34,12880000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,34,industry_or_brand
+0001803498,0,Marine,32,,2022-09-30,2025-12-31,LOAN,1,First Lien,1,,0,32,industry_or_brand
+0001803498,0,Cash and Cash Equivalents,31,14844000.0,2022-09-30,2026-06-30,,0,,0,,0,0,jv_or_cash
+0001803498,0,Metals & Mining,31,77189000.0,2022-09-30,2026-06-30,LOAN,2,First Lien,1,,0,31,industry_or_brand
+0001803498,0,Airlines,30,,2022-09-30,2025-12-31,LOAN,1,First Lien,1,,0,30,industry_or_brand
+0001803498,0,Food Products,30,6890000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,30,industry_or_brand
+0001803498,0,Household Durables,29,27379000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,29,industry_or_brand
+0001803498,0,Wireless Telecommunication Services,29,277047000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,Revolver,1,29,industry_or_brand
+0001803498,0,Investments in Joint Ventures,24,1660325000.0,2022-12-31,2026-06-30,FUND,2,,0,,0,24,jv_or_cash
+0001803498,0,Construction Materials,20,17680000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,20,industry_or_brand
+0001803498,0,Ground Transportation,19,149756000.0,2023-06-30,2026-06-30,LOAN,1,First Lien,1,,0,19,industry_or_brand
+0001803498,0,Leisure Products,19,,2022-09-30,2024-09-30,LOAN,1,First Lien,1,,0,19,industry_or_brand
+0001803498,0,Beverages,17,,2022-09-30,2025-12-31,LOAN,1,First Lien,1,,0,17,industry_or_brand
+0001803498,0,"Technology Hardware, Storage & Peripherals",16,75139000.0,2022-09-30,2026-06-30,LOAN,1,First Lien,1,,0,16,industry_or_brand
+0001803498,0,Broadline Retail,10,8485000.0,2024-06-30,2026-06-30,LOAN,1,First Lien,1,,0,10,industry_or_brand
+0001803498,0,Diversified REITs,9,7355000.0,2024-06-30,2026-06-30,LOAN,1,First Lien,1,,0,9,industry_or_brand
+0001803498,0,Airlines (Passenger Airlines),8,29280000.0,2026-03-31,2026-06-30,LOAN,1,First Lien,1,,0,8,industry_or_brand
+0001803498,0,Marine Transportation,8,300475000.0,2026-03-31,2026-06-30,LOAN,1,First Lien,1,,0,8,industry_or_brand
+0001803498,0,"Textiles, Apparel & Luxury Goods",8,,2022-09-30,2023-06-30,LOAN,1,First Lien,1,,0,8,industry_or_brand
+0001803498,0,Consumer Staples Distribution & Retail,7,82849000.0,2025-06-30,2026-06-30,LOAN,1,First Lien,1,,0,7,industry_or_brand
+0001803498,0,Independent Power and Renewable Electricity Producers,7,1903000.0,2025-06-30,2026-06-30,LOAN,1,First Lien,1,,0,7,industry_or_brand
+0001803498,0,Investment in Joint Venture,7,,2022-09-30,2024-06-30,OTHER,1,,0,,0,7,jv_or_cash
+0001803498,0,Automobile Components,4,12552000.0,2026-03-31,2026-06-30,LOAN,1,First Lien,1,,0,4,industry_or_brand
+0001803498,0,Semiconductors & Semiconductor Equipment,4,,2025-06-30,2026-03-31,LOAN,1,First Lien,1,,0,4,industry_or_brand
+0001803498,0,Gas Utilities,3,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001803498,0,Road & Rail,3,,2022-09-30,2023-03-31,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001803498,0,Communications Equipment,1,,2022-09-30,2022-09-30,LOAN,1,,0,,0,1,industry_or_brand
+0001803498,0,Personal Products,1,,2022-09-30,2022-09-30,LOAN,1,,0,,0,1,industry_or_brand
+0001803498,1,First Lien Debt - non-controlled/non-affiliated,10065,70065175000.0,2023-06-30,2026-06-30,LOAN,2,First Lien,1,Revolver,1,10065,class_and_affiliation
+0001803498,1,First Lien Debt,1729,,2022-09-30,2025-09-30,LOAN,2,First Lien,1,,0,1728,class
+0001803498,1,Structured Finance Obligations - Debt Instruments - non-controlled/non-affiliated,941,210320000.0,2024-06-30,2026-06-30,LOAN,1,,0,,0,941,class_and_affiliation
+0001803498,1,Second Lien Debt - non-controlled/non-affiliated,510,2872611000.0,2023-06-30,2026-06-30,LOAN,1,Second Lien,1,,0,510,class_and_affiliation
+0001803498,1,Equity - non-controlled/non-affiliated,419,,2023-06-30,2025-03-31,EQUITY_COMMON,3,,0,,0,419,class_and_affiliation
+0001803498,1,Equity and other - non-controlled/non-affiliated,357,619436000.0,2025-06-30,2026-06-30,EQUITY_COMMON,3,,0,,0,356,class_and_affiliation
+0001803498,1,Structured Finance Obligations - non-controlled/non-affiliated,292,,2023-06-30,2024-03-31,LOAN,1,,0,,0,292,class_and_affiliation
+0001803498,1,Second Lien Debt,271,,2022-09-30,2023-03-31,LOAN,1,Second Lien,1,,0,271,class
+0001803498,1,Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,265,263118000.0,2024-06-30,2026-06-30,LOAN,2,,0,,0,265,class_and_affiliation
+0001803498,1,Unsecured Debt - non-controlled/non-affiliated,195,79392000.0,2024-09-30,2026-06-30,LOAN,1,Unsecured,1,,0,195,class_and_affiliation
+0001803498,1,Equity,122,,2022-09-30,2023-03-31,EQUITY_COMMON,4,,0,,0,121,class
+0001803498,1,First Lien Debt - controlled/affiliated,75,584040000.0,2024-03-31,2026-06-30,LOAN,1,First Lien,1,,0,75,class_and_affiliation
+0001803498,1,Equity and other - controlled/affiliated (excluding Investments in Joint Ventures),71,2906981000.0,2025-06-30,2026-06-30,EQUITY_COMMON,3,,0,,0,54,class_and_affiliation
+0001803498,1,Structured Finance Obligations,67,,2023-03-31,2023-03-31,LOAN,1,,0,,0,67,class
+0001803498,1,Equity - controlled/affiliated (excluding Investments in Joint Ventures),57,,2023-06-30,2025-03-31,EQUITY_COMMON,4,,0,,0,46,class_and_affiliation
+0001803498,1,Second Lien Debt - non-controlled/non-affiliated (continued0,24,,2025-03-31,2025-03-31,LOAN,1,Second Lien,1,,0,24,class_and_affiliation
+0001803498,1,Equity and other - non-controlled/affiliated,16,6463000.0,2025-06-30,2026-06-30,EQUITY_COMMON,1,,0,,0,16,class_and_affiliation
+0001803498,1,First Lien Debt - non-controlled/affiliated,14,34053000.0,2025-03-31,2026-06-30,LOAN,1,First Lien,1,,0,14,class_and_affiliation
+0001803498,1,First Lien Debt - controlled/affiliated (excluding Investments in Joint Ventures),10,,2023-06-30,2023-12-31,LOAN,1,First Lien,1,,0,10,class_and_affiliation
+0001803498,1,Equity - non-controlled/affiliated,9,,2023-06-30,2025-03-31,EQUITY_COMMON,1,,0,,0,9,class_and_affiliation
+0001803498,1,Equity - controlled/affiliated,8,,2024-06-30,2024-06-30,EQUITY_COMMON,3,,0,,0,7,class_and_affiliation
+0001803498,1,Unsecured Debt- non-controlled/non-affiliated,5,,2023-12-31,2024-06-30,LOAN,1,Unsecured,1,,0,5,class_and_affiliation
+0001803498,1,Investments - controlled/affiliated (excluding Investments in Joint Ventures),4,,2023-03-31,2023-03-31,OTHER,2,,0,,0,4,affiliation
+0001803498,1,Unsecured Debt,4,,2022-09-30,2022-12-31,LOAN,1,Unsecured,1,,0,4,class
+0001803498,1,Second Lien Debt - controlled/affiliated,1,22362000.0,2026-06-30,2026-06-30,LOAN,1,Second Lien,1,,0,1,class_and_affiliation
+0001803498,2,First Lien Debt,9354,70683268000.0,2023-06-30,2026-06-30,LOAN,2,First Lien,1,Revolver,1,9354,class
+0001803498,2,Investments—non-controlled/non-affiliated,2181,,2022-09-30,2023-03-31,LOAN,4,First Lien,3,,0,2181,affiliation
+0001803498,2,Structured Finance Obligations,1218,473438000.0,2023-09-30,2026-06-30,LOAN,2,,0,,0,1218,class
+0001803498,2,First Lien,810,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Revolver,1,810,class
+0001803498,2,Equity and other,659,3532880000.0,2024-06-30,2026-06-30,EQUITY_COMMON,5,,0,,0,636,class
+0001803498,2,Second Lien Debt,562,2894973000.0,2023-06-30,2026-06-30,LOAN,1,Second Lien,1,,0,562,class
+0001803498,2,Equity,290,,2023-06-30,2025-03-31,EQUITY_COMMON,4,,0,,0,283,class
+0001803498,2,Structured Finance Obligations - Debt Instruments,201,,2024-06-30,2024-09-30,LOAN,1,,0,,0,201,class
+0001803498,2,Unsecured Debt,199,79392000.0,2024-03-31,2026-06-30,LOAN,1,Unsecured,1,,0,199,class
+0001803498,2,Second Lien,41,,2025-03-31,2025-03-31,LOAN,1,Second Lien,1,,0,41,class
+0001803498,2,Investments - non-controlled/affiliated,7,,2022-09-30,2023-03-31,OTHER,3,,0,,0,7,affiliation
+0001803498,2,Invesments-controlled/affiliated,4,,2022-09-30,2022-09-30,OTHER,2,,0,,0,3,affiliation
+0001803498,2,Investments - controlled/affiliated (excluding investments in joint ventures,4,,2022-12-31,2022-12-31,OTHER,2,,0,,0,4,affiliation
+0001812554,0,Non-controlled/non-affiliated - debt commitments,1762,-16245000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,3,Revolver,3,1461,class_and_affiliation
+0001812554,0,Internet software and services,1420,4939763000.0,2023-03-31,2026-09-30,LOAN,5,First Lien,3,Revolver,3,1320,industry_or_brand
+0001812554,0,Healthcare providers and services,858,4974757000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,2,Delayed Draw Term Loan,3,802,industry_or_brand
+0001812554,0,Insurance,748,3129189000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,2,706,industry_or_brand
+0001812554,0,Healthcare technology,503,1951870000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,2,Revolver,3,474,industry_or_brand
+0001812554,0,Business services,475,1231005000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Delayed Draw Term Loan,3,450,industry_or_brand
+0001812554,0,Financial services,441,2183059000.0,2023-03-31,2026-09-30,LOAN,4,First Lien,3,Revolver,2,405,industry_or_brand
+0001812554,0,Healthcare equipment and services,422,2309767000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,3,393,industry_or_brand
+0001812554,0,Non-controlled/non-affiliated - delayed draw debt commitments,331,,2024-12-31,2025-03-31,LOAN,1,First Lien,2,Delayed Draw Term Loan,2,331,class_and_affiliation
+0001812554,0,Professional Services,296,1663400000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Revolver,3,279,industry_or_brand
+0001812554,0,Manufacturing,295,262983000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,289,industry_or_brand
+0001812554,0,Food and beverage,280,1592850000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,263,industry_or_brand
+0001812554,0,Containers and packaging,266,782585000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,252,industry_or_brand
+0001812554,0,Infrastructure and environmental services,233,900662000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,2,Revolver,2,216,industry_or_brand
+0001812554,0,Household products,224,507335000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Delayed Draw Term Loan,2,215,industry_or_brand
+0001812554,0,Distribution,210,623018000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,3,Delayed Draw Term Loan,2,201,industry_or_brand
+0001812554,0,Buildings and real estate,168,1110829000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,3,Revolver,2,161,industry_or_brand
+0001812554,0,Specialty Retail,165,307938000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,Revolver,2,160,industry_or_brand
+0001812554,0,Chemicals,144,891795000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,136,industry_or_brand
+0001812554,0,Consumer products,139,411387000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,133,industry_or_brand
+0001812554,0,Education,136,176102000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Revolver,2,130,industry_or_brand
+0001812554,0,Non-controlled/non-affiliated - revolving debt commitments,129,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Revolver,1,129,class_and_affiliation
+0001812554,0,Asset based lending and fund finance,110,686634000.0,2023-03-31,2026-09-30,LOAN,2,Unsecured,2,,0,100,industry_or_brand
+0001812554,0,Aerospace and defense,103,329955000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Revolver,2,97,industry_or_brand
+0001812554,0,Human resource support services,102,214362000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,2,Revolver,1,96,industry_or_brand
+0001812554,0,Telecommunications,84,515481000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Delayed Draw Term Loan,2,79,industry_or_brand
+0001812554,0,Advertising and media,76,435174000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Revolver,2,74,industry_or_brand
+0001812554,0,Automotive services,76,658199000.0,2024-03-31,2026-09-30,LOAN,3,First Lien,1,Revolver,2,68,industry_or_brand
+0001812554,0,Leisure and entertainment,69,995762000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,62,industry_or_brand
+0001812554,0,Transportation,53,180460000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Delayed Draw Term Loan,2,51,industry_or_brand
+0001812554,0,Automotive,42,,2023-03-31,2025-06-30,LOAN,4,First Lien,1,Revolver,1,42,industry_or_brand
+0001812554,0,Pharmaceuticals,41,756852000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,,0,37,industry_or_brand
+0001812554,0,Joint Ventures,27,399053000.0,2023-06-30,2026-09-30,FUND,2,,0,,0,24,jv_or_cash
+0001812554,0,Automotive aftermarket,26,8405000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,1,24,industry_or_brand
+0001812554,0,Energy equipment and services,23,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Revolver,2,23,industry_or_brand
+0001812554,0,Non-controlled/non-affiliated - equity commitments,17,0.0,2025-12-31,2026-09-30,FUND,2,,0,,0,11,class_and_affiliation
+0001812554,0,Non-controlled/affiliated - debt commitments,12,-127000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Revolver,2,10,class_and_affiliation
+0001812554,0,Controlled/affiliated - equity commitments,11,0.0,2025-12-31,2026-09-30,EQUITY_COMMON,1,,0,,0,7,class_and_affiliation
+0001812554,0,Controlled/affiliated - debt commitments,4,-152000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,1,3,class_and_affiliation
+0001812554,0,Non-controlled/affiliated - equity commitments,3,0.0,2025-12-31,2026-09-30,EQUITY_COMMON,1,,0,,0,2,class_and_affiliation
+0001812554,0,Investment funds & vehicles,1,,2023-03-31,2023-03-31,FUND,1,,0,,0,1,industry_or_brand
+0001812554,0,Non-controlled/affiliated - delayed draw debt commitments,1,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,1,class_and_affiliation
+0001812554,0,Non-controlled/affiliated - revolving debt commitments,1,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Revolver,1,1,class_and_affiliation
+0001812554,1,Debt Investments,7335,32271707000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,3,Revolver,3,6924,class
+0001812554,1,Equity Investments,911,2858924000.0,2023-03-31,2026-09-30,EQUITY_COMMON,5,,0,,0,829,class
+0001812554,1,Controlled/affiliated portfolio company investments,10,,2023-03-31,2023-06-30,EQUITY_COMMON,2,,0,,0,10,affiliation
+0001812554,2,Non-controlled/non-affiliated portfolio company investments,8078,33068200000.0,2023-03-31,2026-09-30,LOAN,5,First Lien,3,Revolver,3,7605,affiliation
+0001812554,2,Controlled/affiliated portfolio company investments,119,1970825000.0,2023-09-30,2026-09-30,EQUITY_COMMON,3,First Lien,1,,0,104,affiliation
+0001812554,2,Non-controlled/affiliated portfolio company investments,59,91606000.0,2023-03-31,2026-09-30,EQUITY_COMMON,4,First Lien,1,Revolver,2,54,affiliation
+0001837532,0,Tranzonic,70,95171000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Delayed Draw Term Loan,3,65,industry_or_brand
+0001837532,0,Forterro,56,,2023-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,2,56,industry_or_brand
+0001837532,0,Version 1,56,2062000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,2,52,industry_or_brand
+0001837532,0,Alcresta,49,8982000.0,2024-03-31,2026-09-30,LOAN,3,First Lien,1,Term Loan,3,45,industry_or_brand
+0001837532,0,CNSI,47,58068000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,43,industry_or_brand
+0001837532,0,Trench Plate Rental Co.,46,47112000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Revolver,2,43,industry_or_brand
+0001837532,0,Gateway Services,45,90925000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,42,industry_or_brand
+0001837532,0,Team Select,45,22223000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,42,industry_or_brand
+0001837532,0,Heat Makes Sense,44,42080000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,2,41,industry_or_brand
+0001837532,0,PIB,43,174836000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,39,industry_or_brand
+0001837532,0,RMC,43,32457000.0,2023-12-31,2026-09-30,LOAN,2,First Lien,1,Revolver,3,40,industry_or_brand
+0001837532,0,Delivery Hero,42,371589000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Term Loan,1,38,industry_or_brand
+0001837532,0,Eating Recovery Center,42,2970000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,40,industry_or_brand
+0001837532,0,Public Partnerships,42,77000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,Revolver,2,40,industry_or_brand
+0001837532,0,Advantice Health,40,6963000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,37,industry_or_brand
+0001837532,0,GrayMatter,40,6320000.0,2024-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,36,industry_or_brand
+0001837532,0,CoreTrust,39,42539000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,37,industry_or_brand
+0001837532,0,Gannett,39,184538000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,35,industry_or_brand
+0001837532,0,HKA,39,19088000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,2,36,industry_or_brand
+0001837532,0,Alpha FMC,38,118706000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,32,industry_or_brand
+0001837532,0,Avenu Insights,38,17413000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,34,industry_or_brand
+0001837532,0,Boasso,38,37179000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Revolver,3,36,industry_or_brand
+0001837532,0,SAVATREE,37,18336000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,34,industry_or_brand
+0001837532,0,Zendesk,37,150222000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,34,industry_or_brand
+0001837532,0,AffiniPay,36,16340000.0,2024-09-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,32,industry_or_brand
+0001837532,0,Clarience Technologies,36,216146000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,32,industry_or_brand
+0001837532,0,Instem,36,10037000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,33,industry_or_brand
+0001837532,0,ORS Nasco,36,118674000.0,2024-09-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,32,industry_or_brand
+0001837532,0,Sky Zone,36,15392000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Revolver,3,34,industry_or_brand
+0001837532,0,Village Pet Care,36,1883000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Revolver,3,33,industry_or_brand
+0001837532,0,Volunteer Materials,36,5700000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Revolver,3,33,industry_or_brand
+0001837532,0,Avid Bioservices,35,25008000.0,2025-03-31,2026-09-30,LOAN,3,First Lien,1,Term Loan,3,30,industry_or_brand
+0001837532,0,Higginbotham,35,127527000.0,2023-09-30,2026-09-30,LOAN,2,First Lien,1,Delayed Draw Term Loan,2,32,industry_or_brand
+0001837532,0,MCA,35,10794000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,32,industry_or_brand
+0001837532,0,Nutpods,35,4096000.0,2023-12-31,2026-09-30,LOAN,2,First Lien,1,Revolver,2,32,industry_or_brand
+0001837532,0,Patriot Pickle,35,7124000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,32,industry_or_brand
+0001837532,0,Accelerate Learning,34,26608000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,32,industry_or_brand
+0001837532,0,Camin Cargo,34,35518000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,31,industry_or_brand
+0001837532,0,Reliable Doors,34,8543000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,31,industry_or_brand
+0001837532,0,Resource Innovations,34,24302000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,31,industry_or_brand
+0001837532,0,SERVPRO,34,36791000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,31,industry_or_brand
+0001837532,0,M-Files,33,39120000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,29,industry_or_brand
+0001837532,0,Ocorian,33,93754000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,29,industry_or_brand
+0001837532,0,Patriot Growth Insurance Services,33,35903000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,30,industry_or_brand
+0001837532,0,True Potential,33,80877000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,,0,32,industry_or_brand
+0001837532,0,Alteryx,32,28593000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,29,industry_or_brand
+0001837532,0,Associa,32,29224000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,30,industry_or_brand
+0001837532,0,G&A,32,28757000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,29,industry_or_brand
+0001837532,0,GridTek,32,174059000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,28,industry_or_brand
+0001837532,0,Meritus Gas Partners,32,44437000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,29,industry_or_brand
+0001837532,0,RF Fager,32,3767000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,29,industry_or_brand
+0001837532,0,Howden Group,31,261754000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,28,industry_or_brand
+0001837532,0,Mitel Networks,31,3355000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Term Loan,1,29,industry_or_brand
+0001837532,0,ASDA,30,158528000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,28,industry_or_brand
+0001837532,0,Accelerate360,30,93142000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,28,industry_or_brand
+0001837532,0,Beeline,30,67452000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,28,industry_or_brand
+0001837532,0,Coupa Software,30,39442000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,27,industry_or_brand
+0001837532,0,Ergotron,30,8781000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,28,industry_or_brand
+0001837532,0,Golden Hippo,30,153955000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,25,industry_or_brand
+0001837532,0,Ironclad,30,2913000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,28,industry_or_brand
+0001837532,0,NARS,30,37591000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,Pave America,30,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Revolver,3,30,industry_or_brand
+0001837532,0,Rarebreed,30,49692000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,27,industry_or_brand
+0001837532,0,USA DeBusk,30,20519000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,27,industry_or_brand
+0001837532,0,VFS Global,30,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,30,industry_or_brand
+0001837532,0,All Star Healthcare,29,11281000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,26,industry_or_brand
+0001837532,0,Legacy.com,29,24896000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,27,industry_or_brand
+0001837532,0,SafetyCo,29,,2023-12-31,2026-06-30,LOAN,1,First Lien,1,Revolver,3,29,industry_or_brand
+0001837532,0,Zeus,29,53578000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,26,industry_or_brand
+0001837532,0,American Restoration,28,16717000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,25,industry_or_brand
+0001837532,0,Asurion,28,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,28,industry_or_brand
+0001837532,0,Crete PA,28,164889000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,23,industry_or_brand
+0001837532,0,GSI,28,83489000.0,2024-12-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,25,industry_or_brand
+0001837532,0,Jensen Hughes,28,82095000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,25,industry_or_brand
+0001837532,0,Solenis,28,54160000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,25,industry_or_brand
+0001837532,0,Trescal,28,,2023-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,28,industry_or_brand
+0001837532,0,Vantive,28,151065000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,24,industry_or_brand
+0001837532,0,Alera Group,27,,2023-06-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,2,27,industry_or_brand
+0001837532,0,Best Trash,27,27218000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,CorroHealth,27,41338000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,Escalent,27,8842000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Revolver,2,25,industry_or_brand
+0001837532,0,Galway,27,14104000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,Legends,27,109615000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,RoC Skincare,27,45471000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,3,24,industry_or_brand
+0001837532,0,Truvant,27,28541000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,Walter's Wedding,27,28846000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,HOV,26,-5850000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,1,25,industry_or_brand
+0001837532,0,International Wire Group,26,22705000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Revolver,2,25,industry_or_brand
+0001837532,0,Jagex,26,57337000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,24,industry_or_brand
+0001837532,0,MRO Holdings,26,382651000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,23,industry_or_brand
+0001837532,0,Polywood,26,151732000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,24,industry_or_brand
+0001837532,0,Service Express,26,184618000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,23,industry_or_brand
+0001837532,0,Access Group,25,39770000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,23,industry_or_brand
+0001837532,0,GTreasury,25,,2023-06-30,2025-09-30,LOAN,1,First Lien,1,Revolver,3,25,industry_or_brand
+0001837532,0,Heritage Environmental Services,25,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,3,25,industry_or_brand
+0001837532,0,Risk Strategies,25,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,3,25,industry_or_brand
+0001837532,0,Treace Medical Concepts,25,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Revolver,3,25,industry_or_brand
+0001837532,0,United Site Services,25,14380000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Term Loan,1,23,industry_or_brand
+0001837532,0,Waystone,25,113083000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,21,industry_or_brand
+0001837532,0,Antylia Scientific,24,,2023-03-31,2025-03-31,LOAN,1,First Lien,1,Revolver,3,24,industry_or_brand
+0001837532,0,CINC Systems,24,6370000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,22,industry_or_brand
+0001837532,0,EG Group,24,122401000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,23,industry_or_brand
+0001837532,0,GC Waves,24,107089000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Hilb Group,24,107215000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Olympus Terminals,24,36136000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Redwood,24,159446000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Strongpoint,24,92557000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Traffic Management Solutions,24,13217000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Uniguest,24,49059000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,Accelevation,23,31856000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,19,industry_or_brand
+0001837532,0,Advarra,23,214117000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,22,industry_or_brand
+0001837532,0,Esdec,23,34358000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,21,industry_or_brand
+0001837532,0,Fortis Fire,23,174000.0,2023-09-30,2026-09-30,EQUITY_COMMON,2,First Lien,1,Revolver,3,22,industry_or_brand
+0001837532,0,GAT,23,,2024-06-30,2025-12-31,LOAN,2,First Lien,1,Term Loan,3,23,industry_or_brand
+0001837532,0,Smith System,23,16223000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,21,industry_or_brand
+0001837532,0,48forty Solutions,22,2286000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,18,industry_or_brand
+0001837532,0,ASC Engineered Solutions,22,207791000.0,2024-09-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,2,19,industry_or_brand
+0001837532,0,Authentic Brands,22,28980000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,21,industry_or_brand
+0001837532,0,Citrix,22,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,22,industry_or_brand
+0001837532,0,Everbridge,22,51281000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,19,industry_or_brand
+0001837532,0,Excelligence,22,75844000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,20,industry_or_brand
+0001837532,0,G2CI,22,117128000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,20,industry_or_brand
+0001837532,0,Omega Healthcare,22,241651000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,20,industry_or_brand
+0001837532,0,PARS,22,6484000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,21,industry_or_brand
+0001837532,0,Protein for Pets,22,43693000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,20,industry_or_brand
+0001837532,0,Quorum,22,152212000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,19,industry_or_brand
+0001837532,0,Safe-Guard,22,84784000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,20,industry_or_brand
+0001837532,0,Allied Benefit Systems,21,156425000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,19,industry_or_brand
+0001837532,0,Berry Global,21,20355000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,18,industry_or_brand
+0001837532,0,CompTIA,21,37786000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,18,industry_or_brand
+0001837532,0,Greencross,21,224661000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,20,industry_or_brand
+0001837532,0,Iconix Brand Group,21,208254000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,19,industry_or_brand
+0001837532,0,Mariani,21,30920000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,18,industry_or_brand
+0001837532,0,PAI,21,28821000.0,2025-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Relativity,21,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Revolver,2,21,industry_or_brand
+0001837532,0,Transportation Insight,21,,2023-03-31,2026-06-30,LOAN,2,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,0,VIP,21,77972000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,18,industry_or_brand
+0001837532,0,Accela,20,17703000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Astek,20,70589000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Biamp,20,37568000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Karo,20,237552000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,Material+,20,2205000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Nexity,20,74401000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Novotech,20,43713000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,PDC Brands,20,158236000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Paessler,20,45850000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,US Fertility,20,17478000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,19,industry_or_brand
+0001837532,0,Affordable Care,19,1848000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,16,industry_or_brand
+0001837532,0,Anaplan,19,,2023-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,2,19,industry_or_brand
+0001837532,0,Avetta,19,62078000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,16,industry_or_brand
+0001837532,0,Bausch Health,19,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,19,industry_or_brand
+0001837532,0,Catalent,19,51215000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,18,industry_or_brand
+0001837532,0,Corpuls,19,24944000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,17,industry_or_brand
+0001837532,0,Curia,19,176161000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,13,industry_or_brand
+0001837532,0,Datavant,19,189957000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,15,industry_or_brand
+0001837532,0,EAB,19,25242000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,17,industry_or_brand
+0001837532,0,Heubach,19,243000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,18,industry_or_brand
+0001837532,0,Rise and Brill,19,,2023-03-31,2024-09-30,LOAN,1,First Lien,1,Revolver,3,19,industry_or_brand
+0001837532,0,Truist,19,-164000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,18,industry_or_brand
+0001837532,0,US LBM,19,19024000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,16,industry_or_brand
+0001837532,0,Cambrex,18,137494000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,15,industry_or_brand
+0001837532,0,Certinia,18,,2023-09-30,2025-09-30,LOAN,1,First Lien,1,Revolver,2,18,industry_or_brand
+0001837532,0,Exemplar Healthcare,18,50958000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,Ideal Tridon,18,30044000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,15,industry_or_brand
+0001837532,0,Kroll,18,99824000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,Ping Identity,18,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Revolver,2,18,industry_or_brand
+0001837532,0,Practice Plus Group,18,14497000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,17,industry_or_brand
+0001837532,0,PureStar,18,245391000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,Rocket Youth,18,44847000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,15,industry_or_brand
+0001837532,0,Tekni-Plex,18,88504000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,17,industry_or_brand
+0001837532,0,Vensure,18,148030000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,17,industry_or_brand
+0001837532,0,Alliance Ground International,17,,2023-03-31,2025-12-31,LOAN,2,First Lien,1,Term Loan,1,17,industry_or_brand
+0001837532,0,Allied Universal,17,47574000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,16,industry_or_brand
+0001837532,0,Altice USA,17,69752000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,2,Term Loan,2,13,industry_or_brand
+0001837532,0,BDO USA,17,223165000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,15,industry_or_brand
+0001837532,0,Consumer Cellular,17,84912000.0,2025-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,ExactCare,17,39559000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,New Relic,17,61911000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,15,industry_or_brand
+0001837532,0,Citation Group,16,101034000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,2,13,industry_or_brand
+0001837532,0,Encore,16,207532000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,FGS Global,16,61413000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,ISIO,16,37730000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Mavis Tire Express Services,16,253993000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,15,industry_or_brand
+0001837532,0,Medallia,16,15725000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,PMA,16,13854000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,TerSera Therapeutics,16,,2023-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,0,VikingCloud,16,23271000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Avalara,15,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,2,15,industry_or_brand
+0001837532,0,Circor,15,24209000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Couchbase,15,171292000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,Dental Care Alliance,15,,2023-03-31,2026-06-30,LOAN,2,First Lien,1,Term Loan,1,15,industry_or_brand
+0001837532,0,Edelman Financial Services,15,10013000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Evelyn,15,,2024-06-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,2,15,industry_or_brand
+0001837532,0,Gainwell,15,144390000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Hanger,15,27756000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,13,industry_or_brand
+0001837532,0,Keystone,15,100404000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,12,industry_or_brand
+0001837532,0,PetSmart,15,18698000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,ProMach,15,33468000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,R.R. Donnelley,15,165989000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Rialto,15,57689000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Smile Brands,15,6246000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Stamps.com,15,69531000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,VEPF VII,15,19340000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Vita Global,15,11908000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,mPulse,15,29310000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,12,industry_or_brand
+0001837532,0,Arrowhead Engineered Products,14,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,BOX Partners,14,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Cablevision Systems,14,,2024-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Clanwilliam,14,62961000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,11,industry_or_brand
+0001837532,0,Dr. Scholls,14,35064000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,Duck Creek Technologies,14,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Eagle Railcar,14,97254000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,11,industry_or_brand
+0001837532,0,Endeavor,14,53078000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,ExamWorks,14,28291000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,13,industry_or_brand
+0001837532,0,Milacron,14,26431000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,Peloton,14,81262000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Pritchard Industries,14,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Solera,14,8201000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Sunfire,14,,2024-06-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,2,14,industry_or_brand
+0001837532,0,Tivity Health,14,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Triumph,14,213256000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,12,industry_or_brand
+0001837532,0,Varsity Brands,14,50476000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Verscend,14,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,0,Zafin,14,12404000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,AOC,13,,2023-03-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Chernin Entertainment,13,,2023-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Congruex,13,,2023-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Enverus,13,368214000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,3,10,industry_or_brand
+0001837532,0,GardaWorld,13,,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,Genesys Cloud,13,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,KDC,13,44759000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,Kaman,13,,2024-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,13,industry_or_brand
+0001837532,0,Profile Products,13,,2023-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,13,industry_or_brand
+0001837532,0,QA Group,13,40777000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,AMAG,12,28670000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Astound Broadband,12,24745000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,9,industry_or_brand
+0001837532,0,Athenahealth,12,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,CONSTELLATION AUTOMOTIVE,12,38199000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Carlisle Fluid Technologies,12,14331000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Carvana,12,,2023-03-31,2024-03-31,LOAN,1,First Lien,2,,0,12,industry_or_brand
+0001837532,0,Cenavera,12,20754000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Elida Beauty,12,,2024-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,First Student,12,7927000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Fortnox,12,64975000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,Funecap,12,103626000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,9,industry_or_brand
+0001837532,0,Galaxy Service Partners,12,43077000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Gruppo Florence,12,77306000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,,0,11,industry_or_brand
+0001837532,0,ISC,12,222366000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Infoblox,12,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,Kaseya,12,-304000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,11,industry_or_brand
+0001837532,0,Mari,12,418803000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,9,industry_or_brand
+0001837532,0,Paymentsense,12,70893000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Quikrete,12,96406000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Redfin,12,,2023-12-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,0,Stretto,12,115803000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Suvoda,12,85895000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,Trading Technologies,12,57741000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Wellsky,12,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,12,industry_or_brand
+0001837532,0,3Phase Elevator,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,American Express GBT,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,BMC Software,11,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Chamberlain Group,11,53309000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Charter Next Generation,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Dental Corp,11,79379000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,6,industry_or_brand
+0001837532,0,Duravant,11,19955000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,FE Fundinfo,11,162052000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,6,industry_or_brand
+0001837532,0,ISP,11,135105000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,2,9,industry_or_brand
+0001837532,0,JPW,11,,2023-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Lime,11,,2023-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Mitchell,11,,2023-09-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,NextEra Energy,11,,2025-06-30,2025-12-31,LOAN,2,Unsecured,1,,0,11,industry_or_brand
+0001837532,0,Parexel,11,37996000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Rise Baking,11,166467000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Scientific Games Lottery,11,55532000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Service Logic,11,190910000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Tailored Brands,11,11174000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Transdigm,11,14952000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,United Flow Technologies,11,103866000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,8,industry_or_brand
+0001837532,0,Virtusa,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,Wood Mackenzie,11,,2023-03-31,2024-09-30,LOAN,1,First Lien,1,Revolver,2,11,industry_or_brand
+0001837532,0,Zest Dental Solutions,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,11,industry_or_brand
+0001837532,0,AVI-SPL,10,,2024-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,Adevinta,10,239135000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Advantage Sales,10,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Bowlero,10,27184000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Caesars Entertainment,10,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,CohnReznick,10,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,DISH Network,10,19631000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,2,,0,9,industry_or_brand
+0001837532,0,DXC,10,39988000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,DigiCert,10,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Flexera,10,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Hobbs & Associates,10,,2024-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,JOA,10,142807000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Leaf Home,10,234567000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,LendingTree,10,,2024-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,McGraw Hill,10,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,10,industry_or_brand
+0001837532,0,Omnimax,10,,2024-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,One Call Medical,10,306092000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,Resonetics,10,9718000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Roaring Fork III-B,10,,2023-03-31,2024-09-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,0,Singular Bank,10,16345000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,SumUp,10,44850000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,9,industry_or_brand
+0001837532,0,Title Resource Group,10,128469000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Uniti Group Inc.,10,79824000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Vantage Specialty Chemicals,10,53511000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,Accel International,9,187003000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,Alliance Laundry Systems,9,7930000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Amey,9,209016000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,April,9,,2023-06-30,2024-03-31,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,9,industry_or_brand
+0001837532,0,Bally's,9,,2024-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Brookfield Infrastructure Partners,9,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Crunch Fitness,9,176647000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,Databricks,9,146235000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,8,industry_or_brand
+0001837532,0,EchoStar Corporation,9,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,,0,9,industry_or_brand
+0001837532,0,Ensemble Health,9,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Foundation Building Materials,9,,2024-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,HHAeXchange,9,76607000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Husky Technologies,9,,2023-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Kodiak,9,,2024-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,MRO Parent Corporation,9,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,3,9,industry_or_brand
+0001837532,0,Mace Consult,9,161613000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,Madison Air,9,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Medline,9,,2023-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,0,Opseo,9,277648000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,6,industry_or_brand
+0001837532,0,Soho House & Co Inc.,9,104838000.0,2026-03-31,2026-09-30,LOAN,2,Unsecured,2,,0,6,industry_or_brand
+0001837532,0,Weber-Stephen Products,9,41464000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,AL GCX,8,15437000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,AssetMark,8,,2024-06-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Azurity Pharmaceuticals,8,,2023-03-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Berlin Packaging,8,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Cerity Partners,8,22537000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Revolver,2,6,industry_or_brand
+0001837532,0,Clario,8,,2023-03-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,CommScope,8,,2024-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Consilio,8,,2023-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Creative Planning,8,8006000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Dynagrid,8,18390000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,7,industry_or_brand
+0001837532,0,Emerson Climate Technologies,8,9308000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Eversana,8,,2024-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Froneri,8,,2025-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,GIP Pilot,8,,2024-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Genesee & Wyoming,8,,2024-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Hub International,8,,2023-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Iris Software,8,42420000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Jeppesen,8,191467000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,Legacy Service Partners,8,99086000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,6,industry_or_brand
+0001837532,0,Lightning Power,8,,2024-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,"Lindstrom, LLC",8,39521000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,MyDentist,8,127495000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,NEFCO,8,72275000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,6,industry_or_brand
+0001837532,0,Novaria,8,72563000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,6,industry_or_brand
+0001837532,0,Primeflight,8,44298000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Public Trust Advisors,8,,2023-12-31,2024-09-30,LOAN,1,First Lien,1,Revolver,2,8,industry_or_brand
+0001837532,0,Qualtrics,8,42099000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,S&S,8,49613000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Sempra,8,33693000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,6,industry_or_brand
+0001837532,0,Southern Veterinary Partners,8,32076000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Sports Invest,8,70477000.0,2024-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Suave,8,207266000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,Swissport,8,,2023-03-31,2024-03-31,LOAN,2,First Lien,1,,0,8,industry_or_brand
+0001837532,0,WHP Global,8,77148000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,WhiteWater DBR,8,,2024-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,0,Acuity,7,,2023-03-31,2024-06-30,LOAN,1,First Lien,1,Term Loan,2,7,industry_or_brand
+0001837532,0,Ardagh,7,,2024-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Ardonagh,7,,2024-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,BiOrigin Specialty,7,13278000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Cogentrix,7,11830000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Cohesity,7,,2024-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Fertitta Entertainment,7,,2023-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Focus Financial,7,,2024-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,2,7,industry_or_brand
+0001837532,0,Hargreaves Lansdown,7,178971000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Houghton Mifflin,7,,2023-03-31,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Imprivata,7,,2024-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Ingenovis Health,7,,2023-06-30,2024-03-31,LOAN,1,First Lien,1,,0,7,industry_or_brand
+0001837532,0,KeHE Distributors,7,16494000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,,0,5,industry_or_brand
+0001837532,0,Madison Safety,7,,2024-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,OpenBet,7,61783000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Peraton,7,,2023-06-30,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Press Ganey,7,,2024-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Russell,7,127062000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,Sedgwick,7,,2024-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Softbank ARM Loan,7,12498000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,class
+0001837532,0,SupplyHouse,7,59400000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,TKO,7,57790000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Veeam Software,7,,2024-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,Westinghouse,7,,2024-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,X.AI,7,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,7,industry_or_brand
+0001837532,0,2U,6,,2023-03-31,2024-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,365 Retail Markets,6,45652000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,AVC,6,42543000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,4,industry_or_brand
+0001837532,0,Alliant,6,4936000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,American Bath,6,58875000.0,2024-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,AssuredPartners,6,,2024-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,CFC Group,6,15293000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,CQP,6,,2025-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Calpine Corporation,6,,2024-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Ceva,6,,2023-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Charter Communications,6,,2023-03-31,2025-03-31,LOAN,1,Unsecured,2,Term Loan,1,6,industry_or_brand
+0001837532,0,Clearwater Analytics Holdings Inc,6,17507000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,Convergint,6,20187000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Creative Artists Agency,6,,2023-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Cumming Group,6,35348000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,Dragon Buyer,6,,2024-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,ECS Group,6,81988000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,4,industry_or_brand
+0001837532,0,Flexdev,6,54646000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,3,industry_or_brand
+0001837532,0,Fosber,6,110353000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Revolver,1,3,industry_or_brand
+0001837532,0,Gen II,6,,2024-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Grant Thornton Advisors,6,53814000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Grant Thornton UK,6,134415000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,"Industrial Service Solutions WC, Inc.",6,65649000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,4,industry_or_brand
+0001837532,0,Invited,6,47562000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,"L.A. Specialty Produce Co., LLC",6,42562000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,LEVEL 3 FINANCING INC,6,24166000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Liberty Tire Recycling,6,,2023-03-31,2024-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,MYOB,6,107237000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Nottingham Forest FC,6,,2024-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,PODS,6,,2023-03-31,2023-09-30,LOAN,1,First Lien,1,,0,6,industry_or_brand
+0001837532,0,Patterson Companies,6,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Pye-Barker,6,13358000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,4,industry_or_brand
+0001837532,0,Qualus,6,129161000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,Radiology Partners,6,26628000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Restoration Hardware,6,27586000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Revlon,6,,2023-06-30,2024-06-30,LOAN,1,First Lien,1,Revolver,1,6,industry_or_brand
+0001837532,0,Rochester Midland Corporation,6,152000.0,2023-09-30,2026-09-30,EQUITY_COMMON,2,First Lien,1,Revolver,1,5,industry_or_brand
+0001837532,0,Sazerac,6,29712000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Signature Aviation,6,18585000.0,2025-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Student Transportation of America,6,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,6,industry_or_brand
+0001837532,0,Tate & Lyle,6,6435000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Twitter,6,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,"USG Buyer, LLC",6,54439000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,Valor,6,,2025-12-31,2026-03-31,LOAN,2,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Visual Comfort,6,,2024-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,6,industry_or_brand
+0001837532,0,Wolfspeed,6,,2023-06-30,2024-09-30,LOAN,1,First Lien,1,,0,6,industry_or_brand
+0001837532,0,Actus Nutrition,5,67166000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Apex Group Treasury,5,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Aston,5,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Revolver,2,5,industry_or_brand
+0001837532,0,Busy Bees,5,142344000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Claire's,5,,2023-03-31,2024-03-31,LOAN,1,First Lien,1,,0,5,industry_or_brand
+0001837532,0,Colonial,5,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Entertainment Partners,5,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,FLYNN RESTAURANT GROUP,5,20602000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Formula One,5,,2024-09-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Hispania,5,42496000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,4,industry_or_brand
+0001837532,0,LABL,5,,2023-06-30,2024-06-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,MRO Parent,5,27522000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,3,industry_or_brand
+0001837532,0,PTI,5,78163000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,PrimeSource,5,44758000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Recorded Future,5,,2024-06-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,3,5,industry_or_brand
+0001837532,0,Reworld Holding Corporation,5,9930000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,SPX Flow,5,,2023-03-31,2025-12-31,LOAN,1,Unsecured,2,Term Loan,1,5,industry_or_brand
+0001837532,0,Skechers,5,7946000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Thrive Pet Healthcare,5,,2023-03-31,2024-03-31,LOAN,1,First Lien,1,,0,5,industry_or_brand
+0001837532,0,Trugreen,5,,2025-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,UKG,5,,2024-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,0,Venture Global,5,11639000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,W.R. Grace,5,,2023-03-31,2024-03-31,LOAN,1,First Lien,1,,0,5,industry_or_brand
+0001837532,0,Wealth Enhancement Group,5,2437000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,4,industry_or_brand
+0001837532,0,AL GCX Fund VIII,4,8216000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Acrisure,4,3843000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Action,4,,2024-06-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Alliant Holdings,4,,2024-06-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Alter Domus,4,,2024-06-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Amwins,4,,2025-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,ArcLight,4,,2024-09-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Arcadia,4,21931000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Ascensus,4,,2024-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Aspen,4,85318000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Blackfin,4,24917000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Broadstreet Partners,4,,2024-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Champions Group,4,105871000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Concentra Health Services,4,,2024-06-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Culligan,4,,2025-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Eiffel,4,,2023-12-31,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,EmpiRx Health,4,19749000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Interpath,4,81164000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Intralot Capital Luxembourg SA,4,112064000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,JD Power,4,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Life Time Fitness,4,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Norwegian Cruise Line,4,,2023-03-31,2023-12-31,LOAN,1,First Lien,1,,0,4,industry_or_brand
+0001837532,0,OSTTRA,4,,2025-06-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,RealPage,4,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,"SCP WQS BUYER, LLC",4,24759000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Stonepeak Bayou,4,10359000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Storable,4,,2025-03-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,Summit,4,14251000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Talen Energy,4,7467000.0,2025-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Valor 1,4,241553000.0,2026-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Valor 2,4,250460000.0,2026-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Valor 3,4,68204000.0,2026-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Waystar,4,,2024-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,0,"Acme Bidco, Inc.",3,58890000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Aedas Homes S.A.U.,3,14702000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,Aggreko Holdings Inc (Albion Financing 3 S.a.r.l.),3,6977000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Alix Partners,3,,2025-09-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Alkeme,3,34182000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,2,industry_or_brand
+0001837532,0,Allwyn Entertainment Financing US LLC,3,,2025-12-31,2026-06-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,3,industry_or_brand
+0001837532,0,Arcosa,3,,2024-09-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Ardagh Metal,3,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Avantus,3,101938000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,"Azuria Water Solutions, Inc.",3,,2026-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,3,industry_or_brand
+0001837532,0,Biogaran,3,160293000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Caliber,3,,2024-06-30,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Calypso,3,,2023-03-31,2023-09-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Clear Channel International,3,,2024-06-30,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,CompoSecure Holdings LLC,3,6977000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Conga Corp,3,5658000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Crash Champions,3,,2024-03-31,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Creation Technologies Inc.,3,64170000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Custom Ingredients,3,33249000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,DTI,3,,2024-09-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Electronic Arts,3,30153000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,G Treasury,3,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,3,3,industry_or_brand
+0001837532,0,"Gannett Co., Inc.",3,,2023-03-31,2024-09-30,LOAN,2,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Genmab,3,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Hudson River Trading,3,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Imperva,3,,2023-03-31,2023-09-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Jane Street Group,3,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,MITER Brands Acquisition Holdco Inc,3,12823000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Medical Solutions,3,,2023-06-30,2023-12-31,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,ORBCOMM,3,,2023-03-31,2023-09-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,PROAMPAC PG BORROWER LLC,3,19939000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Playa Hotels & Resorts,3,,2024-09-30,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Proofpoint,3,,2025-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,QTS Project Ram,3,,2025-09-30,2026-03-31,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Qlik,3,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Ring Container Technologies,3,,2025-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Softbank OpenAI Loan,3,545609000.0,2026-09-30,2026-09-30,,0,,0,,0,0,class
+0001837532,0,Sovos Compliance,3,,2023-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Spirit Aerosystems,3,,2025-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,"TricorBraun Holdings, Inc.",3,17008000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Tronox,3,,2025-09-30,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Ufinet,3,,2023-03-31,2023-09-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Unitex,3,72270000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,VENTURE GLOBAL LNG INC,3,3923000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,Vantor Holdings Inc,3,25504000.0,2026-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Virgin Media Inc,3,,2026-03-31,2026-06-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001837532,0,Warner Media,3,,2025-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,Wasserman Media Group,3,,2025-06-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,"Whiskey Borrower, LLC",3,60370000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Ziggo,3,,2025-12-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,3,industry_or_brand
+0001837532,0,AL NGPL Fund VIII,2,8891000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Acrisure LLC,2,,2025-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Ahlstrom-Munksjö,2,,2023-03-31,2023-06-30,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,"Alera Group, Inc.",2,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,Amer Sports,2,,2024-03-31,2024-06-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Apterra Project Ram Microsoft DC,2,36476000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,"Arctera Holdings II, Inc.",2,,2026-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,"Ascensus Holdings, Inc.",2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,BCPE EMPIRE HOLDINGS INC,2,,2026-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Bayer,2,56083000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Calcasieu Pass Funding LLC,2,12053000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Celsius,2,,2025-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Cognita Schools,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Construction Partners,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,CoreWeave Financing DDTL V LLC,2,4708000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,1,industry_or_brand
+0001837532,0,Cornerstone Building Brands,2,,2023-03-31,2023-06-30,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,Cotiviti,2,9936000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,DYNASTY ACQUISITION CO I,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Dechra,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,EPIC Crude,2,,2025-06-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Embecta,2,,2023-06-30,2023-09-30,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,"Emerson Climate Technologies, Inc.",2,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Flutter Entertainment,2,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Grant Thornton,2,,2024-06-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Kaman Corp,2,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Kidde,2,,2024-12-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Lyons Magnus,2,99419000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,MillerKnoll,2,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Naples US HoldCo Inc,2,5219000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,NielsenIQ,2,,2025-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Nottingham Forest Football Club,2,20551000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,OG Crimson Parent Inc,2,5212000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,ONEOK,2,145471000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,OneDigital,2,,2025-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Paramount,2,149119000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Pathfinder Power LLC,2,24737000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Pro Mach Group, Inc.",2,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,0,Resurge Buyer LLC,2,5060000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Rhaegal Holdco BV,2,3657000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Sabre Industries,2,124988000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Schoen Klinik,2,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Solenis Holding Limited,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,"Solera, LLC",2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Sumitomo Mitsui Trust Bank,2,,2025-12-31,2026-03-31,LOAN,1,Unsecured,1,,0,2,industry_or_brand
+0001837532,0,SupplyHouse LLC,2,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Sweetwater Borrower LLC,2,,2026-03-31,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Sysnet North America,2,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,Thunder Generation,2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,Trilon Group LLC,2,9508000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,US RADIOLOGY SPECIALISTS,2,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,"Varsity Brands, LLC",2,,2024-12-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,"Venture Global CP2 LNG, LLC",2,39869000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,1,industry_or_brand
+0001837532,0,Vizient,2,,2024-09-30,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,0,WFC,2,73439000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,"Yucca Growth Infrastructure, LLC",2,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,2,2,industry_or_brand
+0001837532,0,ABB Robotics,1,8516000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,ACP Tara Holdings Inc,1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,AkzoNobel,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Amentum,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Ardagh Metal Packaging Finance plc,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,BCPE NORTH STAR US HOLDC,1,18198000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Berkeley Research Group LLC,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Betclic Everest Group SAS,1,,2026-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,BradyPLUS,1,,2025-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Buckeye Partners,1,,2024-06-30,2024-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Burlington Stores, Inc.",1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,CDK,1,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Celsius Holdings Inc,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,CenturyLink,1,,2025-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Clear Channel International B.V.,1,,2024-03-31,2024-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Clearwater Analytics,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,CohnReznick Advisory LLC,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Congruex Group LLC,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,CoreWeave Financing DDTL V-V LLC,1,13115000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Darktrace,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Dragon Buyer Inc,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,DwyerOmega,1,24063000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,EP Wealth Advisors Inc,1,,2025-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Embecta Corp.,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Entrata,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Flutter Entertainment PLC,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"GB AIT Buyer, Inc.",1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Gaia Purchaser Inc,1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Heartland Dental, LLC.",1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,ITP Aero,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,JD Power / Autodata,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Jones DesLauriers,1,,2025-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Jupiter Borrower Inc,1,,2026-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"LABL, Inc.",1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Lakeview Farms,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Level 3 Financing, Inc.",1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Lockton Inc,1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,MI Windows,1,,2024-03-31,2024-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Madison IAQ LLC,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Madison Safety & Flow LLC,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Medical Solutions Holdings,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,"Mercury Borrower, Inc.",1,,2024-03-31,2024-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,"MillerKnoll Inc (fka Herman Miller, Inc.)",1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Minimax Viking,1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Nord Anglia Education Inc,1,,2025-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,OUTFRONT MEDIA CAPITAL L,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Oak View Group,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Oldcastle Building,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,"PHOENIX TOWER INTERNATIONAL GLOBAL 2, LLC",1,-66000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,PRESTIGE BRANDS INC,1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Pembina Pipeline Corp,1,48791000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,Peraton Corp.,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Pinnacle Buyer LLC,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"PrimeFlight Acquisition, LLC",1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Primo Brands Corp,1,,2026-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Profile Products LLC,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Propulsion BC Newco LLC,1,,2025-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Puma Buyer LLC,1,8010000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,"QXO Building Products, Inc.",1,,2026-06-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Qnity Electronics Inc,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,R1 RCM,1,,2023-12-31,2023-12-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Restaurant Brands International Inc.,1,,2024-03-31,2024-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,"Restoration Hardware, Inc.",1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Ring Container Technologies Group LLC,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"S&S Holdings, LLC",1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,SHARP SERVICES LLC,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Savers,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Sharp Services,1,,2025-12-31,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Signia Aerospace,1,,2024-12-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Sketchers,1,,2025-06-30,2025-06-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Stonepeak Bayou Holdings LP,1,,2025-09-30,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Syneos,1,,2023-09-30,2023-09-30,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Tailwind Fire Flow,1,,2024-06-30,2024-06-30,EQUITY_COMMON,1,,0,,0,1,industry_or_brand
+0001837532,0,Thunder Generation Funding LLC,1,,2024-09-30,2024-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Tivity Health, Inc.",1,110445000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,"Transportation Insight Parent Company, LLC",1,,2026-03-31,2026-03-31,EQUITY_PREFERRED,1,,0,,0,1,industry_or_brand
+0001837532,0,TravelCenters of America Inc,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Truck Hero,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,Uniti Group,1,,2025-06-30,2025-06-30,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,0,VSE Corporation,1,,2026-03-31,2026-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,"Valvoline, Inc.",1,,2025-03-31,2025-03-31,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,0,Visual Comfort & Co,1,64738000.0,2026-09-30,2026-09-30,,0,,0,,0,0,industry_or_brand
+0001837532,0,WAND NEWCO 3 INC,1,,2024-03-31,2024-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,1,Software,993,2671787000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,904,industry_or_brand
+0001837532,1,Commercial Services & Supplies,624,1518538000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,2,Term Loan,3,574,industry_or_brand
+0001837532,1,Health Care Providers & Services,598,1699735000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,Term Loan,3,551,industry_or_brand
+0001837532,1,Financial Services,452,1524062000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,Term Loan,3,408,industry_or_brand
+0001837532,1,Insurance,363,962672000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,337,industry_or_brand
+0001837532,1,Diversified Consumer Services,333,1239566000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,290,industry_or_brand
+0001837532,1,"Hotels, Restaurants & Leisure",278,1310244000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Term Loan,3,251,industry_or_brand
+0001837532,1,Professional Services,271,1550909000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,225,industry_or_brand
+0001837532,1,IT Services,217,285508000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,198,industry_or_brand
+0001837532,1,Pharmaceuticals,212,653272000.0,2023-03-31,2026-09-30,LOAN,3,First Lien,1,Term Loan,3,190,industry_or_brand
+0001837532,1,Media,207,473380000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Term Loan,3,193,industry_or_brand
+0001837532,1,Construction & Engineering,184,391776000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,166,industry_or_brand
+0001837532,1,Health Care Equipment & Supplies,165,239305000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,155,industry_or_brand
+0001837532,1,Machinery,162,581074000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Term Loan,3,140,industry_or_brand
+0001837532,1,Personal Care Products,158,561770000.0,2023-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,141,industry_or_brand
+0001837532,1,Consumer Staples Distribution & Retail,154,669619000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,134,industry_or_brand
+0001837532,1,Building Products,149,584752000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,133,industry_or_brand
+0001837532,1,Chemicals,149,185680000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,135,industry_or_brand
+0001837532,1,Health Care Technology,144,803650000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,125,industry_or_brand
+0001837532,1,"Technology Hardware, Storage & Peripherals",137,814259000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,122,industry_or_brand
+0001837532,1,Specialty Retail,132,248031000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Term Loan,3,125,industry_or_brand
+0001837532,1,Transportation Infrastructure,123,362446000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,112,industry_or_brand
+0001837532,1,Ground Transportation,119,163230000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,111,industry_or_brand
+0001837532,1,Capital Markets,101,275641000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,97,industry_or_brand
+0001837532,1,Containers & Packaging,101,174347000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,92,industry_or_brand
+0001837532,1,Aerospace & Defense,95,984194000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,81,industry_or_brand
+0001837532,1,Household Durables,84,214932000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,78,industry_or_brand
+0001837532,1,Communications Equipment,79,14149000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,2,Term Loan,3,74,industry_or_brand
+0001837532,1,Electrical Equipment,79,31221000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,77,industry_or_brand
+0001837532,1,Household Products,79,103952000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,72,industry_or_brand
+0001837532,1,"Oil, Gas & Consumable Fuels",78,363259000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,64,industry_or_brand
+0001837532,1,Trading Companies & Distributors,71,202632000.0,2024-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,62,industry_or_brand
+0001837532,1,Food Products,70,135272000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,60,industry_or_brand
+0001837532,1,"Textiles, Apparel & Luxury Goods",67,419662000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,59,industry_or_brand
+0001837532,1,Electric Utilities,62,206263000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,56,industry_or_brand
+0001837532,1,Real Estate Management & Development,60,91641000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,54,industry_or_brand
+0001837532,1,Automobile Components,59,470139000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,54,industry_or_brand
+0001837532,1,Entertainment,54,554481000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,47,industry_or_brand
+0001837532,1,Construction Materials,52,18523000.0,2023-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,48,industry_or_brand
+0001837532,1,Diversified Telecommunication Services,48,173742000.0,2023-03-31,2026-09-30,LOAN,1,First Lien,2,Term Loan,2,42,industry_or_brand
+0001837532,1,Leisure Products,48,108446000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,45,industry_or_brand
+0001837532,1,Banks,44,24351000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,2,Term Loan,3,42,industry_or_brand
+0001837532,1,Energy Equipment & Services,44,42495000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,40,industry_or_brand
+0001837532,1,Independent Power & Renewable Electricity Producers,43,49845000.0,2023-09-30,2026-09-30,LOAN,2,First Lien,2,Term Loan,2,38,industry_or_brand
+0001837532,1,Life Sciences Tools & Services,41,351651000.0,2024-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,31,industry_or_brand
+0001837532,1,"Electronic Equipment, Instruments & Components",36,155113000.0,2024-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,3,27,industry_or_brand
+0001837532,1,Wireless Telecommunication Services,26,708618000.0,2025-06-30,2026-09-30,LOAN,2,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,1,Distributors,22,59400000.0,2024-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,3,21,industry_or_brand
+0001837532,1,Paper & Forest Products,20,15564000.0,2023-03-31,2026-09-30,LOAN,2,First Lien,1,Term Loan,1,15,industry_or_brand
+0001837532,1,Consumer Finance,16,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,Term Loan,2,16,industry_or_brand
+0001837532,1,Interactive Media & Services,16,269288000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,14,industry_or_brand
+0001837532,1,Air Freight & Logistics,15,117737000.0,2023-12-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,11,industry_or_brand
+0001837532,1,Semiconductors & Semiconductor Equipment,13,12498000.0,2023-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,2,12,industry_or_brand
+0001837532,1,Marine Transportation,11,,2024-03-31,2024-12-31,LOAN,1,First Lien,1,Revolver,3,11,industry_or_brand
+0001837532,1,Asset Backed Securities,10,,2023-03-31,2024-09-30,LOAN,1,First Lien,1,Term Loan,2,10,industry_or_brand
+0001837532,1,Beverages,10,29712000.0,2025-03-31,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,1,Special Purpose Entity,9,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,Term Loan,1,9,industry_or_brand
+0001837532,1,Biotechnology,8,,2023-03-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,8,industry_or_brand
+0001837532,1,Industrial Conglomerates,7,174000.0,2025-03-31,2026-09-30,EQUITY_COMMON,1,,0,,0,6,industry_or_brand
+0001837532,1,Diversified REITs,6,36476000.0,2025-09-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,1,Personal Products,6,,2023-03-31,2023-03-31,LOAN,2,First Lien,1,Revolver,1,6,industry_or_brand
+0001837532,1,Financing,5,,2023-03-31,2024-12-31,LOAN,1,First Lien,1,Term Loan,1,5,industry_or_brand
+0001837532,1,Multi-Utilities,4,,2025-09-30,2026-06-30,LOAN,1,First Lien,1,Term Loan,1,4,industry_or_brand
+0001837532,1,Diversified Financial Services,2,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001837532,1,Food & Staples Retailing,2,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,Revolver,1,2,industry_or_brand
+0001837532,1,Gas Utilities,2,,2025-09-30,2025-12-31,LOAN,1,First Lien,1,Term Loan,1,2,industry_or_brand
+0001837532,1,Metals & Mining,2,124988000.0,2026-06-30,2026-09-30,LOAN,1,First Lien,1,Term Loan,1,1,industry_or_brand
+0001837532,1,Auto Components,1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,1,Equity Real Estate Investment Trusts (REITs),1,,2023-03-31,2023-03-31,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001837532,1,Specialized REITs,1,,2025-06-30,2025-06-30,LOAN,1,First Lien,1,,0,1,industry_or_brand
+0001838126,0,Software and Computer Services,1094,,2023-03-31,2025-09-30,LOAN,3,First Lien,3,,0,1094,industry_or_brand
+0001838126,0,Industrial Support Services,669,,2023-03-31,2025-09-30,LOAN,3,First Lien,2,,0,669,industry_or_brand
+0001838126,0,Health Care Providers,528,,2023-03-31,2025-09-30,LOAN,2,First Lien,3,,0,528,industry_or_brand
+0001838126,0,Software,420,4258240000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,420,industry_or_brand
+0001838126,0,Non-life Insurance,413,,2023-03-31,2025-09-30,LOAN,1,First Lien,2,,0,413,industry_or_brand
+0001838126,0,Consumer Services,391,,2023-03-31,2025-09-30,LOAN,3,First Lien,3,,0,391,industry_or_brand
+0001838126,0,Media,350,267744000.0,2023-03-31,2026-06-30,LOAN,3,First Lien,2,,0,350,industry_or_brand
+0001838126,0,Medical Equipment and Services,304,,2023-03-31,2025-09-30,LOAN,1,First Lien,2,,0,304,industry_or_brand
+0001838126,0,Health Care Providers & Services,284,3146014000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,284,industry_or_brand
+0001838126,0,Aerospace and Defense,230,,2023-03-31,2025-12-31,LOAN,1,First Lien,1,,0,230,industry_or_brand
+0001838126,0,Structured Finance Investments,229,,2023-03-31,2025-12-31,LOAN,1,,0,,0,229,class
+0001838126,0,Investment Banking and Brokerage Services,212,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,212,industry_or_brand
+0001838126,0,Travel and Leisure,198,,2023-03-31,2025-09-30,LOAN,3,First Lien,1,,0,198,industry_or_brand
+0001838126,0,Pharmaceuticals and Biotechnology,152,,2023-03-31,2025-09-30,LOAN,3,First Lien,1,,0,152,industry_or_brand
+0001838126,0,General Industrials,146,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,146,industry_or_brand
+0001838126,0,Commercial Services & Supplies,140,1255632000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,140,industry_or_brand
+0001838126,0,Financial Services,134,1359865000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,134,industry_or_brand
+0001838126,0,Industrial Engineering,128,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,128,industry_or_brand
+0001838126,0,Diversified Consumer Services,106,731336000.0,2025-12-31,2026-06-30,LOAN,3,First Lien,2,,0,106,industry_or_brand
+0001838126,0,"Hotels, Restaurants & Leisure",105,749209000.0,2025-12-31,2026-06-30,LOAN,3,First Lien,1,,0,105,industry_or_brand
+0001838126,0,Insurance,104,567329000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,104,industry_or_brand
+0001838126,0,Retailers,97,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,97,industry_or_brand
+0001838126,0,Professional Services,90,1022002000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,90,industry_or_brand
+0001838126,0,Technology Hardware and Equipment,87,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,87,industry_or_brand
+0001838126,0,Automobiles and Parts,81,,2023-03-31,2025-09-30,LOAN,1,First Lien,2,,0,81,industry_or_brand
+0001838126,0,Telecommunications Service Providers,75,,2023-03-31,2025-09-30,LOAN,2,First Lien,2,,0,75,industry_or_brand
+0001838126,0,Aerospace & Defense,72,1526866000.0,2026-03-31,2026-06-30,LOAN,1,First Lien,1,,0,72,industry_or_brand
+0001838126,0,Industrial Transportation,69,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,69,industry_or_brand
+0001838126,0,"Personal Care, Drug and Grocery Stores",69,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,69,industry_or_brand
+0001838126,0,Health Care Equipment & Supplies,64,920626000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,64,industry_or_brand
+0001838126,0,Construction and Materials,61,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,61,industry_or_brand
+0001838126,0,Life Sciences Tools & Services,55,801022000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,55,industry_or_brand
+0001838126,0,Electricity,53,,2023-03-31,2025-09-30,LOAN,2,First Lien,1,,0,53,industry_or_brand
+0001838126,0,Food Producers,53,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,53,industry_or_brand
+0001838126,0,Finance and Credit Services,52,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,52,industry_or_brand
+0001838126,0,Specialty Retail,51,316397000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,51,industry_or_brand
+0001838126,0,Personal Goods,49,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,49,industry_or_brand
+0001838126,0,Chemicals,47,165768000.0,2023-03-31,2026-06-30,LOAN,1,First Lien,1,,0,47,industry_or_brand
+0001838126,0,"Gas, Water and Multi-utilities",43,,2023-03-31,2025-09-30,LOAN,3,First Lien,1,,0,43,industry_or_brand
+0001838126,0,Real Estate Investment and Services,43,,2023-03-31,2025-09-30,LOAN,1,First Lien,2,,0,43,industry_or_brand
+0001838126,0,IT Services,42,507981000.0,2025-12-31,2026-06-30,LOAN,3,First Lien,1,,0,42,industry_or_brand
+0001838126,0,Machinery,41,319254000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,41,industry_or_brand
+0001838126,0,Structured Finance,41,82180000.0,2026-03-31,2026-06-30,LOAN,1,,0,,0,41,class
+0001838126,0,Pharmaceuticals,38,630612000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,38,industry_or_brand
+0001838126,0,Building Products,33,280619000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,33,industry_or_brand
+0001838126,0,Industrial Metals and Mining,33,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,33,industry_or_brand
+0001838126,0,"Oil, Gas and Coal",31,,2023-12-31,2025-09-30,LOAN,1,First Lien,1,,0,31,industry_or_brand
+0001838126,0,Telecommunications Equipment,31,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,31,industry_or_brand
+0001838126,0,Asset Based Lending and Fund Finance,30,112428000.0,2023-12-31,2026-06-30,LOAN,1,First Lien,1,,0,30,industry_or_brand
+0001838126,0,Capital Markets,30,321135000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,30,industry_or_brand
+0001838126,0,Alternative Energy,29,,2023-12-31,2025-09-30,LOAN,1,First Lien,1,,0,29,industry_or_brand
+0001838126,0,Entertainment,28,567411000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,28,industry_or_brand
+0001838126,0,Household Goods and Home Construction,27,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,27,industry_or_brand
+0001838126,0,"Electronic Equipment, Instruments & Components",26,253308000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,26,industry_or_brand
+0001838126,0,Automobile Components,25,173301000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,25,industry_or_brand
+0001838126,0,Consumer Staples Distribution & Retail,25,511770000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,25,industry_or_brand
+0001838126,0,Real Estate Management & Development,24,106156000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,2,,0,24,industry_or_brand
+0001838126,0,Health Care Technology,23,97675000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,23,industry_or_brand
+0001838126,0,Electrical Equipment,21,125632000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,21,industry_or_brand
+0001838126,0,Independent Power and Renewable Electricity Producers,21,274504000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,21,industry_or_brand
+0001838126,0,Trading Companies & Distributors,21,289973000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,21,industry_or_brand
+0001838126,0,Construction & Engineering,18,116861000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,18,industry_or_brand
+0001838126,0,Containers & Packaging,18,198119000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,18,industry_or_brand
+0001838126,0,Electronic and Electrical Equipment,18,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,18,industry_or_brand
+0001838126,0,Food Products,18,178789000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,18,industry_or_brand
+0001838126,0,Metals & Mining,18,204418000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,18,industry_or_brand
+0001838126,0,"Oil, Gas & Consumable Fuels",13,841000.0,2025-12-31,2026-06-30,EQUITY_COMMON,2,First Lien,1,,0,13,industry_or_brand
+0001838126,0,Household Durables,12,68056000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,12,industry_or_brand
+0001838126,0,Personal Care Products,12,182135000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,12,industry_or_brand
+0001838126,0,Semiconductors & Semiconductor Equipment,12,12597000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,12,industry_or_brand
+0001838126,0,Broadline Retail,11,24550000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,11,industry_or_brand
+0001838126,0,Diversified Telecommunication Services,11,16370000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,11,industry_or_brand
+0001838126,0,Life Insurance,11,,2023-03-31,2025-09-30,LOAN,1,First Lien,1,,0,11,industry_or_brand
+0001838126,0,Leisure Goods,10,,2023-03-31,2025-06-30,LOAN,1,First Lien,1,,0,10,industry_or_brand
+0001838126,0,Air Freight & Logistics,9,89079000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,9,industry_or_brand
+0001838126,0,Energy Equipment & Services,9,73375000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,9,industry_or_brand
+0001838126,0,Investments in Joint Ventures,9,415406000.0,2024-06-30,2026-06-30,OTHER,1,,0,,0,9,jv_or_cash
+0001838126,0,"Textiles, Apparel & Luxury Goods",9,51376000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,9,industry_or_brand
+0001838126,0,Transportation Infrastructure,9,83215000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,9,industry_or_brand
+0001838126,0,Wireless Telecommunication Services,9,230441000.0,2025-12-31,2026-06-30,LOAN,2,First Lien,1,,0,9,industry_or_brand
+0001838126,0,Beverages,6,96427000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,6,industry_or_brand
+0001838126,0,Communications Equipment,6,53641000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,6,industry_or_brand
+0001838126,0,Electric Utilities,5,81697000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,2,,0,5,industry_or_brand
+0001838126,0,Interactive Media & Services,5,190489000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,5,industry_or_brand
+0001838126,0,Distributors,4,7783000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,4,industry_or_brand
+0001838126,0,Consumer Finance,3,22505000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001838126,0,Gas Utilities,3,37879000.0,2025-12-31,2026-06-30,LOAN,1,First Lien,1,,0,3,industry_or_brand
+0001838126,0,Investments in Joint Ventures - Controlled/Affiliated,2,,2023-12-31,2024-03-31,OTHER,1,,0,,0,2,jv_or_cash
+0001838126,0,Multi-Utilities,2,,2025-12-31,2026-03-31,LOAN,1,First Lien,1,,0,2,industry_or_brand
+0001838126,0,Real Estate and Investment Services,2,,2024-12-31,2024-12-31,LOAN,1,,0,,0,2,industry_or_brand
+0001838126,1,First Lien Debt,6440,23016489000.0,2023-03-31,2026-06-30,LOAN,1,First Lien,1,Delayed Draw Term Loan,1,6440,class
+0001838126,1,First Lien Debt - Non-Controlled/Non-Affiliated,1177,,2023-09-30,2024-03-31,LOAN,1,First Lien,1,,0,1177,class_and_affiliation
+0001838126,1,Equity Investments,255,355063000.0,2023-03-31,2026-06-30,EQUITY_COMMON,5,,0,,0,255,class
+0001838126,1,Structured Finance,189,,2023-03-31,2025-12-31,LOAN,1,,0,,0,189,class
+0001838126,1,Unsecured Debt,121,65284000.0,2023-03-31,2026-06-30,LOAN,1,Unsecured,1,,0,121,class
+0001838126,1,Other Secured Debt,55,216237000.0,2024-06-30,2026-06-30,LOAN,1,,0,,0,55,class
+0001838126,1,Structured Finance Investments,41,82180000.0,2026-03-31,2026-06-30,LOAN,1,,0,,0,41,class
+0001838126,1,Structured Finance - Non-Controlled/Non-Affiliated,40,,2023-09-30,2024-03-31,LOAN,1,,0,,0,40,class_and_affiliation
+0001838126,1,Second Lien Debt,34,27379000.0,2023-03-31,2026-06-30,LOAN,1,Second Lien,1,,0,34,class
+0001838126,1,Equity Investments - Non-Controlled/Non-Affiliated,25,,2023-09-30,2024-03-31,EQUITY_PREFERRED,4,,0,,0,25,class_and_affiliation
+0001838126,1,Unsecured Debt - Non-Controlled/Non-Affiliated,25,,2023-09-30,2024-03-31,LOAN,1,Unsecured,1,,0,25,class_and_affiliation
+0001838126,1,Second Lien Debt - Non-Controlled/Non-Affiliated,15,,2023-09-30,2024-03-31,LOAN,1,Second Lien,1,,0,15,class_and_affiliation
+0001838126,1,Controlled/Affiliated Investments,9,415406000.0,2024-06-30,2026-06-30,OTHER,1,,0,,0,9,affiliation
+0001838126,1,Equity Investments - Non-Controlled/Affiliated,6,,2023-09-30,2024-03-31,EQUITY_COMMON,2,,0,,0,6,class_and_affiliation
+0001838126,1,First Lien Debt - Non-Controlled/Affiliated,4,,2023-09-30,2024-03-31,LOAN,1,First Lien,1,,0,4,class_and_affiliation
+0001838126,1,Second Lien Debt - Non-Controlled/Affiliated,3,,2023-09-30,2024-03-31,LOAN,1,Second Lien,1,,0,3,class_and_affiliation
+0001838126,1,Investments in Joint Ventures,2,,2023-12-31,2024-03-31,OTHER,1,,0,,0,2,jv_or_cash
+0001838126,1,Other Secured Debt - Non-Controlled/Non-Affiliated,1,,2024-03-31,2024-03-31,LOAN,1,,0,,0,1,class_and_affiliation
+0001838126,2,Non-Controlled/Non-Affiliated Investments,4755,23607483000.0,2023-03-31,2026-06-30,LOAN,5,First Lien,3,Delayed Draw Term Loan,1,4755,affiliation
+0001838126,2,First Lien Debt - Non-Controlled/Non-Affiliated,1447,,2025-03-31,2025-06-30,LOAN,4,First Lien,3,,0,1447,class_and_affiliation
+0001838126,2,First Lien Debt,1181,,2023-09-30,2024-03-31,LOAN,1,First Lien,1,,0,1181,class
+0001838126,2,Non-Controlled/Non-Affiliated,778,,2025-09-30,2025-09-30,LOAN,3,First Lien,2,,0,778,affiliation
+0001838126,2,Non-Controlled/Affiliated Investments,164,570555000.0,2024-06-30,2026-06-30,LOAN,4,First Lien,3,,0,164,affiliation
+0001838126,2,Second Lien Debt,62,,2023-09-30,2024-03-31,LOAN,1,Second Lien,2,,0,62,class
+0001838126,2,Equity Investments,33,,2023-09-30,2024-03-31,EQUITY_PREFERRED,4,,0,,0,33,class
+0001838126,2,Other Secured Debt,22,,2024-03-31,2024-03-31,LOAN,1,Unsecured,1,,0,22,class

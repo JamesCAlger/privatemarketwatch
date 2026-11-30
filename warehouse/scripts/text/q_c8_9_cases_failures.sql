@@ -1,0 +1,1 @@
+select * from main_dbt_test__audit.int_text_class_constraint_cases

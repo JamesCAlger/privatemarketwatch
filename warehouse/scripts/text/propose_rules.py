@@ -5,8 +5,17 @@ shape is, and what each rate code stands for. Kind name (text slice L task L6): 
 unit of identifier labels no rule reads: a pattern with named parts, the part names, the separators and cases. In both kinds it
 writes no code and fills in no rows, and nothing here accepts a rule.
 
-Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--kind rate|name] [--model NAME] [--limit N] [--dry-run]
+Kind class (text slice C task C7): the model reads one printed text of the class vocabulary and says what it states about category,
+lien, instrument type and issuer kind (class_proposal_contract.py). A CHECK ONLY: nothing it says is a value.
+
+Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--kind rate|name|class] [--model NAME] [--limit N] [--dry-run]
+                               [--max-usd USD] [--max-tokens N] [--workers N]
 Writes <out_dir>/proposals/<unit_key>_<order>.json, <out_dir>/usage.csv. ASCII progress output.
+Cost stop (every kind, cost_guard.py): --max-usd (default 4.50) is a ceiling on the running cost at 2 and 10 USD per million input and
+output tokens; kind class counts what an earlier usage.csv of the same out folder already cost. When it is reached no further request is
+sent, what was received is written, and the script exits 3 saying how many units were not sent.
+Kind class resume: a unit and order whose proposal file (or .raw.txt) already exists in <out_dir>/proposals is skipped, and usage.csv
+is appended to, so a pilot (--limit 20) is not paid twice. --max-tokens (class default 600) is the reply limit per request.
 --dry-run: sends NOTHING, needs neither the key nor the `anthropic` package; prints the requests it WOULD send (count, characters
 of each request, an estimate of input tokens) and stops.
 Otherwise needs the `anthropic` package (a throwaway venv; not the warehouse venv). Paid: uses the API key in <env_file>.
@@ -25,6 +34,8 @@ MODEL = "claude-sonnet-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 12000
 WORKERS = 6
+if "--workers" in sys.argv:  # a test drives the cost stop with one worker; the default is not changed
+    WORKERS = int(sys.argv[sys.argv.index("--workers") + 1])
 
 COLUMN_OPTIONS = {
     "rate_terms": "The full rate terms of a loan written together: a reference-rate code and a spread, often a floor, or a fixed rate for fixed-rate loans",
@@ -57,8 +68,21 @@ KIND = sys.argv[sys.argv.index("--kind") + 1] if "--kind" in sys.argv else "rate
 if "--model" in sys.argv:
     MODEL = sys.argv[sys.argv.index("--model") + 1]
 DRY_RUN = "--dry-run" in sys.argv
-if KIND not in ("rate", "name"):
-    sys.exit("--kind is rate or name")
+if "--effort" in sys.argv:
+    EFFORT = sys.argv[sys.argv.index("--effort") + 1]
+if KIND not in ("rate", "name", "class"):
+    sys.exit("--kind is rate or name (or class, text slice C task C7)")
+CLASS_MAX_TOKENS = 2000  # kind class: the reply is one small JSON object, but the model's thinking counts against the limit;
+# 600 risked cut-off replies. The cost stop, not this limit, bounds the spend.
+CLASS_DRY_OUT_TOKENS = 300  # the output a class reply is assumed to have, for the dry-run cost estimate only
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cost_guard import CostGuard, DEFAULT_MAX_USD, INPUT_USD_PER_MTOK, OUTPUT_USD_PER_MTOK, cost_usd, spent_in_usage_csv  # noqa: E402
+
+MAX_USD = float(sys.argv[sys.argv.index("--max-usd") + 1]) if "--max-usd" in sys.argv else DEFAULT_MAX_USD
+if KIND == "class":
+    MAX_TOKENS = int(sys.argv[sys.argv.index("--max-tokens") + 1]) if "--max-tokens" in sys.argv else CLASS_MAX_TOKENS
+elif "--max-tokens" in sys.argv:
+    MAX_TOKENS = int(sys.argv[sys.argv.index("--max-tokens") + 1])
 client = None
 if not DRY_RUN:
     key = None
@@ -73,6 +97,7 @@ if not DRY_RUN:
 # Kind name (text slice L task L6): the contract (prompt, reply schema and its check) is in name_proposal_contract.py, which has no
 # dependency, so a test can import it.
 from name_proposal_contract import name_system_prompt, valid_name_reply  # noqa: E402
+from class_proposal_contract import class_system_prompt, parse_class_reply, valid_class_reply  # noqa: E402
 
 
 def listing(d, order):
@@ -175,36 +200,95 @@ def call_name(path, order):
     return row
 
 
+def call_class(path, order):
+    bundle = path.read_text(encoding="utf-8")
+    t0 = time.time()
+    row = {"unit_key": path.stem, "order": order, "in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "secs": 0.0, "stop": "", "ok": False}
+    try:
+        # the system prompt is the same for every unit of one order: cached (prompt caching), so it is paid in full once per order
+        r = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS,
+                                   system=[{"type": "text", "text": class_system_prompt(order), "cache_control": {"type": "ephemeral"}}],
+                                   output_config={"effort": EFFORT},
+                                   messages=[{"role": "user", "content": bundle}])
+    except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
+        row.update(stop="error:" + type(e).__name__, secs=time.time() - t0)
+        return row
+    text = "".join(b.text for b in r.content if b.type == "text")
+    row.update({"in": r.usage.input_tokens, "out": r.usage.output_tokens, "cache_read": r.usage.cache_read_input_tokens or 0,
+                "cache_write": r.usage.cache_creation_input_tokens or 0, "secs": time.time() - t0, "stop": r.stop_reason})
+    parsed, why = parse_class_reply(text)
+    if parsed is None or valid_class_reply(parsed) is not None:
+        (out / "proposals" / f"{path.stem}_{order}.raw.txt").write_text(text, encoding="utf-8")
+        return row
+    (out / "proposals" / f"{path.stem}_{order}.json").write_text(json.dumps(parsed, indent=1, ensure_ascii=False), encoding="utf-8")
+    row["ok"] = True
+    return row
+
+
 paths = sorted(p for p in bundle_dir.glob("*.json"))
 if limit:
     paths = paths[:limit]
 jobs = [(p, o) for p in paths for o in ("fwd", "rev")]
+if KIND == "class":  # resume: a unit and order already answered (or kept raw) is not paid twice
+    done = [(p, o) for p, o in jobs if (out / "proposals" / f"{p.stem}_{o}.json").exists() or (out / "proposals" / f"{p.stem}_{o}.raw.txt").exists()]
+    jobs = [j for j in jobs if j not in done]
+    print(f"resume: {len(done)} requests already have a file in {out / 'proposals'} and are skipped; {len(jobs)} to send")
 if DRY_RUN:
     # what WOULD be sent: nothing is sent, nothing is written
-    make_system = name_system_prompt if KIND == "name" else system_prompt
+    make_system = {"name": name_system_prompt, "class": class_system_prompt}.get(KIND, system_prompt)
     sizes = []
     for p, o in jobs:
         n = len(make_system(o)) + len(p.read_text(encoding="utf-8"))
         sizes.append(n)
         print(f"would send: kind {KIND} unit {p.stem} order {o} model {MODEL} chars {n}")
+    if not jobs:
+        print("DRY RUN: nothing to send")
+        sys.exit(0)
     est = [round(n / 3.2) for n in sizes]
+    out_assumed = CLASS_DRY_OUT_TOKENS if KIND == "class" else MAX_TOKENS
     print(f"DRY RUN: {len(jobs)} requests ({len(paths)} bundles x 2 orders), nothing sent. input characters: min {min(sizes)} "
           f"max {max(sizes)} total {sum(sizes)}; estimated input tokens (characters / 3.2): min {min(est)} max {max(est)} total {sum(est)}; "
           f"output allowed per request: {MAX_TOKENS}")
+    print(f"DRY RUN estimate: cost_usd {cost_usd(sum(est), out_assumed * len(jobs)):.2f} at {INPUT_USD_PER_MTOK:g} and "
+          f"{OUTPUT_USD_PER_MTOK:g} USD per million input and output tokens, assuming {out_assumed} output tokens per request; "
+          f"ceiling --max-usd {MAX_USD:g}")
     sys.exit(0)
 (out / "proposals").mkdir(parents=True, exist_ok=True)
+usage_path = out / "usage.csv"
+guard = CostGuard(MAX_USD, spent_in_usage_csv(usage_path) if KIND == "class" else 0.0)
+call_one = {"rate": call, "name": call_name, "class": call_class}[KIND]
+
+
+def guarded(j):
+    """One job under the cost stop: once the ceiling is reached nothing more is sent (the job is returned as not sent)."""
+    if guard.reached():
+        return {"unit_key": j[0].stem, "order": j[1], "in": 0, "out": 0, "secs": 0.0, "stop": "not_sent", "ok": False}
+    r = call_one(*j)
+    guard.add(r["in"], r["out"], r.get("cache_read", 0), r.get("cache_write", 0))
+    return r
+
+
 rows = []
 t0 = time.time()
-call_one = call if KIND == "rate" else call_name
 with cf.ThreadPoolExecutor(WORKERS) as ex:
-    for i, r in enumerate(ex.map(lambda j: call_one(*j), jobs), 1):
+    for i, r in enumerate(ex.map(guarded, jobs), 1):
         rows.append(r)
         if i % 10 == 0 or i == len(jobs):
-            print(f"{i}/{len(jobs)} done, {time.time() - t0:.0f}s", flush=True)
-with open(out / "usage.csv", "w", newline="", encoding="utf-8") as fh:
-    w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-    w.writeheader()
-    w.writerows(rows)
-tin, tout = sum(r["in"] for r in rows), sum(r["out"] for r in rows)
-print(f"requests {len(rows)} ok {sum(r['ok'] for r in rows)} input {tin} output {tout} "
-      f"cost_usd {tin * 2 / 1e6 + tout * 10 / 1e6:.2f} stops {sorted(set(r['stop'] for r in rows))}")
+            print(f"{i}/{len(jobs)} done, {time.time() - t0:.0f}s, running cost_usd {guard.spent:.2f}", flush=True)
+sent = [r for r in rows if r["stop"] != "not_sent"]
+not_sent = len(rows) - len(sent)
+if rows:
+    append = KIND == "class" and usage_path.exists()
+    with open(usage_path, "a" if append else "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
+        if not append:
+            w.writeheader()
+        w.writerows(sent)
+tin, tout = sum(r["in"] for r in sent), sum(r["out"] for r in sent)
+tcr, tcw = sum(r.get("cache_read", 0) for r in sent), sum(r.get("cache_write", 0) for r in sent)
+print(f"requests {len(sent)} ok {sum(r['ok'] for r in sent)} input {tin} cache_read {tcr} cache_write {tcw} output {tout} "
+      f"cost_usd {cost_usd(tin, tout, tcr, tcw):.2f} stops {sorted(set(r['stop'] for r in sent))}")
+if not_sent:
+    print(f"COST STOP: ceiling {MAX_USD:g} USD reached (running cost {guard.spent:.2f}); {not_sent} requests were NOT sent. "
+          f"Raise --max-usd only with the owner's go.")
+    sys.exit(3)

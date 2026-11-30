@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "term_loan",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell itself prints 'First lien senior secured AUD term loan', stating a loan, first lien and term loan form, and neither the cell nor the headings name a fund or vehicle as issuer."
+}

@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "subordinated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'Subordinated loan', which states a loan and a subordinated lien, but no term, revolver or delayed-draw form, and the headings are industry names that say nothing about the issuer kind."
+}

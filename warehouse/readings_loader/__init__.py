@@ -44,7 +44,13 @@ import hashlib
 # the parts [issuer] and its cases must show a cut, a refusal for no_instrument_word, one for tail_is_name and one with no separator.
 # head_cut cases may carry known_wrong: true (the case asserts a cut known to be wrong). Only the rules that gain a cut change (their
 # parameter, so their ids).
-LOADER_VERSION = "13"
+# 14: text slice C task C3. A new rule kind `class_text` (target and action class_text) in `reading_rules`: one printed text
+# (instrument text or heading) of one fund mapped to category, lien and instrument_type, values checked against the seeds
+# class_category, class_lien, class_type; optional under_category condition; states_no_class; dates optional. The parameter is
+# an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
+# Task C3 fix round 1 (still version 14: the kind has no rows outside this branch yet): class_text gains the optional key
+# issuer_kind ("" or fund_vehicle, ruling 11), and a lien with no category is refused (ruling 10).
+LOADER_VERSION = "14"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

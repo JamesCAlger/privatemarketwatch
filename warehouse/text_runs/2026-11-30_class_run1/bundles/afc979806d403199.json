@@ -1,0 +1,16 @@
+{
+ "heading_paths": [
+  {
+   "path": "Materials"
+  },
+  {
+   "path": "Consumer Services"
+  },
+  {
+   "path": "Health Care Equipment and Services"
+  }
+ ],
+ "more_paths": 3,
+ "source_kind": "instrument_cell",
+ "text": "Class C units"
+}

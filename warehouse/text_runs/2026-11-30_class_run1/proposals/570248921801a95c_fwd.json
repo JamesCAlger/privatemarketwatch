@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "not_stated",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "medium",
+  "instrument_type": "medium",
+  "issuer_kind": "medium"
+ },
+ "reason": "The heading 'Softbank OpenAI Loan' itself says loan, but states no lien or form; the first lien and term loan wording appears only in the cell beneath, not in the heading text, and the issuer is a company name, not a fund."
+}

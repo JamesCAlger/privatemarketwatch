@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "revolver",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell itself prints 'First lien senior secured revolving loan', which states a loan, first lien and a revolving form, while the headings are only industry names and say nothing about the issuer."
+}

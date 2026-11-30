@@ -1,0 +1,12 @@
+value,definition,printed_example,sort_order
+term_loan,A term loan that is not stated to be delayed draw.,First Lien Secured Debt - Term Loan,1
+delayed_draw,"A term loan or note drawn in parts after closing (delayed draw, multi-draw).",First lien senior secured delayed draw term loan,2
+revolver,A revolving loan or revolving facility.,First lien senior secured revolving loan,3
+bond_or_note,"A bond or note, including convertible bonds and notes.",First Lien Secured Debt - Corporate Bond,4
+certificate,A certificate (for example a subordinated certificate).,Subordinated certificates,5
+clo_tranche,"A tranche of a CLO or securitisation printed as a class letter, only where a structured-finance heading says so; a bare class letter alone gives no type.",Class ER,6
+shares,"Stock or shares, common, preferred or unstated; the category says which.",Series A preferred stock,7
+units,"Units, common, preferred or unstated; the category says which.",Class A Units,8
+lp_or_llc_interest,"An interest: limited partnership, LLC, membership or other ownership interest printed as an interest.",Limited Partnership Interest,9
+warrant,A warrant.,Warrant to purchase shares of common stock,10
+other,"A form the page names that is none of the above (a facility, participation rights).",Participation rights,11

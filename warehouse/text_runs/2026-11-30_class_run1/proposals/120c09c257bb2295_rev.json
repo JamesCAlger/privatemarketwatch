@@ -1,0 +1,13 @@
+{
+ "category": "loan",
+ "lien": "first_lien",
+ "instrument_type": "not_stated",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "high",
+  "lien": "high",
+  "instrument_type": "medium",
+  "issuer_kind": "high"
+ },
+ "reason": "The cell prints 'First lien senior secured loan', which states a loan with a first lien, but not whether it is a term loan, revolver or delayed draw, and it says nothing about the issuer; the trailing '2' looks like a footnote marker."
+}

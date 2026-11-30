@@ -1,0 +1,13 @@
+{
+ "category": "equity_unspecified",
+ "lien": "not_stated",
+ "instrument_type": "lp_or_llc_interest",
+ "issuer_kind": "not_stated",
+ "confidence": {
+  "category": "medium",
+  "lien": "high",
+  "instrument_type": "high",
+  "issuer_kind": "low"
+ },
+ "reason": "The cell prints 'Member interest', an ownership interest that is not stated as common or preferred; the heading paths vary (one is 'Investment Funds and Vehicles'), so they do not settle the issuer kind or the category for this cell."
+}
