@@ -382,3 +382,192 @@ Every filing (fitted and holdout), by fund, newest first:
 | 0001838126 | 0001838126-23-000056 | 2023-06-30 | holdout | 377 |
 | 0001838126 | 0001838126-23-000040 | 2023-03-31 | holdout | 364 |
 
+## T1: the role edit (rule 1 split, rule 10)
+
+Built: rule 10 in `int_role_structure` (decided in rule 1's place). A context with no investment identifier member (and
+not a cash context) is `aggregate` by rule 10 when it carries the investment fair value read through seed `concept_map`
+(us-gaap; a filer concept does not count), its instant is the filing's period end, and every dimension on it is on an
+axis of the new seed `aggregate_axis` of kind class, industry, affiliation or issuer; a context with no dimension (the
+fund total) qualifies through the seed's kind `none` row. Everything else rule 1 catches stays `not_schedule` (rule 1).
+`int_source_row` passes rule 10 through as it does rules 0 to 3: no cross-check (controller ruling R0), no concept rule
+id, `cross_check_agrees` null, not published. Queries below are in `warehouse/scripts/totals/` (prefix `q_t1_`).
+Measured on `target/warehouse.duckdb` before (afb2e83c) and after the full build.
+
+Controller rulings of 2026-11-30 (on the T1 stop): R0 the cross-check does not apply to rule 10 (a context with no
+identifier never reaches rules 7 to 9; its term facts are attributes of the aggregate, for T2); R0b two fair-value facts
+with different numbers: still aggregate, no value picked; R1 rule number 10; R2 the four ambiguous axes stay excluded;
+R3 JV and entity schedule totals stay not_schedule.
+
+### Axes (`q_t1_1_axes.sql`, `q_t1_1b_axis_members.sql`)
+
+Context set: rule 1 contexts at the period end carrying the us-gaap investment fair value, every selected filing. Matched
+on the axis local name (filers use us-gaap and us-gaap-supplement for the same axis).
+
+| Axis | Kind | Why |
+|---|---|---|
+| InvestmentTypeAxis | class | members are classes (five funds) |
+| EquitySecuritiesByIndustryAxis | industry | members are industries (five funds) |
+| InvestmentIssuerAffiliationAxis | affiliation | members are the affiliation states |
+| InvestmentIssuerNameAxis | issuer | issuer subtotals (Ares: 5,728 contexts on this axis alone) |
+| (no dimension) | none | the fund total, one per filing |
+| FairValueByFairValueHierarchyLevelAxis, ValuationTechniqueAxis, MeasurementInputTypeAxis | excluded | fair-value notes |
+| FinancialInstrumentAxis, DebtInstrumentAxis, LongtermDebtTypeAxis, StatementEquityComponentsAxis | excluded | ambiguous (R2) |
+| LegalEntityAxis, InvestmentCompanyNonconsolidatedSubsidiaryAxis, ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis, EquityMethodInvestmentNonconsolidatedInvesteeAxis | excluded | entity axes: unpublished JV schedule totals (R3) |
+| DerivativeInstrumentRiskAxis, StatementGeographicalAxis, RelatedPartyTransactionsByRelatedPartyAxis, InvestmentInterestRateFloorAxis, ConsolidationItemsAxis, StatementBusinessSegmentsAxis | excluded | not a schedule total of a listed kind |
+
+An axis the seed does not list counts as excluded. The seed is the only place these axes are named
+(`pytests/test_no_aggregate_axis_literals.py`).
+
+### Role counts before and after (`q_t1_2_role_counts.sql`, all filings)
+
+Two cells change per fund; every other role and rule count is identical before and after.
+
+| Fund | not_schedule/1 before | not_schedule/1 after | aggregate/10 after |
+|---|---:|---:|---:|
+| Ares 0001287750 | 23,342 | 16,982 | 6,360 |
+| BCRED 0001803498 | 29,834 | 28,065 | 1,769 |
+| Blue Owl 0001812554 | 20,871 | 19,907 | 964 |
+| Apollo 0001837532 | 21,423 | 18,367 | 3,056 |
+| HPS 0001838126 | 16,198 | 14,393 | 1,805 |
+
+Unchanged: superseded/0, comparative/2, not_schedule/3, unresolved (470 in all), aggregate by rules 4 to 6, position by
+rules 7 to 9.
+
+### Moved contexts per fund and kind (`q_t1_3_moved.sql` before, `q_t1_7_rule10_kinds.sql` after; identical)
+
+| Fund | Kind | Contexts | With a term fact | Two fair values |
+|---|---|---:|---:|---:|
+| Ares | issuer | 5,728 | 0 | 0 |
+| Ares | industry | 395 | 0 | 0 |
+| Ares | class | 169 | 0 | 0 |
+| Ares | affiliation | 51 | 0 | 29 |
+| Ares | none | 17 | 6 | 16 |
+| BCRED | class+industry | 748 | 0 | 0 |
+| BCRED | affiliation+class+industry | 351 | 0 | 0 |
+| BCRED | affiliation+issuer | 247 | 0 | 0 |
+| BCRED | affiliation+class | 175 | 0 | 0 |
+| BCRED | class | 167 | 0 | 0 |
+| BCRED | affiliation | 63 | 0 | 0 |
+| BCRED | none | 16 | 3 | 0 |
+| BCRED | industry | 2 | 0 | 0 |
+| Blue Owl | affiliation+class+industry | 421 | 59 | 0 |
+| Blue Owl | affiliation+industry | 373 | 26 | 0 |
+| Blue Owl | affiliation+class | 108 | 4 | 0 |
+| Blue Owl | affiliation | 46 | 0 | 0 |
+| Blue Owl | none | 15 | 15 | 0 |
+| Blue Owl | class | 1 | 1 | 0 |
+| Apollo | affiliation+industry+issuer | 1,340 | 0 | 0 |
+| Apollo | industry | 776 | 0 | 0 |
+| Apollo | class+industry | 512 | 0 | 0 |
+| Apollo | affiliation+industry | 328 | 0 | 0 |
+| Apollo | class | 73 | 0 | 0 |
+| Apollo | none | 15 | 4 | 0 |
+| Apollo | affiliation | 6 | 0 | 0 |
+| Apollo | affiliation+issuer | 4 | 0 | 0 |
+| Apollo | industry+issuer | 2 | 0 | 0 |
+| HPS | class+industry | 649 | 0 | 0 |
+| HPS | industry | 569 | 0 | 0 |
+| HPS | affiliation+class+industry | 237 | 0 | 0 |
+| HPS | class | 104 | 0 | 0 |
+| HPS | affiliation+issuer | 99 | 0 | 0 |
+| HPS | affiliation+class | 97 | 0 | 0 |
+| HPS | affiliation | 36 | 0 | 0 |
+| HPS | none | 14 | 11 | 0 |
+
+Total 13,954 contexts. Fair value sums per kind are in the query output (they mix levels and filings: a description, not
+a check).
+
+Term facts on moved contexts (129, `q_t1_3b_cross_check.sql`): on the fund total, a fund-level rate, PIK rate, spread,
+principal or maturity (Ares 6, BCRED 3, Apollo 4, HPS 11) and Blue Owl's filer term concept (15, fund rule
+defa66a99b812260); Blue Owl's 2023 class and industry subtotals carry a principal subtotal (90). They stay aggregate
+(R0) and are attributes of the aggregate for T2.
+
+Two fair values (R0b, open item for T2): 45 Ares contexts (29 affiliation, 16 fund total), in every Ares filing, each with
+two facts at different precision (decimals -6 and -5, for example 357,700,000 and 358,000,000). Listed with both values
+by `q_t1_8_two_fair_values.sql`. `fair_value` stays null on them (the existing logic); T1 picks no value.
+
+### Printed total rows of the fitted filings (`q_t1_3c_printed_totals.sql`)
+
+Total-row candidates as in section 1, the latest two filings per fund only (no holdout filing read). Every fund-schedule
+total row sits on a moved context. Rows that do not move: the BCRED and HPS JV schedules (entity axes, R3), one Apollo
+2026-09-30 row at a comparative date (row 1005), and BCRED's 3 cash-bucket rows per filing, already aggregate by rule 5.
+
+| Fund | Filing | Rows that move | Rows that do not |
+|---|---|---:|---:|
+| Ares | 09-30 / 06-30 | 413 / 420 | 0 / 0 |
+| BCRED | 06-30 / 03-31 | 103 / 103 | 94 / 99 (JV) + 3 / 3 (rule 5) |
+| Blue Owl | 09-30 / 06-30 | 77 / 76 | 0 / 0 |
+| Apollo | 09-30 / 06-30 | 299 / 300 | 1 / 0 |
+| HPS | 06-30 / 03-31 | 110 / 109 | 8 / 8 (JV) |
+
+### Acceptance (`q_t1_6_acceptance.sql`: before and after snapshots, row by row, EXCEPT ALL both ways)
+
+| Check | Only before | Only after |
+|---|---:|---:|
+| `int_source_row` published rows, all columns | 0 | 0 |
+| `int_source_row` changed rows that are published | 0 | 0 |
+| `int_source_row` changed rows: not_schedule/1 before, aggregate/10 after | 13,954 | 13,954 |
+| `int_row_corrected` published rows, all columns but role_filed, role_rule_filed | 0 | 0 |
+| `int_field_corrected` (the published values), all columns | 0 | 0 |
+| `cmp_row_set`, all columns but role, role_rule, rule_id, reason | 0 | 0 |
+| `int_correction_application`, `_screen`, `_target`, all columns but target_role | 0 | 0 |
+| unresolved rows (before, after) | 470 | 470 |
+| rule 10 rows whose role is not aggregate | - | 0 |
+
+All 175 tables of the warehouse were compared before and after (`scripts/slice5/compare_snapshots.py`; snapshots in
+`scratch/`, not kept). Changed: `int_role_structure` and `int_source_row` (the 13,954 contexts); `int_row_corrected` and
+`cmp_row_set` (8 rows each, role columns only, below); `int_correction_target`, `_screen` and `_application` (212 rows
+each, target_role only: the corrections on those 8 contexts); and `int_text_class_read` (21 BCRED rows), where only the
+order of tied entries in two list columns (`superseded`, `held`) differs: the sorted lists are equal and every other
+column is equal (`q_t1_5_class_read_diff.sql`). (I) That order is not fixed by the build; not a T1 effect. Every other
+table: 0 rows differ.
+
+The 8 rows in `cmp_row_set` and `int_row_corrected` are the Ares add_row positions on issuer-axis contexts: role_filed
+not_schedule/1 before and aggregate/10 after (reason the rule 10 text); row_reason `correction_adds_row`, published, fair
+value, side and cause identical. The add_row path in `int_row_corrected` reads no role, so it is unchanged. Test
+`int_row_corrected_promotion_rules` now allows aggregate by rule 10 as well as not_schedule by rule 1 for
+`correction_adds_row`; unit test `int_row_corrected_row_rules` has a case for it (a2).
+
+### Open item for T2: the 8 Ares add_row positions on issuer contexts (`q_t1_4_ares_add_row.sql`)
+
+Same issuer = filed published positions of the same filing whose label starts with the issuer member's name (a crude key,
+read by eye on these 8 rows). In no case does another position of the issuer carry the same fair value.
+
+| Accession | Date | Context | Issuer member | Fair value | Correction | Same-issuer positions (their sum) | Equal fair value |
+|---|---|---|---|---:|---|---|---:|
+| 0001287750-25-000020 | 2025-03-31 | c-1033 | InfinityHomeServicesHoldCoIncAndIHSParentHoldingsLP | 6,400,000 | 2d24cdafc4ec3f58 | 5 (35,900,000) | 0 |
+| 0001287750-25-000020 | 2025-03-31 | c-1491 | RawlingsSportingGoodsCompanyIncAndEastonDiamondSportsLLC | 43,700,000 | 4511084ca7f2d121 | 5 (29,300,000) | 0 |
+| 0001287750-25-000020 | 2025-03-31 | c-1679 | SilkHoldingsIIICorp.AndSilkHoldingsICorpOne | 32,700,000 | 1c1ce62d55a127e8 | 3 (53,200,000) | 0 |
+| 0001287750-25-000020 | 2025-03-31 | c-1699 | VPROPOperatingLLCAndVSandCoLLC | 11,500,000 | f5d14b10d914a61c | 4 (45,200,000) | 0 |
+| 0001287750-25-000038 | 2025-06-30 | c-1171 | InfinityHomeServicesHoldCoIncAndIHSParentHoldingsLP | 1,400,000 | e717b11f2512acbc | 5 (39,200,000) | 0 |
+| 0001287750-25-000038 | 2025-06-30 | c-1590 | RawlingsSportingGoodsCompanyIncAndEastonDiamondSportsLLC | 100,000 | 9735bbeed8eef6fd | 5 (71,200,000) | 0 |
+| 0001287750-25-000038 | 2025-06-30 | c-1729 | SilkHoldingsIIICorp.AndSilkHoldingsICorpOne | 29,400,000 | ed1c0fe7d5cb160a | 3 (53,100,000) | 0 |
+| 0001287750-25-000038 | 2025-06-30 | c-1750 | VPROPOperatingLLCAndVSandCoLLC | 2,300,000 | aaa4d254b4ad583a | 4 (46,800,000) | 0 |
+
+The correction column is the add_row fair-value correction (`row_correction_ids`). Reading (I): no added value equals a
+filed position of its issuer, so none duplicates one; but they sit on the issuer axis, where Ares tags its issuer
+subtotals. Whether each is a position or a subtotal needs the printed rows (T2, T3). Nothing about them changes in T1.
+
+### Tests
+
+Seed `aggregate_axis`: axis unique and not null, kind in (class, industry, affiliation, issuer, none, excluded), reason
+not null. New unit tests: `int_role_structure_aggregate_axis_totals` (rule 10: a class total, an industry total, a fund
+total with no dimension, nested class, industry and affiliation, issuer beside affiliation, two fair values, another axis
+prefix; false positives that stay not_schedule/1: a fair-value hierarchy level context, one allowed and one excluded axis,
+a comparative-date class total, a class context without the fair-value fact, a filer-concept fair value, an unlisted axis,
+a cash axis beside an industry axis; an identifier context and a cash context go on),
+`int_role_structure_fund_total_needs_seed_row` (no kind none row: the fund total stays not_schedule),
+`int_source_row_rule_10_no_cross_check` (R0: a fund total with a rate fact and a subtotal with a filer term fact stay
+aggregate; a rule 4 total with a term fact stays unresolved). Changed expectations: `int_source_row.role_rule` accepted
+values gain 10 (the new rule); `int_row_corrected_promotion_rules` allows aggregate/10 for correction_adds_row (its 8
+targets moved); `int_row_corrected_row_rules` gains case a2. The two existing `int_role_structure` unit tests gain an
+`aggregate_axis` input (dbt needs every input; their expectations are unchanged). CI fixture: no fixture context
+qualifies (c-2 carries no fair value; c-91 a cost only, on an unlisted axis), so `ci_fixture_expected_roles` and
+`ci_fixture_expected_corrections` are unchanged. pytest: `test_no_aggregate_axis_literals.py` (3 tests).
+
+### What this cannot show
+
+A tagged total that is wrong (rule 10 reads the tags; it checks no sum); an axis excluded that should be a total axis, or
+the reverse (the four ambiguous axes, the entity axes); whether the 8 Ares add_row contexts are positions or subtotals.
+No page was read by a person. A tie of sums is consistency, not correctness; T1 ties nothing, it only names roles.
+

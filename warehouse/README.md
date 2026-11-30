@@ -117,12 +117,20 @@ views. Spec: `docs/intermediate_spine.md` (section 6.2). Counts: `docs/baseline_
 | Role | Meaning |
 |---|---|
 | position | A holding: one loan, equity line or fund interest. Published unless it sits in a JV's own schedule, or is cash (published, flagged `is_cash`). |
-| aggregate | A total, subtotal, heading or the cash bucket: by its label, or because its fair value equals the rows below it. |
+| aggregate | A total, subtotal, heading or the cash bucket: by its label, because its fair value equals the rows below it, or (rule 10) a fair value the filer tagged with no identifier on class, industry, affiliation or issuer axes only. |
 | comparative | A prior-period figure in the same filing. |
-| not_schedule | Not a schedule row (no investment identifier, or no fair value). |
+| not_schedule | Not a schedule row (no investment identifier and not a rule 10 total, or no fair value). |
 | superseded | In a filing that was not selected for its quarter. |
 | unresolved | The rules disagree, or a row reads as a position but carries no term (no principal, shares, rate, spread, PIK rate or maturity) and no rule says it is one. Never published; counted by a baseline test. |
 
+- **Rule 10, a filer's tagged totals (totals slice T1).** A context with no investment identifier (rule 1) is
+  `aggregate` by rule 10, not `not_schedule`, when it carries the investment fair value (seed `concept_map`) at the
+  filing's period end and every dimension on it is on an axis of `seeds/aggregate_axis.csv` of kind class, industry,
+  affiliation or issuer; a context with no dimension (the fund total) when the seed has the kind `none` row. The seed
+  also lists the axes kept out on purpose (kind `excluded`: fair-value hierarchy, valuation, the fund's own debt, JV and
+  entity axes, with the reason). Rule 10 is decided in rule 1's place; the cross-check does not apply to it (a context
+  with no identifier never becomes a position). It changes no published row. Counts:
+  `docs/baseline_totals_2026-11-30.md`, section "T1".
 - A **general rule** applies to every fund. Text patterns and axes live in `seeds/role_pattern.csv`
   (for example: a label segment starting with "total" is an aggregate).
 - A **fund rule** applies to one fund and lives in that fund's wrapper copy, `warehouse/wrappers/<cik>.json`
