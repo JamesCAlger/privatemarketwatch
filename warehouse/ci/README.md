@@ -385,3 +385,24 @@ two builds. Run in a new empty folder: build `PASS=1337 WARN=6 ERROR=0 TOTAL=134
 constraints 2, total rows 4, blocks 3). Fix round 1 (block ids by schedule identity, status partial, hint
 equals_row_in_block; the fixture's blocks are unchanged): build `PASS=1342 WARN=6 ERROR=0 TOTAL=1348`, step 7 `PASS=135`,
 step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+Totals slice T7 (2026-11-30): seeded errors. The fixture gains one context, c-47, an industry subtotal printed as "Total
+Technology" below a new heading row "Technology" over c-31 to c-35 (80 + 70 + 60 + 50 + 40 = 300): a block that ties, of the
+same level as c-46, so a row can be moved between two blocks (`ci_fixture_expected_roles`, `ci_fixture_expected_total_rows` and
+`ci_fixture_expected_blocks` list it). The untouched fixture gives no new block finding (still 3). The script passes the
+fixture's own seeded errors (`fixture/totals_seeded_errors.csv`, `fixture/totals_seeded_errors_expected.csv`, vars
+`totals_seeded_error_file` and `totals_seeded_error_expected_file`) and selects `stg_totals_seeded_error` and
+`stg_totals_seeded_error_expected`. `int_block_seeded_trial` applies each alone to a copy; `int_block_seeded_trial_as_expected`
+(error) checks them:
+
+| Case | What | Expected (and found) |
+|---|---|---|
+| f-drop | c-38 (10) dropped from Total Healthcare (c-46) | c-46 not_tied -10, equals_row_in_block |
+| f-duplicate | c-35 (40) counted twice in Total Technology (c-47) | c-47 not_tied +40, equals_one_member |
+| f-change | c-31's fair value 80 plus 2 | c-47 not_tied +2, rounding_1_2_units; c-5 (already -1,010) -1,008, none |
+| f-move | c-32 (70) from c-47 to c-46 | c-47 -70, equals_row_in_block and neighbour_offsets; c-46 +70, equals_one_member and neighbour_offsets |
+
+`int_block_seeded_trial_coverage` (at least 20 cases, three funds, four of each kind) is off in the fixture. Run in a new empty
+folder: build `PASS=1358 WARN=6 ERROR=0 TOTAL=1364` (from 1342 / 6 / 0 / 1348: the two staging models, the trial, their
+column tests and four hand-written tests), step 7 `PASS=136` (the unit test `int_block_seeded_trial_cases`), step 8 `PASS=110`,
+finding ids identical (2, 2, 2, 4, 3).

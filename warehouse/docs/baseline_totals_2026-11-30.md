@@ -1497,3 +1497,122 @@ new hint, like the others, names a candidate row, not a cause.
 Test lines (fix round 1, all run on the final tree): full build `PASS=1799 WARN=150 ERROR=0 TOTAL=1949` (5 nodes more: the
 tests on block_id, schedule_identity and schedule_identity_from); pytest 514 passed; CI fixture (new empty folder) build
 `PASS=1342 WARN=6 ERROR=0 TOTAL=1348`, step 7 `PASS=135`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+## T7: seeded errors
+
+Built: the macro `block_check` (`macros/block_check.sql`), the logic of `int_block_check` moved unchanged with one key added
+(a scenario); `int_block_check` now calls it once on the real membership. The source and staging models
+`stg_totals_seeded_error` and `stg_totals_seeded_error_expected` (T6 ruling 1: a seed with accessions fails
+`pytests/test_no_fund_names_in_sql.py`, so the case files live in `scripts/totals/` and are read as sources). The model
+`int_block_seeded_trial`. Queries: `scripts/totals/q_t7_*.sql`, run on the build of `target/warehouse.duckdb`.
+
+### One code path (`q_t7_0_snapshot.sql`, `q_t7_1_identical.sql`)
+
+`int_block_check` was written to a Parquet file on the T6 build (43c530b1) before the move. After the move: rows only in
+the new table 0, rows only in the old 0 (EXCEPT ALL both ways, every column), 12,569 rows each, columns identical in name,
+type and order (Parquet holds the HUGEINT `schedule_seq` as DOUBLE; the query compares it as HUGEINT). The unit test
+`int_block_check_cases` passes unchanged. `tests/int_block_seeded_trial_real_untouched.sql` (error) runs the macro on the
+untouched membership of the seeded filings and requires exactly `int_block_check`'s rows for them, and one
+`int_block_check` row per `int_block` row.
+
+### How a case is applied
+
+Each case alone, to a copy (a scenario of the macro); never to the real models.
+- drop: the member's membership row of the named block is removed (that block only).
+- duplicate: that row is added once more (that block only).
+- move: that row leaves the named block and joins the target block (the next block in the schedule of the same level AND
+  kinds that does not already hold the member; Ares issuer and industry subtotals share the level `subtotal`).
+- change: the position's counted fair value becomes value * factor + delta; every block holding the position sees it, and
+  so do the printed rows the hints compare with.
+
+A block is named by its total row's context id (unique per filing for every block named, `q_t7_8_expected_contexts.sql`),
+with its block key as a guard (`case_resolved`). The trial lists every expected block and every block whose status,
+difference or hints the case changed against `int_block_check`; an unlisted changed block fails.
+
+### Choosing the cases (`q_t7_2` to `q_t7_8`; fitted filings only)
+
+21 cases on the ten fitted filings of the five funds, every one `fitted` in the holdout record (test
+`int_block_seeded_trial_fitted_only`). Drop, duplicate, change and move five times each (one per fund), and one blind-spot
+drop. Members were chosen with a clash screen (`q_t7_3_candidates.sql`): no other printed row of the schedule (position or
+total) within one printing unit of the member's |value|, so a hint can come only from the mechanism seeded. For the
+changes, `q_t7_4_change_screen.sql` lists every block that holds the position and counts the printed rows of the filing
+within one unit of |delta|; the two small changes have such rows (`q_t7_5_near_rows.sql`: Apollo two members of -2,000,
+HPS one of -1,000), so their expectations include `equals_one_member` by chance on the blocks that hold those rows. The
+expectations were written from base data alone and committed (40d9c6e1) before the trial was first run.
+
+### Cases, expected against actual (`q_t7_9_trial.sql`)
+
+Difference in printing units (Ares 0.1M, the others 1,000 dollars). Every row: expected = actual, `as_expected` true.
+
+| Case | Fund | Kind | Block (row) | Expected status, difference, hints | Actual |
+|---|---|---|---|---|---|
+| t7-01 | Ares | drop (2nd of 3) | issuer 184 | not_tied -1,437 equals_row_in_block | same |
+| t7-02 | BCRED | drop (1st of 3) | affiliation+class 1548 | not_tied -23,309 equals_adjacent_row | same |
+| t7-03 | Blue Owl | drop (2nd of 5) | 807 | not_tied -4,413 equals_row_in_block | same |
+| t7-04 | Apollo | drop (2nd of 3) | issuer 225 | not_tied -31,778 equals_row_in_block | same |
+| t7-05 | HPS | drop (2nd of 3) | 298 | not_tied -383 equals_row_in_block | same |
+| t7-06 | Ares | duplicate | issuer 255 | not_tied +345 equals_one_member | same |
+| t7-07 | BCRED | duplicate | 316 | not_tied +8,417 equals_one_member | same |
+| t7-08 | Blue Owl | duplicate | 218 | not_tied +16,388 equals_one_member | same |
+| t7-09 | Apollo | duplicate | 245 | not_tied +24,185 equals_one_member | same |
+| t7-10 | HPS | duplicate | 287 | not_tied +61,185 equals_one_member | same |
+| t7-11 | Ares | change +1,234.56M (large) | 168, 492, 2155 (issuer, industry, fund total) | not_tied +12,345.6 none (each) | same |
+| t7-12 | BCRED | change x1,000 (4,751 units) | 1545, 1548, 1570, 2066, 2069, 2076 | not_tied +4,746,249 none (each) | same |
+| t7-13 | Blue Owl | change x1,000 (10,000 units) | 872, 978, 979, 1053 | not_tied +9,990,000 multiple_of_1000 (each) | same |
+| t7-14 | Apollo | change -2 units | 242, 247; 1852 | not_tied -2 rounding_1_2_units; 1852 also equals_one_member (chance) | same |
+| t7-15 | HPS | change +1 unit | 270; 1109, 1272, 1371 | not_tied +1 rounding_1_2_units; the three also equals_one_member (chance) | same |
+| t7-16 | Ares | move 151 to 154 | 151; 154 | -1,405 equals_row_in_block, neighbour_offsets; +1,405 equals_one_member, neighbour_offsets | same |
+| t7-17 | BCRED | move 331 to 335 | 331; 335 | -35,152 and +35,152, hints as t7-16 | same |
+| t7-18 | Blue Owl | move 219 to 223 | 219; 223 | -16,471 and +16,471, hints as t7-16 | same |
+| t7-19 | Apollo | move 216 to 223 | 216; 223 | -31,370 and +31,370, hints as t7-16 | same |
+| t7-20 | HPS | move 287 to 292 | 287; 292 | -601 and +601, hints as t7-16 | same |
+| t7-21 | Ares | drop of a member worth 0 | issuer 179 | ties 0 (blind spot) | same |
+
+41 rows, 41 as expected, no block changed that was not expected. Every expected miss gives a `block_not_tied` finding.
+Shown to bite: with t7-06's expected hint changed to equals_row_in_block (a scratch copy passed by `--vars`),
+`int_block_seeded_trial_as_expected` ends `FAIL 1`. The unit test `int_block_seeded_trial_cases` shows the four kinds on
+minimal rows and three ways the trial fails: a wrong expected hint, a changed block the expectation does not list, a block
+key that does not match.
+
+### What the check finds, and what it cannot
+
+Finds (as seeded): a dropped, duplicated or moved member of any non-zero value, and a changed value of any size, as a miss
+of the right sign and amount in every block concerned. The hints then point at the row: the dropped row inside the block
+(equals_row_in_block) or just above it when it was the first member (equals_adjacent_row); the duplicated member
+(equals_one_member); both ends of a move (neighbour_offsets, with the moved row named on each side).
+
+Cannot find, or finds without a pointer:
+- A member worth 0 dropped or duplicated: the block ties (t7-21).
+- Two changes that offset inside one block: the block ties (not seeded; one change per case).
+- A changed value: no hint points at the changed row unless the change happens to equal some row; the miss has hint none
+  (t7-11, t7-12) or a chance hint.
+- A factor-1,000 slip: `multiple_of_1000` fires only when the value is a whole multiple of 1,000 printing units (t7-13);
+  on any other value it gives none (t7-12). The hint describes a round difference, not a scale slip.
+- 1 or 2 unit changes: `rounding_1_2_units` cannot tell a seeded 1-unit error from filer rounding, and `equals_one_member`
+  fires by chance on blocks holding a row of 1 or 2 units (t7-14, t7-15).
+- A move between blocks of different levels: both blocks miss, but `neighbour_offsets` pairs only blocks of one level, so
+  the pair is not linked (not seeded). A move into a block that already holds the member reads as a duplicate there.
+- A row dropped from, added to or moved into a block with no membership (1,578 such blocks): nothing is checked.
+- A change on a position that is no member of any determined block.
+- Which side is wrong: a miss does not say whether the members or the printed total are wrong.
+
+### Tests
+
+Errors, ceiling 0 (each a rule, not a measurement): `int_block_seeded_trial_as_expected`, `int_block_seeded_trial_fitted_only`
+(also one row per case id), `int_block_seeded_trial_coverage` (at least 20 cases, three funds, four of each kind, a factor
+1,000, a 1 to 2 unit and a large change; off in the CI fixture), `int_block_seeded_trial_real_untouched`; generic not_null,
+unique case id, accepted kinds and statuses. Unit test `int_block_seeded_trial_cases`. CI fixture: c-47 "Total Technology"
+and four invented cases, one per kind (`ci/README.md`, section T7).
+
+### What this cannot show
+
+Errors nobody seeded. A row placed under the wrong heading that stays inside its block (the block ties). The cases sit in
+fitted filings where every block ties, and were chosen so that no other row matches their value: the hints shown are the
+best case. In a filing with real misses a seeded miss could pair with a real one (neighbour_offsets) or a chance row. Each
+case is one error alone; real errors can come together. A tie is consistency, not correctness. No page was read by a
+person.
+
+Test lines (all run on the final tree): full build `PASS=1816 WARN=150 ERROR=0 TOTAL=1966` (from 1799 / 150 / 0 / 1949: 17
+nodes more, no new warning); pytest 514 passed (unchanged); CI fixture (new empty folder) build `PASS=1358 WARN=6 ERROR=0
+TOTAL=1364` (from 1342 / 6 / 0 / 1348), step 7 `PASS=136`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3). After the full
+build `q_t7_1_identical.sql` again gives 0 and 0, and `q_t7_9_trial.sql` 41 of 41 rows as expected.

@@ -795,3 +795,16 @@ printed rows of one filing share a block; never the accession or a table ordinal
 one finding per block that does not tie (its id is the block's id) and one per fund and layout over the blocks with no
 membership; the CI fixture compares the ids across two builds. A reworded label can still give a new id. A tie is consistency, not correctness; nothing is corrected from a total. Counts, hints and the agreement
 with the fund-level check in the baseline, section T6.
+
+Task T7 proves the check finds known errors by seeding them. The check's logic is the macro `block_check`
+(`macros/block_check.sql`); `int_block_check` calls it once on the real membership, with output identical to T6's
+(`scripts/totals/q_t7_1_identical.sql`). The seeded errors are `scripts/totals/seeded_errors_2026-11-30.csv` (one row per
+case: drop, duplicate, change or move, on a FITTED filing; read as a source, `stg_totals_seeded_error`, var
+`totals_seeded_error_file`) and their expected results per affected block `scripts/totals/seeded_errors_expected_2026-11-30.csv`
+(`stg_totals_seeded_error_expected`), written and committed before the trial was first run. `int_block_seeded_trial`
+applies each case alone to a copy of its filing's membership (drop, duplicate, move: one block) or position values (change:
+every block holding the position), runs the macro on the copy and compares status, difference in printing units and hints
+with the expectation; a block the case changed that the expectation does not list fails too. The real models are never
+touched (`tests/int_block_seeded_trial_real_untouched.sql`). Do not edit an expectation to make a case pass: a case that
+fails is a finding about the check. The cases are the test set of the agent of task T9. The CI fixture runs its own four
+cases (`ci/fixture/totals_seeded_errors*.csv`). Cases, results and what the check cannot find in the baseline, section T7.
