@@ -235,7 +235,7 @@ def main(argv=None):
     class_first = _finding_ids(work / "ci.duckdb", "int_text_class_finding")
     # text slice C task C8: and the class constraint finding ids (the fixture has two)
     constraint_first = _finding_ids(work / "ci.duckdb", "int_text_class_constraint_finding")
-    # totals slice T3: and the printed-total-row finding ids (the fixture has three: c-19, c-22, c-26)
+    # totals slice T3: and the printed-total-row finding ids (the fixture has four: c-19, c-22, c-26, c-44)
     total_row_first = _finding_ids(work / "ci.duckdb", "int_page_total_row_finding")
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",

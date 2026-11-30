@@ -11,7 +11,8 @@
 --   placement model cannot tell which is the row's fair-value cell (it gives cells, not columns): the context of the
 --   first placed fact (cell, then placement order) is named, the others listed in also_contexts, status several_contexts.
 -- printed_label: the first non-empty cell (int_page_cell), or null when its shape (macro page_cell_shape) is number,
---   percent or empty_marker (a '$' alone is an empty_marker): an unlabelled subtotal.
+--   percent or empty_marker (a '$' alone is an empty_marker), or holds no letter or digit (fix round 1): an unlabelled
+--   subtotal.
 -- label_kind: none (no label); total (the label matches seed role_pattern r4_total); cash (it matches r5_cash_bucket);
 --   other. Lowercased, as the role rules read a label segment.
 -- printed_fair_value: the value of the context's first placed fair-value fact on the row.
@@ -22,8 +23,10 @@
 --   context_unresolved     the context's role is unresolved (a finding, int_page_total_row_finding)
 --   not_period_end         role not_schedule, the context's instant is not the report date (a count)
 --   entity_schedule_total  role not_schedule, the context carries an entity axis (seed aggregate_axis.entity_axis) and
---                          the row is not in the filing's first schedule: a JV or subsidiary schedule's own total, kept
---                          not_schedule by ruling R7 (a count)
+--                          the row is not in the filing's first schedule and its schedule holds no published position's
+--                          printed row (controller ruling 14, fix round 1): a JV or subsidiary schedule's own total,
+--                          kept not_schedule by ruling R7 (a count). An entity-axis total inside the fund's schedule is
+--                          context_not_aggregate (a finding).
 --   context_not_aggregate  any other role (a finding)
 with fair_value_placement as (
     select
@@ -84,9 +87,21 @@ with fair_value_placement as (
     select
         accession
         , row_index
-        , case when {{ page_cell_shape('text') }} in ('number', 'percent', 'empty_marker') then null else text end
-            as printed_label
+        -- fix round 1: a cell with no letter or digit ('.', '*') is no label either
+        , case
+            when {{ page_cell_shape('text') }} in ('number', 'percent', 'empty_marker') then null
+            when not regexp_matches(text, '[A-Za-z0-9]') then null
+            else text
+          end as printed_label
     from first_cell
+)
+
+, published_schedule as (
+    -- fix round 1 (controller ruling 14): a schedule that holds a published position's printed row is the fund's own
+    select distinct p.accession, s.schedule_seq
+    from {{ ref('int_page_position') }} p
+    join {{ ref('int_page_schedule') }} s on s.accession = p.accession and s.table_index = p.table_index
+    where p.is_published and p.placement_status = 'one_row'
 )
 
 , pattern as (
@@ -128,7 +143,8 @@ select
         when sr.role = 'aggregate' then 'aggregate'
         when sr.role = 'unresolved' then 'context_unresolved'
         when sr.role = 'not_schedule' and ctx.instant_date is distinct from r.report_date then 'not_period_end'
-        when sr.role = 'not_schedule' and e.context_id is not null and r.schedule_seq > 1 then 'entity_schedule_total'
+        when sr.role = 'not_schedule' and e.context_id is not null and r.schedule_seq > 1 and ps.accession is null
+            then 'entity_schedule_total'
         else 'context_not_aggregate'
       end as status
     , a.recognised_by
@@ -144,4 +160,5 @@ left join labelled l on l.accession = c.accession and l.row_index = c.row_index
 left join {{ ref('int_source_row') }} sr on sr.accession = c.accession and sr.context_id = c.context_id
 left join {{ ref('stg_filed_context') }} ctx on ctx.accession = c.accession and ctx.context_id = c.context_id
 left join entity_context e on e.accession = c.accession and e.context_id = c.context_id
+left join published_schedule ps on ps.accession = r.accession and ps.schedule_seq = r.schedule_seq
 left join {{ ref('int_aggregate') }} a on a.accession = c.accession and a.context_id = c.context_id

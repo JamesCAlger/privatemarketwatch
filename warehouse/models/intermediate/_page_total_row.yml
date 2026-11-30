@@ -77,7 +77,9 @@ unit_tests:
       (context_not_aggregate); r20 a not_schedule context dated before the report date (not_period_end). FALSE POSITIVES
       that are not total rows: r1 a position's own row; r2 a row with only a cost fact; r3 a row whose fair-value fact is
       hidden; r4 a comparative context's row (ruling R11); r5 a second row of a position's own context (R11); r6 a row
-      int_name_corrected_page_cell places.
+      int_name_corrected_page_cell places. Fix round 1 (controller ruling 14): r21 FALSE POSITIVE for the entity rule, an
+      entity-axis total in schedule 3, a later schedule that holds a published position's row (p2, row 30): a finding
+      (context_not_aggregate), not a JV schedule total; r22 a first cell of punctuation only ('.'): no label (none).
     model: int_page_total_row
     given:
       - input: ref('stg_filed_fact_placement')
@@ -90,7 +92,8 @@ unit_tests:
             ('f10', 10, 4, 10, 'g1', false), ('f11', 11, 4, 11, 'g2', false), ('f12', 12, 4, 12, 'g3', false),
             ('f13', 13, 4, 13, 'g4', false), ('f14b', 14, 4, 15, 'g6', false), ('f14a', 14, 3, 14, 'g5', false),
             ('f15', 15, 4, 16, 'u1', false), ('f16', 16, 4, 17, 'k1', false), ('f17', 17, 4, 18, 's1', false),
-            ('f18', 18, 4, 19, 'e1', false), ('f19', 19, 4, 20, 'e2', false), ('f20', 20, 4, 21, 'n1', false)
+            ('f18', 18, 4, 19, 'e1', false), ('f19', 19, 4, 20, 'e2', false), ('f20', 20, 4, 21, 'n1', false),
+            ('f21', 21, 4, 22, 'e3', false), ('f22', 22, 4, 23, 'g9', false), ('f30', 30, 4, 30, 'p2', false)
           ) t(fid, r, c, pi, ctx, h)
       - input: ref('stg_filed_fact')
         format: sql
@@ -103,7 +106,8 @@ unit_tests:
             ('f10', 'InvestmentOwnedAtFairValue', 100), ('f11', 'InvestmentOwnedAtFairValue', 110), ('f12', 'InvestmentOwnedAtFairValue', 120),
             ('f13', 'InvestmentOwnedAtFairValue', 1000), ('f14a', 'InvestmentOwnedAtFairValue', 140), ('f14b', 'InvestmentOwnedAtFairValue', 140),
             ('f15', 'InvestmentOwnedAtFairValue', 150), ('f16', 'InvestmentOwnedAtFairValue', 160), ('f17', 'InvestmentOwnedAtFairValue', 170),
-            ('f18', 'InvestmentOwnedAtFairValue', 180), ('f19', 'InvestmentOwnedAtFairValue', 190), ('f20', 'InvestmentOwnedAtFairValue', 200)
+            ('f18', 'InvestmentOwnedAtFairValue', 180), ('f19', 'InvestmentOwnedAtFairValue', 190), ('f20', 'InvestmentOwnedAtFairValue', 200),
+            ('f21', 'InvestmentOwnedAtFairValue', 210), ('f22', 'InvestmentOwnedAtFairValue', 220), ('f30', 'InvestmentOwnedAtFairValue', 30)
           ) t(fid, cl, v)
       - input: ref('concept_map')
         rows:
@@ -126,17 +130,21 @@ unit_tests:
             (1, 17, 0, 'Gamma Holdings'), (1, 17, 4, '170'),
             (2, 18, 0, 'Total Investment Portfolio'), (2, 18, 4, '180'),
             (1, 19, 0, '29.9'), (1, 19, 4, '190'),
-            (1, 20, 0, '28.4'), (1, 20, 4, '200')
+            (1, 20, 0, '28.4'), (1, 20, 4, '200'),
+            (3, 21, 0, 'Total investments in Fixture JV'), (3, 21, 4, '210'),
+            (1, 22, 0, '.'), (1, 22, 4, '220'),
+            (3, 30, 0, 'Zeta Corp'), (3, 30, 4, '30')
           ) t(tb, r, c, txt)
       - input: ref('int_page_schedule')
         format: sql
         rows: |
           select 'A' as accession, tb as table_index, '1' as cik, date '2026-03-31' as report_date, cast(sq as hugeint) as schedule_seq
-          from (values (1, 1), (2, 2)) t(tb, sq)
+          from (values (1, 1), (2, 2), (3, 3)) t(tb, sq)
       - input: ref('int_page_position')
         format: sql
         rows: |
-          select 'A' as accession, 'p1' as context_id, 1 as row_index, 'one_row' as placement_status
+          select 'A' as accession, ctx as context_id, r as row_index, tb as table_index, 'one_row' as placement_status, true as is_published
+          from (values ('p1', 1, 1), ('p2', 30, 3)) t(ctx, r, tb)
       - input: ref('int_name_corrected_page_cell')
         format: sql
         rows: |
@@ -149,7 +157,8 @@ unit_tests:
             ('p1', 'position', 9), ('g7', 'aggregate', 10), ('g8', 'aggregate', 10), ('c1', 'comparative', 2), ('x1', 'not_schedule', 1),
             ('g1', 'aggregate', 10), ('g2', 'aggregate', 10), ('g3', 'aggregate', 10), ('g4', 'aggregate', 10), ('g5', 'aggregate', 10),
             ('g6', 'aggregate', 4), ('u1', 'unresolved', 9), ('k1', 'aggregate', 5), ('s1', 'aggregate', 6),
-            ('e1', 'not_schedule', 1), ('e2', 'not_schedule', 1), ('n1', 'not_schedule', 1)
+            ('e1', 'not_schedule', 1), ('e2', 'not_schedule', 1), ('n1', 'not_schedule', 1),
+            ('e3', 'not_schedule', 1), ('g9', 'aggregate', 10), ('p2', 'position', 9)
           ) t(ctx, rl, rr)
       - input: ref('role_pattern')
         format: sql
@@ -165,7 +174,7 @@ unit_tests:
           from (values
             ('e1', 'dei:LegalEntityAxis', 'x:JvOneMember'), ('e1', 'us-gaap:InvestmentTypeAxis', 'x:FirstLienMember'),
             ('e2', 'us-gaap:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis', 'x:ProgramMember'),
-            ('n1', 'us-gaap:InvestmentIssuerNameAxis', 'x:AcmeMember')
+            ('n1', 'us-gaap:InvestmentIssuerNameAxis', 'x:AcmeMember'), ('e3', 'dei:LegalEntityAxis', 'x:JvOneMember')
           ) t(ctx, ax, mem)
       - input: ref('aggregate_axis')
         rows:
@@ -180,7 +189,7 @@ unit_tests:
           from (values
             ('g1', '2026-03-31'), ('g2', '2026-03-31'), ('g3', '2026-03-31'), ('g4', '2026-03-31'), ('g5', '2026-03-31'),
             ('g6', '2026-03-31'), ('u1', '2026-03-31'), ('k1', '2026-03-31'), ('s1', '2026-03-31'), ('e1', '2026-03-31'),
-            ('e2', '2026-03-31'), ('n1', '2025-12-31')
+            ('e2', '2026-03-31'), ('n1', '2025-12-31'), ('e3', '2026-03-31'), ('g9', '2026-03-31')
           ) t(ctx, d)
       - input: ref('int_aggregate')
         format: sql
@@ -191,7 +200,7 @@ unit_tests:
             ('g1', 'tag', 'subtotal', 'k1'), ('g2', 'tag', 'subtotal', 'k2'), ('g3', 'tag', 'subtotal', 'k3'),
             ('g4', 'tag', 'total', 'k4'), ('g5', 'tag', 'subtotal', 'k5'), ('g6', 'label', 'subtotal', 'k6'),
             ('k1', 'label', 'unknown', 'k7'), ('s1', 'sum', 'subtotal', 'k8'),
-            ('g7', 'tag', 'subtotal', 'k9'), ('g8', 'tag', 'subtotal', 'k10')
+            ('g7', 'tag', 'subtotal', 'k9'), ('g8', 'tag', 'subtotal', 'k10'), ('g9', 'tag', 'subtotal', 'k11')
           ) t(ctx, rb, lv, bk)
     expect:
       rows:
@@ -206,6 +215,8 @@ unit_tests:
         - {row_index: 18, context_id: e1, contexts_on_row: 1, printed_label: Total Investment Portfolio, label_kind: total, printed_fair_value: 180, status: entity_schedule_total, level: null}
         - {row_index: 19, context_id: e2, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 190, status: context_not_aggregate, level: null}
         - {row_index: 20, context_id: n1, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 200, status: not_period_end, level: null}
+        - {row_index: 21, context_id: e3, contexts_on_row: 1, printed_label: Total investments in Fixture JV, label_kind: total, printed_fair_value: 210, status: context_not_aggregate, level: null}
+        - {row_index: 22, context_id: g9, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 220, status: aggregate, level: subtotal}
 
   - name: int_page_total_row_finding_cases
     description: >
@@ -213,7 +224,8 @@ unit_tests:
       printed label (t1), else the identifier label (t2), else the members (t3). Two rows of one key in one filing are
       one finding (t1 and t4). An aggregate row (t5) and an entity_schedule_total row (t6) are not findings. The id is
       md5 of fund, date, status, schedule and key: no accession enters it (t7, the same key in another accession of the
-      same quarter, joins t1's finding).
+      same quarter, joins t1's finding). Fix round 1: a text empty after normalising falls through: t8 (identifier label
+      '.') is keyed by its members, t9 (printed label '.') by its identifier label.
     model: int_page_total_row_finding
     given:
       - input: ref('int_page_total_row')
@@ -228,19 +240,24 @@ unit_tests:
             ('A', 4, 't4', 'TOTAL  Media', 'unresolved', 'context_unresolved'),
             ('A', 5, 't5', 'Total Debt', 'aggregate', 'aggregate'),
             ('A', 6, 't6', 'Total', 'not_schedule', 'entity_schedule_total'),
-            ('B', 7, 't7', 'Total Media', 'unresolved', 'context_unresolved')
+            ('B', 7, 't7', 'Total Media', 'unresolved', 'context_unresolved'),
+            ('A', 8, 't8', null, 'unresolved', 'context_unresolved'),
+            ('A', 9, 't9', '.', 'unresolved', 'context_unresolved')
           ) t(acc, r, ctx, lab, rl, st)
       - input: ref('int_context_feature')
         format: sql
         rows: |
           select acc as accession, ctx as context_id, lab as identifier_label
-          from (values ('A', 't1', 'Media'), ('A', 't2', 'Media Acme Corp'), ('A', 't3', null::varchar), ('A', 't4', 'Media'), ('B', 't7', 'Media')) t(acc, ctx, lab)
+          from (values ('A', 't1', 'Media'), ('A', 't2', 'Media Acme Corp'), ('A', 't3', null::varchar), ('A', 't4', 'Media'), ('B', 't7', 'Media'), ('A', 't8', '.'), ('A', 't9', 'Media Beta')) t(acc, ctx, lab)
       - input: ref('stg_filed_context_member')
         format: sql
         rows: |
-          select 'A' as accession, 't3' as context_id, 'us-gaap:InvestmentTypeAxis' as axis, 'x:JvMember' as member
+          select 'A' as accession, ctx as context_id, ax as axis, mem as member
+          from (values ('t3', 'us-gaap:InvestmentTypeAxis', 'x:JvMember'), ('t8', 'us-gaap:InvestmentIssuerNameAxis', 'x:AcmeMember')) t(ctx, ax, mem)
     expect:
       rows:
         - {finding_id: fff3b170268824ee, status: context_unresolved, finding_key: "label:total media", printed_rows: 3}
         - {finding_id: 1bef44d78a72c273, status: context_unresolved, finding_key: "identifier:media acme corp", printed_rows: 1}
         - {finding_id: 3128d65acd06bc6b, status: context_not_aggregate, finding_key: "members:InvestmentTypeAxis=JvMember", printed_rows: 1}
+        - {finding_id: 3eea997e9f9690fb, status: context_unresolved, finding_key: "members:InvestmentIssuerNameAxis=AcmeMember", printed_rows: 1}
+        - {finding_id: ae9630854ca26f79, status: context_unresolved, finding_key: "identifier:media beta", printed_rows: 1}

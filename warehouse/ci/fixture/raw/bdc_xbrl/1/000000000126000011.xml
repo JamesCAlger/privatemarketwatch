@@ -185,6 +185,15 @@
     <context id="c-43"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
         <xbrldi:explicitMember dimension="us-gaap:InvestmentTypeAxis">ffx:FirstLienMember</xbrldi:explicitMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T3 fix round 1: two totals on the legal-entity axis (an entity axis, kept not_schedule by rule 1):
+         c-44 printed in the fund's schedule (a finding), c-45 printed in the JV's own schedule (a count) -->
+    <context id="c-44"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">ffx:FixtureJvMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:InvestmentIssuerAffiliationAxis">us-gaap:InvestmentAffiliatedIssuerControlledMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <context id="c-45"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">ffx:FixtureJvMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -288,4 +297,7 @@
     <!-- totals slice T3: the class subtotal c-43, its cost and fair value -->
     <us-gaap:InvestmentOwnedAtCost contextRef="c-43" unitRef="usd" decimals="0" id="f-82">61</us-gaap:InvestmentOwnedAtCost>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-43" unitRef="usd" decimals="0" id="f-83">60</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T3 fix round 1: the two legal-entity totals c-44 and c-45 -->
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-44" unitRef="usd" decimals="0" id="f-84">460</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-45" unitRef="usd" decimals="0" id="f-85">460</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>

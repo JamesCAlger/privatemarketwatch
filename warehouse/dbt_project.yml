@@ -577,13 +577,16 @@ vars:
     # context unresolved: 157 (one fund 156, 2023-03-31 to 2025-03-31: 72 labelled, 84 unlabelled issuer subtotals; one
     # other fund 1). Findings (int_page_total_row_finding).
     int_page_total_row_context_unresolved: 157
-    # JV and subsidiary schedule totals on an entity axis, not in the filing's first schedule (ruling R7): 1,641. A count.
-    int_page_total_row_entity_schedule_total: 1641
+    # JV and subsidiary schedule totals on an entity axis, not in the first schedule and in a schedule with no published
+    # position (ruling R7; controller ruling 14, fix round 1): 1,601 (was 1,641; 40 totals inside a fund schedule moved to
+    # context_not_aggregate). A count.
+    int_page_total_row_entity_schedule_total: 1601
     # not_schedule contexts at a date other than the report date: 8 (6 and 2 in two funds). A count.
     int_page_total_row_not_period_end: 8
-    # any other non-aggregate context: 8 (7 JV-investment totals on the related-party axis, 1 equity-method row in the
+    # any other non-aggregate context: 48 (was 8; fix round 1 adds 40 entity-axis totals inside a fund schedule; 7
+    # JV-investment totals on the related-party axis, 1 equity-method row in the
     # fund schedule). Findings.
-    int_page_total_row_context_not_aggregate: 8
+    int_page_total_row_context_not_aggregate: 48
     # several fair-value contexts on one printed row: 0 measured; kept at 0 so the first one is looked at.
     int_page_total_row_several_contexts: 0
     # cmp_row_set one-sided rows, one ceiling per basis and cause (tests/generic/baseline_cmp_cause.sql), measured

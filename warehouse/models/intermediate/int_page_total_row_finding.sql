@@ -4,7 +4,9 @@
 --
 -- finding_key: what the row is, not where it is filed: the printed label, lowercased, every run of other than a-z and
 --   0-9 one space ('label:'); for an unlabelled row the context's identifier label likewise ('identifier:'); for a
---   context with no identifier its members as axis=member, local names, sorted ('members:'); else 'context'.
+--   context with no identifier its members as axis=member, local names, sorted ('members:'); else 'context'. Fix round 1:
+--   a text empty after normalising (punctuation only) falls through to the next branch, so no key ends with ':'
+--   (tests/int_page_total_row_finding_key_not_empty.sql).
 -- finding_id: the first 16 hex characters of md5(cik | report_date | status | schedule_seq | finding_key), built the way
 --   int_text_class_finding builds its id (ruling 1: fund, period, schedule ordinal and label or member key; never the
 --   accession, a row number or a count). tests/int_page_total_row_finding_ids_stable.sql recomputes it; the CI fixture
@@ -29,14 +31,12 @@ with flagged as (
 , keyed as (
     select
         f.*
-        , case
-            when f.printed_label is not null
-                then 'label:' || trim(regexp_replace(lower(f.printed_label), '[^a-z0-9]+', ' ', 'g'))
-            when f.identifier_label is not null
-                then 'identifier:' || trim(regexp_replace(lower(f.identifier_label), '[^a-z0-9]+', ' ', 'g'))
-            when m.members is not null then 'members:' || array_to_string(m.members, ',')
-            else 'context'
-          end as finding_key
+        , coalesce(
+            'label:' || nullif(trim(regexp_replace(lower(coalesce(f.printed_label, '')), '[^a-z0-9]+', ' ', 'g')), '')
+            , 'identifier:' || nullif(trim(regexp_replace(lower(coalesce(f.identifier_label, '')), '[^a-z0-9]+', ' ', 'g')), '')
+            , 'members:' || nullif(array_to_string(coalesce(m.members, []), ','), '')
+            , 'context'
+          ) as finding_key
     from flagged f
     left join member m on m.accession = f.accession and m.context_id = f.context_id
 )
@@ -50,7 +50,7 @@ select
     , schedule_seq
     , finding_key
     , count(*) as printed_rows
-    , list(distinct role || '/' || cast(role_rule as varchar)) as roles
+    , list(distinct coalesce(role, '(none)') || '/' || coalesce(cast(role_rule as varchar), '-')) as roles
     , array_slice(list(accession || '|' || cast(row_index as varchar) || '|' || context_id order by accession, row_index), 1, 3)
         as example_rows
     , min_by(printed_label, [accession, cast(row_index as varchar)]) as printed_label
