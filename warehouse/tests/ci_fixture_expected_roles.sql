@@ -55,6 +55,8 @@ with expected_role as (
         , ('0000000001-26-000011', 'c-45', 'not_schedule', 1, false, false, 'fund')
         -- totals slice T6: a tagged industry subtotal ("Total Healthcare"): aggregate by rule 10
         , ('0000000001-26-000011', 'c-46', 'aggregate', 10, false, false, 'fund')
+        -- totals slice T7: a second tagged industry subtotal ("Total Technology", c-31 to c-35): aggregate by rule 10
+        , ('0000000001-26-000011', 'c-47', 'aggregate', 10, false, false, 'fund')
         , ('0000000001-26-000012', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000001', 'c-1', 'superseded', 0, false, false, 'fund')
         , ('0000000001-26-000002', 'c-1', 'superseded', 0, false, false, 'fund')

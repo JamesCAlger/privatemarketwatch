@@ -4,7 +4,8 @@
 -- expectation. c-46 "Total Healthcare" (added in T6) ties: 30 + 20 + 10. c-5 "Total investments" misses by -1,010 (the
 -- fixture's positions were never written to add up to it): one block finding, no hint. c-6, c-23 (label rows read as
 -- headings with facts, rules 4 to 6, no kind) and c-43 (an unlabelled class subtotal, no layout rule in the fixture) have
--- no membership: two layout findings (c-6 and c-23 share one layout). c-11 is the cash line.
+-- no membership: two layout findings (c-6 and c-23 share one layout). c-11 is the cash line. T7: c-47 "Total Technology"
+-- (80 + 70 + 60 + 50 + 40 = 300) ties; the seeded trial moves a row from it to c-46 (int_block_seeded_trial).
 {{ config(enabled=var('ci_fixture', false)) }}
 with expected as (
     select * from (values
@@ -14,6 +15,7 @@ with expected as (
         , ('c-23', 'no_membership', null, null)
         , ('c-43', 'no_membership', null, null)
         , ('c-46', 'ties', 0.0, null)
+        , ('c-47', 'ties', 0.0, null)
     ) v(context_id, status, difference_units, hints)
 )
 

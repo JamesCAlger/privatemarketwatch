@@ -42,6 +42,8 @@ BUILD_SELECT = [
     # totals slice T6: the holdout record (scripts/totals/holdout_2026-11-30.csv, inside warehouse/); no fixture filing is
     # in it, so every fixture block is 'unlisted'
     "path:models/staging/stg_totals_holdout.sql",
+    # totals slice T7: the seeded errors and their expectations, from the fixture's own two files (var below)
+    "path:models/staging/stg_totals_seeded_error.sql", "path:models/staging/stg_totals_seeded_error_expected.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
@@ -168,6 +170,10 @@ def main(argv=None):
                              "agent_investigate_rules": (FIXTURE / "agent_investigate_rules").as_posix()},
         # stg_fx_rate reads this small committed rate file (same columns as the FRED H.10 file production uses)
         "fx_rate_file": (FIXTURE / "fx_rates.csv").as_posix(),
+        # totals slice T7: the seeded errors of the fixture (int_block_seeded_trial): one case of each kind on invented rows,
+        # in place of the project's cases on the five funds' filings, which the fixture does not hold
+        "totals_seeded_error_file": (FIXTURE / "totals_seeded_errors.csv").as_posix(),
+        "totals_seeded_error_expected_file": (FIXTURE / "totals_seeded_errors_expected.csv").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)

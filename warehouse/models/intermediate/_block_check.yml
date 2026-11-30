@@ -12,7 +12,8 @@ models:
       no_membership, line_item) and computed hints on not_tied rows. Tolerance 0 printing units. PRINTED basis:
       unpublished printed positions are members and counted (members_unpublished, unpublished_sum show them); the
       published basis is task T10's. Nothing is corrected from a total. block_id identifies the block across a re-filed
-      quarter (schedule by what it holds, not its ordinal). Rules in the model's header. Tests:
+      quarter (schedule by what it holds, not its ordinal). Rules in the model's header; since T7 the code is the macro
+      block_check (macros/block_check.sql), shared with int_block_seeded_trial. Tests:
       tests/int_block_check_one_row_per_block.sql, tests/int_block_check_statuses_and_hints.sql,
       tests/int_block_finding_ids_stable.sql (errors), tests/baseline_int_block_not_tied.sql and
       tests/baseline_int_block_check_fund_agreement.sql (warn, ceilings).
