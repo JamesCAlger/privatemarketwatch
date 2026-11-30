@@ -1,0 +1,5 @@
+issuer_category,issuer_kind,definition
+CORPORATE,company,"Production's CORPORATE issuer category: an operating company. The roll-up's default issuer kind."
+FUND,fund_vehicle,"Production's FUND issuer category: a fund vehicle (private credit fund, private equity fund, BDC vehicle)."
+GOVERNMENT,,"Production's GOVERNMENT category: neither a company nor a fund vehicle. The roll-up holds no such issuer kind, so a correction to it is failed value_not_known, never mapped."
+OTHER,,"Production's OTHER category (N-PORT issuer type NUSS not named a government). No issuer kind; same as GOVERNMENT."

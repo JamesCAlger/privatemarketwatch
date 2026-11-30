@@ -19,8 +19,11 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # L11 part B: int_name_corrected_page_cell (the page read after corrections) is on the corrected side too.
 # Text slice C task C4: the class read after corrections (int_class_corrected_page) and the position model (int_class_position, fix round 1
 # ruling 17: renamed from int_text_class_position so that no int_text_ model sits on the corrected side) are on the corrected side too.
+# Text slice C task C10: the class correction models (int_correction_class, int_class_corrected), the position model before any class correction
+# (int_class_position_read) and the basis class corrections are tested against (int_class_read_basis) are on the corrected side too.
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell"
-                       r"|int_class_corrected_page|int_class_position|int_class_value_candidate|int_field_classed)$")
+                       r"|int_class_corrected_page|int_class_position|int_class_value_candidate|int_field_classed"
+                       r"|int_correction_class|int_class_corrected|int_class_position_read|int_class_read_basis)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
@@ -375,7 +378,9 @@ CLASS_READ_MODELS = {"int_text_class_source", "int_text_class_read", "int_text_c
                      "int_text_class_agreement", "int_text_class_freshness",  # C5: the freshness listing, read side
                      "int_text_class_constraint", "int_text_class_constraint_finding"}  # C8: the class constraints, read side
 CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correction_application", "int_class_corrected_page",
-                     "int_class_position", "int_class_value_candidate", "int_field_classed"} | NAME_CORRECTION_MODELS
+                     "int_class_position", "int_class_value_candidate", "int_field_classed",
+                     # C10: the class correction models and the read models they sit on
+                     "int_correction_class", "int_class_corrected", "int_class_position_read", "int_class_read_basis"} | NAME_CORRECTION_MODELS
 
 
 def test_class_read_has_no_path_to_production_or_corrections():
@@ -408,7 +413,9 @@ def test_class_position_is_on_the_corrected_side_without_production():
     graph = _graph()
     ancestors = _ancestors(graph, "int_class_position")
     assert {"int_row_corrected", "int_class_corrected_page", "int_text_class_read", "int_class_rollup_resolved"} <= ancestors
-    cut = {"int_row_corrected", "int_name_corrected_page_cell", "int_name_corrected"}
+    # C10: int_class_position also reads int_correction_class (the issuer-kind correction), which reaches production through the key route
+    # (int_correction_screen, int_correction_target)
+    cut = {"int_row_corrected", "int_name_corrected_page_cell", "int_name_corrected", "int_correction_class"}
     pruned = {k: (set() if k in cut else v) for k, v in graph.items()}
     reach = _ancestors(pruned, "int_class_position")
     assert "stg_holdings" not in reach
@@ -432,7 +439,7 @@ def test_class_value_models_are_on_the_corrected_side():
         assert {"int_field_corrected", "int_class_position"} <= ancestors, model
         assert not any(a.startswith(("cmp_", "fact_", "mart_", "dim_")) for a in ancestors), \
             (model, sorted(a for a in ancestors if a.startswith(("cmp_", "fact_", "mart_", "dim_"))))
-        cut = {"int_row_corrected", "int_field_corrected", "int_name_corrected_page_cell", "int_name_corrected"}
+        cut = {"int_row_corrected", "int_field_corrected", "int_name_corrected_page_cell", "int_name_corrected", "int_correction_class"}
         pruned = {k: (set() if k in cut else v) for k, v in graph.items()}
         assert "stg_holdings" not in _ancestors(pruned, model), model
     assert "int_class_value_candidate" in _ancestors(graph, "int_field_classed")
@@ -475,3 +482,55 @@ def test_the_class_checks_bite():
     assert "int_class_corrected_page" in _ancestors(toy, "int_text_class_read")
     assert not _covered("int_class_position") and _covered("int_text_class_held")
     assert FORBIDDEN.match("int_class_position")
+
+
+# Text slice C task C10: the class corrections. int_correction_class tests each class correction against the rolled-up value of the read and
+# int_correction_application takes its outcomes from it. The lineage has no cycle: int_class_corrected_page reads int_name_corrected, which
+# reads int_correction_application, which reads int_correction_class; so int_correction_class reads int_class_read_basis (the read before any
+# name correction), never int_class_position_read, int_class_position or int_class_corrected. int_class_position reads int_correction_class
+# (the issuer-kind correction); int_class_corrected reads int_class_position, int_class_position_read and int_correction_class. The class
+# read models (int_text_class_*) have no path to any of them (test_class_read_has_no_path_to_production_or_corrections above).
+CLASS_CORRECTION_MODELS = ("int_class_read_basis", "int_correction_class", "int_class_position_read", "int_class_position", "int_class_corrected")
+
+
+def test_class_correction_models_have_no_cycle():
+    graph = _graph()
+    assert set(CLASS_CORRECTION_MODELS) <= set(graph)
+    for model in CLASS_CORRECTION_MODELS:
+        assert not _covered(model), model
+        assert model not in _ancestors(graph, model), model
+    assert "int_correction_class" in _ancestors(graph, "int_correction_application")
+    below = _ancestors(graph, "int_correction_class")
+    assert "int_class_read_basis" in below
+    for above in ("int_class_position_read", "int_class_position", "int_class_corrected", "int_class_corrected_page", "int_name_corrected",
+                  "int_correction_application"):
+        assert above not in below, above
+    assert "int_correction_class" in _ancestors(graph, "int_class_position")
+    assert {"int_class_position", "int_class_position_read", "int_correction_class"} <= _ancestors(graph, "int_class_corrected")
+    # the position model before any class correction reads no class correction model itself (it is below int_correction_class only through
+    # int_class_corrected_page, int_name_corrected and int_correction_application, which is how the application takes the class outcomes)
+    assert not ({"int_correction_class", "int_class_position", "int_class_corrected"} & graph["int_class_position_read"])
+    assert not ({"int_class_position", "int_class_corrected"} & _ancestors(graph, "int_class_position_read"))
+
+
+def test_class_read_models_have_no_path_to_the_class_corrections():
+    graph = _graph()
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        ancestors = _ancestors(graph, path.stem)
+        for model in CLASS_CORRECTION_MODELS:
+            assert model not in ancestors, (path.stem, model)
+
+
+def test_the_class_correction_check_bites():
+    # false-positive guards: a read model that gained a class correction model (directly or through one in between) is caught; the class read
+    # itself and the seeds the class corrections read are not forbidden
+    for model in CLASS_CORRECTION_MODELS:
+        assert FORBIDDEN.match(model), model
+    assert not FORBIDDEN.match("int_text_class_read") and not FORBIDDEN.match("class_issuer_category")
+    toy = {"int_text_class_read": {"x"}, "x": {"int_correction_class"}}
+    assert "int_correction_class" in _ancestors(toy, "int_text_class_read")
+    # a cycle would be seen: int_correction_class reading int_class_position_read would put it below int_class_corrected_page's reader
+    cyc = {"int_correction_class": {"int_class_position_read"}, "int_class_position_read": {"int_class_corrected_page"},
+           "int_class_corrected_page": {"int_name_corrected"}, "int_name_corrected": {"int_correction_application"},
+           "int_correction_application": {"int_correction_class"}}
+    assert "int_correction_class" in _ancestors(cyc, "int_correction_class")

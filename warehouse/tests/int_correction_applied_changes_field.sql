@@ -8,12 +8,14 @@
 -- Text slice L task L1: a relabel (step label) names no field row; it is tested in tests/int_label_relabels.sql.
 -- Text slice L task L8: a name correction (step text) names a row of int_name_corrected, not of int_field_corrected; it is tested
 -- in tests/int_name_corrected_applies.sql.
+-- Text slice C task C10: a class correction (step class) names a row of int_class_corrected, not of int_field_corrected; it is tested in
+-- tests/int_class_corrected_applies.sql.
 select a.correction_id, a.accession, a.context_id, a.field_row, a.value_column, a.value_after, f.status, f.value,
     f.currency, f.fx_rate
 from {{ ref('int_correction_application') }} a
 left join {{ ref('int_field_corrected') }} f
     on f.accession = a.accession and f.context_id = a.context_id and f.field = a.field_row
-where a.outcome = 'applied' and a.step not in ('label', 'text')
+where a.outcome = 'applied' and a.step not in ('label', 'text', 'class')
   and (
     f.field is null
     or f.status not in ('corrected', 'withdrawn')

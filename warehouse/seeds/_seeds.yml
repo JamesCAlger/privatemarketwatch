@@ -288,6 +288,10 @@ seeds:
       fx_rate), label (text slice L task L1: a relabel; the text of the identifier, applied in int_label, no field row),
       text (text slice L task L8: issuer_name and instrument_description; layer_field issuer or instrument_text, decided against
       the name read in int_correction_name and held in int_name_corrected, no field row of int_field_corrected),
+      class (text slice C task C10: the seven class fields asset_category, instrument_type, lien_position, issuer_category,
+      index_classification, asset_class, exposure_type; layer_field is production's field name, or issuer_kind for issuer_category;
+      decided against the roll-up of the class read in int_correction_class and held in int_class_corrected, no field row of
+      int_field_corrected),
       deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
@@ -301,7 +305,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -311,7 +315,29 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class')"
+  - name: class_issuer_category
+    description: >
+      Text slice C task C10 (2026-11-29): production's issuer category (CORPORATE, FUND, GOVERNMENT, OTHER; pipeline/classification.py
+      _NPORT_ISSUER_MAP and its BDC rules) mapped to the issuer kind the roll-up is looked up with (company, fund_vehicle). CORPORATE
+      and FUND are the only two the roll-up knows; GOVERNMENT and OTHER have no issuer kind (empty). The 31 issuer_category
+      corrections in the correction stores all say CORPORATE (query scripts/text/q_c10_1_values.sql). Read by int_correction_class;
+      a correction to a category with no kind is failed value_not_known. Same for every fund; no fund appears here.
+    config:
+      column_types:
+        issuer_category: varchar
+        issuer_kind: varchar
+        definition: varchar
+    columns:
+      - name: issuer_category
+        data_tests: [unique, not_null]
+      - name: issuer_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['company', 'fund_vehicle']
+      - name: definition
+        data_tests: [not_null]
   - name: sofr_90day_avg
     description: >
       Text slice R phase 1 (2026-11-26): the SOFR 90-day average in percent, one row per published date. Read by the

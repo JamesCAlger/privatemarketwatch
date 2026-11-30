@@ -165,10 +165,12 @@ models:
   - name: int_class_position
     description: >
       Text slice C task C4. One row per position published after corrections (int_row_corrected is_published): category, lien,
-      instrument_type, issuer_kind, issuer_kind_from (page or default company), the entry point that read it (read_by: read,
-      corrected_page, none) and production's six schema fields from int_class_rollup_resolved with rollup_status. A consumer on the
-      corrected side (reads int_row_corrected and int_class_corrected_page); no read model reads it. The roll-up is a mapping of the
-      read, as good as the read and the mapping rows; comparison with production is task C11.
+      instrument_type, issuer_kind, issuer_kind_from (page, label, default company or correction), the entry point that read it
+      (read_by: read, corrected_page, corrected_text) and production's six schema fields from int_class_rollup_resolved with rollup_status.
+      Task C10: int_class_position_read (the read, formerly this model) plus the issuer kind an applied issuer-category correction sets
+      (int_correction_class; issuer_kind_from correction, issuer_kind_correction_id), the roll-up looked up again with it. A consumer on
+      the corrected side; no read model reads it. The roll-up is a mapping of the read, as good as the read and the mapping rows;
+      comparison with production is task C11. The class corrected by the other six fields' corrections is int_class_corrected.
     columns:
       - name: accession
         data_tests: [not_null]
@@ -195,6 +197,26 @@ models:
               arguments:
                 to: ref('class_type')
                 field: value
+      - name: issuer_kind_from
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['page', 'label', 'default', 'correction']
+
+  - name: int_class_position_read
+    description: >
+      Text slice C task C4, renamed in task C10 (it was int_class_position): the class of every position published after corrections as the
+      READ gives it (read side plus the after-corrections entry point int_class_corrected_page), with the roll-up to production's six
+      fields. It takes no class correction; int_class_position adds the issuer-kind correction and int_class_corrected the rest. It cannot
+      be read by int_correction_class (a cycle through int_name_corrected and int_correction_application): that reads int_class_read_basis.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: read_by
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['read', 'corrected_page', 'corrected_text']
       - name: issuer_kind_from
         data_tests:
           - accepted_values:

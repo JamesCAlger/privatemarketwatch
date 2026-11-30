@@ -1025,9 +1025,21 @@ vars:
   # (+78: 37 issuer, 41 instrument), rejected|target_not_position 0 -> 2 (two Ares instrument corrections on contexts that are
   # not positions after corrections), deferred|field_not_held 2,339 -> 1,710 (-629, all the name corrections), and the new
   # pair applied|instrument_withheld 0 (a correction on an instrument the read withholds: none today). 549 + 78 + 2 = 629.
+  # Text slice C task C10 (2026-11-29): the 232 class corrections (seed correction_field step class) are decided against the roll-up of the
+  # class read (int_correction_class; scripts/text/q_c10_9_ceilings.sql, baseline_text_class_2026-11-29.md section C10):
+  # deferred|field_not_held 1,710 -> 1,478 (-232), no_op|reproduced_by_read 549 -> 772 (+223), no_op|already_absent 9 -> 11 (+2: two
+  # withdrawals of an instrument type the roll-up holds empty), applied| 1,765 -> 1,765 (the one applied class correction has a reason),
+  # applied|class_basis_label_only 0 -> 1, rejected|target_not_published 0 -> 6 (a position that is not published: JV schedule rows).
+  # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
+  # applied|class_basis_unsure_rule.
   correction_outcome_max:
     "applied|": 1765
     "applied|instrument_withheld": 0
+    "applied|rollup_undecided": 0
+    "applied|read_has_no_value": 0
+    "applied|class_basis_label_only": 1
+    "applied|class_basis_unsure_rule": 0
+    "rejected|target_not_published": 6
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -1036,11 +1048,11 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 549
+    "no_op|reproduced_by_read": 772
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
-    "no_op|already_absent": 9
+    "no_op|already_absent": 11
     "rejected|target_not_found": 0
     "rejected|bridge_ambiguous": 1
     "rejected|target_not_position": 2
@@ -1053,7 +1065,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 1710
+    "deferred|field_not_held": 1478
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -1107,6 +1119,64 @@ vars:
         '0001812554': {"no_op|reproduced_by_read": 34}
         '0001837532': {"applied|": 1, "no_op|reproduced_by_read": 50}
         '0001838126': {"no_op|reproduced_by_read": 7}
+  # Text slice C task C10 (2026-11-29): the outcomes of the 232 class corrections by field, store, fund and outcome|reason
+  # (tests/baseline_int_correction_class_outcomes.sql; query scripts/text/q_c10_7_outcomes.sql). A combination with no entry has ceiling 0.
+  # asset_category 53 = reproduced 51 + rejected 2; asset_class 22 = 20 + 2; exposure_type 18 = 18; index_classification 40 = 38 + 2;
+  # instrument_type 64 = reproduced 61 + absent 2 + applied 1; issuer_category 31 = 31; lien_position 4 = 4. The 6 rejected are one fund's
+  # JV schedule rows (not published positions). The one applied: an instrument type withdrawn where the read has a type from the label only.
+  class_correction_outcome_max:
+    asset_category:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 10}
+        '0001803498': {"rejected|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 9}
+        '0001838126': {"no_op|reproduced_by_read": 3}
+      row_corrections_by_context:
+        '0001803498': {"no_op|reproduced_by_read": 3}
+        '0001838126': {"no_op|reproduced_by_read": 18}
+    asset_class:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 7}
+        '0001803498': {"rejected|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 5}
+    exposure_type:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001812554': {"no_op|reproduced_by_read": 5}
+      row_corrections_by_context:
+        '0001838126': {"no_op|reproduced_by_read": 5}
+    index_classification:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001287750': {"no_op|reproduced_by_read": 10}
+        '0001803498': {"rejected|target_not_published": 2}
+        '0001812554': {"no_op|reproduced_by_read": 14}
+        '0001838126': {"no_op|reproduced_by_read": 3}
+      row_corrections_by_context:
+        '0001803498': {"no_op|reproduced_by_read": 3}
+    instrument_type:
+      row_corrections_by_context:
+        '0001837532': {"applied|class_basis_label_only": 1, "no_op|already_absent": 2, "no_op|reproduced_by_read": 61}
+    issuer_category:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 8}
+      row_corrections:
+        '0001812554': {"no_op|reproduced_by_read": 5}
+      row_corrections_by_context:
+        '0001838126': {"no_op|reproduced_by_read": 18}
+    lien_position:
+      agent_investigate_rules:
+        '0001287750': {"no_op|reproduced_by_read": 4}
+  # C10: the issuer-kind corrections applied to the roll-up (positions whose issuer kind a correction set): 0 today, all 31 issuer_category
+  # corrections say CORPORATE and agree with the read's company. A rise is a first applied issuer-kind correction to look at (it moves the
+  # exposure, asset class and index classification of the position).
+  class_issuer_kind_applied_max: 0
   label_relabels_applied: 202
   label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67

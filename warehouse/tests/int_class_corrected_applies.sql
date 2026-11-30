@@ -1,0 +1,54 @@
+-- Text slice C task C10: how class corrections land in int_class_corrected and int_class_position, never erasing. Ceiling 0 problems.
+--   (1) every applied class correction on a field other than the issuer kind (step class) names a row of int_class_corrected whose value is
+--       the correction's value (value_after), whose value_read differs from it, with differs_from_read true, correction_outcome applied
+--       and the reason class of the applied outcome;
+--   (2) a correction the roll-up reproduces or a withdrawal of an absent value states the value: the row has that value (correction_outcome
+--       reproduced or absent) unless an applied correction of the same field and position states another;
+--   (3) every applied issuer-category correction (field_row issuer_kind) shows in int_class_position: issuer_kind and issuer_kind_rollup are the
+--       correction's issuer kind, issuer_kind_from is correction;
+--   (4) int_class_corrected has one row per published position and field (six fields): none twice, none missing;
+--   (5) a class correction on a context that is not a published position has no row in int_class_corrected or int_class_position.
+with applied as (
+    select a.correction_id, a.accession, a.context_id, a.field_row, a.value_before, a.value_after, a.reason
+    from {{ ref('int_correction_application') }} a
+    where a.step = 'class' and a.outcome = 'applied'
+)
+
+select 'applied class correction not shown in int_class_corrected' as problem, a.correction_id, a.accession, a.context_id, a.field_row as field
+from applied a
+left join {{ ref('int_class_corrected') }} c on c.accession = a.accession and c.context_id = a.context_id and c.field = a.field_row
+where a.field_row <> 'issuer_kind'
+  and (c.field is null
+       or c.value is distinct from a.value_after
+       or c.value_read is not distinct from a.value_after
+       or not c.differs_from_read
+       or c.correction_outcome is distinct from 'applied'
+       or c.reason is distinct from a.reason)
+union all
+select 'reproduced or absent class correction does not state the value', r.correction_id, r.accession, r.context_id, r.field_row
+from {{ ref('int_correction_application') }} r
+join {{ ref('int_class_corrected') }} c on c.accession = r.accession and c.context_id = r.context_id and c.field = r.field_row
+where r.step = 'class' and r.outcome = 'no_op' and r.reason in ('reproduced_by_read', 'already_absent') and r.field_row <> 'issuer_kind'
+  and c.value is distinct from r.value_after
+  and not exists (
+      select 1 from applied a where a.accession = r.accession and a.context_id = r.context_id and a.field_row = r.field_row)
+union all
+select 'applied issuer-category correction not shown in int_class_position', a.correction_id, a.accession, a.context_id, a.field_row
+from applied a
+left join {{ ref('int_class_position') }} p on p.accession = a.accession and p.context_id = a.context_id
+where a.field_row = 'issuer_kind'
+  and (p.accession is null
+       or p.issuer_kind is distinct from a.value_after
+       or p.issuer_kind_rollup is distinct from a.value_after
+       or p.issuer_kind_from is distinct from 'correction')
+union all
+select 'int_class_corrected rows are not one per published position and field', null, null, null, cast(count(*) as varchar)
+from {{ ref('int_class_corrected') }}
+having count(*) <> 6 * (select count(*) from {{ ref('int_class_position') }})
+    or count(*) <> count(distinct accession || '|' || context_id || '|' || field)
+union all
+select 'class correction on an unpublished context has a class row', a.correction_id, a.accession, a.context_id, a.field_row
+from {{ ref('int_correction_application') }} a
+join {{ ref('int_class_corrected') }} c on c.accession = a.accession and c.context_id = a.context_id and c.field = a.field_row
+join {{ ref('int_row_corrected') }} r on r.accession = a.accession and r.context_id = a.context_id
+where a.step = 'class' and a.outcome = 'rejected' and not r.is_published

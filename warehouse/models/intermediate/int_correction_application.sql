@@ -39,6 +39,13 @@
 -- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the read value,
 -- value_after the corrected text, applied_at_step text. int_name_corrected holds the corrected name; no field row of
 -- int_field_corrected does (a name is text).
+-- Step class (text slice C task C10: the seven class fields, field_row asset_category, lien_position, instrument_type, asset_class,
+-- exposure_type, index_classification or issuer_kind), after target_not_position: the outcome and reason of int_correction_class, which
+-- compares the correction with the ROLLED-UP value of the class read (production's schema): no_op reproduced_by_read (consistency, not a
+-- reason to retire the correction), no_op already_absent, applied (reason empty | rollup_undecided | read_has_no_value |
+-- class_basis_label_only | class_basis_unsure_rule), rejected target_not_published (a position that is not published), failed
+-- value_not_known (a value outside production's set). value_before the roll-up value, value_after the corrected value, applied_at_step
+-- class. int_class_corrected holds the corrected class; no field row of int_field_corrected does (a class is text).
 -- For step reading_input, value_before and value_after are the field row's value (for the kind, the kind) of the
 -- reading before and after the corrections (int_rate_corrected runs before and corrected), not the corrected input: a
 -- corrected rate under kind cash gives an all-in rate of rate plus PIK.
@@ -106,6 +113,10 @@ with screen as (
         , nd.outcome_key as name_outcome_key
         , nd.value_before as name_before
         , nd.value_after as name_after
+        -- text slice C task C10: the decision of a class correction (int_correction_class)
+        , cd.outcome_key as class_outcome_key
+        , cd.value_before as class_before
+        , cd.value_after as class_after
         , case when s.step = 'filed' then fa.value end as filed_value
         , case when s.step = 'filed' then fa.status end as filed_status
         , case when s.step = 'filed' then fa.reason end as filed_reason
@@ -142,6 +153,8 @@ with screen as (
     left join rate_after ra on ra.accession = s.accession and ra.context_id = s.context_id and ra.field = s.field_row
     left join {{ ref('int_correction_name') }} nd
         on nd.correction_id = s.correction_id and nd.accession = s.accession and nd.context_id = s.context_id
+    left join {{ ref('int_correction_class') }} cd
+        on cd.correction_id = s.correction_id and cd.accession = s.accession and cd.context_id = s.context_id
 )
 
 , valued as (
@@ -174,6 +187,9 @@ with screen as (
         -- text slice L task L8: the read value before and the value after a name correction
         , case when screen_outcome is null and is_position_after and step = 'text' then name_before end as text_before
         , case when screen_outcome is null and is_position_after and step = 'text' then name_after end as text_after
+        -- text slice C task C10: the roll-up value before and the value after a class correction
+        , case when screen_outcome is null and is_position_after and step = 'class' then class_before end as class_value_before
+        , case when screen_outcome is null and is_position_after and step = 'class' then class_after end as class_value_after
     from staged
 )
 
@@ -188,6 +204,8 @@ with screen as (
             when step = 'label' then 'applied|'
             -- text slice L task L8: a name correction is decided against the name read (int_correction_name)
             when step = 'text' then name_outcome_key
+            -- text slice C task C10: a class correction is decided against the roll-up of the class read (int_correction_class)
+            when step = 'class' then class_outcome_key
             when step = 'filed' and filed_usd_reason = 'no_fx_rate' then 'failed|no_fx_rate'
             when step = 'filed' and filed_status is distinct from 'normalised' then 'failed|conversion_unresolved'
             -- slice 5 Task 4: corrections of a rate reading input
@@ -237,6 +255,7 @@ select
     , case
         when step = 'label' then label_before
         when step = 'text' then text_before
+        when step = 'class' then class_value_before
         when value_column = 'currency' then currency_before
         when value_column = 'rate_kind' then kind_before
         when field_row = 'maturity_date' then cast(date_before as varchar)
@@ -245,6 +264,7 @@ select
     , case
         when step = 'label' then label_after
         when step = 'text' then text_after
+        when step = 'class' then class_value_after
         when value_column = 'currency' then currency_after
         when value_column = 'rate_kind' then kind_after
         when field_row = 'maturity_date' then cast(date_after as varchar)

@@ -19,7 +19,10 @@ with listed as (
         ('deferred', 'field_not_held'), ('deferred', 'no_companion_column'),
         -- text slice L task L8: a name correction against the name read (int_correction_name)
         ('no_op', 'reproduced_by_read'), ('applied', 'instrument_withheld'),
-        ('applied', 'page_rule_gives_no_instrument'), ('applied', 'label_text_over_page'), ('rejected', 'value_is_only_a_mark')
+        ('applied', 'page_rule_gives_no_instrument'), ('applied', 'label_text_over_page'), ('rejected', 'value_is_only_a_mark'),
+        -- text slice C task C10: a class correction against the roll-up of the class read (int_correction_class)
+        ('applied', 'rollup_undecided'), ('applied', 'read_has_no_value'), ('applied', 'class_basis_label_only'),
+        ('applied', 'class_basis_unsure_rule'), ('rejected', 'target_not_published')
     ) t(outcome, reason)
 )
 
