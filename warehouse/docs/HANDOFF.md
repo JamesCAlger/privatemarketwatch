@@ -1449,7 +1449,7 @@ should stop the layers below it. Cost: a defect in the class-correction model st
 | Class corrections | 232: reproduced 223 (49 by the default company), applied 1, already absent 2, not published 6 |
 | Against production | 60,737 positions compared; 4,279 non-equal rows, each with one cause; not_yet_explained 99; page_sources_agree_production_differs 9 (named old_wrong, 11, before the final fix wave: 2 rows moved to equity_against_fund_issuer_kind, 1,156 -> 1,158); strict agreement 92.38 to 100 pct per fund and field |
 | Vocabulary | 459 rules (Ares 186, BCRED 116, Blue Owl 80, Apollo 28, HPS 49), unmapped 0, dead 0, unsure 22 (21 since the owner rulings of 2026-11-30) |
-| After the owner rulings of 2026-11-30 | category checked 1,360 (was 955), agree 1,417; fund_interest 305 positions (was 42); K4 193 (was 202), constraint failures 2,945; freshness 629 (was 635); held 765 and findings 74 unchanged; cmp_class non-equal rows 4,256 (was 4,279); categories on one printed source 62,330 (97.7 pct, was 98.4) because 462 Blue Owl headings now agree with their cells. Detail: "Owner rulings of 2026-11-30" below and the baseline's last section |
+| After the owner rulings of 2026-11-30 (53 to 57) | category checked 1,360 (was 955), agree 1,417; fund_interest 329 positions (was 42; 305 after ruling 56, +24 by ruling 57); K4 193 (was 202), K1 Ares 442 (was 448), K5 Ares 13 (was 19), K7 Ares 17 (was 0), constraint failures 2,950 (was 2,954); freshness 629 (was 635); held 789 and findings 76 (was 765 and 74: +24 lien_without_debt, ruling 57); C9 candidate rows 4,365 (was 4,329); published liens 53,002 (was 53,026); cmp_class non-equal rows 4,295 (was 4,279; 4,256 after ruling 56), not_yet_explained 115 (was 99); categories on one printed source 62,330 (97.7 pct, was 98.4) because 462 Blue Owl headings now agree with their cells. Detail: "Owner rulings of 2026-11-30" below and the baseline's last section |
 
 ### Controller rulings, with the cost if wrong
 
@@ -1590,7 +1590,8 @@ Each is in its task report (`.superpowers/sdd/2026-11-29-text-slice-c-plan/task-
 4. The vocabulary sheet `c3_class_vocabulary.csv` with `c3_class_vocabulary.md`: the first 100 lines, every line that differs from production,
    and the 22 unsure lines (20 until C12 added the two Apollo brand headings that name a "Fund"; 21 since ruling 54 of 2026-11-30). Not yet read.
 5. CLOSED 2026-11-30 by owner ruling 56 (below): an ownership interest in a joint venture or fund vehicle is `fund_interest` in every fund;
-   a debt claim on a fund vehicle keeps its debt category (24 Ares positions, a question the controller may put to the owner). The question
+   by owner ruling 57 (same day) the 24 Ares subordinated certificates and notes of a fund vehicle are `fund_interest` too; a loan to a fund
+   vehicle would keep its category (the controller's boundary; none exists today). The question
    as it stood before the ruling: Should a joint-venture (or fund-vehicle) interest have ONE category across the funds, and which? The same kind of position rolled up
    differently by how the page prints it (`q_cf_7_jv_by_fund.sql`; positions over all quarters, latest-quarter positions and fair value):
    - Printed as a SECTION of the schedule ("Investments in Joint Ventures"): category `fund_interest`, rolls up to production's FUND. BCRED 31
@@ -1691,9 +1692,9 @@ Controller's change to the built sender, with cost if wrong: prompt caching on t
 (the first build's 600 risked cut-off replies). If wrong, cost only; the cost stop bounded it at 4.50 USD.
 
 Status of the five items above after the owner rulings of 2026-11-30 (next subsection): (1) answered, ruling 53; (2) answered, ruling 54;
-(3) answered, ruling 55; (4) answered, ruling 56; (5) the "First Lien" / "Second Lien" headings were not asked and stay as ruling 10 has them.
+(3) answered, ruling 55; (4) answered, rulings 56 and 57 (equity and debt securities of a fund vehicle are fund_interest); (5) the "First Lien" / "Second Lien" headings were not asked and stay as ruling 10 has them.
 
-### Owner rulings of 2026-11-30 (rulings 53 to 56), and how each was built
+### Owner rulings of 2026-11-30 (rulings 53 to 57), and how each was built
 
 OWNER decisions, 2026-11-30, in session; built on base `21c615b6`. Counts: baseline section "Owner rulings of 2026-11-30", each with its
 query (`scripts/text/q_co_*.sql`; old -> new against a copy of the base build). Agreement is consistency, not correctness; no page was read
@@ -1704,7 +1705,8 @@ by a person.
   revolving debt commitments" (130), and, as the CONTROLLER's extension of the owner's sentence to delayed draws, Apollo "First Lien
   Secured Debt - Delayed Draw" (1,295) and the two Blue Owl headings "... delayed draw debt commitments" (332). Cost if the extension is
   wrong: those 1,627 lines' positions (Apollo 1,295, Blue Owl 332 heading positions) go back to `debt_unspecified`; no roll-up value
-  moves either way (both roll up to LOAN). "Delayed Draw Note" stays `debt_security`; plain "First Lien Secured Debt" stays
+  moves either way (both roll up to LOAN). The owner has NOT yet confirmed the delayed-draw extension (2026-11-30: he asked for the
+  question to be explained); it stays marked as the controller's extension. "Delayed Draw Note" stays `debt_security`; plain "First Lien Secured Debt" stays
   `debt_unspecified`. Published effect: Apollo 2,728 positions change category (revolver 1,433, delayed draw 1,295; latest quarter 328
   positions, 1,948.5M); Blue Owl 462 positions under the commitment headings keep category loan but go from `refined` to `agree`
   (grade checked: the heading now states loan as the cell does). No cmp_class row moves.
@@ -1723,9 +1725,31 @@ by a person.
   positions (Ares 204, BCRED 31, Blue Owl 28; latest quarter 18 positions, 447.1M), all from production asset category EQUITY_COMMON or
   EQUITY_PREFERRED to FUND; exposure, asset class and index classification unchanged (FUND; undecided; undecided). Issuer kind stays
   fund_vehicle on all of them. The "control differences" are NOT modelled: a joint venture is not told apart from a passive fund interest;
-  the printed heading text stays on the row. Debt claims on fund vehicles keep their debt category and lien (plan question 7 stands): Ares
-  only, 24 positions, "Subordinated certificates" 17 (latest quarter 1 position, 1,152.8M) and "Subordinated notes" 7 (none in the latest
-  quarter). The controller may ask the owner about these.
+  the printed heading text stays on the row. As built on 2026-11-30 before ruling 57, debt claims on fund vehicles kept their debt category
+  and lien (Ares only, 24 positions, "Subordinated certificates" 17, latest quarter 1 position, 1,152.8M, and "Subordinated notes" 7, none
+  in the latest quarter). CORRECTED by ruling 57 below: those 24 are now `fund_interest`.
+- Ruling 57. Owner, 2026-11-30, on the 24 Ares positions above: "fund interest, for consistency. look-through data on JVs and fund
+  interests, where disclosed, is a point for another time - at that point fund interests can be tagged debt, equity, or something else
+  entirely based on underlying." Replaces the "a debt claim keeps its debt category" part of ruling 56 for them; plan question 7 now holds
+  only for loans. Built as narrowly as the data allows: the seed column `class_category.fund_vehicle_category` is set on `debt_security`
+  only (the same step as ruling 56); NOT on `loan` or `debt_unspecified`. That boundary is the CONTROLLER's: a loan to a fund (fund
+  finance, a subscription or NAV facility) is a real loan, not part ownership; no such position exists today. Cost if the boundary is
+  wrong the other way: a future senior note of an unrelated fund printed under a fund heading would be published as fund_interest. The
+  printed lien "subordinated" is not published (fund_interest takes no lien) and is HELD as `lien_without_debt` (24 held rows, 2
+  findings), not lost; the type stays as printed (certificate 17, bond_or_note 7); `fund_vehicle_step_from` = debt_security, grade
+  untested. Roll-up LOAN / PRIVATE_CREDIT / FUND / PRIVATE_CREDIT_FUND -> FUND / undecided / FUND / undecided. Production holds LOAN,
+  Unsecured (certificates) or no lien (notes), DIRECT exposure, DIRECT_LENDING (certificates) or STRUCTURED_CREDIT (notes); the latest
+  certificate (2026-09-30) is in a quarter production does not hold. Consequences, listed and not suppressed: K7 (fund interest carries
+  no debt terms) fails on the 17 certificates (rate and spread); K1 and K5 no longer test them (K1 Ares 448 -> 442, K5 19 -> 13); 18
+  positions ENTER C9 rule R1 (R1d 17, R1c 1), including the 1,152.8M certificate; nothing is applied, and the C9 page now says no R1 list
+  may be signed without excluding or deciding them; cmp_class: lien_position 16 rows go from `rollup_drops_lien_for_fund_vehicle` to
+  `not_yet_explained` (production Unsecured, this layer no lien; no cause of the closed list describes a lien held because the category
+  takes none: a NEW unexplained group, listed in `c11_not_yet_explained.csv`, not given a cause), asset_category `production_follows_label`
+  Ares 56 -> 79, asset_class and index_classification `fund_vehicle_from_page` 7 and 23 -> `rollup_undecided`.
+  Results after ruling 57: full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808`; pytests 465 passed; CI fixture `PASS=1215 WARN=6 ERROR=0
+  TOTAL=1221`, finding ids identical. Account: baseline subsection "Ruling 57".
+- Deferred by the owner (2026-11-30): look-through of joint ventures and fund interests (tagging a fund interest by its underlying
+  holdings, where disclosed) is a point for another time.
 
 Implementer's rulings within these, with the cost if wrong:
 - 56a. The step's grade is `untested` even where cell and heading agree on equity (57 positions: BCRED 31, Blue Owl 26 lose `checked`):
@@ -1748,7 +1772,7 @@ findings unchanged (765, 74); C9: no position entered or left a sign-off key (4,
 (production holds EQUITY_COMMON or EQUITY_PREFERRED from the label's words where this layer now says FUND); `equity_against_fund_issuer_kind`,
 `rollup_undecided` and `not_yet_explained` unchanged. No new unexplained group.
 
-Results (2026-11-30): full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808` (one new test, `class_category_fund_vehicle_category_valid`);
+Results of rulings 53 to 56 (2026-11-30; ruling 57's results are in the baseline's section "Ruling 57"): full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808` (one new test, `class_category_fund_vehicle_category_valid`);
 `warehouse/pytests` 465 passed; CI fixture `PASS=1215 WARN=6 ERROR=0 TOTAL=1221`, unit 121, second build 74, finding ids identical (no
 fixture expectation changed). Ceilings set to the measured values: `cmp_class_max` (four lines), K4 Blue Owl 128 -> 119, freshness Apollo
 11 -> 7 and 23 -> 21, type no_value Apollo 973 -> 968. Nothing is pushed by the implementer.

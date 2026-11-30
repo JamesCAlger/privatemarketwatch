@@ -27,6 +27,14 @@ this layer publishes them today under cause `owner_review`. How the 166 unit-cou
 and 4 are no candidate (a tagged zero principal). Read with the brief's own definition of R1c ("one of the 166, not R1a or R1b"), R1c would
 be 77 (15 + 62); the model does not read the comparison with production, so it cannot use that definition.
 
+**Added 2026-11-30 (owner ruling 57).** 18 Ares positions entered R1 because the owner ruled that the subordinated certificates and notes of
+a fund vehicle ("Senior Direct Lending Program, LLC" and others under "Investment Funds and Vehicles") are `fund_interest`: R1d 17 (16
+"Subordinated certificates", 1 "Subordinated notes"), R1c 1 ("Subordinated certificates", 2023-06-30). The latest one is the 2026-09-30
+certificate with principal 1,152.8M (fair value 1,152.8M). Controller's recommendation (added by the implementer at the controller's
+instruction): no R1 list (R1c, R1d) may be signed without first excluding or deciding these positions. Emptying the principal of a 1.15
+billion position because of a naming ruling would lose a real number. (`q_co2_4_c9_entered.sql`.) One of them, the 2022-09-30 certificate,
+carries a principal of 269,806M against a fair value of 1,121.0M: a scale error upstream of the class, not examined here.
+
 ### R1a: the principal equals the share count on the row
 
 - 34 positions (Blue Owl 31, Apollo 3); latest quarter 0.
@@ -83,7 +91,8 @@ be 77 (15 + 62); the model does not read the comparison with production, so it c
   Belron 1.03, LSI Financing 1 DAC 0.985, BEHP Co-Investor II 7.9 (0.06 against 0.008).
   Added 2026-11-30 (owner ruling on joint ventures, HANDOFF ruling 56): 9 of the 73 Blue Owl positions (3 of them in 2026-09-30) sit under
   the "Joint ventures" heading and are now published as fund_interest, not equity_unspecified (`c9_r1d_latest_rows.csv`,
-  `q_co_10_constraint_c9_old_new.sql`). They stay under R1d (R1 covers the equity and fund families); no candidate entered or left a key.
+  `q_co_10_constraint_c9_old_new.sql`). They stay under R1d (R1 covers the equity and fund families); no candidate entered or left a key under ruling 56. Ruling 57 then
+  added 17 Ares positions to R1d (see the note under the R1 heading).
 - Two readings, and no query here tells them apart:
   1. An amount invested printed in the principal column. Emptying loses nothing: cost holds the same number.
   2. A debt position printed under an equity heading. Then the class is wrong, and emptying would lose a real principal.

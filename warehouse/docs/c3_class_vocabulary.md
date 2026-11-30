@@ -129,6 +129,9 @@ no value, so no finding uses it).
   fund-vehicle heading (for example Ares "Limited partnership interest", Blue Owl "LLC Interest") still shows EQUITY_COMMON here, while the
   published value of those positions is now FUND. The "EQUITY_COMMON vs FUND" group above is the sheet's line-level count, not what is
   published.
+- Ruling 57 (owner: "fund interest, for consistency"): the Ares "Subordinated certificates" and "Subordinated notes" lines (debt_security,
+  subordinated) keep their mapping; under the fund-vehicle heading the read publishes them as fund_interest with the lien held. This sheet
+  still shows their line-level roll-up (LOAN).
 
 ## Choices I made that you may want to change
 

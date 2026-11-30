@@ -490,7 +490,7 @@ the roll-up folds them into First Lien. Empty means "the page does not state it"
 - `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
   for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
   `fund_vehicle_category` (2026-11-30, ruling 56) names the category the read publishes on a page-stated fund vehicle (fund_interest on
-  the three ownership categories of the equity family).
+  the three ownership categories of the equity family, and on debt_security since ruling 57).
 - `seeds/class_rollup.csv`: from (category, lien, instrument_type, issuer kind) to production's `asset_category`,
   `lien_position`, `instrument_type`, `asset_class`, `exposure_type`, `index_classification`. Keys `*` (any) and
   `(empty)` (no value); target status `value` or `undecided` (production decides from words in a fund's name).
@@ -568,8 +568,11 @@ states the issuer kind fund_vehicle and the decided category has a value in seed
 (equity_unspecified, common_equity, preferred_equity), that value (`fund_interest`) is published. Status, source and rule stay those of the
 reading that gave the ownership category; `fund_vehicle_step_from` (on `int_text_class_read`, and `category_fund_vehicle_step_from` on
 `int_class_position`) keeps that category; the grade is `untested` even where heading and cell agree, because no page source states
-fund_interest itself. The label's category is compared through the same step. A debt claim on a fund vehicle (Ares subordinated
-certificates and notes), a warrant and a structured tranche keep their category (plan question 7 stands). Not modelled: the owner's
+fund_interest itself. The label's category is compared through the same step. Ruling 57 (owner, 2026-11-30: "fund interest, for
+consistency"): `debt_security` is stepped too, so a bond, note or certificate of a fund vehicle (the 24 Ares subordinated certificates and
+notes) is fund_interest; its printed lien is held (`lien_without_debt`, fund_interest takes no lien) and its type stays. A loan or
+`debt_unspecified` of a fund vehicle keeps its category (the controller's boundary: fund finance is a real loan; none exists today), and so
+do a warrant and a structured tranche. Look-through (tagging a fund interest by its underlying holdings) is deferred by the owner. Not modelled: the owner's
 "control differences" (a joint venture against a passive fund interest); the printed heading text stays on the row. Held values are not
 changed: a joint venture section over an equity cell is still held as `cell_differs_from_heading`. Test
 `class_category_fund_vehicle_category_valid`; unit cases p22 to p25 of `int_text_class_read_cases`.

@@ -2826,7 +2826,7 @@ step); lien and type unchanged in share (Apollo type 7,115, was 7,110). Totals (
 7 and label kind 23 -> 21, `class_no_value_max` instrument_type Apollo 973 -> 968. New test `class_category_fund_vehicle_category_valid`
 (error, 0).
 
-### Debt claims on fund vehicles (kept as debt; for the controller to ask the owner)
+### Debt claims on fund vehicles (kept as debt under ruling 56; CORRECTED the same day by ruling 57, below)
 
 Ares only: "Subordinated certificates" 17 positions (latest quarter 1 position, 1,152.8M), category debt_security, lien subordinated,
 production LOAN with exposure FUND; "Subordinated notes" 7 positions (none in the latest quarter). No other fund has one.
@@ -2857,3 +2857,67 @@ and the fixture build ran on the final text.
 - The 462 Blue Owl positions now graded checked agree only because a heading that says "revolving debt commitments" is now read as loan;
   that is consistency between two texts the filer typed, not a test of the class.
 - No page was read by a person.
+
+### Ruling 57 (owner, 2026-11-30): debt securities of a fund vehicle are fund_interest
+
+Owner, on the 24 Ares positions kept as debt above: "fund interest, for consistency. look-through data on JVs and fund interests, where
+disclosed, is a point for another time - at that point fund interests can be tagged debt, equity, or something else entirely based on
+underlying." Base for old -> new: a copy of the build at `5596b0ff` (`scratch/2026-11-30_owner_rulings/base_5596b0ff.duckdb`, git-ignored),
+attached read-only by the `q_co2_*` queries.
+
+Option chosen: the preferred one. The seed column `class_category.fund_vehicle_category` is set on `debt_security` (the same read step as
+ruling 56), not on `loan` or `debt_unspecified`. Why: it moves exactly the 24 positions and nothing else (`q_co2_1`: no other position
+changed); the narrower choice the data allows. The loan boundary is the controller's: a loan to a fund (fund finance, a subscription or NAV
+facility) is a real loan, not part ownership; none exists today. Cost if the boundary is wrong: a future senior note of an unrelated fund
+printed under a fund heading would be published as fund_interest. Test `class_category_fund_vehicle_category_valid` now allows the equity
+family and debt_security only; unit cases p26 (a certificate under a fund heading) and p27 (false positive: debt_unspecified keeps its
+category; p7 shows the same for a loan).
+
+The 24 positions, old -> new (`q_co2_1_positions_old_new.sql`):
+
+| Text | Positions (latest, FV M) | Category | Lien | Type | Roll-up old -> new (asset cat / lien / type / class / exposure / index) | Production holds |
+|---|---|---|---|---|---|---|
+| Subordinated certificates | 17 (1, 1,152.8) | debt_security -> fund_interest | subordinated -> none (not_compared; held lien_without_debt) | certificate | LOAN / - / - / PRIVATE_CREDIT / FUND / PRIVATE_CREDIT_FUND -> FUND / - / - / undecided / FUND / undecided | LOAN / Unsecured / - / PRIVATE_CREDIT / DIRECT / DIRECT_LENDING (16); the latest one is in a quarter production does not hold |
+| Subordinated notes | 7 (0) | debt_security -> fund_interest | subordinated -> none (held) | bond_or_note | as above | LOAN / - / - / STRUCTURED_CREDIT / DIRECT / STRUCTURED_CREDIT |
+
+`fund_vehicle_step_from` = debt_security, grade untested on all 24. The printed lien is not lost: it is held beside the field (24 held rows
+`lien_without_debt`, 2 findings), the read's existing treatment of a lien on a category that takes none.
+
+Other counts, old -> new (`q_co2_2_counts_old_new.sql`, `q_co2_3_constraints_old_new.sql`, `q_co2_4_c9_entered.sql`, `q_co_13_totals.sql`):
+
+| Count | Old | New | Note |
+|---|---:|---:|---|
+| fund_interest positions | 305 | 329 | |
+| Held rows / findings | 765 / 74 | 789 / 76 | lien_without_debt Ares 0 -> 24 rows, 2 findings |
+| Published liens | 53,026 | 53,002 | |
+| K7 fund interest carries no debt terms, Ares | 0 | 17 fail | NEW failures: the 17 certificates carry a rate and a spread. Expected consequence of the ruling; not suppressed. The 7 notes pass |
+| K1 debt carries debt terms, Ares | 448 | 442 | 6 notes with no terms no longer tested (not debt) |
+| K5 debt not counted in shares, Ares | 19 | 13 | 6 notes counted in shares no longer tested |
+| K4 equity with principal | - | - | does not apply: fund_interest is the fund family, K4 is equity; the principal shows in C9 R1 instead |
+| Constraint failures / constraint findings | 2,945 / 54 | 2,950 / 54 (Ares K1 3 -> 2, K5 2 -> 1, K7 0 -> 1) | |
+| C9 R1 entered | - | 18 positions, 36 candidate rows | R1d 17 (16 certificates, 1 note), R1c 1 certificate; class basis page; nothing applied. Candidate rows 4,329 -> 4,365 |
+| cmp_class non-equal rows | 4,256 | 4,295 | |
+| cmp_class not_yet_explained | 99 | 115 | Ares lien_position 16: production Unsecured, this layer none; was rollup_drops_lien_for_fund_vehicle, whose test needs a lien in the read. No cause of the closed list fits; a NEW unexplained group, listed in `c11_not_yet_explained.csv`, no cause added |
+| cmp_class other | | | Ares asset_category production_follows_label 56 -> 79 (production LOAN, label words say debt); asset_class fund_vehicle_from_page 7 -> 0 and rollup_undecided 191 -> 214; index_classification fund_vehicle_from_page 23 -> 0, rollup_undecided 191 -> 214 |
+
+C9: the sign-off page now says no R1 list may be signed without excluding or deciding these 18 positions (emptying the principal of a 1.15
+billion position because of a naming ruling would lose a real number). The 2022-09-30 certificate carries a principal of 269,806M against a
+fair value of 1,121.0M: a scale error upstream of the class, not examined.
+
+Ceilings moved, each to the measured value: `cmp_class_max` Ares asset_category, lien_position, asset_class, index_classification;
+`class_constraint_fail_max` K1 Ares 448 -> 442, K5 Ares 19 -> 13, K7 Ares 0 -> 17; `class_held_max` lien_without_debt Ares 0 -> 24;
+`class_value_candidate_max` R1c Ares 0 -> 1, R1d Ares 0 -> 17.
+
+Owner files regenerated: `c3_class_vocabulary.csv` (one note), `c8_class_constraint_failures.csv`, `c9_r1_principal_on_equity.csv`,
+`c9_r1d_latest_rows.csv`, `c11_not_yet_explained.csv` (115 rows), `c9_owner_sign_off.md`, `c3_class_vocabulary.md`.
+`c9_r3_preferred_dividend.csv` regenerated with one line reordered on a tie only; restored to its committed bytes.
+
+Results: full build `PASS=1670 WARN=138 ERROR=0 TOTAL=1808` (no new test); `warehouse/pytests` 465 passed; CI fixture in a new empty
+folder `PASS=1215 WARN=6 ERROR=0 TOTAL=1221`, unit 121, second build 74, finding ids identical; no fixture expectation changed (the
+fixture has no debt security under a fund-vehicle heading).
+
+Deferred by the owner: look-through of joint ventures and fund interests (tagging by underlying holdings, where disclosed).
+
+What this cannot show: whether a 1.15 billion subordinated certificate is better described as part ownership or as credit; the ruling is a
+naming choice for consistency, and the numbers on the row (principal, rate, spread) still read as debt (K7 says so). A future loan to a fund
+vehicle is not tested by any row today. No page was read by a person.
