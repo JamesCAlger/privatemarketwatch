@@ -742,3 +742,10 @@ The totals slice reconciles each fund's printed subtotals against the positions 
 tie of sums is consistency, not correctness. The baseline's "Holdout" section lists, per fund, the two filings layout rules
 may be written from and every other filing (`scripts/totals/holdout_2026-11-30.csv`). Do not read blocks of a holdout filing
 before task T5's single acceptance run.
+
+Task T1 made a filer's tagged totals `aggregate` (row role rule 10, seed `aggregate_axis`; an axis counts only under the
+prefix us-gaap or us-gaap-supplement since T2). Task T2 describes every aggregate in `int_aggregate`, one row per aggregate
+context (rules 4, 5, 6 and 10): how it was recognised (tag, label, sum), its level (total, subtotal, cross_subtotal,
+unknown), its kinds and members or its label, its fair value (the finer precision where two facts differ), the other facts
+it carries, its twin and a block key that leaves out the accession. A model that sums aggregates takes only rows with
+`twin_of` null. `part_of` is always null: no rule says a member is part of another. Counts in the baseline, section T2.

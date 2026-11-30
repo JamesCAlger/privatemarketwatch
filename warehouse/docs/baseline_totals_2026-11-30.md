@@ -571,3 +571,167 @@ A tagged total that is wrong (rule 10 reads the tags; it checks no sum); an axis
 the reverse (the four ambiguous axes, the entity axes); whether the 8 Ares add_row contexts are positions or subtotals.
 No page was read by a person. A tie of sums is consistency, not correctness; T1 ties nothing, it only names roles.
 
+## T2: the aggregate detail
+
+Built: model `int_aggregate`, one row per aggregate context of `int_source_row` (rules 4, 5, 6 and 10), with what it
+totals: `recognised_by` (tag, label, sum), `label_kind`, `level` (total, subtotal, cross_subtotal, unknown), `kinds` and
+`members` (rule 10, from seed `aggregate_axis`), `label_text` (rules 4 to 6), `fair_value` with `fair_value_status`,
+`fair_value_decimals` and `fair_value_other`, `term_facts`, `twin_of`, `part_of` (always null) and `block_key`. No new
+column on the row table; no role or amount changes. Queries in `warehouse/scripts/totals/` (prefix `q_t2_`), run on
+`target/warehouse.duckdb` after the T2 build.
+
+Level of rules 4 to 6, from what the row states: rule 6 (a sum of the rows its label starts) subtotal; an affiliation
+heading subtotal; net assets total; a total label whose segment is total investments or total portfolio investments
+(optionally at fair value) total, any other total label subtotal; the cash bucket unknown.
+
+### Counts per fund (`q_t2_2_counts.sql`)
+
+| Fund | tag | label | sum | total | subtotal | cross_subtotal | unknown | All |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 6,360 | 0 | 404 | 17 | 6,747 | 0 | 0 | 6,764 |
+| BCRED | 1,769 | 47 | 0 | 16 | 232 | 1,521 | 47 | 1,816 |
+| Blue Owl | 964 | 0 | 62 | 15 | 109 | 902 | 0 | 1,026 |
+| Apollo | 3,056 | 2 | 1,251 | 15 | 2,108 | 2,186 | 0 | 4,309 |
+| HPS | 1,805 | 0 | 0 | 14 | 709 | 1,082 | 0 | 1,805 |
+| All | 13,954 | 49 | 1,717 | 77 | 9,905 | 5,691 | 47 | 15,720 |
+
+Every aggregate of `int_source_row` has one row (0 missing; 15,720 rows, 15,720 keys). The 47 unknown are BCRED's rule 5
+cash bucket ("Other Cash and Cash Equivalents", with or without a JV name; `q_t2_5_unknown_and_checks.sql`). The 2
+Apollo rule 4 rows are "Total Pharmaceuticals" (subtotal). Rule 10 per fund is unchanged from T1 (6,360 / 1,769 / 964 /
+3,056 / 1,805; `q_t2_1_axis_prefix.sql`).
+
+Term facts other than cost (`q_t2_5_unknown_and_checks.sql`, part 5): on fund totals a rate, PIK rate, spread,
+principal or maturity (Ares 6, BCRED 3, Apollo 4, HPS 11); Blue Owl 15 (the fund rule concept, item 2 below); Blue Owl 90
+principal on 2023 class and industry subtotals. Cost is on most aggregates and is listed in `term_facts` too.
+
+### Axis prefix (T1 review minor 1, `q_t2_1_axis_prefix.sql`)
+
+Rule 10 now matches a seed axis only under the prefix us-gaap or us-gaap-supplement (macro
+`aggregate_axis_standard_prefix`). Filed axes with a seed local name under another prefix: 0 on every context; rule 10
+contexts carrying one: 0. No context moved (13,954 before and after).
+
+### Fair value with two precisions (ruling R4; `q_t2_4_precision.sql`, `q_t2_4b_other_decimals.sql`)
+
+45 contexts, all Ares: 29 affiliation subtotals and 16 fund totals, in 16 filings. In every one the facts carry decimals
+-5 and -6 (29 contexts with 2 facts, 1 with 3, 15 with 4). The -5 fact is taken, the -6 fact kept in
+`fair_value_other`; the two differ by 100,000 to 500,000 (for example 357,700,000 taken, 358,000,000 kept; the
+2026-09-30 fund total 29,212,600,000 taken, 29,213,000,000 kept). Equal precision with different numbers (conflict): 0.
+
+### Twins (`q_t2_3_twins.sql`)
+
+Rule used (controller to confirm, see "Rulings taken in T2"): rule 10 aggregates of one accession and date with the
+same kinds and the same non-zero fair value whose members differ in exactly one member, not on the issuer axis. The
+kept twin is the one the filing states first (its first fair-value fact). 34 twins.
+
+| Fund | Twins | Of which |
+|---|---:|---|
+| Ares | 4 | class 2 (Ivy Hill equity investment against Ivy Hill), industry 2 (technology hardware against telecommunication services) |
+| BCRED | 20 | class 13 (equity securities and other against equity securities), affiliation and class 7 |
+| Blue Owl | 0 | |
+| Apollo | 6 | class and industry 5 (preferred or common stock under two industries, values under 1 million), class 1 |
+| HPS | 4 | class 3 (total cash against cash), affiliation 1 |
+
+Five examples: Ares 2025-03-31 c-4488 IvyHillAssetManagementLPEquityInvestment twin of c-4424 IvyHillAssetManagementLP,
+1,920,000,000; BCRED 2026-06-30 c-4148 EquitySecuritiesAndOther twin of c-1383 EquitySecurities, 1,857,711,000; HPS
+2026-06-30 c-3744 TotalCash twin of c-3743 Cash, 61,259,000; Apollo 2026-09-30 preferred stock under Insurance twin of
+preferred stock under Commercial Services and Supplies, 50,000; Ares 2026-03-31 c-1847 TechnologyHardwareAndEquipment
+twin of c-1835 TelecommunicationServices, 61,100,000.
+
+Not twins under the rule: two different issuers with the same value, 874 pairs at Ares under the literal brief rule
+(Ares prints issuer subtotals rounded to 0.1 million; for example FoundationRiskPartnersCorp and ProofpointInc at
+101,700,000); one Apollo pair differing on two axes (industry and issuer, 95,194,000). An equal zero is never a twin.
+Some twins are a whole equal to its only part, not one total under two names: BCRED's 7 affiliation and class twins
+pair InvestmentPortfolio (all classes) with EquitySecurities in the non-controlled affiliated block. Either way the two
+must not be summed side by side.
+
+Invariant: no twin pair has different fair values and no kept twin is itself a twin
+(`tests/int_aggregate_twin_same_value.sql`, 0 rows).
+
+### part_of candidates (`q_t2_6_part_of_candidates.sql`; listed only, `part_of` stays null)
+
+Single-kind subtotals of one filing where the smaller's member name holds every word of the larger's: Ares class 17
+(unitranche against first lien senior secured loans, every filing), BCRED affiliation 30 (controlled and non-controlled
+against affiliated) and class 14 (structured finance debt and equity against structured finance), Apollo industry 9 and
+HPS industry 9 (interactive media services against media; household goods against construction), HPS class 2
+(OtherSecuredDebt against SecuredDebtOther). 81 pairs. Some are parts (unitranche, controlled), some are not (interactive
+media is not part of media; OtherSecuredDebt and SecuredDebtOther are two names). Words are not enough; no rule sets
+`part_of`.
+
+### Recognised twice (`q_t2_8_cross_rule_equal.sql`; for T3 and T6)
+
+Label or sum aggregates (rules 4 to 6) that share a non-zero fair value with a tagged aggregate of the same filing:
+Ares 272 (sum, mostly against an issuer subtotal; some pairs are coincidences of rounding), Blue Owl 31 (sum, against
+controlled-affiliate subtotals), Apollo 377 (sum) and 2 (label), against industry and class subtotals. This is section
+4's double recognition, now with both rows aggregate. `twin_of` does not link them; T3 places them on printed rows.
+
+### Item 1: the 8 Ares add_row contexts (`q_t2_add_row_sum.sql`; ruling R8)
+
+Question: does each added position's fair value equal the SUM of its issuer's other published positions in the same
+filing, to the printing unit (decimals -5: 100,000)? Other positions: published rows of the filing that carry the same
+issuer member (none do) or whose label starts with the issuer name (T1's key; the labels were read in the query output,
+all the same issuer).
+
+| Date | Context | Issuer | Correction | Others | Their sum | This value | Difference |
+|---|---|---|---|---:|---:|---:|---:|
+| 2025-03-31 | c-1033 | Infinity Home Services | 2d24cdafc4ec3f58 | 5 | 35,900,000 | 6,400,000 | -29,500,000 |
+| 2025-03-31 | c-1491 | Rawlings Sporting Goods | 4511084ca7f2d121 | 5 | 29,300,000 | 43,700,000 | 14,400,000 |
+| 2025-03-31 | c-1679 | Silk Holdings | 1c1ce62d55a127e8 | 3 | 53,200,000 | 32,700,000 | -20,500,000 |
+| 2025-03-31 | c-1699 | VPROP Operating | f5d14b10d914a61c | 4 | 45,200,000 | 11,500,000 | -33,700,000 |
+| 2025-06-30 | c-1171 | Infinity Home Services | e717b11f2512acbc | 5 | 39,200,000 | 1,400,000 | -37,800,000 |
+| 2025-06-30 | c-1590 | Rawlings Sporting Goods | 9735bbeed8eef6fd | 5 | 71,200,000 | 100,000 | -71,100,000 |
+| 2025-06-30 | c-1729 | Silk Holdings | ed1c0fe7d5cb160a | 3 | 53,100,000 | 29,400,000 | -23,700,000 |
+| 2025-06-30 | c-1750 | VPROP Operating | aaa4d254b4ad583a | 4 | 46,800,000 | 2,300,000 | -44,500,000 |
+
+Answer: none equals the sum (none within 100,000; the nearest is 14,400,000 away). By this test none is a published
+issuer subtotal, so there is no double-count finding for the owner. Reading (I): each looks like one position the filer
+tagged on the issuer axis without an identifier (Infinity's identifier rows are loans 1, 2 and 4: no loan 3). Per brief
+item 3, `tests/int_row_corrected_promotion_rules.sql` now allows `correction_adds_row` on a rule 10 aggregate only where
+its kinds are exactly [issuer]; the 8 pass. A miss of sums is not proof either way: the printed rows were not read.
+
+### Item 2: the Blue Owl fund-total concept (`q_t2_7_blue_owl_concept.sql`)
+
+The 15 Blue Owl fund totals (one per filing, 2023-03-31 to 2026-09-30) carry us-gaap
+`InvestmentCompanyFinancialCommitmentToInvesteeFutureAmount` (an unfunded commitment amount), read as a term fact
+through fund rule `defa66a99b812260` (concept_is_term_fact, written for one unfunded commitment line, owner decision
+D15). On the fund total it holds the fund's total unfunded commitments: 868,961,000 at 2023-03-31 (fair value
+11,591,024,000), 5,431,921,000 at 2026-03-31 (35,500,450,000), 4,873,003,000 at 2026-09-30 (35,114,107,000). Several
+filings file it twice with the same value. It is not a position term; `term_facts` names it
+`fund_rule:InvestmentCompanyFinancialCommitmentToInvesteeFutureAmount` and nothing reads it. Nothing changed.
+
+### Rulings taken in T2 (controller to confirm)
+
+- Twins exclude two different issuers and pairs differing on two or more axes, and need a non-zero value. Under the
+  literal brief rule 874 Ares issuer pairs and 1 Apollo pair would be twins, and every later sum would drop one of each.
+  Cost if wrong: a real twin of one issuer under two member names is not marked (none seen); 34 twins, not 909.
+- Twin order is the filing's order (first fair-value fact), not the digits of the context id: Apollo's ids are UUIDs.
+  Cost if wrong: only which name of a pair is kept.
+- The cash bucket's level is unknown (47 rows). Cost if wrong: T6 places them by the printed row.
+- Total labels: only total investments or total portfolio investments (optionally at fair value) is the fund total;
+  every other total label is a subtotal. Today only "Total Pharmaceuticals" (2 rows) reaches this. Cost if wrong: a
+  future grand-total label read as a subtotal, seen in T3.
+- `members` and `block_key` drop the member prefix (filers move members between us-gaap and us-gaap-supplement). Cost if
+  wrong: two members of one axis with the same local name under two prefixes read as one.
+
+### Tests
+
+New: `int_aggregate_one_row_per_aggregate` (error: unique key, every aggregate has a row, no other row),
+`int_aggregate_twin_same_value` (error), accepted values on `role_rule`, `recognised_by`, `label_kind`, `level`,
+`fair_value_status`, not null on keys, level, status and block key. Ceilings (dbt_project.yml):
+`baseline_int_aggregate_level_unknown` 47, `baseline_int_aggregate_fair_value_conflict` 0,
+`baseline_int_aggregate_fair_value_two_precisions` 45, `baseline_int_aggregate_twins_by_fund` (warn; Ares 4, BCRED 20,
+Apollo 6, HPS 4, others 0), `baseline_int_source_row_rule_10_by_fund` (warn on any change; T1 review minor 2). Unit
+tests: `int_aggregate_cases` (a class total, a cross subtotal, a fund total, rule 4 label totals of one industry and of
+the whole schedule, FALSE POSITIVE "Total Investments in Affiliates" stays a subtotal, the cash bucket, a rule 6 sum, a
+twin pair where the later names the earlier, the two-precision case, a conflict; FALSE POSITIVES not twins: same value
+and different kinds, two issuers, an equal zero), `int_aggregate_lists` (kinds, members, term facts).
+`int_role_structure_aggregate_axis_totals` gains n8 (a filer-extension axis with a seed local name stays not_schedule).
+`int_row_corrected_promotion_rules` narrowed (item 1). Scripts `q_t1_5` and `q_t1_6` gain a header on how to make their
+snapshots again (T1 review minor 4).
+
+### What this cannot show
+
+A twin chosen by order may keep the wrong name. Equal value is not proof of one total under two names: a whole can equal
+its only part, and two totals can be equal by chance (the issuer exclusion handles one known case, not all). A tagged
+total may be wrong: nothing here sums positions. The levels of rules 4 to 6 come from label words. `part_of` candidates
+are word matches. No page was read by a person; a tie of sums is consistency, not correctness.
+

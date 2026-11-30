@@ -1,3 +1,7 @@
+-- To re-run (the snapshots were not kept; T2 note): in a separate worktree, check out afb2e83c, run the full build
+-- (.\warehouse\dbt.ps1 build --threads 2), then from the repository root
+-- warehouse\.venv\Scripts\python.exe warehouse\scripts\slice5\snapshot_tables.py scratch\2026-11-30_totals_t1\snap before
+-- ; check out 4c72e51f (or later), build again, and run the same command with 'after'. Then run this file from warehouse/.
 -- Task T1 acceptance, row by row, on the before and after snapshots (scratch/2026-11-30_totals_t1/snap, taken with
 -- scripts/slice5/snapshot_tables.py from target/warehouse.duckdb at afb2e83c and after the full build). EXCEPT ALL both
 -- ways. Every check should give 0 in both directions, except the column-limited ones, which say which columns are left

@@ -1,3 +1,7 @@
+-- To re-run (the snapshots were not kept; T2 note): in a separate worktree, check out afb2e83c, run the full build
+-- (.\warehouse\dbt.ps1 build --threads 2), then from the repository root
+-- warehouse\.venv\Scripts\python.exe warehouse\scripts\slice5\snapshot_tables.py scratch\2026-11-30_totals_t1\snap before
+-- ; check out 4c72e51f (or later), build again, and run the same command with 'after'. Then run this file from warehouse/.
 -- Task T1: int_text_class_read differed in 21 rows between the before and after snapshots (scratch, not in the
 -- repository). Per differing key (accession, context, field): which columns differ. The three list columns
 -- (conflicts, superseded, held) are compared as written and sorted, to tell a list-order difference from a content one.
