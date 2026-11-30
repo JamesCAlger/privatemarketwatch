@@ -1032,8 +1032,10 @@ BCRED 1 -> 0, HPS 59 -> 43; superseded BCRED 327 -> 16, HPS 124 -> 94), `name_fl
 164 -> 166 and production_instrument_keeps_rate_text 6,837 -> 6,835 (the same 2 positions), `cmp_class_max` BCRED lien
 page_sources_differ 1 -> 0 and production_keyword_rule_finds_no_lien 1,174 -> 1,175 (the one BCRED heading_conflict position,
 now read under its own section), `int_position_heading_sibling_sections` 23 -> 19 (BCRED 4 -> 0). New:
-`int_page_heading_close_unmatched` 8,834, `int_page_heading_with_facts` 5. No ceiling was raised beyond its measured value;
-the raises are the 2 Apollo positions only.
+`int_page_heading_close_unmatched` 8,834, `int_page_heading_with_facts` 5. No ceiling was raised beyond its measured value.
+The raises were the ceilings of the 2 Apollo positions (N9, `label_unparsed_max`, `int_label_unparsed`, `cmp_name`
+label_tail) and BCRED `cmp_class` lien production_keyword_rule_finds_no_lien 1,174 -> 1,175 (one position changing cause,
+with page_sources_differ 1 -> 0). Fix round 1 (below) lowered the Apollo ones back; the BCRED one stays.
 
 Unchanged row for row against the 5b6056eb snapshot (EXCEPT ALL both ways, 0 / 0): `int_page_total_row`, `int_aggregate`,
 `int_source_row`, `int_row_corrected`, `int_field_corrected`, `cmp_row_set`, `cmp_amount`, `cmp_rate` (`q_t4_11_unchanged.sql`).
@@ -1072,3 +1074,38 @@ by a person; the rows looked at as query output (not as the filed page) are BCRE
 2026-06-30 rows 1103 to 1298 and 2025-03-31 headings, Blue Owl 2025-03-31 rows 950 to 958, Apollo 2023 rows 709 to 721 and
 2025-09-30 rows 1435 to 1447 and 1800 to 1847, HPS 2023 rows 685 to 710. A tie of sums is consistency, not correctness; T4
 ties nothing.
+
+### Fix round 1 (review `task-4-review.md`, five minors)
+
+1. Version 4 of the closing rule. A new step member_match, after label_match and fund_total and BEFORE kind_level: when the
+   row's own member on its innermost kind (member_key, letters and digits) equals the letters-and-digits norm_text of a
+   heading above it that is still in the stack, the row closes that heading's level and what is nested in it. Moves of
+   version 4 against version 3 (snapshot `scratch/2026-11-30_totals_t4/snap/*_v3.parquet`; `q_t4_20_v4_field_moves.sql`,
+   `q_t4_21_v4_held.sql`, `q_t4_22_v4_column_moves.sql`, `q_t4_23_v4_paths.sql`):
+   - Published fields (issuer, instrument, category, lien, type, issuer kind): 0 in every fund.
+   - Held rows: Apollo N9_head_is_headings 182 -> 180. No class held row moved.
+   - Published positions whose heading path moved: Apollo 2 (the two "Signature Aviation" positions of 2025-09-30, which get
+     their industry heading back: the NARS row's member names the open level-0 heading "NARS", so it closes level 0 only).
+     No other fund.
+   - Closing rows whose rule moved: Ares kind_level -> member_match 185 (same level), close_unmatched -> member_match 54
+     (now close); BCRED close_unmatched -> member_match 53; Blue Owl kind_level -> member_match 511 (same level); Apollo
+     kind_level -> member_match 1,211 (same level) and 2 (level 1 -> 0, the NARS rows); HPS close_unmatched -> member_match 34.
+     The 141 rows that now close where version 3 closed nothing move no position's path.
+   - close_unmatched 8,834 -> 8,693 (Ares 5,795, BCRED 1,203, Blue Owl 116, Apollo 875, HPS 704); ceiling set to 8,693.
+   Ceilings lowered back to their values before T4: N9 Apollo 182 -> 180, `label_unparsed_max` Apollo head_not_cut 82 -> 80,
+   `int_label_unparsed` 287 -> 285, `cmp_name_max` Apollo instrument production_instrument_keeps_label_tail 166 -> 164 and
+   production_instrument_keeps_rate_text 6,835 -> 6,837. The 2 Apollo label reads are back (`q_t4_13_label_read_moves.sql`
+   against the 5b6056eb snapshot: 0 rows). Path moves against 5b6056eb now: Ares 9, BCRED 264, Blue Owl 136, Apollo 20, HPS 46.
+   Unit case: schedule 3 of `int_page_heading_close_cases` (an issuer subtotal tagged on the industry axis closes level 0, not
+   the industry kind's level 1); t30 and t40 are now member_match.
+2. Defect 2: a row that is a position's printed row (`int_page_position` one_row) is never a heading. False-positive unit case:
+   row 33 of `int_page_heading_totals_t4`, a nil-only position row above a position. Admitted rows unchanged (5).
+3. `int_page_heading_total_matches_total_row`: the rows excused by `int_name_corrected_page_cell` have a ceiling of 8 (the
+   measured value) and none may close a heading (close_level null). Passes.
+4. Test lines of the committed state, all run: full build `PASS=1735 WARN=146 ERROR=0 TOTAL=1881` (the first T4 line, WARN 147,
+   included `baseline_cmp_name_moved`, now gone with the restored causes); pytest 468 passed; CI fixture (new empty folder)
+   build `PASS=1277 WARN=6 ERROR=0 TOTAL=1283`, step 7 `PASS=131`, step 8 `PASS=87`, finding ids identical (2, 2, 2, 4).
+5. Wording: the raises included BCRED `cmp_class` lien production_keyword_rule_finds_no_lien 1,174 -> 1,175 (corrected above).
+
+What this cannot show: a member name that equals a heading's words is consistency of tags with page text, not proof that the
+row totals that heading's block; no page was read by a person.
