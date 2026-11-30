@@ -2017,6 +2017,10 @@ change (cases added inside the existing unit tests).
 
 ## C11. This layer's class against production, one cause per difference
 
+Note of 2026-11-30 (final fix wave): this section is a dated account. Since it was written the cause `old_wrong` was renamed
+`page_sources_agree_production_differs` (11 rows became 9), `equity_against_fund_issuer_kind` went from 1,156 to 1,158, and the list
+`c11_old_wrong.csv` was replaced by `c11_page_sources_agree_production_differs.csv`. The current figures are in "Final counts of slice C".
+
 This section describes the state after C11 fix round 1 (controller rulings 37 to 41); the subsection "C11 fix round 1" at the end gives old -> new.
 
 Built: model `cmp_class` (one row per published position and production-schema class field: 63,785 positions x 6 fields = 382,710 rows), seed

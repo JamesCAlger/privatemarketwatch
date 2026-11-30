@@ -1361,7 +1361,8 @@ class and constraint finding ids identical across two builds (2, 2, 2). WARN was
 the fixture's six warnings are named in `ci/README.md`. Start of the slice: `PASS=1431 WARN=138 ERROR=0 TOTAL=1569`, 390 pytests, fixture
 `PASS=995 WARN=5`. Final fix wave (rulings 45 to 50, 2026-11-30): full build `PASS=1667 WARN=140 ERROR=0 TOTAL=1807`, the two extra warnings
 being the held and freshness ceilings that ruling 49's vocabulary change moved by one row each; the two vars were then set to the measured
-counts and both tests pass (`PASS=2`), so the standing state is 1,669 pass, 138 warn. pytest 449; CI fixture unchanged
+counts and both tests pass (`PASS=2`). The controller then ran one full build on the final code commit `9d723dcb` (2026-11-30 04:01):
+`PASS=1669 WARN=138 ERROR=0 TOTAL=1807`, measured. pytest 449; CI fixture unchanged
 (`PASS=1214 WARN=6 ERROR=0 TOTAL=1220`, unit 121, second build 74, ids identical). Account: baseline subsection "Final fix wave".
 
 **What this slice does not show.** First, how little of it is tested (`q_cf_6_one_source_share.sql`, every position published after
@@ -1394,6 +1395,10 @@ downstream of its model, so `baseline_int_correction_class_outcomes` (on `int_co
 other six tests of ruling 44 stay errors: checked from the lineage, a failure of theirs can skip only class and comparison models
 (`int_class_text_coverage` and `int_class_text_screen` have no children; `int_class_position` feeds only `int_class_corrected`,
 `int_class_value_candidate`, `int_field_classed` and `cmp_class`; `cmp_class` feeds nothing).
+That sentence covers the tests of ruling 44 only. Other error tests still sit on `int_correction_class` and `int_class_read_basis`
+(unique keys, accepted values, no class field left deferred). A failure of one of those DOES skip the corrected amounts and names in a
+build. Controller ruling 51 keeps them as errors: they are invariants of the model, not counts of data, and a broken upstream model
+should stop the layers below it. Cost: a defect in the class-correction model stops the amounts layer until it is fixed.
 
 | Task | What | Models (grain) |
 |---|---|---|
@@ -1517,13 +1522,20 @@ Group B: rulings on rules and checks.
   raises its ceiling. Partly replaced by ruling 48.
 - Ruling 46 (final fix wave). `old_wrong` in `cmp_class` is renamed `page_sources_agree_production_differs` and means exactly that; the fund
   cause `equity_against_fund_issuer_kind` also takes the asset-category rows where production's word list on the instrument text gave FUND
-  though its exposure stayed DIRECT. No cost stated in the ledger.
+  though its exposure stayed DIRECT. Cost if wrong: the new branch takes 2 rows today; a later row of the same shape with another
+  real reason would be filed under the fund cause.
 - Ruling 48 (final fix wave). The class step is upstream of the amounts layer; `baseline_int_correction_class_outcomes` and
-  `int_class_read_basis_not_a_correction_target` become warnings with their ceilings unchanged; the other error tests stay errors only if a
-  failure cannot skip a model outside the class and comparison models (checked: none can; see "Structure to know"). No cost stated in the ledger.
+  `int_class_read_basis_not_a_correction_target` become warnings with their ceilings unchanged; the other error tests of ruling 44 stay
+  errors only if a failure cannot skip a model outside the class and comparison models (checked: none can; see "Structure to know").
+  Cost if wrong: a new kind of class-correction outcome, or a correction aimed at one of the 32 positions the basis read differs on, shows
+  as a warning that nobody is forced to read.
+- Ruling 51 (after the final fix wave). The remaining error tests on `int_correction_class` and `int_class_read_basis` (keys, accepted
+  values, no class field left deferred) stay errors although they are upstream of the amounts layer. Cost: a defect in the
+  class-correction model stops the corrected amounts and names in a build until it is fixed.
 
 Group A additions from the final fix wave (they change a published value, a recommendation or what the owner is told):
-- Ruling 49. "Royalty Equity" (one fund) gets type `other`, so the label no longer fills it. No cost stated in the ledger.
+- Ruling 49. "Royalty Equity" (one fund) gets type `other`, so the label no longer fills it. Cost if wrong: 5 positions show type
+  `other` where the instrument is in fact a warrant (the label of one of them says so); the line stays on the unsure list.
 - Ruling 45. The records state first how little of the class is tested (the share on one printed source, the share checked, the count that
   disagree) and stop saying that only two funds lack an independent test. No cost stated (records only).
 - Ruling 47. The controller's recommendations on R2a and R1d are corrected (R2a: do not sign until the 0.48 rows are examined or split out;

@@ -144,9 +144,10 @@ type. The list is the values the reading would publish.
 - If not signed: the spread stays empty; 287 keep differing from production.
 - Rests on: the class family debt, a printed reference rate on the row, the fund's declared margin reading, and the owner's 2026-11-27
   answer that `spread` is the total margin (on a PIK-only row the total margin is the PIK margin; `pik_spread` is not set here).
-- Controller's recommendation: sign with R2a.
-  Note (final fix wave): R2a's recommendation is now "do not sign until the 0.48 rows are examined"; no R2b value is below 1
-  (`q_cf_4_low_pik.sql`), so the 0.48 group is not in R2b. Whether "with R2a" still binds R2b to R2a is the controller's to say.
+- Controller's recommendation (restated 2026-11-30): R2b can be signed on its own; it does not depend on R2a. The first version said
+  "sign with R2a". R2a's recommendation is now "do not sign until the 0.48 rows are examined", and no R2b value is below 1
+  (`q_cf_4_low_pik.sql`), so the 0.48 group is not in R2b. What signing rests on is in the "Rests on" line above; equality with
+  production afterwards is consistency, not correctness.
 - Implementer's view (mine): sign.
 - Owner: sign / do not sign / ask
 
