@@ -72,13 +72,15 @@ models:
         description: >
           For a twin, the context_id of the twin kept (earliest in the filing). A TWIN IS NEVER SUMMED TWICE BY ANY LATER
           MODEL: a model that sums aggregates takes only rows with twin_of null. Twins: rule 10, same accession, date,
-          kinds and non-zero fair value, members differing in exactly one member, not on the issuer axis.
+          kinds and non-zero fair value, each side differing in exactly one member, both on the class axis (controller
+          ruling 9). tests/int_aggregate_block_key_unique.sql (error): (accession, block_key) unique among non-twins.
           tests/int_aggregate_twin_same_value.sql (error) and tests/baseline_int_aggregate_twins_by_fund.sql (ceiling).
       - name: part_of
         description: Always null. No rule says a member is part of another; candidates in scripts/totals/q_t2_6_part_of_candidates.sql.
       - name: block_key
         description: >
-          cik|report_date|level|members or label:<normalised label> (ruling 1). Not the accession, so it survives a
+          cik|report_date|level|members or label:<normalised label>, plus for rules 4 to 6 the other members as
+          axis=member after a | (ruling 10) (ruling 1). Not the accession, so it survives a
           re-filed quarter. T6 adds the schedule and the printed row.
         data_tests: [not_null]
 
@@ -88,11 +90,16 @@ unit_tests:
       Totals slice T2. g1 a class total (subtotal, tag); g2 a cross subtotal (class and industry); g3 a fund total (no
       dimension) carrying a rate fact and a concept read through a fund rule (term_facts); l1 a rule 4 label total of one
       industry (subtotal); l2 a rule 4 label total of the whole schedule (total); l3 FALSE POSITIVE a total label that
-      starts with total investments but names a part (subtotal); l4 the rule 5 cash bucket (unknown); s1 a rule 6 sum
+      starts with total investments but names a part (subtotal); l4 the rule 5 cash bucket (unknown); l5 (ruling 10) the same cash bucket label with a legal-entity member: a
+      different block key from l4; s1 a rule 6 sum
       (subtotal). w1 and w2 a twin pair (same kinds and value, members differ on one axis): the later one, w2, names
       w1. p1 two fair-value facts at different precision: the finer taken, the other kept; p2 equal precision,
       different numbers: null, conflict. FALSE POSITIVES that are not twins: f1 and f2 the same value with different
-      kinds; i1 and i2 two issuers with the same value; z1 and z2 an equal zero. A position (q1) has no row.
+      kinds; i1 and i2 two issuers with the same value; z1 and z2 an equal zero. Fix round 1 (controller ruling 9): FALSE
+      POSITIVE n1 and n2 the same class under two industries, same value: not twins; d1 and d2 members that differ on two
+      axes: not twins; u1 and u2 a one-sided difference (u1 has two class members, u2 one; the rule is two-sided): not
+      twins. o1 and o2 twins where the context ids and the filing order disagree: o2 is stated first (fact_index 30 against
+      31), so o1 names o2. A position (q1) has no row.
     model: int_aggregate
     given:
       - input: ref('int_source_row')
@@ -102,12 +109,14 @@ unit_tests:
           from (values
             ('g1', 'aggregate', 10, null::varchar), ('g2', 'aggregate', 10, null), ('g3', 'aggregate', 10, null),
             ('l1', 'aggregate', 4, 'r4_total'), ('l2', 'aggregate', 4, 'r4_total'), ('l3', 'aggregate', 4, 'r4_total'),
-            ('l4', 'aggregate', 5, 'r5_cash_bucket'), ('s1', 'aggregate', 6, null),
+            ('l4', 'aggregate', 5, 'r5_cash_bucket'), ('l5', 'aggregate', 5, 'r5_cash_bucket'), ('s1', 'aggregate', 6, null),
             ('w1', 'aggregate', 10, null), ('w2', 'aggregate', 10, null),
             ('p1', 'aggregate', 10, null), ('p2', 'aggregate', 10, null),
             ('f1', 'aggregate', 10, null), ('f2', 'aggregate', 10, null),
             ('i1', 'aggregate', 10, null), ('i2', 'aggregate', 10, null),
             ('z1', 'aggregate', 10, null), ('z2', 'aggregate', 10, null),
+            ('n1', 'aggregate', 10, null), ('n2', 'aggregate', 10, null), ('d1', 'aggregate', 10, null), ('d2', 'aggregate', 10, null),
+            ('o1', 'aggregate', 10, null), ('o2', 'aggregate', 10, null), ('u1', 'aggregate', 10, null), ('u2', 'aggregate', 10, null),
             ('q1', 'position', 9, null)
           ) t(ctx, role, rr, rid)
       - input: ref('aggregate_axis')
@@ -135,7 +144,14 @@ unit_tests:
             ('i1', 'us-gaap:InvestmentIssuerNameAxis', 'x:AcmeMember'),
             ('i2', 'us-gaap:InvestmentIssuerNameAxis', 'x:BetaMember'),
             ('z1', 'us-gaap:InvestmentTypeAxis', 'x:AMember'),
-            ('z2', 'us-gaap:InvestmentTypeAxis', 'x:BMember')
+            ('z2', 'us-gaap:InvestmentTypeAxis', 'x:BMember'),
+            ('n1', 'us-gaap:InvestmentTypeAxis', 'x:PreferredMember'), ('n1', 'us-gaap:EquitySecuritiesByIndustryAxis', 'x:InsuranceMember'),
+            ('n2', 'us-gaap:InvestmentTypeAxis', 'x:PreferredMember'), ('n2', 'us-gaap:EquitySecuritiesByIndustryAxis', 'x:CommercialMember'),
+            ('d1', 'us-gaap:InvestmentTypeAxis', 'x:LoanMember'), ('d1', 'us-gaap:EquitySecuritiesByIndustryAxis', 'x:RetailMember'),
+            ('d2', 'us-gaap:InvestmentTypeAxis', 'x:BondMember'), ('d2', 'us-gaap:EquitySecuritiesByIndustryAxis', 'x:EnergyMember'),
+            ('o1', 'us-gaap:InvestmentTypeAxis', 'x:CashMember'), ('o2', 'us-gaap:InvestmentTypeAxis', 'x:TotalCashMember'),
+            ('u1', 'us-gaap:InvestmentTypeAxis', 'x:XMember'), ('u1', 'us-gaap:InvestmentTypeAxis', 'x:YMember'),
+            ('u2', 'us-gaap:InvestmentTypeAxis', 'x:ZMember')
           ) t(ctx, ax, mem)
       - input: ref('stg_filed_fact')
         format: sql
@@ -152,6 +168,7 @@ unit_tests:
             ('l2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 500, '-3', 51),
             ('l3', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 20, '-3', 52),
             ('l4', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 8, '-3', 53),
+            ('l5', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 3, '-3', 55),
             ('s1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 12, '-3', 54),
             ('w1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 70, '-3', 20),
             ('w2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 70, '-3', 21),
@@ -164,7 +181,15 @@ unit_tests:
             ('i1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 80, '-3', 62),
             ('i2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 80, '-3', 63),
             ('z1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 0, '-3', 64),
-            ('z2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 0, '-3', 65)
+            ('z2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 0, '-3', 65),
+            ('n1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 90, '-3', 70),
+            ('n2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 90, '-3', 71),
+            ('d1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 95, '-3', 72),
+            ('d2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 95, '-3', 73),
+            ('o1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 60, '-3', 31),
+            ('o2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 60, '-3', 30),
+            ('u1', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 75, '-3', 32),
+            ('u2', 'InvestmentOwnedAtFairValue', 'http://fasb.org/us-gaap/2025', 75, '-3', 33)
           ) t(ctx, cl, ns, v, d, idx)
       - input: ref('concept_map')
         rows:
@@ -180,13 +205,16 @@ unit_tests:
       - input: ref('int_context_feature')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, lab as identifier_label, cast(fv as decimal(38, 10)) as fair_value
+          select 'A' as accession, ctx as context_id, lab as identifier_label, cast(fv as decimal(38, 10)) as fair_value,
+                 case when ctx = 'l5' then ['dei:LegalEntityAxis'] else []::varchar[] end as other_axes,
+                 case when ctx = 'l5' then ['x:EmeraldJVMember'] else []::varchar[] end as other_members
           from (values
             ('g1', null::varchar, 100), ('g2', null, 40), ('g3', null, 500),
             ('l1', 'Total Pharmaceuticals', 30), ('l2', 'Total Investments', 500), ('l3', 'Total Investments in Affiliates', 20),
-            ('l4', 'Other Cash and Cash Equivalents', 8), ('s1', 'Acme Corp', 12),
+            ('l4', 'Other Cash and Cash Equivalents', 8), ('l5', 'Other Cash and Cash Equivalents', 3), ('s1', 'Acme Corp', 12),
             ('w1', null, 70), ('w2', null, 70), ('p1', null, null), ('p2', null, null),
             ('f1', null, 55), ('f2', null, 55), ('i1', null, 80), ('i2', null, 80), ('z1', null, 0), ('z2', null, 0),
+            ('n1', null, 90), ('n2', null, 90), ('d1', null, 95), ('d2', null, 95), ('o1', null, 60), ('o2', null, 60), ('u1', null, 75), ('u2', null, 75),
             ('q1', 'Acme Corp | Loan', 5)
           ) t(ctx, lab, fv)
     expect:
@@ -198,6 +226,7 @@ unit_tests:
         - {context_id: l2, recognised_by: label, label_kind: total, level: total, fair_value: 500, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|total|label:total investments"}
         - {context_id: l3, recognised_by: label, label_kind: total, level: subtotal, fair_value: 20, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|label:total investments in affiliates"}
         - {context_id: l4, recognised_by: label, label_kind: cash_bucket, level: unknown, fair_value: 8, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|unknown|label:other cash and cash equivalents"}
+        - {context_id: l5, recognised_by: label, label_kind: cash_bucket, level: unknown, fair_value: 3, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|unknown|label:other cash and cash equivalents|LegalEntityAxis=EmeraldJVMember"}
         - {context_id: s1, recognised_by: sum, label_kind: null, level: subtotal, fair_value: 12, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|label:acme corp"}
         - {context_id: w1, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 70, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=EquityMember"}
         - {context_id: w2, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 70, fair_value_other: null, fair_value_status: single, twin_of: w1, block_key: "1|2026-03-31|subtotal|class=EquityAndOtherMember"}
@@ -209,6 +238,14 @@ unit_tests:
         - {context_id: i2, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 80, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|issuer=BetaMember"}
         - {context_id: z1, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 0, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=AMember"}
         - {context_id: z2, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 0, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=BMember"}
+        - {context_id: n1, recognised_by: tag, label_kind: null, level: cross_subtotal, fair_value: 90, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|cross_subtotal|class=PreferredMember,industry=InsuranceMember"}
+        - {context_id: n2, recognised_by: tag, label_kind: null, level: cross_subtotal, fair_value: 90, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|cross_subtotal|class=PreferredMember,industry=CommercialMember"}
+        - {context_id: d1, recognised_by: tag, label_kind: null, level: cross_subtotal, fair_value: 95, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|cross_subtotal|class=LoanMember,industry=RetailMember"}
+        - {context_id: d2, recognised_by: tag, label_kind: null, level: cross_subtotal, fair_value: 95, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|cross_subtotal|class=BondMember,industry=EnergyMember"}
+        - {context_id: o1, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 60, fair_value_other: null, fair_value_status: single, twin_of: o2, block_key: "1|2026-03-31|subtotal|class=CashMember"}
+        - {context_id: o2, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 60, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=TotalCashMember"}
+        - {context_id: u1, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 75, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=XMember,class=YMember"}
+        - {context_id: u2, recognised_by: tag, label_kind: null, level: subtotal, fair_value: 75, fair_value_other: null, fair_value_status: single, twin_of: null, block_key: "1|2026-03-31|subtotal|class=ZMember"}
 
   - name: int_aggregate_lists
     description: >
@@ -261,7 +298,8 @@ unit_tests:
       - input: ref('int_context_feature')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, null::varchar as identifier_label, cast(fv as decimal(38, 10)) as fair_value
+          select 'A' as accession, ctx as context_id, null::varchar as identifier_label, cast(fv as decimal(38, 10)) as fair_value,
+                 []::varchar[] as other_axes, []::varchar[] as other_members
           from (values ('g2', 40), ('g3', 500)) t(ctx, fv)
     expect:
       format: sql

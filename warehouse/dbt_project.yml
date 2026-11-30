@@ -1326,14 +1326,14 @@ vars:
     - "0001837532|2026-03-31"
     - "0001837532|2026-09-30"
   # Totals slice T2 (tests/baseline_int_aggregate_twins_by_fund.sql, warn): twins per fund in int_aggregate, measured
-  # 2026-11-30 (scripts/totals/q_t2_3_twins.sql). Ares 4 (Ivy Hill class 2, an industry pair 2), BCRED 20 (equity class
-  # names 13, affiliation and class 7), Apollo 6 (preferred and common stock in two industries 5, a class pair 1), HPS 4
-  # (total cash 3, an affiliation pair 1), Blue Owl 0. A fund not listed has ceiling 0.
+  # 2026-11-30 (scripts/totals/q_t2_3_twins.sql), after fix round 1 (controller ruling 9: twins differ on the class axis
+  # only): Ares 2 (Ivy Hill class), BCRED 20 (equity class names 13, affiliation and class 7), Apollo 1 (a class pair),
+  # HPS 3 (total cash), Blue Owl 0. Was 4, 20, 6, 4 before ruling 9. A fund not listed has ceiling 0.
   aggregate_twin_max:
-    '0001287750': 4
+    '0001287750': 2
     '0001803498': 20
-    '0001837532': 6
-    '0001838126': 4
+    '0001837532': 1
+    '0001838126': 3
   # Totals slice T2 (T1 review minor 2; tests/baseline_int_source_row_rule_10_by_fund.sql, warn on any difference):
   # contexts made aggregate by rule 10 per fund, measured in T1 (scripts/totals/q_t1_2_role_counts.sql) and again in T2
   # after the prefix restriction (q_t2_1_axis_prefix.sql): 13,954 in all.

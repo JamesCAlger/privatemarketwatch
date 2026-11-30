@@ -23,18 +23,22 @@
 --   fund_rule:<local name> (one such rule reads a us-gaap concept). Share of net assets is not a term fact here
 --   (totals carry it).
 -- twin_of (rule 10 only): twins are aggregates of one accession and date with the same kinds and the same non-zero fair
---   value whose members differ in exactly one member (the same axis), and that member is not on the issuer axis. The
---   twin kept is the earliest by ordinal: the order the filing states the context in (its first fair-value fact's
---   fact_index; context ids are not ordered for every filer), then the context id. Every later twin names the earliest
---   twin it pairs with. A twin is never summed twice by any later model: a model that sums aggregates takes only rows
---   with twin_of null. Not twins (controller to confirm, T2 report): an equal zero (says nothing); two members that
---   differ on two or more axes; two different issuers (measured: one fund prints issuer subtotals rounded to 0.1 million
---   and 874 pairs of different issuers share a value, e.g. two unrelated companies at 101.7 million).
+--   value whose members differ in exactly one member on each side, and both differing members are on the class axis
+--   (controller ruling 9, 2026-11-30: a twin is one amount under two member names of the class or investment-type
+--   axis; every twin observed in the five funds differs there). The twin kept is the earliest by ordinal: the order the
+--   filing states the context in (its first fair-value fact's fact_index; context ids are not ordered for every filer),
+--   then the context id. Every later twin names the earliest twin it pairs with. A twin is never summed twice by any
+--   later model: a model that sums aggregates takes only rows with twin_of null. Not twins: an equal zero (says
+--   nothing); members that differ on two or more axes; a difference on the industry, issuer or affiliation axis,
+--   whatever the values (two equal industry or issuer totals are two totals; one fund prints issuer subtotals rounded
+--   to 0.1 million and 874 pairs of different issuers share a value). Among rows with twin_of null, (accession,
+--   block_key) is unique (tests/int_aggregate_block_key_unique.sql), so no total is summed twice.
 -- part_of: null. No rule says one member is a part of another; candidate pairs are listed by
 --   scripts/totals/q_t2_6_part_of_candidates.sql, never set here.
 -- block_key (ruling 1): cik|report_date|level|what it totals (members joined by ',', 'none' for the fund total, or
---   'label:' and the label lowercased
---   with every run of other than a-z and 0-9 made one space). Not the accession, so it survives a re-filed quarter.
+--   'label:' and the label lowercased with every run of other than a-z and 0-9 made one space, then for rules 4 to
+--   6 the context's other members as axis=member, local names, sorted, after a '|' (ruling 10: the fund's cash bucket
+--   and a JV's cash bucket share a label and differ by the legal-entity member)). Not the accession, so it survives a re-filed quarter.
 --   Twins carry different keys. T6 adds the schedule and the printed row.
 with agg as (
     select s.accession, s.context_id, s.cik, s.report_date, s.role_rule, s.rule_id
@@ -137,6 +141,10 @@ with agg as (
         , case when g.role_rule = 10 then coalesce(m.kinds, ['none']) end as kinds
         , case when g.role_rule = 10 then coalesce(m.members, []::varchar[]) end as members
         , case when g.role_rule <> 10 then cf.identifier_label end as label_text
+        -- rules 4 to 6: the context's other members (not the identifier), axis=member, local names, sorted (ruling 10)
+        , case when g.role_rule <> 10 then list_sort(list_transform(
+            range(1, len(cf.other_axes) + 1)
+            , i -> regexp_replace(cf.other_axes[i], '^.*:', '') || '=' || regexp_replace(cf.other_members[i], '^.*:', ''))) end as label_members
         , cf.fair_value as feature_fair_value
         , f.distinct_values
         , f.finest_values
@@ -203,8 +211,11 @@ with agg as (
         on a.accession = b.accession and a.report_date = b.report_date
         and a.kinds = b.kinds and a.fair_value = b.fair_value
         and a.order_key < b.order_key
+    -- two-sided: each side has exactly one member the other lacks, and both are on the class axis
     where len(list_filter(b.members, x -> not list_contains(a.members, x))) = 1
-      and not starts_with(list_filter(b.members, x -> not list_contains(a.members, x))[1], 'issuer=')
+      and len(list_filter(a.members, x -> not list_contains(b.members, x))) = 1
+      and starts_with(list_filter(b.members, x -> not list_contains(a.members, x))[1], 'class=')
+      and starts_with(list_filter(a.members, x -> not list_contains(b.members, x))[1], 'class=')
     group by 1, 2
 )
 
@@ -239,5 +250,6 @@ select
             when role_rule = 10 and len(members) = 0 then 'none'
             when role_rule = 10 then array_to_string(members, ',')
             else 'label:' || trim(regexp_replace(lower(coalesce(label_text, '')), '[^a-z0-9]+', ' ', 'g'))
+                || case when len(label_members) > 0 then '|' || array_to_string(label_members, ',') else '' end
           end as block_key
 from twinned
