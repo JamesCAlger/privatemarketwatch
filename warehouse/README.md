@@ -786,10 +786,12 @@ holdout acceptance run is `scripts/totals/q_t5_acceptance.sql`. Counts in the ba
 Task T6 sums the blocks. `int_block_check` has one row per `int_block` row: the printed total (`filed_value`), the members'
 fair value after corrections (`our_sum`, on the PRINTED basis: unpublished printed positions count, shown in
 `members_unpublished` and `unpublished_sum`), the difference, the printing unit and the difference in units, a `status`
-(`ties` at exactly 0 units, `not_tied`, `no_membership`, `empty`, `line_item`) and, on misses, computed `hints`
-(`equals_one_member`, `equals_adjacent_row`, `neighbour_offsets`, `multiple_of_1000`, `rounding_1_2_units`, or `none`) with
-the rows they matched. `filing_role` comes from the holdout record (`stg_totals_holdout`). `int_block_finding` gives one
-finding per block that does not tie and one per fund and layout over the blocks with no membership; ids are md5 of fund,
-date, schedule, block key and label key (or fund and layout key), never the accession, and the CI fixture compares them
-across two builds. A tie is consistency, not correctness; nothing is corrected from a total. Counts, hints and the agreement
+(`ties` at exactly 0 units, `not_tied`, `partial` and `empty` when members lack a counted value, `no_membership`,
+`line_item`) and, on misses, computed `hints` (`equals_one_member`, `equals_adjacent_row`, `equals_row_in_block`,
+`neighbour_offsets`, `multiple_of_1000`, `rounding_1_2_units`, or `none`) with the rows they matched. `filing_role` comes
+from the holdout record (`stg_totals_holdout`). Each block has a `block_id`: md5 of fund, date, the schedule's identity
+(`fund`, or a JV's entity member; the ordinal only as a fallback) and the block key, plus the label key only where two
+printed rows of one filing share a block; never the accession or a table ordinal it can avoid. `int_block_finding` gives
+one finding per block that does not tie (its id is the block's id) and one per fund and layout over the blocks with no
+membership; the CI fixture compares the ids across two builds. A reworded label can still give a new id. A tie is consistency, not correctness; nothing is corrected from a total. Counts, hints and the agreement
 with the fund-level check in the baseline, section T6.

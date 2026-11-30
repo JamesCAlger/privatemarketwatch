@@ -1444,3 +1444,56 @@ Test lines (all run on the final tree): full build `PASS=1794 WARN=150 ERROR=0 T
 nodes more; WARN +3, the three T6 warning tests, each at its ceiling); pytest 514 passed (unchanged); CI fixture (new empty
 folder) build `PASS=1337 WARN=6 ERROR=0 TOTAL=1343` (from 1312 / 6 / 0 / 1318), step 7 `PASS=135`, step 8 `PASS=110`,
 finding ids identical (2, 2, 2, 4, 3).
+
+### Fix round 1 (review `task-6-review.md`, controller rulings 18 and 19)
+
+1. Block identity (ruling 19). The block finding id no longer holds the schedule ordinal. `int_block_check` gives every
+   block a `schedule_identity`: `entity:<members>` when every printed position of the schedule carries one entity member
+   (seed `aggregate_axis.entity_axis`); else `fund` when the schedule prints a published position; else the one entity
+   member some positions or the block's own context carry; else `schedule:<seq>` (the fallback). `block_id` = md5('block'
+   | cik | report_date | schedule_identity | block_key [ | id_label_key ]); `id_label_key` is the printed label's key, set
+   only when two blocks of one filing share (schedule_identity, block_key). The block finding id is `block_id`.
+   Measured (`q_t6_15_identity_counts.sql`, `q_t6_16_fallback_blocks.sql`): 12,569 blocks, 12,569 ids (test `unique` on
+   `block_id`, error). Identity: fund 12,532 blocks; entity_positions 4 (BCRED 3, Blue Owl 1); schedule_seq fallback 33
+   (BCRED 27 "Other Cash and Cash Equivalents" lines in its two JV schedules, whose positions carry no entity member in
+   most filings; HPS 6, its JV schedule: 3 cash lines and 3 "Total Investment Portfolio and Cash" blocks that tie). None of
+   the 33 is a finding. One BCRED JV schedule (2025-09-30, ordinal 3) is `fund` because it prints the one published
+   position T3 raised as an owner item (a money-market cash row): that block's id would change if the row stops being
+   published. id_label_key is set on 38 blocks. All 69 block finding ids changed against the first T6 commit (the parts
+   changed); the 10 layout ids did not.
+   For T8: a total label REWORDED in a re-filing still gives a new id where the label key is part of it (38 blocks), and
+   a change of the block key (the aggregate's level or members, from T2) gives a new id everywhere. T8 may then match a
+   decision by its numbers (filed value, our sum, difference). Unit case: the same JV block printed as schedule 2 in a
+   filing and schedule 3 in its re-filing has one id.
+2. Agreement split (review Important 2). `no_fund_total_block` is now two kinds: `unresolved_total_row` (a printed total
+   row of the first schedule equals the filed total, but its context is no aggregate block) and
+   `printed_total_differs_from_filed` (no printed total row of the first schedule equals it). Candidates are counted; two or
+   more with different statuses are `candidates_differ` and none is chosen (0 today; HPS 2023-03-31 and 2023-06-30 have two
+   candidates, both tie). Re-measured (`q_t6_7_fund_agreement.sql`): agree 59, disagree 5, unresolved_total_row 9 (Apollo
+   2023-03-31 to 2025-03-31, rows 720 to 1671, all context_unresolved), printed_total_differs_from_filed 1, no fund check row
+   3. Open item for T8: Ares 2023-09-30, filed total 21,928.5M; the largest first-schedule block and the largest printed total
+   row are both 5,079.5M, so no printed row of the schedule carries the fund total at all (the total row is not tagged, or
+   not in the schedule tables read). Not checked against the page.
+3. `partial` (review minor). A block whose members include one with no counted fair value is `partial` if others carry a
+   value and `empty` if none does; it can neither tie nor miss and gives a finding (`block_partial`, `block_empty`). Test
+   `int_block_check_statuses_and_hints` errors on a `ties` or `not_tied` block with such a member. Measured: 0 partial, 0
+   empty (statuses unchanged).
+4. Hint `equals_row_in_block` (ruling 18): the difference equals, within less than one printing unit, a printed row INSIDE
+   the block's span (after its first member row in the schedule, before the total) that is not a member. A printed
+   position row or a printed total row: the rows the ruling names (Ares 2024-12-31 row 1283, Blue Owl 2025-03-31 row 667)
+   are printed total rows, so a position-only hint would not reach them. Hits (`q_t6_15_identity_counts.sql` part inside),
+   10 blocks: Ares 2024-12-31 row 1287 (row 1283); Blue Owl 2025-03-31 rows 668, 765, 813 (row 667); BCRED 2023-12-31 row
+   1368 (position c-875 at row 1166 and the total row 1167 below it), 2024-03-31 row 1300 and 2024-06-30 row 1421 (two
+   total rows each); and three blocks that already had `equals_one_member`, where the inside total row is the subtotal of
+   that member (BCRED 2023-03-31 row 1285, Blue Owl 2023-03-31 row 781 and 2023-06-30 row 810). Per fund: Ares 1, BCRED 4,
+   Blue Owl 5 (`q_t6_4_status.sql` part hints). Blocks with hint `none` fall from 13 to 6: Ares 4 (2025-03-31 rows 1502 and
+   1945, 2025-06-30 row 1993, the seen 2026-03-31 row 1523), BCRED 1 (2025-03-31 row 1811), Blue Owl 1 (2024-12-31 fund
+   total, the commitments below it). Unit case and FALSE POSITIVE (a member's own row inside the span is not this hint, only
+   `equals_one_member`).
+
+What this cannot show: an id that survives a re-filing was shown only on invented rows (no re-filed quarter is loaded); the
+new hint, like the others, names a candidate row, not a cause.
+
+Test lines (fix round 1, all run on the final tree): full build `PASS=1799 WARN=150 ERROR=0 TOTAL=1949` (5 nodes more: the
+tests on block_id, schedule_identity and schedule_identity_from); pytest 514 passed; CI fixture (new empty folder) build
+`PASS=1342 WARN=6 ERROR=0 TOTAL=1348`, step 7 `PASS=135`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).

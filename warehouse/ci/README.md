@@ -382,4 +382,6 @@ states each block's status and difference and the three findings. The build also
 holdout record in `scripts/totals/`; no fixture filing is in it). Step 8 also compares the ids of `int_block_finding` across
 two builds. Run in a new empty folder: build `PASS=1337 WARN=6 ERROR=0 TOTAL=1343`, step 7 `PASS=135`, step 8 `PASS=110`
 (the second build now builds the block models and their parents), finding ids identical (names 2, class 2, class
-constraints 2, total rows 4, blocks 3).
+constraints 2, total rows 4, blocks 3). Fix round 1 (block ids by schedule identity, status partial, hint
+equals_row_in_block; the fixture's blocks are unchanged): build `PASS=1342 WARN=6 ERROR=0 TOTAL=1348`, step 7 `PASS=135`,
+step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
