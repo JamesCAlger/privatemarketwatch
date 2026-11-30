@@ -808,3 +808,15 @@ with the expectation; a block the case changed that the expectation does not lis
 touched (`tests/int_block_seeded_trial_real_untouched.sql`). Do not edit an expectation to make a case pass: a case that
 fails is a finding about the check. The cases are the test set of the agent of task T9. The CI fixture runs its own four
 cases (`ci/fixture/totals_seeded_errors*.csv`). Cases, results and what the check cannot find in the baseline, section T7.
+
+## Ledger
+
+Task T8 of the totals slice built the warehouse's own findings ledger; its contract is `ledger/README.md`. `ledger_finding`
+has one row per finding of every finding model (listed once, in macro `ledger_finding_sources`), with an id prefixed by the
+model's name and `seen`, the numbers that define the finding. Decisions (proposal, disposition, fix_recorded,
+check_repair_request) are JSON lines in `ledger/decisions/`, written only by `ledger/record_decision.py`, which also
+records each line's hash in `ledger/decision_hashes.txt`; the build fails on a line added, deleted or edited by hand.
+`ledger_state` gives each finding its state (open, proposed, disposed, reopened when the numbers changed after a
+disposition, check_repair_requested, fix_recorded, resolved when no longer produced). An agent may only propose. The
+ledger does not drive sign-off and writes nothing to production; a recorded decision can be wrong. The store was empty at
+the end of T8.

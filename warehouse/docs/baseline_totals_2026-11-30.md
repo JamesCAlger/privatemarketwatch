@@ -1663,3 +1663,81 @@ total rather than a member. The hint is arithmetic like the others: at small dif
 Test lines (fix round 1, all run on the final tree): full build `PASS=1816 WARN=150 ERROR=0 TOTAL=1966` (unchanged: no new
 node); pytest 514 passed; CI fixture (new empty folder) build `PASS=1358 WARN=6 ERROR=0 TOTAL=1364`, step 7 `PASS=136`, step 8
 `PASS=110`, finding ids identical (2, 2, 2, 4, 3). Trial after the full build: 41 of 41 rows as expected.
+
+## T8: the warehouse ledger
+
+Built: the warehouse's own findings ledger (contract `ledger/README.md`). `ledger_finding` (one row per finding of the
+seven finding models, listed once in macro `ledger_finding_sources`; id = model name, colon, the model's own id; `seen` =
+the numbers that define the finding as a JSON object with sorted keys and exact text values). The decisions store
+`ledger/decisions/<YYYY-MM>.jsonl` and its hash list `ledger/decision_hashes.txt`, written only by
+`ledger/record_decision.py`. `stg_ledger_decision_hash`, `stg_ledger_decision`, `ledger_orphan_decision`, `ledger_state`.
+Seeds `ledger_decision_kind` (proposal, disposition, fix_recorded, check_repair_request) and `ledger_disposition_class`
+(production's three: as_filed, not_applicable, informational). Nothing here reads or writes production; production's
+ledger still drives sign-off.
+
+### Findings per check and fund (`q_t8_1_findings_by_check.sql`; all `open`: the store is empty)
+
+| Check | Ares | BCRED | Blue Owl | Apollo | HPS | Total |
+|---|---|---|---|---|---|---|
+| int_block_finding | 8 | 43 | 9 | 16 | 3 | 79 |
+| int_page_total_row_finding | 2 | 40 | 0 | 156 | 7 | 205 |
+| int_text_rate_finding | 8 | 41 | 0 | 6 | 7 | 62 |
+| int_text_class_finding | 31 | 9 | 5 | 5 | 8 | 58 |
+| int_text_class_constraint_finding | 4 | 5 | 32 | 5 | 7 | 53 |
+| int_text_name_finding | 6 | 9 | 8 | 5 | 3 | 31 |
+| int_name_corrected_finding | 1 | 0 | 0 | 0 | 0 | 1 |
+| Total | 60 | 147 | 54 | 193 | 35 | 489 |
+
+The block and total row counts equal T6 (79) and T3 fix round 1 (205). `q_t8_2_seen_examples.sql` shows one finding of each
+check with its seen text. The decisions store holds 0 decisions and the hash list 0 hashes: no decision was invented.
+
+### Contract summary
+
+- A decision is one JSON line: decision_id (sha256 of the other fields joined by character 31), finding_id, check, cik,
+  kind, class, fix_ref, by, at, seen (copied from the last build by the script), evidence, reason.
+- Kinds: proposal (decides nothing), disposition (class and evidence required), fix_recorded (fix_ref required),
+  check_repair_request (not a disposition; does not close). An agent (`by agent:<run id>`) may only propose.
+- States: open, proposed, disposed (disposition, seen unchanged), reopened (disposition, seen changed), check_repair_requested,
+  fix_recorded (fix recorded, finding still produced), resolved (no longer produced: fixed, id_changed, not_produced, in
+  `ledger_orphan_decision`). The latest deciding decision by record order wins; a decision applies only to its own id.
+- Carry-forward: a disposition stays `disposed` on every build while the finding's seen text is unchanged.
+
+### Tests
+
+Error, ceiling 0 (structural): `unique` on `ledger_finding.finding_id` and `ledger_state.finding_id`;
+`ledger_finding_models_listed` (reads the graph; shown to fail with one entry removed, then restored);
+`ledger_decision_hash_recorded` (line not recorded, recorded hash without a line, content not matching its hash, duplicates;
+shown to fail with 2 rows on a tampered copy of the fixture store: one line edited, one hash removed);
+`ledger_decision_kind_class_valid`; `ledger_disposition_has_evidence`; `ledger_decision_fields_valid` (keys, by, agent
+proposes only, at, required fields, prefix, fix_ref); `ledger_seen_sorted_keys`; accepted values of state and reason_gone.
+Unit tests `ledger_state_cases` (open, proposed, disposed, reopened, check repair does not close, latest decides, fix still
+produced, a resolved fix; FALSE POSITIVES: a proposal with a class and matching numbers stays proposed, a finding with the
+same numbers as a disposed one but no decision of its own stays open) and `ledger_orphan_decision_cases` (fixed, id_changed
+with its candidate, not_produced; FALSE POSITIVES: a decision on a produced finding is not listed, equal numbers in another
+fund are no candidate). Pytest `test_ledger.py` (26): the hash equals DuckDB's, validation cases, append and verify,
+tampering found, lock, the command line, the real and fixture stores intact, committed lines kept, no other writer, every
+finding model file listed. No count ceiling was added: each finding model keeps its own ceilings.
+
+CI fixture: its own store, `ci/fixture/ledger/` (7 decisions, written by `make_fixture_store.py` through the record
+script's validation and append: the fixture needs a reopened and two orphan decisions, which the command line refuses by
+design). `ci_fixture_expected_ledger` states all 15 fixture finding ids: 1 proposed, 1 disposed, 1 reopened, 1
+check_repair_requested, 1 fix_recorded, 2 resolved (fixed; id_changed with its candidate), 8 open.
+
+### What this cannot show
+
+- Whether a recorded decision is right. The ledger records judgement; it does not make it. `disposed` means only that
+  someone allowed to decide said so on these numbers.
+- A tie of sums is consistency, not correctness; an open block finding says a sum did not tie, not which side is wrong.
+- A text finding is a group of positions; its seen holds the position count and one example, so a disposition reopens
+  when a quarter adds a position, and a change to a position other than the example with the count unchanged does not
+  reopen it.
+- A finding whose id changes (a reworded label) orphans its decisions; `id_changed` is matched on equal numbers only and
+  is not carried forward.
+- The hash list guards against edits a person makes without also rewriting the hash; someone who rewrites both a line
+  and its hash is caught only against the last commit (pytest), not between commits.
+- No page was read by a person for this task.
+
+Test lines (on the final tree): full build `PASS=1853 WARN=150 ERROR=0 TOTAL=2003` (from 1816 / 150 / 0 / 1966: 37 nodes,
+the two seeds, five models, their tests, the singular tests and two unit tests; no new warning); pytest 540 passed (514 + 26
+in `test_ledger.py`); CI fixture (new empty folder) build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8
+`PASS=110`, finding ids identical (2, 2, 2, 4, 3). HANDOFF: nothing yet (T12).
