@@ -816,7 +816,8 @@ has one row per finding of every finding model (listed once, in macro `ledger_fi
 model's name and `seen`, the numbers that define the finding. Decisions (proposal, disposition, fix_recorded,
 check_repair_request) are JSON lines in `ledger/decisions/`, written only by `ledger/record_decision.py`, which also
 records each line's hash in `ledger/decision_hashes.txt`; the build fails on a line added, deleted or edited by hand.
-`ledger_state` gives each finding its state (open, proposed, disposed, reopened when the numbers changed after a
-disposition, check_repair_requested, fix_recorded, resolved when no longer produced). An agent may only propose. The
+`ledger_state` gives each finding its state (open, proposed, disposed, reopened when the numbers changed after a disposition
+or a fix, check_repair_requested, fix_recorded, resolved when no longer produced with a known cause, not_produced when
+no cause is known). An agent may only propose, but `by` is self-declared (the harness must set it). The
 ledger does not drive sign-off and writes nothing to production; a recorded decision can be wrong. The store was empty at
 the end of T8.

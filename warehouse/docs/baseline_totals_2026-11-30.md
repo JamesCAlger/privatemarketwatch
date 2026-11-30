@@ -1741,3 +1741,28 @@ Test lines (on the final tree): full build `PASS=1853 WARN=150 ERROR=0 TOTAL=200
 the two seeds, five models, their tests, the singular tests and two unit tests; no new warning); pytest 540 passed (514 + 26
 in `test_ledger.py`); CI fixture (new empty folder) build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8
 `PASS=110`, finding ids identical (2, 2, 2, 4, 3). HANDOFF: nothing yet (T12).
+
+### Fix round 1 (review `task-8-review.md`, controller ruling 21)
+
+- OWNER QUESTION for the end of the slice (ruling 21, implementer ruling 3 kept, no code change): a text finding's seen
+  holds its position count. The 205 text findings (rate 62, class 58, class constraint 53, name 31, name corrected 1;
+  `q_t8_1_findings_by_check.sql`; the review estimated about 230) span every period, so each whose group gains a position
+  in a new quarter reopens and needs review again. The alternative (the example only) lets a decision silently cover
+  positions nobody reviewed. Both costs are real; the owner chooses.
+- Only writer: `record_decision.append()` takes the store and the hash list as required arguments (no default reaching the
+  real store); pytest `test_no_other_file_writes_the_store` now fails on any Python file under `warehouse/` that names
+  `record_decision` or the hash list, and any shell script that names the hash list, outside the record script, the CI
+  fixture generator, the CI runner and the test itself; `test_append_has_no_default_store`. Shown to fail on a scratch
+  script `scripts/totals/tmp_t8_guard_probe.py` (`from ledger import record_decision`), which was then removed and the test
+  passed again.
+- `by` is self-declared: stated in `ledger/README.md` and the script's help. The store records judgement, it does not
+  authenticate it; a T9 harness must fix `--by agent:<run id>` itself.
+- New state `not_produced` (not closed): a decision's finding is gone with no fix recorded and no equal-numbers finding.
+  `resolved` (closed) now means gone with a known cause (fixed, id_changed). A `fix_recorded` whose seen differs from the
+  finding's today is `reopened`, like a disposition. Unit cases `ledger_state_cases` f10 and g2. Today's states are
+  unchanged (489 open); the CI fixture's expected states are unchanged (its fix_recorded sees equal numbers, its two
+  orphans are fixed and id_changed).
+
+Test lines (fix round 1, final tree): full build `PASS=1853 WARN=150 ERROR=0 TOTAL=2003` (no new node; the unit cases
+grew); pytest 541 passed (one new: `test_append_has_no_default_store`); CI fixture (new empty folder) build
+`PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
