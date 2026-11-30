@@ -80,7 +80,12 @@ production says FUND): 466 positions; the page states fund_vehicle on 145 of the
 agrees on 0 before and 0 after: the roll-up gives equity in a fund vehicle EQUITY_COMMON or EQUITY_PREFERRED, never FUND, and the
 seed is not changed. exposure_type agrees on 2 before and 147 after.
 
-## The unsure list (20 lines)
+How the 497 above and the 466 here relate (added 2026-11-30, task C12): they are two counts of the same group, made differently, so they
+are not expected to be equal. 497 is the sum of `positions_differ` over the 17 sheet lines whose most common difference is "EQUITY_COMMON
+vs FUND": instrument and heading lines, and a position under two such lines counts twice. 466 counts each position once, and only
+positions whose equity cell text has a rule and where production says FUND. The gap of 31 was not split further.
+
+## The unsure list (22 lines; 20 until task C12)
 
 | Fund | Text | Positions | Mine | Other candidate |
 |---|---|---:|---|---|
@@ -89,6 +94,8 @@ seed is not changed. exposure_type agrees on 2 before and 147 after.
 | Ares | Series E-5 Convertible Shares | 9 | equity_unspecified, shares | preferred_equity |
 | Apollo | First Lien Secured Debt - Mortgage Loan (DD) | 5 | loan, first_lien, no type | type delayed_draw |
 | Apollo | Common Equity - Special Purpose Vehicles | 1 | common_equity, other, no issuer kind | issuer_kind fund_vehicle |
+| Apollo | heading AL GCX Fund VIII (a brand; added task C12) | 4 | states no class | issuer_kind fund_vehicle |
+| Apollo | heading AL NGPL Fund VIII (a brand; added task C12) | 2 | states no class | issuer_kind fund_vehicle |
 | BCRED | Subordinated Notes | 212 | type bond_or_note, under a structured heading only | debt_security, subordinated |
 | BCRED | Units | 37 | type units, under a structured heading only | equity_unspecified |
 | BCRED | Blocker Note | 14 | debt_security, bond_or_note | equity_unspecified |
@@ -101,6 +108,11 @@ Removed from the list by controller rulings: the BCRED "First Lien" and "Second 
 the lien), the industry headings naming funds or vehicles and Blue Owl "Joint ventures" (ruling 11: issuer kind, no category),
 "Vehicle Units" and "Additional Vehicle Units" (ruling 11: the text names a vehicle), Apollo "First Lien Secured Debt - Delayed
 Draw" and the Blue Owl revolving commitment headings (ruling 12).
+
+Added to the list in task C12 (2026-11-30, from the C3 re-review): the two Apollo brand headings that name a "Fund". They still state no
+class (no mapping changed); the flag only puts them in front of you, with the issuer kind as the other candidate. Their rule ids changed
+(the rule id hashes the whole rule, `unsure_other` included); their rule keys and every finding id did not (a states_no_class line gives
+no value, so no finding uses it).
 
 ## Choices I made that you may want to change
 

@@ -431,8 +431,8 @@ How to run the residue chain (from the repository root; the run folder is `text_
    then the write; header of the script) writes a rule into a wrapper only for a unit the owner names. Then
    `.\warehouse\load_readings.ps1` and a full build. The 2026-11-28 run accepted none.
 
-The hard constraints N1 to N3 have one test each, warn, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
-`int_text_name_constraint_n3`); the owner decides whether they block. The residue worklist is `int_text_name_worklist` together with
+The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
+`int_text_name_constraint_n3`). Since text slice C task C1 (owner, 2026-11-28) each is an error and blocks the build; before that they warned. The residue worklist is `int_text_name_worklist` together with
 `int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
 
 The CI fixture exercises the label models, the page models, the read, the held, withheld and finding
@@ -441,8 +441,26 @@ It does not build `cmp_name`, and it has no rate rule, so rate finding ids are n
 
 ## Class: category, lien, instrument type (text slice C)
 
-Tasks C2 and C3 (2026-11-29). Slice C reads three fields per position from what the filing prints and maps them to
-production's class fields. The global lists, the roll-up and the per-fund vocabulary (C2, C3) and the read (C4) exist.
+Text slice C (2026-11-29 to 2026-11-30; closed by task C12). Slice C reads the class of each position from what the filing
+prints: four fields, then maps them to production's six class fields. It changes no amount or rate (task C9 lists the class-dependent
+changes and applies none until the owner signs). State, rulings and open questions: `docs/HANDOFF.md`, section "State after text slice
+C". Counts: `docs/baseline_text_class_2026-11-29.md` (final section "Final counts of slice C"). Agreement between two printed sources,
+with the label, with production or with a correction is consistency, not correctness. No page was read by a person.
+
+**The fields and their value lists.** Each field takes only the values of a global seed, the same for every fund (a wrapper rule may
+use only these values; tests `class_text_rule_values`, `int_text_class_values_in_list`):
+
+| Field | Seed | Values |
+|---|---|---|
+| `category` | `seeds/class_category.csv` | loan, debt_security, debt_unspecified, structured_debt, structured_equity, structured_unspecified, preferred_equity, common_equity, equity_unspecified, warrant, fund_interest, derivative, cash, other |
+| `lien` | `seeds/class_lien.csv` | first_lien, first_lien_last_out, unitranche, second_lien, other_secured, secured_unspecified, unsecured, subordinated |
+| `instrument_type` | `seeds/class_type.csv` | term_loan, delayed_draw, revolver, bond_or_note, certificate, clo_tranche, shares, units, lp_or_llc_interest, warrant, other |
+| `issuer_kind` | (no seed) | fund_vehicle where a printed text names a fund, joint venture or vehicle as the issuer; empty otherwise (company is the default, applied only at the roll-up) |
+
+Each value has a plain definition and one printed example in its seed. `class_category.takes_lien` marks the categories that may carry
+a lien (the debt family only); `parent` marks the three unspecified categories as parents; `family` (debt, structured, equity, fund,
+derivative, cash, other) is what the constraints and the C9 rules read. Unitranche and first lien last out keep the printed value; only
+the roll-up folds them into First Lien. Empty means "the page does not state it", never a guess.
 
 - `seeds/class_category.csv`, `class_lien.csv`, `class_type.csv`: the only values the three fields may take, the same
   for every fund, each with a plain definition and one printed example. `takes_lien` marks the debt categories.
@@ -488,7 +506,19 @@ Tests (per-fund ceilings in `dbt_project.yml`, measured 0): `class_text_unmapped
 `class_text_screen_fund_ceiling`; error at 0: `class_text_rule_overlap`, `class_text_rule_values`,
 `class_text_rule_key_matches_printed`, `class_text_rule_fires_cases`; unit tests `int_class_text_coverage_cases`,
 `int_class_text_screen_cases`. Owner sheet: `docs/c3_class_vocabulary.csv` and `.md`. Counts: baseline section C3. A mapping row
-is a judgement from the printed text; agreement with production is consistency, not correctness.
+is a judgement from the printed text; agreement with production is consistency, not correctness. (Task C12: the column tests on
+`int_class_text_rule` were removed as duplicates of `class_text_rule_values`.)
+
+How to change a mapping (one text, one fund), from the repository root:
+
+1. Edit the row in `warehouse/scripts/text/class_vocabulary.csv` (empty field = not stated; `unsure_other` non-empty puts the line on
+   the owner's unsure list). Do not edit the wrapper copies by hand: they are hash-bound.
+2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\text\class_rules_to_wrappers.py --check` (from `warehouse/`: shows which
+   wrappers would change), then the same without `--check` (writes them, LF bytes, sorted).
+3. `.\warehouse\load_readings.ps1` (reloads the readings; the wrapper drift test fails until this is done).
+4. `.\warehouse\dbt.ps1 build --threads 2` (a full build; 4 threads run out of memory). A changed mapping changes the rule's id and its
+   finding key (ruling 20), so finding ids that use it change once. Regenerate the owner sheet with `scripts/text/q_c3_6_owner_sheet.sql`
+   through `scripts/text/l8_export_list.py` (header of the query).
 
 **The read (task C4, controller rulings 15 to 22).** One definition, macro `class_text_read` (`macros/class_text_read.sql`), reads
 each published position from four sources apart: the cell (the page instrument text through the fund's instrument_text rules; a
@@ -551,6 +581,67 @@ two printed sources agree and production differs, not that production is wrong. 
 `baseline_cmp_class_above` error, `_moved` warn); `not_yet_explained` rows listed in `docs/c11_not_yet_explained.csv`, `old_wrong` rows in
 `docs/c11_old_wrong.csv`. Nothing reads `cmp_class` (pytest `test_cmp_class.py`); it is not built in CI, its unit test runs there. Counts and the
 cause-to-owner-choice map: baseline section C11. Agreement with production is consistency, not correctness.
+
+**Statuses of a read field** (`int_text_class_read.status`, and `category_status`, `lien_status`, `instrument_type_status` on
+`int_class_position`):
+
+| Status | Meaning | Grade |
+|---|---|---|
+| `agree` | cell and heading state the same value | checked |
+| `refined` | the heading states a parent (for example debt_unspecified) and the cell a child (loan); the child is published. Agreement at the family level only | untested |
+| `differ` | cell and heading state values outside one family; the leading source's value is published (heading for category and lien, cell for type) and the other is held | untested |
+| `one_source` | one page source states the field (most positions: Ares and Apollo print class in the cell only, BCRED and HPS mostly in a heading only) | untested |
+| `label_only` | no page source states it; the label's value is published because it does not contradict the page's category (ruling 16) | untested |
+| `no_value` | nothing states it (for example the type of a heading-only position) | - |
+| `not_compared` | lien only: the category takes no lien, or there is no category | - |
+
+`checked` means only that two texts the same filer typed agree. Held values (`int_text_class_held.constraint_name`):
+`cell_differs_from_heading`, `heading_conflict`, `superseded_section_heading` (page layout: an earlier section heading kept above the one
+that replaced it; it gives no field), `lien_without_debt`, `label_differs`, `label_contradicts_page`, `cash_text_differs`. One finding per
+fund, constraint and rule pair (`int_text_class_finding`).
+
+**Which side each model is on** (pytest `pytests/test_text_models_no_production.py`, list `FORBIDDEN` and the `int_text_` prefix; the
+label-side pytest `test_label_side_reads_the_page_only_where_a_ruling_allows` is slice L's):
+- Read side (no path to production, to `cmp_` models or to the correction step): every `int_text_class_*` model (`_source`, `_read`,
+  `_held`, `_finding`, `_agreement`, `_freshness`, `_constraint`, `_constraint_finding`), and the vocabulary models `int_class_text_rule`,
+  `int_class_text_coverage`, `int_class_text_screen`, `int_class_text_conditional_unfired`. `int_class_rollup` and
+  `int_class_rollup_resolved` read seeds only.
+- Corrected side (after the correction step; read models may not read them): `int_class_corrected_page`,
+  `int_class_corrected_heading_rule`, `int_class_read_basis`, `int_correction_class`, `int_class_position_read`, `int_class_position`,
+  `int_class_corrected`, `int_class_value_candidate`, `int_field_classed`.
+- `cmp_`: `cmp_class` (production's values; nothing outside `cmp_*` reads it, pytest `test_cmp_class.py`; not built in CI).
+
+**Filtering the constraint reasons.** `int_text_class_constraint.reason` carries the suffix `; label_only` where the position's category
+came from the label fallback, on pass rows too (for example `no_terms; label_only`). Filter with `reason like 'no_terms%'`, not
+`reason = 'no_terms'`, or a label-only row is missed.
+
+**Owner files** (in `docs/`): `c2_value_lists.md` (the lists, the roll-up and 16 choices); `c3_class_vocabulary.csv` and `.md` (every
+mapping line, production beside it, the unsure lines); `c4_class_differ.csv`, `c4_class_heading_conflicts.csv`,
+`c4_class_label_differs.csv`, `c4_class_superseded_sections.csv` (held values); `c5_class_freshness.csv`; `c8_class_constraint_failures.csv`;
+`c9_owner_sign_off.md` with `c9_r1_principal_on_equity.csv`, `c9_r2_pik_only.csv`, `c9_r3_preferred_dividend.csv`,
+`c9_r4_structured_equity.csv`, `c9_r1d_latest_rows.csv`, `c9_not_reached.csv`; `c10_class_corrections.md` with
+`c10_reproduced_class_corrections.csv` and `c10_applied_class_corrections.csv`; `c11_old_wrong.csv`, `c11_not_yet_explained.csv`,
+`c11_vocabulary_leads.csv`. Each is a list to read, not a statement that a value is wrong.
+
+**How to sign a C9 rule** (only on the owner's word, recorded in `docs/HANDOFF.md`):
+1. Read the rule's section of `docs/c9_owner_sign_off.md` (if signed, if not signed, what it rests on) and its list.
+2. Add one row to `seeds/class_value_rule_signed.csv`: `rule_key` (for example `R2a`; its twin `R2a_unsure_basis` is a separate key and
+   is NOT signed with it), `signed_by`, `signed_on`, `note`. A key that is not in `class_value_rule` fails the build.
+3. `.\warehouse\dbt.ps1 build --threads 2 --select class_value_rule_signed+` then a full build. `int_field_classed` now applies that key's
+   candidates (`applied` true, reason `candidate_signed`). Nothing reads `int_field_classed` yet: for a signed rule to change what
+   `cmp_amount`, `cmp_rate` and `cmp_row_set` see, they must be switched to read it (a separate, reviewed change).
+
+**How to run the comparison with production.** `.\warehouse\dbt.ps1 build --threads 2 --select cmp_class` (it needs `fact_observation`
+and `int_class_corrected` built). Read the rows with `scripts/text/q_c11_5_results.sql` (agreement per fund and field, strict and after
+set-aside) and `q_c11_6_causes.sql` (causes per fund), from `warehouse/` with `scripts/slice5/run_sql_db.py target/warehouse.duckdb
+<file> <rows>`. If a cause count changes, `baseline_cmp_class_above` (error) or `baseline_cmp_class_moved` (warn) says so; re-measure with
+`q_c11_8_ceiling_yaml.sql`, update var `cmp_class_max` with a reason, and keep `docs/c11_not_yet_explained.csv` equal to the
+not_yet_explained ceilings (pytest).
+
+**The stale table `int_text_class_position`.** A database built before task C4's fix round still holds the old position table under
+that name (dbt does not drop a renamed model's table). Nothing reads it; `scripts/text/q_c4f_3_position_old_new.sql` (a dated proof of
+the rename) is the only query that does and stops working once it is gone. To drop it, with no dbt process running, run one statement in
+DuckDB on `target/warehouse.duckdb`: `drop table if exists main.int_text_class_position;`. A new database never has it.
 
 ## Where this work lives (since 2026-11-23)
 
