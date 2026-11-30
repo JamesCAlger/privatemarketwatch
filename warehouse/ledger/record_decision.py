@@ -22,6 +22,15 @@ first (a store that fails verification is never appended to), then appends one J
 decisions/<YYYY-MM of at>.jsonl and its hash to decision_hashes.txt. decision_id is sha256 over the fields in FIELDS
 joined by the unit separator (chr 31), a missing field as the empty text; macro ledger_decision_hash computes the same in
 dbt. Nothing is ever edited: a changed mind is a new decision. ASCII output only.
+
+--by is SELF-DECLARED. The script checks its form, and that an agent:<run id> records only proposals, but it cannot
+tell who is calling: anyone who runs it can write --by owner. The store records judgement; it does not authenticate it.
+An agent harness (task T9) must fix --by to agent:<run id> itself and never let the agent choose it; a deterministic
+check's check:<name> likewise comes from the harness that runs the check, not from an argument a person types.
+
+append() takes the store folder and the hash list as required arguments (no defaults): the real store is reached only
+through main(). pytests/test_ledger.py fails when any other script imports this module, outside the CI fixture
+generator and the CI runner.
 """
 from __future__ import annotations
 
@@ -174,10 +183,11 @@ def line_text(decision: dict) -> str:
     return json.dumps(entry, sort_keys=True, ensure_ascii=True)
 
 
-def append(decision: dict, store: Path = STORE, hashes: Path = HASHES, kind_list: list[str] | None = None,
+def append(decision: dict, store: Path, hashes: Path, kind_list: list[str] | None = None,
            class_list: list[str] | None = None) -> dict:
     """Validate, verify the store, then append the line and its hash. Returns the line as written. Raises ValueError and
-    writes nothing when anything is wrong. One writer at a time (a lock file beside the hash list)."""
+    writes nothing when anything is wrong. One writer at a time (a lock file beside the hash list). store and hashes
+    have no default: the real store is written only through main()."""
     errs = validate(decision, kinds() if kind_list is None else kind_list, classes() if class_list is None else class_list)
     if errs:
         raise ValueError("nothing recorded: " + "; ".join(errs))
@@ -222,7 +232,9 @@ def main(argv=None) -> int:
     rec = sub.add_parser("record")
     rec.add_argument("--finding-id", required=True)
     rec.add_argument("--kind", required=True)
-    rec.add_argument("--by", required=True)
+    rec.add_argument("--by", required=True,
+                     help="owner, agent:<run id> or check:<name>. SELF-DECLARED, not authenticated: an agent harness must "
+                          "set it to agent:<run id> itself")
     rec.add_argument("--reason", required=True)
     rec.add_argument("--class", dest="cls")
     rec.add_argument("--evidence")

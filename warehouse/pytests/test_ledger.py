@@ -274,15 +274,48 @@ def test_committed_decisions_are_kept_unchanged():
                     assert line.rstrip("\r") in now
 
 
-def test_no_other_file_writes_the_store():
-    """Only the record script (and the fixture generator, on the fixture's folder) names the hash list in code."""
-    allowed = {WAREHOUSE / "ledger" / "record_decision.py", FIXTURE_LEDGER / "make_fixture_store.py",
-               Path(__file__).resolve(), WAREHOUSE / "ci" / "run_fixture_build.py"}
-    folders = ["ledger", "ci", "scripts", "readings_loader", "filed_parser", "pytests"]
-    for path in (p for folder in folders for p in (WAREHOUSE / folder).rglob("*.py")):
-        if path.resolve() in allowed:
+ALLOWED_WRITERS = {WAREHOUSE / "ledger" / "record_decision.py", FIXTURE_LEDGER / "make_fixture_store.py",
+                   Path(__file__).resolve(), WAREHOUSE / "ci" / "run_fixture_build.py"}
+SKIPPED_TOP = {".venv", "data", "target", "logs", "dbt_packages"}
+# A Python file that imports the record script's module (and so could call its append) or names the hash list. A shell
+# script may run the record script's command line (that goes through main()), but may not name the hash list.
+PY_WRITER = re.compile(r"\brecord_decision\b|decision_hashes")
+SHELL_WRITER = re.compile(r"decision_hashes")
+SHELL_SUFFIXES = {".ps1", ".sh", ".bat", ".cmd"}
+
+
+def writers_outside_the_allowlist(root=WAREHOUSE):
+    found = []
+    for top in sorted(root.iterdir()):
+        if top.name in SKIPPED_TOP or top.name.startswith("."):
             continue
-        assert "decision_hashes" not in path.read_text(encoding="utf-8", errors="replace"), path
+        paths = [top] if top.is_file() else top.rglob("*")
+        for path in paths:
+            if "__pycache__" in path.parts or not path.is_file() or path.resolve() in ALLOWED_WRITERS:
+                continue
+            if path.suffix == ".py":
+                pattern = PY_WRITER
+            elif path.suffix in SHELL_SUFFIXES:
+                pattern = SHELL_WRITER
+            else:
+                continue
+            if pattern.search(path.read_text(encoding="utf-8", errors="replace")):
+                found.append(path.relative_to(root).as_posix())
+    return found
+
+
+def test_no_other_file_writes_the_store():
+    """Only the record script's own command line writes the real store: no other script imports record_decision (so none
+    can call its append), names the hash list, or (shell) names the hash list. Allowed: the record script, the CI
+    fixture generator, the CI runner and this test. append() itself has no default store (test below)."""
+    assert writers_outside_the_allowlist() == []
+
+
+def test_append_has_no_default_store():
+    import inspect
+    params = inspect.signature(rd.append).parameters
+    assert params["store"].default is inspect.Parameter.empty
+    assert params["hashes"].default is inspect.Parameter.empty
 
 
 # -- every finding model is listed ---------------------------------------------------------------------------------

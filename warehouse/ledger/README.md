@@ -13,7 +13,7 @@ This file is the contract. An agent that proposes decisions works to it (task T9
 |---|---|
 | `ledger/decisions/<YYYY-MM>.jsonl` | The decisions store: one JSON line per decision, one file per month of the decision's date (`at`). Empty at the start (2026-11-30): no decision is invented. |
 | `ledger/decision_hashes.txt` | The recorded list of decision hashes, one per line, in the order decisions were recorded. |
-| `ledger/record_decision.py` | The record script: the only writer of the two above. |
+| `ledger/record_decision.py` | The record script: the only writer of the two above, through its command line. Its `append()` has no default store; a pytest fails when another script imports the module (allowed: the CI fixture generator and the CI runner). |
 | `models/ledger/` | `stg_ledger_decision_hash`, `stg_ledger_decision`, `ledger_finding`, `ledger_orphan_decision`, `ledger_state` |
 | `macros/ledger.sql` | The list of finding models (`ledger_finding_sources`), the seen object, the decision hash |
 | `seeds/ledger_decision_kind.csv`, `seeds/ledger_disposition_class.csv` | The closed lists of kinds and classes (the script reads them too) |
@@ -47,7 +47,10 @@ What `seen` holds per check (macro `ledger_finding_sources`):
 
 A text finding is a group of positions under one fund, constraint and rule pair. Its `seen` changes when a position joins
 or leaves the group, so a disposition on it reopens when a new quarter adds a position. That is deliberate: a decision
-made on 52 positions does not cover a 53rd nobody looked at.
+made on 52 positions does not cover a 53rd nobody looked at. The cost: the 205 text findings of 2026-11-30 (five models)
+span every period, so each one whose group gains a position in a new quarter reopens and needs review again. This choice
+is an OWNER QUESTION for the end of the totals slice (controller ruling 21); the alternative (the example only) would let
+a decision silently cover positions nobody reviewed.
 
 Adding a finding model is one entry in `ledger_finding_sources`. A test reads the project's graph and fails when a model
 named `*_finding` is not listed (`tests/ledger_finding_models_listed.sql`; also the pytest
@@ -85,7 +88,14 @@ The kinds:
   it clears only when the repaired check stops producing it (production's rule of 2026-11-04).
 
 Who may record what: an agent records proposals only. A person (`owner`) or a deterministic check (`check:<name>`) records
-dispositions, fixes and check repair requests. The tests fail the build on an agent's decision of another kind.
+dispositions, fixes and check repair requests. The script and the tests refuse a decision that DECLARES `agent:` and is
+not a proposal.
+
+**`by` is self-declared.** Nothing checks who is calling: anyone who runs the record script can write `--by owner`. The
+store records judgement; it does not authenticate it. So the rule "an agent only proposes" holds only if the agent cannot
+choose `by`: an agent harness (T9) must set `--by agent:<run id>` itself and never pass the agent's own choice through.
+Likewise a `check:<name>` identity comes from the harness that runs the check, not from an argument. The hash list
+guards against accidental edits, not forgery: the hash has no key.
 
 ## How a decision is recorded
 
@@ -128,10 +138,11 @@ finding id. A decision never applies to another finding id, even one with equal 
 | `open` | no decision | no |
 | `proposed` | only proposals | no |
 | `disposed` | the deciding decision is a disposition and its `seen` equals the finding's `seen` today | yes |
-| `reopened` | the deciding decision is a disposition and its `seen` differs: the numbers changed | no |
+| `reopened` | the deciding decision is a disposition or a fix and its `seen` differs: the numbers changed | no |
 | `check_repair_requested` | the deciding decision is a check repair request | no |
-| `fix_recorded` | the deciding decision is a fix and the finding is still produced | no |
-| `resolved` | no longer produced; listed in `ledger_orphan_decision` with `fixed` (a fix was recorded), `id_changed` (a finding of the same check and fund shows the same numbers under a new id) or `not_produced` (cause not known) | yes |
+| `fix_recorded` | the deciding decision is a fix and the finding is still produced with the numbers the fix saw | no |
+| `resolved` | no longer produced and a cause is known; listed in `ledger_orphan_decision` with `fixed` (a fix was recorded) or `id_changed` (a finding of the same check and fund shows the same numbers under a new id) | yes |
+| `not_produced` | no longer produced and no cause is known (no fix recorded, no equal-numbers finding; also a decision on an id no build produced); listed in `ledger_orphan_decision` with `not_produced`. Nobody recorded why it went, so it is not counted as closed | no |
 
 **Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
 and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the

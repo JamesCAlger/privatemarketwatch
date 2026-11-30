@@ -9,16 +9,20 @@
 --   open                    no decision
 --   proposed                only proposals
 --   disposed                the deciding decision is a disposition and its seen equals the finding's seen today
---   reopened                the deciding decision is a disposition and its seen differs: the numbers changed (owner
---                           answer 2). It needs a new decision.
+--   reopened                the deciding decision is a disposition or a fix_recorded and its seen differs: the numbers
+--                           changed (owner answer 2; a fix_recorded likewise since T8 fix round 1). Not closed; it
+--                           needs a new decision.
 --   check_repair_requested  the deciding decision is a check_repair_request: the check misfires. NOT closed; it clears
 --                           when the repaired check no longer produces the finding.
---   fix_recorded            the deciding decision is a fix_recorded and the finding is still produced: the fix has not
---                           taken effect in this build (or did not fix it). Not closed.
---   resolved                the finding is no longer produced and a decision names it (ledger_orphan_decision, with
---                           resolved_reason fixed, id_changed or not_produced)
--- closed is true for disposed and resolved only. A later proposal does not change a deciding decision's state; it is
--- counted in proposals.
+--   fix_recorded            the deciding decision is a fix_recorded and the finding is still produced with the numbers the
+--                           fix saw: the fix has not taken effect in this build (or did not fix it). Not closed.
+--   resolved                the finding is no longer produced, a decision names it and a cause is known
+--                           (ledger_orphan_decision, resolved_reason fixed or id_changed). Closed.
+--   not_produced            (T8 fix round 1) the finding is no longer produced, a decision names it and no cause is known
+--                           (no fix recorded, no finding of the same check and fund with equal numbers; also a decision on
+--                           an id no build produced). NOT closed: nobody recorded why it went.
+-- closed is true for disposed and resolved only (not for not_produced). A later proposal does not change a deciding
+-- decision's state; it is counted in proposals.
 with finding as (
     select * from {{ ref('ledger_finding') }}
 )
@@ -57,7 +61,7 @@ with finding as (
         , true as produced
         , case
             when d.kind = 'disposition' and d.seen = f.seen then 'disposed'
-            when d.kind = 'disposition' then 'reopened'
+            when d.kind in ('disposition', 'fix_recorded') and d.seen is distinct from f.seen then 'reopened'
             when d.kind = 'check_repair_request' then 'check_repair_requested'
             when d.kind = 'fix_recorded' then 'fix_recorded'
             when coalesce(p.proposals, 0) > 0 then 'proposed'
@@ -103,7 +107,7 @@ select
     , cast(null as varchar) as summary
     , cast(null as varchar) as seen
     , false as produced
-    , 'resolved' as state
+    , case when g.resolved_reason = 'not_produced' then 'not_produced' else 'resolved' end as state
     , g.resolved_reason
     , d.decision_id as deciding_decision_id
     , d.kind as deciding_kind
