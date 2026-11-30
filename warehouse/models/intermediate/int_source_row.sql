@@ -1,7 +1,12 @@
 -- Decides the role of every context of every parsed filing of the five funds (spec intermediate_spine.md 6.2): rules 0
--- to 9 in order, the first that fires decides, then the cross-check.
+-- to 9 in order (rule 10 is decided in rule 1's place), the first that fires decides, then the cross-check.
 --
 --   0-3  int_role_structure (superseded, not_schedule, comparative; unresolved where fair-value facts disagree)
+--   10   int_role_structure, in rule 1's place (totals slice T1): a context with no investment identifier member that
+--        carries the investment fair value at the period end, every dimension on an axis of seed aggregate_axis (or none)
+--        -> aggregate. The cross-check does not apply to it (controller ruling R0, 2026-11-30): without an identifier it
+--        can never reach rules 7 to 9, so a term fact on it (a fund-level rate, a principal subtotal) is not a sign of a
+--        position. cross_check_agrees is null on it, as on rules 0 to 3, and it names no concept rule.
 --   4-5  int_role_text      (label reads total, net assets, an affiliation heading, or the cash bucket) -> aggregate
 --   6    int_role_subtotal  (label starts other rows' labels and its fair value, and cost, equal their sum) -> aggregate
 --   7    int_role_scope     (a JV or entity member or label from the rule table) -> position, scope = that entity
@@ -88,7 +93,7 @@ select
     , cik
     , report_date
     , case
-        when role_rule <= 3 then structure_role
+        when role_rule <= 3 or role_rule = 10 then structure_role
         when role_rule in (4, 5, 6) and has_term_fact then 'unresolved'
         when role_rule in (4, 5, 6) then 'aggregate'
         when role_rule = 7 and scope_count > 1 then 'unresolved'
@@ -103,7 +108,7 @@ select
         when role_rule in (8, 9) then cash_rule_id
       end as rule_id
     , case
-        when role_rule <= 3 then structure_reason
+        when role_rule <= 3 or role_rule = 10 then structure_reason
         when role_rule in (4, 5) and has_term_fact then 'label pattern ' || pattern_id || ' reads as an aggregate but the row carries a term fact'
         when role_rule in (4, 5) then 'label pattern ' || pattern_id
         when role_rule = 6 and has_term_fact then 'sum of ' || child_count || ' rows below it, but the row carries a term fact'
@@ -127,7 +132,7 @@ select
     , case when role_rule = 7 and scope_count = 1 then scope when role_rule = 7 then scopes else 'fund' end as scope
     , coalesce(is_cash_row, false) as is_cash
     , case
-        when role_rule <= 3 then null
+        when role_rule <= 3 or role_rule = 10 then null
         when role_rule in (4, 5, 6) then not has_term_fact
         when role_rule = 7 and scope_count > 1 then null
         else has_term_fact or is_cash_row
@@ -151,8 +156,8 @@ select
     -- The fund concept rule a role was decided through: the fair value that let the row past
     -- rule 3, else the only term fact the cross-check read (on a row that reached rules 4 to 9).
     , case
-        when role_rule >= 4 and fair_value_source <> 'standard' then fair_value_source
-        when role_rule >= 4 and term_fact_source <> 'standard' then term_fact_source
+        when role_rule between 4 and 9 and fair_value_source <> 'standard' then fair_value_source
+        when role_rule between 4 and 9 and term_fact_source <> 'standard' then term_fact_source
       end as concept_rule_id
     , case when is_released then position_rule_id end as position_rule_id
 from released
