@@ -29,7 +29,8 @@
 -- line_item: the total row is a printed line, not a sum of rows: a cash bucket (label_kind cash, role rule 5), or a row
 --   whose label key a line_member rule in force names. It has no members.
 -- open_rule_id: the rule that opened the block (null: a general step or nothing). open_by: general:<close_by>,
--- rule:<layout>, or none.
+-- rule:<layout>, or none. general_by and general_open_row: the general step's opening, kept beside the rule's; where the
+-- rule finds no member, int_block_member falls back to it (fix round 1, controller ruling 17).
 with total as (
     select
         t.accession
@@ -243,6 +244,13 @@ select
         when t.close_by = 'fund_total' then -1
         when t.close_by in ('label_match', 'member_match') then cm.chain_start
       end as open_row
+    -- fix round 1 (controller ruling 17): the general step's opening, whether or not a rule opened the block.
+    -- int_block_member falls back to it where the block's rule finds no member.
+    , case when t.close_by in ('fund_total', 'label_match', 'member_match') then 'general:' || t.close_by end as general_by
+    , case
+        when t.close_by = 'fund_total' then -1
+        when t.close_by in ('label_match', 'member_match') then cm.chain_start
+      end as general_open_row
 from total t
 left join line_rule lr on lr.accession = t.accession and lr.row_index = t.row_index
 left join open_rule o on o.accession = t.accession and o.row_index = t.row_index

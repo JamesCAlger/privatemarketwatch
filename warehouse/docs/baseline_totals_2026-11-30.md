@@ -1186,9 +1186,10 @@ Holdout filings with no aggregate total row are not counted (Ares 14 of 15, Blue
 determined holdout blocks, 8,090 of 8,158 tie (99.2 pct). 1,582 holdout blocks have no membership (42 pct of Apollo's holdout
 blocks, 79 pct of HPS's). The seen Ares miss (2026-03-31) was not listed by the query (it lists holdout only).
 
-No membership (holdout only; part no_membership): Ares 6 unlabelled rows with no aggregate kind; BCRED 12 class totals no rule or
-step reaches, 6 affiliation and 1 class total the affiliation_in_class rules find no row for, 4 the label_heading rules find no
-heading for; Blue Owl 3 unlabelled and 4 labelled class rows; Apollo 869 unlabelled rows with no aggregate kind (the rule 4 and 6
+No membership (holdout only; part no_membership; as frozen): Ares 6 unlabelled rows with no aggregate kind; BCRED 12 class totals
+no rule or step reaches, 6 affiliation and 1 class total the affiliation_in_class rules find no row for, 4 the label_heading rules
+find no heading for (correction, fix round 1: 4 of these 11 were not "layout not described": a general step decides them and
+they tie, see "Fix round 1" below); Blue Owl 3 unlabelled and 4 labelled class rows; Apollo 869 unlabelled rows with no aggregate kind (the rule 4 and 6
 label and sum aggregates of 2023 to 2025, section 4); HPS 666 unlabelled industry subtotals (older HPS filings print unlabelled
 industry subtotals; no HPS rule describes them) and 11 affiliation totals the label_heading rules find no heading for. These are
 layouts the rules do not describe. Ceiling: `baseline_int_block_no_membership` per fund (var `block_no_membership_max`).
@@ -1242,3 +1243,64 @@ Test lines (records commit, all run): full build `PASS=1771 WARN=146 ERROR=0 TOT
 more, no new warning); pytest 514 passed (from 468: 46 in `test_block_layout_rules.py`); CI fixture (new
 empty folder) build `PASS=1312 WARN=6 ERROR=0 TOTAL=1318` (from 1277 / 6 / 0 / 1283), step 7 `PASS=133`, step 8 `PASS=87`, finding
 ids identical (2, 2, 2, 4). The fixture has no block_layout rule; its blocks run on the general steps only.
+
+### Fix round 1 (review `task-5-review.md`, controller ruling 17)
+
+1. Ruling 17, a model change decided AFTER the holdout run (the rules themselves are unchanged, still those frozen in
+   1e929fca): a block a fund rule opened whose rules find NO member falls back to the general step (`int_block_open` now keeps
+   `general_by` and `general_open_row` beside the rule's opening; `int_block_member` adds those positions with via `fallback`;
+   `int_block.membership_source` reads `general:<close_by>+fallback(rule:<layout>)`). A rule that finds members is never
+   overridden by the general step. Block by block against the frozen version (`q_t5_9_block_rows.sql`, written before and
+   after): 4 blocks changed, all BCRED holdout, all from no_membership to determined, all tie:
+   - 2022-09-30 row 1193, 2022-12-31 row 1262, 2023-03-31 row 1279: affiliation_in_class found no row, T4's label_match
+     decides (1 member each);
+   - 2023-06-30 row 1187: label_heading found no heading, T4's label_match decides (67 members).
+   The review counted 3 BCRED blocks (affiliation_in_class); the label_heading one is the fourth. The seen Ares miss
+   (2026-03-31 row 1523) does NOT change: its rule (first_column_row) finds 1 member, so it is not a fallback case; it differs
+   by -15,101 units (the T0 shared line, where an issuer subtotal shares its row with an industry total). T4's member_match
+   would tie it (below).
+
+   Acceptance table, both versions (`q_t5_acceptance.sql`). As frozen: the table above. With the fallback: identical except
+   BCRED holdout:
+
+   | Fund | Role | Blocks | Determined | Tie | Not tied | Line item | No membership |
+   |---|---|---:|---:|---:|---:|---:|---:|
+   | BCRED (as frozen) | holdout | 1,250 | 1,186 | 1,146 | 40 | 41 | 23 |
+   | BCRED (with fallback) | holdout | 1,250 | 1,190 | 1,150 | 40 | 41 | 19 |
+
+   All holdout with the fallback: 8,094 of 8,162 determined blocks tie (99.2 pct); 1,578 blocks with no membership. The 68
+   holdout misses are unchanged. Unit cases (`int_block_member_cases`): b15, a rule that finds no member, falls back to the
+   general opening; FALSE POSITIVES b13 and b10 (their rules find members) are not overridden; b16 (no general step) gets
+   nothing.
+
+2. Rule against general step (`q_t5_10_rule_vs_general.sql`, the reviewer's r2/r3 pattern with the continuation chain): blocks a
+   rule opened where a general step also applies, after the fallback. Both tie: Ares 237 (fitted 31, seen 15, holdout 191),
+   BCRED 49 (fitted 1, holdout 48; 4 of them the fallback blocks above), Blue Owl 511, Apollo 1,204, HPS 2. Rule ties, general
+   does not: Apollo 6 (fitted 2026-06-30 rows 346, 531 and 2026-09-30 row 1775, seen 2026-03-31 row 978, holdout 2025-09-30
+   rows 788 and 1310: issuer members that name another heading); BCRED 10 (holdout "Total Portfolio Investments, Cash and Cash
+   Equivalents" 2023-03-31 to 2025-06-30: the general step alone lacks the other cash line the line_member rule adds). General
+   ties, rule does not: Ares 1 (the seen 2026-03-31 row 1523 above). Neither ties: Ares 1, BCRED 2, Apollo 1 (holdout).
+
+3. The no-membership description above is corrected in place (4 BCRED blocks were decided by a general step). With the
+   fallback, BCRED's 19: 12 class totals no rule or step reaches, 4 affiliation_in_class totals (3 affiliation, 1 class) and 3
+   label_heading totals where neither the rule nor a general step finds a row.
+
+4. `baseline_int_block_no_membership` is a warning (`severity='warn', warn_if='>0'`): one row per fund with any block of no
+   membership, with its ceiling and `over_ceiling`, so the build's WARN count shows the 1,578 blocks while they remain. Ceilings
+   set to the measured values after the fallback (BCRED 23 -> 19; others unchanged). The test no longer fails the build above a
+   ceiling; `over_ceiling` marks a rise.
+
+5. `int_block_member` no longer dedupes: a member found twice for one block (two routes, or one position placed on two rows)
+   stays twice and fails `int_block_member_once` (error). Measured: 0 duplicates.
+
+6. Notes. The HPS `line_member` rule's key `cash` is generic: any HPS total row labelled "Cash" in any schedule becomes a
+   printed line; 3 rows today (2 fitted, 1 holdout). The acceptance sums are on the PRINTED basis: unpublished printed positions
+   (the JV schedules' positions) are members and counted, so a tie says the printed rows add up, not that the published rows
+   do. T6 must say which basis it reports.
+
+What this cannot show: the fallback was chosen after the holdout was seen, so its 4 ties are not holdout evidence for it. A tie
+is consistency, not correctness; no page was read by a person.
+
+Test lines (fix round 1, all run): full build `PASS=1770 WARN=147 ERROR=0 TOTAL=1917` (WARN +1: the no-membership warning;
+PASS -1 for the same test); pytest 514 passed; CI fixture (new empty folder) build `PASS=1312 WARN=6 ERROR=0 TOTAL=1318`, step 7
+`PASS=133`, step 8 `PASS=87`, finding ids identical (2, 2, 2, 4).

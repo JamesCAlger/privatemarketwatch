@@ -258,11 +258,13 @@ vars:
   # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
   class_text_unmapped_max: {}
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
-  # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings. Ares 6: unlabelled
-  # rows with no aggregate kind. BCRED 23: affiliation and class totals of older layouts. Blue Owl 7: class rows of 2023.
-  # Apollo 869: the label and sum aggregates of 2023 to 2025 (rules 4 and 6, no kind, so no rule selects them). HPS 677:
-  # 666 unlabelled industry subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count.
-  block_no_membership_max: {'0001287750': 6, '0001803498': 23, '0001812554': 7, '0001837532': 869, '0001838126': 677}
+  # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
+  # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate
+  # kind. BCRED 19: 12 class totals nothing reaches, 3 label_heading and 4 affiliation_in_class totals of older layouts
+  # where neither the rule nor a general step finds a row. Blue Owl 7: class rows of 2023. Apollo 869: the label and sum
+  # aggregates of 2023 to 2025 (rules 4 and 6, no kind, so no rule selects them). HPS 677: 666 unlabelled industry
+  # subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count; the test warns.
+  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 7, '0001837532': 869, '0001838126': 677}
   class_text_dead_max: {}
   class_text_screen_max: {}
   # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,

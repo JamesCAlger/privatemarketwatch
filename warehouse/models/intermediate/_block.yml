@@ -61,7 +61,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [open, affiliation, other_schedule, line]
+                values: [open, affiliation, other_schedule, line, fallback]
 
   - name: int_block
     description: >
@@ -205,20 +205,25 @@ unit_tests:
       "Total Investments - Affiliated" (fund 1 rule affiliation_in_class, level 1, affiliation "affiliated"): p2, whose
       level-1 heading is "First Lien - Affiliated"; not p1 ("First Lien - Non-Affiliated"). FALSE POSITIVE: filing B of
       fund 2, b20 (open -1, label key investments): r1 only; fund 1's other_schedule rule does not bring r2 of B's
-      schedule 2 under "Debt commitments".
+      schedule 2 under "Debt commitments". Fix round 1 (controller ruling 17): b15 "Total Investments - Controlled" (rule
+      r4, affiliation "controlled") finds no member, so it falls back to the general step's opening at 4: p1, p2, p3 (via
+      fallback). FALSE POSITIVES: b13 (its rule finds p2) and b10 (its rules find q1) also have a general opening at 4 and
+      are not overridden; b16 (a rule, no member, no general step) gets nothing.
     model: int_block_member
     given:
       - input: ref('int_block_open')
         format: sql
         rows: |
           select acc as accession, cik, '2026-03-31'::date as report_date, 1 as schedule_seq, ri as row_index,
-                 'c' || ri as context_id, 'k' || ri as block_key, lk as label_key, il as is_line_item, op as open_row
+                 'c' || ri as context_id, 'k' || ri as block_key, lk as label_key, il as is_line_item, op as open_row,
+                 orid as open_rule_id, gop as general_open_row
           from (values
-            ('A', '1', 7, 'firstlien', false, 4), ('A', '1', 9, 'investments', false, -1),
-            ('A', '1', 10, 'commitments', false, null), ('A', '1', 11, 'othercash', true, null),
-            ('A', '1', 12, 'cash', false, 10), ('A', '1', 13, 'investments-affiliated', false, null),
-            ('B', '2', 20, 'investments', false, -1)
-          ) t(acc, cik, ri, lk, il, op)
+            ('A', '1', 7, 'firstlien', false, 4, null, 4), ('A', '1', 9, 'investments', false, -1, null, -1),
+            ('A', '1', 10, 'commitments', false, null, 'rx', 4), ('A', '1', 11, 'othercash', true, null, null, null),
+            ('A', '1', 12, 'cash', false, 10, null, 10), ('A', '1', 13, 'investments-affiliated', false, null, 'r3', 4),
+            ('A', '1', 15, 'investments-controlled', false, null, 'r4', 4), ('A', '1', 16, 'nothing', false, null, 'ry', null),
+            ('B', '2', 20, 'investments', false, -1, null, -1)
+          ) t(acc, cik, ri, lk, il, op, orid, gop)
       - input: ref('int_block_layout_rule')
         format: sql
         rows: |
@@ -230,7 +235,8 @@ unit_tests:
           from (values
             ('r1', 'other_schedule', ['commitments', 'investments'], null, null, ['debtcommitments'], null),
             ('r2', 'line_member', ['cash'], null, null, null, 'othercash'),
-            ('r3', 'affiliation_in_class', ['investments-affiliated'], 1, ['affiliated'], null, null)
+            ('r3', 'affiliation_in_class', ['investments-affiliated'], 1, ['affiliated'], null, null),
+            ('r4', 'affiliation_in_class', ['investments-controlled'], 1, ['controlled'], null, null)
           ) t(rid, lay, lks, hl, aks, hks, llk)
       - input: ref('int_page_position')
         format: sql
@@ -272,4 +278,7 @@ unit_tests:
         - {accession: A, row_index: 10, member_context_id: q1, member_kind: position, via: other_schedule, is_published: true}
         - {accession: A, row_index: 12, member_context_id: c11, member_kind: line, via: line, is_published: null}
         - {accession: A, row_index: 13, member_context_id: p2, member_kind: position, via: affiliation, is_published: true}
+        - {accession: A, row_index: 15, member_context_id: p1, member_kind: position, via: fallback, is_published: true}
+        - {accession: A, row_index: 15, member_context_id: p2, member_kind: position, via: fallback, is_published: true}
+        - {accession: A, row_index: 15, member_context_id: p3, member_kind: position, via: fallback, is_published: false}
         - {accession: B, row_index: 20, member_context_id: r1, member_kind: position, via: open, is_published: true}

@@ -10,7 +10,8 @@
 --                  ("layout not described"), not one per block (owner answer 1)
 -- membership_source: what decided it: general:fund_total, general:label_match, general:member_match (the general steps),
 --   rule:<layout> (the fund's layout rule that opened the block, open_rule_id), plus '+rule:other_schedule' and
---   '+rule:line_member' where such a rule added members; 'none' when nothing applied.
+--   '+rule:line_member' where such a rule added members; 'none' when nothing applied. Fix round 1 (controller ruling 17):
+--   general:<close_by>+fallback(rule:<layout>) where the fund's rule found no member and the general step decided.
 -- level: the aggregate's level (int_aggregate: total, subtotal, cross_subtotal, unknown). block_key: int_aggregate's,
 -- without the accession.
 with member as (
@@ -21,7 +22,7 @@ with member as (
         , count(*) filter (where member_kind = 'line') as lines
         , bool_or(via = 'other_schedule') as has_other_schedule
         , bool_or(via = 'line') as has_line
-        , bool_or(via = 'affiliation') as has_affiliation
+        , bool_or(via = 'fallback') as has_fallback
     from {{ ref('int_block_member') }}
     group by 1, 2
 )
@@ -58,8 +59,9 @@ select
         when coalesce(m.members, 0) > 0 then 'determined'
         else 'no_membership'
       end as membership_status
-    , case when b.is_line_item then 'line_item' else
-        b.open_by
+    , case when b.is_line_item then 'line_item'
+        when coalesce(m.has_fallback, false) then b.general_by || '+fallback(' || b.open_by || ')'
+        else b.open_by
         || case when coalesce(m.has_other_schedule, false) then '+rule:other_schedule' else '' end
         || case when coalesce(m.has_line, false) then '+rule:line_member' else '' end
       end as membership_source

@@ -13,8 +13,11 @@
 --                       is the rule's line_label_key: a printed line (member_kind line), not a position
 -- A position is a printed position row after corrections, published or not (int_page_position one_row, and
 -- int_name_corrected_page_cell for a position a correction placed); is_published from int_row_corrected. Nested blocks
--- share members: a position belongs to every block that holds it. A member found twice for one block is kept once (via
--- the first of open, affiliation, other_schedule, line).
+-- share members: a position belongs to every block that holds it.
+--   via fallback        (fix round 1, controller ruling 17) a block a fund rule opened, whose rules find no member: the
+--                       positions between the general step's opening (int_block_open.general_open_row) and the total
+-- Fix round 1: no dedupe. A member found twice for one block (two routes, or one position placed on two rows) stays twice
+-- and fails test int_block_member_once.
 with blk as (
     select * from {{ ref('int_block_open') }} where not is_line_item
 )
@@ -86,11 +89,28 @@ with blk as (
         and l.row_index < r.row_index
 )
 
-, found as (
+, found_first as (
     select * from by_open
     union all select * from by_affiliation
     union all select * from by_other_schedule
     union all select * from by_line
+)
+
+, by_fallback as (
+    -- fix round 1 (controller ruling 17): a block a fund rule opened (open_rule_id) whose rules find no member falls back to
+    -- the general step's opening (general_open_row), if there is one
+    select b.accession, b.row_index, p.context_id, p.row_index, p.schedule_seq, 'position', 'fallback', 5
+    from blk b
+    join position p
+        on p.accession = b.accession and p.schedule_seq = b.schedule_seq
+        and p.row_index > b.general_open_row and p.row_index < b.row_index
+    where b.open_rule_id is not null and b.general_open_row is not null
+      and not exists (select 1 from found_first f where f.accession = b.accession and f.row_index = b.row_index)
+)
+
+, found as (
+    select * from found_first
+    union all select * from by_fallback
 )
 
 select
@@ -109,4 +129,3 @@ select
 from found f
 join blk b on b.accession = f.accession and b.row_index = f.row_index
 left join {{ ref('int_row_corrected') }} rc on rc.accession = f.accession and rc.context_id = f.context_id
-qualify row_number() over (partition by f.accession, f.row_index, f.context_id order by f.via_order, f.member_row_index) = 1
