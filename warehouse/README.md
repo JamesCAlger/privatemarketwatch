@@ -782,3 +782,14 @@ that belongs to a block. A layout rule never changes an amount. Edit the rules i
 `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\layout_rules_to_wrappers.py --check` and without `--check`,
 `.\warehouse\load_readings.ps1`, a full build. Every rule names the fitted filings it was written from (`fitted_from`); the
 holdout acceptance run is `scripts/totals/q_t5_acceptance.sql`. Counts in the baseline, section T5.
+
+Task T6 sums the blocks. `int_block_check` has one row per `int_block` row: the printed total (`filed_value`), the members'
+fair value after corrections (`our_sum`, on the PRINTED basis: unpublished printed positions count, shown in
+`members_unpublished` and `unpublished_sum`), the difference, the printing unit and the difference in units, a `status`
+(`ties` at exactly 0 units, `not_tied`, `no_membership`, `empty`, `line_item`) and, on misses, computed `hints`
+(`equals_one_member`, `equals_adjacent_row`, `neighbour_offsets`, `multiple_of_1000`, `rounding_1_2_units`, or `none`) with
+the rows they matched. `filing_role` comes from the holdout record (`stg_totals_holdout`). `int_block_finding` gives one
+finding per block that does not tie and one per fund and layout over the blocks with no membership; ids are md5 of fund,
+date, schedule, block key and label key (or fund and layout key), never the accession, and the CI fixture compares them
+across two builds. A tie is consistency, not correctness; nothing is corrected from a total. Counts, hints and the agreement
+with the fund-level check in the baseline, section T6.

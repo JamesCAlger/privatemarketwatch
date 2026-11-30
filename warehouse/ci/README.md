@@ -373,3 +373,13 @@ fact above positions ("Gamma Holdings", "Theta Group", "Cash and cash equivalent
 fund 1 gets a `states_no_class` heading rule for "Cash and cash equivalents" (a class screen word). Run in a new empty folder:
 build `PASS=1277 WARN=6 ERROR=0 TOTAL=1283`, step 7 `PASS=131`, step 8 `PASS=87`, finding ids identical (names 2, class 2,
 class constraints 2, total rows 4).
+
+Totals slice T6 (2026-11-30): block reconciliation. The fixture gains one context, c-46, an industry subtotal printed as
+"Total Healthcare" below the heading Healthcare and its three positions (30 + 20 + 10 = 60): a block that ties
+(`ci_fixture_expected_roles` and `ci_fixture_expected_total_rows` list it). The fixture already had a miss (c-5 "Total
+investments", -1,010) and blocks with no membership (c-6 and c-23, one layout; c-43, another). `tests/ci_fixture_expected_blocks.sql`
+states each block's status and difference and the three findings. The build also selects `stg_totals_holdout` (it reads the
+holdout record in `scripts/totals/`; no fixture filing is in it). Step 8 also compares the ids of `int_block_finding` across
+two builds. Run in a new empty folder: build `PASS=1337 WARN=6 ERROR=0 TOTAL=1343`, step 7 `PASS=135`, step 8 `PASS=110`
+(the second build now builds the block models and their parents), finding ids identical (names 2, class 2, class
+constraints 2, total rows 4, blocks 3).

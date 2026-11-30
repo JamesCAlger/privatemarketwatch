@@ -1304,3 +1304,143 @@ is consistency, not correctness; no page was read by a person.
 Test lines (fix round 1, all run): full build `PASS=1770 WARN=147 ERROR=0 TOTAL=1917` (WARN +1: the no-membership warning;
 PASS -1 for the same test); pytest 514 passed; CI fixture (new empty folder) build `PASS=1312 WARN=6 ERROR=0 TOTAL=1318`, step 7
 `PASS=133`, step 8 `PASS=87`, finding ids identical (2, 2, 2, 4).
+
+## T6: block reconciliation
+
+Built: model `int_block_check` (one row per `int_block` row: filed value, our sum, difference, printing unit, difference in
+printing units, status, hints), model `int_block_finding` (the findings, with stable ids), staging model
+`stg_totals_holdout` (the T0 holdout record, read from `scripts/totals/holdout_2026-11-30.csv` as a source, var
+`totals_holdout_file`; not a seed, because its accessions carry the funds' CIKs, which no file under `seeds/` may hold).
+Tolerance 0 printing units. Nothing is corrected from a total; no difference is plugged. Queries: `scripts/totals/q_t6_*.sql`,
+run on the T6 build of `target/warehouse.duckdb`.
+
+Basis: PRINTED. Members are `int_block_member`'s, after corrections: printed positions published or not (T5 ruling 1) and
+printed lines. An unpublished member counts its corrected fair value like a published one; `members_unpublished` and
+`unpublished_sum` show it. A position counts its fair value only when its status is normalised or corrected
+(`members_without_value` counts the others: 0 today). Sums are decimal(38, 10), exact. The published basis is T10's.
+
+Statuses: `ties` (difference exactly 0), `not_tied`, `no_membership` (nothing decided the block), `empty` (an opening was
+decided but no member carries a counted value; 0 today), `line_item` (a printed line, never tied or not tied). Printing
+unit as T5's acceptance query derives it.
+
+Hints (not_tied rows only; computed, never judged; `['none']` when none applies): `equals_one_member` (the difference
+equals one member's value, either sign, within less than one printing unit); `equals_adjacent_row` (equals the value of the
+nearest printed position row or the nearest printed total row above the block's first member or below the total, that is
+no member); `neighbour_offsets` (another not_tied block of the same level in the same schedule of the filing has the
+opposite difference); `multiple_of_1000` (a whole, non-zero multiple of 1,000 printing units); `rounding_1_2_units`
+(|difference| at most 2 units). `hint_rows` names what each hint matched.
+
+### Blocks by status, fund and filing role (`q_t6_4_status.sql`)
+
+| Fund | Role | Filings | Blocks | Determined | Ties | Not tied | Empty | Line item | No membership |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | fitted | 2 | 833 | 833 | 833 | 0 | 0 | 0 | 0 |
+| Ares | seen | 1 | 414 | 414 | 413 | 1 | 0 | 0 | 0 |
+| Ares | holdout | 14 | 4,888 | 4,882 | 4,876 | 6 | 0 | 0 | 6 |
+| BCRED | fitted | 2 | 212 | 206 | 206 | 0 | 0 | 6 | 0 |
+| BCRED | holdout | 14 | 1,250 | 1,190 | 1,150 | 40 | 0 | 41 | 19 |
+| Blue Owl | fitted | 2 | 153 | 153 | 153 | 0 | 0 | 0 | 0 |
+| Blue Owl | seen | 1 | 76 | 76 | 76 | 0 | 0 | 0 | 0 |
+| Blue Owl | holdout | 12 | 734 | 727 | 720 | 7 | 0 | 0 | 7 |
+| Apollo | fitted | 2 | 599 | 599 | 599 | 0 | 0 | 0 | 0 |
+| Apollo | seen | 1 | 283 | 283 | 283 | 0 | 0 | 0 | 0 |
+| Apollo | holdout | 12 | 2,053 | 1,184 | 1,169 | 15 | 0 | 0 | 869 |
+| HPS | fitted | 2 | 217 | 215 | 215 | 0 | 0 | 2 | 0 |
+| HPS | holdout | 12 | 857 | 179 | 179 | 0 | 0 | 1 | 677 |
+| All | | 77 | 12,569 | 10,941 | 10,872 | 69 | 0 | 50 | 1,578 |
+
+This reproduces T5's acceptance table after the fallback (section T5, "Fix round 1") cell for cell: the model's own sum
+(decimal) gives the same ties as the acceptance query's (double). Determined = ties + not tied + empty.
+
+### Hints on the 69 misses (`q_t6_4_status.sql` part hints; `q_t6_5_misses.sql` lists the rows)
+
+| Fund | Misses | equals_one_member | equals_adjacent_row | neighbour_offsets | multiple_of_1000 | rounding_1_2_units | none |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 7 | 2 | 0 | 0 | 0 | 2 | 5 |
+| BCRED | 40 | 1 | 0 | 28 | 0 | 35 | 4 |
+| Blue Owl | 7 | 3 | 1 | 0 | 0 | 0 | 4 |
+| Apollo | 15 | 0 | 0 | 13 | 0 | 15 | 0 |
+| HPS | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+A block may carry several hints. What they point at (rows as T5 listed them):
+- The 52 misses of 1 or 2 units all carry `rounding_1_2_units`. Among them `neighbour_offsets` (BCRED 28, Apollo 13) pairs
+  blocks of +1 and -1 unit in one schedule, and the 2 Ares `equals_one_member` (2023-03-31, -1 unit of 0.1M) match members
+  of 0.1M: at that size both are expected by chance. They are hints, not causes.
+- `equals_one_member` above 2 units: BCRED 2023-03-31 "Total Equity" (+3,155); Blue Owl 2023-03-31 and 2023-06-30
+  controlled equity totals (+79,273, +76,348); Blue Owl 2025-12-31 row 1570 (-51, which also equals the printed total row
+  1571 below it: the one `equals_adjacent_row`).
+- `none`: Ares 2024-12-31 row 1287 (+265, which T5 found equal to printed row 1283, a total row INSIDE the block, not next
+  to it, so no hint), Ares 2025-03-31 rows 1502 and 1945 and 2025-06-30 row 1993 (industry subtotals opened too far up), the
+  seen Ares 2026-03-31 row 1523 (-15,101, the shared line); BCRED's 4 affiliation totals (affiliation_in_class misses rows);
+  Blue Owl 2024-12-31 fund total (+9,837: unfunded commitments printed below the total, next section) and 2025-03-31 rows
+  668, 765, 813 (+12,008 each, which T5 found equal to printed row 667 inside the blocks). So 4 blocks whose difference
+  equals a printed row inside the block carry no hint: the hint looks next to the block only.
+
+### Findings (`q_t6_10_findings.sql`)
+
+| Fund | block_not_tied | layout_not_described (blocks under them) |
+|---|---:|---|
+| Ares | 7 | 1 (6): subtotal, no kind, sum, no label |
+| BCRED | 40 | 3 (19): cross_subtotal affiliation+class labelled (8); subtotal affiliation labelled (3); subtotal class labelled (8) |
+| Blue Owl | 7 | 2 (7): cross_subtotal affiliation+class unlabelled (3) and labelled (4) |
+| Apollo | 15 | 1 (869): subtotal, no kind, sum, no label (the 2023 to 2025 rule 4 and 6 aggregates) |
+| HPS | 0 | 3 (677): cross_subtotal class+industry unlabelled (617); affiliation+class+industry unlabelled (49); subtotal affiliation labelled (11) |
+| All | 69 | 10 (1,578) |
+
+79 findings, ids unique. Block finding id: md5('block' | cik | report_date | schedule_seq | block_key | label_key).
+(cik, report_date, schedule_seq, block_key) alone repeats on 20 printed rows (one aggregate context printed under two
+labels, for example a JV total and a class total; `q_t6_1_shape.sql` k2 against k1), so the label key is part of the id
+(`q_t6_6_id_parts.sql`: 12,569 blocks, 12,569 keys). Layout finding id: md5('layout' | cik | layout key), layout =
+(level, kinds, recognised_by, label_kind). No accession, row or count enters an id. One filing per fund and date today
+(`q_t6_1_shape.sql` k3 = 0).
+
+### Agreement with the fund check (`q_t6_7_fund_agreement.sql`, `q_t6_8_disagreement_rows.sql`, `q_t6_9_no_fund_total.sql`)
+
+Fund-total block: the block of the first schedule whose printed value equals the filed total investments (with two, the
+lower row). Fund check: `fact_fund_period.difference_to_filed_on_basis` within `reconcile_tolerance` (500,000 dollars). On
+this build `fact_fund_period`'s difference equals the warehouse's own corrected sum check at every date compared.
+
+77 fund-quarters with blocks: 59 agree (both tie), 5 disagree, 10 have no fund-total block, 3 have no fund check row
+(2026-09-30 of Ares, Blue Owl, Apollo: no filed total in `stg_fund_financials`; not tested). The 15 tested exceptions:
+
+| Fund | Date | Kind | Why (M) |
+|---|---|---|---|
+| Ares | 2023-03-31 | disagree | block -1 unit; one published position of 0.1M is printed at row 2858, below the total (row 1590), not a member |
+| BCRED | 2022-09-30, 2022-12-31 | disagree | block +2 and +1 units; the fund check ties within its 500,000 tolerance (difference 2,000 and 1,000) |
+| Blue Owl | 2024-12-31 | disagree | block +9,837 units; 220 published commitment positions printed below the total sum to -9.748M; the fund check is +89,000 |
+| Blue Owl | 2025-03-31 | disagree | block +12,008 units; 242 published commitment positions below the total sum to -12.008M; the fund check is 0 |
+| Ares | 2023-09-30 | no_fund_total_block | no printed total row equals the filed total |
+| Apollo | 2023-03-31 to 2025-03-31 (9) | no_fund_total_block | the printed grand total row's context is unresolved (T3 findings), so it is no block |
+
+None of the 5 disagreements is a block that ties where the fund check fails. Test `baseline_int_block_check_fund_agreement`
+(warn, ceilings per fund and kind at these counts).
+
+### Tests
+
+Errors, ceiling 0: `int_block_check_one_row_per_block`, `int_block_check_statuses_and_hints` (hint values in the list,
+`none` alone, hints only and always on not_tied, status agrees with its numbers), `int_block_finding_ids_stable`; generic
+not_null, accepted values of status, filing role and finding kind, unique finding id. Warn with ceilings (vars in
+`dbt_project.yml`): `baseline_int_block_not_tied` (block_not_tied_max: Ares 7, BCRED 40, Blue Owl 7, Apollo 15),
+`baseline_int_block_layout_not_described` (block_layout_findings_max: 1, 3, 2, 1, 3),
+`baseline_int_block_check_fund_agreement` (block_fund_agreement_max, the table above). Unit tests `int_block_check_cases`
+(a tie with an unpublished member; a miss equal to one member; a miss equal to the position printed below; two
+cross_subtotals offsetting; a multiple of 1,000 units; a 1-unit miss in a thousands filing, still not_tied; a line item;
+no membership; two empty cases; a tie with a printed line as member; FALSE POSITIVES: a twin total row gives no check row,
+an offsetting block in another filing gives no neighbour hint) and `int_block_finding_cases` (one finding per miss and per
+empty block, ids without the accession; two no_membership blocks of one layout in two filings give ONE finding; FALSE
+POSITIVES: a tie, a line item, another fund's block of the same layout key). CI fixture: new context c-46 "Total
+Healthcare" (30 + 20 + 10 = 60, a tie); the fixture already had a miss (c-5, -1,010) and two undescribed layouts (c-6 and
+c-23; c-43); `ci_fixture_expected_blocks` states each block and finding; step 8 compares the ids of `int_block_finding`
+across two builds (3 ids).
+
+### What this cannot show
+
+A tie shows the printed rows add up, not that any row is right. Offsetting errors inside one block tie. A row printed under
+the wrong heading inside a block that ties is not seen. A hint is arithmetic: it names a candidate row, not a cause, and the
+1 and 2 unit hints are at chance level. Blocks with no membership (1,578) are not checked at all; their layouts are
+findings. The fund-total agreement compares two checks with different bases and tolerances. No page was read by a person.
+
+Test lines (all run on the final tree): full build `PASS=1794 WARN=150 ERROR=0 TOTAL=1944` (from 1770 / 147 / 0 / 1917: 27
+nodes more; WARN +3, the three T6 warning tests, each at its ceiling); pytest 514 passed (unchanged); CI fixture (new empty
+folder) build `PASS=1337 WARN=6 ERROR=0 TOTAL=1343` (from 1312 / 6 / 0 / 1318), step 7 `PASS=135`, step 8 `PASS=110`,
+finding ids identical (2, 2, 2, 4, 3).
