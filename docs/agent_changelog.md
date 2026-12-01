@@ -16098,3 +16098,10 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: full build `PASS=1876 WARN=146 ERROR=0 TOTAL=2022`; `warehouse/pytests` 566 passed; CI fixture `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, ids identical across two builds.
 - Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed). Not done: narrowing the HPS `line_member` key `cash` (needs a dated rule version).
 - Limits: a tie is consistency, not correctness. No page was read by a person.
+
+## 2026-12-01 - warehouse/: totals slice, second review fixes (`final-review-2.md`)
+
+- Where: branch `warehouse-totals`, local commit, not pushed. Account: baseline section "Second review fixes"; HANDOFF owner items 1, 5, 7 and "Not done".
+- Code: `record_block_proposals.py` holds every agreeing proposal on a compacted bundle, any cause (dry run: 45 to record, 19 held, 0 refused; was 54 / 10). Nothing recorded. `parse_block_reply` refuses a repeated key; `reparse_block_raw.py --check` reports without writing: 7 of 7 saved raw replies parse the same before and after.
+- Records: correction of the previous entry: 6 seeded bundles hid the seeded row; the 2 with a large change were read right; the 4 misses are the compacted bundles of the two small changes (`q_tf_7_seeded_compact.sql`). Owner decisions 2026-12-01: macro fix confirmed; text findings keep reopening when their group gains a position; proposals recorded only after the ledger has a finding history.
+- Results: `warehouse/pytests` 568 passed (from 566). No dbt build (no model change).

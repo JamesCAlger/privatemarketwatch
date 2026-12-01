@@ -1876,7 +1876,7 @@ on the decisions above.
 | Hints on the 69 misses | rounding_1_2_units 52, neighbour_offsets 41, equals_row_in_block 10, equals_one_member 6, equals_adjacent_row 1, none 6 |
 | Findings in the ledger | 489, all open (block 79, total row 205, text rate 62, text class 58, class constraint 53, text name 31, name corrected 1); 0 decisions; the 205 total-row finding ids all changed on 2026-12-01 (schedule identity in place of the table ordinal; count unchanged) |
 | Seeded trial | 21 cases, 41 of 41 rows as expected |
-| Paid agent run | 4.04 USD; seeded cause right 31 of 40, row named 36 of 40, repeat 40 of 40; real: 64 agree (rounding 48, layout 15, cannot_tell 1); the 4 seeded misses are the 4 bundles that hid the seeded row's cells; 10 of the 48 rounding proposals sit on such bundles (unconfirmed); 40 bundles come from 20 cases (13 of 20 right on every bundle); repeat = fwd against rev, not a resample |
+| Paid agent run | 4.04 USD; seeded cause right 31 of 40, row named 36 of 40, repeat 40 of 40; real: 64 agree (rounding 48, layout 15, cannot_tell 1); 6 seeded bundles hid the seeded row's cells: the 2 with a large change (t7-11) were read right, the 4 misses are the 4 compacted bundles of the two small changes (`q_tf_7_seeded_compact.sql`; said before 2026-12-01: "the 4 seeded misses are the 4 bundles that hid the seeded row's cells"); 19 of the 64 agreeing real proposals sit on compacted bundles, 10 of them rounding (unconfirmed); 40 bundles come from 20 cases (13 of 20 right on every bundle); repeat = fwd against rev, not a resample |
 | T10 | 80 fund-dates; fund-total agreement 59 agree, 5 disagree; published row sum ties the filed total at every date with a filed total (said before 2026-12-01, cut off: "at every date with one") |
 | T11 | both tie 10,066; both miss 69; production-only miss 17 (all BCRED cash convention, 5,066M absolute); our-only 0; not comparable 789 |
 
@@ -1974,12 +1974,15 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
    `scripts/totals/record_block_proposals.py`, and hold the 10 `rounding` proposals made on bundles whose member rows were
    compacted (cells not shown). On that bundle shape the agent read 0 of 4 planted small value changes correctly (it said
    `rounding`); where the seeded row's cells were shown it read all 3 correctly. So those 10 are unconfirmed. The script
-   now holds them itself and refuses a line whose difference has changed since the bundle (dry run: 54 to record, 10 held,
-   0 refused). Note: of the 54, 45 sit on bundles that show every member row in full; 9 (row_missing_from_data 7,
-   row_in_wrong_block 1, cannot_tell 1) also sit on compacted bundles (`q_tf_3_compact_bundles.sql`). Or re-run the 10
+   now holds them itself and refuses a line whose difference has changed since the bundle. Since review 2 (2026-12-01,
+   important I1) it holds every agreeing line on a compacted bundle, whatever the cause: 19 (rounding 10,
+   row_missing_from_data 7, row_in_wrong_block 1, cannot_tell 1; `q_tf_3_compact_bundles.sql`). Dry run 2026-12-01: 45 to
+   record, 19 held, 0 refused. Said before (2026-12-01, first fix wave): "dry run: 54 to record, 10 held, 0 refused", the 9
+   non-rounding compacted lines recorded. Or re-run the 10
    with full rows: about 1.1 to 1.7 USD for 20 requests, an estimate (`q_tf_6_held_bundles.sql`; the exporter needs a
    switch to keep every row full). A proposal decides nothing. (Said before 2026-12-01: "Record them in the ledger as
-   proposals, yes or no", for all 64.)
+   proposals, yes or no", for all 64.) Owner decision 2026-12-01: proposals are recorded only after the ledger has a
+   finding history. Nothing is recorded yet.
 2. BCRED row c-6276: a money-market cash position ("Fidelity Investments Money Market Treasury Portfolio - Class I")
    printed inside the Verdelite JV schedule at 2025-09-30, published as the fund's (its context has no JV member). It makes
    40 findings (the JV's own totals become context_not_aggregate) and the schedule counts as the fund's. Possibly a JV
@@ -1991,14 +1994,18 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
    kind) and the older HPS layouts (677 blocks: unlabelled industry subtotals), each losing the filings it is written from
    as holdout; or leave them unchecked.
 5. Text-finding decisions reopen when the group gains a position (205 text findings; ruling 21), or the example only (a
-   decision would then cover positions nobody reviewed).
+   decision would then cover positions nobody reviewed). Owner decision 2026-12-01: text findings keep reopening when
+   their group gains a position.
 6. The two production defects in AGENTS.md (HPS about 6 pct over its filed total; BCRED dropping 11 positions) are not in
    the production build `cmp_row_set` reads: HPS's published sum equals its filed total at 2026-03-31, and BCRED has every
    published position this layer reads outside cash. The AGENTS.md line may be stale; the owner edits AGENTS.md, not an
    agent. (Production's data is the build `cmp_row_set` reads, not re-dated here.) Caveat (baseline T11): the HPS
    overshoot may have been on another basis, for example JV schedule rows, which this check does not test. "May be stale"
    is not "fixed".
-7. Ruling 22, the macro fix: every fund was treated as ex-cash since D16 (`e1df3d6f`). Fixed; no tie changed. Confirm.
+7. Ruling 22, the macro fix: every fund was treated as ex-cash since D16 (`e1df3d6f`). Fixed; no tie changed. Confirmed
+   by the owner 2026-12-01. It moved two numbers, not only labels (review 2 minor 7): Apollo 2023-03-31 and 2023-06-30
+   `difference_to_filed_on_basis` is now 2,000 and 1,000 (with cash), from 0 and -1,000 (inferred from the ex-cash
+   column), both inside the 500,000 tolerance.
 8. Push `warehouse-totals` and open the pull request into `dev`. Nothing is pushed.
 
 ### Not done
@@ -2018,6 +2025,16 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
   rule file but is not `-text` in `.gitattributes`; T12 marked only the layout rule file (the brief's scope).
 - The HPS `line_member` key `cash` is generic (any HPS total labelled "Cash" becomes a line). Narrow it to the JV schedule
   in the next dated rule version (review minor 11, 2026-12-01; not a small fix: a wrapper rule version and a reload).
+- Known limits from review 2 (2026-12-01), no code change:
+  - A check repair closes when the finding disappears; nothing names the repair that was made (no `fix_ref`), so an
+    upstream loss of rows that removes the finding closes it too.
+  - `check_repaired` wins over `id_changed` (`ledger_orphan_decision.sql`, `ledger_state.sql`): a check-repair finding whose
+    id merely changed is labelled `check_repaired`; the new id is open, so nothing is hidden, but the reason is wrong.
+  - The total-row finding id's ordinal fallback (`id_schedule_key`) is keyed per filing (accession) but the grouping is per
+    fund and report date, so an amendment of one date can split one finding into two ids. The schedule-identity steps are
+    copied from macro `block_check`, not shared, and can drift.
+  - The macro fix of ruling 22 moved two Apollo numbers (2023-03-31, 2023-06-30 `difference_to_filed_on_basis`) inside
+    tolerance, not only labels.
 
 ### Next
 

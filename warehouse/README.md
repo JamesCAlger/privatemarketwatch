@@ -469,9 +469,13 @@ fix (`scripts/text/block_proposal_contract.py`: causes `row_missing_from_data`, 
 4. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\record_block_proposals.py <run folder> [--dry-run]` records the real
    proposals where fwd and rev agree as ledger `proposal` decisions through the record script's validation. It fixes `by` to
    `agent:<run folder name>` itself (no `--by` option) and refuses any other kind. Run it only after the owner has seen the evaluation.
-   Since 2026-12-01 it refuses a line whose difference is not the finding's difference in the last build, and HOLDS an agreed
-   `rounding` line whose bundle compacted a member row (ruling 24): dry run on the T9 run, 54 to record, 10 held, 0 refused.
+   Since 2026-12-01 it refuses a line whose difference is not the finding's difference in the last build, and HOLDS every agreed
+   line whose bundle compacted a member row, whatever its cause (ruling 24, widened by review 2): dry run on the T9 run, 45 to
+   record, 19 held, 0 refused. Said before (2026-12-01, first fix wave): only `rounding` lines held, 54 to record, 10 held.
+   Owner decision 2026-12-01: proposals are recorded only after the ledger has a finding history; nothing is recorded yet.
    Counts and the dry-run estimate: baseline section "T9 part 1".
+   The reply parser refuses an object that repeats a key ("duplicate key"). `scripts/text/reparse_block_raw.py <run folder>
+   --check` re-parses the saved raw replies and reports whether each outcome is the saved one; it writes and renames nothing.
 
 The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
 `int_text_name_constraint_n3`). Since text slice C task C1 (owner, 2026-11-28) each is an error and blocks the build; before that they warned. The residue worklist is `int_text_name_worklist` together with

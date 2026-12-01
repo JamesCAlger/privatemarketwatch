@@ -1912,9 +1912,12 @@ of 10 (the 5 misses are the SOURCE block of each move, read as `row_missing_from
 missing; the target block was read as `row_in_wrong_block` every time). Confident and wrong: 10 replies, all the move
 source blocks.
 
-The four change misses (corrected 2026-12-01, ruling 24; `scripts/totals/q_tf_4_seeded_shown.sql`): they are the four
-bundles where the seeded row was compacted (no cells shown): `eafac8c690937857` (t7-14), `e233a7ce56720712`,
-`71cf0f6da4f3987a`, `2eaf3358796c506a` (t7-15), all enclosing blocks of the two seeded changes within 2 printing units.
+The four change misses (corrected 2026-12-01, ruling 24 and review 2 minor 1; `scripts/totals/q_tf_4_seeded_shown.sql`,
+`scripts/totals/q_tf_7_seeded_compact.sql`): 6 seeded bundles compacted the seeded row (no cells shown). The 2 of t7-11
+(`6daa334ca5e33e85`, `a6e65ca8a774cd08`), a 12,345.6-unit change, were read right in both orders. The 4 misses are the 4
+compacted bundles of the two small changes: `eafac8c690937857` (t7-14), `e233a7ce56720712`, `71cf0f6da4f3987a`,
+`2eaf3358796c506a` (t7-15), all enclosing blocks of the two seeded changes within 2 printing units. Said before 2026-12-01
+(second review): "they are the four bundles where the seeded row was compacted".
 In the three bundles of those two changes where the seeded row was shown with its cells (`53cdb6ed598c040f` and
 `9150734d42abbe30` of t7-14, `cfbc413faf067c88` of t7-15), both orders read it correctly as `value_wrong_other`. So a
 reader can tell a 1-unit value error from rounding when it sees the row's cells; the agent failed where the bundle hid
@@ -1940,8 +1943,10 @@ agreeing proposals, 19 were made on a bundle with at least one member row compac
 member row in full. Of the 48 `rounding` proposals, 10 sit on compacted bundles: on that shape the seeded accuracy for small
 changes was 0 of 4, so those 10 are UNCONFIRMED (the agent could not compare the members' values with their printed cells).
 The other 9 compacted ones: `row_missing_from_data` 7, `row_in_wrong_block` 1, `cannot_tell` 1. `record_block_proposals.py`
-now holds the 10 (`rounding` on a compacted bundle) and refuses a line whose difference is not the finding's difference in
-the last build; dry run on the build of 44987cb5: 54 to record, 10 held, 0 refused. Re-running the 10 with full rows
+now holds all 19 (any cause on a compacted bundle; review 2 important I1, 2026-12-01) and refuses a line whose difference
+is not the finding's difference in the last build; dry run 2026-12-01: 45 to record, 19 held, 0 refused. Said before
+(2026-12-01, first fix wave): it held only the 10 `rounding` lines, dry run 54 to record, 10 held, 0 refused. Nothing
+was measured for a claim other than rounding made on rows the agent saw without cells. Re-running the 10 with full rows
 (`scripts/totals/q_tf_6_held_bundles.sql`): they hold 32 to 1,031 members (4,160 in all; 3,887 compacted, 828 rows
 omitted). Estimated full size, from each bundle's average full row: 791,442 characters for the 10 (largest about 222,000).
 Two orders, 20 requests, about 1.58 million input characters: 1.0 to 1.5 USD input (characters / 3.2 and / 2.06, at 2 USD
@@ -2221,11 +2226,13 @@ Cost 4.04 USD for 218 requests (usage.csv at the cost_guard prices). Seeded set,
 (drop 5 of 5, duplicate 5 of 5, change 16 of 20, move 5 of 10), seeded row named 36 in each order, repeat agreement 40 of
 40. Real set, 69 findings: both orders agree on cause and fix on 64; of those rounding 48 (fix disposition_as_filed),
 row_in_wrong_block 8 and row_missing_from_data 7 (fix layout_rule), cannot_tell 1 (layout_rule). The evaluator's "64 of
-68" leaves out the unit with one invalid reply. Corrections (2026-12-01, rulings 24 and minor 4): the four change misses are the
-four bundles where the seeded row was compacted (0 of 4 on that shape); the three bundles of those small changes that showed
-the row's cells were read correctly. The 40 units come from 20 bundled cases (13 of 20 right on every bundle). Of the 48
-rounding proposals, 10 were made on compacted bundles and are unconfirmed (`q_tf_3_compact_bundles.sql`,
-`q_tf_4_seeded_shown.sql`). Repeat agreement is fwd against rev (option order reversed), not a resample.
+68" leaves out the unit with one invalid reply. Corrections (2026-12-01, rulings 24 and minor 4, review 2 minor 1): 6 seeded
+bundles compacted the seeded row; the 2 with a large change (t7-11) were read right; the four change misses are the 4
+compacted bundles of the two small changes (0 of 4 on that shape; `q_tf_7_seeded_compact.sql`); the three bundles of those
+small changes that showed the row's cells were read correctly. The 40 units come from 20 bundled cases (13 of 20 right on
+every bundle). Of the 64 agreeing real proposals, 19 were made on compacted bundles (rounding 10) and are unconfirmed
+(`q_tf_3_compact_bundles.sql`, `q_tf_4_seeded_shown.sql`). Repeat agreement is fwd against rev (option order reversed),
+not a resample.
 
 ### T10 and T11 (`q_t12_9_t10_t11.sql`)
 
@@ -2323,8 +2330,8 @@ What the sweep changed:
 - That the layout rules hold on future filings. The holdout tested them on older filings only, and the fallback of ruling
   17 was decided after the holdout was seen. The holdout is not unseen evidence for T4's general membership and
   section-closing steps: they were revised with holdout page layouts in view (ruling 23, 2026-12-01).
-- That the agent is right on real findings. It was measured on planted errors only; its real proposals are leads. Its 10
-  `rounding` proposals on compacted bundles are unconfirmed (0 of 4 planted small changes read right on that shape).
+- That the agent is right on real findings. It was measured on planted errors only; its real proposals are leads. Its 19
+  proposals on compacted bundles (10 `rounding`) are unconfirmed (0 of 4 planted small changes read right on that shape).
 - That a finding id survives a real re-filed quarter (shown on invented rows only).
 - How the whole chain reacts to a real extraction error: the seeded trial edits one block's membership or one value, so it
   proves the check stage only (review minor 3, 2026-12-01).
@@ -2341,11 +2348,14 @@ consistency, not correctness. No page was read by a person.
 - Ruling 23 (holdout, records only). The holdout rate is unseen evidence for the 27 layout rules only. Split by recorded
   membership source (`q_tf_5_holdout_split.sql`): layout rule 7,177 of 7,223 (99.36 pct), general step 917 of 939 (97.66
   pct), all 8,094 of 8,162. Written into T4, T5, the final counts, HANDOFF and README.
-- Ruling 24 (agent misses, records only, plus the recorder). The 4 seeded change misses are the 4 bundles that compacted
-  the seeded row; the 3 bundles of the same small changes that showed the row were read right (`q_tf_4_seeded_shown.sql`).
+- Ruling 24 (agent misses, records only, plus the recorder). The 4 seeded change misses are the 4 compacted bundles of
+  the two small changes; 6 seeded bundles compacted the seeded row and the 2 with a large change were read right
+  (`q_tf_7_seeded_compact.sql`, corrected 2026-12-01 after review 2; said before: "the 4 bundles that compacted the seeded
+  row"); the 3 bundles of the same small changes that showed the row were read right (`q_tf_4_seeded_shown.sql`).
   Real proposals: 64 agree, 19 on compacted bundles (rounding 10, row_missing_from_data 7, row_in_wrong_block 1,
-  cannot_tell 1), 45 on full bundles (`q_tf_3_compact_bundles.sql`). `record_block_proposals.py` holds the 10 compacted
-  `rounding` lines and refuses a changed difference (review minor 6): dry run 54 to record, 10 held, 0 refused. The 10
+  cannot_tell 1), 45 on full bundles (`q_tf_3_compact_bundles.sql`). `record_block_proposals.py` now holds all 19
+  compacted lines and refuses a changed difference (review minor 6): dry run 45 to record, 19 held, 0 refused (review 2,
+  2026-12-01; said before: holds the 10 compacted `rounding` lines, dry run 54 to record, 10 held, 0 refused). The 10
   held bundles: 4,160 members, an estimated full size of 791,442 characters (`q_tf_6_held_bundles.sql`). Seeded per case:
   13 of 20 cases right on every bundle.
 - Ruling 25 (check repair). `ledger_orphan_decision` gives reason `check_repaired` when the finding's deciding decision
@@ -2372,3 +2382,29 @@ Test lines (final tree): full build `PASS=1876 WARN=146 ERROR=0 TOTAL=2022` (fro
 What this cannot show: the holdout split is by recorded source only; a rule-decided block may lean on T4's closing. The
 held proposals are not shown wrong, only unconfirmed. A WARN now means a rise above a ceiling set at today's count; it
 does not say the count is right.
+
+## Second review fixes (2026-12-01, review `final-review-2.md`)
+
+No model changed, no dbt build. No page was read by a person.
+
+- Important I1. `record_block_proposals.py` holds every agreeing line on a compacted bundle, whatever its cause. Dry run on
+  `text_runs/2026-11-30_block_run1`: `lines 69, orders disagree 5, held (compact bundle) 19, recorded 45, already recorded 0,
+  refused 0 (dry run: nothing written)`. Held: rounding 10, row_missing_from_data 7, row_in_wrong_block 1, cannot_tell 1
+  (same split as `q_tf_3_compact_bundles.sql`). The recorder was not run for real; the ledger holds no proposal.
+- Minor 1 (records). 6 seeded bundles compacted the seeded row; the 2 of t7-11 (a 12,345.6-unit change) were read right;
+  the 4 misses are the 4 compacted bundles of the two small changes (`q_tf_7_seeded_compact.sql`, 6 rows).
+- Minor 6 (parser). `parse_block_reply` refuses an object that repeats a key ("duplicate key"), on both decode paths.
+  `reparse_block_raw.py --check` re-parses the saved raw replies and writes nothing. Before and after the change: raw
+  replies same 7, different 0 (6 accepted from raw, 1 still rejected). 211 replies accepted at send time were saved only as
+  the parsed object; their raw text was not kept, so they cannot be re-checked for a repeated key.
+- Minor 7 (records). The macro fix of ruling 22 moved two Apollo numbers (2023-03-31, 2023-06-30
+  `difference_to_filed_on_basis`, now 2,000 and 1,000) inside tolerance; no tie changed.
+- Minors 2, 3 and 5: recorded as known limits in HANDOFF "Not done", no code change.
+- Owner decisions 2026-12-01: the macro fix is confirmed; text findings keep reopening when their group gains a position;
+  proposals are recorded only after the ledger has a finding history.
+
+Test line: `warehouse/pytests` 568 passed (from 566: a parser test for duplicate keys and malformed objects, a test of
+`reparse_block_raw.py` on a temp folder; the recorder hold test was rewritten in place).
+
+What this cannot show: a held proposal is not shown wrong, only unconfirmed. The parser check covers the 7 replies whose raw
+text was kept, not the 211 saved as parsed objects.

@@ -17,6 +17,11 @@ Final fix wave (2026-12-01):
   member row compacted (no cells) is HELD, not recorded: on that bundle shape the agent read 0 of 4 planted small value
   changes correctly, so its `rounding` is unconfirmed. A re-run with full rows (a new run folder) is recorded normally. A
   line with no bundle file is refused.
+- review 2 important I1 (2026-12-01): the hold now applies to EVERY agreeing line whose bundle compacted a member row,
+  whatever its cause (before: `rounding` only). In run 2026-11-30_block_run1 that holds 19 (rounding 10,
+  row_missing_from_data 7, row_in_wrong_block 1, cannot_tell 1) and leaves 45 on full bundles. Nothing was measured for a
+  claim made on rows the agent saw without cells. Every agreeing line now needs its bundle file; one without it is refused.
+  Compaction is counted on member rows only; compacted total and neither rows do not hold a line.
 
 Not run in task T9 part 1: the controller runs it after the paid run and after the owner has seen the evaluation.
 
@@ -38,8 +43,7 @@ from ledger import record_decision as rd  # noqa: E402
 KIND = "proposal"
 # a proposal may carry the class it proposes (ledger/README.md); only disposition_as_filed maps to one of the three classes
 CLASS_OF_FIX = {"disposition_as_filed": "as_filed"}
-# agreed causes held when the bundle compacted a member row (ruling 24, 2026-12-01)
-HELD_ON_COMPACT = {"rounding"}
+# ruling 24 held only `rounding` on a compacted bundle; review 2 (2026-12-01) holds every cause on a compacted bundle
 
 
 def compact_member_rows(run, unit_key):
@@ -103,7 +107,7 @@ def record(run, store, hashes, lookup, dry_run=False, at=None):
             counts["not_agreeing"] += 1
             continue
         try:
-            if row.get("cause") in HELD_ON_COMPACT and compact_member_rows(run, row["unit_key"]) > 0:
+            if compact_member_rows(run, row["unit_key"]) > 0:
                 counts["held_compact"] += 1
                 print("HELD %s: cause %s on a bundle with compacted member rows" % (row.get("finding_id"), row.get("cause")))
                 continue
@@ -133,7 +137,7 @@ def main(argv=None):
     ap.add_argument("--at")
     args = ap.parse_args(argv)
     counts = record(args.run_folder, rd.STORE, rd.HASHES, lambda fid: rd.finding_from_db(fid, rd.DB), args.dry_run, args.at)
-    print("lines %(lines)d, orders disagree %(not_agreeing)d, held (rounding on a compact bundle) %(held_compact)d, recorded %(recorded)d, already recorded %(already)d, "
+    print("lines %(lines)d, orders disagree %(not_agreeing)d, held (compact bundle) %(held_compact)d, recorded %(recorded)d, already recorded %(already)d, "
           "refused %(refused)d" % counts + (" (dry run: nothing written)" if args.dry_run else ""))
     return 1 if counts["refused"] else 0
 

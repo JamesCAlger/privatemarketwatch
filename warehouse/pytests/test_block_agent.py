@@ -163,26 +163,78 @@ def test_valid_block_reply_accepts_good_replies():
 
 
 def test_valid_block_reply_rejects_bad_replies():
-    for bad in (dict(GOOD, cause="typo_in_filing"), dict(GOOD, fix_kind="plug"), dict(GOOD, confidence="certain"),
-                dict(GOOD, rows=[True]), dict(GOOD, rows=["12"]), dict(GOOD, rows=list(range(contract.MAX_ROWS + 1))),
-                dict(GOOD, reason="x" * (contract.MAX_REASON + 1)), dict(GOOD, extra=1)):
-        assert contract.valid_block_reply(bad) is not None, bad
+    for bad, why in ((dict(GOOD, cause="typo_in_filing"), "value of cause"), (dict(GOOD, fix_kind="plug"), "value of fix_kind"),
+                     (dict(GOOD, confidence="certain"), "confidence"), (dict(GOOD, rows=[True]), "rows"),
+                     (dict(GOOD, rows=["12"]), "rows"), (dict(GOOD, rows=list(range(contract.MAX_ROWS + 1))), "rows"),
+                     (dict(GOOD, reason="x" * (contract.MAX_REASON + 1)), "reason"),
+                     (dict(GOOD, extra=1), "keys differ from the schema")):
+        assert contract.valid_block_reply(bad) == why, bad
     missing = dict(GOOD)
     del missing["rows"]
-    assert contract.valid_block_reply(missing) is not None
-    assert contract.valid_block_reply([GOOD]) is not None
+    assert contract.valid_block_reply(missing) == "keys differ from the schema"
+    assert contract.valid_block_reply([GOOD]) == "keys differ from the schema"
 
 
 def test_two_objects_are_rejected_one_object_and_a_fenced_one_are_accepted():
     one = json.dumps(GOOD)
-    assert contract.parse_block_reply(one)[0] == GOOD
-    assert contract.parse_block_reply("```json\n" + one + "\n```")[0] == GOOD
-    assert contract.parse_block_reply(one + one)[0] is None
-    assert contract.parse_block_reply("no json")[0] is None
+    assert contract.parse_block_reply(one) == (GOOD, None)
+    assert contract.parse_block_reply("```json\n" + one + "\n```") == (GOOD, None)
+    assert contract.parse_block_reply(one + one) == (None, "two objects")
+    assert contract.parse_block_reply("no json") == (None, "not JSON")
     # pilot 2026-12-01: working text before one final object is accepted; text after it, or a second object, is not
-    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one)[0] == GOOD
-    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one + "\nmore text")[0] is None
-    assert contract.parse_block_reply("working\n" + one + "\n" + one)[0] is None
+    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one) == (GOOD, None)
+    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one + "\nmore text") == (None, "text after the last object")
+    assert contract.parse_block_reply("working\n" + one + "\n" + one) == (None, "two objects")
+
+
+def test_duplicate_key_and_malformed_final_object_are_rejected():
+    """Review 2 minor 6 (2026-12-01): a repeated key is refused on both paths (bare object, and working text then the object);
+    a final object that is malformed or cut off is refused as not JSON."""
+    dup = '{"cause": "rounding", "rows": [], "fix_kind": "none", "confidence": "low", "reason": "r", "cause": "cannot_tell"}'
+    assert contract.parse_block_reply(dup) == (None, "duplicate key")
+    assert contract.parse_block_reply("working first\n" + dup) == (None, "duplicate key")
+    assert contract.parse_block_reply("```json\n" + dup + "\n```") == (None, "duplicate key")
+    one = json.dumps(GOOD)
+    assert contract.parse_block_reply("working\n" + one[:-10]) == (None, "not JSON")  # truncated
+    assert contract.parse_block_reply("working\n" + one.replace('"rows": [12]', '"rows": [12,]')) == (None, "not JSON")
+    # FALSE POSITIVE: a key name inside a string value is not a repeated key
+    nested = dict(GOOD, reason='says "cause": twice')
+    assert contract.parse_block_reply("working\n" + json.dumps(nested)) == (nested, None)
+
+
+def _snapshot(folder):
+    return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+def test_reparse_block_raw_on_a_temporary_folder(tmp_path):
+    """Review 2 minor 6 (2026-12-01): reparse_block_raw.py on a temp run folder. --check writes nothing; the default mode writes
+    the accepted reply as .json, renames its raw file, leaves the rejected raw as it was, and touches nothing else. It runs as a
+    subprocess with the temp folder as working directory, so a stray relative write would land in tmp_path and be seen."""
+    run = tmp_path / "run"
+    proposals = run / "proposals"
+    proposals.mkdir(parents=True)
+    other = tmp_path / "other.txt"
+    other.write_text("untouched", encoding="utf-8")
+    (proposals / "u1_fwd.raw.txt").write_text("Row 12 prints 4,751.\n\n" + json.dumps(GOOD), encoding="utf-8")
+    (proposals / "u2_fwd.raw.txt").write_text("working\n" + json.dumps(GOOD) + "\n" + json.dumps(GOOD), encoding="utf-8")
+    script = str(TEXT / "reparse_block_raw.py")
+    before = _snapshot(tmp_path)
+    r = subprocess.run([sys.executable, script, str(run), "--check"], capture_output=True, text=True, cwd=tmp_path, timeout=120)
+    # the accepted-now reply was saved as rejected: --check reports it as different and changes nothing
+    assert r.returncode == 1 and "raw replies same 1, different 1" in r.stdout, r.stdout + r.stderr
+    assert _snapshot(tmp_path) == before
+    r = subprocess.run([sys.executable, script, str(run)], capture_output=True, text=True, cwd=tmp_path, timeout=120)
+    assert r.returncode == 0 and "accepted 1, still rejected 1" in r.stdout, r.stdout + r.stderr
+    after = _snapshot(tmp_path)
+    assert set(after) - set(before) == {os.path.join("run", "proposals", "u1_fwd.json"),
+                                        os.path.join("run", "proposals", "u1_fwd.raw.accepted.txt")}
+    assert set(before) - set(after) == {os.path.join("run", "proposals", "u1_fwd.raw.txt")}
+    assert json.loads(after[os.path.join("run", "proposals", "u1_fwd.json")]) == GOOD
+    for name in ("other.txt", os.path.join("run", "proposals", "u2_fwd.raw.txt")):
+        assert after[name] == before[name]
+    # after the rewrite, --check finds every saved reply the same
+    r = subprocess.run([sys.executable, script, str(run), "--check"], capture_output=True, text=True, cwd=tmp_path, timeout=120)
+    assert r.returncode == 0 and "raw replies same 2, different 0" in r.stdout, r.stdout + r.stderr
 
 
 def test_prompt_orders_reverse_the_options_and_carry_the_rules():
@@ -438,15 +490,15 @@ def test_recorder_refuses_other_kinds_disagreement_and_unknown_findings(tmp_path
     assert rbp.make_decision(dict(row, difference="-5000.00"), "run1", _lookup(row["finding_id"]))["kind"] == "proposal"
 
 
-def test_recorder_holds_rounding_on_compact_bundles(tmp_path):
-    """Final fix wave (ruling 24): an agreeing `rounding` line whose bundle compacted a member row is held, not recorded. A
-    `rounding` line on a full bundle and a line of another cause on a compact bundle are recorded (FALSE POSITIVES). A line
-    with no bundle file and a line whose difference changed are refused."""
+def test_recorder_holds_every_cause_on_compact_bundles(tmp_path):
+    """Ruling 24, widened by review 2 important I1 (2026-12-01): an agreeing line whose bundle compacted a member row is held,
+    not recorded, whatever its cause (`rounding` and `row_missing_from_data` here). A line of each of those causes on a full
+    bundle is recorded (FALSE POSITIVES). A line with no bundle file and a line whose difference changed are refused."""
     run = tmp_path / "2026-11-30_block_hold"
     run.mkdir()
     cols = ["unit_key", "finding_id", "difference", "agree", "cause", "fix_kind", "confidence", "rows", "fwd_reason"]
     lines = [("full", "rounding", "-5000"), ("compact", "rounding", "-5000"), ("other", "row_missing_from_data", "-5000"),
-             ("nobundle", "rounding", "-5000"), ("moved", "rounding", "-4000")]
+             ("otherfull", "row_missing_from_data", "-5000"), ("nobundle", "rounding", "-5000"), ("moved", "rounding", "-4000")]
     with open(run / "block_proposals.tsv", "w", encoding="utf-8", newline="") as f:
         f.write("\t".join(cols) + "\n")
         for uk, cause, diff in lines:
@@ -455,12 +507,13 @@ def test_recorder_holds_rounding_on_compact_bundles(tmp_path):
     _write_bundle(run, "full", compact=False)
     _write_bundle(run, "compact", compact=True)
     _write_bundle(run, "other", compact=True)
+    _write_bundle(run, "otherfull", compact=False)
     _write_bundle(run, "moved", compact=False)
     store, hashes = _tmp_store(tmp_path)
     counts = rbp.record(run, store, hashes, _lookup, at="2026-12-01")
-    assert counts == {"lines": 5, "not_agreeing": 0, "held_compact": 1, "recorded": 2, "already": 0, "refused": 2}
+    assert counts == {"lines": 6, "not_agreeing": 0, "held_compact": 2, "recorded": 2, "already": 0, "refused": 2}
     recorded = sorted(json.loads(l)["finding_id"] for p in store.glob("*.jsonl") for l in p.read_text(encoding="utf-8").splitlines())
-    assert recorded == ["int_block_finding:f_full", "int_block_finding:f_other"]
+    assert recorded == ["int_block_finding:f_full", "int_block_finding:f_otherfull"]
 
 
 def test_recorder_has_no_by_option():

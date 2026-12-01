@@ -110,18 +110,39 @@ def valid_block_reply(p):
     return None
 
 
+class DuplicateKey(ValueError):
+    pass
+
+
+def _no_duplicate_keys(pairs):
+    """object_pairs_hook: a JSON object that repeats a key is refused (2026-12-01, review 2 minor 6). Otherwise the last value
+    would win silently, a choice nobody made."""
+    obj = {}
+    for k, v in pairs:
+        if k in obj:
+            raise DuplicateKey("duplicate key %s" % k)
+        obj[k] = v
+    return obj
+
+
+DECODER = json.JSONDecoder(object_pairs_hook=_no_duplicate_keys)
+
+
 def parse_block_reply(text):
     """The reply text to one JSON object, or (None, why). Two objects (or any text other than one object) is rejected: the model
-    is asked for one object and nothing else, and the first of two would be a choice nobody made."""
+    is asked for one object and nothing else, and the first of two would be a choice nobody made. An object that repeats a key
+    is rejected ("duplicate key") on both paths."""
     s = (text or "").strip()
     if s.startswith("```"):  # a fenced block is tolerated: the fence lines only
         lines = s.splitlines()
         if len(lines) >= 2 and lines[-1].strip().startswith("```"):
             s = "\n".join(lines[1:-1]).strip()
     try:
-        obj, end = json.JSONDecoder().raw_decode(s)
+        obj, end = DECODER.raw_decode(s)
         if not s[end:].strip():
             return obj, None
+    except DuplicateKey:
+        return None, "duplicate key"
     except ValueError:
         pass
     # Pilot of 2026-12-01: the model writes its working first and the object last. Accepted only when the text ENDS with one
@@ -132,7 +153,9 @@ def parse_block_reply(text):
     if len(starts) > 1:
         return None, "two objects"
     try:
-        obj, end = json.JSONDecoder().raw_decode(s[starts[-1]:])
+        obj, end = DECODER.raw_decode(s[starts[-1]:])
+    except DuplicateKey:
+        return None, "duplicate key"
     except ValueError:
         return None, "not JSON"
     if s[starts[-1] + end:].strip().strip("`").strip():
