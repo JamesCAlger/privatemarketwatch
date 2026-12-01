@@ -1887,3 +1887,170 @@ evaluation (brief). Nothing here is a decision.
 
 What this cannot show: agreement with seeded answers measures the agent on errors we planted; a real proposal is a
 lead, not a verdict. The seeded hints sometimes point straight at the answer. No page was read by a person.
+
+## T10: published reconciliation numbers
+
+Built: `fact_fund_period` gains, at the same grain (one row per fund and report date), `filed_total`, `published_row_sum`,
+`published_row_difference`, `basis` (with_cash / ex_cash), `blocks`, `blocks_tied`, `blocks_not_tied`,
+`blocks_partial_or_empty`, `blocks_no_membership`, `blocks_line_item`, `fund_total_block_status`, `fund_total_agreement` and
+`reconciliation_note`. Rules in the model's header. Queries: `scripts/totals/q_t10_*.sql`, run on the T10 full build.
+
+Rulings (controller to confirm):
+1. `published_row_sum` is this layer's published positions after corrections (the sum check of slice 5, macro
+   `fund_period_sum_rows`, corrected=true), not production's `published_fair_value`, so that the row sum and the blocks
+   come from the same reading. The two sums give the same difference at every fund-date today (`q_t10_1_counts.sql`,
+   rowsum_differs_from_prod 0). Cost if wrong: one column to re-point at production's sum.
+2. `fund_total_agreement` compares the fund-total block with this layer's row-sum check, not production's (T6 used
+   production's). Same counts today (`q_t10_1_counts.sql`, disagree and disagree_prod_check equal). Cost if wrong: one
+   expression.
+3. `blocks_partial_or_empty` is added so the status columns add up to `blocks` (0 today).
+4. A fund-date with blocks and no mart row (2026-09-30 of Ares, Blue Owl, Apollo: production has not built it and the
+   financials file does not hold it) stays out of the mart, as the grain says; a warn test counts it.
+
+Defect fixed on the way: macro `filed_total_excludes_cash_declared` compared `declared_rule.cik = cik`; inside its
+subquery the unqualified `cik` bound to the rule table's own column, so the test was true for every fund once BCRED
+declared the rule (D16, e1df3d6f). Every fund-date was on the ex_cash basis (`q_t10_4_declared_binding.sql`: as compiled
+true for all five funds, qualified true for BCRED only). The rule's columns are now renamed inside the subquery. Effect
+(`q_t10_5_snapshot_before.sql`, before and after): Ares, Blue Owl and HPS move from ex_cash to with_cash with no change of
+difference (their cash rows are 0); Apollo keeps ex_cash at 11 of its 14 dates with rows, by the A04 evidence, and moves to
+with_cash at 2023-03-31 (difference 0 -> 2,000), 2023-06-30 (-1,000 -> 1,000) and 2024-03-31 (1,000 -> 1,000). No
+fund-date changes tie or not tie: the pinned sets `int_field_normalised_sum_not_tied_set` and
+`int_field_corrected_sum_not_tied_set` pass, the warn counts are unchanged (11 and 3), and the T6 agreement test still gives
+5 rows. Test `filed_total_excludes_cash_declared_binds` (error) checks the macro against a qualified test of the rule for
+every fund and date, and that some undeclared fund comes out false.
+
+### Counts per fund (`q_t10_1_counts.sql`)
+
+| Fund | Fund-dates | Blocks | Tied | Not tied | No membership | Line item | ex_cash | Fund-total block ties / not tied | Agree / disagree | Notes |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---|---|
+| Ares | 16 | 5,722 | 5,709 | 7 | 6 | 0 | 0 | 14 / 1 | 14 / 1 | no_fund_total_block 1 (2023-09-30) |
+| BCRED | 16 | 1,462 | 1,356 | 40 | 19 | 47 | 16 | 14 / 2 | 14 / 2 | none |
+| Blue Owl | 16 | 886 | 872 | 7 | 7 | 0 | 0 | 12 / 2 | 12 / 2 | 2022-09-30 and 2022-12-31: no_rows_read, no_blocks (and no_filed_total at 2022-09-30) |
+| Apollo | 16 | 2,636 | 1,752 | 15 | 869 | 0 | 11 | 5 / 0 | 5 / 0 | unresolved_total_row 9 (2023-03-31 to 2025-03-31); 2022-09-30 and 2022-12-31 as Blue Owl |
+| HPS | 16 | 1,074 | 394 | 0 | 677 | 3 | 0 | 14 / 0 | 14 / 0 | 2022-09-30 and 2022-12-31 as Blue Owl |
+
+Partial or empty: 0 everywhere. The block counts equal `int_block_check`'s at every fund-date of the mart (test
+`fact_fund_period_block_counts_agree`, error, 0 rows). 74 fund-dates of the mart have blocks; the 3 others with blocks are
+the 2026-09-30 dates above (`q_t10_0_dates.sql`). The agreement reproduces T6: disagree Ares 1, BCRED 2, Blue Owl 2;
+no_fund_total_block is T6's printed_total_differs_from_filed (Ares 1); unresolved_total_row Apollo 9. Every published row
+sum ties its filed total within `reconcile_tolerance` (rowsum_not_tied 0).
+
+### Tests
+
+Errors, ceiling 0: `fact_fund_period_block_counts_agree` (counts and fund-total block status recomputed from
+`int_block_check`), `fact_fund_period_grain_unchanged` (the set of fund-dates equals the grain's definition;
+`fact_fund_period_grain` already checks one row per key), `fact_fund_period_null_has_note` (every null has its reason;
+false-positive guard: a note never names a reason whose column is not null), `filed_total_excludes_cash_declared_binds`;
+accepted values of `basis`, `fund_total_block_status`, `fund_total_agreement`. Warn with ceilings:
+`baseline_fact_fund_period_blocks_outside` (var `fact_fund_period_blocks_outside_max`: Ares 1, Blue Owl 1, Apollo 1).
+
+### What this cannot show
+
+A tie of sums is consistency, not correctness. The row sum ties its filed total at every date with a filed total: the rows
+add up, which does not show any row is right. Blocks with no membership (1,578) are counted, not checked. The agreement
+column compares two checks with different bases and tolerances. No page was read by a person.
+
+## T11: production on the blocks
+
+Built: model `cmp_block` (comparison side only, read-only), one row per determined block of `int_block_check` (10,941):
+the printed total, this layer's sum, production's sum of the same members, both differences, members matched and not
+matched to a production row (with the `cmp_row_set` cause of the unmatched), matched members whose values differ,
+production rows printed inside the block's span that are no member, a status per side, the comparison and a computed
+`production_miss_cause`. Production's value per member is read through `cmp_row_set` (accession and context id); no new
+production source. Queries: `scripts/totals/q_t11_*.sql`. Production's data is the build `cmp_row_set` reads, given by the
+brief as the 2026-10-01 build (not re-checked here).
+
+Rulings (controller to confirm):
+1. A printed line member (a cash bucket printed inside a block; BCRED 20, HPS 3) counts its printed value on both sides:
+   production has no row for a printed line, and it is a printed figure, not a position. Cost if wrong: production would
+   miss on every block holding a line, for a reason that is not a production error.
+2. Production values are summed as decimal(38, 10) per value, as T6 does; tolerance 0 printing units. Matched members
+   differ in value nowhere (members_value_differs 0 in every fund), so no float residue appears.
+3. Not comparable: this layer's block partial or empty (0 today), or the fund-date in `cmp_excluded_quarter`. A member with
+   no production row makes production not_tied, not not_comparable: a row production lacks is what the check is for.
+4. Rows "in the span that are not members": the bridge tells where a production row is printed only through its own
+   context's visible fair-value fact in exactly one row. Production rows without such a placement are counted per filing
+   (`prod_rows_unplaced_in_filing`, `q_t11_7_span.sql`): Ares 3, BCRED 0, Blue Owl 1,955, Apollo 52, HPS 5 over all
+   filings, so for Blue Owl the span count sees little.
+
+### Blocks by comparison (`q_t11_5_ceiling.sql`, `q_t11_2_comparison.sql`)
+
+| Fund | Both tie | Production-only miss | Both miss | Our-only miss | Not comparable |
+|---|---:|---:|---:|---:|---:|
+| Ares | 5,709 | 0 | 7 (same_as_ours) | 0 | 413 (2026-09-30) |
+| BCRED | 1,339 | 17 | 40 (39 same_as_ours, 1 no_production_row) | 0 | 0 |
+| Blue Owl | 872 | 0 | 7 (same_as_ours) | 0 | 77 (2026-09-30) |
+| Apollo | 1,752 | 0 | 15 (same_as_ours) | 0 | 299 (2026-09-30) |
+| HPS | 394 | 0 | 0 | 0 | 0 |
+
+`cmp_excluded_quarter` (`q_t11_1b_excluded.sql`): 2026-09-30 of Ares, Blue Owl and Apollo (production has no rows for
+them); their blocks are not_comparable. Production's member values equal this layer's on every matched member
+(members_value_differs 0), and no production row this layer lacks is printed inside any block's span (`q_t11_7_span.sql`,
+production-only rows in span 0). BCRED has 32 blocks with production rows in their span that are not members (31
+cross_subtotals, 5,116 rows; one subtotal, 2 rows): the rows are on both sides and the affiliation sections interleave, so
+this is layout, not production.
+
+### Production-only misses (production does not tie, this layer does; `q_t11_3_production_only.sql`, `q_t11_6_mixed.sql`)
+
+All 17 are BCRED, in the "Total Cash and Cash Equivalents" block and the grand total "Total Portfolio Investments, Cash and
+Cash Equivalents". The members production has no row for are cash and money-market rows (`cmp_row_set` new_only, cause
+convention, detail cash_published_d7_seed_pattern): production does not carry this fund's cash rows (convention D7).
+
+| Date | Blocks (rows) | Production difference (USD) |
+|---|---|---:|
+| 2023-06-30 | grand total (1285) | -26,978,000 |
+| 2023-09-30 | grand total (1328) | -234,845,000 |
+| 2023-12-31 | grand total (1376) | -158,725,000 |
+| 2024-03-31 | grand total (1308) | -1,183,383,000 |
+| 2024-06-30 | grand total (1429) | -13,796,000 |
+| 2024-09-30 | grand total (1643) | -15,805,000 |
+| 2024-12-31 | grand total (1876) | -343,805,000 |
+| 2025-03-31 | grand total (1821) | -193,732,000 |
+| 2025-06-30 | grand total (1951) | -222,166,000 (cause mixed: 3 cash rows and one row of fair value 0, not_yet_explained) |
+| 2025-09-30 | cash total (2012), grand total (2013) | -249,017,000 each |
+| 2025-12-31 | cash total (2134), grand total (2135) | -418,778,000 each |
+| 2026-03-31 | cash total (2075), grand total (2076) | -653,729,000 each |
+| 2026-06-30 | cash total (2004), grand total (2005) | -14,844,000 each |
+
+Total absolute production-only difference: 5,065,971,000 USD over 17 blocks (the cash total and grand total count the same
+rows twice from 2025-09-30). Also BCRED 2022-09-30 grand total (row 1209): both miss, this layer by +2,000 (2 units),
+production by -51,516,000 (one cash row of 51,518,000 not in production). These are a convention difference (production
+leaves cash out), not production dropping positions.
+
+### The two production defects of AGENTS.md (`q_t11_8_defects.sql`)
+
+- HPS about 6 pct over its filed total at 2026-03-31: not present in the build compared. Production's published sum equals
+  the filed total (25,007,853,000, difference 0) and the fund-total block (row 1385) ties on both sides. Not localised,
+  because there is nothing to localise on the published basis. The defect may have been on another basis (with JV schedule
+  rows), which this check does not test.
+- BCRED dropping 11 real positions: not present against this layer. Outside cash rows, production has every published
+  position this layer reads at every BCRED date but one row of fair value 0 (2025-06-30); at 2026-03-31 none. The BCRED
+  fund-total block ties on both sides at 2026-03-31. Not localised. If both readings dropped the same 11 positions, the
+  blocks holding them would miss on both sides; BCRED's 39 shared misses are 1 or 2 units (35) and affiliation totals the
+  T9 run read as layout membership (4), and none is at 2026-03-31.
+
+### Tests
+
+Errors, ceiling 0: `cmp_block_one_row_per_block` (one row per determined block, no other row), unique and not null
+`block_id`, accepted values of `our_status`, `production_status`, `comparison`. Warn with ceilings:
+`baseline_cmp_block_production_only_miss` (var `cmp_block_production_only_miss_max`: BCRED no_production_row|convention 16,
+no_production_row|mixed 1; every other fund and cause 0). Unit test `cmp_block_cases` (both tie; a member production has
+no row for, cause convention; a production-only row inside the span counted; FALSE POSITIVES: a member printed in the span
+is not a non-member, a production row printed below every block is in no span, a no_membership block gives no row; values
+differ; both miss the same; a printed line counted on both sides; a partial block not comparable; our-only miss; an
+excluded quarter). Pytest `test_cmp_block_is_read_by_no_other_model` and `test_the_cmp_block_check_bites`
+(`pytests/test_text_models_no_production.py`).
+
+### What this cannot show
+
+A tie of sums is consistency, not correctness: two readings that agree can both be wrong. Where both sides miss, nothing
+here says which side is right. Only determined blocks are compared (10,941 of 12,569); blocks with no membership, most of
+Apollo's 2023 to 2025 blocks and HPS's holdout blocks, are not. Production rows with no single placed fair-value fact are
+outside every span. Production's data is one build; the excluded quarters re-enter when production is built with them.
+No page was read by a person.
+
+Test lines (T10 and T11, all run on the final tree): full build `PASS=1871 WARN=152 ERROR=0 TOTAL=2023` (from 1853 / 150 /
+0 / 2003: 20 nodes more; WARN +2, `baseline_fact_fund_period_blocks_outside` and `baseline_cmp_block_production_only_miss`,
+each at its ceiling); pytest 562 passed (2 added in T11; the brief's starting figure was 561); CI fixture (new empty folder)
+build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402` (unchanged: the new models read production or the marts and are not built
+there), step 7 `PASS=139` (unit test `cmp_block_cases`), step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).

@@ -834,6 +834,25 @@ touched (`tests/int_block_seeded_trial_real_untouched.sql`). Do not edit an expe
 fails is a finding about the check. The cases are the test set of the agent of task T9. The CI fixture runs its own four
 cases (`ci/fixture/totals_seeded_errors*.csv`). Cases, results and what the check cannot find in the baseline, section T7.
 
+Task T10 publishes the reconciliation numbers in `fact_fund_period` (grain unchanged, one row per fund and report date):
+`filed_total`, `published_row_sum` (this layer's published positions after corrections, on the basis; not production's
+`published_fair_value`), `published_row_difference`, `basis` (`with_cash` or `ex_cash`, the existing fund rule), the
+blocks of `int_block_check` at the date by status (`blocks`, `blocks_tied`, `blocks_not_tied`, `blocks_partial_or_empty`,
+`blocks_no_membership`, `blocks_line_item`), `fund_total_block_status` (the T6 fund-total block's status) and
+`fund_total_agreement` (agree or disagree with the row-sum check). Every null carries its reason in `reconciliation_note`
+(`no_filed_total`, `no_rows_read`, `no_blocks`, `no_fund_total_block`, `unresolved_total_row`, `candidates_differ`). The
+sums come from macro `fund_period_sum_rows` (the sum check's sums; `sum_not_tied_rows` keeps its not-tied rows). T10 also
+fixed macro `filed_total_excludes_cash_declared`: the caller's `cik` had bound to the rule table's own column, so every fund
+was treated as declaring the ex-cash basis; no tie changed (baseline, section T10).
+
+Task T11 lays production's fair values on the same blocks, comparison side only: `cmp_block` has one row per determined
+block with this layer's and production's sums of the same members (production's value per member through `cmp_row_set`,
+on accession and context id), both differences, the members production has no row for and their `cmp_row_set` cause,
+production rows printed inside the block's span that are no member, a status per side and a computed
+`production_miss_cause`. It reads production only through `cmp_row_set`; no model outside `cmp_` reads it
+(`pytests/test_text_models_no_production.py`). Nothing is written to production. Counts and the production-only misses in
+the baseline, section T11.
+
 ## Ledger
 
 Task T8 of the totals slice built the warehouse's own findings ledger; its contract is `ledger/README.md`. `ledger_finding`
