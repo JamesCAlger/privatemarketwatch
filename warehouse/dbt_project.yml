@@ -299,6 +299,11 @@ vars:
   block_fund_agreement_max: {'0001287750': {'disagree': 1, 'printed_total_differs_from_filed': 1},
                              '0001803498': {'disagree': 2}, '0001812554': {'disagree': 2},
                              '0001837532': {'unresolved_total_row': 9}}
+  # Totals slice T10 (2026-12-01), measured with scripts/totals/q_t10_0_dates.sql:
+  # fact_fund_period_blocks_outside_max (tests/baseline_fact_fund_period_blocks_outside.sql): fund-dates with blocks but no
+  #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
+  #   file does not hold. A missing key is 0.
+  fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
   class_text_dead_max: {}
   class_text_screen_max: {}
   # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,
