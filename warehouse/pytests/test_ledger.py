@@ -275,7 +275,11 @@ def test_committed_decisions_are_kept_unchanged():
 
 
 ALLOWED_WRITERS = {WAREHOUSE / "ledger" / "record_decision.py", FIXTURE_LEDGER / "make_fixture_store.py",
-                   Path(__file__).resolve(), WAREHOUSE / "ci" / "run_fixture_build.py"}
+                   Path(__file__).resolve(), WAREHOUSE / "ci" / "run_fixture_build.py",
+                   # totals slice T9: the block agent's recorder. It records proposals only (any other kind is refused), fixes by
+                   # to agent:<run id> itself (no --by option) and appends through record_decision's validation
+                   # (pytests/test_block_agent.py).
+                   WAREHOUSE / "scripts" / "totals" / "record_block_proposals.py"}
 SKIPPED_TOP = {".venv", "data", "target", "logs", "dbt_packages"}
 # A Python file that imports the record script's module (and so could call its append) or names the hash list. A shell
 # script may run the record script's command line (that goes through main()), but may not name the hash list.

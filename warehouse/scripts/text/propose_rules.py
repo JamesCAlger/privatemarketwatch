@@ -8,16 +8,24 @@ writes no code and fills in no rows, and nothing here accepts a rule.
 Kind class (text slice C task C7): the model reads one printed text of the class vocabulary and says what it states about category,
 lien, instrument type and issuer kind (class_proposal_contract.py). A CHECK ONLY: nothing it says is a value.
 
-Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--kind rate|name|class] [--model NAME] [--limit N] [--dry-run]
+Kind block (totals slice T9): the model reads one block of the schedule whose printed total does not equal the sum of its members and
+proposes a probable cause, the rows it relies on and the kind of fix (block_proposal_contract.py). It changes no data; a proposal is a
+lead. Same machinery as kind class (prompt caching on the system block, resume, cost stop); reply limit 2,000 tokens; default --max-usd
+20 (the owner's hard stop of 2026-11-30). Run the seeded set and the real set into the SAME out folder (the run folder): the unit keys
+differ, usage.csv is appended to, and the cost stop counts what the first set already cost.
+
+Usage: python propose_rules.py <bundle_dir> <out_dir> <env_file> [--kind rate|name|class|block] [--model NAME] [--limit N] [--dry-run]
                                [--max-usd USD] [--max-tokens N] [--workers N]
 Writes <out_dir>/proposals/<unit_key>_<order>.json, <out_dir>/usage.csv. ASCII progress output.
-Cost stop (every kind, cost_guard.py): --max-usd (default 4.50) is a ceiling on the running cost at 2 and 10 USD per million input and
-output tokens; kind class counts what an earlier usage.csv of the same out folder already cost. When it is reached no further request is
+Cost stop (every kind, cost_guard.py): --max-usd (default 4.50; kind block 20) is a ceiling on the running cost at 2 and 10 USD per
+million input and output tokens; kinds class and block count what an earlier usage.csv of the same out folder already cost. When it is reached no further request is
 sent, what was received is written, and the script exits 3 saying how many units were not sent.
-Kind class resume: a unit and order whose proposal file (or .raw.txt) already exists in <out_dir>/proposals is skipped, and usage.csv
-is appended to, so a pilot (--limit 20) is not paid twice. --max-tokens (class default 600) is the reply limit per request.
+Kind class and block resume: a unit and order whose proposal file (or .raw.txt) already exists in <out_dir>/proposals is skipped, and
+usage.csv is appended to, so a pilot (--limit 20) is not paid twice. --max-tokens (class and block default 2000) is the reply limit per
+request.
 --dry-run: sends NOTHING, needs neither the key nor the `anthropic` package; prints the requests it WOULD send (count, characters
-of each request, an estimate of input tokens) and stops.
+of each request, an estimate of input tokens) and stops. For kinds class and block it also prints an estimate with prompt caching (the
+system prompt read from the cache at the share the C7 run measured).
 Otherwise needs the `anthropic` package (a throwaway venv; not the warehouse venv). Paid: uses the API key in <env_file>.
 """
 import concurrent.futures as cf
@@ -70,17 +78,28 @@ if "--model" in sys.argv:
 DRY_RUN = "--dry-run" in sys.argv
 if "--effort" in sys.argv:
     EFFORT = sys.argv[sys.argv.index("--effort") + 1]
-if KIND not in ("rate", "name", "class"):
-    sys.exit("--kind is rate or name (or class, text slice C task C7)")
+if KIND not in ("rate", "name", "class", "block"):
+    sys.exit("--kind is rate or name (or class, text slice C task C7; or block, totals slice T9)")
 CLASS_MAX_TOKENS = 2000  # kind class: the reply is one small JSON object, but the model's thinking counts against the limit;
 # 600 risked cut-off replies. The cost stop, not this limit, bounds the spend.
 CLASS_DRY_OUT_TOKENS = 300  # the output a class reply is assumed to have, for the dry-run cost estimate only
+BLOCK_MAX_TOKENS = 2000  # kind block: one small JSON object plus the model's thinking (brief T9: about 2,000)
+BLOCK_DRY_OUT_TOKENS = 600  # assumed output of a block reply for the dry-run estimate: 4 x the C7 class run's measured mean (147);
+# the dry run also prints the worst case, every reply at the limit
+BLOCK_DEFAULT_MAX_USD = 20.0  # the owner's hard stop for the T9 run (go of 2026-11-30)
+# Measured on the C7 class run (scripts/totals/q_t9_3_c7_cache_ratio.sql, q_t9_8_c7_chars_per_token.sql): 912 of 918 requests read
+# the system prompt from the cache (6 wrote it), and its uncached input was 2.06 characters per token.
+C7_CACHE_READ_SHARE = 912 / 918
+C7_CHARS_PER_TOKEN = 2.06
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cost_guard import CostGuard, DEFAULT_MAX_USD, INPUT_USD_PER_MTOK, OUTPUT_USD_PER_MTOK, cost_usd, spent_in_usage_csv  # noqa: E402
 
-MAX_USD = float(sys.argv[sys.argv.index("--max-usd") + 1]) if "--max-usd" in sys.argv else DEFAULT_MAX_USD
+MAX_USD = float(sys.argv[sys.argv.index("--max-usd") + 1]) if "--max-usd" in sys.argv else (
+    BLOCK_DEFAULT_MAX_USD if KIND == "block" else DEFAULT_MAX_USD)
 if KIND == "class":
     MAX_TOKENS = int(sys.argv[sys.argv.index("--max-tokens") + 1]) if "--max-tokens" in sys.argv else CLASS_MAX_TOKENS
+elif KIND == "block":
+    MAX_TOKENS = int(sys.argv[sys.argv.index("--max-tokens") + 1]) if "--max-tokens" in sys.argv else BLOCK_MAX_TOKENS
 elif "--max-tokens" in sys.argv:
     MAX_TOKENS = int(sys.argv[sys.argv.index("--max-tokens") + 1])
 client = None
@@ -98,6 +117,7 @@ if not DRY_RUN:
 # dependency, so a test can import it.
 from name_proposal_contract import name_system_prompt, valid_name_reply  # noqa: E402
 from class_proposal_contract import class_system_prompt, parse_class_reply, valid_class_reply  # noqa: E402
+from block_proposal_contract import block_system_prompt, parse_block_reply, valid_block_reply  # noqa: E402
 
 
 def listing(d, order):
@@ -200,14 +220,15 @@ def call_name(path, order):
     return row
 
 
-def call_class(path, order):
+def call_class(path, order, make_system=class_system_prompt, parse=parse_class_reply, valid=valid_class_reply):
+    """Kind class; kind block uses the same call with its own contract (call_block)."""
     bundle = path.read_text(encoding="utf-8")
     t0 = time.time()
     row = {"unit_key": path.stem, "order": order, "in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "secs": 0.0, "stop": "", "ok": False}
     try:
         # the system prompt is the same for every unit of one order: cached (prompt caching), so it is paid in full once per order
         r = client.messages.create(model=MODEL, max_tokens=MAX_TOKENS,
-                                   system=[{"type": "text", "text": class_system_prompt(order), "cache_control": {"type": "ephemeral"}}],
+                                   system=[{"type": "text", "text": make_system(order), "cache_control": {"type": "ephemeral"}}],
                                    output_config={"effort": EFFORT},
                                    messages=[{"role": "user", "content": bundle}])
     except (anthropic.APIStatusError, anthropic.APIConnectionError) as e:
@@ -216,8 +237,8 @@ def call_class(path, order):
     text = "".join(b.text for b in r.content if b.type == "text")
     row.update({"in": r.usage.input_tokens, "out": r.usage.output_tokens, "cache_read": r.usage.cache_read_input_tokens or 0,
                 "cache_write": r.usage.cache_creation_input_tokens or 0, "secs": time.time() - t0, "stop": r.stop_reason})
-    parsed, why = parse_class_reply(text)
-    if parsed is None or valid_class_reply(parsed) is not None:
+    parsed, why = parse(text)
+    if parsed is None or valid(parsed) is not None:
         (out / "proposals" / f"{path.stem}_{order}.raw.txt").write_text(text, encoding="utf-8")
         return row
     (out / "proposals" / f"{path.stem}_{order}.json").write_text(json.dumps(parsed, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -225,38 +246,59 @@ def call_class(path, order):
     return row
 
 
+def call_block(path, order):
+    """Kind block (totals slice T9): the class machinery with the block contract."""
+    return call_class(path, order, block_system_prompt, parse_block_reply, valid_block_reply)
+
+
+RESUMING = KIND in ("class", "block")
 paths = sorted(p for p in bundle_dir.glob("*.json"))
 if limit:
     paths = paths[:limit]
 jobs = [(p, o) for p in paths for o in ("fwd", "rev")]
-if KIND == "class":  # resume: a unit and order already answered (or kept raw) is not paid twice
+if RESUMING:  # resume: a unit and order already answered (or kept raw) is not paid twice
     done = [(p, o) for p, o in jobs if (out / "proposals" / f"{p.stem}_{o}.json").exists() or (out / "proposals" / f"{p.stem}_{o}.raw.txt").exists()]
     jobs = [j for j in jobs if j not in done]
     print(f"resume: {len(done)} requests already have a file in {out / 'proposals'} and are skipped; {len(jobs)} to send")
 if DRY_RUN:
     # what WOULD be sent: nothing is sent, nothing is written
-    make_system = {"name": name_system_prompt, "class": class_system_prompt}.get(KIND, system_prompt)
-    sizes = []
+    make_system = {"name": name_system_prompt, "class": class_system_prompt, "block": block_system_prompt}.get(KIND, system_prompt)
+    sizes, sys_chars, bundle_chars = [], [], []
     for p, o in jobs:
-        n = len(make_system(o)) + len(p.read_text(encoding="utf-8"))
+        s, b = len(make_system(o)), len(p.read_text(encoding="utf-8"))
+        n = s + b
         sizes.append(n)
+        sys_chars.append(s)
+        bundle_chars.append(b)
         print(f"would send: kind {KIND} unit {p.stem} order {o} model {MODEL} chars {n}")
     if not jobs:
         print("DRY RUN: nothing to send")
         sys.exit(0)
     est = [round(n / 3.2) for n in sizes]
-    out_assumed = CLASS_DRY_OUT_TOKENS if KIND == "class" else MAX_TOKENS
+    out_assumed = {"class": CLASS_DRY_OUT_TOKENS, "block": BLOCK_DRY_OUT_TOKENS}.get(KIND, MAX_TOKENS)
     print(f"DRY RUN: {len(jobs)} requests ({len(paths)} bundles x 2 orders), nothing sent. input characters: min {min(sizes)} "
           f"max {max(sizes)} total {sum(sizes)}; estimated input tokens (characters / 3.2): min {min(est)} max {max(est)} total {sum(est)}; "
           f"output allowed per request: {MAX_TOKENS}")
     print(f"DRY RUN estimate: cost_usd {cost_usd(sum(est), out_assumed * len(jobs)):.2f} at {INPUT_USD_PER_MTOK:g} and "
           f"{OUTPUT_USD_PER_MTOK:g} USD per million input and output tokens, assuming {out_assumed} output tokens per request; "
           f"ceiling --max-usd {MAX_USD:g}")
+    if RESUMING:
+        # with prompt caching: the bundle is uncached input; the system prompt is read from the cache at the C7 run's measured share
+        # and written to it otherwise. Two token readings: characters / 3.2 (the line above) and the C7 run's measured 2.06.
+        for cpt in (3.2, C7_CHARS_PER_TOKEN):
+            t_bundle = sum(bundle_chars) / cpt
+            t_sys = sum(sys_chars) / cpt
+            t_read, t_write = t_sys * C7_CACHE_READ_SHARE, t_sys * (1 - C7_CACHE_READ_SHARE)
+            typical = cost_usd(t_bundle, out_assumed * len(jobs), t_read, t_write)
+            worst = cost_usd(t_bundle, MAX_TOKENS * len(jobs), t_read, t_write)
+            print(f"DRY RUN estimate with caching (characters per token {cpt:g}): uncached input tokens {round(t_bundle)}, "
+                  f"system tokens {round(t_sys)} ({C7_CACHE_READ_SHARE:.3f} read from the cache); cost_usd {typical:.2f} at "
+                  f"{out_assumed} output tokens per request, {worst:.2f} if every reply reaches the limit of {MAX_TOKENS}")
     sys.exit(0)
 (out / "proposals").mkdir(parents=True, exist_ok=True)
 usage_path = out / "usage.csv"
-guard = CostGuard(MAX_USD, spent_in_usage_csv(usage_path) if KIND == "class" else 0.0)
-call_one = {"rate": call, "name": call_name, "class": call_class}[KIND]
+guard = CostGuard(MAX_USD, spent_in_usage_csv(usage_path) if RESUMING else 0.0)
+call_one = {"rate": call, "name": call_name, "class": call_class, "block": call_block}[KIND]
 
 
 def guarded(j):
@@ -278,7 +320,7 @@ with cf.ThreadPoolExecutor(WORKERS) as ex:
 sent = [r for r in rows if r["stop"] != "not_sent"]
 not_sent = len(rows) - len(sent)
 if rows:
-    append = KIND == "class" and usage_path.exists()
+    append = RESUMING and usage_path.exists()
     with open(usage_path, "a" if append else "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         if not append:

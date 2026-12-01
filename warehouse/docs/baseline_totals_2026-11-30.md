@@ -1766,3 +1766,91 @@ in `test_ledger.py`); CI fixture (new empty folder) build `PASS=1396 WARN=6 ERRO
 Test lines (fix round 1, final tree): full build `PASS=1853 WARN=150 ERROR=0 TOTAL=2003` (no new node; the unit cases
 grew); pytest 541 passed (one new: `test_append_has_no_default_store`); CI fixture (new empty folder) build
 `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+## T9 part 1: the agent, before the run
+
+Built (no model call was made, no key was read): the block-remediation agent, kind `block` of the agent chain (README, section Names,
+paragraph "Kind block"). An LLM reads ONE block that does not tie and proposes a probable cause, the printed rows it relies on and a
+kind of fix. It changes no data. Files: `scripts/totals/export_block_bundles.py` (bundles, read-only on the warehouse),
+`scripts/text/block_proposal_contract.py` (prompt for orders fwd and rev, reply schema, `valid_block_reply`), `propose_rules.py
+--kind block` (prompt caching, cost stop default 20 USD, resume, `--limit`, `--dry-run`, model `claude-sonnet-5-5`, reply limit 2000),
+`scripts/text/evaluate_block_proposals.py` (also `evaluate_proposals.py --kind block`), `scripts/totals/record_block_proposals.py`
+(the ledger writer for this agent; NOT run). No model, seed or wrapper changed, so no dbt build was run. The database is the build
+of 386754bc, read-only.
+
+### Bundles (run folder `text_runs/2026-11-30_block_run1/`)
+
+| Set | Bundles | Characters min / median / max / total | With compact rows | Query |
+|---|---|---|---|---|
+| real | 69 | 1,560 / 3,462 / 79,580 / 792,398 | 22 | `q_t9_5_status.sql`, `q_t9_10_compact_counts.sql` |
+| seeded | 40 | 1,511 / 2,765 / 89,031 / 647,026 | 13 | `q_t9_6_seeded_row_visible.sql`, `q_t9_10_compact_counts.sql` |
+
+- Real: one bundle per `block_not_tied` finding of `int_block_finding` (69; the other 10 findings of that model are
+  `layout_not_described` and have no block sum). By level: cross_subtotal 38, subtotal 28, total 3 (`q_t9_1_spans.sql`; spans of 2 to
+  1,561 printed rows). 6 have hints `none`, 47 more than one hint.
+- Seeded: one bundle per not_tied block of each resolved T7 case (20 cases: drop 5 blocks, duplicate 5, change 20 (5 case blocks, 15 enclosing), move 10 (5 case blocks, 5 targets)), built
+  from the SEEDED membership and values, so the agent sees the error. The blind-spot case t7-21 still ties in its scenario: no finding,
+  no bundle, listed in the manifest as `seeded_not_bundled` (expected cannot_tell or no finding).
+- Self-check: for every bundle the sum of the counted member values equals the model's `our_sum` (real: `int_block_check`; seeded:
+  `int_block_seeded_trial`), and the member count matches. 0 mismatches. Two exports gave identical files.
+- Content: the block's numbers, the computed hints (context ids replaced by row indexes), whether a layout rule was needed (yes or no),
+  and the printed rows of the span plus 5 above and below in page order (row index, kind member / this_total / total / neither, cells as
+  printed, our fair value, times counted). No fund name, CIK, accession, context id, production value, expected answer or case kind
+  (pytest). Unit key: md5 of the finding id (real) or case id and block context id (seeded). `manifest.tsv` sits outside `bundles/`.
+- Deviation from the brief, for cost: a span of more than 60 rows keeps 15 full rows at each end, the total row and the rows a computed
+  hint names; the rows between are compact (index, kind, fair value, counted; no cells) and headings between are left out (3,684 rows
+  omitted in all). 35 of 109 bundles are compact.
+- Effect on the seeded set (`q_t9_6_seeded_row_visible.sql`): the seeded row is shown in all 40 bundles, with its printed cells in 34.
+  In 6 (enclosing blocks of the change cases t7-11, t7-14 and t7-15, which no hint points at) it is compact: the agent can see its fair
+  value but not compare it with the printed cells. Expect the agent to miss those; the evaluation lists them per unit.
+- Two seeded change cases are within 2 printing units (t7-14: -2 units, t7-15: +1 unit) and carry the hint `rounding_1_2_units`. The
+  expected cause stays `value_wrong_other`; a `rounding` answer there is wrong by the map but hard to tell apart. The evaluator shows these
+  as their own group (`change_within_2_units`), not excused.
+
+### Dry runs (nothing sent, no key, no package)
+
+| Set | Requests | Input characters | Input tokens (chars / 3.2) | USD no caching | USD with caching, typical | USD with caching, every reply at 2000 |
+|---|---|---|---|---|---|---|
+| seeded | 80 | 1,701,332 | 531,666 | 1.54 | 1.30 to 1.76 | 2.42 to 2.88 |
+| real | 138 | 2,287,354 | 714,798 | 2.26 | 1.84 to 2.41 | 3.78 to 4.34 |
+| both | 218 | 3,988,686 | 1,246,464 | 3.80 | 3.14 to 4.17 | 6.20 to 7.22 |
+
+- Prices: 2 and 10 USD per million input and output tokens, 0.10 cache read and 2.50 cache write (`cost_guard.py`).
+- Caching: the system prompt is read from the cache on 912 of 918 requests, as measured on the C7 class run (`q_t9_3_c7_cache_ratio.sql`;
+  6 requests wrote it). The range is two token readings: characters / 3.2 (the script's standing rule) and 2.06 characters per token, the
+  C7 run's measured uncached input (`q_t9_8_c7_chars_per_token.sql`). The block bundles are dense with digits, so the true figure may be
+  nearer the second.
+- Output: "typical" assumes 600 output tokens per request (4 times the C7 mean of 147; the block task needs more thought); the last
+  column is the worst case. Even the worst case (7.22 USD) is below the 10 USD aim and the 20 USD hard stop, so no cut is proposed.
+- Grep of the run folder, `scripts/text`, `scripts/totals` and the new test for `sk-ant`: no hit. For `ANTHROPIC_API_KEY=`: only the two
+  lines that parse an env file (`propose_rules.py`, `agent_stability/run_api.py`); no key value anywhere.
+
+### Ledger (not run)
+
+`record_block_proposals.py` turns `block_proposals.tsv` (written by the evaluator) into `proposal` decisions, only where fwd and rev agree
+on cause and fix kind. It fixes `by` to `agent:<run folder name>` itself (no `--by` option), refuses any other kind, appends through the
+record script's `build`, `validate` and `append` (the finding must be in the last build's `ledger_finding`; the store is verified before
+each append) and skips a line this run already recorded. A proposal proposes class `as_filed` only when its fix kind is
+`disposition_as_filed`. All 69 real findings are in `ledger_finding` as `int_block_finding:<finding id>` (`q_t9_9_ledger_ids.sql`). It
+was added to the writer allow-list of `test_ledger.py` with a comment. The store still holds 0 decisions.
+
+### Tests
+
+Pytest `test_block_agent.py` (19): bundle counts and shape (ceilings: 69 real, 40 seeded, 1 not bundled, largest bundle 89,031
+characters; all measured), no forbidden content in any bundle (fund names and CIKs of the wrapper copies, accession pattern, the
+manifest's accessions and context ids, forbidden keys, any cause key), no case kind or expected value in a seeded bundle; the forbidden
+term check finds a CIK and a name (FALSE POSITIVE: the CIK's digits inside a longer number, a name's first word alone); the fund name
+redaction (FALSE POSITIVE: a company sharing a word); hint rows without context ids; the scenario membership of each case kind; the
+reply check (good and eight bad replies), two objects refused, the prompt orders and rules; the sender with a fake package (default
+ceiling 20 USD stops and resumes, an invalid reply kept raw, the dry run needs no key or package); the evaluator (seeded measures,
+confident-and-wrong FALSE POSITIVES: high with cannot_tell, wrong with low; real list most dollars first; the proposals file); the
+recorder (records only agreeing lines as `agent:<run id>`, verifies, does not record twice; refuses other kinds, disagreeing lines,
+unknown findings; has no `--by`). Pytest 560 passed (541 + 19).
+
+### What this cannot show
+
+- How the agent does. Nothing was sent. Agreement with the seeded answers, when measured, will measure the agent on errors we planted,
+  not on real ones; a real proposal is a lead, not a verdict.
+- The seeded errors are simple (one row each); real blocks can have more than one cause. 6 seeded bundles hide the seeded row's cells.
+- The dry-run cost is an estimate from characters, not a token count; the output tokens are assumed.
+- A tie of sums is consistency, not correctness. No page was read by a person for this task.

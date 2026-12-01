@@ -5,6 +5,8 @@ number equals which tagged value), legend (the filer's own code definitions). No
 Usage: python evaluate_proposals.py <run_dir>   (run_dir holds bundles/ and proposals/). ASCII output.
        python evaluate_proposals.py <run_dir> --kind name   (text slice L task L6: the verdicts of the proposed label rules, from the
        warehouse; needs the warehouse venv for duckdb; writes <run_dir>/verdicts.tsv)
+       python evaluate_proposals.py <run_dir> --kind block   (totals slice T9: the block-remediation agent, seeded and real sets;
+       standard library only; writes <run_dir>/evaluation.txt and <run_dir>/block_proposals.tsv)
 """
 import json
 import sys
@@ -44,6 +46,12 @@ if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "class":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from evaluate_class_reader import class_main
     sys.exit(class_main(run))
+
+if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "block":
+    # totals slice T9: the block-remediation agent's evaluation (standard library only; see evaluate_block_proposals.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from evaluate_block_proposals import block_main
+    sys.exit(block_main(run))
 
 if "--kind" in sys.argv and sys.argv[sys.argv.index("--kind") + 1] == "name":
     name_main()

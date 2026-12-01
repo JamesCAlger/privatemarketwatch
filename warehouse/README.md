@@ -446,6 +446,31 @@ dbt model: `export_class_bundles.py`, `propose_rules.py --kind class`, `evaluate
 vocabulary and sets no value; see the paragraph "The class reader" in section Class. Every kind of `propose_rules.py` now has a cost stop
 (`--max-usd`, default 4.50).
 
+Kind `block` (totals slice T9, owner go of 2026-11-30: hard stop 20 USD, aim about 10 USD) is the block-remediation agent. It reads ONE
+block whose printed total does not equal the sum of its members and proposes a probable cause, the printed rows it relies on and a kind of
+fix (`scripts/text/block_proposal_contract.py`: causes `row_missing_from_data`, `row_counted_twice`, `value_wrong_scale`,
+`value_wrong_other`, `row_in_wrong_block`, `printed_total_wrong`, `rounding`, `cannot_tell`; fix kinds `extractor`, `layout_rule`,
+`correction`, `disposition_as_filed`, `check_repair`, `none`). It changes no data. Steps, from the repository root, run folder
+`warehouse/text_runs/2026-11-30_block_run1/`:
+1. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\export_block_bundles.py <run folder>` (read-only on the warehouse) writes
+   `bundles/seeded/` (each not_tied block of each resolved T7 seeded case, built from the seeded membership and values) and `bundles/real/`
+   (each `block_not_tied` finding of `int_block_finding`), and `manifest.tsv` outside `bundles/` (unit key to the finding or case, and the
+   expected answer of a seeded unit; never sent). A bundle holds the block's numbers, the computed hints, whether a layout rule was needed
+   (yes or no) and the printed rows of the span plus 5 above and below; no fund name, CIK, accession, context id, production value, expected
+   answer or case kind (pytest `test_block_agent.py`). A span of more than 60 rows keeps 15 full rows at each end and the rows a hint names;
+   the rows between are compact (no cells).
+2. `propose_rules.py <run folder>\bundles\seeded <run folder> <env file> --kind block`, then the same with `bundles\real`. Both write to
+   the run folder: `proposals/<unit key>_<order>.json` and one `usage.csv`, so the cost stop (default `--max-usd` 20 for this kind) counts
+   both sets. Model `claude-sonnet-5-5`, reply limit 2000 tokens, two orders per unit, system prompt cached, resume as kind class.
+   `--dry-run` sends nothing and needs neither key nor package. The paid run needs the owner's go.
+3. `evaluate_proposals.py <run folder> --kind block` (or `evaluate_block_proposals.py`) writes `evaluation.txt` (seeded: cause accuracy,
+   row pointer accuracy, repeat agreement, confident and wrong; real: repeat agreement, causes and fix kinds, every proposal most dollars
+   first) and `block_proposals.tsv`. Agreement with seeded answers measures the agent on errors we planted, not on real ones.
+4. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\record_block_proposals.py <run folder> [--dry-run]` records the real
+   proposals where fwd and rev agree as ledger `proposal` decisions through the record script's validation. It fixes `by` to
+   `agent:<run folder name>` itself (no `--by` option) and refuses any other kind. Run it only after the owner has seen the evaluation.
+   Counts and the dry-run estimate: baseline section "T9 part 1".
+
 The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
 `int_text_name_constraint_n3`). Since text slice C task C1 (owner, 2026-11-28) each is an error and blocks the build; before that they warned. The residue worklist is `int_text_name_worklist` together with
 `int_name_corrected_listing` (the read may not see corrections, so the units only the corrected basis sees are listed there).
