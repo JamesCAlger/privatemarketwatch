@@ -1,0 +1,11 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1094,
+  1096,
+  1097
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Uncounted unsecured debt rows 1094 (18,840) and 1096 (7,563) sum to 26,403, matching the difference and the Total Unsecured Debt row."
+}

@@ -1,0 +1,10 @@
+{
+ "cause": "cannot_tell",
+ "rows": [
+  1521,
+  1523
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "low",
+ "reason": "Only one member (66.3) is counted against an industry total of 1,576.4, so the other positions of the industry are not members; this suggests a membership/layout problem but no single row explains the gap."
+}

@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 796 rows, which fits rounding of individually rounded values, and row 750 matches its printed (1)."
+}

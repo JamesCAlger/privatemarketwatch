@@ -2965,6 +2965,210 @@
         "note": ""
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_key": "debtinvestments",
+        "label_keys": [
+          "controlled/affiliateddebtinvestments",
+          "controlled/affiliatedportfoliocompanydebtinvestments",
+          "non-controlled/affiliateddebtinvestments",
+          "non-controlled/affiliatedportfoliocompanydebtinvestments",
+          "non-controlled/non-affiliateddebtinvestments",
+          "non-controlled/non-affiliatedportfoliocompanydebtinvestments"
+        ],
+        "layout": "label_heading",
+        "note": "Class totals name the affiliation; the class heading inside each affiliation section is 'Debt Investments'.",
+        "opens_at": "heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_key": "equityinvestments",
+        "label_keys": [
+          "controlled/affiliatedportfoliocompanyequityinvestments",
+          "non-controlled/affiliatedportfoliocompanyequityinvestments",
+          "non-controlled/non-affiliatedportfoliocompanyequityinvestments"
+        ],
+        "layout": "label_heading",
+        "note": "Class totals name the affiliation; the class heading inside each affiliation section is 'Equity Investments'.",
+        "opens_at": "heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_key": null,
+        "label_keys": [
+          "controlled/affiliatedmisc.debtcommitments(note8)",
+          "non-controlled/affiliatedmisc.debtcommitments(note8)",
+          "non-controlled/non-affiliatedmisc.debtcommitments(note8)"
+        ],
+        "layout": "label_heading",
+        "note": "The commitments line of each affiliation holds no row of the main schedule; its rows are in the commitments schedule.",
+        "opens_at": "nothing"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "controlled/affiliated-debtcommitments",
+          "controlled/affiliated-equitycommitments"
+        ],
+        "label_keys": [
+          "controlled/affiliatedportfoliocompanyinvestments",
+          "investments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "controlled/affiliated-debtcommitments"
+        ],
+        "label_keys": [
+          "controlled/affiliatedmisc.debtcommitments(note8)",
+          "controlled/affiliatedportfoliocompanydebtinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation's debt commitments are listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "non-controlled/affiliated-debtcommitments",
+          "non-controlled/affiliated-equitycommitments"
+        ],
+        "label_keys": [
+          "investments",
+          "non-controlled/affiliatedportfoliocompanyinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "non-controlled/affiliated-debtcommitments"
+        ],
+        "label_keys": [
+          "non-controlled/affiliatedmisc.debtcommitments(note8)",
+          "non-controlled/affiliatedportfoliocompanydebtinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation's debt commitments are listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "non-controlled/non-affiliated-debtcommitments",
+          "non-controlled/non-affiliated-equitycommitments"
+        ],
+        "label_keys": [
+          "investments",
+          "non-controlled/non-affiliatedportfoliocompanyinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation total and the fund total include the affiliation's commitments listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "heading_keys": [
+          "non-controlled/non-affiliated-debtcommitments"
+        ],
+        "label_keys": [
+          "non-controlled/non-affiliatedmisc.debtcommitments(note8)",
+          "non-controlled/non-affiliatedportfoliocompanydebtinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "The affiliation's debt commitments are listed in the commitments schedule."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-26-000047",
+          "0001812554-26-000060"
+        ],
+        "kinds": [
+          "industry"
+        ],
+        "layout": "unlabelled_open",
+        "level": 0,
+        "note": "Industry subtotals are printed unlabelled below a level-0 industry heading.",
+        "opens_at": "nearest_heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
     }
   ]
 }

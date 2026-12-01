@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  214
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Uncounted delayed-draw row 214 (31,370) equals the difference, and with it the three rows sum to the printed 384,264 (cost also ties at 383,003)."
+}

@@ -192,3 +192,35 @@ models:
       - name: filed_total_excludes_cash
         data_tests:
           - not_null
+      # Totals slice T10 (2026-12-01): the reconciliation numbers of the warehouse's own reading (rules in the model's
+      # header). Tests: tests/fact_fund_period_block_counts_agree.sql, tests/fact_fund_period_grain_unchanged.sql,
+      # tests/fact_fund_period_null_has_note.sql, tests/filed_total_excludes_cash_declared_binds.sql (errors),
+      # tests/baseline_fact_fund_period_blocks_outside.sql (warn). A tie of sums is consistency, not correctness.
+      - name: filed_total
+        description: The filed total investments (the same figure as investments_at_fair_value_filed).
+      - name: published_row_sum
+        description: >
+          This layer's published positions after corrections, on the basis (cash rows out when basis is ex_cash). Not
+          production's figure (published_fair_value).
+      - name: published_row_difference
+        description: published_row_sum minus filed_total.
+      - name: basis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [with_cash, ex_cash]
+      - name: blocks
+        description: int_block_check's blocks at the date; blocks_tied, blocks_not_tied, blocks_partial_or_empty, blocks_no_membership and blocks_line_item split it by status.
+      - name: fund_total_block_status
+        description: The status of the fund-total block (T6); null with a note when there is none.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [ties, not_tied, partial, empty]
+      - name: fund_total_agreement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [agree, disagree]
+      - name: reconciliation_note
+        description: Why a reconciliation column is null ('; '-separated reasons); null when none is.

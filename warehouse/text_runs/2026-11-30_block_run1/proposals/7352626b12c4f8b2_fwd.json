@@ -1,0 +1,10 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  214,
+  216
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Printed total 384,264 equals 322,894+31,370+30,000; row 214 inside the span is not counted, and its value equals the difference."
+}

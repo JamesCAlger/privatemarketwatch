@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 762 rows, which fits rounding in the printed figures; the row 750 match is a chance hit because its data matches its cells."
+}

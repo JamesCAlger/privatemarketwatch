@@ -2808,6 +2808,42 @@
         "note": ""
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001193125-26-341358",
+          "0001193125-26-449955"
+        ],
+        "heading_key": null,
+        "label_keys": [
+          "investmentsbeforecashequivalents"
+        ],
+        "layout": "label_heading",
+        "note": "The grand total before cash equivalents totals every position printed above it.",
+        "opens_at": "schedule_start"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001193125-26-341358",
+          "0001193125-26-449955"
+        ],
+        "kinds": [
+          "issuer"
+        ],
+        "layout": "unlabelled_open",
+        "level": 0,
+        "note": "An issuer heading (level 0) may hold several legal entities; the unlabelled issuer subtotal closes the group it heads. The subtotal's own member does not always name the heading above it.",
+        "opens_at": "nearest_heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
     }
   ]
 }

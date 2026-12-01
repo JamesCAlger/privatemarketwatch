@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1209
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The gap is only 2 thousand across 724 rounded member rows, and the printed total ties to its immediate components (portfolio plus cash)."
+}

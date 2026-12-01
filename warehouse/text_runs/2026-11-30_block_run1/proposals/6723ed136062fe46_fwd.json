@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  482,
+  483,
+  484,
+  485
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values (9,876+17,814+4,808=32,498) differ from the printed 32,499 by one printing unit, while the cost column ties exactly and every row matches its cells."
+}

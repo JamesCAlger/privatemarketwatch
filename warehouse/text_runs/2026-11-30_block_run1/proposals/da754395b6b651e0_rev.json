@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1277,
+  1278,
+  1282,
+  1284
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Rows 1282+1284 equal the printed 176,909; the extra 3,155 is row 1277, which is already totaled by its own Total Equity row 1278."
+}

@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1143,
+  1144,
+  1145
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values 12,616 + 2,222 = 14,838 versus printed 14,837, a one-unit difference in thousands that is consistent with rounding of the printed cells."
+}

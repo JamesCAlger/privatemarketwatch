@@ -1,0 +1,197 @@
+version: 2
+
+# Totals slice T7 (2026-11-30): proof of power by seeded errors. Cases, expected against actual and what the check
+# cannot find: docs/baseline_totals_2026-11-30.md, section "T7: seeded errors". A tie of sums is consistency, not
+# correctness.
+
+models:
+  - name: stg_totals_seeded_error
+    description: >
+      The seeded errors (scripts/totals/seeded_errors_2026-11-30.csv, var totals_seeded_error_file), one row per case:
+      kind drop, duplicate, change or move; the block by its total row's context id and its key; the member's context
+      id; for a move the target block; for a change the factor and the delta (new value = value * factor + delta).
+      Written from the FITTED filings only (tests/int_block_seeded_trial_fitted_only.sql). Read as a source (T6 ruling 1:
+      its accessions carry the funds' CIKs). The CI fixture passes its own file.
+    columns:
+      - name: case_id
+        data_tests: [not_null, unique]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [drop, duplicate, change, move]
+
+  - name: stg_totals_seeded_error_expected
+    description: >
+      The expected result of every block a seeded case affects (scripts/totals/seeded_errors_expected_2026-11-30.csv,
+      var totals_seeded_error_expected_file): status, difference in printing units, hints (sorted list; null for a
+      tie). Written and committed (40d9c6e1) before the trial was first run.
+    columns:
+      - name: case_id
+        data_tests: [not_null]
+      - name: expected_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ties, not_tied, partial, empty]
+
+  - name: int_block_seeded_trial
+    description: >
+      Each seeded case applied ALONE to a copy of its filing's membership (drop, duplicate, move: one block's membership)
+      or position values (change: every block holding the position), checked by the macro block_check, the code of
+      int_block_check. One row per (case, block) for every expected block and every block the case changed against
+      int_block_check; as_expected compares status, difference in printing units and hints. Tests:
+      tests/int_block_seeded_trial_as_expected.sql, tests/int_block_seeded_trial_fitted_only.sql,
+      tests/int_block_seeded_trial_coverage.sql (off in the CI fixture), tests/int_block_seeded_trial_real_untouched.sql
+      (all errors, ceiling 0). The rows are the test set of the agent of task T9, where the right answer is known.
+    columns:
+      - name: case_id
+        data_tests: [not_null]
+      - name: as_expected
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_block_seeded_trial_cases
+    description: >
+      Totals slice T7. The four kinds on minimal rows, through the macro block_check. Filing S (fund 9), schedule 1,
+      printing unit 1: block A (a1 100, a2 200, a3 300 at rows 1 to 3; total row 4 = 600), block B (b1 7, b2 11 at rows 5
+      and 6; total row 7 = 18), both subtotals, and the fund total F (row 8 = 618, every position). u-drop drops a2 from A:
+      -200, equals_row_in_block. u-dup counts b2 twice in B: +11, equals_one_member. u-change multiplies a1 by 1,000: A and
+      F both +99,900 (not a whole thousand of units): scale_slip_1000 (fix round 1; was none). u-move moves a3 from A to B: A -300 (equals_row_in_block,
+      neighbour_offsets), B +300 (equals_one_member, neighbour_offsets); F is unchanged. FALSE POSITIVES (the trial can
+      fail): u-spill adds 1 to b1 and expects only B, so F's +1 is a row with in_expected false and as_expected false;
+      u-wrong drops b1 (the first member, so the hint is equals_adjacent_row) but expects equals_row_in_block: as_expected
+      false; u-badkey names block A with a wrong key: case_resolved false, as_expected false.
+    model: int_block_seeded_trial
+    given:
+      - input: ref('stg_totals_seeded_error')
+        format: sql
+        rows: |
+          select cid as case_id, '9' as cik, 'S' as accession, k as kind, bc as block_context_id, bk as block_key,
+                 mc as member_context_id, tc as target_context_id, tk as target_block_key,
+                 cast(f as decimal(38, 10)) as factor, cast(d as decimal(38, 10)) as delta, null::varchar as note
+          from (values
+            ('u-drop', 'drop', 'tA', 'kA', 'a2', null, null, 1, 0),
+            ('u-dup', 'duplicate', 'tB', 'kB', 'b2', null, null, 1, 0),
+            ('u-change', 'change', 'tA', 'kA', 'a1', null, null, 1000, 0),
+            ('u-move', 'move', 'tA', 'kA', 'a3', 'tB', 'kB', 1, 0),
+            ('u-spill', 'change', 'tB', 'kB', 'b1', null, null, 1, 1),
+            ('u-wrong', 'drop', 'tB', 'kB', 'b1', null, null, 1, 0),
+            ('u-badkey', 'drop', 'tA', 'kX', 'a1', null, null, 1, 0)
+          ) t(cid, k, bc, bk, mc, tc, tk, f, d)
+      - input: ref('stg_totals_seeded_error_expected')
+        format: sql
+        rows: |
+          select cid as case_id, bc as block_context_id, st as expected_status, du::double as expected_difference_units,
+                 h::varchar[] as expected_hints, null::varchar as note
+          from (values
+            ('u-drop', 'tA', 'not_tied', -200, ['equals_row_in_block']),
+            ('u-dup', 'tB', 'not_tied', 11, ['equals_one_member']),
+            ('u-change', 'tA', 'not_tied', 99900, ['scale_slip_1000']),
+            ('u-change', 'tF', 'not_tied', 99900, ['scale_slip_1000']),
+            ('u-move', 'tA', 'not_tied', -300, ['equals_row_in_block', 'neighbour_offsets']),
+            ('u-move', 'tB', 'not_tied', 300, ['equals_one_member', 'neighbour_offsets']),
+            ('u-spill', 'tB', 'not_tied', 1, ['rounding_1_2_units']),
+            ('u-wrong', 'tB', 'not_tied', -7, ['equals_row_in_block']),
+            ('u-badkey', 'tA', 'not_tied', -100, ['equals_adjacent_row'])
+          ) t(cid, bc, st, du, h)
+      - input: ref('int_block')
+        format: sql
+        rows: |
+          select 'S' as accession, '9' as cik, '2026-03-31'::date as report_date, 1::hugeint as schedule_seq, ri as row_index,
+                 ctx as context_id, bk as block_key, '' as label_key, lvl as level, null::varchar as printed_label,
+                 'total' as label_kind, null::varchar as innermost_kind, cast(pv as decimal(38, 10)) as printed_fair_value,
+                 'determined' as membership_status, 'general:label_match' as membership_source, orow as open_row_index
+          from (values (4, 'tA', 'kA', 'subtotal', 600, 0), (7, 'tB', 'kB', 'subtotal', 18, 4), (8, 'tF', 'kF', 'total', 618, 0))
+            t(ri, ctx, bk, lvl, pv, orow)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select 'S' as accession, ri as row_index, 1::hugeint as schedule_seq, 'position' as member_kind, ctx as member_context_id,
+                 mr as member_row_index, 1::hugeint as member_schedule_seq, true as is_published
+          from (values (4, 'a1', 1), (4, 'a2', 2), (4, 'a3', 3), (7, 'b1', 5), (7, 'b2', 6),
+                       (8, 'a1', 1), (8, 'a2', 2), (8, 'a3', 3), (8, 'b1', 5), (8, 'b2', 6)) t(ri, ctx, mr)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'S' as accession, ctx as context_id, 'fair_value' as field, v::double as value, 'normalised' as status
+          from (values ('a1', 100), ('a2', 200), ('a3', 300), ('b1', 7), ('b2', 11)) t(ctx, v)
+      - input: ref('int_block_check')
+        format: sql
+        rows: |
+          select 'S' as accession, ri as row_index, 'ties' as status, cast(0 as decimal(38, 10)) as difference,
+                 0::double as difference_units, null::varchar[] as hints
+          from (values (4), (7), (8)) t(ri)
+      - input: ref('int_aggregate')
+        format: sql
+        rows: |
+          select 'S' as accession, ctx as context_id, 'tag' as recognised_by, ['industry']::varchar[] as kinds
+          from (values ('tA'), ('tB'), ('tF')) t(ctx)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'S' as accession, 'f' || ri as fact_id, ri as row_index, ctx as context_id, null::varchar as scale,
+                 txt as displayed_text, false as in_hidden
+          from (values (4, 'tA', '600'), (7, 'tB', '18'), (8, 'tF', '618')) t(ri, ctx, txt)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'S' as accession, 'f' || ri as fact_id, 'InvestmentOwnedAtFairValue' as concept_local,
+                 'http://fasb.org/us-gaap/2025' as concept_namespace
+          from (values (4), (7), (8)) t(ri)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('stg_totals_holdout')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as filing_role where false
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'S' as accession, ctx as context_id, ri as row_index, 1 as table_index, 'one_row' as placement_status,
+                 true as is_published
+          from (values ('a1', 1), ('a2', 2), ('a3', 3), ('b1', 5), ('b2', 6)) t(ctx, ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'S' as accession, 1 as table_index, 1::hugeint as schedule_seq
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::integer as row_index,
+                 null::hugeint as schedule_seq
+          where false
+      - input: ref('int_page_total_row')
+        format: sql
+        rows: |
+          select 'S' as accession, 1::hugeint as schedule_seq, ri as row_index, ctx as context_id,
+                 cast(pv as decimal(38, 10)) as printed_fair_value
+          from (values (4, 'tA', 600), (7, 'tB', 18), (8, 'tF', 618)) t(ri, ctx, pv)
+      - input: ref('aggregate_axis')
+        format: csv
+        rows: |
+          axis,kind,entity_axis,reason
+          LegalEntityAxis,excluded,true,x
+      - input: ref('stg_filed_context_member')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as axis, null::varchar as member
+          where false
+    expect:
+      # csv: only these columns are compared (a sql expectation would need every column of the model)
+      format: csv
+      rows: |
+        case_id,block_context_id,case_resolved,in_expected,actual_status,actual_difference_units,actual_hints,as_expected
+        u-drop,tA,true,true,not_tied,-200,[equals_row_in_block],true
+        u-dup,tB,true,true,not_tied,11,[equals_one_member],true
+        u-change,tA,true,true,not_tied,99900,[scale_slip_1000],true
+        u-change,tF,true,true,not_tied,99900,[scale_slip_1000],true
+        u-move,tA,true,true,not_tied,-300,"[equals_row_in_block, neighbour_offsets]",true
+        u-move,tB,true,true,not_tied,300,"[equals_one_member, neighbour_offsets]",true
+        u-spill,tB,true,true,not_tied,1,[rounding_1_2_units],true
+        u-spill,tF,true,false,not_tied,1,[rounding_1_2_units],false
+        u-wrong,tB,true,true,not_tied,-7,[equals_adjacent_row],false
+        u-badkey,tA,false,true,not_tied,-100,[equals_adjacent_row],false

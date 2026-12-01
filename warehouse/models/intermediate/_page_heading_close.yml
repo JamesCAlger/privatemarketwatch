@@ -1,0 +1,253 @@
+version: 2
+
+# Totals slice T4 (2026-11-30): total rows close sections in the heading model. Counts and rulings:
+# docs/baseline_totals_2026-11-30.md, section "T4: total rows close sections".
+
+models:
+  - name: int_page_heading_total
+    description: >
+      The printed total rows the heading model reads, before corrections: int_page_total_row's rows of status
+      aggregate, by the same macro (page_total_row_core), without excluding the rows a correction places (the
+      corrected page cell reads the headings; test int_page_heading_total_matches_total_row lists the difference).
+      With the label key, the aggregate's kinds, its innermost kind, whether it totals the schedule and the member
+      key of its innermost kind.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: label_key
+        data_tests: [not_null]
+      - name: closes_all
+        data_tests: [not_null]
+
+  - name: int_page_heading_close
+    description: >
+      One row per int_page_heading_total row: how it closes headings (close_by label_match, fund_total, kind_level,
+      close_unmatched), the matched heading row, and close_level (headings of that level and below, above the total,
+      are dropped for positions below it; null closes nothing). Rules in the model's header.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: close_by
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [label_match, fund_total, member_match, kind_level, close_unmatched]
+
+unit_tests:
+  - name: int_page_heading_close_cases
+    description: >
+      Totals slice T4. Schedule 1 of filing A. t20 "Total First Lien Debt" matches the open heading "First Lien Debt"
+      (level 1): label_match, close level 1. t30 and t40, unlabelled issuer subtotals whose own issuer members name the
+      open issuer headings above them (level 0): member_match (fix round 1, version 4), close level 0 (an issuer
+      subtotal closes only the issuer group). t60 "Total Gamma Holdings" matches no heading and its member names none:
+      it falls to its issuer kind's level 0 (two of the schedule's three issuer rows name level-0 headings) and closes
+      nothing above it. t50 "Total Unknown Thing" (industry, whose member names no heading): close_unmatched, closes
+      nothing. t70 the fund total: every level. t90 "Total Aerospace" names a heading at 12 that a later
+      non-continuation section heading (80, level 1) has replaced: not open, no match; industry has no level:
+      close_unmatched. Schedule 2: t100, an issuer subtotal whose member names no heading, alone of its kind: no level,
+      close_unmatched. Schedule 3 (version 4): the industry kind's level is 1 (t220 and t230 name the level-1 heading
+      "Transportation"), but t210, an issuer subtotal tagged on the industry axis whose member names the open level-0
+      heading "NARS", closes level 0 only (member_match), not the industry section.
+    model: int_page_heading_close
+    given:
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, '1' as cik, '2026-03-31'::date as report_date, seq as schedule_seq, ri as row_index,
+                 'c' || ri as context_id, lbl as printed_label, lk as label_kind, key as label_key, ik as innermost_kind,
+                 ca as closes_all, mk as member_key
+          from (values
+            (1, 20, 'Total First Lien Debt', 'total', 'firstliendebt', 'class', false, 'debtsecuritiesfirstlien'),
+            (1, 30, null, 'none', '', 'issuer', false, 'acme'),
+            (1, 40, null, 'none', '', 'issuer', false, 'beta'),
+            (1, 50, 'Total Unknown Thing', 'total', 'unknownthing', 'industry', false, 'zzz'),
+            (1, 60, 'Total Gamma Holdings', 'total', 'gammaholdings', 'issuer', false, 'gammaholdingsllc'),
+            (1, 70, 'Total Investments', 'total', 'investments', 'none', true, null),
+            (1, 90, 'Total Aerospace', 'total', 'aerospace', 'industry', false, 'aerospacesector'),
+            (2, 100, null, 'none', '', 'issuer', false, 'nobody'),
+            (3, 210, null, 'none', '', 'industry', false, 'nars'),
+            (3, 220, null, 'none', '', 'industry', false, 'transportation'),
+            (3, 230, null, 'none', '', 'industry', false, 'transportation')
+          ) t(seq, ri, lbl, lk, key, ik, ca, mk)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, seq as schedule_seq, ri as row_index, lvl as level, nt as norm_text,
+                 cont as is_continuation
+          from (values
+            (1, 10, 1, 'firstliendebt', false), (1, 12, 0, 'aerospace', false), (1, 25, 0, 'acme', false),
+            (1, 35, 0, 'beta', false), (1, 55, 0, 'gamma', false), (1, 80, 1, 'secondliendebt', false),
+            (2, 95, 0, 'other', false), (3, 200, 1, 'transportation', false), (3, 205, 0, 'nars', false)
+          ) t(seq, ri, lvl, nt, cont)
+    expect:
+      rows:
+        - {row_index: 20, close_by: label_match, matched_row_index: 10, close_level: 1, kind_level_from: null}
+        - {row_index: 30, close_by: member_match, matched_row_index: 25, close_level: 0, kind_level_from: null}
+        - {row_index: 40, close_by: member_match, matched_row_index: 35, close_level: 0, kind_level_from: null}
+        - {row_index: 50, close_by: close_unmatched, matched_row_index: null, close_level: null, kind_level_from: null}
+        - {row_index: 60, close_by: kind_level, matched_row_index: null, close_level: 0, kind_level_from: member}
+        - {row_index: 70, close_by: fund_total, matched_row_index: null, close_level: 99, kind_level_from: null}
+        - {row_index: 90, close_by: close_unmatched, matched_row_index: null, close_level: null, kind_level_from: null}
+        - {row_index: 100, close_by: close_unmatched, matched_row_index: null, close_level: null, kind_level_from: null}
+        - {row_index: 210, close_by: member_match, matched_row_index: 205, close_level: 0, kind_level_from: null}
+        - {row_index: 220, close_by: member_match, matched_row_index: 200, close_level: 1, kind_level_from: null}
+        - {row_index: 230, close_by: member_match, matched_row_index: 200, close_level: 1, kind_level_from: null}
+
+  - name: int_position_heading_closed_by_totals
+    description: >
+      Totals slice T4, defect 1. Schedule 1: "Investments" (level 2) at 5, "First Lien" (1) at 6, "Ind A" (0) at 7.
+      p1 (row 8) has all three. An issuer subtotal at 9 closes level 0: p2 (10) keeps First Lien and Investments only.
+      "Total First Lien" at 11 closes level 1 and what is nested in it: p3 (12) keeps Investments only. "Second Lien"
+      (1) at 13 and a heading row that carries its block's total at 14 (heading level 0, also a closing row of level
+      0 on the same row): p4 (15) keeps the heading at 14, Second Lien and Investments. The fund total at 16 closes
+      every level: p5 (17) has no heading and no row. Schedule 2: the fund total of schedule 1 (rows 16 and 18) does
+      not reach it, so p6 (23) keeps its heading at 22; an issuer subtotal of schedule 2 at 24 closes it for p7 (25),
+      which has no row.
+    model: int_position_heading
+    given:
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, true as is_published, ri as row_index, ti as table_index,
+                 'one_row' as placement_status
+          from (values ('p1', 8, 1), ('p2', 10, 1), ('p3', 12, 1), ('p4', 15, 1), ('p5', 17, 1), ('p6', 23, 2),
+                       ('p7', 25, 2)) t(ctx, ri, ti)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, seq as schedule_seq from (values (1, 1), (2, 2)) t(ti, seq)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, seq as schedule_seq, ri as row_index, ti as table_index, 0 as col_start, txt as text,
+                 false as is_continued, false as is_continuation, 1 as run_length, lvl as depth_from_bottom, lvl as level
+          from (values
+            (1, 5, 1, 'Investments', 2), (1, 6, 1, 'First Lien', 1), (1, 7, 1, 'Ind A', 0),
+            (1, 13, 1, 'Second Lien', 1), (1, 14, 1, 'Commitments', 0), (2, 22, 2, 'JV Ind', 0)
+          ) t(seq, ri, ti, txt, lvl)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select 'A' as accession, seq as schedule_seq, ri as row_index, cl as close_level
+          from (values (1, 9, 0), (1, 11, 1), (1, 14, 0), (1, 16, 99), (1, 18, 99), (2, 24, 0)) t(seq, ri, cl)
+    expect:
+      rows:
+        - {context_id: p1, heading_level: 0, heading_rank: 1, heading_row_index: 7}
+        - {context_id: p1, heading_level: 1, heading_rank: 2, heading_row_index: 6}
+        - {context_id: p1, heading_level: 2, heading_rank: 3, heading_row_index: 5}
+        - {context_id: p2, heading_level: 1, heading_rank: 1, heading_row_index: 6}
+        - {context_id: p2, heading_level: 2, heading_rank: 2, heading_row_index: 5}
+        - {context_id: p3, heading_level: 2, heading_rank: 1, heading_row_index: 5}
+        - {context_id: p4, heading_level: 0, heading_rank: 1, heading_row_index: 14}
+        - {context_id: p4, heading_level: 1, heading_rank: 2, heading_row_index: 13}
+        - {context_id: p4, heading_level: 2, heading_rank: 3, heading_row_index: 5}
+        - {context_id: p6, heading_level: 0, heading_rank: 1, heading_row_index: 22}
+
+  - name: int_page_heading_totals_t4
+    description: >
+      Totals slice T4, defects 2 and 3. Filing A, schedule 1 (tables 1 to 3). Row 11 "Commitments - revolving" prints a
+      number and carries a fact on an aggregate context, and the next row is a position's: a heading that opens a
+      block (heading_with_facts). Row 26 "Commitments - delayed draw" carries only a nil fact on an unresolved context,
+      followed by a position: a heading too (the nil branch). FALSE POSITIVES: row 13 "Total Commitments" (aggregate,
+      followed by a position) is a Total label, never a heading; row 15 "Gamma Holdings" carries a fact of a position
+      context, never a heading; row 28 "Note" carries a non-nil fact of an unresolved context, never a heading; row 33
+      "Upsilon Notes" carries only a nil fact on an unresolved context above a position but is itself a position's printed
+      row (fix round 1), never a heading. Row 17
+      "Energy" is a heading; "Total Energy" at 19 closes it (int_page_heading_total label_key energy); table 2 starts
+      with "Energy" at a page top: its section was closed, so a new heading (page_top_repeat_closed), not a
+      continuation. Row 23 "Media" is a heading; table 3 starts with "Media" at a page top with no total between: the
+      section is still open, a continuation.
+    model: int_page_heading
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, '1' as cik, '2026-03-31'::date as report_date,
+                 'one_line' as header_status, 0 as header_last_row_in_table
+          from (values (1), (2), (3)) t(ti)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, 1 as schedule_seq from (values (1), (2), (3)) t(ti)
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ri as row_index, rit as row_in_table, ci as cell_index,
+                 cs as col_start, txt as text, fc as row_fact_count
+          from (values
+            (1, 10, 0, 0, 0, 'Co', 0), (1, 10, 0, 1, 5, 'FV', 0),
+            (1, 11, 1, 0, 0, 'Commitments - revolving', 1), (1, 11, 1, 1, 5, '500', 1),
+            (1, 12, 2, 0, 0, 'Acme', 1), (1, 12, 2, 1, 5, '100', 1),
+            (1, 13, 3, 0, 0, 'Total Commitments', 1), (1, 13, 3, 1, 5, '600', 1),
+            (1, 14, 4, 0, 0, 'Beta', 1), (1, 14, 4, 1, 5, '50', 1),
+            (1, 15, 5, 0, 0, 'Gamma Holdings', 1), (1, 15, 5, 1, 5, '70', 1),
+            (1, 16, 6, 0, 0, 'Delta', 1), (1, 16, 6, 1, 5, '5', 1),
+            (1, 17, 7, 0, 0, 'Energy', 0),
+            (1, 18, 8, 0, 0, 'Eps', 1), (1, 18, 8, 1, 5, '9', 1),
+            (1, 19, 9, 0, 0, 'Total Energy', 1), (1, 19, 9, 1, 5, '9', 1),
+            (2, 20, 0, 0, 0, 'Co', 0), (2, 20, 0, 1, 5, 'FV', 0),
+            (2, 21, 1, 0, 0, 'Energy', 0),
+            (2, 22, 2, 0, 0, 'Zeta', 1), (2, 22, 2, 1, 5, '8', 1),
+            (2, 23, 3, 0, 0, 'Media', 0),
+            (2, 24, 4, 0, 0, 'Mu', 1), (2, 24, 4, 1, 5, '7', 1),
+            (2, 26, 5, 0, 0, 'Commitments - delayed draw', 1),
+            (2, 27, 6, 0, 0, 'Rho', 1), (2, 27, 6, 1, 5, '4', 1),
+            (2, 28, 7, 0, 0, 'Note', 1),
+            (2, 29, 8, 0, 0, 'Sigma', 1), (2, 29, 8, 1, 5, '3', 1),
+            (3, 30, 0, 0, 0, 'Co', 0), (3, 30, 0, 1, 5, 'FV', 0),
+            (3, 31, 1, 0, 0, 'Media', 0),
+            (3, 32, 2, 0, 0, 'Nu', 1), (3, 32, 2, 1, 5, '6', 1),
+            (3, 33, 3, 0, 0, 'Upsilon Notes', 1),
+            (3, 34, 4, 0, 0, 'Phi', 1), (3, 34, 4, 1, 5, '2', 1)
+          ) t(ti, ri, rit, ci, cs, txt, fc)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, 'one_row' as placement_status
+          from (values (12), (14), (16), (18), (22), (24), (27), (29), (32), (33), (34)) t(ri)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, 'f' || ri as fact_id, ctx as context_id
+          from (values (11, 'agg1'), (12, 'p12'), (13, 'agg2'), (14, 'p14'), (15, 'p15'), (16, 'p16'), (18, 'p18'),
+                       (19, 'agg3'), (22, 'p22'), (24, 'p24'), (26, 'u26'), (27, 'p27'), (28, 'u28'), (29, 'p29'),
+                       (32, 'p32'), (33, 'u33'), (34, 'p34')) t(ri, ctx)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, 'f' || ri as fact_id, nil as is_nil,
+                 case when nil then null else 1.0 end::decimal(38, 10) as value_numeric,
+                 case when nil then null else '1' end as value_text
+          from (values (11, false), (12, false), (13, false), (14, false), (15, false), (16, false), (18, false),
+                       (19, false), (22, false), (24, false), (26, true), (27, false), (28, false), (29, false),
+                       (32, false), (33, true), (34, false)) t(ri, nil)
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, r as role
+          from (values ('agg1', 'aggregate'), ('agg2', 'aggregate'), ('agg3', 'aggregate'), ('p12', 'position'),
+                       ('p14', 'position'), ('p15', 'position'), ('p16', 'position'), ('p18', 'position'),
+                       ('p22', 'position'), ('p24', 'position'), ('u26', 'unresolved'), ('p27', 'position'),
+                       ('u28', 'unresolved'), ('p29', 'position'), ('p32', 'position'), ('u33', 'unresolved'),
+                       ('p34', 'position')) t(ctx, r)
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select 'r4_total' as pattern_id, '^(sub-?\s*)?total\b' as pattern
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 19 as row_index, 'energy' as label_key, false as closes_all
+    expect:
+      rows:
+        - {row_index: 11, text: Commitments - revolving, heading_with_facts: true, is_continuation: false, page_top_repeat_closed: false}
+        - {row_index: 17, text: Energy, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: false}
+        - {row_index: 21, text: Energy, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: true}
+        - {row_index: 23, text: Media, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: false}
+        - {row_index: 26, text: Commitments - delayed draw, heading_with_facts: true, is_continuation: false, page_top_repeat_closed: false}
+        - {row_index: 31, text: Media, heading_with_facts: false, is_continuation: true, page_top_repeat_closed: false}

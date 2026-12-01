@@ -161,6 +161,11 @@
     },
     {
       "target": "class_text", "action": "class_text",
+      "parameter": {"source": "heading", "text": "cashandcashequivalents", "text_printed": "Cash and cash equivalents", "category": "", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": true, "unsure_other": "", "note": "The cash bucket's label row, a heading since totals T4 (it carries the bucket's total and opens the cash block). States no class: the cash positions take category cash from the cash flag."},
+      "evidence": "Fixture (totals slice T4): a heading rule, states_no_class, for the label row with an aggregate fact that now opens a block. Invented; not accepted by a check."
+    },
+    {
+      "target": "class_text", "action": "class_text",
       "parameter": {"source": "heading", "text": "healthcare", "text_printed": "Healthcare", "category": "", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": true, "unsure_other": "", "note": "An industry heading: states no class."},
       "evidence": "Fixture (text slice C task C3): a heading rule, states_no_class. Invented; not accepted by a check."
     },

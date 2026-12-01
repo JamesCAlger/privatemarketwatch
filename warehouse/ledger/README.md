@@ -1,0 +1,170 @@
+# The warehouse ledger
+
+Totals slice T8 (2026-11-30). The warehouse's own findings ledger: every finding in one place, an append-only store of
+decisions, and the state each finding is in. It is built to replace production's ledger when the warehouse replaces
+production. Until then production's ledger (`scripts/findings_ledger.py`, `data/decisions/`) drives sign-off, and nothing
+here reads or writes it.
+
+This file is the contract. An agent that proposes decisions works to it (task T9).
+
+## Folder
+
+| Path | What |
+|---|---|
+| `ledger/decisions/<YYYY-MM>.jsonl` | The decisions store: one JSON line per decision, one file per month of the decision's date (`at`). Empty at the start (2026-11-30): no decision is invented. |
+| `ledger/decision_hashes.txt` | The recorded list of decision hashes, one per line, in the order decisions were recorded. |
+| `ledger/record_decision.py` | The record script: the only writer of the two above, through its command line. Its `append()` has no default store; a pytest fails when another script imports the module (allowed: the CI fixture generator and the CI runner). |
+| `models/ledger/` | `stg_ledger_decision_hash`, `stg_ledger_decision`, `ledger_finding`, `ledger_orphan_decision`, `ledger_state` |
+| `macros/ledger.sql` | The list of finding models (`ledger_finding_sources`), the seen object, the decision hash |
+| `seeds/ledger_decision_kind.csv`, `seeds/ledger_disposition_class.csv` | The closed lists of kinds and classes (the script reads them too) |
+
+No model, macro or seed here holds fund-specific logic.
+
+## What a finding is
+
+A finding is one row of a finding model: a model named `*_finding` that lists what a check found (a block that does not
+tie, a printed total row on the wrong kind of context, a page text that disagrees with the label, a class constraint
+that fails, a rate read that fails, and so on). `ledger_finding` has one row per finding of every finding model:
+
+| Column | Meaning |
+|---|---|
+| `finding_id` | `<check>:<the model's own id>`. The model's id is a hash of stable parts only (each model's header says which): never an accession, a row number or a count. Unique across checks (test, error). |
+| `source_finding_id` | the model's own id |
+| `check` | the model's name |
+| `cik` | the fund |
+| `report_date` | the finding's period; empty where a finding spans periods (text findings, layout findings) |
+| `summary` | a short text to read; never compared |
+| `seen` | the numbers that define the finding, a JSON object with its keys sorted and its values as text (numbers as exact decimal text) |
+
+What `seen` holds per check (macro `ledger_finding_sources`):
+
+| Check | seen |
+|---|---|
+| `int_block_finding`, block | `filed_value`, `our_sum`, `difference` (and `blocks` = 1, first and last report date = the period) |
+| `int_block_finding`, layout not described | `blocks`, `first_report_date`, `last_report_date` (empty sums) |
+| `int_page_total_row_finding` | `printed_fair_value`, `printed_rows` |
+| the five text finding models | `positions` and `example` (the values that disagree on the group's first position) |
+
+A text finding is a group of positions under one fund, constraint and rule pair. Its `seen` changes when a position joins
+or leaves the group, so a disposition on it reopens when a new quarter adds a position. That is deliberate: a decision
+made on 52 positions does not cover a 53rd nobody looked at. The cost: the 205 text findings of 2026-11-30 (five models)
+span every period, so each one whose group gains a position in a new quarter reopens and needs review again. This choice
+is an OWNER QUESTION for the end of the totals slice (controller ruling 21); the alternative (the example only) would let
+a decision silently cover positions nobody reviewed.
+
+Adding a finding model is one entry in `ledger_finding_sources`. A test reads the project's graph and fails when a model
+named `*_finding` is not listed (`tests/ledger_finding_models_listed.sql`; also the pytest
+`test_every_finding_model_file_is_listed`).
+
+**Identity across re-filings** (owner answer 2): a re-filed quarter gives the same finding when fund, period and block
+match, because no block id holds the accession. A label reworded in a re-filing gives a block a new id (T6 ruling 19):
+the old id's decisions become orphans with reason `id_changed` and the new id is listed beside them. They are not
+carried to the new id; a person records the decision again.
+
+Printed-total-row findings (`int_page_total_row_finding`) use the same schedule identity as block findings since the
+final fix wave (2026-12-01): `entity:<members>`, `fund`, or the ordinal `schedule:<seq>` only as a fallback. All 205 ids
+of that model changed then (none kept; count unchanged; every one has identity `fund`;
+`scripts/totals/q_tf_2_total_row_ids_after.sql`). Before 2026-12-01 their id held the table ordinal, so a re-filing that
+added or reordered a schedule changed them. The real store held no decision, so nothing was orphaned.
+
+## Decisions
+
+One JSON line per decision, keys sorted, exactly these keys:
+
+| Key | Meaning |
+|---|---|
+| `decision_id` | sha256 over the other fields in the order `finding_id, check, cik, kind, class, fix_ref, by, at, seen, evidence, reason`, joined by the unit separator (character 31), an empty field as empty text |
+| `finding_id` | the finding (`<check>:<id>`), produced by the last build when the decision was recorded |
+| `check`, `cik` | copied from the finding |
+| `kind` | `proposal`, `disposition`, `fix_recorded`, `check_repair_request` (seed `ledger_decision_kind`) |
+| `class` | a disposition's class: `as_filed`, `not_applicable`, `informational` (seed `ledger_disposition_class`, production's three). On a proposal, the class it proposes (optional). Nothing else. |
+| `fix_ref` | on a `fix_recorded` only: the commit or the rule id of the fix |
+| `by` | `agent:<run id>`, `owner` or `check:<name>` (a deterministic check) |
+| `at` | the date, `YYYY-MM-DD` |
+| `seen` | the finding's `seen` text when decided, copied by the script, never typed |
+| `evidence` | required on a disposition: a page citation (accession, page or row) or the name of a query that shows it. Optional otherwise (an agent's proposal lists the rows it relies on here). |
+| `reason` | required: why |
+
+The kinds:
+
+- `proposal`: a proposed cause, kind of fix or class. It decides nothing and changes no data.
+- `disposition`: closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
+- `fix_recorded`: a fix was made. The finding closes when a build no longer produces it.
+- `check_repair_request`: the check misfires on this finding. It is NOT a disposition and does not close the finding;
+  it clears only when the repaired check stops producing it (production's rule of 2026-11-04). Then its state is `resolved`,
+  reason `check_repaired` (final fix wave, ruling 25, 2026-12-01; before, such a finding stayed `not_produced`, open, for
+  good). While the finding is still produced it stays `check_repair_requested`, open.
+
+Who may record what: an agent records proposals only. A person (`owner`) or a deterministic check (`check:<name>`) records
+dispositions, fixes and check repair requests. The script and the tests refuse a decision that DECLARES `agent:` and is
+not a proposal.
+
+**`by` is self-declared.** Nothing checks who is calling: anyone who runs the record script can write `--by owner`. The
+store records judgement; it does not authenticate it. So the rule "an agent only proposes" holds only if the agent cannot
+choose `by`: an agent harness (T9) must set `--by agent:<run id>` itself and never pass the agent's own choice through.
+Likewise a `check:<name>` identity comes from the harness that runs the check, not from an argument. The hash list
+guards against accidental edits, not forgery: the hash has no key.
+
+## How a decision is recorded
+
+Only through the record script, from the repository root, with no dbt running (it opens the last build read-only):
+
+    warehouse\.venv\Scripts\python.exe warehouse\ledger\record_decision.py record --finding-id <id> --kind proposal --by agent:<run id> --reason "<probable cause; proposed kind of fix>" [--evidence "<rows relied on>"] [--class <proposed class>]
+    warehouse\.venv\Scripts\python.exe warehouse\ledger\record_decision.py record --finding-id <id> --kind disposition --class as_filed --by owner --evidence "<page citation>" --reason "<why>"
+    warehouse\.venv\Scripts\python.exe warehouse\ledger\record_decision.py record --finding-id <id> --kind fix_recorded --fix-ref <commit> --by owner --reason "<what>"
+    warehouse\.venv\Scripts\python.exe warehouse\ledger\record_decision.py record --finding-id <id> --kind check_repair_request --by owner --reason "<how it misfires>"
+    warehouse\.venv\Scripts\python.exe warehouse\ledger\record_decision.py verify
+
+`--dry-run` validates and prints the line without writing. The script refuses a finding id the last build did not
+produce, a kind or class outside the lists, a disposition without evidence, an agent recording anything but a proposal,
+a field holding the unit separator (character 31), the same decision twice, and any append to a store that fails
+verification. `verify` checks the hash list and also runs the contract's rules on every line (a hand-written agent
+disposition with a correct hash fails it). The script prints when the database it reads was last written: `seen` comes
+from that build, and a stale build gives stale numbers (the script cannot tell whether the build matches the models).
+Then `.\warehouse\dbt.ps1 build --select
+path:models/ledger+` (or a full build) shows the new state.
+
+**How an agent submits a proposal (T9).** The agent reads a finding (`ledger_finding`, and the finding model's own row
+for the detail), works out a probable cause, and records one `proposal` with `by agent:<run id>`, the cause and the
+proposed kind of fix in `reason`, the rows or page it relies on in `evidence`, and optionally a proposed `class`. It
+changes no data: no model, rule, wrapper, seed or correction. A proposal never makes a finding `disposed`; a person or a
+deterministic check reads it and records the decision.
+
+## Append-only
+
+The store is never edited. A changed mind is a new decision (the latest deciding decision wins). Three tests fail the
+build (`tests/ledger_decision_hash_recorded.sql`, error): a line whose hash is not recorded (added by hand), a recorded
+hash with no line (deleted), a line whose content no longer matches its hash (edited in place); also a hash recorded
+twice. `tests/ledger_decision_fields_valid.sql` fails on a line with keys other than the contract's. The pytest
+`test_committed_decisions_are_kept_unchanged` checks the store against the last commit and against `dev` where that
+branch exists: each committed hash list is a prefix of today's and every committed line is still there. It skips only
+when no such ref holds the hash list; a git that does not run fails it.
+
+## States (`ledger_state`)
+
+One row per finding id: every produced finding, and every finding id a decision names that is no longer produced. The
+deciding decision is the latest recorded (`seq`, the hash list's order) decision of a deciding kind with that exact
+finding id. A decision never applies to another finding id, even one with equal numbers.
+
+| State | When | Closed |
+|---|---|---|
+| `open` | no decision | no |
+| `proposed` | only proposals | no |
+| `disposed` | the deciding decision is a disposition and its `seen` equals the finding's `seen` today | yes |
+| `reopened` | the deciding decision is a disposition or a fix and its `seen` differs: the numbers changed | no |
+| `check_repair_requested` | the deciding decision is a check repair request and the finding is still produced | no |
+| `fix_recorded` | the deciding decision is a fix and the finding is still produced with the numbers the fix saw | no |
+| `resolved` | no longer produced and a cause is known; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request: the repaired check no longer produces it; since 2026-12-01), `fixed` (a fix was recorded) or `id_changed` (a finding of the same check and fund shows the same numbers under a new id) | yes |
+| `not_produced` | no longer produced and no cause is known (no check repair request deciding, no fix recorded, no equal-numbers finding; also a decision on an id no build produced); listed in `ledger_orphan_decision` with `not_produced`. Nobody recorded why it went, so it is not counted as closed | no |
+
+**Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
+and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the
+finding needs a new decision. Decisions for finding ids no build produced are listed, never dropped.
+
+## What is deliberately not here
+
+- Sign-off. No acceptance check reads this ledger; production's ledger stays the one that drives sign-off.
+- Any write to production: nothing here writes `data/`, production's decision store or its ledger.
+- A judgement of whether a decision is right. The ledger records judgement; it does not make it. A recorded disposition
+  can be wrong, and a `disposed` state means only that someone with the right to decide said so on these numbers.
+- A tie of sums is consistency, not correctness: an open block finding says a sum did not tie, not which side is wrong.

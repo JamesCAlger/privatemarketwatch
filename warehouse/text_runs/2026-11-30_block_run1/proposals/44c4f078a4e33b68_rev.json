@@ -1,0 +1,7 @@
+{
+ "cause": "cannot_tell",
+ "rows": [],
+ "fix_kind": "none",
+ "confidence": "low",
+ "reason": "The 2,000 (2 printing units) difference is consistent with rounding across 88 members, but the printed per-row values can't be checked for most compact rows, and the block spans industries so membership may be involved."
+}

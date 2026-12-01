@@ -1,0 +1,7 @@
+case_id,block_context_id,expected_status,expected_difference_units,expected_hints,note
+f-drop,c-46,not_tied,-10,equals_row_in_block,c-38 is printed inside the span and is no member
+f-duplicate,c-47,not_tied,40,equals_one_member,
+f-change,c-47,not_tied,2,rounding_1_2_units,
+f-change,c-5,not_tied,-1008,none,already a miss of -1010 (the fixture's positions were never written to add up to it)
+f-move,c-47,not_tied,-70,equals_row_in_block|neighbour_offsets,from block
+f-move,c-46,not_tied,70,equals_one_member|neighbour_offsets,to block

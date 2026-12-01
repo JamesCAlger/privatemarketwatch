@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  313
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 313 is counted twice, its 8,417 equals the difference, and with a single count the members sum to the printed 29,280."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_scale",
+ "rows": [
+  869
+ ],
+ "fix_kind": "correction",
+ "confidence": "high",
+ "reason": "Row 869 prints fair value 10,000 (thousands) but data holds 10,000,000,000; the excess equals the 9,990,000,000 difference."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  560
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "All ten member values match their printed cells and the gap is 1 printing unit (1,000), consistent with rounding in the printed rows."
+}

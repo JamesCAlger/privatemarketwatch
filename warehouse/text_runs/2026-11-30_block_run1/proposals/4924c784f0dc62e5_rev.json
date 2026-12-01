@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 702 members, and the printed total equals its own printed components (48,908,608 + 1,351,901), so it is consistent with rounding."
+}

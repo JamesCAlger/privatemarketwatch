@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  214
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Jeppesen row 214 (16,471) lies inside the span but is not counted, and adding it makes the members sum exactly to the printed 329,955."
+}

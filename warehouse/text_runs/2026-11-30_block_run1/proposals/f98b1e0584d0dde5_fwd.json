@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  667
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "The difference of 12,008,000 equals the uncounted negative commitment row 667 (-12,008,000), and including it would make the sum tie to the printed total."
+}

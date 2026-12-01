@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1562,
+  1564,
+  1565
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values 62,407+273=62,680 versus printed 62,681 differ by one printing unit, and the cost column ties exactly, so this is rounding in the filing."
+}

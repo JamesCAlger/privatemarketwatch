@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1,000 dollars, which is 1 printing unit (thousand), and the fair values are rounded to thousands across 45 rows; no row visibly mismatches its cells, so this is consistent with rounding."
+}

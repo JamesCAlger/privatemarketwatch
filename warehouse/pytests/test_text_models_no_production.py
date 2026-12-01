@@ -534,3 +534,25 @@ def test_the_class_correction_check_bites():
            "int_class_corrected_page": {"int_name_corrected"}, "int_name_corrected": {"int_correction_application"},
            "int_correction_application": {"int_correction_class"}}
     assert "int_correction_class" in _ancestors(cyc, "int_correction_class")
+
+
+# Totals slice T11: cmp_block lays production's fair values on the printed blocks. It reads production (through cmp_row_set), so no model
+# outside the comparison side (a cmp_ model) may read it, directly or through a chain; the marts and the ledger never see production's
+# block sums.
+def _readers_outside_cmp(graph, model):
+    return sorted(name for name in graph if not name.startswith("cmp_") and model in _ancestors(graph, name))
+
+
+def test_cmp_block_is_read_by_no_other_model():
+    graph = _graph()
+    assert "cmp_block" in graph
+    assert "stg_holdings" in _ancestors(graph, "cmp_block")
+    assert "cmp_row_set" in graph["cmp_block"]
+    assert _readers_outside_cmp(graph, "cmp_block") == []
+
+
+def test_the_cmp_block_check_bites():
+    # false-positive guards: a mart or an int_ model that gained a path to cmp_block is caught; a cmp_ model that reads it is not
+    toy = {"cmp_block": {"cmp_row_set"}, "x": {"cmp_block"}, "fact_fund_period": {"x"}, "cmp_other": {"cmp_block"},
+           "int_block_check": {"int_block"}}
+    assert _readers_outside_cmp(toy, "cmp_block") == ["fact_fund_period", "x"]

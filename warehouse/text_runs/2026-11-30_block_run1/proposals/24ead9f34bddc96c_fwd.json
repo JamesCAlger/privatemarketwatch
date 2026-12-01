@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  428
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Member fair values match their printed cells, and the 2-thousand gap across 16 rows is within rounding of the printed figures."
+}

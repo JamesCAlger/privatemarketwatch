@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1281,
+  1282,
+  1283,
+  1287
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Printed total 8.3 equals rows 1285+1286 (7.9+0.4); the extra 26.5M equals the US Salt rows 1281+1282, which belong to the block totalled at row 1283."
+}

@@ -92,8 +92,10 @@ models:
   - name: int_role_structure
     description: >
       Rules 0 to 3 of the row roles for every context of every parsed filing of the five funds (superseded,
-      not_schedule, comparative, unresolved where fair-value facts carry no single number); role null when the
-      context goes on to rules 4 to 9.
+      not_schedule, comparative, unresolved where fair-value facts carry no single number), and rule 10 (totals slice
+      T1, in rule 1's place): an identifier-less context carrying the investment fair value at the period end with
+      every dimension on an axis of seed aggregate_axis, or no dimension, is aggregate; role null when the context goes
+      on to rules 4 to 9.
     columns:
       - name: accession
         data_tests:
@@ -171,7 +173,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
                 quote: false
       - name: reason
         data_tests:
@@ -2148,6 +2150,9 @@ unit_tests:
       - input: ref('role_pattern')
         rows:
           - {pattern_id: r8_affiliation_axis, rule_number: 8, applies_to: axis, pattern: "^investmentissueraffiliationaxis$", role: position, priority: 10}
+      - input: ref('aggregate_axis')
+        rows:
+          - {axis: InvestmentIssuerAffiliationAxis, kind: affiliation, reason: r}
     expect:
       rows:
         - {context_id: x1, is_cash_axis: true, role: null, role_rule: null}
@@ -2269,10 +2274,176 @@ unit_tests:
       - input: ref('role_pattern')
         rows:
           - {pattern_id: r8_affiliation_axis, rule_number: 8, applies_to: axis, pattern: "^investmentissueraffiliationaxis$", role: position, priority: 10}
+      - input: ref('aggregate_axis')
+        rows:
+          - {axis: InvestmentTypeAxis, kind: class, reason: r}
     expect:
       rows:
         - {context_id: a1, role: null, role_rule: null}
         - {context_id: b1, role: not_schedule, role_rule: 3}
+
+  - name: int_role_structure_aggregate_axis_totals
+    description: >
+      Totals slice T1, rule 10. Aggregate by rule 10: g1 a class total (class axis only); g2 an industry total; g3 a
+      fund total (no dimension, the seed has a kind none row); g4 industry within class within affiliation; g5 an issuer
+      subtotal beside affiliation; g6 two fair-value facts with different numbers (controller ruling R0b: still
+      aggregate, no value decided here); g7 a filer that prefixes the axis differently (local name match). False
+      positives that stay not_schedule by rule 1: n1 a fair-value hierarchy level context (axis of kind excluded); n2 one
+      allowed and one excluded axis (class plus hierarchy level); n3 a class total at a comparative date; n4 a class
+      context without the fair-value fact (cost only); n5 a class context whose fair value comes from a filer concept
+      (not the concept_map one); n6 an axis the seed does not list; n7 a cash axis beside an industry axis (not a cash
+      context, so rule 1, and the cash axis is not in the seed). n8 (totals slice T2) a filer-extension axis with the local name of a
+      seed axis (x: prefix): the match is on the prefixes us-gaap and us-gaap-supplement only. An identifier context with a class axis goes on (i1). A
+      cash context (cash axis alone) goes on as before (c1).
+    model: int_role_structure
+    given:
+      - input: ref('int_filing_candidate')
+        rows:
+          - {accession: A, cik: "1", report_date: 2026-03-31}
+      - input: ref('int_filing_selected')
+        rows:
+          - {cik: "1", report_date: 2026-03-31, accession: A, refusal_reason: null}
+      - input: ref('stg_filed_context_member')
+        rows:
+          - {accession: A, context_id: g1, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: g2, axis: "us-gaap:EquitySecuritiesByIndustryAxis", member: "x:SoftwareMember"}
+          - {accession: A, context_id: g4, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: g4, axis: "us-gaap:EquitySecuritiesByIndustryAxis", member: "x:SoftwareMember"}
+          - {accession: A, context_id: g4, axis: "us-gaap-supplement:InvestmentIssuerAffiliationAxis", member: "us-gaap-supplement:InvestmentUnaffiliatedIssuerMember"}
+          - {accession: A, context_id: g5, axis: "us-gaap:InvestmentIssuerNameAxis", member: "x:AcmeMember"}
+          - {accession: A, context_id: g5, axis: "us-gaap:InvestmentIssuerAffiliationAxis", member: "us-gaap:InvestmentAffiliatedIssuerControlledMember"}
+          - {accession: A, context_id: g6, axis: "us-gaap:InvestmentIssuerAffiliationAxis", member: "us-gaap:InvestmentAffiliatedIssuerControlledMember"}
+          - {accession: A, context_id: g7, axis: "us-gaap-supplement:InvestmentIssuerNameAxis", member: "x:BetaMember"}
+          - {accession: A, context_id: n1, axis: "us-gaap:FairValueByFairValueHierarchyLevelAxis", member: "us-gaap:FairValueInputsLevel3Member"}
+          - {accession: A, context_id: n2, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: n2, axis: "us-gaap:FairValueByFairValueHierarchyLevelAxis", member: "us-gaap:FairValueInputsLevel3Member"}
+          - {accession: A, context_id: n3, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: n4, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: n5, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: n6, axis: "srt:RangeAxis", member: "srt:MaximumMember"}
+          - {accession: A, context_id: n7, axis: "us-gaap:CashAndCashEquivalentsAxis", member: "x:MoneyFundMember"}
+          - {accession: A, context_id: n7, axis: "us-gaap:EquitySecuritiesByIndustryAxis", member: "x:SoftwareMember"}
+          - {accession: A, context_id: n8, axis: "x:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: i1, axis: "us-gaap:InvestmentIdentifierAxis", member: "Acme | First lien"}
+          - {accession: A, context_id: i1, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+          - {accession: A, context_id: c1, axis: "us-gaap:CashAndCashEquivalentsAxis", member: "x:MoneyFundMember"}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: g1, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: g2, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: g3, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 50, fair_value_source: standard}
+          - {accession: A, context_id: g4, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: g5, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: g6, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 2, fair_value: null, fair_value_source: standard}
+          - {accession: A, context_id: g7, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n1, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n2, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n3, has_identifier_member: false, is_filing_period_end: false, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n4, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 0, fair_value: null, fair_value_source: null}
+          - {accession: A, context_id: n5, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: fc_fv}
+          - {accession: A, context_id: n6, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n7, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: n8, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: i1, has_identifier_member: true, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+          - {accession: A, context_id: c1, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+      - input: ref('role_pattern')
+        rows:
+          - {pattern_id: r8_affiliation_axis, rule_number: 8, applies_to: axis, pattern: "^investmentissueraffiliationaxis$", role: position, priority: 10}
+      - input: ref('aggregate_axis')
+        rows:
+          - {axis: InvestmentTypeAxis, kind: class, reason: r}
+          - {axis: EquitySecuritiesByIndustryAxis, kind: industry, reason: r}
+          - {axis: InvestmentIssuerAffiliationAxis, kind: affiliation, reason: r}
+          - {axis: InvestmentIssuerNameAxis, kind: issuer, reason: r}
+          - {axis: "(no dimension)", kind: none, reason: r}
+          - {axis: FairValueByFairValueHierarchyLevelAxis, kind: excluded, reason: r}
+    expect:
+      rows:
+        - {context_id: g1, role: aggregate, role_rule: 10}
+        - {context_id: g2, role: aggregate, role_rule: 10}
+        - {context_id: g3, role: aggregate, role_rule: 10}
+        - {context_id: g4, role: aggregate, role_rule: 10}
+        - {context_id: g5, role: aggregate, role_rule: 10}
+        - {context_id: g6, role: aggregate, role_rule: 10}
+        - {context_id: g7, role: aggregate, role_rule: 10}
+        - {context_id: n1, role: not_schedule, role_rule: 1}
+        - {context_id: n2, role: not_schedule, role_rule: 1}
+        - {context_id: n3, role: not_schedule, role_rule: 1}
+        - {context_id: n4, role: not_schedule, role_rule: 1}
+        - {context_id: n5, role: not_schedule, role_rule: 1}
+        - {context_id: n6, role: not_schedule, role_rule: 1}
+        - {context_id: n7, role: not_schedule, role_rule: 1}
+        - {context_id: n8, role: not_schedule, role_rule: 1}
+        - {context_id: i1, role: null, role_rule: null}
+        - {context_id: c1, role: null, role_rule: null}
+
+  - name: int_role_structure_fund_total_needs_seed_row
+    description: >
+      Totals slice T1, rule 10, the seed decides the fund total: with no kind none row in aggregate_axis, a context
+      with no dimension that carries the fair value at the period end stays not_schedule by rule 1 (f1), while a class
+      total still moves (f2). The reason names the kinds (f2).
+    model: int_role_structure
+    given:
+      - input: ref('int_filing_candidate')
+        rows:
+          - {accession: A, cik: "1", report_date: 2026-03-31}
+      - input: ref('int_filing_selected')
+        rows:
+          - {cik: "1", report_date: 2026-03-31, accession: A, refusal_reason: null}
+      - input: ref('stg_filed_context_member')
+        rows:
+          - {accession: A, context_id: f2, axis: "us-gaap:InvestmentTypeAxis", member: "x:FirstLienMember"}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: f1, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 50, fair_value_source: standard}
+          - {accession: A, context_id: f2, has_identifier_member: false, is_filing_period_end: true, period_type: instant, fair_value_fact_count: 1, fair_value: 5, fair_value_source: standard}
+      - input: ref('role_pattern')
+        rows:
+          - {pattern_id: r8_affiliation_axis, rule_number: 8, applies_to: axis, pattern: "^investmentissueraffiliationaxis$", role: position, priority: 10}
+      - input: ref('aggregate_axis')
+        rows:
+          - {axis: InvestmentTypeAxis, kind: class, reason: r}
+    expect:
+      rows:
+        - {context_id: f1, role: not_schedule, role_rule: 1, reason: "no investment identifier member"}
+        - {context_id: f2, role: aggregate, role_rule: 10, reason: "no investment identifier member; investment fair value at the period end, aggregate kind class (seed aggregate_axis)"}
+
+  - name: int_source_row_rule_10_no_cross_check
+    description: >
+      Totals slice T1, controller ruling R0. A rule 10 aggregate keeps role aggregate even when it carries a term fact:
+      v1 a fund total with no dimension that carries a rate fact (aggregate, not unresolved); v2 a class subtotal that
+      carries a principal through a filer term concept (aggregate; no concept_rule_id: rule 10 is decided structurally).
+      cross_check_agrees is null on both, rule_id null, reason from rule 10, not published. The cross-check is unchanged
+      for rules 4 to 6: v3 a rule 4 total with a term fact is unresolved.
+    model: int_source_row
+    given:
+      - input: ref('int_role_structure')
+        rows:
+          - {accession: A, context_id: v1, cik: "1", role: aggregate, role_rule: 10, reason: "rule 10 none", is_cash_axis: false}
+          - {accession: A, context_id: v2, cik: "1", role: aggregate, role_rule: 10, reason: "rule 10 class", is_cash_axis: false}
+          - {accession: A, context_id: v3, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: v1, has_term_fact: true, fair_value_source: standard, term_fact_source: standard}
+          - {accession: A, context_id: v2, has_term_fact: true, fair_value_source: standard, term_fact_source: fc_term}
+          - {accession: A, context_id: v3, has_term_fact: true, fair_value_source: standard, term_fact_source: standard}
+      - input: ref('int_role_text')
+        rows:
+          - {accession: A, context_id: v3, text_rule: 4, pattern_id: r4_total, cash_pattern_id: null}
+      - input: ref('int_role_subtotal')
+        rows:
+          - {accession: Z, context_id: z, is_subtotal: false, child_count: 0}
+      - input: ref('int_role_scope')
+        rows:
+          - {accession: Z, context_id: z, scope_count: 0, scope: null, scopes: null, scope_rule_id: null, scope_how: null, cash_rule_id: null}
+      - input: ref('int_role_fund_position')
+        rows:
+          - {accession: Z, context_id: z, position_rule_id: none, match_count: 1}
+    expect:
+      rows:
+        - {context_id: v1, role: aggregate, role_rule: 10, rule_id: null, reason: "rule 10 none", scope: fund, is_cash: false, is_published: false, cross_check_agrees: null, concept_rule_id: null}
+        - {context_id: v2, role: aggregate, role_rule: 10, rule_id: null, reason: "rule 10 class", scope: fund, is_cash: false, is_published: false, cross_check_agrees: null, concept_rule_id: null}
+        - {context_id: v3, role: unresolved, role_rule: 4, rule_id: r4_total, reason: "label pattern r4_total reads as an aggregate but the row carries a term fact", scope: fund, is_cash: false, is_published: false, cross_check_agrees: false, concept_rule_id: null}
 
   - name: int_source_row_rule_order_and_cross_check
     description: >
@@ -5095,6 +5266,8 @@ unit_tests:
       supplies neither a fair value nor a term); n2 a principal on a row held unresolved for two scopes; n3 a fair-value
       withdrawal; n4 a fair value the screen rejected; n5 a fair value on a not_schedule rule 3 context that does carry
       a fair-value fact (its facts disagree, so rule 3 left it out for another reason). t1's scope is the source row's.
+      Totals slice T1: a2, an issuer-axis context that rule 10 now calls aggregate, with an add_row fair value, is
+      promoted the same way (correction_adds_row reads no role; its outcome does not depend on rule 1 vs rule 10).
     model: int_row_corrected
     given:
       - input: ref('int_source_row')
@@ -5107,7 +5280,7 @@ unit_tests:
             ('t1', 'unresolved', 9, 'fund', false), ('a1', 'not_schedule', 1, 'fund', false),
             ('n1', 'not_schedule', 3, 'fund', false), ('n2', 'unresolved', 7, 'JV A; JV B', true),
             ('n3', 'not_schedule', 3, 'fund', false), ('n4', 'not_schedule', 3, 'fund', false),
-            ('n5', 'not_schedule', 3, 'fund', false)
+            ('n5', 'not_schedule', 3, 'fund', false), ('a2', 'aggregate', 10, 'fund', false)
           ) t(ctx, role, rr, scope, h2)
       - input: ref('int_context_feature')
         format: sql
@@ -5115,7 +5288,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, term as has_term_fact, n as fair_value_fact_count
           from (values
             ('p1', true, 1), ('f1', true, 0), ('t1', false, 1), ('a1', false, 1), ('n1', true, 0), ('n2', false, 1),
-            ('n3', true, 0), ('n4', true, 0), ('n5', true, 2)
+            ('n3', true, 0), ('n4', true, 0), ('n5', true, 2), ('a2', false, 1)
           ) t(ctx, term, n)
       - input: ref('int_correction_screen')
         format: sql
@@ -5132,11 +5305,13 @@ unit_tests:
             ('cn3', 'value', 'n3', 'not_schedule', 'fair_value', true, null),
             ('cn4', 'value', 'n4', 'not_schedule', 'fair_value', false, 'rejected'),
             ('cn5', 'value', 'n5', 'not_schedule', 'fair_value', false, null),
-            ('cp1', 'value', 'p1', 'position', 'cost', false, null)
+            ('cp1', 'value', 'p1', 'position', 'cost', false, null),
+            ('ca3', 'add_row', 'a2', 'aggregate', 'fair_value', false, null)
           ) t(id, kind, ctx, role, fr, w, so)
     expect:
       rows:
         - {context_id: p1, role_filed: position, role: position, is_published: true, scope: fund, row_correction_ids: null, row_reason: filed}
+        - {context_id: a2, role_filed: aggregate, role: position, is_published: true, scope: fund, row_correction_ids: ca3, row_reason: correction_adds_row}
         - {context_id: f1, role_filed: not_schedule, role: position, is_published: true, scope: fund, row_correction_ids: cf1, row_reason: correction_supplies_fair_value}
         - {context_id: t1, role_filed: unresolved, role: position, is_published: true, scope: fund, row_correction_ids: ct1, row_reason: correction_supplies_term}
         - {context_id: a1, role_filed: not_schedule, role: position, is_published: true, scope: fund, row_correction_ids: ca1, row_reason: correction_adds_row}
@@ -5846,6 +6021,28 @@ unit_tests:
           - {accession: D, row_index: 23, placement_status: one_row}
           - {accession: D, row_index: 27, placement_status: one_row}
           - {accession: D, row_index: 29, placement_status: one_row}
+      # totals slice T4: no facts placed, no total rows (the T4 cases are int_page_heading_totals_t4)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as row_index, 'f' as fact_id, 'c' as context_id where false
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, 'f' as fact_id, false as is_nil, 1.0::decimal(38, 10) as value_numeric,
+                 '1' as value_text where false
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, 'c' as context_id, 'position' as role where false
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select 'r4_total' as pattern_id, '^(sub-?\s*)?total\b' as pattern
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, '' as label_key, false as closes_all where false
     expect:
       rows:
         - {accession: A, row_index: 11, text: Biotechnology, schedule_seq: 1, run_length: 2, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: null}
@@ -5902,6 +6099,11 @@ unit_tests:
             (1, 50, 2, 'NewSection', 1, false), (1, 54, 2, 'Ind2b', 0, false),
             (1, 60, 2, 'NewSection (continued)', 1, true)
           ) t(seq, ri, ti, txt, lvl, cont)
+      # totals slice T4: no total rows (the T4 cases are int_position_heading_closed_by_totals)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, 0 as close_level where false
     expect:
       rows:
         - {context_id: p1, heading_level: 0, heading_rank: 1, heading_row_index: 6, distance_rows: 2, same_table: true}

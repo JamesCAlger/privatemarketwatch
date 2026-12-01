@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1281,
+  1282,
+  1283
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Members 1285+1286 = 8.3 equal the printed total; the extra rows 1281 and 1282 (26.5M) belong to the US Salt block whose total is row 1283."
+}

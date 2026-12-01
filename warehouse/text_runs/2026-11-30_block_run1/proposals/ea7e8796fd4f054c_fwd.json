@@ -1,0 +1,14 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  214,
+  216,
+  220,
+  221,
+  222,
+  223
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Titan rows 220-222 sum exactly to the printed 211,263, and the extra 31,370 is MRO delayed draw row 214, which belongs to the MRO total in row 216."
+}

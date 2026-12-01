@@ -11,8 +11,22 @@
     corrected=true (slice 5 Task 3): the same check on the corrected published basis, the position set after corrections
     (int_row_corrected) and the corrected fair value (int_field_corrected); a fair value counts as missing unless its
     status is normalised or corrected (a withdrawn one is missing). Read by tests/baseline_int_field_corrected_sum_not_
-    tied.sql and tests/int_field_corrected_sum_not_tied_set.sql. -#}
+    tied.sql and tests/int_field_corrected_sum_not_tied_set.sql.
+    Totals slice T10: the sums and the basis of every fund and report date are the macro fund_period_sum_rows below, which
+    fact_fund_period reads (corrected=true) for published_row_sum and basis; this macro keeps only the rows that do not
+    tie. The rows it lists are unchanged by the split. -#}
 {% macro sum_not_tied_rows(corrected=false) %}
+select *
+from ({{ fund_period_sum_rows(corrected) }}) fund_period_sums
+where filed_total is null
+   or abs(difference_on_basis) > {{ var('reconcile_tolerance') }}
+   or fair_value_not_normalised > 0
+{% endmacro %}
+
+{#- Totals slice T10: one row per fund and report date with published positions, every row (tied or not): the published
+    sum, the cash rows' sum, the filed total, both differences and the basis rule. Used by sum_not_tied_rows above and by
+    fact_fund_period. -#}
+{% macro fund_period_sum_rows(corrected=false) %}
 with published as (
     select
         s.cik
@@ -81,7 +95,4 @@ select
     , difference_on_basis
     , fair_value_not_normalised
 from on_basis
-where filed_total is null
-   or abs(difference_on_basis) > {{ var('reconcile_tolerance') }}
-   or fair_value_not_normalised > 0
 {% endmacro %}

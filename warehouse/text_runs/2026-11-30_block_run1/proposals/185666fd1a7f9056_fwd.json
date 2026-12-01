@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  328,
+  331,
+  335
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Rows 333 and 334 sum exactly to the printed 8,485, and the extra counted member, row 328 (Biotechnology Axsome, 35,152), equals the difference."
+}

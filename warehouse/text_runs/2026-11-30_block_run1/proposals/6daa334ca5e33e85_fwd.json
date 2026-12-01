@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  164
+ ],
+ "fix_kind": "correction",
+ "confidence": "medium",
+ "reason": "Row 164 holds 1,298.36M, far above its neighbors, and removing the 1,234.56M difference leaves a plausible 63.8M, which is not a power-of-ten change."
+}

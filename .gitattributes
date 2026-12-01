@@ -11,3 +11,7 @@ warehouse/seeds/sofr_90day_avg.csv -text
 # Text slice R phase 2: the base-rate seeds, sha256 recorded in warehouse/dbt_project.yml (base_rate_*_sha256).
 warehouse/seeds/base_rate_fred.csv -text
 warehouse/seeds/base_rate_series.csv -text
+# Totals slice T5: the layout rule file. Not a recorded sha256, but byte-bound the same way: its generator's --check
+# (scripts/totals/layout_rules_to_wrappers.py, run by pytests/test_block_layout_rules.py) compares the exact bytes with
+# the canonical LF form, so a CRLF checkout would fail the check.
+warehouse/scripts/totals/layout_rules.json -text

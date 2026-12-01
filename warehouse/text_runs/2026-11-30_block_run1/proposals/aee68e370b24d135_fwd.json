@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1139,
+  1140,
+  1141
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values 35,084+3,651=38,735 vs printed 38,736 is a 1-thousand gap, cost ties exactly, and a neighbouring block shows the same 1-unit rounding gap."
+}

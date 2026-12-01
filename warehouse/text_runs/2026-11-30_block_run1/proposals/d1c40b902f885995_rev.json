@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  622
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "The nine member fair values sum to 477,978 thousand against a printed 477,979 thousand, a 1-unit gap, while the cost column ties exactly, so it is rounding in the printed values."
+}

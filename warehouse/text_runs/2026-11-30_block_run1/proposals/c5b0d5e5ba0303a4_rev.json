@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  807
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit (thousand) across 39 rows, which is within accumulated rounding of the printed fair values."
+}

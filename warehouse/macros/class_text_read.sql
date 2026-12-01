@@ -343,8 +343,9 @@
 
     , conflict as (
         -- farther non-superseded class headings that state a different value for the field, neither the parent of the other
+        -- list_sort (totals T12): list(distinct ...) gives no fixed order between builds; sorted, a row-by-row snapshot is stable
         select s.accession, s.context_id, s.field
-            , list(distinct {'value': s.value, 'rule_id': s.rule_id, 'rule_key': s.rule_key, 'distance': s.heading_distance})
+            , list_sort(list(distinct {'value': s.value, 'rule_id': s.rule_id, 'rule_key': s.rule_key, 'distance': s.heading_distance}))
                 as conflicts
         from src s
         join src l on l.accession = s.accession and l.context_id = s.context_id and l.field = s.field
@@ -359,7 +360,8 @@
     , superseded as (
         -- superseded section headings, listed on the category row (ruling 18)
         select accession, context_id, 'category' as field
-            , list(distinct {'value': value, 'rule_id': rule_id, 'rule_key': rule_key, 'distance': heading_distance}) as superseded
+            , list_sort(list(distinct {'value': value, 'rule_id': rule_id, 'rule_key': rule_key, 'distance': heading_distance}))
+                as superseded
         from src
         where is_superseded
         group by all

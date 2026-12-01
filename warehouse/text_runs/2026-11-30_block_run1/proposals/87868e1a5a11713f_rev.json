@@ -1,0 +1,14 @@
+{
+ "cause": "rounding",
+ "rows": [
+  403,
+  405,
+  406,
+  409,
+  411,
+  412
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values sum to 111,091 vs printed 111,090 (one printed unit), cost ties exactly, and the member set is right, so it is rounding."
+}

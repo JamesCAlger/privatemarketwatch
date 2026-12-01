@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1562,
+  1564,
+  1565
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Members 62,407 + 273 = 62,680 versus printed 62,681 differs by one printing unit, and the delayed draw row is a dash, so nothing is missing; this fits rounding."
+}

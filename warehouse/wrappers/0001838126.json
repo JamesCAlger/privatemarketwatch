@@ -2487,6 +2487,95 @@
         "note": ""
       },
       "evidence": "Text slice C task C3 class vocabulary (warehouse/scripts/text/class_vocabulary.csv; owner sheet warehouse/docs/c3_class_vocabulary.csv). Mapped from the printed text and the C2 list definitions only, not from production's value. Not accepted by a check: no page was read by a person."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-033248",
+          "0001628280-26-056772"
+        ],
+        "heading_key": "controlled/affiliatedinvestments",
+        "label_keys": [
+          "investments-controlled/affiliated"
+        ],
+        "layout": "label_heading",
+        "note": "The affiliation total prints the words in another order than its heading.",
+        "opens_at": "heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-033248",
+          "0001628280-26-056772"
+        ],
+        "heading_key": "non-controlled/affiliatedinvestments",
+        "label_keys": [
+          "investments-non-controlled/affiliated"
+        ],
+        "layout": "label_heading",
+        "note": "The affiliation total prints the words in another order than its heading.",
+        "opens_at": "heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-033248",
+          "0001628280-26-056772"
+        ],
+        "heading_key": "non-controlled/non-affiliatedinvestments",
+        "label_keys": [
+          "investments-non-controlled/non-affiliated"
+        ],
+        "layout": "label_heading",
+        "note": "The affiliation total prints the words in another order than its heading.",
+        "opens_at": "heading"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-033248",
+          "0001628280-26-056772"
+        ],
+        "heading_key": null,
+        "label_keys": [
+          "investmentportfolioandcash"
+        ],
+        "layout": "label_heading",
+        "note": "The joint venture schedule's grand total with cash totals the schedule.",
+        "opens_at": "schedule_start"
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001628280-26-033248",
+          "0001628280-26-056772"
+        ],
+        "label_keys": [
+          "investmentportfolioandcash"
+        ],
+        "layout": "line_member",
+        "line_label_key": "cash",
+        "note": "The joint venture schedule's cash line is part of its grand total with cash; it is a line, not a sum of rows."
+      },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
     }
   ]
 }

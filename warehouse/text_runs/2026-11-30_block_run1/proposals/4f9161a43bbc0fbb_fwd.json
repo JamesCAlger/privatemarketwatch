@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  211
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Row 211 (16,388) is counted twice and the difference equals exactly 16,388k; the other six members sum to the printed 328,858k."
+}

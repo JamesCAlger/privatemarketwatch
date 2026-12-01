@@ -1,0 +1,13 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1423,
+  1500,
+  1501,
+  1502,
+  1504
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "The block's 62 members sum to the industry total of 1,283.0 (row 1504), while the WRE subtotal's own two rows (1500, 1501) sum to the printed 26.0, so the span wrongly includes other issuers' rows."
+}

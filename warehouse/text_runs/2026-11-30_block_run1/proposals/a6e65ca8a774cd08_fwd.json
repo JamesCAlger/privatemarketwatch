@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  164
+ ],
+ "fix_kind": "correction",
+ "confidence": "medium",
+ "reason": "Row 164 holds 1,298,360,000, far out of line with neighbouring rows, and an implied true value of 63.8M reproduces the difference of 1,234,560,000 exactly, though its printed cells are not shown."
+}

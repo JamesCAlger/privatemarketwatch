@@ -1,0 +1,42 @@
+case_id,block_context_id,expected_status,expected_difference_units,expected_hints,note
+t7-01,c-91,not_tied,-1437,equals_row_in_block,the dropped row is printed inside the span and is no member
+t7-02,c-1062,not_tied,-23309,equals_adjacent_row,the dropped first member is the nearest printed position above the new first member
+t7-03,c-511,not_tied,-4413,equals_row_in_block,
+t7-04,C_68ba5df8-4995-4be7-a173-0e29d23b19f2,not_tied,-31778,equals_row_in_block,
+t7-05,c-97,not_tied,-383,equals_row_in_block,
+t7-06,c-156,not_tied,345,equals_one_member,
+t7-07,c-110,not_tied,8417,equals_one_member,
+t7-08,c-61,not_tied,16388,equals_one_member,
+t7-09,C_b3fba2c2-3637-49ec-8d24-96cb86856eb1,not_tied,24185,equals_one_member,
+t7-10,c-112,not_tied,61185,equals_one_member,
+t7-11,c-75,not_tied,12345.6,none,issuer subtotal row 168
+t7-11,c-374,not_tied,12345.6,none,industry subtotal row 492
+t7-11,c-9,not_tied,12345.6,none,fund total row 2155
+t7-12,c-1060,not_tied,4746249,scale_slip_1000,row 1545
+t7-12,c-1062,not_tied,4746249,scale_slip_1000,row 1548
+t7-12,c-1078,not_tied,4746249,scale_slip_1000,class subtotal row 1570
+t7-12,c-1424,not_tied,4746249,scale_slip_1000,row 2066
+t7-12,c-1426,not_tied,4746249,scale_slip_1000,class subtotal row 2069
+t7-12,c-1432,not_tied,4746249,scale_slip_1000,class subtotal row 2076
+t7-13,c-523,not_tied,9990000,multiple_of_1000|scale_slip_1000,row 872
+t7-13,c-599,not_tied,9990000,multiple_of_1000|scale_slip_1000,row 978
+t7-13,c-5,not_tied,9990000,multiple_of_1000|scale_slip_1000,affiliation subtotal row 979
+t7-13,c-11,not_tied,9990000,multiple_of_1000|scale_slip_1000,fund total row 1053
+t7-14,C_3d4d4b75-b25a-4e91-b44a-037bbfd72046,not_tied,-2,rounding_1_2_units,issuer row 242
+t7-14,C_03869477-1349-4d9a-9e51-a2a85f68bda0,not_tied,-2,rounding_1_2_units,industry row 247
+t7-14,C_848c196f-8eed-466a-9fee-339b7125972e,not_tied,-2,equals_one_member|rounding_1_2_units|scale_slip_1000,affiliation subtotal row 1852; equals_one_member by chance: two members of -2000 (rows 1366 and 1624; q_t7_5_near_rows.sql); scale_slip_1000 by chance: a member of -3000 (q_t7_10_scale_screen.sql)
+t7-15,c-101,not_tied,1,rounding_1_2_units,row 270
+t7-15,c-808,not_tied,1,equals_one_member|rounding_1_2_units,row 1109; equals_one_member by chance: member c-499 of -1000 (row 750; q_t7_5_near_rows.sql)
+t7-15,c-6,not_tied,1,equals_one_member|rounding_1_2_units,affiliation subtotal row 1272; same chance member
+t7-15,c-12,not_tied,1,equals_one_member|rounding_1_2_units,fund total row 1371; same chance member
+t7-16,c-58,not_tied,-1405,equals_row_in_block|neighbour_offsets,from block
+t7-16,c-61,not_tied,1405,equals_one_member|neighbour_offsets,to block
+t7-17,c-118,not_tied,-35152,equals_row_in_block|neighbour_offsets,from block
+t7-17,c-121,not_tied,35152,equals_one_member|neighbour_offsets,to block
+t7-18,c-60,not_tied,-16471,equals_row_in_block|neighbour_offsets,from block
+t7-18,c-63,not_tied,16471,equals_one_member|neighbour_offsets,to block
+t7-19,C_fe6ab606-a0ac-4d67-b38d-a7c12a5ed55a,not_tied,-31370,equals_row_in_block|neighbour_offsets,from block
+t7-19,C_fc186a6e-5339-4e71-8ba7-d668eaff1ea6,not_tied,31370,equals_one_member|neighbour_offsets,to block
+t7-20,c-90,not_tied,-601,equals_row_in_block|neighbour_offsets,from block
+t7-20,c-93,not_tied,601,equals_one_member|neighbour_offsets,to block
+t7-21,c-84,ties,0,,blind spot: a zero member dropped leaves the block tied

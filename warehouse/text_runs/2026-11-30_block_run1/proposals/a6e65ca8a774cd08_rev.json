@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  164
+ ],
+ "fix_kind": "correction",
+ "confidence": "medium",
+ "reason": "Row 164 holds 1,298.36M, far above its neighbours (14-40M) and larger than its own subtotal of 147.9M, so its value is probably misread."
+}

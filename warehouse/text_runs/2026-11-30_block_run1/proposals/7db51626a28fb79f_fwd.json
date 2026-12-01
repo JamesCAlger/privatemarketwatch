@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  787,
+  792,
+  810
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Without row 787 (76,348, a non-controlled/affiliated equity row with its own total at row 792), the remaining five members sum exactly to the printed 362,524."
+}

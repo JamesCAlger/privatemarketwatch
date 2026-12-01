@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  147,
+  152,
+  153,
+  154
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 147 (140.5) is a Banyan row that sits above the Banyan total in row 151, yet it is counted here; the two BCTO rows alone sum to 7.4, matching the printed total."
+}

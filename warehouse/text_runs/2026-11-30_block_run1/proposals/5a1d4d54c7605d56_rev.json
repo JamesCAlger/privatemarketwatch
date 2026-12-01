@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1502,
+  1504,
+  1500,
+  1501
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "The printed 26.0 equals only the two WRE Sports rows (25.3+0.7), while our sum of 1,283.0 equals the industry total at row 1504, so the member set wrongly spans the whole industry."
+}

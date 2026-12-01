@@ -349,3 +349,76 @@ builds. Task C12 also removed five duplicate column tests (four on `int_class_te
 build has five nodes fewer. Run on the final tree (new empty folder): build `PASS=1214 WARN=6 ERROR=0 TOTAL=1220` (was 1219/6/0/1225),
 step 7 `PASS=121`, step 8 `PASS=74`, name, class and constraint finding ids identical across two builds (2, 2, 2). The six warnings are the
 six named above.
+
+### Totals slice T3 (printed total rows)
+
+The fixture gains one context, c-43: a class subtotal with no identifier (one member on the class axis, a cost of 61 and a
+fair value of 60), printed on a row whose first non-empty cell is its cost, so it is the unlabelled subtotal of
+`int_page_total_row` (aggregate by rule 10; `ci_fixture_expected_roles` lists it). The fixture already had a labelled total
+(c-5 "Total investments"), the cash bucket (c-11) and printed rows on unresolved contexts (c-19, c-22, c-26 "Total Rho
+Corp"). `tests/ci_fixture_expected_total_rows.sql` states each fixture total row (label kind, status, printed fair value)
+and the three findings. Step 8 also compares the ids of `int_page_total_row_finding` across two builds (3 ids). Run in a
+new empty folder (2026-11-30): build `PASS=1262 WARN=6 ERROR=0 TOTAL=1268` (was 1242/6/0/1248), step 7 `PASS=128`, step 8
+`PASS=85`, name, class, constraint and total row finding ids identical (2, 2, 2, 3).
+
+Fix round 1 (controller ruling 14): the JV positions c-14 and c-15 move to their own table `schedule_jv` (a schedule of
+their own, unpublished positions only), and two legal-entity totals are added: c-44 in the fund schedule (a
+`context_not_aggregate` finding, the false positive of the JV-schedule rule) and c-45 in `schedule_jv`
+(`entity_schedule_total`). `ci_fixture_expected_roles` gains both; `ci_fixture_expected_total_rows` gains both rows and
+checks the four findings by status and key. Run in a new empty folder: build `PASS=1263 WARN=6 ERROR=0 TOTAL=1269`, step 7
+`PASS=128`, step 8 `PASS=85`, total row finding ids identical (4).
+
+Totals slice T4 (2026-11-30): total rows close sections in the heading model. The fixture's label rows that carry an aggregate
+fact above positions ("Gamma Holdings", "Theta Group", "Cash and cash equivalents") are now headings (`heading_with_facts`), so
+fund 1 gets a `states_no_class` heading rule for "Cash and cash equivalents" (a class screen word). Run in a new empty folder:
+build `PASS=1277 WARN=6 ERROR=0 TOTAL=1283`, step 7 `PASS=131`, step 8 `PASS=87`, finding ids identical (names 2, class 2,
+class constraints 2, total rows 4).
+
+Totals slice T6 (2026-11-30): block reconciliation. The fixture gains one context, c-46, an industry subtotal printed as
+"Total Healthcare" below the heading Healthcare and its three positions (30 + 20 + 10 = 60): a block that ties
+(`ci_fixture_expected_roles` and `ci_fixture_expected_total_rows` list it). The fixture already had a miss (c-5 "Total
+investments", -1,010) and blocks with no membership (c-6 and c-23, one layout; c-43, another). `tests/ci_fixture_expected_blocks.sql`
+states each block's status and difference and the three findings. The build also selects `stg_totals_holdout` (it reads the
+holdout record in `scripts/totals/`; no fixture filing is in it). Step 8 also compares the ids of `int_block_finding` across
+two builds. Run in a new empty folder: build `PASS=1337 WARN=6 ERROR=0 TOTAL=1343`, step 7 `PASS=135`, step 8 `PASS=110`
+(the second build now builds the block models and their parents), finding ids identical (names 2, class 2, class
+constraints 2, total rows 4, blocks 3). Fix round 1 (block ids by schedule identity, status partial, hint
+equals_row_in_block; the fixture's blocks are unchanged): build `PASS=1342 WARN=6 ERROR=0 TOTAL=1348`, step 7 `PASS=135`,
+step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+Totals slice T7 (2026-11-30): seeded errors. The fixture gains one context, c-47, an industry subtotal printed as "Total
+Technology" below a new heading row "Technology" over c-31 to c-35 (80 + 70 + 60 + 50 + 40 = 300): a block that ties, of the
+same level as c-46, so a row can be moved between two blocks (`ci_fixture_expected_roles`, `ci_fixture_expected_total_rows` and
+`ci_fixture_expected_blocks` list it). The untouched fixture gives no new block finding (still 3). The script passes the
+fixture's own seeded errors (`fixture/totals_seeded_errors.csv`, `fixture/totals_seeded_errors_expected.csv`, vars
+`totals_seeded_error_file` and `totals_seeded_error_expected_file`) and selects `stg_totals_seeded_error` and
+`stg_totals_seeded_error_expected`. `int_block_seeded_trial` applies each alone to a copy; `int_block_seeded_trial_as_expected`
+(error) checks them:
+
+| Case | What | Expected (and found) |
+|---|---|---|
+| f-drop | c-38 (10) dropped from Total Healthcare (c-46) | c-46 not_tied -10, equals_row_in_block |
+| f-duplicate | c-35 (40) counted twice in Total Technology (c-47) | c-47 not_tied +40, equals_one_member |
+| f-change | c-31's fair value 80 plus 2 | c-47 not_tied +2, rounding_1_2_units; c-5 (already -1,010) -1,008, none |
+| f-move | c-32 (70) from c-47 to c-46 | c-47 -70, equals_row_in_block and neighbour_offsets; c-46 +70, equals_one_member and neighbour_offsets |
+
+`int_block_seeded_trial_coverage` (at least 20 cases, three funds, four of each kind) is off in the fixture. Run in a new empty
+folder: build `PASS=1358 WARN=6 ERROR=0 TOTAL=1364` (from 1342 / 6 / 0 / 1348: the two staging models, the trial, their
+column tests and four hand-written tests), step 7 `PASS=136` (the unit test `int_block_seeded_trial_cases`), step 8 `PASS=110`,
+finding ids identical (2, 2, 2, 4, 3).
+
+### Totals slice T8 (the ledger)
+
+The build also selects `path:models/ledger` and the graph test `ledger_finding_models_listed`. The script passes the
+fixture's own decisions store (vars `ledger_decisions_dir`, `ledger_hashes_file`: `fixture/ledger/decisions/` and
+`fixture/ledger/decision_hashes.txt`), 7 decisions written by `fixture/ledger/make_fixture_store.py` through the record
+script's validation and append (one of each kind, a reopened disposition and two orphans, which the record script's
+command line refuses by design). `tests/ci_fixture_expected_ledger.sql` states the state of all 15 fixture finding ids (1
+proposed, 1 disposed, 1 reopened, 1 check_repair_requested, 1 fix_recorded, 2 resolved: fixed and id_changed, 8 open).
+Run in a new empty folder (2026-11-30): build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8 `PASS=110`,
+finding ids identical (2, 2, 2, 4, 3).
+
+Final fix wave (2026-12-01): the printed-total-row finding ids now hold the schedule identity instead of the table ordinal,
+so the fixture's 4 total-row ids changed (same rows, same seen). `make_fixture_store.py` names the new ids and the store
+was written again; `tests/ci_fixture_expected_ledger.sql` states them. States unchanged. Run in a new empty folder: build
+`PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=139`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).

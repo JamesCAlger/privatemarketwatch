@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  803
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Adding the uncounted Snowbird row 803 (4,413) to our sum of 27,131 gives the printed total of 31,544, and its cost of 4,225 also completes the printed cost total of 31,101."
+}

@@ -107,8 +107,10 @@ def main():
             raw = f.read()
         wrapper = json.loads(raw)
         new = [entry(r) for r in sorted((r for r in rows if r["cik"] == cik), key=sort_key)]
-        kept = [e for e in wrapper.get("reading_rules", []) if e.get("target") != "class_text"]
-        wrapper["reading_rules"] = kept + new
+        # totals T5: the block_layout entries (scripts/totals/layout_rules_to_wrappers.py) stay last, after the class_text ones
+        kept = [e for e in wrapper.get("reading_rules", []) if e.get("target") not in ("class_text", "block_layout")]
+        last = [e for e in wrapper.get("reading_rules", []) if e.get("target") == "block_layout"]
+        wrapper["reading_rules"] = kept + new + last
         flatten(cik, wrapper)  # the loader's own checks on the whole list as it will be written
         text = json.dumps(wrapper, indent=2, ensure_ascii=raw.isascii()) + "\n"
         if "\r\n" in raw:

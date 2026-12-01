@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit ($1,000 on $2.1 billion, in a block of 47 rows), which is consistent with rounding in the printed thousands figures, and no row stands out as the cause."
+}

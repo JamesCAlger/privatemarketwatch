@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is only 2 printing units across 784 rows, and the rows with cells match their printed values, so it is consistent with rounding."
+}

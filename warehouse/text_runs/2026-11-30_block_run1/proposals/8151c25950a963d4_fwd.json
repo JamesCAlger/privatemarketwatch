@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1041
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values match their printed cells and sum to 529,931 versus a printed 529,932, a one-unit difference consistent with rounding."
+}

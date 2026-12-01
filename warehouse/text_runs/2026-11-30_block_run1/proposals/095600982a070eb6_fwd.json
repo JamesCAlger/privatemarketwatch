@@ -1,0 +1,16 @@
+{
+ "cause": "rounding",
+ "rows": [
+  304,
+  268,
+  269,
+  281,
+  282,
+  298,
+  299,
+  300
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows match their printed cells, and several issuer subtotals (Beeline, HKA, Tranzonic) are off by 1 thousand from their rows, so the 1 thousand difference is rounding."
+}

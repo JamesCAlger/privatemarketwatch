@@ -1,0 +1,5 @@
+case_id,cik,accession,kind,block_context_id,block_key,member_context_id,target_context_id,target_block_key,factor,delta,note
+f-drop,0000000001,0000000001-26-000011,drop,c-46,0000000001|2026-03-31|subtotal|industry=HealthcareMember,c-38,,,,,Total Healthcare; its last member c-38 (10) dropped
+f-duplicate,0000000001,0000000001-26-000011,duplicate,c-47,0000000001|2026-03-31|subtotal|industry=TechnologyMember,c-35,,,,,Total Technology; member c-35 (40) counted twice
+f-change,0000000001,0000000001-26-000011,change,c-47,0000000001|2026-03-31|subtotal|industry=TechnologyMember,c-31,,,1,2,c-31 fair value 80 plus 2 printing units; Total Technology and Total investments (c-5) hold it
+f-move,0000000001,0000000001-26-000011,move,c-47,0000000001|2026-03-31|subtotal|industry=TechnologyMember,c-32,c-46,0000000001|2026-03-31|subtotal|industry=HealthcareMember,,,c-32 (70) from Total Technology to the next industry subtotal Total Healthcare

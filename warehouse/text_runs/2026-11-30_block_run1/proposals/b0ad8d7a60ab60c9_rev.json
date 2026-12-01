@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  525,
+  526,
+  527
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Members 9,727+52=9,779 versus printed 9,780 is a 1-thousand difference with cost tying, which fits rounding of the individual rows."
+}

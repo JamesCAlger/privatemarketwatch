@@ -1,0 +1,173 @@
+version: 2
+
+# Totals slice T11 (2026-12-01): production's fair values on the printed blocks. Comparison side only, read-only. Counts,
+# the production-only misses and what this cannot show: docs/baseline_totals_2026-11-30.md, section "T11: production on
+# the blocks". A tie of sums is consistency, not correctness.
+
+models:
+  - name: cmp_block
+    description: >
+      One row per determined block of int_block_check: the printed total, this layer's sum and production's sum of the
+      same members (production's fair value per member through cmp_row_set on accession and context id; a printed line
+      member counts its printed value on both sides), both differences, members matched and not matched to a production
+      row, matched members whose values differ, production rows printed inside the block's span that are no member, a
+      status per side (ties at 0 printing units, not_tied, not_comparable), the comparison and a computed cause where
+      production does not tie. Reads production only through cmp_row_set; no model outside cmp_ reads it. Tests:
+      tests/cmp_block_one_row_per_block.sql (error), tests/baseline_cmp_block_production_only_miss.sql (warn, ceilings).
+    columns:
+      - name: block_id
+        # unique dropped in the T12 sweep: tests/cmp_block_one_row_per_block.sql already fails on a block_id seen twice
+        data_tests: [not_null]
+      - name: our_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ties, not_tied, not_comparable]
+      - name: production_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [ties, not_tied, not_comparable]
+      - name: comparison
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [both_tie, production_only_miss, our_only_miss, both_miss, not_comparable]
+
+unit_tests:
+  - name: cmp_block_cases
+    description: >
+      Totals slice T11. Filing A (fund 1, 2026-03-31), schedule 1, printing unit 1. b10 (p1 10, p2 20; printed 30): both
+      sides tie. b20 (p3 40, c4 10; printed 50): production has no row for the cash row c4 (cmp_row_set new_only, cause
+      convention): production 40, production_only_miss, cause no_production_row|convention; the production-only row q5
+      printed at row 13 inside the span is counted (value 7). FALSE POSITIVE: p3, a member printed in the span, is not
+      counted as a non-member; q9, printed at row 95 below every block, is in no span. b30 (p6 100 here, 90 in
+      production): value_differs, -10. b40 (p7 60 on both sides, printed 70): both_miss, same_as_ours. b50 (a printed
+      line l45 of 80 as its only member): both tie, the line counts on both sides. b60 no_membership: FALSE POSITIVE, no
+      row. b70 partial here (p9 withdrawn; production 5 + 3): this side not_comparable, the comparison not_comparable,
+      production value_differs. b90 (p10 25 here, 20 in production, printed 20): our_only_miss. Filing X (fund 2,
+      2026-06-30) is in cmp_excluded_quarter: production not_comparable, production_sum null. Production rows of filing A
+      with no placed fair-value fact (p1, p2, p6, p7, p8, p9, p10): 7 unplaced; of filing X: 1 (x1).
+    model: cmp_block
+    given:
+      - input: ref('int_block_check')
+        format: sql
+        rows: |
+          select acc as accession, cik, d::date as report_date, 1::hugeint as schedule_seq, ri as row_index,
+                 't' || ri as context_id, 'id' || ri as block_id, 'k' || ri as block_key, 'subtotal' as level,
+                 null::varchar as printed_label, 'total' as label_kind, 'unlisted' as filing_role, ms as membership_status,
+                 cast(fv as decimal(38, 10)) as filed_value, cast(s as decimal(38, 10)) as our_sum,
+                 cast(s - fv as decimal(38, 10)) as difference, 1.0::double as printing_unit, mc::bigint as member_count,
+                 ml::bigint as member_lines, cast(ls as decimal(38, 10)) as line_sum, st as status
+          from (values
+            ('A', '1', '2026-03-31', 10, 'determined', 30, 30, 2, 0, 0, 'ties'),
+            ('A', '1', '2026-03-31', 20, 'determined', 50, 50, 2, 0, 0, 'ties'),
+            ('A', '1', '2026-03-31', 30, 'determined', 100, 100, 1, 0, 0, 'ties'),
+            ('A', '1', '2026-03-31', 40, 'determined', 70, 60, 1, 0, 0, 'not_tied'),
+            ('A', '1', '2026-03-31', 50, 'determined', 80, 80, 1, 1, 80, 'ties'),
+            ('A', '1', '2026-03-31', 60, 'no_membership', 9, null, 0, 0, null, 'no_membership'),
+            ('A', '1', '2026-03-31', 70, 'determined', 5, 5, 2, 0, 0, 'partial'),
+            ('A', '1', '2026-03-31', 90, 'determined', 20, 25, 1, 0, 0, 'not_tied'),
+            ('X', '2', '2026-06-30', 10, 'determined', 50, 50, 1, 0, 0, 'ties')
+          ) t(acc, cik, d, ri, ms, fv, s, mc, ml, ls, st)
+      - input: ref('cmp_excluded_quarter')
+        format: sql
+        rows: |
+          select '2' as cik, '2026-06-30'::date as report_date
+      - input: ref('cmp_row_set')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, ctx as production_context_id, sd as side, fv::double as fair_value,
+                 cs as cause
+          from (values
+            ('A', 'p1', 'both', 10, null), ('A', 'p2', 'both', 20, null), ('A', 'p3', 'both', 40, null),
+            ('A', 'c4', 'new_only', null, 'convention'), ('A', 'q5', 'production_only', 7, 'not_yet_explained'),
+            ('A', 'p6', 'both', 90, null), ('A', 'p7', 'both', 60, null), ('A', 'p8', 'both', 5, null),
+            ('A', 'p9', 'both', 3, null), ('A', 'p10', 'both', 20, null),
+            ('A', 'q9', 'production_only', 4, 'not_yet_explained'), ('X', 'x1', 'both', 50, null)
+          ) t(acc, ctx, sd, fv, cs)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'fair_value' as field, v::double as value, st as status
+          from (values ('A', 'p1', 10, 'normalised'), ('A', 'p2', 20, 'normalised'), ('A', 'p3', 40, 'normalised'),
+                       ('A', 'c4', 10, 'normalised'), ('A', 'p6', 100, 'corrected'), ('A', 'p7', 60, 'normalised'),
+                       ('A', 'p8', 5, 'normalised'), ('A', 'p9', 3, 'withdrawn'), ('A', 'p10', 25, 'normalised'),
+                       ('X', 'x1', 50, 'normalised')) t(acc, ctx, v, st)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, 1::hugeint as schedule_seq, mk as member_kind, ctx as member_context_id,
+                 mr as member_row_index, 1::hugeint as member_schedule_seq
+          from (values ('A', 10, 'position', 'p1', 1), ('A', 10, 'position', 'p2', 2),
+                       ('A', 20, 'position', 'p3', 11), ('A', 20, 'position', 'c4', 12),
+                       ('A', 30, 'position', 'p6', 21), ('A', 40, 'position', 'p7', 31), ('A', 50, 'line', 'l45', 45),
+                       ('A', 70, 'position', 'p8', 61), ('A', 70, 'position', 'p9', 62),
+                       ('A', 90, 'position', 'p10', 81), ('X', 10, 'position', 'x1', 1)) t(acc, ri, mk, ctx, mr)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ctx as fact_id, ctx as context_id, 'InvestmentOwnedAtFairValue' as concept_local,
+                 'http://fasb.org/us-gaap/2025' as concept_namespace
+          from (values ('A', 'q5'), ('A', 'q9'), ('A', 'p3')) t(acc, ctx)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ctx as fact_id, ri as row_index, false as in_hidden
+          from (values ('A', 'q5', 13), ('A', 'q9', 95), ('A', 'p3', 11)) t(acc, ctx, ri)
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, 1 as table_index from (values (11), (13), (95)) t(ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, 1::hugeint as schedule_seq
+    expect:
+      rows:
+        - {accession: A, block_id: id10, production_sum: 30, production_difference: 0, members_matched: 2,
+           members_no_production_row: 0, members_value_differs: 0, member_value_difference: 0,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: ties, production_status: ties,
+           comparison: both_tie, production_miss_cause: null}
+        - {accession: A, block_id: id20, production_sum: 40, production_difference: -10, members_matched: 1,
+           members_no_production_row: 1, members_value_differs: 0, member_value_difference: 0,
+           prod_rows_in_span_not_member: 1, prod_only_rows_in_span_not_member: 1, prod_value_in_span_not_member: 7,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: ties, production_status: not_tied,
+           comparison: production_only_miss, production_miss_cause: "no_production_row|convention"}
+        - {accession: A, block_id: id30, production_sum: 90, production_difference: -10, members_matched: 1,
+           members_no_production_row: 0, members_value_differs: 1, member_value_difference: -10,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: ties, production_status: not_tied,
+           comparison: production_only_miss, production_miss_cause: value_differs}
+        - {accession: A, block_id: id40, production_sum: 60, production_difference: -10, members_matched: 1,
+           members_no_production_row: 0, members_value_differs: 0, member_value_difference: 0,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: not_tied, production_status: not_tied,
+           comparison: both_miss, production_miss_cause: same_as_ours}
+        - {accession: A, block_id: id50, production_sum: 80, production_difference: 0, members_matched: 0,
+           members_no_production_row: 0, members_value_differs: 0, member_value_difference: 0,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: ties, production_status: ties,
+           comparison: both_tie, production_miss_cause: null}
+        - {accession: A, block_id: id70, production_sum: 8, production_difference: 3, members_matched: 2,
+           members_no_production_row: 0, members_value_differs: 1, member_value_difference: 0,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: not_comparable,
+           production_status: not_tied, comparison: not_comparable, production_miss_cause: value_differs}
+        - {accession: A, block_id: id90, production_sum: 20, production_difference: 0, members_matched: 1,
+           members_no_production_row: 0, members_value_differs: 1, member_value_difference: -5,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 7, excluded_quarter: false, our_status: not_tied, production_status: ties,
+           comparison: our_only_miss, production_miss_cause: null}
+        - {accession: X, block_id: id10, production_sum: null, production_difference: null, members_matched: 1,
+           members_no_production_row: 0, members_value_differs: 0, member_value_difference: 0,
+           prod_rows_in_span_not_member: 0, prod_only_rows_in_span_not_member: 0, prod_value_in_span_not_member: 0,
+           prod_rows_unplaced_in_filing: 1, excluded_quarter: true, our_status: ties, production_status: not_comparable,
+           comparison: not_comparable, production_miss_cause: null}

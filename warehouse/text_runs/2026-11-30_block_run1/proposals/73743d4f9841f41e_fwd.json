@@ -1,0 +1,10 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  223,
+  225
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "The MRO Holdings total of 382,651 equals 320,873+31,778+30,000, but row 223 (delayed draw, 31,778) is not counted as a member, and the difference is exactly its value."
+}

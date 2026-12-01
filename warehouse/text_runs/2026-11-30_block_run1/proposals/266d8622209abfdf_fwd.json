@@ -1,0 +1,14 @@
+{
+ "cause": "rounding",
+ "rows": [
+  251,
+  252,
+  253,
+  254,
+  255,
+  260
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values sum to 93,166 versus printed 93,167; the Solenis subtotal prints 44,621 while its rows sum to 44,620, so the 1-unit gap is rounding."
+}

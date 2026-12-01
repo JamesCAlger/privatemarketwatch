@@ -1,0 +1,15 @@
+{
+ "cause": "rounding",
+ "rows": [
+  331,
+  332,
+  333,
+  339,
+  340,
+  341,
+  342
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values sum to 83,765 against a printed 83,766, and the printed sub-subtotals (7,385 and 7,970) are each 1 above their rows' sums, so this is rounding in the filing."
+}

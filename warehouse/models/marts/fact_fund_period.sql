@@ -66,6 +66,83 @@ based as (
             false
         )                                                                    as filed_total_excludes_cash
     from compared
+),
+-- Totals slice T10 (2026-12-01): the reconciliation numbers of the warehouse's own reading, beside production's figures
+-- above. Same grain: each source below has at most one row per fund and report date, joined left.
+--   published_row_sum         this layer's published positions after corrections (int_row_corrected, int_field_corrected
+--                             fair value; macro fund_period_sum_rows, corrected=true, the sum check of slice 5), on its
+--                             basis: cash rows left out when the basis is ex_cash. published_fair_value above is
+--                             production's; the two are different readings of the same filing.
+--   published_row_difference  published_row_sum minus filed_total.
+--   basis                     with_cash or ex_cash: the basis rule above (A04 evidence or the fund's declaration),
+--                             applied to this layer's figures.
+--   blocks, blocks_*          int_block_check's blocks at the date, by status (all filings at the date; one today).
+--   fund_total_block_status   the status of the fund-total block (T6): the block of the first schedule whose printed
+--                             value equals the filed total; null when there is none, or two with different statuses.
+--   fund_total_agreement      agree or disagree: the fund-total block ties (0 printing units) against the row-sum check
+--                             ties (published_row_difference within var reconcile_tolerance). Different bases and
+--                             tolerances, so the two can disagree with both right.
+--   reconciliation_note       why a column above is null, '; '-separated: no_filed_total, no_rows_read (no published
+--                             position read at the date), no_blocks, no_fund_total_block (no printed total row of the first
+--                             schedule equals the filed total), unresolved_total_row (one does, but its context is no
+--                             block), candidates_differ; and rows_without_value when a published position has no counted
+--                             fair value (the sum is then short). Null when nothing is null.
+-- A tie of sums is consistency, not correctness.
+layer as (
+    select * from ({{ fund_period_sum_rows(corrected=true) }}) fund_period_sums
+),
+block_counts as (
+    select
+        cik,
+        report_date,
+        count(*)                                                           as blocks,
+        count(*) filter (where status = 'ties')                            as blocks_tied,
+        count(*) filter (where status = 'not_tied')                        as blocks_not_tied,
+        count(*) filter (where status in ('partial', 'empty'))             as blocks_partial_or_empty,
+        count(*) filter (where status = 'no_membership')                   as blocks_no_membership,
+        count(*) filter (where status = 'line_item')                       as blocks_line_item
+    from {{ ref('int_block_check') }}
+    group by 1, 2
+),
+fund_total_block as (
+    select c.cik, c.report_date, count(distinct c.status) as statuses, any_value(c.status) as status
+    from {{ ref('int_block_check') }} c
+    join filed f on f.cik = c.cik and f.report_date = c.report_date and c.filed_value = f.investments_at_fair_value
+    where c.schedule_seq = 1
+    group by 1, 2
+),
+printed_total as (
+    select distinct t.cik, t.report_date
+    from {{ ref('int_page_total_row') }} t
+    join filed f on f.cik = t.cik and f.report_date = t.report_date and t.printed_fair_value = f.investments_at_fair_value
+    where t.schedule_seq = 1
+),
+reconciled as (
+    select
+        b.*,
+        b.investments_at_fair_value_filed                                    as filed_total,
+        case when l.filed_total_excludes_cash then l.published_fair_value - l.cash_fair_value
+             else l.published_fair_value end                                 as published_row_sum,
+        case when b.investments_at_fair_value_filed is not null then l.difference_on_basis end
+                                                                             as published_row_difference,
+        case when l.cik is null then null
+             when l.filed_total_excludes_cash then 'ex_cash' else 'with_cash' end as basis,
+        l.cik is not null                                                    as has_rows_read,
+        l.fair_value_not_normalised,
+        bc.blocks,
+        bc.blocks_tied,
+        bc.blocks_not_tied,
+        bc.blocks_partial_or_empty,
+        bc.blocks_no_membership,
+        bc.blocks_line_item,
+        case when ft.statuses = 1 then ft.status end                         as fund_total_block_status,
+        ft.statuses                                                          as fund_total_block_statuses,
+        pt.cik is not null                                                   as has_printed_fund_total
+    from based b
+    left join layer l on l.cik = b.cik and l.report_date = b.report_date
+    left join block_counts bc on bc.cik = b.cik and bc.report_date = b.report_date
+    left join fund_total_block ft on ft.cik = b.cik and ft.report_date = b.report_date
+    left join printed_total pt on pt.cik = b.cik and pt.report_date = b.report_date
 )
 select
     cik,
@@ -83,5 +160,31 @@ select
     difference_to_filed_ex_cash,
     filed_total_excludes_cash,
     case when filed_total_excludes_cash then difference_to_filed_ex_cash
-         else difference_to_filed end                                        as difference_to_filed_on_basis
-from based
+         else difference_to_filed end                                        as difference_to_filed_on_basis,
+    filed_total,
+    published_row_sum,
+    published_row_difference,
+    basis,
+    blocks,
+    blocks_tied,
+    blocks_not_tied,
+    blocks_partial_or_empty,
+    blocks_no_membership,
+    blocks_line_item,
+    fund_total_block_status,
+    case when fund_total_block_status is null or published_row_difference is null then null
+         when (fund_total_block_status = 'ties')
+              = (abs(published_row_difference) <= {{ var('reconcile_tolerance') }}) then 'agree'
+         else 'disagree' end                                                 as fund_total_agreement,
+    nullif(concat_ws('; ',
+        case when filed_total is null then 'no_filed_total' end,
+        case when not has_rows_read then 'no_rows_read' end,
+        case when blocks is null then 'no_blocks' end,
+        case when blocks is not null and filed_total is not null and fund_total_block_statuses is null
+                  and not has_printed_fund_total then 'no_fund_total_block' end,
+        case when blocks is not null and filed_total is not null and fund_total_block_statuses is null
+                  and has_printed_fund_total then 'unresolved_total_row' end,
+        case when fund_total_block_statuses > 1 then 'candidates_differ' end,
+        case when fair_value_not_normalised > 0 then 'rows_without_value' end
+    ), '')                                                                   as reconciliation_note
+from reconciled

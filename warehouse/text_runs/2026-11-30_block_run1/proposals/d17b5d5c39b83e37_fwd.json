@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  280
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Row 280 (fv 601,000) lies inside the span but is not counted; adding it makes the sum equal the printed 177,345,000 and the amortized cost also ties."
+}

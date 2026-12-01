@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1495
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "The difference of 9,837 (in thousands) exactly equals the uncounted printed misc. debt commitments row (9,837) in row 1495, which the printed total includes."
+}

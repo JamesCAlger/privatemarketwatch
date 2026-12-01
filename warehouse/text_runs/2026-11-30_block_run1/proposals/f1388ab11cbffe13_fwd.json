@@ -1,0 +1,12 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1543,
+  1544,
+  1545,
+  1548
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Row 1543 (23,309) is uncounted and equals the difference; adding it gives 34,614, matching the printed total and the 28,060 subtotal."
+}

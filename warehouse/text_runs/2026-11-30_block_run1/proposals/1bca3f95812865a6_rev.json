@@ -1,0 +1,14 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1982,
+  1983,
+  1985,
+  1986,
+  1987,
+  1993
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "The VPROP rows (30.0+6.6+5.5+4.7+2.3) sum exactly to the printed 49.1, and the other five counted rows (GNZ, HighPeak, Murchison, Offen) sum to the 124.0 difference."
+}

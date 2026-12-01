@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1006,
+  1007,
+  1008
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values 57,164+90,115=147,279 vs printed 147,278 (thousands), a 1-unit gap, while the cost column ties exactly, so it is rounding."
+}

@@ -37,6 +37,19 @@ vars:
   # A rate older than this many days before the report date is not used (scripts/programme_closeout/fx.py convert,
   # max_age_days=7: FX_stale).
   fx_max_age_days: 7
+  # Totals slice T6: the holdout record of task T0 (stg_totals_holdout gives each block its filing role). Relative to
+  # warehouse/.
+  totals_holdout_file: "scripts/totals/holdout_2026-11-30.csv"
+  # Totals slice T7: the seeded errors (stg_totals_seeded_error) and the expected result of each affected block
+  # (stg_totals_seeded_error_expected), read by int_block_seeded_trial. Relative to warehouse/. The CI fixture passes
+  # its own two files (ci/fixture/totals_seeded_errors*.csv).
+  totals_seeded_error_file: "scripts/totals/seeded_errors_2026-11-30.csv"
+  totals_seeded_error_expected_file: "scripts/totals/seeded_errors_expected_2026-11-30.csv"
+  # Totals slice T8: the warehouse ledger's decisions store (append-only JSON Lines, one file per month of the decision's
+  # date) and its recorded list of decision hashes, both written only by ledger/record_decision.py. Relative to
+  # warehouse/. The CI fixture passes its own small store (ci/fixture/ledger/).
+  ledger_decisions_dir: "ledger/decisions"
+  ledger_hashes_file: "ledger/decision_hashes.txt"
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
@@ -257,6 +270,51 @@ vars:
   # class_text_dead_max: rules that match no published text in their dates (tests/class_text_dead_rule.sql). Measured 0.
   # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
   class_text_unmapped_max: {}
+  # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
+  # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
+  # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate
+  # kind. BCRED 19: 12 class totals nothing reaches, 3 label_heading and 4 affiliation_in_class totals of older layouts
+  # where neither the rule nor a general step finds a row. Blue Owl 7: class rows of 2023. Apollo 869: the label and sum
+  # aggregates of 2023 to 2025 (rules 4 and 6, no kind, so no rule selects them). HPS 677: 666 unlabelled industry
+  # subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count; the test warns.
+  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 7, '0001837532': 869, '0001838126': 677}
+  # Totals slice T6 (2026-11-30), measured on the full build with scripts/totals/q_t6_4_status.sql and q_t6_10_findings.sql;
+  # tolerance 0 printing units, printed basis. Both tests warn while any row remains; over_ceiling marks a rise.
+  # Final fix wave (ruling 26, 2026-12-01): the six per-fund block tests of the totals slice (no_membership, not_tied,
+  #   layout findings, fund agreement, blocks outside the mart, production-only misses) now return a row only ABOVE the
+  #   ceiling, like tests/int_text_class_held_fund_ceiling.sql, so a WARN means a rise. Before, they warned while any row
+  #   remained (the text above and below says so).
+  # block_not_tied_max (tests/baseline_int_block_not_tied.sql): blocks of status not_tied per fund, each one a finding.
+  #   Ares 7 (6 holdout, 1 seen: the shared line of 2026-03-31); BCRED 40 (35 of 1 or 2 units in 2022, 5 larger); Blue Owl 7
+  #   (each with a cause named in the baseline, section T6); Apollo 15 (all of 1 or 2 units); HPS 0.
+  block_not_tied_max: {'0001287750': 7, '0001803498': 40, '0001812554': 7, '0001837532': 15}
+  # block_layout_findings_max (tests/baseline_int_block_layout_not_described.sql): layout_not_described findings per fund (one
+  #   per fund and layout over the no_membership blocks above, owner answer 1). Ares 1 (6 blocks), BCRED 3 (19), Blue Owl 2
+  #   (7), Apollo 1 (869), HPS 3 (677).
+  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 2, '0001837532': 1, '0001838126': 3}
+  # block_fund_agreement_max (tests/baseline_int_block_check_fund_agreement.sql): fund-quarters where the fund-total block
+  #   and fact_fund_period's published-vs-filed check disagree, per fund and kind, measured with
+  #   scripts/totals/q_t6_7_fund_agreement.sql. Each is explained in the baseline, section T6: Ares 1 disagree (one published
+  #   position of 1 unit printed below the total) and 1 printed_total_differs_from_filed (2023-09-30: no printed total row
+  #   equals the filed total); BCRED 2 disagree (1 and 2 units: the fund check's tolerance is 500,000 dollars, the block's
+  #   0 units); Blue Owl 2 disagree (unfunded commitments printed below the fund total, published, not members); Apollo 9
+  #   unresolved_total_row (2023-03-31 to 2025-03-31: the grand total row's context is unresolved, a T3 finding).
+  #   candidates_differ: 0. Fix round 1 split no_fund_total_block into the last two kinds.
+  block_fund_agreement_max: {'0001287750': {'disagree': 1, 'printed_total_differs_from_filed': 1},
+                             '0001803498': {'disagree': 2}, '0001812554': {'disagree': 2},
+                             '0001837532': {'unresolved_total_row': 9}}
+  # Totals slice T10 (2026-12-01), measured with scripts/totals/q_t10_0_dates.sql:
+  # fact_fund_period_blocks_outside_max (tests/baseline_fact_fund_period_blocks_outside.sql): fund-dates with blocks but no
+  #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
+  #   file does not hold. A missing key is 0.
+  fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
+  # Totals slice T11 (2026-12-01), measured with scripts/totals/q_t11_5_ceiling.sql:
+  # cmp_block_production_only_miss_max (tests/baseline_cmp_block_production_only_miss.sql): blocks where production does not
+  #   tie and this layer does, per fund and computed cause. BCRED 17: 16 no_production_row|convention (cash and money-market
+  #   rows printed inside the cash and grand-total blocks, which production does not carry: the D7 cash convention of
+  #   cmp_row_set) and 1 no_production_row|mixed (2025-06-30: three such cash rows plus one row of fair value 0, cause
+  #   not_yet_explained). Every other fund 0. A missing key is 0.
+  cmp_block_production_only_miss_max: {'0001803498': {'no_production_row|convention': 16, 'no_production_row|mixed': 1}}
   class_text_dead_max: {}
   class_text_screen_max: {}
   # Text slice C task C4 (2026-11-29): the class read ceilings, measured on the full build with scripts/text/q_c4_5_held_by_constraint.sql,
@@ -273,16 +331,20 @@ vars:
   # class_rollup_incomplete_max (warn): positions whose roll-up is incomplete. Measured 0.
   class_no_category_max: {}
   class_held_max:
+    # Totals slice T4 (2026-11-30, scripts/totals/q_t4_16_held_by_constraint.sql): total rows close sections. Blue Owl
+    # cell_differs 135 -> 0 (defect 2: the revolving commitments heading row that carries nil facts is now a heading);
+    # heading_conflict BCRED 1 -> 0, HPS 59 -> 43 and superseded_section_heading BCRED 327 -> 16, HPS 124 -> 94 (defect 1:
+    # a labelled class total closes its section). Remaining rows: docs/baseline_totals_2026-11-30.md section T4.
     cell_differs_from_heading:
       '0001803498': 32
-      '0001812554': 135
+      '0001812554': 0
       '0001838126': 6
     heading_conflict:
-      '0001803498': 1
-      '0001838126': 59
+      '0001803498': 0
+      '0001838126': 43
     superseded_section_heading:
-      '0001803498': 327
-      '0001838126': 124
+      '0001803498': 16
+      '0001838126': 94
     label_differs:
       '0001287750': 54
       # final fix wave (ruling 49): the Royalty Equity cell now states type other, so its label 'Warrants' is held as a differ (0 -> 1)
@@ -512,9 +574,11 @@ vars:
       asset_class: {class_from_label_only: 0, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 113, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 14, production_real_estate: 62, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 214, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       exposure_type: {class_from_label_only: 7, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 165, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 92, not_in_production: 1422, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       index_classification: {class_from_label_only: 0, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 165, equity_common_against_preferred_rollup: 101, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 14, production_real_estate: 14, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 214, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+    # Totals slice T4 (2026-11-30): BCRED lien_position page_sources_differ 1 -> 0, production_keyword_rule_finds_no_lien 1174 -> 1175: the
+    # one heading_conflict position is now read under its own section (a labelled total closes the earlier one; baseline totals, T4).
     '0001803498':
       asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 13, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 31, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 223, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 1, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 1174, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 1175, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 8, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 3, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 44, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
@@ -564,6 +628,39 @@ vars:
     # 603 (slice 2 Task 5): 743 less 140 Apollo rollups made subtotals by its fund rule subtotal_on_fair_value (D12).
     # 470 (slice 2 Task 6): 603 less the 133 rows production publishes, released by fund rules (D15).
     int_source_row_unresolved: 470
+    # Totals slice T2 (int_aggregate, measured 2026-11-30, docs/baseline_totals_2026-11-30.md section T2):
+    # aggregates whose level the row does not state: 47, the BCRED rule 5 cash bucket (scripts/totals/q_t2_5_unknown_and_checks.sql).
+    int_aggregate_level_unknown: 47
+    # fair-value facts with two numbers at the same precision (no value taken): 0. A rule, not a measurement.
+    int_aggregate_fair_value_conflict: 0
+    # fair-value facts with two numbers at different precision, the finer taken (ruling R4): 45, Ares (29 affiliation
+    # subtotals, 16 fund totals), decimals -5 taken, -6 kept (scripts/totals/q_t2_4_precision.sql).
+    int_aggregate_fair_value_two_precisions: 45
+    # Totals slice T3 (int_page_total_row, measured 2026-11-30, docs/baseline_totals_2026-11-30.md section T3,
+    # scripts/totals/q_t3_6_counts.sql; controller rulings R11 to R13):
+    # context unresolved: 157 (one fund 156, 2023-03-31 to 2025-03-31: 72 labelled, 84 unlabelled issuer subtotals; one
+    # other fund 1). Findings (int_page_total_row_finding).
+    int_page_total_row_context_unresolved: 157
+    # JV and subsidiary schedule totals on an entity axis, not in the first schedule and in a schedule with no published
+    # position (ruling R7; controller ruling 14, fix round 1): 1,601 (was 1,641; 40 totals inside a fund schedule moved to
+    # context_not_aggregate). A count.
+    int_page_total_row_entity_schedule_total: 1601
+    # not_schedule contexts at a date other than the report date: 8 (6 and 2 in two funds). A count.
+    int_page_total_row_not_period_end: 8
+    # any other non-aggregate context: 48 (was 8; fix round 1 adds 40 entity-axis totals inside a fund schedule; 7
+    # JV-investment totals on the related-party axis, 1 equity-method row in the
+    # fund schedule). Findings.
+    int_page_total_row_context_not_aggregate: 48
+    # several fair-value contexts on one printed row: 0 measured; kept at 0 so the first one is looked at.
+    int_page_total_row_several_contexts: 0
+    # Totals slice T4 (2026-11-30, fix round 1 version 4; scripts/totals/q_t4_6_close_counts.sql). Printed total rows that
+    # close no heading: 8,693 (Ares 5,795: issuer subtotals with no issuer heading; BCRED 1,203, HPS 704: unlabelled
+    # industry subtotals whose members name no heading, affiliation totals whose words differ from the heading's; Apollo
+    # 875: 869 label and sum aggregates of 2023 to 2025; Blue Owl 116: class totals whose words differ). Version 3 was 8,834.
+    # A count.
+    int_page_heading_close_unmatched: 8693
+    # Heading rows that carry facts (defect 2): 5, one fund, one filing (2025-03-31), all with nil facts only.
+    int_page_heading_with_facts: 5
     # cmp_row_set one-sided rows, one ceiling per basis and cause (tests/generic/baseline_cmp_cause.sql), measured
     # 2026-11-19 after task 3 fix round 1 (docs/baseline_roles_2026-11-19.md). The two bases are never summed.
     # old_wrong: no rule and no row today; the ceiling keeps it at 0 until a rule is added.
@@ -759,7 +856,8 @@ vars:
     int_page_field_fact_no_column: 36
     # Fix round 2: published positions whose level-1 and level-2 headings both name 'controlled' or 'affiliated' with
     # different texts (a sibling section kept as a parent): 23 (Blue Owl 10, HPS 9, BCRED 4). Not structurally fixable.
-    int_position_heading_sibling_sections: 23
+    # Totals slice T4 (2026-11-30): 23 -> 19, BCRED 4 -> 0 (a labelled total now closes the earlier affiliation section).
+    int_position_heading_sibling_sections: 19
     # Text slice R phase 1, measured 2026-11-26 (docs/baseline_text_rates_phase1_2026-11-26.md). Published positions
     # whose table has no column a read_printed_column rule names: 2,272 (Blue Owl 2,271 unfunded-commitment-only rows,
     # Ares 1 in the table without a header).
@@ -1317,6 +1415,24 @@ vars:
     - "0001837532|2025-03-31"
     - "0001837532|2026-03-31"
     - "0001837532|2026-09-30"
+  # Totals slice T2 (tests/baseline_int_aggregate_twins_by_fund.sql, warn): twins per fund in int_aggregate, measured
+  # 2026-11-30 (scripts/totals/q_t2_3_twins.sql), after fix round 1 (controller ruling 9: twins differ on the class axis
+  # only): Ares 2 (Ivy Hill class), BCRED 20 (equity class names 13, affiliation and class 7), Apollo 1 (a class pair),
+  # HPS 3 (total cash), Blue Owl 0. Was 4, 20, 6, 4 before ruling 9. A fund not listed has ceiling 0.
+  aggregate_twin_max:
+    '0001287750': 2
+    '0001803498': 20
+    '0001837532': 1
+    '0001838126': 3
+  # Totals slice T2 (T1 review minor 2; tests/baseline_int_source_row_rule_10_by_fund.sql, warn on any difference):
+  # contexts made aggregate by rule 10 per fund, measured in T1 (scripts/totals/q_t1_2_role_counts.sql) and again in T2
+  # after the prefix restriction (q_t2_1_axis_prefix.sql): 13,954 in all.
+  rule_10_contexts:
+    '0001287750': 6360
+    '0001803498': 1769
+    '0001812554': 964
+    '0001837532': 3056
+    '0001838126': 1805
 
 models:
   warehouse:
@@ -1325,6 +1441,9 @@ models:
     marts:
       +materialized: table
     intermediate:
+      +materialized: table
+    # Totals slice T8: the warehouse ledger (ledger/README.md); tables, so the store is read once per build
+    ledger:
       +materialized: table
 
 seeds:

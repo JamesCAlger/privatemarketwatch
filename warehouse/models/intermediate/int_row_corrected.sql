@@ -24,7 +24,9 @@
 -- rule (scope 'fund'); is_cash is int_source_row's. row_correction_ids lists the corrections that supplied what the
 -- role lacked (comma separated, sorted); null on a filed position. Any promotion beyond the measured counts fails the
 -- build (generic test baseline_correction_count, var row_corrected_promoted_max, one ceiling per row reason), as does a promotion whose role rule
--- is not 1 (add_row), 3, 7 or 9 (tests/int_row_corrected_promotion_rules.sql).
+-- is not 1 or 10 (add_row), 3, 7 or 9 (tests/int_row_corrected_promotion_rules.sql). Totals slice T1: rule 10 (an
+-- identifier-less context on aggregate axes, aggregate) takes some of rule 1's contexts; the add_row path reads no role,
+-- so its outcome is the same for both.
 with source_row as (
     select s.*, cf.has_term_fact, cf.fair_value_fact_count
     from {{ ref('int_source_row') }} s

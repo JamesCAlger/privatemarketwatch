@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1718
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 90 members whose values are each rounded to thousands, and no visible row is missing, doubled or mis-scaled."
+}

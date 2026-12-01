@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  667
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Difference 12,008 equals the negative unfunded-commitments row 667, which is printed as a total but reduces the grand total and is not counted among the members."
+}

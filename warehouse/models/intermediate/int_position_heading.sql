@@ -10,6 +10,9 @@
 -- (int_page_heading.is_continuation false) lies between it and the position. A new section therefore drops the old
 -- industry; a page-top repeat of the running stack ("Equity (continued)") does not, and counts as its text at its
 -- level. Headings above level 3 are not taken, but they still drop the lower ones.
+-- Totals slice T4 (2026-11-30), defect 1: a printed total row closes sections. A heading at level L is also dropped
+-- when a total row of int_page_heading_close with close_level >= L lies between it and the position (same schedule).
+-- A heading printed on the total's own row is kept (it opens the block below).
 -- heading_rank: 1 for the kept heading nearest the position, 2 for the next, and so on. distance_rows: the position's
 -- row_index minus the heading's (document rows, counting rows of every table in between). same_table: the heading
 -- sits in the position's own table. A position with no heading kept has no row.
@@ -26,6 +29,12 @@ with placed_position as (
     from {{ ref('int_page_heading') }}
 )
 
+, closing as (
+    select accession, schedule_seq, row_index, close_level
+    from {{ ref('int_page_heading_close') }}
+    where close_level is not null
+)
+
 {% for l in range(4) %}
 , at_level_{{ l }} as (
     select p.*, h.row_index as heading_row_index
@@ -40,6 +49,14 @@ with placed_position as (
     asof join (select * from heading where level > {{ l }} and not is_continuation) h
         on h.accession = p.accession and h.schedule_seq = p.schedule_seq and h.row_index < p.row_index
 )
+
+, close_{{ l }} as (
+    -- T4: the nearest printed total row above that closes level {{ l }}
+    select p.accession, p.context_id, c.row_index as close_row_index
+    from placed_position p
+    asof join (select * from closing where close_level >= {{ l }}) c
+        on c.accession = p.accession and c.schedule_seq = p.schedule_seq and c.row_index < p.row_index
+)
 {% endfor %}
 
 , kept as (
@@ -48,7 +65,10 @@ with placed_position as (
         , a.heading_row_index
     from at_level_{{ l }} a
     left join reset_{{ l }} r on r.accession = a.accession and r.context_id = a.context_id
-    where r.reset_row_index is null or a.heading_row_index > r.reset_row_index
+    left join close_{{ l }} c on c.accession = a.accession and c.context_id = a.context_id
+    where (r.reset_row_index is null or a.heading_row_index > r.reset_row_index)
+      -- a heading on the total's own row (a heading row that carries its block's total, defect 2) opens below it
+      and (c.close_row_index is null or a.heading_row_index >= c.close_row_index)
     {% if not loop.last %}union all{% endif %}
 {% endfor %}
 )

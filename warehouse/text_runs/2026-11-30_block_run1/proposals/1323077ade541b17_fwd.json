@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  234,
+  236,
+  238,
+  239
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values match their printed cells and sum to 36,264 against a printed 36,265 (thousands); the cost column ties exactly, so the 1-unit gap is rounding."
+}

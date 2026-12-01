@@ -1,0 +1,5 @@
+Row 164 prints a fair value of 63.8 (millions), but our data holds 1,298,360,000. The printed value is 63,800,000, so the data is off by 1,234,560,000, which equals the block difference exactly.
+
+Check of the sums: the printed cells give 14.5 + 63.8 + 39.0 + 13.9 + 16.7 = 147.9, which matches the printed total. The error is not a power of ten (1,298.36 against 63.8), so the cause is value_wrong_other. The fix is a correction to the row 164 value, taken from its printed cells.
+
+{"cause":"value_wrong_other","rows":[164],"fix_kind":"correction","confidence":"high","reason":"Row 164 prints fair value 63.8M but data holds 1,298.36M; the excess 1,234.56M equals the difference, and the printed cells sum to the printed 147.9 total."}

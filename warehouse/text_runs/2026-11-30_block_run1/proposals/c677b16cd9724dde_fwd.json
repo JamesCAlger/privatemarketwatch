@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1209
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is only 2 thousand-dollar units on a total of 50.5 billion across 724 members, and the visible totals tie to the printed total, which fits per-row rounding in the filing."
+}

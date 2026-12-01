@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1495
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Difference 9,837 equals the uncounted printed misc. debt commitments row (9,837) just above Total Investments, which is not a member."
+}

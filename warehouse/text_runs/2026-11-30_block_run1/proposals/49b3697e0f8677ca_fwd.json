@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  296
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Thrasio LLC row 296 (fair value 383) sits inside the Broadline Retail span but is not counted; 23,948 + 973 + 383 = 25,304 matches the printed total."
+}

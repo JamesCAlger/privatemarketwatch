@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1718
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 90 members, and the visible subtotals tie to their own rows, so it is consistent with accumulated rounding."
+}

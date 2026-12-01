@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is only 2 printing units across 58 rows, consistent with rounding in printed thousands, and no single row equals it."
+}

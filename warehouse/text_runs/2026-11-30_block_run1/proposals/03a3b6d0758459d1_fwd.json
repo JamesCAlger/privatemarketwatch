@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  164
+ ],
+ "fix_kind": "correction",
+ "confidence": "high",
+ "reason": "Row 164 prints fair value 63.8M but data holds 1,298.36M; the excess 1,234.56M equals the difference, and the printed cells sum to the printed 147.9 total."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  328
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Uncounted row 328 (35,152) lies inside the span, and adding it makes the fair values sum to the printed 290,113 (cost also ties to 290,309)."
+}

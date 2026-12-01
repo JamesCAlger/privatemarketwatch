@@ -39,7 +39,15 @@ UNIT_TEST_INPUTS = ["stg_v05_scope", "stg_holdings", "stg_fund_financials"]
 #    1 staging views other than the unit-test inputs, the marts, cmp_row_set, cmp_excluded_quarter).
 BUILD_SELECT = [
     "path:models/staging/filed", "path:models/staging/readings", "path:models/staging/stg_v05_scope.sql",
+    # totals slice T6: the holdout record (scripts/totals/holdout_2026-11-30.csv, inside warehouse/); no fixture filing is
+    # in it, so every fixture block is 'unlisted'
+    "path:models/staging/stg_totals_holdout.sql",
+    # totals slice T7: the seeded errors and their expectations, from the fixture's own two files (var below)
+    "path:models/staging/stg_totals_seeded_error.sql", "path:models/staging/stg_totals_seeded_error_expected.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
+    # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
+    # test that every finding model is listed (it reads the graph, no model)
+    "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -165,6 +173,14 @@ def main(argv=None):
                              "agent_investigate_rules": (FIXTURE / "agent_investigate_rules").as_posix()},
         # stg_fx_rate reads this small committed rate file (same columns as the FRED H.10 file production uses)
         "fx_rate_file": (FIXTURE / "fx_rates.csv").as_posix(),
+        # totals slice T7: the seeded errors of the fixture (int_block_seeded_trial): one case of each kind on invented rows,
+        # in place of the project's cases on the five funds' filings, which the fixture does not hold
+        "totals_seeded_error_file": (FIXTURE / "totals_seeded_errors.csv").as_posix(),
+        "totals_seeded_error_expected_file": (FIXTURE / "totals_seeded_errors_expected.csv").as_posix(),
+        # totals slice T8: the fixture's own small decisions store (one decision of each kind against fixture findings,
+        # written by fixture/ledger/make_fixture_store.py), in place of the project's store
+        "ledger_decisions_dir": (FIXTURE / "ledger" / "decisions").as_posix(),
+        "ledger_hashes_file": (FIXTURE / "ledger" / "decision_hashes.txt").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)
@@ -235,8 +251,13 @@ def main(argv=None):
     class_first = _finding_ids(work / "ci.duckdb", "int_text_class_finding")
     # text slice C task C8: and the class constraint finding ids (the fixture has two)
     constraint_first = _finding_ids(work / "ci.duckdb", "int_text_class_constraint_finding")
+    # totals slice T3: and the printed-total-row finding ids (the fixture has four: c-19, c-22, c-26, c-44)
+    total_row_first = _finding_ids(work / "ci.duckdb", "int_page_total_row_finding")
+    # totals slice T6: and the block finding ids (block_not_tied, block_empty, layout_not_described)
+    block_first = _finding_ids(work / "ci.duckdb", "int_block_finding")
     _run("dbt build (second build of the name and class findings)",
-         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding", "--exclude",
+         [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
+          "+int_page_total_row_finding", "+int_block_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -253,6 +274,16 @@ def main(argv=None):
         print(f"== class constraint finding ids differ across two builds: first {constraint_first}, second {constraint_second}", flush=True)
         sys.exit(1)
     print(f"== class constraint finding ids identical across two builds: {len(constraint_first)} ids", flush=True)
+    total_row_second = _finding_ids(second / "ci.duckdb", "int_page_total_row_finding")
+    if not total_row_first or total_row_first != total_row_second:
+        print(f"== total row finding ids differ across two builds: first {total_row_first}, second {total_row_second}", flush=True)
+        sys.exit(1)
+    print(f"== total row finding ids identical across two builds: {len(total_row_first)} ids", flush=True)
+    block_second = _finding_ids(second / "ci.duckdb", "int_block_finding")
+    if not block_first or block_first != block_second:
+        print(f"== block finding ids differ across two builds: first {block_first}, second {block_second}", flush=True)
+        sys.exit(1)
+    print(f"== block finding ids identical across two builds: {len(block_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

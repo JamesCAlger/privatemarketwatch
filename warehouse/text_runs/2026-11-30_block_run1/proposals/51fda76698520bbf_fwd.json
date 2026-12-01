@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  560
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "All member fair values match their printed cells and the cost column ties exactly, leaving a 1-thousand fair value difference that fits rounding in the printed figures."
+}

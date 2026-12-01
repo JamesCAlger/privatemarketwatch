@@ -1,0 +1,3 @@
+Row 1544 prints a fair value of 4,751 (thousands), but our data holds 4,751,000,000 dollars, which is 1,000 times too large. The correct value is 4,751,000 dollars, so our sum is overstated by 4,751,000,000 − 4,751,000 = 4,746,249,000. That equals block.difference (4,746,249,000) exactly, so the scale error on this row explains the whole gap.
+
+{"cause":"value_wrong_scale","rows":[1544],"fix_kind":"correction","confidence":"high","reason":"Row 1544 prints fair value 4,751 (thousands) but data holds 4,751,000,000; correcting it removes exactly the 4,746,249,000 difference."}

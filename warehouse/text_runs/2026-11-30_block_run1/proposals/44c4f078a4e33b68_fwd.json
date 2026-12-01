@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  912
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is only 2 printing units across 88 rows, consistent with rounding of individual printed values, and visible rows match their printed cells."
+}

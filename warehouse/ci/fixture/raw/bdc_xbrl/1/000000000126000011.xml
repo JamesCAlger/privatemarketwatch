@@ -180,6 +180,31 @@
     <context id="c-42"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
         <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Upsilon Corp | Revolving credit facility</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T3: a filer's tagged class subtotal (rule 10 aggregate, no identifier, a class member only), printed
+         on a row whose first non-empty cell is its cost: an unlabelled subtotal (int_page_total_row label_kind none) -->
+    <context id="c-43"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:InvestmentTypeAxis">ffx:FirstLienMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T3 fix round 1: two totals on the legal-entity axis (an entity axis, kept not_schedule by rule 1):
+         c-44 printed in the fund's schedule (a finding), c-45 printed in the JV's own schedule (a count) -->
+    <context id="c-44"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">ffx:FixtureJvMember</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="us-gaap:InvestmentIssuerAffiliationAxis">us-gaap:InvestmentAffiliatedIssuerControlledMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <context id="c-45"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="dei:LegalEntityAxis">ffx:FixtureJvMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T6: a labelled industry subtotal (rule 10 aggregate, industry member only) printed as "Total
+         Healthcare" below the heading Healthcare and its three positions (c-36, c-37, c-38: 30 + 20 + 10): a block that ties -->
+    <context id="c-46"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">ffx:HealthcareMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- totals slice T7: a second labelled industry subtotal, "Total Technology" (c-47 = 80 + 70 + 60 + 50 + 40, the
+         positions c-31 to c-35 under the new heading Technology): a block that ties, of the same level as c-46, so the
+         seeded trial can move a row between the two (ci/fixture/totals_seeded_errors.csv) -->
+    <context id="c-47"><entity><identifier scheme="http://www.sec.gov/CIK">0000000001</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">ffx:TechnologyMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -280,4 +305,14 @@
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-41" unitRef="usd" decimals="0" id="f-79">120</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-42" unitRef="usd" decimals="0" id="f-80">131</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-42" unitRef="usd" decimals="0" id="f-81">130</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T3: the class subtotal c-43, its cost and fair value -->
+    <us-gaap:InvestmentOwnedAtCost contextRef="c-43" unitRef="usd" decimals="0" id="f-82">61</us-gaap:InvestmentOwnedAtCost>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-43" unitRef="usd" decimals="0" id="f-83">60</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T3 fix round 1: the two legal-entity totals c-44 and c-45 -->
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-44" unitRef="usd" decimals="0" id="f-84">460</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-45" unitRef="usd" decimals="0" id="f-85">460</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T6: the industry subtotal c-46 (a block that ties) -->
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-46" unitRef="usd" decimals="0" id="f-86">60</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- totals slice T7: the industry subtotal c-47 (a block that ties) -->
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-47" unitRef="usd" decimals="0" id="f-87">300</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>

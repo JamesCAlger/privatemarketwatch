@@ -1,0 +1,13 @@
+{
+ "cause": "rounding",
+ "rows": [
+  608,
+  609,
+  610,
+  611,
+  612
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "The printed subtotals sum exactly to 946,764, while the Alpha FMC member rows sum to 107,228 against a printed 107,227, a 1-unit rounding difference."
+}

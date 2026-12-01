@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  966,
+  967,
+  968
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "The two members, 30,539 and 29,948, sum to 60,487 against a printed 60,486, a 1-unit gap in thousands that fits rounding, and the cells match the held values."
+}

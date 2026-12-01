@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  331,
+  332,
+  340,
+  342
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member values match their printed cells, and the 1,000 difference is one printed unit, consistent with the sub-subtotals each being off by one from rounding (7,384 vs 7,385; 7,969 vs 7,970)."
+}

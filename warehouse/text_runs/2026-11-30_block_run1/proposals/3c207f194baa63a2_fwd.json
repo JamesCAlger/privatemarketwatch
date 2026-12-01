@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1120
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "A 2-thousand difference across 66 rows each rounded to thousands fits accumulated rounding, and the visible rows match their printed cells with no duplicates."
+}

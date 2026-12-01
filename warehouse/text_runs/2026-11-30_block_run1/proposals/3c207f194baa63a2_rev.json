@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is 2 thousand-dollar units across 66 rounded rows, and no visible row matches it as a duplicate, a missing row or a scale error."
+}

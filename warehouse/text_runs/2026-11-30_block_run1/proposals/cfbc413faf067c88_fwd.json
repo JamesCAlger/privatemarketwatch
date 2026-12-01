@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  268
+ ],
+ "fix_kind": "correction",
+ "confidence": "medium",
+ "reason": "Printed fair values -364+4,969+84,474 equal the printed total 89,079, but our data holds 4,970 for row 268 instead of the printed 4,969."
+}

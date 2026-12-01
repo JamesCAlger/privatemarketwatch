@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  659
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference of -2 thousand over 31 rows is within accumulated rounding, and member fair values match their printed cells."
+}

@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  328,
+  333,
+  334,
+  335
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Rows 333 and 334 sum to the printed 8,485, and the extra counted row 328 (35,152) is a Biotechnology row that equals the difference exactly."
+}

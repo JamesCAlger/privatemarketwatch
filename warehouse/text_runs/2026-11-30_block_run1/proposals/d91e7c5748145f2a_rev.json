@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is a single printing unit (0.1M) across 66 one-decimal rounded members, and the checked member cells match their fv."
+}

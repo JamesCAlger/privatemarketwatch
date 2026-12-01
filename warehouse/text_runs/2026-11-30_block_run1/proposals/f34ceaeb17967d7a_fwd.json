@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  441,
+  442,
+  443,
+  450
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows as printed sum to 69,463 versus printed 69,462, a 1-unit gap that already appears in the TerSera subtotal (13,445-34=13,411 vs 13,410), so it is rounding."
+}
