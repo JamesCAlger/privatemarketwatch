@@ -12,6 +12,9 @@
 --   7    int_role_scope     (a JV or entity member or label from the rule table) -> position, scope = that entity
 --   8    a cash context (cash and cash equivalents axis, no identifier, others only on rule 8 seed axes) -> position, is_cash
 --   9    anything left -> position
+--   11   (read-layer defects 1b, 2026-12-01) a row rule 7 or 9 would hold unresolved for want of a term fact, not
+--        released by a position rule, that exactly one fund rule aggregate_without_term_fact matches
+--        (int_role_fund_aggregate) -> aggregate; rule_id names that rule; scope as rule 7 decided it.
 -- Cross-check (spec 6.2): a position should carry at least one term fact (principal, shares, rate, spread, PIK rate,
 -- maturity; a nil fact counts, see int_context_feature). Where it disagrees with rules 4 to 6 the role is unresolved:
 -- a row rules 4 to 6 call an aggregate that carries a term fact, or a row that reaches rule 7 or 9 without one. A cash
@@ -51,12 +54,15 @@ with base as (
         , sc.cash_rule_id
         , fp.position_rule_id
         , coalesce(fp.match_count, 0) as position_rule_count
+        , fa.aggregate_rule_id
+        , coalesce(fa.match_count, 0) as aggregate_rule_count
     from {{ ref('int_role_structure') }} s
     join {{ ref('int_context_feature') }} cf on cf.accession = s.accession and cf.context_id = s.context_id
     left join {{ ref('int_role_text') }} t on t.accession = s.accession and t.context_id = s.context_id
     left join {{ ref('int_role_subtotal') }} st on st.accession = s.accession and st.context_id = s.context_id
     left join {{ ref('int_role_scope') }} sc on sc.accession = s.accession and sc.context_id = s.context_id
     left join {{ ref('int_role_fund_position') }} fp on fp.accession = s.accession and fp.context_id = s.context_id
+    left join {{ ref('int_role_fund_aggregate') }} fa on fa.accession = s.accession and fa.context_id = s.context_id
 )
 
 , ruled as (
@@ -86,6 +92,17 @@ with base as (
     from ruled
 )
 
+, released_or_aggregated as (
+    -- read-layer defects 1b: held for want of a term fact, not released as a position, and exactly one fund rule
+    -- aggregate_without_term_fact matches -> aggregate, role_rule 11
+    select
+        * exclude (role_rule)
+        , case when lacks_term_fact and not is_released and aggregate_rule_count = 1 then 11 else role_rule end
+            as role_rule
+        , role_rule as held_role_rule
+    from released
+)
+
 , decided as (
 select
     accession
@@ -94,6 +111,7 @@ select
     , report_date
     , case
         when role_rule <= 3 or role_rule = 10 then structure_role
+        when role_rule = 11 then 'aggregate'
         when role_rule in (4, 5, 6) and has_term_fact then 'unresolved'
         when role_rule in (4, 5, 6) then 'aggregate'
         when role_rule = 7 and scope_count > 1 then 'unresolved'
@@ -106,9 +124,13 @@ select
         when role_rule = 6 then subtotal_rule_id
         when role_rule = 7 then scope_rule_id
         when role_rule in (8, 9) then cash_rule_id
+        when role_rule = 11 then aggregate_rule_id
       end as rule_id
     , case
         when role_rule <= 3 or role_rule = 10 then structure_reason
+        when role_rule = 11 and held_role_rule = 7
+            then 'scope ' || scope || ' by ' || scope_how || '; no term fact, aggregate by fund rule aggregate_without_term_fact'
+        when role_rule = 11 then 'no term fact; aggregate by fund rule aggregate_without_term_fact'
         when role_rule in (4, 5) and has_term_fact then 'label pattern ' || pattern_id || ' reads as an aggregate but the row carries a term fact'
         when role_rule in (4, 5) then 'label pattern ' || pattern_id
         when role_rule = 6 and has_term_fact then 'sum of ' || child_count || ' rows below it, but the row carries a term fact'
@@ -129,11 +151,13 @@ select
         when cash_pattern_id is not null then 'position; label names a money-market fund (' || cash_pattern_id || ')'
         else 'position'
       end as reason
-    , case when role_rule = 7 and scope_count = 1 then scope when role_rule = 7 then scopes else 'fund' end as scope
+    , case
+        when held_role_rule = 7 and scope_count = 1 then scope when held_role_rule = 7 then scopes else 'fund'
+      end as scope
     , coalesce(is_cash_row, false) as is_cash
     , case
         when role_rule <= 3 or role_rule = 10 then null
-        when role_rule in (4, 5, 6) then not has_term_fact
+        when role_rule in (4, 5, 6, 11) then not has_term_fact
         when role_rule = 7 and scope_count > 1 then null
         else has_term_fact or is_cash_row
       end as cross_check_agrees
@@ -160,7 +184,7 @@ select
         when role_rule between 4 and 9 and term_fact_source <> 'standard' then term_fact_source
       end as concept_rule_id
     , case when is_released then position_rule_id end as position_rule_id
-from released
+from released_or_aggregated
 )
 
 select

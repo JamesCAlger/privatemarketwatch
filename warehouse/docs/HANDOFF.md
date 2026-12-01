@@ -1987,9 +1987,17 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
    printed inside the Verdelite JV schedule at 2025-09-30, published as the fund's (its context has no JV member). It makes
    40 findings (the JV's own totals become context_not_aggregate) and the schedule counts as the fund's. Possibly a JV
    holding published by mistake, here and likely in production. Not checked against the page.
+   Correction 2026-12-01: "likely in production" was wrong. Production has no row for c-6276 on either basis
+   (`cmp_row_set`: new_only on both). The page read confirms the row is the Verdelite JV's money-market holding (3,288
+   thousand), tagged ", 1" instead of ", Verdelite JV LP" in this filing only. Resolved by the owner-approved dated
+   rule `set_scope_by_label` in the BCRED wrapper copy (read-layer defects 1c): the row is the JV's, not published, and
+   the 40 totals are entity_schedule_total again.
 3. Ares 2023-09-30: no printed row of the schedule carries the fund total (filed 21,928.5M; the largest block and the
    largest printed total row are both 5,079.5M). The total row may be untagged or outside the tables read. Not checked
    against the page.
+   Resolved 2026-12-01 (read-layer defects 1a): the fund total, the last industry subtotal and the last issuer
+   subtotal are printed in a table of their own (table 58) after the last position, and that table was not read as a
+   schedule table. `int_page_trailing_table` now reads it; the fund-total block ties (21,928.5M), 3 blocks added.
 4. Dated layout-rule versions for Apollo 2023 to 2025 (869 blocks with no membership: rule 4 and 6 aggregates with no
    kind) and the older HPS layouts (677 blocks: unlabelled industry subtotals), each losing the filings it is written from
    as holdout; or leave them unchecked.
@@ -2043,3 +2051,40 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
 2. Slice I (industry: what an industry heading means), using the same block check: industry subtotals are the blocks that
    test it.
 3. Then F (footnotes), then slice 6.
+
+## State after the read-layer defects, 2026-12-01
+
+Branch `warehouse-read-defects` off `dev` at `3d3078dd` (the totals slice merge). Local commit, not pushed. Account and
+every count: `docs/baseline_totals_2026-11-30.md`, section "Read-layer defects".
+
+Owner direction 2026-12-01: replace production in due time, not now; wrapper induction and ledger remediation later; next
+are the read-layer defects, then the row-coverage finding, slice I as planned (heading path, Apollo label, sector mapping),
+F, slice 6.
+
+### What is built
+
+- 1a, global: `int_page_trailing_table`. A table of aggregate rows directly after the last position table is read as part of
+  the schedule (`int_page_table.table_kind` trailing_totals). One table today (Ares 2023-09-30 table 58); its fund total
+  ties.
+- 1b, dated fund rule (owner approval): action `aggregate_without_term_fact` (`int_role_fund_aggregate`, role_rule 11). Apollo
+  2023-03-31 to 2025-03-31: 155 subtotals and fund totals tagged on an identifier member are aggregates; Apollo's fund total
+  is now checked on all 9 dates (exact on 4, 1 unit on 4, 6 units on 2023-09-30 from the Insurance subtotal).
+- 1c, dated scope rule (owner approval): action `set_scope_by_label`, and `sel_accession` honoured by every scope rule.
+  BCRED c-6276 is the Verdelite JV's; the 40 JV totals are no longer findings.
+- 1e: owner items 2 and 3 of "Open for the owner" above are corrected and resolved.
+
+### Open for the owner
+
+1. Blue Owl 2024-12-31 and 2025-03-31 (1d): the unfunded commitments table (462 rows, about -9.7M at 2024-12-31) is read as
+   published positions on those two dates only, and sits in no block because the swaps table splits the schedule. The filed
+   total includes them. Are commitment rows positions? If yes, they need to join the fund-total block though the total row
+   prints before them. A later branch; production's treatment not checked.
+2. Apollo, still unchecked in the window: 84 unlabelled issuer subtotals (no layout rule covers 2023 to 2025; a second
+   layout finding) and the 869 label and sum aggregates there before. A dated Apollo layout rule is the remediation work
+   the owner put later.
+3. Apollo 2023-09-30 row 559 ("Total Independent Power & Renewable Electricity Producers") is printed on a Genesys loan's
+   context: a filer tagging error, left a finding (context_unresolved).
+
+### Next
+
+The row-coverage finding (new branch, needs the owner's branch confirmation), then slice I.
