@@ -356,6 +356,16 @@
       "evidence": "The filed total investments line leaves out the money-market and cash-management rows of the schedule. Measured 2026-11-23 on the build of 2026-11-22, all 16 quarters 2022-09-30 to 2026-06-30: in the 14 quarters with cash rows (1 to 5 rows, 13.8m to 1,183.4m) the published total without them equals the filed line within 2,000 dollars and with them misses it by the cash rows; the other two quarters (2022-12-31, 2023-03-31) have no cash rows and tie. No quarter ties with cash in. The evidence rule (owner ruling 2026-11-04, check A04) cannot confirm this because the financials file holds no filed cash-equivalents figure for the fund. Taken from the numbers; the printed schedules were not read. Owner decision D16, 2026-11-23."
     },
     {
+      "target": "scope",
+      "action": "set_scope_by_label",
+      "parameter": "Verdelite JV LP",
+      "accession": "0001803498-25-000081",
+      "label": "Fidelity Investments Money Market Treasury Portfolio - Class I, 1",
+      "valid_from": "2025-09-30",
+      "valid_to": "2025-09-30",
+      "evidence": "One row tagged without its JV suffix. 10-Q for 2025-09-30 (0001803498-25-000081), context c-6276, printed row 7460 (fair value 3,288 thousand) sits inside the Verdelite JV LP's own schedule (schedule 3, tables 253 to 263, whose totals carry the Verdelite JV member), but its identifier reads 'Fidelity Investments Money Market Treasury Portfolio - Class I, 1' where the same holding reads '..., Verdelite JV LP' (2025-03-31 c-5793, 2025-06-30 c-6086) or '... | Verdelite JV LP' (2025-12-31 c-6700 and later). The fund's own holding of the fund is c-1373 in the same filing. Without this rule the row is published as the fund's and makes the JV schedule count as the fund's: 40 total-row findings (context_not_aggregate). Owner approval 2026-12-01 (read-layer defects 1c)."
+    },
+    {
       "target": "rate",
       "action": "ratio_value_is_percent",
       "accession": "0001803498-24-000007",

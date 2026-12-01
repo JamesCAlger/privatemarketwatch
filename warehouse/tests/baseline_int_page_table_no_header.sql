@@ -5,3 +5,5 @@
 {{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_page_table_no_header']) }}
 select * from {{ ref('int_page_table') }}
 where header_status in ('none', 'ambiguous')
+    -- 2026-12-01: trailing tables print no position and never carry a header (int_page_trailing_table)
+    and table_kind = 'positions'

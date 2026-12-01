@@ -130,6 +130,20 @@ models:
         data_tests:
           - not_null
 
+  - name: int_role_fund_aggregate
+    description: >
+      Read-layer defects 1b (2026-12-01). Open contexts a fund rule aggregate_without_term_fact matches: a label the
+      rule's pattern (the words of a position's label) does NOT match, inside the rule's dates; is_total where the
+      rule's parameter matches the label (the fund total). int_source_row reads it only for a row that would be
+      unresolved for want of a term fact and that no position rule releases (role_rule 11).
+    columns:
+      - name: aggregate_rule_id
+        data_tests:
+          - not_null
+      - name: match_count
+        data_tests:
+          - not_null
+
   - name: int_role_subtotal
     description: Rule 6 (subtotal by label prefix and sums) for every open context that has direct children.
     columns:
@@ -173,7 +187,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
                 quote: false
       - name: reason
         data_tests:
@@ -1223,7 +1237,8 @@ models:
       One row per schedule table (a printed table holding at least one position's printed row): its rows, modal width,
       position rows, and its header lines (header_status one_line, two_lines, none, ambiguous; header_form says which
       two-line layout). The exact header rules are in the model's header. Tables with no header taken have a baseline
-      ceiling (tests/baseline_int_page_table_no_header.sql).
+      ceiling (tests/baseline_int_page_table_no_header.sql). table_kind trailing_totals (2026-12-01): a table with no
+      position row that directly follows a position table and prints only aggregate rows (int_page_trailing_table).
     columns:
       - name: accession
         data_tests:
@@ -1231,6 +1246,12 @@ models:
       - name: table_index
         data_tests:
           - not_null
+      - name: table_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [positions, trailing_totals]
       - name: width
         data_tests:
           - not_null
@@ -1246,6 +1267,20 @@ models:
           - accepted_values:
               arguments:
                 values: [one_line, two_candidates, line_below, group_line_above, none, ambiguous]
+
+  - name: int_page_trailing_table
+    description: >
+      Read-layer defects 1a (2026-12-01). One row per printed table that ends a schedule with aggregate rows only: no
+      position row, directly after a position table, at least one visible non-nil fair-value fact, and every
+      fair-value context of role aggregate. Measured on 77 filings: one table (one fund, 2023-09-30, table 58, its "Total
+      Investments" row). Rules in the model's header.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: table_index
+        data_tests:
+          - not_null
 
   - name: int_page_cell
     description: >
@@ -2122,6 +2157,44 @@ unit_tests:
         - {accession: A, context_id: k2, scope_count: 1, scope: SubTwoMember, scope_rule_id: r7_subsidiary_axis, scope_how: global_axis}
         - {accession: A, context_id: k3, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
 
+  - name: int_role_scope_by_label
+    description: >
+      Read-layer defects 1c (2026-12-01). Rule f2, set_scope_by_label, limited to filing A, label "Money Fund - Class I,
+      1" (white space and case ignored). k1 in A carries that whole label: scope "JV One". k2 carries the same label in
+      filing B: the rule does not reach it. k3 in A carries a longer label that starts with it: not a whole-label match,
+      no scope. k4 in B carries the JV suffix and is caught by the suffix rule f3 (no accession): sel_accession on one
+      rule does not narrow another.
+    model: int_role_scope
+    given:
+      - input: ref('int_role_structure')
+        rows:
+          - {accession: A, context_id: k1, cik: "1", report_date: 2025-09-30, role: null}
+          - {accession: B, context_id: k2, cik: "1", report_date: 2025-12-31, role: null}
+          - {accession: A, context_id: k3, cik: "1", report_date: 2025-09-30, role: null}
+          - {accession: B, context_id: k4, cik: "1", report_date: 2025-12-31, role: null}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: k1, identifier_label: "Money  Fund - Class I, 1", has_identifier_member: true}
+          - {accession: B, context_id: k2, identifier_label: "Money Fund - Class I, 1", has_identifier_member: true}
+          - {accession: A, context_id: k3, identifier_label: "Money Fund - Class I, 1, Other", has_identifier_member: true}
+          - {accession: B, context_id: k4, identifier_label: "Money Fund - Class I | JV One", has_identifier_member: true}
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: f2, cik: "1", valid_from: null, valid_to: null, action: set_scope_by_label, sel_axis: null, sel_member: null, sel_label: "money fund - class i, 1", sel_accession: A, parameter: "JV One", priority: 30}
+          - {rule_id: f3, cik: "1", valid_from: null, valid_to: null, action: set_scope_by_label_suffix, sel_axis: null, sel_member: null, sel_label: "JV One", sel_accession: null, parameter: "JV One", priority: 30}
+      - input: ref('stg_filed_context_member')
+        rows:
+          - {accession: A, context_id: k1, axis: "x:InvestmentIdentifierAxis", member: "Money Fund"}
+      - input: ref('role_pattern')
+        rows:
+          - {pattern_id: r7_subsidiary_axis, rule_number: 7, applies_to: axis, pattern: "^investmentcompanynonconsolidatedsubsidiaryaxis$", role: position, priority: 10}
+    expect:
+      rows:
+        - {accession: A, context_id: k1, scope_count: 1, scope: "JV One", scope_rule_id: f2, scope_how: set_scope_by_label}
+        - {accession: B, context_id: k2, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
+        - {accession: A, context_id: k3, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
+        - {accession: B, context_id: k4, scope_count: 1, scope: "JV One", scope_rule_id: f3, scope_how: set_scope_by_label_suffix}
+
   - name: int_role_structure_cash_axis_with_affiliation
     description: >
       Fix round 2. Cash axis plus the issuer affiliation axis (listed for rule 8 in the seed) is a cash context and
@@ -2439,6 +2512,9 @@ unit_tests:
       - input: ref('int_role_fund_position')
         rows:
           - {accession: Z, context_id: z, position_rule_id: none, match_count: 1}
+      - input: ref('int_role_fund_aggregate')
+        rows:
+          - {accession: Z, context_id: z, aggregate_rule_id: none, is_total: false, match_count: 1}
     expect:
       rows:
         - {context_id: v1, role: aggregate, role_rule: 10, rule_id: null, reason: "rule 10 none", scope: fund, is_cash: false, is_published: false, cross_check_agrees: null, concept_rule_id: null}
@@ -2501,6 +2577,9 @@ unit_tests:
       - input: ref('int_role_fund_position')
         rows:
           - {accession: Z, context_id: z, position_rule_id: none, match_count: 1}
+      - input: ref('int_role_fund_aggregate')
+        rows:
+          - {accession: Z, context_id: z, aggregate_rule_id: none, is_total: false, match_count: 1}
     expect:
       rows:
         - {context_id: s1, role: superseded, role_rule: 0, rule_id: null, scope: fund, is_cash: false, is_published: false, cross_check_agrees: null, cash_pattern_id: null, cash_source: null, held_for_two_scopes: false}
@@ -2522,7 +2601,10 @@ unit_tests:
       position naming the rule, cross-check still false (t1); with no match, as for a fund without a rule, it stays
       unresolved (t2); two matching rules leave it unresolved (t3); a JV-scope row is a position, not published (t4).
       The rule never overrides an aggregate (t5), never sets an id on a row that has a term fact (t6), and never
-      resolves two scopes (t7).
+      resolves two scopes (t7). Read-layer defects 1b, fund rule aggregate_without_term_fact (int_role_fund_aggregate):
+      one match on a row held for want of a term fact makes it an aggregate, role_rule 11 (t8); two matches leave it
+      unresolved (t9); a position rule matching too wins (t10); a row with a term fact is untouched (t11); a JV-scope
+      row keeps its scope (t12).
     model: int_source_row
     given:
       - input: ref('int_role_structure')
@@ -2534,8 +2616,18 @@ unit_tests:
           - {accession: A, context_id: t5, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
           - {accession: A, context_id: t6, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
           - {accession: A, context_id: t7, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+          - {accession: A, context_id: t8, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+          - {accession: A, context_id: t9, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+          - {accession: A, context_id: t10, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+          - {accession: A, context_id: t11, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
+          - {accession: A, context_id: t12, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
       - input: ref('int_context_feature')
         rows:
+          - {accession: A, context_id: t8, has_term_fact: false}
+          - {accession: A, context_id: t9, has_term_fact: false}
+          - {accession: A, context_id: t10, has_term_fact: false}
+          - {accession: A, context_id: t11, has_term_fact: true}
+          - {accession: A, context_id: t12, has_term_fact: false}
           - {accession: A, context_id: t1, has_term_fact: false}
           - {accession: A, context_id: t2, has_term_fact: false}
           - {accession: A, context_id: t3, has_term_fact: false}
@@ -2557,6 +2649,7 @@ unit_tests:
           - {accession: A, context_id: t4, scope_count: 1, scope: "JV One", scopes: "JV One", scope_rule_id: s1, scope_how: set_scope, cash_rule_id: null}
           - {accession: A, context_id: t6, scope_count: 0, scope: null, scopes: null, scope_rule_id: null, scope_how: null, cash_rule_id: null}
           - {accession: A, context_id: t7, scope_count: 2, scope: null, scopes: "JV One; JV Two", scope_rule_id: s1, scope_how: set_scope, cash_rule_id: null}
+          - {accession: A, context_id: t12, scope_count: 1, scope: "JV One", scopes: "JV One", scope_rule_id: s1, scope_how: set_scope, cash_rule_id: null}
       - input: ref('int_role_fund_position')
         rows:
           - {accession: A, context_id: t1, position_rule_id: p1, match_count: 1}
@@ -2565,8 +2658,21 @@ unit_tests:
           - {accession: A, context_id: t5, position_rule_id: p1, match_count: 1}
           - {accession: A, context_id: t6, position_rule_id: p1, match_count: 1}
           - {accession: A, context_id: t7, position_rule_id: p1, match_count: 1}
+          - {accession: A, context_id: t10, position_rule_id: p1, match_count: 1}
+      - input: ref('int_role_fund_aggregate')
+        rows:
+          - {accession: A, context_id: t8, aggregate_rule_id: a1, is_total: false, match_count: 1}
+          - {accession: A, context_id: t9, aggregate_rule_id: a1, is_total: false, match_count: 2}
+          - {accession: A, context_id: t10, aggregate_rule_id: a1, is_total: false, match_count: 1}
+          - {accession: A, context_id: t11, aggregate_rule_id: a1, is_total: false, match_count: 1}
+          - {accession: A, context_id: t12, aggregate_rule_id: a1, is_total: true, match_count: 1}
     expect:
       rows:
+        - {context_id: t8, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, reason: "no term fact; aggregate by fund rule aggregate_without_term_fact"}
+        - {context_id: t9, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no rule removes it, but no term fact"}
+        - {context_id: t10, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, reason: "no term fact; position by fund rule position_without_term_fact"}
+        - {context_id: t11, role: position, role_rule: 9, is_published: true, cross_check_agrees: true, position_rule_id: null, reason: "position"}
+        - {context_id: t12, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, reason: "scope JV One by set_scope; no term fact, aggregate by fund rule aggregate_without_term_fact"}
         - {context_id: t1, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, reason: "no term fact; position by fund rule position_without_term_fact"}
         - {context_id: t2, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no rule removes it, but no term fact"}
         - {context_id: t3, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no term fact, and 2 fund rules position_without_term_fact match"}
@@ -2619,6 +2725,46 @@ unit_tests:
         - {accession: A, context_id: k1, position_rule_id: fz, match_count: 1}
         - {accession: A, context_id: k5, position_rule_id: dt, match_count: 1}
         - {accession: A, context_id: k9, position_rule_id: b1, match_count: 2}
+
+  - name: int_role_fund_aggregate_selectors
+    description: >
+      Read-layer defects 1b. Fund 1 has rule ag (2023-03-31 to 2025-03-31): pattern "(.* )?(interest rate|maturity
+      date|investment type)( .*)?" names a position's words; parameter "investments( before cash equivalents)?" names the
+      fund total. m1 an industry name: matched, subtotal. m2 "Investments": matched, is_total. m3 a loan label naming its
+      interest rate and maturity: not matched. m4 an industry name after the end date: not matched. m5 fund 2, no rule.
+      m6 decided by rules 0 to 3 (not open). m7 no label at all: not matched. m8 "Investments before Cash Equivalents"
+      with a double space and a pipe suffix: matched, is_total.
+    model: int_role_fund_aggregate
+    given:
+      - input: ref('int_role_structure')
+        rows:
+          - {accession: A, context_id: m1, cik: "1", report_date: 2024-03-31, role: null}
+          - {accession: A, context_id: m2, cik: "1", report_date: 2024-03-31, role: null}
+          - {accession: A, context_id: m3, cik: "1", report_date: 2024-03-31, role: null}
+          - {accession: A, context_id: m4, cik: "1", report_date: 2025-06-30, role: null}
+          - {accession: A, context_id: m5, cik: "2", report_date: 2024-03-31, role: null}
+          - {accession: A, context_id: m6, cik: "1", report_date: 2024-03-31, role: comparative}
+          - {accession: A, context_id: m7, cik: "1", report_date: 2024-03-31, role: null}
+          - {accession: A, context_id: m8, cik: "1", report_date: 2024-03-31, role: null}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: m1, identifier_label: "Health Care Providers & Services"}
+          - {accession: A, context_id: m2, identifier_label: "Investments"}
+          - {accession: A, context_id: m3, identifier_label: "Media McGraw-Hill Investment Type First Lien Interest Rate S+486 Maturity Date 7/28/2028"}
+          - {accession: A, context_id: m4, identifier_label: "Software"}
+          - {accession: A, context_id: m5, identifier_label: "Software"}
+          - {accession: A, context_id: m6, identifier_label: "Software"}
+          - {accession: A, context_id: m7, identifier_label: null}
+          - {accession: A, context_id: m8, identifier_label: "Investments  before Cash Equivalents | Other"}
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: ag, cik: "1", action: aggregate_without_term_fact, sel_label_pattern: "(.* )?(interest rate|maturity date|investment type)( .*)?", parameter: "investments( before cash equivalents)?", valid_from: 2023-03-31, valid_to: 2025-03-31}
+          - {rule_id: other, cik: "2", action: position_without_term_fact, sel_label_pattern: "software", parameter: null, valid_from: null, valid_to: null}
+    expect:
+      rows:
+        - {accession: A, context_id: m1, aggregate_rule_id: ag, is_total: false, match_count: 1}
+        - {accession: A, context_id: m2, aggregate_rule_id: ag, is_total: true, match_count: 1}
+        - {accession: A, context_id: m8, aggregate_rule_id: ag, is_total: true, match_count: 1}
 
   - name: int_field_read_statuses_and_tiers
     description: >
@@ -5751,9 +5897,14 @@ unit_tests:
       2 cells: line_below. T4 a group line above ("Interest" covering 3 of the 5 header cells): group_line_above. T5 a
       title above covering every header cell: not a group line, one_line. T6 no candidate: none. T7 two candidates not
       on consecutive rows: ambiguous. T8 holds no position: no row. Width is modal (T1 3, T4 7). title_text (fix
-      round 1): T5's title row above its header; T1's row above is empty, so null.
+      round 1): T5's title row above its header; T1's row above is empty, so null. T9 (2026-12-01) holds no position
+      but is a trailing table (int_page_trailing_table): a row of kind trailing_totals, position_rows 0, no header (its
+      fact-free row of 3 non-empty cells is not a header candidate, since there is no position row to sit above).
     model: int_page_table
     given:
+      - input: ref('int_page_trailing_table')
+        rows:
+          - {accession: A, table_index: 9}
       - input: ref('int_page_position')
         format: sql
         rows: |
@@ -5791,17 +5942,76 @@ unit_tests:
             (7, 71, 1, 0, ['', '', ''], [1, 1, 1], [1, 1, 1]),
             (7, 72, 2, 0, ['d', 'e', 'f'], [1, 1, 1], [1, 1, 1]),
             (7, 73, 3, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
-            (8, 80, 0, 0, ['q', 'r', 's'], [1, 1, 1], [1, 1, 1])
+            (8, 80, 0, 0, ['q', 'r', 's'], [1, 1, 1], [1, 1, 1]),
+            (9, 90, 0, 0, ['Total', 'Cost', 'FV'], [1, 1, 1], [1, 1, 1]),
+            (9, 91, 1, 2, ['Total', '5', '6'], [1, 1, 1], [1, 1, 1])
           ) t(ti, ri, rit, fc, cells, cs, rs)
     expect:
       rows:
-        - {table_index: 1, width: 3, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 11, sub_header_row_index: null, header_last_row_in_table: 1, title_text: null}
-        - {table_index: 2, width: 3, position_rows: 1, header_status: two_lines, header_form: two_candidates, header_row_index: 20, sub_header_row_index: 21, header_last_row_in_table: 1, title_text: null}
-        - {table_index: 3, width: 3, position_rows: 1, header_status: two_lines, header_form: line_below, header_row_index: 30, sub_header_row_index: 31, header_last_row_in_table: 1, title_text: null}
-        - {table_index: 4, width: 7, position_rows: 1, header_status: two_lines, header_form: group_line_above, header_row_index: 40, sub_header_row_index: 41, header_last_row_in_table: 1, title_text: null}
-        - {table_index: 5, width: 7, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 51, sub_header_row_index: null, header_last_row_in_table: 1, title_text: Schedule of investments}
-        - {table_index: 6, width: 3, position_rows: 1, header_status: none, header_form: none, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
-        - {table_index: 7, width: 3, position_rows: 1, header_status: ambiguous, header_form: ambiguous, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+        - {table_index: 1, table_kind: positions, width: 3, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 11, sub_header_row_index: null, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 2, table_kind: positions, width: 3, position_rows: 1, header_status: two_lines, header_form: two_candidates, header_row_index: 20, sub_header_row_index: 21, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 3, table_kind: positions, width: 3, position_rows: 1, header_status: two_lines, header_form: line_below, header_row_index: 30, sub_header_row_index: 31, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 4, table_kind: positions, width: 7, position_rows: 1, header_status: two_lines, header_form: group_line_above, header_row_index: 40, sub_header_row_index: 41, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 5, table_kind: positions, width: 7, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 51, sub_header_row_index: null, header_last_row_in_table: 1, title_text: Schedule of investments}
+        - {table_index: 6, table_kind: positions, width: 3, position_rows: 1, header_status: none, header_form: none, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+        - {table_index: 7, table_kind: positions, width: 3, position_rows: 1, header_status: ambiguous, header_form: ambiguous, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+        - {table_index: 9, table_kind: trailing_totals, width: 3, position_rows: 0, header_status: none, header_form: none, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+
+  - name: int_page_trailing_table_cases
+    description: >
+      Read-layer defects 1a. Positions sit in tables 1 and 10 of filing A and table 1 of filing B. Taken: A table 2
+      (directly after table 1, its two fair-value rows both on aggregate contexts). Not taken: A table 3 (aggregate
+      rows only, but two tables after a position table: gap 2, like one fund's 2023-03-31 table 56); A table 11 (directly
+      after table 10, but one fair-value row on a comparative context: a comparative schedule's start); A table 10 (holds
+      a position); A table 12 (directly after table 11, which is no position table); B table 2 (directly after table 1,
+      but its only fair-value fact is hidden); B table 3 (its fair-value fact is nil); A table 13 (a cost fact only, no
+      fair value).
+    model: int_page_trailing_table
+    given:
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, 'one_row' as placement_status, ti as table_index
+          from (values ('A', 1), ('A', 10), ('B', 1)) t(acc, ti)
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, ti as table_index
+          from (values ('A', 20, 2), ('A', 21, 2), ('A', 30, 3), ('A', 100, 10), ('A', 110, 11), ('A', 111, 11),
+                       ('A', 120, 12), ('A', 130, 13), ('B', 20, 2), ('B', 30, 3)) t(acc, ri, ti)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, ri as row_index, ctx as context_id, hid as in_hidden
+          from (values ('A', 20, 'g1', false), ('A', 21, 'g2', false), ('A', 30, 'g3', false), ('A', 100, 'p1', false),
+                       ('A', 110, 'g4', false), ('A', 111, 'c1', false), ('A', 120, 'g5', false),
+                       ('A', 130, 'g6', false), ('B', 20, 'g1', true), ('B', 30, 'g2', false)) t(acc, ri, ctx, hid)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, cl as concept_local,
+                 'http://fasb.org/us-gaap/2025' as concept_namespace, nil as is_nil
+          from (values ('A', 20, 'InvestmentOwnedAtFairValue', false), ('A', 21, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 30, 'InvestmentOwnedAtFairValue', false), ('A', 100, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 110, 'InvestmentOwnedAtFairValue', false), ('A', 111, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 120, 'InvestmentOwnedAtFairValue', false), ('A', 130, 'InvestmentOwnedAtCost', false),
+                       ('B', 20, 'InvestmentOwnedAtFairValue', false), ('B', 30, 'InvestmentOwnedAtFairValue', true)
+          ) t(acc, ri, cl, nil)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+          - {field: cost, concept_local: InvestmentOwnedAtCost, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, r as role
+          from (values ('A', 'g1', 'aggregate'), ('A', 'g2', 'aggregate'), ('A', 'g3', 'aggregate'),
+                       ('A', 'p1', 'position'), ('A', 'g4', 'aggregate'), ('A', 'c1', 'comparative'),
+                       ('A', 'g5', 'aggregate'), ('A', 'g6', 'aggregate'), ('B', 'g1', 'aggregate'),
+                       ('B', 'g2', 'aggregate')) t(acc, ctx, r)
+    expect:
+      rows:
+        - {accession: A, table_index: 2}
 
   - name: int_page_column_leaves
     description: >

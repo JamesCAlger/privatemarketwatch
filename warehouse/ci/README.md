@@ -422,3 +422,9 @@ Final fix wave (2026-12-01): the printed-total-row finding ids now hold the sche
 so the fixture's 4 total-row ids changed (same rows, same seen). `make_fixture_store.py` names the new ids and the store
 was written again; `tests/ci_fixture_expected_ledger.sql` states them. States unchanged. Run in a new empty folder: build
 `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=139`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+Read-layer defects (2026-12-01, new empty folder): build `PASS=1408 WARN=6 ERROR=0 TOTAL=1414` (12 more nodes: the models
+`int_page_trailing_table` and `int_role_fund_aggregate`, their tests, the unit tests `int_page_trailing_table_cases`,
+`int_role_scope_by_label`, `int_role_fund_aggregate_selectors`, and test `fund_rule_aggregate_one_match`), step 7 `PASS=142`,
+step 8 `PASS=112`, finding ids identical (2, 2, 2, 4, 3). The fixture wrappers carry no `set_scope_by_label` or
+`aggregate_without_term_fact` rule, so both run on unit tests only here.
