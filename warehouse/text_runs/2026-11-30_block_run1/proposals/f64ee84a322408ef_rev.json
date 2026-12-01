@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1571,
+  1570,
+  1572
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Printed 209,461 equals the sum of the subtotals, and the (51) misc. commitments row, which lies outside that total and feeds the 209,410 total, equals the difference."
+}

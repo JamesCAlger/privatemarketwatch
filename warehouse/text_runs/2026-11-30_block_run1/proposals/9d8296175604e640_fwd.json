@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  147
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Uncounted row 147 (140.5) lies inside the span, and adding it to the four members (132.2) gives the printed 272.7."
+}

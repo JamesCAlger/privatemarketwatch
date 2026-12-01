@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1220
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is 1 printing unit across 32 members, visible issuer subtotals tie exactly, so independent rounding in the printed figures explains it."
+}

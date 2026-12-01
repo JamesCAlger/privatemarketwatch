@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  385,
+  386,
+  387,
+  394
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows match their printed cells; the IW subtotal prints 16,479 against 16,348+130=16,478, a 1-unit rounding gap that carries into the total."
+}

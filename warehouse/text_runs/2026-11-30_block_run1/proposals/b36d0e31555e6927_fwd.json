@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1205
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 2 printing units (about $2M) across 722 members each rounded to thousands, which is within accumulated rounding, and no row in view explains it."
+}

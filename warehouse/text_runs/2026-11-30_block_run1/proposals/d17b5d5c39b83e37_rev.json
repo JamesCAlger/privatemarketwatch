@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  280
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Uncounted row 280 (fair value 601) lies inside the span and equals the -601,000 difference exactly; including it makes the sum match the printed 177,345."
+}

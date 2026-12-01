@@ -1,0 +1,153 @@
+Agreement with the seeded answers measures the agent on errors we planted, not on real ones; a real proposal is a lead, not a verdict.
+The seeded errors are simple by construction (one row dropped, counted twice, changed or moved). Real blocks can have several causes
+at once. A tie of sums is consistency, not correctness. No page was read by a person. Nothing here is recorded or accepted: a
+person or a deterministic check decides; the record script writes only proposals where fwd and rev agree.
+
+== Seeded set (T7 seeded errors; the answer is known)
+bundles 40, sent (at least one reply file) 40, not sent 0
+reply states: fwd ok 40, rev ok 40
+group	units	cause right fwd	cause right rev	both agree and right	row named fwd	row named rev	repeat agree (cause)	repeat agree (cause and fix)	confident and wrong (replies)
+all	40	31 of 40 (78%)	31 of 40 (78%)	31 of 40 (78%)	36 of 40 (90%)	36 of 40 (90%)	40 of 40 (100%)	40 of 40 (100%)	10
+drop	5	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	0
+duplicate	5	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	5 of 5 (100%)	0
+change	20	16 of 20 (80%)	16 of 20 (80%)	16 of 20 (80%)	16 of 20 (80%)	16 of 20 (80%)	20 of 20 (100%)	20 of 20 (100%)	0
+move	10	5 of 10 (50%)	5 of 10 (50%)	5 of 10 (50%)	10 of 10 (100%)	10 of 10 (100%)	10 of 10 (100%)	10 of 10 (100%)	10
+change_within_2_units	7	3 of 7 (43%)	3 of 7 (43%)	3 of 7 (43%)	3 of 7 (43%)	3 of 7 (43%)	7 of 7 (100%)	7 of 7 (100%)	0
+blind spot (blocks that still tie in their scenario: no finding, no bundle, no proposal; expected cannot_tell or no finding, so counted as met): 1
+  case t7-21 block row 179 (subtotal) status ties
+
+Every seeded unit (expected cause and row from the manifest):
+unit	case_kind	role	level	expected	exp_row	fwd cause	rev cause	fwd fix	rev fix	fwd conf	rev conf	fwd rows	rev rows
+03a3b6d0758459d1	change	case_block	subtotal	value_wrong_other	164	value_wrong_other	value_wrong_other	correction	correction	high	high	164	164
+a6e65ca8a774cd08	change	enclosing	subtotal	value_wrong_other	164	value_wrong_other	value_wrong_other	correction	correction	medium	medium	164	164
+6daa334ca5e33e85	change	enclosing	total	value_wrong_other	164	value_wrong_other	value_wrong_other	correction	correction	medium	medium	164	164
+c7224fd27054543b	change	case_block	cross_subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+3ee62b83ec974c10	change	enclosing	cross_subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+056526e28f5627ed	change	enclosing	subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+531d357fbc801038	change	enclosing	cross_subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+302bcf2d6b22186d	change	enclosing	subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+eac12b4874d92ffb	change	enclosing	subtotal	value_wrong_scale	1544	value_wrong_scale	value_wrong_scale	correction	correction	high	high	1544	1544
+78d790a7323fc8a1	change	case_block	cross_subtotal	value_wrong_scale	869	value_wrong_scale	value_wrong_scale	correction	correction	high	high	869	869
+55e63d36574bf768	change	enclosing	cross_subtotal	value_wrong_scale	869	value_wrong_scale	value_wrong_scale	correction	correction	high	high	869	869
+0c0bb6bfa10352c6	change	enclosing	subtotal	value_wrong_scale	869	value_wrong_scale	value_wrong_scale	correction	correction	high	high	869	869
+9940a0c211d786f9	change	enclosing	total	value_wrong_scale	869	value_wrong_scale	value_wrong_scale	correction	correction	high	high	869	869
+53cdb6ed598c040f	change	case_block	cross_subtotal	value_wrong_other	240	value_wrong_other	value_wrong_other	correction	correction	high	high	240	240
+9150734d42abbe30	change	enclosing	cross_subtotal	value_wrong_other	240	value_wrong_other	value_wrong_other	correction	correction	high	high	240	240
+eafac8c690937857	change	enclosing	subtotal	value_wrong_other	240	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium		
+cfbc413faf067c88	change	case_block	cross_subtotal	value_wrong_other	268	value_wrong_other	value_wrong_other	correction	correction	medium	medium	268	268
+e233a7ce56720712	change	enclosing	cross_subtotal	value_wrong_other	268	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium		
+71cf0f6da4f3987a	change	enclosing	subtotal	value_wrong_other	268	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	750	
+2eaf3358796c506a	change	enclosing	total	value_wrong_other	268	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium		
+d0c0d28d5ca1404f	drop	case_block	subtotal	row_missing_from_data	182	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	182,181,183,184	182
+f1388ab11cbffe13	drop	case_block	cross_subtotal	row_missing_from_data	1543	row_missing_from_data	row_missing_from_data	extractor	extractor	high	medium	1543,1544,1545,1548	1543,1544,1545,1547,1548
+4c3c1b7f46acef47	drop	case_block	cross_subtotal	row_missing_from_data	803	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	803	803
+73743d4f9841f41e	drop	case_block	cross_subtotal	row_missing_from_data	223	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	223,225	223
+49b3697e0f8677ca	drop	case_block	cross_subtotal	row_missing_from_data	296	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	medium	296	296
+3c897aada328f2cd	duplicate	case_block	subtotal	row_counted_twice	251	row_counted_twice	row_counted_twice	layout_rule	layout_rule	high	high	251	251
+f11620af8017347c	duplicate	case_block	cross_subtotal	row_counted_twice	313	row_counted_twice	row_counted_twice	layout_rule	layout_rule	high	high	313	313
+4f9161a43bbc0fbb	duplicate	case_block	cross_subtotal	row_counted_twice	211	row_counted_twice	row_counted_twice	extractor	extractor	high	high	211	211
+0984ce4d0ab9324d	duplicate	case_block	cross_subtotal	row_counted_twice	237	row_counted_twice	row_counted_twice	extractor	extractor	high	high	237	237
+fa22f26b5a29fbe9	duplicate	case_block	cross_subtotal	row_counted_twice	279	row_counted_twice	row_counted_twice	extractor	extractor	high	high	279	279
+9d8296175604e640	move	case_block	subtotal	row_in_wrong_block	147	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	147	147,151
+9518c7000f77e5a2	move	target	subtotal	row_in_wrong_block	147	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	147,152,153,154	147,152,153,154
+4bc2d5ec6d7815bd	move	case_block	cross_subtotal	row_in_wrong_block	328	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	328	328
+185666fd1a7f9056	move	target	cross_subtotal	row_in_wrong_block	328	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	328,331,335	328,333,334,335
+ca7a1d08cf7bd5cb	move	case_block	cross_subtotal	row_in_wrong_block	214	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	214	214
+fb14244dafcd4065	move	target	cross_subtotal	row_in_wrong_block	214	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	214,221,222,223	214,221,222,223
+7352626b12c4f8b2	move	case_block	cross_subtotal	row_in_wrong_block	214	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	214,216	214
+ea7e8796fd4f054c	move	target	cross_subtotal	row_in_wrong_block	214	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	214,216,220,221,222,223	214,216,223
+d17b5d5c39b83e37	move	case_block	cross_subtotal	row_in_wrong_block	280	row_missing_from_data	row_missing_from_data	extractor	extractor	high	high	280	280
+fc92b0ccf87ccfb9	move	target	cross_subtotal	row_in_wrong_block	280	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	280,290,291,292	280,290,291,292
+
+== Real set (block findings that do not tie; nobody knows the answer)
+bundles 69, sent (at least one reply file) 69, not sent 0
+reply states: fwd invalid 1, fwd ok 68, rev ok 69
+repeat agreement: cause 64 of 68 (94%); cause and fix kind 64 of 68 (94%)
+cause	fwd	rev	both agree
+  row_missing_from_data	8	7	7
+  row_counted_twice	0	0	0
+  value_wrong_scale	0	0	0
+  value_wrong_other	0	0	0
+  row_in_wrong_block	8	8	8
+  printed_total_wrong	0	0	0
+  rounding	49	51	48
+  cannot_tell	3	3	1
+fix_kind	fwd	rev	both agree
+  extractor	0	0	0
+  layout_rule	17	17	17
+  correction	0	0	0
+  disposition_as_filed	49	51	48
+  check_repair	0	0	0
+  none	2	1	0
+
+Every real proposal, most dollars first (difference = our sum minus the printed total):
+finding_id	level	difference	units	agree	fwd cause	rev cause	fwd fix	rev fix	fwd conf	rev conf	fwd rows	fwd reason
+int_block_finding:b279869f0331c28b	cross_subtotal	-1601057000	-1601057	yes	cannot_tell	cannot_tell	layout_rule	layout_rule	low	low		The 1.6B gap matches no single visible row or total, and the fund total spans many subtotals with uncounted 'neither' rows, so membership by layout is the likely issue but not determinable.
+int_block_finding:e574ca7ef306cc24	subtotal	-1510100000	-15101	no	row_missing_from_data	cannot_tell	layout_rule	layout_rule	medium	low	1521,1523	Only one member (66.3) is counted against an industry total of 1,576.4, so the other issuers' rows in the industry are not assigned to this block, which a layout rule would fix.
+int_block_finding:9c35b8d6a0a1727d	subtotal	1257000000	12570	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	medium	high	1423,1500,1501,1502,1504	The block's 62 members sum to the industry total of 1,283.0 (row 1504), while the WRE subtotal's own two rows (1500, 1501) sum to the printed 26.0, so the span wrongly includes other issuers' rows.
+int_block_finding:a2168632d9518426	subtotal	124000000	1240	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	medium	high	1982,1983,1985,1993	Members include GNZ rows (own total 39.2 at row 1984) and HighPeak (83.9), which sit outside the issuer block whose total is 49.1; the remaining rows come to about 50.0, close to 49.1.
+int_block_finding:eec8278ac7a5eef4	subtotal	121600000	1216	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	1934,1935,1937,1938,1939,1945	The VPROP rows alone sum to 56.7, the printed total, and the other five counted rows (GNZ, HighPeak, Murchison, Offen) sum to exactly the 121.6 difference.
+int_block_finding:452fd7965bdc4e0e	subtotal	79273000	79273	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	757,762,781	Difference 79,273 equals the LSI Financing row from the non-controlled/affiliated section; the remaining five members sum exactly to the printed 285,657.
+int_block_finding:67dc339c9a22ce27	subtotal	76348000	76348	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	787,792,810	Without row 787 (76,348, a non-controlled/affiliated equity row with its own total at row 792), the remaining five members sum exactly to the printed 362,524.
+int_block_finding:df81acfdb09d4fc8	cross_subtotal	-27365000	-27365	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	medium	1175,1177,1178	Uncounted rows 1175 (19,487,000) and 1177 (7,878,000) sum to 27,365,000, matching the difference and the printed Total Unsecured Debt.
+int_block_finding:750fc821901305c2	subtotal	26500000	265	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	1281,1282,1283,1287	Printed total 8.3 equals rows 1285+1286 (7.9+0.4); the extra 26.5M equals the US Salt rows 1281+1282, which belong to the block totalled at row 1283.
+int_block_finding:043d75adcc612f1a	cross_subtotal	-26403000	-26403	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	medium	medium	1094,1096,1097	The shortfall of 26,403 equals the Total Unsecured Debt (rows 1094 + 1096 = 18,840 + 7,563), whose rows are not counted as members of the non-controlled/non-affiliated total.
+int_block_finding:08f435aa858fcd8f	cross_subtotal	-18171000	-18171	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	medium	1166,1167	The difference of -18,171,000 equals the uncounted Healthcomp unsecured debt row (1166, fair value 18,171), which lies in the span but is not a member.
+int_block_finding:dc2fddd08c0c23b1	cross_subtotal	12008000	12008	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	medium	medium	666,667,668	Our sum equals printed subtotal row 666, and the difference 12,008 equals the misc. debt commitments row 667 that is added into total 668 but is not a member.
+int_block_finding:5a61e0e4f220d351	total	12008000	12008	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	medium	medium	667	Difference of 12,008,000 equals the printed (12,008) commitments row 667, which is not counted as a member although the printed total appears to include it.
+int_block_finding:959c93aa5103d0de	subtotal	12008000	12008	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	medium	medium	667	The difference of 12,008,000 equals the uncounted negative commitment row 667 (-12,008,000), and including it would make the sum tie to the printed total.
+int_block_finding:8c89a8d62d026af2	total	9837000	9837	yes	row_missing_from_data	row_missing_from_data	layout_rule	layout_rule	high	high	1495	Difference 9,837 equals the uncounted printed misc. debt commitments row (9,837) just above Total Investments, which is not a member.
+int_block_finding:662734285b5bc216	cross_subtotal	3155000	3155	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	high	1277,1278,1282,1284,1285	Rows 1282+1284 sum to the printed 176,909; row 1277 (3,155) belongs to the earlier Total Equity at row 1278 and equals the difference.
+int_block_finding:8d57d48b0057ff53	subtotal	-100000	-1	no	cannot_tell	rounding	none	disposition_as_filed	low	medium	1080,1109	The difference is -0.1M (one printing unit), which matches 0.1M rows 1080 and 1109 and looks like rounding, but this is a 66-row subtotal with many sub-subtotal rows in the span and I cannot confirm which row, if any, is responsible.
+int_block_finding:447abf7821ddd3ff	total	-100000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium		The difference is only 0.1 million (one printing unit) on a 21,148.0 million total; the filing prints in 0.1 million units and 1,031 rounded members can easily drift by that much.
+int_block_finding:0f31f070c1a54616	cross_subtotal	-51000	-51	yes	row_in_wrong_block	row_in_wrong_block	layout_rule	layout_rule	high	medium	1571,1570,1572	The four position rows sum to the printed 209,461, and the -51 misc. commitments row, which belongs to the later total 209,410 at row 1572, is counted as a fifth member.
+int_block_finding:4d2e326842d4a279	cross_subtotal	-2000	-2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	428	Member fair values match their printed cells, and the 2-thousand gap across 16 rows is within rounding of the printed figures.
+int_block_finding:40675b6453dfa34b	subtotal	2000	2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1120	A 2-thousand difference across 66 rows each rounded to thousands fits accumulated rounding, and the visible rows match their printed cells with no duplicates.
+int_block_finding:b577e80d08ea7870	cross_subtotal	2000	2	no	rounding	cannot_tell	disposition_as_filed	none	medium	low	912	Difference is only 2 printing units across 88 rows, consistent with rounding of individual printed values, and visible rows match their printed cells.
+int_block_finding:5b936a09f175f57f	subtotal	2000	2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	575,583,584	Member rows sum to 271,566 versus printed 271,564, but the printed sub-totals (13,086 and 60,913) each differ by 1 from their rows' sums and sum to the printed total, so the gap is rounding.
+int_block_finding:9dca063970df3783	cross_subtotal	2000	2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	360	All 37 member fair values match their printed cells and each is counted once, and the 2-thousand gap is within accumulated rounding across 37 rows.
+int_block_finding:adbe115051b5caef	cross_subtotal	-2000	-2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	659	Difference of -2 thousand over 31 rows is within accumulated rounding, and member fair values match their printed cells.
+int_block_finding:12b45f13177a1a07	subtotal	2000	2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1205	The difference is 2 printing units (about $2M) across 722 members each rounded to thousands, which is within accumulated rounding, and no row in view explains it.
+int_block_finding:cb35cc2354f68f64	subtotal	2000	2	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1209	The difference is only 2 thousand-dollar units on a total of 50.5 billion across 724 members, and the visible totals tie to the printed total, which fits per-row rounding in the filing.
+int_block_finding:f4e6c5d244689348	cross_subtotal	-2000	-2	no	cannot_tell	rounding	none	disposition_as_filed	low	medium		The difference is only 2 printing units (-2,000 dollars) against a 5.67 billion total, which is within rounding of the printed figures, but the rows do not show whether a specific row explains it and the 3 omitted rows and compact rows hide the detail.
+int_block_finding:b9647a8331cd6b6b	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	989,990,991,992,993	Member fair values match their printed cells and sum to 135,414 against a printed 135,413, a 1-unit rounding difference, and the cost column ties exactly.
+int_block_finding:463074190238784d	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	304,268,269,281,282,298,299,300	Member rows match their printed cells, and several issuer subtotals (Beeline, HKA, Tranzonic) are off by 1 thousand from their rows, so the 1 thousand difference is rounding.
+int_block_finding:7d6f0229602944e1	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	234,236,238,239	Member fair values match their printed cells and sum to 36,264 against a printed 36,265 (thousands); the cost column ties exactly, so the 1-unit gap is rounding.
+int_block_finding:72f3c5d677f0f18a	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	1165,1166,1167,1168,1169	Member fair values match their printed cells and sum to 89,876 against a printed 89,877, a one-thousand difference that is consistent with rounding, while the cost column ties exactly.
+int_block_finding:2b97309a637d9a1a	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	251,252,253,254,255,260	Member fair values sum to 93,166 versus printed 93,167; the Solenis subtotal prints 44,621 while its rows sum to 44,620, so the 1-unit gap is rounding.
+int_block_finding:70187cd0ac681d1f	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1718	The difference is 1 printing unit across 90 members whose values are each rounded to thousands, and no visible row is missing, doubled or mis-scaled.
+int_block_finding:cdd652096ac0bae7	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	258	Member fair values match their printed cells and sum to 1,350,199 thousand versus a printed 1,350,200, a 1-unit difference consistent with rounding.
+int_block_finding:61ad5b730b7736a6	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	705	Member fair values match their printed cells and sum to 2,147,822 versus the printed 2,147,823, a difference of one printing unit.
+int_block_finding:17110ecf7d2c30d1	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	1143,1144,1145	Printed fair values 12,616 + 2,222 = 14,838 versus printed total 14,837, a one-unit rounding difference in thousands.
+int_block_finding:caaee626842d50fe	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1278	The difference is 1,000 dollars, which is 1 printing unit (thousands) on a 50.26 billion total across 702 rows printed in thousands, so it is within rounding of the printed figures.
+int_block_finding:84617f3b54fb8e82	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	high	560	All member fair values match their printed cells and the cost column ties exactly, leaving a 1-thousand fair value difference that fits rounding in the printed figures.
+int_block_finding:898a424e54aa4023	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	317	Member fair values match their printed cells and sum to 115,139 against a printed 115,140 (one unit off, and the cost column is also off by one), which is rounding in the filing.
+int_block_finding:cb8636120a151927	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	medium	482,483,484,485	Member fair values (9,876+17,814+4,808=32,498) differ from the printed 32,499 by one printing unit, while the cost column ties exactly and every row matches its cells.
+int_block_finding:ec24f61ec78d030c	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1220	The difference is 1 printing unit across 32 rounded rows, and the visible issuer subtotals tie exactly to their rows.
+int_block_finding:4336611fa7527e20	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	364,365,366,367,368,369,370,371,372	All member values match their printed cells; the sum is 1 thousand off the printed total, and the cost column is also off by 1, which fits rounding.
+int_block_finding:21671eef13e57b58	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	809,810,811,812	Member fair values 158,643+19,003+85,529 sum to 263,175 vs printed 263,174, a 1-thousand difference consistent with rounding in the printed figures.
+int_block_finding:47daa9eb21bec28c	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	294	The printed member fair values sum to 1,175,959 against a printed total of 1,175,958, a difference of 1 printing unit, which is consistent with rounding.
+int_block_finding:ab06054ec1ffbc9f	cross_subtotal	1000	1	no	invalid	rounding		disposition_as_filed		high		
+int_block_finding:70758925a2e1b340	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	1041	Member fair values match their printed cells and sum to 529,931 versus a printed 529,932, a one-unit difference consistent with rounding.
+int_block_finding:45d664913adc0af5	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	403,405,406,409,411,412	Member fair values sum to 111,091 vs printed 111,090 (thousands); a 1-unit gap matches rounding of the printed figures, and the cost column ties exactly.
+int_block_finding:f14cf6391da754a4	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	744,745,746,747,748	Member fair values as printed sum to 134,324 vs printed 134,323 (thousands), a 1-unit difference consistent with rounding; the cost column ties exactly.
+int_block_finding:d715fbb4fa4d8497	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	241	Member fair values all match their printed cells and sum to 577,631 against a printed 577,632, a one-unit difference consistent with rounding in thousands.
+int_block_finding:3167a478557ab190	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium		The difference is 1,000 dollars, which is 1 printing unit (thousand), and the fair values are rounded to thousands across 45 rows; no row visibly mismatches its cells, so this is consistent with rounding.
+int_block_finding:a448e64352cb6012	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	1139,1140,1141	Member fair values 35,084+3,651=38,735 vs printed 38,736 is a 1-thousand gap, cost ties exactly, and a neighbouring block shows the same 1-unit rounding gap.
+int_block_finding:f317155d86bb1e62	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	525,526,527	Member fair values 9,727+52=9,779 vs printed 9,780 is off by 1 thousand, while the cost column ties exactly (9,703+50=9,753), so it is rounding.
+int_block_finding:110ee300bbf2d920	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	758,759,760,761,762	Member fair values match their printed cells and the cost column ties exactly; fair values sum to 20,599 versus a printed 20,600, a one-unit rounding difference.
+int_block_finding:98ee1fd6e791bbe1	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1046	The difference is $1,000, which is 1 printed unit (thousands) on a $2.1 billion total with 47 members, so it is within rounding of the individually rounded printed rows.
+int_block_finding:9af46996209fc2b2	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	1275	The difference is 1,000 dollars, which is 1 printing unit (thousands), so it is within rounding of the printed figures; no single row explains it.
+int_block_finding:b11b84d1f9df032b	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	331,332,340,342	Member values match their printed cells, and the 1,000 difference is one printed unit, consistent with the sub-subtotals each being off by one from rounding (7,384 vs 7,385; 7,969 vs 7,970).
+int_block_finding:60bac7281f7c1c63	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	medium	807	The difference is 1 printing unit across 39 rounded members, the member values match their printed cells, and no row looks missing or duplicated.
+int_block_finding:5db5f77a7f5820b2	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	608,609,610,611,612,660	The printed subtotals sum exactly to 946,764, while the Alpha FMC rows sum to 107,228 against a printed 107,227, so the 1-unit gap is rounding in the rows.
+int_block_finding:23705af6a229ba52	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	medium	high	406	Member fair values sum to 304,310 vs printed 304,309 (thousands), and the cost column is also off by 1 (303,198 vs 303,197), consistent with rounding in the printed figures.
+int_block_finding:d0401c06dcb32b39	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	622	Member fair values match their printed cells and sum to 477,978 against a printed 477,979 (thousands), a one-unit difference consistent with rounding.
+int_block_finding:7848eb78bf9e82a5	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	731,732,733,734,735,736,737,738	Member fair values match their printed cells and sum to 151,286 against a printed 151,285, a one-unit gap that fits rounding of the printed thousands.
+int_block_finding:5782b7118ac5566c	subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	385,386,387,394	Member rows match their printed cells; the IW subtotal prints 16,479 against 16,348+130=16,478, a 1-unit rounding gap that carries into the total.
+int_block_finding:39b37036f02b7b7a	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	917,918,919,920,921,922,923	Members match their printed cells and sum to 152,115 against a printed 152,116, a one-unit difference that fits rounding.
+int_block_finding:94643d2d5c879684	cross_subtotal	-1000	-1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	medium	1562,1564,1565	Member fair values 62,407+273=62,680 versus printed 62,681 differ by one printing unit, and the cost column ties exactly, so this is rounding in the filing.
+int_block_finding:a94436f45d6e08c1	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	966,967,968	The two members, 30,539 and 29,948, sum to 60,487 against a printed 60,486, a 1-unit gap in thousands that fits rounding, and the cells match the held values.
+int_block_finding:c48387a8d349089c	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	1006,1007,1008	Member fair values 57,164+90,115=147,279 vs printed 147,278 (thousands), a 1-unit gap, while the cost column ties exactly, so it is rounding.
+int_block_finding:e70b14ae9db1e4df	cross_subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	440,441,442,443,444,445,446,447,448	Member fair values match their printed cells and sum to 248,887 vs printed 248,886 (1 thousand off), and the cost column is also off by 1, which is consistent with rounding in the filing.
+int_block_finding:ff3d00b3e2f233a0	subtotal	1000	1	yes	rounding	rounding	disposition_as_filed	disposition_as_filed	high	high	441,442,443,450	Member rows as printed sum to 69,463 versus printed 69,462, a 1-unit gap that already appears in the TerSera subtotal (13,445-34=13,411 vs 13,410), so it is rounding.

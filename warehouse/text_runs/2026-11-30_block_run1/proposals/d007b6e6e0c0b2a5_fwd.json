@@ -1,0 +1,10 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1521,
+  1523
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Only one member (66.3) is counted against an industry total of 1,576.4, so the other issuers' rows in the industry are not assigned to this block, which a layout rule would fix."
+}

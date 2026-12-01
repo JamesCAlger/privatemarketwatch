@@ -1,0 +1,10 @@
+{
+ "cause": "rounding",
+ "rows": [
+  450,
+  443
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows match their printed cells and sum to 69,463 versus printed 69,462, a 1-unit difference; the Terrsera subtotal shows the same rounding (13,411 vs 13,410 printed)."
+}

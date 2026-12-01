@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  182
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Printed total 263.5 = 119.8 + 143.7; the first lien loan row 182 lies inside the span but is not counted, and its value equals the difference."
+}

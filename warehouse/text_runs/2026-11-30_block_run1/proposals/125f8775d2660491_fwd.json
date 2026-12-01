@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  757,
+  762,
+  781
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Difference 79,273 equals the LSI Financing row from the non-controlled/affiliated section; the remaining five members sum exactly to the printed 285,657."
+}

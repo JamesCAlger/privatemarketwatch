@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  328
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 328 (Axsome, fair value 35,152) sits inside the Biotechnology span but is not counted as a member. Adding it to the three counted rows gives 290,113, which equals the printed total and the difference of 35,152."
+}

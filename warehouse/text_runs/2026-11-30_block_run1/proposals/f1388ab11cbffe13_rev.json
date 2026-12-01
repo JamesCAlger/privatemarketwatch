@@ -1,0 +1,13 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1543,
+  1544,
+  1545,
+  1547,
+  1548
+ ],
+ "fix_kind": "extractor",
+ "confidence": "medium",
+ "reason": "Row 1543 (23,309) is a printed position that was not counted; adding it makes 34,614, equal to the printed total, and the Align subtotal 28,060 confirms it belongs."
+}

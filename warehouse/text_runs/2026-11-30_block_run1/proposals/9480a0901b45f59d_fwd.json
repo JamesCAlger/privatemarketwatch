@@ -1,0 +1,11 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  666,
+  667,
+  668
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Our sum equals printed subtotal row 666, and the difference 12,008 equals the misc. debt commitments row 667 that is added into total 668 but is not a member."
+}

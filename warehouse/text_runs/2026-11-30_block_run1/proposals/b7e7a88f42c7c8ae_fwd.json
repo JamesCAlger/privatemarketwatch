@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1046
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is $1,000, which is 1 printed unit (thousands) on a $2.1 billion total with 47 members, so it is within rounding of the individually rounded printed rows."
+}

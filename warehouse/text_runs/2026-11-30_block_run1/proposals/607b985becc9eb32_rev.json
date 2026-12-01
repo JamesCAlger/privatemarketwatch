@@ -1,0 +1,9 @@
+{
+ "cause": "cannot_tell",
+ "rows": [
+  1811
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "low",
+ "reason": "The block is a fund-level non-controlled/non-affiliated total spanning 1052 members and many sub-totals, and our sum is 1.6B under the printed total; no single row matches the difference, and the layout (which rows belong to this total) is unclear."
+}

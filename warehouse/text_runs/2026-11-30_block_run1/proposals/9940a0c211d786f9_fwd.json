@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_scale",
+ "rows": [
+  869
+ ],
+ "fix_kind": "correction",
+ "confidence": "high",
+ "reason": "Row 869 prints a fair value of 10,000 (thousands), i.e. $10,000,000, but our data holds $10,000,000,000, which is 1,000 times too large and accounts for almost all of the $9.99B difference."
+}

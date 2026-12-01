@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "A 2-unit difference over 784 members printed in thousands is within accumulated rounding, and the flagged member rows (1366, 1624, 625) match their printed cells."
+}

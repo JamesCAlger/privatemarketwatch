@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "A difference of 2 thousand across 37 rows each rounded to thousands is within accumulated rounding, and no single row explains it."
+}

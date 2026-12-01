@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  147,
+  152,
+  153,
+  154
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 147 (140.5, a Banyan loan) is counted in the BCTO block; removing it leaves 4.7+2.7=7.4, matching the printed total."
+}

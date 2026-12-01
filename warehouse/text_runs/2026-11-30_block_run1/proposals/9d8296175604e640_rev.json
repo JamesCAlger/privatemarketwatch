@@ -1,0 +1,10 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  147,
+  151
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 147 (140.5) lies inside the Banyan span but is not counted; adding it makes the sum 272.7, which equals the printed total."
+}

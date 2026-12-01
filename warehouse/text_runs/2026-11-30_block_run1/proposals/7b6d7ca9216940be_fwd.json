@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  294
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "The printed member fair values sum to 1,175,959 against a printed total of 1,175,958, a difference of 1 printing unit, which is consistent with rounding."
+}

@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1982,
+  1983,
+  1985,
+  1993
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Members include GNZ rows (own total 39.2 at row 1984) and HighPeak (83.9), which sit outside the issuer block whose total is 49.1; the remaining rows come to about 50.0, close to 49.1."
+}

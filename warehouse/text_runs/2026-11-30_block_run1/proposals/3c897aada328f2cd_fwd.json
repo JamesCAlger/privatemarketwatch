@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  251
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 251 (34.5M) is counted twice; 2.9+34.5+3.8 = 41.2 equals the printed total, and the difference equals the row."
+}

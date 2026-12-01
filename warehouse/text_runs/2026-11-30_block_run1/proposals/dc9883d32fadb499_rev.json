@@ -1,0 +1,11 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1175,
+  1177,
+  1178
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Uncounted position rows 1175 (19,487) and 1177 (7,878) sum to 27,365, which equals the difference and the Total Unsecured Debt row."
+}

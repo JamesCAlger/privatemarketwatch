@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  223
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 223 (31,778) is uncounted but sits inside the MRO span; adding it gives 382,651, matching the printed total exactly."
+}

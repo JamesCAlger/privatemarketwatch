@@ -1,0 +1,12 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  182,
+  181,
+  183,
+  184
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Printed total 263.5 = 0 + 143.7 + 119.8, and the 143.7 first lien loan row 182 sits inside the span but is not counted as a member."
+}

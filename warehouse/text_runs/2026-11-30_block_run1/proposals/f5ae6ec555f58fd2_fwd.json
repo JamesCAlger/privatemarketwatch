@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is only 0.1 million (one printing unit) on a 21,148.0 million total; the filing prints in 0.1 million units and 1,031 rounded members can easily drift by that much."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1275
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1,000 dollars, which is 1 printing unit (thousands), so it is within rounding of the printed figures; no single row explains it."
+}

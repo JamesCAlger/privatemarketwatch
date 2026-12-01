@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is one printing unit (1,000) across 696 rounded member rows; the matching member row 750 agrees with its printed cells, so no row error is visible."
+}

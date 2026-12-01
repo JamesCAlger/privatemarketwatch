@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  360
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "All 37 member fair values match their printed cells and each is counted once, and the 2-thousand gap is within accumulated rounding across 37 rows."
+}

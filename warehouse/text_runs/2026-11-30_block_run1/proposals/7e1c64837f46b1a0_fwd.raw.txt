@@ -1,0 +1,17 @@
+Members' fair values: 13,148 + 11,669 + 26,252 + 16,321 = 67,390 (thousands). The printed total is 67,389, so the difference is 1 unit (1,000 dollars).
+
+Each member value matches its printed cells. The printed total row reads "71,826 | 67,389 | 0.30": par 71,826, cost 67,389, and a percentage of 0.30. The parts sum to 0.06+0.05+0.12+0.07 = 0.30, which is consistent.
+
+Par sum: 14,793+12,189+27,460+18,136 = 72,578, against a printed 71,826. This does not match, but par is not the block being checked.
+
+Cost sum: 14,729+11,964+27,438+17,695 = 71,826. So the printed 71,826 is the cost total, and the next figure, 67,389, is the fair value total. The row therefore has only cost and fair value, with par omitted, which is consistent.
+
+The fair value sum is 67,390 against a printed 67,389. A one-unit difference in printing units is consistent with rounding in the individually rounded rows.
+
+
+{"cause":"rounding","rows":[723,724,725,726,727],"fix_kind":"disposition_as_filed","confidence":"high","reason":"Member fair values match their printed cells and sum to 67,390 vs printed 67,389, a difference of 1 in thousands, which is rounding."}
+```
+
+Correction: the reply must be only the JSON object.
+
+{"cause":"rounding","rows":[723,724,725,726,727],"fix_kind":"disposition_as_filed","confidence":"high","reason":"Member fair values match their printed cells and sum to 67,390 vs printed 67,389, a difference of 1 in thousands, which is rounding."}

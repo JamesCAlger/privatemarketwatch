@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  750
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is 1 printed unit across 762 rounded member rows; the one-member match (row 750) is a tiny (1) value that matches its cells, so it is likely chance."
+}

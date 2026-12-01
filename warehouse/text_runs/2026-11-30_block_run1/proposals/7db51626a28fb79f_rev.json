@@ -1,0 +1,9 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  787
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Excluding row 787 (a non-controlled/affiliated position with its own total at row 792) leaves members summing exactly to the printed 362,524, and the difference equals its value of 76,348."
+}

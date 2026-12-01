@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  317
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values sum to 115,139 vs printed 115,140 (thousands), and cost also is off by 1 (128,295 vs 128,294), consistent with per-row rounding."
+}

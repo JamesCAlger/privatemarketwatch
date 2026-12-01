@@ -9,6 +9,7 @@ The reply is ONE JSON object:
   {"cause": <key>, "rows": [<row index>, ...], "fix_kind": <key>, "confidence": "high|medium|low", "reason": "<one short sentence>"}
 """
 import json
+import re
 
 CAUSES = {
     "row_missing_from_data": "A printed position row that lies in the block's span or just next to it is not counted in the block (it is not a member) and its value explains the difference",
@@ -119,8 +120,21 @@ def parse_block_reply(text):
             s = "\n".join(lines[1:-1]).strip()
     try:
         obj, end = json.JSONDecoder().raw_decode(s)
+        if not s[end:].strip():
+            return obj, None
+    except ValueError:
+        pass
+    # Pilot of 2026-12-01: the model writes its working first and the object last. Accepted only when the text ENDS with one
+    # object that starts with the key "cause" and nothing follows it; the working before it is kept in the raw reply, not used.
+    starts = [m.start() for m in re.finditer(r'\{\s*"cause"', s)]
+    if not starts:
+        return None, "not JSON"
+    if len(starts) > 1:
+        return None, "two objects"
+    try:
+        obj, end = json.JSONDecoder().raw_decode(s[starts[-1]:])
     except ValueError:
         return None, "not JSON"
-    if s[end:].strip():
-        return None, "text after the first object"
+    if s[starts[-1] + end:].strip().strip("`").strip():
+        return None, "text after the last object"
     return obj, None

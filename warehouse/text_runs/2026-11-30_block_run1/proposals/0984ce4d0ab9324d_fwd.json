@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  237
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Row 237 (24,185) is counted twice, and the difference of 24,185,000 equals its fair value; the remaining members (192,648+24,185-118-91 = 216,624, plus 57,520) tie to the printed total of 274,144."
+}

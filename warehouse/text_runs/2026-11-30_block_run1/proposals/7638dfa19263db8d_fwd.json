@@ -1,0 +1,17 @@
+{
+ "cause": "rounding",
+ "rows": [
+  364,
+  365,
+  366,
+  367,
+  368,
+  369,
+  370,
+  371,
+  372
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "All member values match their printed cells; the sum is 1 thousand off the printed total, and the cost column is also off by 1, which fits rounding."
+}

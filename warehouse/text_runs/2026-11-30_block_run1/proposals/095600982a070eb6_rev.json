@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  304,
+  269,
+  282,
+  300
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Difference is 1 printing unit, and several sub-blocks (63,005 vs 63,004; 17,739 vs 17,738; 9,094 vs 9,093) show the same rounding drift of 1."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  279
+ ],
+ "fix_kind": "extractor",
+ "confidence": "high",
+ "reason": "Row 279 (61,185) is counted twice, and the difference of 61,185 equals that one row; without the duplicate the members sum to 173,301, matching the printed total."
+}

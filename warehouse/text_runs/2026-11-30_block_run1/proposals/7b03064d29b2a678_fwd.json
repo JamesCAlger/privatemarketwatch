@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  809,
+  810,
+  811,
+  812
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values 158,643+19,003+85,529 sum to 263,175 vs printed 263,174, a 1-thousand difference consistent with rounding in the printed figures."
+}

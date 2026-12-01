@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_other",
+ "rows": [
+  268
+ ],
+ "fix_kind": "correction",
+ "confidence": "medium",
+ "reason": "Row 268 prints fair value 4,969 but data holds 4,970; with 4,969 the members sum to exactly the printed 89,079."
+}

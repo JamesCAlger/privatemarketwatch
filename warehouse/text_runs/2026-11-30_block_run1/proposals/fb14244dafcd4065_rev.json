@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  214,
+  221,
+  222,
+  223
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Rows 221 and 222 sum to the printed 114,751; row 214 (16,471) is an Aerospace and defense row wrongly counted here, and it equals the difference."
+}

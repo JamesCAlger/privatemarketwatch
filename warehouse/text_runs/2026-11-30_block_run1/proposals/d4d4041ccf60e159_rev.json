@@ -1,0 +1,12 @@
+{
+ "cause": "rounding",
+ "rows": [
+  385,
+  386,
+  387,
+  394
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows sum to 91,332 vs printed 91,333; the IW subtotal rows sum to 16,478 vs printed 16,479, so the one-unit gap is rounding in the filing."
+}

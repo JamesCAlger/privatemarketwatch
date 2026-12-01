@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  575,
+  583,
+  584
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member rows sum to 271,566 versus printed 271,564, but the printed sub-totals (13,086 and 60,913) each differ by 1 from their rows' sums and sum to the printed total, so the gap is rounding."
+}

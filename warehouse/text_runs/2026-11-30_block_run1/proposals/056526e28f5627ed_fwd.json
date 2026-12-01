@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_scale",
+ "rows": [
+  1544
+ ],
+ "fix_kind": "correction",
+ "confidence": "high",
+ "reason": "Row 1544 prints fair value 4,751 (thousands) but data holds 4,751,000,000; correcting it removes exactly the 4,746,249,000 difference."
+}

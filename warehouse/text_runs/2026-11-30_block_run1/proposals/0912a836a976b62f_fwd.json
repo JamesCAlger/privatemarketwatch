@@ -1,0 +1,13 @@
+{
+ "cause": "rounding",
+ "rows": [
+  989,
+  990,
+  991,
+  992,
+  993
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values match their printed cells and sum to 135,414 against a printed 135,413, a 1-unit rounding difference, and the cost column ties exactly."
+}

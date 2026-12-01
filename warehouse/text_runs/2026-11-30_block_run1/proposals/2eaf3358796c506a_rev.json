@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Difference is 1 printing unit across 796 rows printed in thousands; the hinted row 750 matches its own cells, and the totals chain ties exactly."
+}

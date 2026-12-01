@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  803
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Uncounted Snowbird row (4,413) lies inside the span; adding it gives 31,544 = printed total, and cost also ties at 31,101."
+}

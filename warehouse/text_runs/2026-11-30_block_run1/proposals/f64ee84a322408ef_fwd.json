@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  1571,
+  1570,
+  1572
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "The four position rows sum to the printed 209,461, and the -51 misc. commitments row, which belongs to the later total 209,410 at row 1572, is counted as a fifth member."
+}

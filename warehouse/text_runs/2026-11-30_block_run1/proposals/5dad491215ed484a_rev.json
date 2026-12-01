@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  575,
+  583,
+  584
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Two sub-block totals (13,086 and 60,913) are each 1 below the sum of their printed members (13,087 and 60,914), which accounts for the 2-unit difference as rounding in the filing."
+}

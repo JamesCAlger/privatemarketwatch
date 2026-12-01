@@ -1,0 +1,11 @@
+{
+ "cause": "rounding",
+ "rows": [
+  966,
+  967,
+  968
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values match their printed cells and sum to 60,487 against a printed 60,486 (1 unit off); the cost column is off by 1 in the same way, so this is rounding."
+}

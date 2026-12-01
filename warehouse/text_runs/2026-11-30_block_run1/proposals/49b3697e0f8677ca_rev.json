@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  296
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Uncounted Thrasio row 296 (fv 383) lies between the two members, and adding it makes the sum equal the printed 25,304 and the cost column 25,646."
+}

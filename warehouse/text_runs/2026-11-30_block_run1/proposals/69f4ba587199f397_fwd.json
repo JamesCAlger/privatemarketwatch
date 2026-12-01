@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1220
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 32 rounded rows, and the visible issuer subtotals tie exactly to their rows."
+}

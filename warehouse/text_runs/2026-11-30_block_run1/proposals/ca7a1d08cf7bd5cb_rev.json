@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  214
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Uncounted Jeppesen row 214 inside the span has fair value 16,471, exactly the difference; adding it gives 329,955, the printed total."
+}

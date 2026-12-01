@@ -1,0 +1,11 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  214,
+  216,
+  223
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 214 (31,370) is counted in the Titan block but belongs to the MRO block (322,894+31,370+30,000=384,264), and without it Titan's rows sum to 211,263, matching the printed total."
+}

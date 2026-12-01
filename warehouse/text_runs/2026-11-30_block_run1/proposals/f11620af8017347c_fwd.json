@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  313
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 313 has counted=2, and its value of 8,417 equals the difference; the four rows counted once sum to the printed 29,280."
+}

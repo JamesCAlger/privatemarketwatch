@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  1041
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "The member cost sum matches the printed 571,781 exactly, and the fair value sum is 529,931 against a printed 529,932, a 1-unit difference that is rounding."
+}

@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  667
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Difference of 12,008 equals the printed (12,008) misc. debt commitments row 667, which is typed as a total and not counted as a member, while the printed total evidently includes it."
+}

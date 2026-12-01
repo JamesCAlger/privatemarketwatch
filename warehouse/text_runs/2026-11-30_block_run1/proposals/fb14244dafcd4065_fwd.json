@@ -1,0 +1,12 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  214,
+  221,
+  222,
+  223
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Row 214 (Jeppesen, 16,471) equals the difference; rows 221+222 tie to the printed 114,751, and adding 214 to the other aerospace rows gives that block's 329,955."
+}

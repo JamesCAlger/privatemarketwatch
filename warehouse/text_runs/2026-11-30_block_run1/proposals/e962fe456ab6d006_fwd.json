@@ -1,0 +1,7 @@
+{
+ "cause": "cannot_tell",
+ "rows": [],
+ "fix_kind": "none",
+ "confidence": "low",
+ "reason": "The difference is only 2 printing units (-2,000 dollars) against a 5.67 billion total, which is within rounding of the printed figures, but the rows do not show whether a specific row explains it and the 3 omitted rows and compact rows hide the detail."
+}

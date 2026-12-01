@@ -1,0 +1,9 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  667
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "Difference of 12,008,000 equals the printed (12,008) commitments row 667, which is not counted as a member although the printed total appears to include it."
+}

@@ -179,6 +179,10 @@ def test_two_objects_are_rejected_one_object_and_a_fenced_one_are_accepted():
     assert contract.parse_block_reply("```json\n" + one + "\n```")[0] == GOOD
     assert contract.parse_block_reply(one + one)[0] is None
     assert contract.parse_block_reply("no json")[0] is None
+    # pilot 2026-12-01: working text before one final object is accepted; text after it, or a second object, is not
+    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one)[0] == GOOD
+    assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one + "\nmore text")[0] is None
+    assert contract.parse_block_reply("working\n" + one + "\n" + one)[0] is None
 
 
 def test_prompt_orders_reverse_the_options_and_carry_the_rules():

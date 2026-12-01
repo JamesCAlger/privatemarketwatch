@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit ($1,000) across 696 members, which fits rounding in the printed thousands; the hint matching row 750 (-1) is likely a chance match."
+}

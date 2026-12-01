@@ -1,0 +1,16 @@
+{
+ "cause": "rounding",
+ "rows": [
+  731,
+  732,
+  733,
+  734,
+  735,
+  736,
+  737,
+  738
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "high",
+ "reason": "Member fair values match their printed cells and sum to 151,286 against a printed 151,285, a one-unit gap that fits rounding of the printed thousands."
+}

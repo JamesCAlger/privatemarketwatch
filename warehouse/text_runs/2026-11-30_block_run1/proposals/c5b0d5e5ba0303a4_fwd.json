@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  807
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is 1 printing unit across 39 rounded members, the member values match their printed cells, and no row looks missing or duplicated."
+}

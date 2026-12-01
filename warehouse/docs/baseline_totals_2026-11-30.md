@@ -1854,3 +1854,36 @@ unknown findings; has no `--by`). Pytest 560 passed (541 + 19).
 - The seeded errors are simple (one row each); real blocks can have more than one cause. 6 seeded bundles hide the seeded row's cells.
 - The dry-run cost is an estimate from characters, not a token count; the output tokens are assumed.
 - A tie of sums is consistency, not correctness. No page was read by a person for this task.
+
+## T9 part 2: the paid run (2026-12-01)
+
+Owner's go 2026-11-30: hard stop 20 USD, aim about 10 USD. Run by the controller with `claude-sonnet-5-5`, each bundle
+twice (option lists forward and reversed). Folder `text_runs/2026-11-30_block_run1/` (`proposals/`, `usage.csv`,
+`evaluation.txt`, `block_proposals.tsv`). Total cost: 4.04 USD for 218 requests (a 4-bundle pilot, the 40 seeded
+bundles, the 69 real ones).
+
+Controller's change after the pilot, with cost if wrong: the model writes its working before the JSON object, and the
+first parser rejected 6 of 8 pilot replies whose answers were right. `parse_block_reply` now accepts working text
+followed by exactly one final object starting with the key `cause` and nothing after it; two objects, or text after the
+object, are still rejected (pytest cases added). The 6 saved raw replies were re-read by `scripts/text/reparse_block_raw.py`
+(no request re-sent). Cost if wrong: a reply whose working contains a different answer than its final object is taken at
+its final object.
+
+Seeded set (the answer is known; 40 bundles): cause right 31 of 40 (78 pct) in both orders; the seeded row named 36 of
+40 (90 pct); repeat agreement fwd against rev 40 of 40. By kind: drop 5 of 5, duplicate 5 of 5, change 16 of 20 (every
+miss is a 1 or 2 printing-unit change read as `rounding`, which no reader can tell apart from rounding), move 5 of 10 (the
+5 misses are the SOURCE block of each move, read as `row_missing_from_data`: from that block alone the row is missing;
+the target block was read as `row_in_wrong_block` every time). Confident and wrong: 10 replies, all the move source
+blocks.
+
+Real set (69 block findings; nobody knows the answer): 137 of 138 replies valid; repeat agreement on cause 64 of 68 (94
+pct). Where both orders agree: `rounding` 48 (fix: disposition as filed), `row_in_wrong_block` 8 and
+`row_missing_from_data` 7 (fix: layout rule, all 15), `cannot_tell` 1 (the 1.6 billion BCRED non-affiliated total). In
+plain terms: the agent reads the 16 large misses as membership errors of the layout rules (a commitments line or an
+affiliation section counted in or left out), not as data errors, and every 1 or 2 unit miss as rounding.
+
+Not recorded yet: `record_block_proposals.py` writes these as ledger proposals only after the owner has seen this
+evaluation (brief). Nothing here is a decision.
+
+What this cannot show: agreement with seeded answers measures the agent on errors we planted; a real proposal is a
+lead, not a verdict. The seeded hints sometimes point straight at the answer. No page was read by a person.

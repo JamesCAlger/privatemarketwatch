@@ -1,0 +1,9 @@
+{
+ "cause": "row_counted_twice",
+ "rows": [
+  251
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Rows 250, 251 and 254 sum to 41.2, which matches the printed total; row 251 is counted twice and its 34.5 equals the difference."
+}

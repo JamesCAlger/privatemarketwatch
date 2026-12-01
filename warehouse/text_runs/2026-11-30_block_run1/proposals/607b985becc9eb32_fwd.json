@@ -1,0 +1,7 @@
+{
+ "cause": "cannot_tell",
+ "rows": [],
+ "fix_kind": "layout_rule",
+ "confidence": "low",
+ "reason": "The 1.6B gap matches no single visible row or total, and the fund total spans many subtotals with uncounted 'neither' rows, so membership by layout is the likely issue but not determinable."
+}

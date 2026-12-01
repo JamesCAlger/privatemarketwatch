@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  406
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Member fair values sum to 304,310 vs printed 304,309 (thousands), and the cost column is also off by 1 (303,198 vs 303,197), consistent with rounding in the printed figures."
+}

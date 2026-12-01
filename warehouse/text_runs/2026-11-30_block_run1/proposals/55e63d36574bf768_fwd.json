@@ -1,0 +1,9 @@
+{
+ "cause": "value_wrong_scale",
+ "rows": [
+  869
+ ],
+ "fix_kind": "correction",
+ "confidence": "high",
+ "reason": "Row 869 prints fair value 10,000 (thousands) but is held as 10,000,000,000, and the excess of 9,990,000,000 equals the block difference exactly."
+}

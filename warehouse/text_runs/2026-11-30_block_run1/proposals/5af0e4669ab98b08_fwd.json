@@ -1,0 +1,11 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1094,
+  1096,
+  1097
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "The shortfall of 26,403 equals the Total Unsecured Debt (rows 1094 + 1096 = 18,840 + 7,563), whose rows are not counted as members of the non-controlled/non-affiliated total."
+}

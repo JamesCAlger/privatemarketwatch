@@ -1,0 +1,9 @@
+{
+ "cause": "rounding",
+ "rows": [
+  428
+ ],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "Member fair values match their printed cells and sum to 1,453,159 vs printed 1,453,161, a 2-thousand gap across 16 rounded rows."
+}

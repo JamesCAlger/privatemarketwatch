@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is one printing unit (1 thousand) across 45 rounded member rows, and the visible member values match their printed cells."
+}

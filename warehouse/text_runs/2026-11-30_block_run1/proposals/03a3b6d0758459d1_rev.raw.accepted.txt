@@ -1,0 +1,7 @@
+Row 164's printed fair value is 63.8 (million), which is 63,800,000 in dollars, but our data holds 1,298,360,000. The difference is 1,234,560,000 and 1,298,360,000 − 63,800,000 = 1,234,560,000, so row 164 alone accounts for it.
+
+The data value is not a power-of-ten multiple of 63.8 (1,298,360,000 / 63,800,000 ≈ 20.35), so it is not a scale error. This is value_wrong_other, fixed by correcting that row.
+
+The member rows sum to 14.5 + 63.8 + 39.0 + 13.9 + 16.7 = 147.9, which matches the printed total once row 164 is corrected.
+
+{"cause": "value_wrong_other", "rows": [164], "fix_kind": "correction", "confidence": "high", "reason": "Row 164 prints fair value 63.8M but data holds 1,298,360,000; the excess equals the difference exactly, and the corrected members sum to the printed 147.9."}

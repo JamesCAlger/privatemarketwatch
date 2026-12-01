@@ -1,0 +1,10 @@
+{
+ "cause": "row_missing_from_data",
+ "rows": [
+  1166,
+  1167
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "medium",
+ "reason": "The difference of -18,171,000 equals the uncounted Healthcomp unsecured debt row 1166 (fair value 18,171), which sits just outside the member set."
+}

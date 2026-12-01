@@ -1,0 +1,10 @@
+{
+ "cause": "row_in_wrong_block",
+ "rows": [
+  757,
+  762
+ ],
+ "fix_kind": "layout_rule",
+ "confidence": "high",
+ "reason": "Excluding row 757 (non-controlled/affiliated, 79,273) leaves members summing to 285,657, equal to the printed total."
+}

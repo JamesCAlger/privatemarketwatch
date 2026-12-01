@@ -1,0 +1,7 @@
+{
+ "cause": "rounding",
+ "rows": [],
+ "fix_kind": "disposition_as_filed",
+ "confidence": "medium",
+ "reason": "The difference is one printed unit (0.1 million) across 1,031 rows printed to one decimal in millions, which is within accumulated rounding; the hint matching a 0.1 row is a chance match."
+}
