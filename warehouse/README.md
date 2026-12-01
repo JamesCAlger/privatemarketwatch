@@ -469,6 +469,8 @@ fix (`scripts/text/block_proposal_contract.py`: causes `row_missing_from_data`, 
 4. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\record_block_proposals.py <run folder> [--dry-run]` records the real
    proposals where fwd and rev agree as ledger `proposal` decisions through the record script's validation. It fixes `by` to
    `agent:<run folder name>` itself (no `--by` option) and refuses any other kind. Run it only after the owner has seen the evaluation.
+   Since 2026-12-01 it refuses a line whose difference is not the finding's difference in the last build, and HOLDS an agreed
+   `rounding` line whose bundle compacted a member row (ruling 24): dry run on the T9 run, 54 to record, 10 held, 0 refused.
    Counts and the dry-run estimate: baseline section "T9 part 1".
 
 The hard constraints N1 to N3 have one test each, ceiling 0 (`int_text_name_constraint_n1`, `int_name_corrected_n2`,
@@ -790,8 +792,8 @@ kinds, members, twin and block key. `status`: `aggregate`; `context_unresolved` 
 outside the filing's first schedule, in a schedule with no published position's row (ruling 14); a count, ruling R7);
 `context_not_aggregate` (any other role, including an entity-axis total inside the fund's schedule; a finding);
 `several_contexts` (two fair-value contexts on one row; none today). `int_page_total_row_finding` lists the findings with an
-id from fund, date, status, schedule and the printed label (or the context's label or members; an empty text falls
-through to the next), never the accession; the CI
+id from fund, date, status, the schedule's identity (as for block ids, since 2026-12-01; before, the table ordinal)
+and the printed label (or the context's label or members; an empty text falls through to the next), never the accession; the CI
 fixture compares the ids of two builds. Each status but aggregate has a ceiling. A total tagged on a position context is not
 seen here. Counts in the baseline, section T3.
 
@@ -824,7 +826,9 @@ How to change a layout rule, step by step (from the repository root, no dbt runn
    copy by hand). A rule is {cik, valid_from, valid_to, parameter}; `parameter.layout` is one of `unlabelled_open`,
    `label_heading`, `affiliation_in_class`, `other_schedule`, `line_member`, and `parameter.fitted_from` lists the filings the
    rule was written from. A new layout of an older period gets a new DATED rule (valid_from, valid_to), not an edit of the
-   open one.
+   open one. The rules of 2026-11-30 are open-dated (valid_from and valid_to empty) and carry no date of writing;
+   "dated" means the next version sets valid_from (and the open one gets valid_to). Until then the commit date is the only
+   record of when a rule was written (review minor 7, 2026-12-01).
 2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\layout_rules_to_wrappers.py --check` (writes nothing; exit 1
    if anything would change), then the same without `--check` (rewrites the rule file in canonical LF form and the
    `block_layout` entries of each wrapper copy, through the loader's own checks).
@@ -839,6 +843,14 @@ committed; a rule is not edited after seeing the holdout. A layout the holdout s
 version, and the filings it is written from lose their holdout role (record them in the holdout file in the same commit).
 `pytests/test_block_layout_rules.py` checks every `fitted_from` against the record; `tests/int_block_layout_rule_fitted.sql`
 checks each rule decides at least one block in its fitted filings.
+
+What the holdout tests (final fix wave, ruling 23, 2026-12-01). The holdout tie rate (99.2 pct, 8,094 of 8,162 determined
+blocks) is unseen evidence for the 27 per-fund layout rules only. The general membership and section-closing steps of T4
+(label_match, member_match, fund_total, the page-top continuation fix) were revised while holdout page layouts were in
+view, before the acceptance run, so for blocks a general step decides the holdout rate is not unseen evidence. Split by
+the recorded `membership_source` (`scripts/totals/q_tf_5_holdout_split.sql`): blocks decided by a layout rule tie 7,177
+of 7,223 (99.36 pct); blocks decided by a general step tie 917 of 939 (97.66 pct). A rule-decided block can still depend
+on T4's section closing, which the split cannot see. A tie is consistency, not correctness.
 
 Task T6 sums the blocks. `int_block_check` has one row per `int_block` row: the printed total (`filed_value`), the members'
 fair value after corrections (`our_sum`, on the PRINTED basis: unpublished printed positions count, shown in
@@ -924,7 +936,8 @@ model's name and `seen`, the numbers that define the finding. Decisions (proposa
 check_repair_request) are JSON lines in `ledger/decisions/`, written only by `ledger/record_decision.py`, which also
 records each line's hash in `ledger/decision_hashes.txt`; the build fails on a line added, deleted or edited by hand.
 `ledger_state` gives each finding its state (open, proposed, disposed, reopened when the numbers changed after a disposition
-or a fix, check_repair_requested, fix_recorded, resolved when no longer produced with a known cause, not_produced when
+or a fix, check_repair_requested, fix_recorded, resolved when no longer produced with a known cause (a fix, an id
+change or, since 2026-12-01, a check repair), not_produced when
 no cause is known). An agent may only propose, but `by` is self-declared (the harness must set it). The
 ledger does not drive sign-off and writes nothing to production; a recorded decision can be wrong. The store was empty at
 the end of T8 and is still empty at the end of the slice (T12): no decision has been recorded, the agent's proposals of

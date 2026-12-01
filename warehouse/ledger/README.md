@@ -61,6 +61,12 @@ match, because no block id holds the accession. A label reworded in a re-filing 
 the old id's decisions become orphans with reason `id_changed` and the new id is listed beside them. They are not
 carried to the new id; a person records the decision again.
 
+Printed-total-row findings (`int_page_total_row_finding`) use the same schedule identity as block findings since the
+final fix wave (2026-12-01): `entity:<members>`, `fund`, or the ordinal `schedule:<seq>` only as a fallback. All 205 ids
+of that model changed then (none kept; count unchanged; every one has identity `fund`;
+`scripts/totals/q_tf_2_total_row_ids_after.sql`). Before 2026-12-01 their id held the table ordinal, so a re-filing that
+added or reordered a schedule changed them. The real store held no decision, so nothing was orphaned.
+
 ## Decisions
 
 One JSON line per decision, keys sorted, exactly these keys:
@@ -85,7 +91,9 @@ The kinds:
 - `disposition`: closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
 - `fix_recorded`: a fix was made. The finding closes when a build no longer produces it.
 - `check_repair_request`: the check misfires on this finding. It is NOT a disposition and does not close the finding;
-  it clears only when the repaired check stops producing it (production's rule of 2026-11-04).
+  it clears only when the repaired check stops producing it (production's rule of 2026-11-04). Then its state is `resolved`,
+  reason `check_repaired` (final fix wave, ruling 25, 2026-12-01; before, such a finding stayed `not_produced`, open, for
+  good). While the finding is still produced it stays `check_repair_requested`, open.
 
 Who may record what: an agent records proposals only. A person (`owner`) or a deterministic check (`check:<name>`) records
 dispositions, fixes and check repair requests. The script and the tests refuse a decision that DECLARES `agent:` and is
@@ -144,10 +152,10 @@ finding id. A decision never applies to another finding id, even one with equal 
 | `proposed` | only proposals | no |
 | `disposed` | the deciding decision is a disposition and its `seen` equals the finding's `seen` today | yes |
 | `reopened` | the deciding decision is a disposition or a fix and its `seen` differs: the numbers changed | no |
-| `check_repair_requested` | the deciding decision is a check repair request | no |
+| `check_repair_requested` | the deciding decision is a check repair request and the finding is still produced | no |
 | `fix_recorded` | the deciding decision is a fix and the finding is still produced with the numbers the fix saw | no |
-| `resolved` | no longer produced and a cause is known; listed in `ledger_orphan_decision` with `fixed` (a fix was recorded) or `id_changed` (a finding of the same check and fund shows the same numbers under a new id) | yes |
-| `not_produced` | no longer produced and no cause is known (no fix recorded, no equal-numbers finding; also a decision on an id no build produced); listed in `ledger_orphan_decision` with `not_produced`. Nobody recorded why it went, so it is not counted as closed | no |
+| `resolved` | no longer produced and a cause is known; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request: the repaired check no longer produces it; since 2026-12-01), `fixed` (a fix was recorded) or `id_changed` (a finding of the same check and fund shows the same numbers under a new id) | yes |
+| `not_produced` | no longer produced and no cause is known (no check repair request deciding, no fix recorded, no equal-numbers finding; also a decision on an id no build produced); listed in `ledger_orphan_decision` with `not_produced`. Nobody recorded why it went, so it is not counted as closed | no |
 
 **Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
 and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the

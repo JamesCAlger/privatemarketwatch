@@ -297,6 +297,11 @@ Counts per fund (`q_t0_holdout.sql`):
 Positions are published positions per filing summed over the filings. (BCRED and HPS: the fund-level published count; JV
 schedule positions are not published and are not counted. `rows_all` in the query output counts them.)
 
+Correction (final fix wave, 2026-12-01, review minor 2): the holdout columns above count the three 2026-03-31 filings of
+Ares, Blue Owl and Apollo, which carry role `seen` since the T0 review ruling (holdout_2026-11-30.csv). Without them:
+Ares 14 holdout filings, Blue Owl 12, Apollo 12 (`q_t12_11_holdout.sql`: 10 fitted, 64 holdout, 3 seen). The table below
+showed those three as `holdout` until 2026-12-01; it now shows `seen`.
+
 Fitted filings: Ares 2026-09-30, 2026-06-30; BCRED 2026-06-30, 2026-03-31; Blue Owl 2026-09-30, 2026-06-30; Apollo 2026-09-30,
 2026-06-30; HPS 2026-06-30, 2026-03-31.
 
@@ -306,7 +311,7 @@ Every filing (fitted and holdout), by fund, newest first:
 |---|---|---|---|---:|
 | 0001287750 | 0001628280-26-067383 | 2026-09-30 | fitted | 1422 |
 | 0001287750 | 0001628280-26-050307 | 2026-06-30 | fitted | 1439 |
-| 0001287750 | 0001628280-26-027688 | 2026-03-31 | holdout | 1419 |
+| 0001287750 | 0001628280-26-027688 | 2026-03-31 | seen | 1419 |
 | 0001287750 | 0001287750-26-000006 | 2025-12-31 | holdout | 1409 |
 | 0001287750 | 0001287750-25-000046 | 2025-09-30 | holdout | 1383 |
 | 0001287750 | 0001287750-25-000038 | 2025-06-30 | holdout | 1355 |
@@ -339,7 +344,7 @@ Every filing (fitted and holdout), by fund, newest first:
 | 0001803498 | 0001803498-22-000021 | 2022-09-30 | holdout | 723 |
 | 0001812554 | 0001812554-26-000060 | 2026-09-30 | fitted | 807 |
 | 0001812554 | 0001812554-26-000047 | 2026-06-30 | fitted | 832 |
-| 0001812554 | 0001812554-26-000027 | 2026-03-31 | holdout | 864 |
+| 0001812554 | 0001812554-26-000027 | 2026-03-31 | seen | 864 |
 | 0001812554 | 0001812554-26-000011 | 2025-12-31 | holdout | 882 |
 | 0001812554 | 0001812554-25-000081 | 2025-09-30 | holdout | 780 |
 | 0001812554 | 0001812554-25-000052 | 2025-06-30 | holdout | 775 |
@@ -354,7 +359,7 @@ Every filing (fitted and holdout), by fund, newest first:
 | 0001812554 | 0001812554-23-000014 | 2023-03-31 | holdout | 452 |
 | 0001837532 | 0001193125-26-449955 | 2026-09-30 | fitted | 786 |
 | 0001837532 | 0001193125-26-341358 | 2026-06-30 | fitted | 806 |
-| 0001837532 | 0001193125-26-215667 | 2026-03-31 | holdout | 778 |
+| 0001837532 | 0001193125-26-215667 | 2026-03-31 | seen | 778 |
 | 0001837532 | 0001193125-26-102386 | 2025-12-31 | holdout | 757 |
 | 0001837532 | 0001193125-25-277723 | 2025-09-30 | holdout | 743 |
 | 0001837532 | 0000950170-25-105984 | 2025-06-30 | holdout | 683 |
@@ -1075,6 +1080,14 @@ by a person; the rows looked at as query output (not as the filed page) are BCRE
 2025-09-30 rows 1435 to 1447 and 1800 to 1847, HPS 2023 rows 685 to 710. A tie of sums is consistency, not correctness; T4
 ties nothing.
 
+Holdout (final fix wave, ruling 23, 2026-12-01). T4 ran before T5's acceptance run and its closing rule was changed after
+looking at page layout in HOLDOUT filings: BCRED 2022-09-30, HPS 2025-03-31 and 2023, Blue Owl 2025-03-31 (row 955, the
+case behind the nil branch), Apollo 2023 and 2025-09-30 (row 1845, the NARS row behind version 4, member_match). T4 read no
+sums, so no tie rate was fitted. But T0's rule ("nothing reads page layout of a holdout filing before T5's acceptance run")
+was not kept for T4's general steps. So T5's holdout tie rate is unseen evidence for the layout rules only, not for blocks a
+general step decides (T5, Acceptance run; split by `scripts/totals/q_tf_5_holdout_split.sql`). This section did not say so
+before 2026-12-01.
+
 ### Fix round 1 (review `task-4-review.md`, five minors)
 
 1. Version 4 of the closing rule. A new step member_match, after label_match and fund_total and BEFORE kind_level: when the
@@ -1185,6 +1198,25 @@ Tolerance 0 printing units. Sum: members' corrected fair values (status normalis
 Holdout filings with no aggregate total row are not counted (Ares 14 of 15, Blue Owl 12 of 13, Apollo 12 of 13). Of the
 determined holdout blocks, 8,090 of 8,158 tie (99.2 pct). 1,582 holdout blocks have no membership (42 pct of Apollo's holdout
 blocks, 79 pct of HPS's). The seen Ares miss (2026-03-31) was not listed by the query (it lists holdout only).
+
+What the holdout rate is evidence for (final fix wave, ruling 23, 2026-12-01). It is unseen evidence for the 27 per-fund
+layout rules only. The general membership and section-closing steps (T4: label_match, member_match, fund_total and the
+page-top continuation fix) were revised while holdout page layouts were in view (T4, "What this cannot show", Holdout), so
+for blocks a general step decides the holdout rate is not unseen evidence. Split of the final build by the recorded
+`membership_source` (`q_tf_5_holdout_split.sql`, build of 44987cb5; 8,094 of 8,162 after fix round 1):
+
+| Role | Decided by | Determined | Tie | Not tied | Tie pct |
+|---|---|---:|---:|---:|---:|
+| holdout | layout rule | 7,223 | 7,177 | 46 | 99.36 |
+| holdout | general step | 939 | 917 | 22 | 97.66 |
+| holdout | all | 8,162 | 8,094 | 68 | 99.17 |
+| seen | layout rule | 712 | 711 | 1 | 99.86 |
+| seen | general step | 61 | 61 | 0 | 100.00 |
+
+"Layout rule" = `membership_source` starting `rule:` (one or more rules); "general step" = starting `general:` (with or
+without a rule added after it, and the ruling-17 fallbacks). A rule-decided block can still depend on T4's section closing
+and continuations; the split cannot see that, so even the 99.36 pct is not fully clean of the holdout reads. A tie is
+consistency, not correctness. Before 2026-12-01 this section presented 99.2 pct as holdout evidence for membership as a whole.
 
 No membership (holdout only; part no_membership; as frozen): Ares 6 unlabelled rows with no aggregate kind; BCRED 12 class totals
 no rule or step reaches, 6 affiliation and 1 class total the affiliation_in_class rules find no row for, 4 the label_heading rules
@@ -1612,6 +1644,11 @@ best case. In a filing with real misses a seeded miss could pair with a real one
 case is one error alone; real errors can come together. A tie is consistency, not correctness. No page was read by a
 person.
 
+The trial proves the block-check stage, not the chain (added 2026-12-01, review minor 3). A seeded drop, duplicate or move
+edits one block's membership copy, and a change edits one value. Nothing upstream (page placement, headings, block
+openings) sees the error. A real dropped row would leave every enclosing block and might move headings and openings, so
+the trial does not show how the whole chain reacts to a real extraction error.
+
 Test lines (all run on the final tree): full build `PASS=1816 WARN=150 ERROR=0 TOTAL=1966` (from 1799 / 150 / 0 / 1949: 17
 nodes more, no new warning); pytest 514 passed (unchanged); CI fixture (new empty folder) build `PASS=1358 WARN=6 ERROR=0
 TOTAL=1364` (from 1342 / 6 / 0 / 1348), step 7 `PASS=136`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3). After the full
@@ -1870,17 +1907,50 @@ object, are still rejected (pytest cases added). The 6 saved raw replies were re
 its final object.
 
 Seeded set (the answer is known; 40 bundles): cause right 31 of 40 (78 pct) in both orders; the seeded row named 36 of
-40 (90 pct); repeat agreement fwd against rev 40 of 40. By kind: drop 5 of 5, duplicate 5 of 5, change 16 of 20 (every
-miss is a 1 or 2 printing-unit change read as `rounding`, which no reader can tell apart from rounding), move 5 of 10 (the
-5 misses are the SOURCE block of each move, read as `row_missing_from_data`: from that block alone the row is missing;
-the target block was read as `row_in_wrong_block` every time). Confident and wrong: 10 replies, all the move source
-blocks.
+40 (90 pct); repeat agreement fwd against rev 40 of 40. By kind: drop 5 of 5, duplicate 5 of 5, change 16 of 20, move 5
+of 10 (the 5 misses are the SOURCE block of each move, read as `row_missing_from_data`: from that block alone the row is
+missing; the target block was read as `row_in_wrong_block` every time). Confident and wrong: 10 replies, all the move
+source blocks.
+
+The four change misses (corrected 2026-12-01, ruling 24; `scripts/totals/q_tf_4_seeded_shown.sql`): they are the four
+bundles where the seeded row was compacted (no cells shown): `eafac8c690937857` (t7-14), `e233a7ce56720712`,
+`71cf0f6da4f3987a`, `2eaf3358796c506a` (t7-15), all enclosing blocks of the two seeded changes within 2 printing units.
+In the three bundles of those two changes where the seeded row was shown with its cells (`53cdb6ed598c040f` and
+`9150734d42abbe30` of t7-14, `cfbc413faf067c88` of t7-15), both orders read it correctly as `value_wrong_other`. So a
+reader can tell a 1-unit value error from rounding when it sees the row's cells; the agent failed where the bundle hid
+them. Seeded accuracy on that bundle shape (a small change, seeded row compacted): 0 of 4. Said before 2026-12-01: "every
+miss is a 1 or 2 printing-unit change read as `rounding`, which no reader can tell apart from rounding" (withdrawn).
+
+How the seeded scores are counted (2026-12-01, review minor 4): 40 bundles from 20 bundled cases (21 cases with the
+blind-spot case t7-21, which has no bundle). The enclosing blocks of one case share one error, so 31 of 40 is not 40
+independent trials. Per case, both orders right on every bundle of the case: 13 of 20 (drop 5 of 5, duplicate 5 of 5,
+change 3 of 5, move 0 of 5); t7-14 2 of 3 bundles, t7-15 1 of 4, each move case 1 of 2 (`q_tf_4_seeded_shown.sql`, part
+case). "Repeat agreement" (here and below) is fwd against rev: the same model and bundle with the option order reversed, not
+an independent resample, so 100 pct repeat agreement says the answer does not depend on option order, not that it is stable
+across runs.
 
 Real set (69 block findings; nobody knows the answer): 137 of 138 replies valid; repeat agreement on cause 64 of 68 (94
 pct). Where both orders agree: `rounding` 48 (fix: disposition as filed), `row_in_wrong_block` 8 and
 `row_missing_from_data` 7 (fix: layout rule, all 15), `cannot_tell` 1 (the 1.6 billion BCRED non-affiliated total). In
 plain terms: the agent reads the 16 large misses as membership errors of the layout rules (a commitments line or an
 affiliation section counted in or left out), not as data errors, and every 1 or 2 unit miss as rounding.
+
+Compacted bundles among the real proposals (2026-12-01, ruling 24; `scripts/totals/q_tf_3_compact_bundles.sql`): of the 64
+agreeing proposals, 19 were made on a bundle with at least one member row compacted (no cells), 45 on bundles that show every
+member row in full. Of the 48 `rounding` proposals, 10 sit on compacted bundles: on that shape the seeded accuracy for small
+changes was 0 of 4, so those 10 are UNCONFIRMED (the agent could not compare the members' values with their printed cells).
+The other 9 compacted ones: `row_missing_from_data` 7, `row_in_wrong_block` 1, `cannot_tell` 1. `record_block_proposals.py`
+now holds the 10 (`rounding` on a compacted bundle) and refuses a line whose difference is not the finding's difference in
+the last build; dry run on the build of 44987cb5: 54 to record, 10 held, 0 refused. Re-running the 10 with full rows
+(`scripts/totals/q_tf_6_held_bundles.sql`): they hold 32 to 1,031 members (4,160 in all; 3,887 compacted, 828 rows
+omitted). Estimated full size, from each bundle's average full row: 791,442 characters for the 10 (largest about 222,000).
+Two orders, 20 requests, about 1.58 million input characters: 1.0 to 1.5 USD input (characters / 3.2 and / 2.06, at 2 USD
+per million tokens, no caching gain counted) plus about 0.1 USD output at 600 tokens a reply, so about 1.1 to 1.7 USD. An
+estimate, not a token count; the exporter would need a switch to keep every row full.
+
+Parser change (2026-12-01, review minor 5): the change to `parse_block_reply` was made after seeing that the rejected pilot
+replies were right, so it was not blind to the score. It changes format only (where the final object is taken from), not
+which answer counts as right.
 
 Not recorded yet: `record_block_proposals.py` writes these as ledger proposals only after the owner has seen this
 evaluation (brief). Nothing here is a decision.
@@ -2106,7 +2176,10 @@ Apollo 2 (unlabelled_open 1, label_heading 1); HPS 5 (label_heading 4, line_memb
 | All | 77 | 12,569 | 10,941 | 10,872 | 69 | 50 | 1,578 |
 
 Holdout determined blocks that tie: 8,094 of 8,162 (99.2 pct), with the fallback of ruling 17 (decided after the holdout
-run; as frozen, BCRED holdout had 4 fewer determined blocks, section T5). Partial or empty: 0.
+run; as frozen, BCRED holdout had 4 fewer determined blocks, section T5). Partial or empty: 0. Correction (2026-12-01, ruling 23):
+this rate is unseen evidence for the 27 layout rules only; T4's general steps were revised with holdout layouts in view.
+By recorded membership source (`q_tf_5_holdout_split.sql`): layout rule 7,177 of 7,223 (99.36 pct), general step 917 of
+939 (97.66 pct).
 
 | Fund | Blocks | Ties | Not tied | Line item | No membership |
 |---|---:|---:|---:|---:|---:|
@@ -2148,7 +2221,11 @@ Cost 4.04 USD for 218 requests (usage.csv at the cost_guard prices). Seeded set,
 (drop 5 of 5, duplicate 5 of 5, change 16 of 20, move 5 of 10), seeded row named 36 in each order, repeat agreement 40 of
 40. Real set, 69 findings: both orders agree on cause and fix on 64; of those rounding 48 (fix disposition_as_filed),
 row_in_wrong_block 8 and row_missing_from_data 7 (fix layout_rule), cannot_tell 1 (layout_rule). The evaluator's "64 of
-68" leaves out the unit with one invalid reply.
+68" leaves out the unit with one invalid reply. Corrections (2026-12-01, rulings 24 and minor 4): the four change misses are the
+four bundles where the seeded row was compacted (0 of 4 on that shape); the three bundles of those small changes that showed
+the row's cells were read correctly. The 40 units come from 20 bundled cases (13 of 20 right on every bundle). Of the 48
+rounding proposals, 10 were made on compacted bundles and are unconfirmed (`q_tf_3_compact_bundles.sql`,
+`q_tf_4_seeded_shown.sql`). Repeat agreement is fwd against rev (option order reversed), not a resample.
 
 ### T10 and T11 (`q_t12_9_t10_t11.sql`)
 
@@ -2179,15 +2256,15 @@ Every test the slice added. Count ceilings are vars in `dbt_project.yml`; each w
 | int_page_heading_total_matches_total_row | heading model's total rows equal T3's; excused rows at most 8 and close nothing | error | 0; 8 in the test |
 | baseline_int_page_heading_close_unmatched, baseline_int_page_heading_with_facts | rows closing nothing; heading rows with facts | warn above 0, error above ceiling | 8,693, 5 (baseline_max) |
 | int_block_one_row_per_total, int_block_member_once, int_block_status_members, int_block_open_one_rule, int_block_twin_not_a_block, int_block_layout_rule_fitted | block invariants | error | 0 (rule) |
-| baseline_int_block_no_membership | blocks with no membership per fund | warn, over_ceiling column | 6 / 19 / 7 / 869 / 677 (block_no_membership_max) |
+| baseline_int_block_no_membership | blocks with no membership per fund | warn above ceiling (until 2026-12-01: warn on any row, over_ceiling column) | 6 / 19 / 7 / 869 / 677 (block_no_membership_max) |
 | int_block_check_one_row_per_block, int_block_check_statuses_and_hints, int_block_finding_ids_stable | check invariants, ids | error | 0 (rule) |
-| baseline_int_block_not_tied, baseline_int_block_layout_not_described, baseline_int_block_check_fund_agreement | misses, layout findings, fund-total disagreements per fund | warn, over_ceiling column | block_not_tied_max, block_layout_findings_max, block_fund_agreement_max |
+| baseline_int_block_not_tied, baseline_int_block_layout_not_described, baseline_int_block_check_fund_agreement | misses, layout findings, fund-total disagreements per fund | warn above ceiling (until 2026-12-01: warn on any row, over_ceiling column) | block_not_tied_max, block_layout_findings_max, block_fund_agreement_max |
 | int_block_seeded_trial_as_expected, _fitted_only, _coverage, _real_untouched | the seeded trial | error | 0 (rule) |
 | ledger_decision_hash_recorded, ledger_decision_fields_valid, ledger_decision_kind_class_valid, ledger_disposition_has_evidence, ledger_finding_models_listed, ledger_seen_sorted_keys | ledger contract | error | 0 (rule) |
 | fact_fund_period_block_counts_agree, _grain_unchanged, _null_has_note, filed_total_excludes_cash_declared_binds | mart invariants; macro binding | error | 0 (rule) |
-| baseline_fact_fund_period_blocks_outside | fund-dates with blocks and no mart row | warn, over_ceiling column | Ares 1, Blue Owl 1, Apollo 1 (fact_fund_period_blocks_outside_max) |
+| baseline_fact_fund_period_blocks_outside | fund-dates with blocks and no mart row | warn above ceiling (until 2026-12-01: warn on any row, over_ceiling column) | Ares 1, Blue Owl 1, Apollo 1 (fact_fund_period_blocks_outside_max) |
 | cmp_block_one_row_per_block | one row per determined block | error | 0 (rule) |
-| baseline_cmp_block_production_only_miss | production-only misses per fund and cause | warn, over_ceiling column | BCRED convention 16, mixed 1 (cmp_block_production_only_miss_max) |
+| baseline_cmp_block_production_only_miss | production-only misses per fund and cause | warn above ceiling (until 2026-12-01: warn on any row, over_ceiling column) | BCRED convention 16, mixed 1 (cmp_block_production_only_miss_max) |
 | ci_fixture_expected_total_rows, _blocks, _ledger (CI fixture only) | every fixture row and finding stated | error | 0 (rule) |
 
 Plus generic not_null, unique and accepted_values tests in the new yml files, and the unit tests named in each task's
@@ -2204,7 +2281,9 @@ What the sweep changed:
 - Severity: none changed. Every invariant is an error; every count of data warns at its measured value. Two patterns of
   count test coexist: the `baseline_max` ones (T2 to T4) warn at the ceiling and fail above it; the T5 to T11 ones warn
   while any row remains and only mark a rise in `over_ceiling` (implementer ruling T6-9). The second kind never fails the
-  build on a rise: a person must read the WARN lines.
+  build on a rise: a person must read the WARN lines. Changed 2026-12-01 (ruling 26): the six T5 to T11 per-fund tests now
+  return a row only above their ceiling (the pattern of `int_text_class_held_fund_ceiling.sql`), so a WARN from them means
+  a rise. They still warn, not fail.
 - WARN 152 = 138 before the slice plus 14 count tests of the slice at their ceilings: baseline_int_aggregate_level_unknown,
   _fair_value_two_precisions, baseline_int_page_total_row_context_unresolved, _context_not_aggregate,
   _entity_schedule_total, _not_period_end, baseline_int_page_heading_close_unmatched, _with_facts,
@@ -2242,10 +2321,54 @@ What the sweep changed:
 - Which side is wrong when a block misses. A hint names a candidate row, not a cause; the 1 and 2 unit hints are at chance
   level.
 - That the layout rules hold on future filings. The holdout tested them on older filings only, and the fallback of ruling
-  17 was decided after the holdout was seen.
-- That the agent is right on real findings. It was measured on planted errors only; its real proposals are leads.
+  17 was decided after the holdout was seen. The holdout is not unseen evidence for T4's general membership and
+  section-closing steps: they were revised with holdout page layouts in view (ruling 23, 2026-12-01).
+- That the agent is right on real findings. It was measured on planted errors only; its real proposals are leads. Its 10
+  `rounding` proposals on compacted bundles are unconfirmed (0 of 4 planted small changes read right on that shape).
 - That a finding id survives a real re-filed quarter (shown on invented rows only).
+- How the whole chain reacts to a real extraction error: the seeded trial edits one block's membership or one value, so it
+  proves the check stage only (review minor 3, 2026-12-01).
 - Anything about JV schedules (not checked), note-table totals (counted, not checked) or untagged totals (not seen).
 - That production is wrong or right beyond the 17 BCRED cash-convention blocks; the two AGENTS.md defects were not found
   in the production build compared.
 - No page was read by a person beyond the T0 eye check.
+
+## Final fix wave (2026-12-01, review `final-review.md`, controller rulings 23 to 26)
+
+Queries `scripts/totals/q_tf_*.sql`, run read-only on the final build (or on the run folder's files). A tie of sums is
+consistency, not correctness. No page was read by a person.
+
+- Ruling 23 (holdout, records only). The holdout rate is unseen evidence for the 27 layout rules only. Split by recorded
+  membership source (`q_tf_5_holdout_split.sql`): layout rule 7,177 of 7,223 (99.36 pct), general step 917 of 939 (97.66
+  pct), all 8,094 of 8,162. Written into T4, T5, the final counts, HANDOFF and README.
+- Ruling 24 (agent misses, records only, plus the recorder). The 4 seeded change misses are the 4 bundles that compacted
+  the seeded row; the 3 bundles of the same small changes that showed the row were read right (`q_tf_4_seeded_shown.sql`).
+  Real proposals: 64 agree, 19 on compacted bundles (rounding 10, row_missing_from_data 7, row_in_wrong_block 1,
+  cannot_tell 1), 45 on full bundles (`q_tf_3_compact_bundles.sql`). `record_block_proposals.py` holds the 10 compacted
+  `rounding` lines and refuses a changed difference (review minor 6): dry run 54 to record, 10 held, 0 refused. The 10
+  held bundles: 4,160 members, an estimated full size of 791,442 characters (`q_tf_6_held_bundles.sql`). Seeded per case:
+  13 of 20 cases right on every bundle.
+- Ruling 25 (check repair). `ledger_orphan_decision` gives reason `check_repaired` when the finding's deciding decision
+  (latest by seq) is a `check_repair_request`; `ledger_state` maps it to `resolved`, closed. Still produced: stays
+  `check_repair_requested`. Unit cases: `ledger_state_cases` g3; `ledger_orphan_decision_cases` g5 (check_repaired), g6
+  (a disposition only: not_produced, false positive), g7 (a later fix: fixed). Live: 489 findings, 0 decisions, 0 orphans.
+- Ruling 26 (per-fund ceilings). The six per-fund tests (`baseline_int_block_not_tied`, `_no_membership`,
+  `_layout_not_described`, `baseline_int_block_check_fund_agreement`, `baseline_fact_fund_period_blocks_outside`,
+  `baseline_cmp_block_production_only_miss`) return a row only above the ceiling (`having`), the pattern of
+  `tests/int_text_class_held_fund_ceiling.sql`. WARN 152 -> 146: those six warnings are gone. Proof: `dbt test --select
+  baseline_int_block_not_tied --vars` with Ares lowered 7 -> 6 (a command-line override, no file edited) gave `WARN=1`;
+  without it `PASS`.
+- Total-row finding ids (review minor 1). `int_page_total_row_finding` keys its id on the schedule identity of the block
+  findings instead of `schedule_seq`, with `id_schedule_key` only where two schedules of one filing would merge (0 today).
+  205 findings before and after; all 205 ids changed; all have identity `fund` (`q_tf_1`, `q_tf_2`). The CI fixture's 4
+  total-row ids changed too; its decisions store was written again with the new ids (`make_fixture_store.py`).
+- Minors 2 to 10 in records (T0 table, T7, T9, README, HANDOFF). Minor 11 (the HPS `line_member` key `cash`) is not done:
+  it needs a dated rule version in the wrapper copies and a reload, more than a small fix; recorded for the next version.
+
+Test lines (final tree): full build `PASS=1876 WARN=146 ERROR=0 TOTAL=2022` (from 1870 / 152 / 0 / 2022); `warehouse/pytests`
+566 passed (from 565; one new recorder test); CI fixture (new empty folder) build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step
+7 `PASS=139`, step 8 `PASS=110`, finding ids identical across two builds (2, 2, 2, 4, 3).
+
+What this cannot show: the holdout split is by recorded source only; a rule-decided block may lean on T4's closing. The
+held proposals are not shown wrong, only unconfirmed. A WARN now means a rise above a ceiling set at today's count; it
+does not say the count is right.

@@ -417,3 +417,8 @@ command line refuses by design). `tests/ci_fixture_expected_ledger.sql` states t
 proposed, 1 disposed, 1 reopened, 1 check_repair_requested, 1 fix_recorded, 2 resolved: fixed and id_changed, 8 open).
 Run in a new empty folder (2026-11-30): build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8 `PASS=110`,
 finding ids identical (2, 2, 2, 4, 3).
+
+Final fix wave (2026-12-01): the printed-total-row finding ids now hold the schedule identity instead of the table ordinal,
+so the fixture's 4 total-row ids changed (same rows, same seen). `make_fixture_store.py` names the new ids and the store
+was written again; `tests/ci_fixture_expected_ledger.sql` states them. States unchanged. Run in a new empty folder: build
+`PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=139`, step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).

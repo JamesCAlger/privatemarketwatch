@@ -1793,15 +1793,23 @@ the totals slice" re-measures the counts below (queries `scripts/totals/q_t12_*.
 build `PASS=110`, finding ids identical across two builds (2, 2, 2, 4, 3). Start of the slice (`dev` at `e42cdc59`, the last
 lines of slice C, after ruling 57): `PASS=1670 WARN=138 ERROR=0 TOTAL=1808`, 465 pytests, fixture `PASS=1215 WARN=6
 ERROR=0 TOTAL=1221`. WARN rose by 14 over the slice: each new warning is a count test sitting at its measured ceiling
-(listed in the baseline's final section).
+(listed in the baseline's final section). Final fix wave (2026-12-01, rulings 23 to 26): full build `PASS=1876
+WARN=146 ERROR=0 TOTAL=2022` (the six per-fund block tests now warn only above their ceiling); pytests 566 passed; CI
+fixture `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, unit step `PASS=139`, second build `PASS=110`, ids identical. Baseline, last
+section.
 
 **What this slice does not show.** A block that ties shows only that the printed rows add up to the printed total. It does
 not show that any row is right, that a row sits under the right heading, or that a heading means what it says: a
 consistent page with a wrong row in a block that still ties (two errors that offset, a row under the wrong industry inside
 a block that ties, a right value with a wrong meaning) passes. The check cannot see blocks with no membership (1,578, most
 of Apollo's 2023 to 2025 blocks and HPS's older ones), a member worth 0, which side of a miss is wrong, or a total that
-is not tagged. The 99.2 pct holdout tie rate is for blocks a rule could describe; 42 pct of Apollo's and 79 pct of HPS's
-holdout blocks were not described at all. The agent's causes are leads from a model, not verdicts: its accuracy was
+is not tagged. The 99.2 pct holdout tie rate (8,094 of 8,162) is unseen evidence for the 27 per-fund layout rules only.
+T4's general membership and section-closing steps were revised while holdout page layouts were in view (BCRED 2022-09-30,
+HPS 2025-03-31 and 2023, Blue Owl 2025-03-31, Apollo 2023 and 2025-09-30), so for blocks a general step decides the holdout
+rate is not unseen evidence. By recorded membership source (`scripts/totals/q_tf_5_holdout_split.sql`): blocks decided by
+a layout rule tie 7,177 of 7,223 (99.36 pct), blocks decided by a general step 917 of 939 (97.66 pct); a rule-decided
+block can still lean on T4's section closing. 42 pct of Apollo's and 79 pct of HPS's holdout blocks were not described at
+all. (Said before 2026-12-01: "The 99.2 pct holdout tie rate is for blocks a rule could describe".) The agent's causes are leads from a model, not verdicts: its accuracy was
 measured only on errors we planted. No page was read by a person beyond the rows listed under "Eye check" in the
 baseline (task T0); every later row was read as query output. A passing CI fixture shows the rules run as stated on
 invented rows, nothing about the five funds' data.
@@ -1822,7 +1830,7 @@ total, and no difference is plugged. Models by task with their grain: README, se
 | T4 | Total rows close sections in the heading model; a heading row may carry facts; a page-top repeat after a closing total is new | `int_page_heading_total`, `int_page_heading_close` (per total row); `int_page_heading`, `int_position_heading` changed |
 | T5 | Block membership: general steps plus 27 per-filer layout rules; one acceptance run on the holdout | `int_block_layout_rule` (per rule), `int_block_open` (per block), `int_block_member` (per block and member), `int_block` (per block) |
 | T6 | Block sums, statuses, hints and findings, tolerance 0 printing units, printed basis | `stg_totals_holdout` (per filing), `int_block_check` (per block), `int_block_finding` (per finding) |
-| T7 | Proof by seeded errors: 21 cases, 41 expected rows; one code path (macro `block_check`) | `stg_totals_seeded_error`, `stg_totals_seeded_error_expected`, `int_block_seeded_trial` (per case and block) |
+| T7 | Proof by seeded errors: 21 cases, 41 expected rows; one code path (macro `block_check`); proof of the check's sums and hints only (a seeded error edits one block's membership or one value; nothing upstream sees it) | `stg_totals_seeded_error`, `stg_totals_seeded_error_expected`, `int_block_seeded_trial` (per case and block) |
 | T8 | The warehouse ledger: stable finding ids, an append-only decisions store with hashes, states, carry-forward | `ledger_finding`, `ledger_state` (per finding), `stg_ledger_decision`, `ledger_orphan_decision` (per decision); `ledger/record_decision.py` |
 | T9 | The block agent: bundles, the paid run on seeded then real findings, the evaluation; proposals NOT recorded | none (scripts; run folder `text_runs/2026-11-30_block_run1/`) |
 | T10 | Reconciliation numbers per fund and date; macro fix of ruling 22 | new columns in `fact_fund_period` (per fund and date) |
@@ -1838,8 +1846,8 @@ total, and no difference is plugged. Models by task with their grain: README, se
 | 2026-11-29 | Split aggregates into totals and subtotals | `int_aggregate.level` (total, subtotal, cross_subtotal, unknown); T6 compares positions with each block |
 | 2026-11-29 | Membership from the page and iXBRL, not from a mapping of class values | T3 places totals on printed rows; T5 opens blocks at printed headings and rows |
 | 2026-11-30 | Edit the existing role logic, not a second classifier | T1: one role value `aggregate`, rule 10 inside `int_role_structure` |
-| 2026-11-30 | Total rows close sections in the heading model, as its own task, effect measured | T4: 0 published name or class values moved |
-| 2026-11-30 | Per-filer layout rules in the wrapper, accepted only on filings they were not written from | T5: 27 rules from fitted filings only, one acceptance run on the holdout; holdout determined blocks tie 8,094 of 8,162 (99.2 pct) |
+| 2026-11-30 | Total rows close sections in the heading model, as its own task, effect measured | T4: 0 published name or class values moved; 475 published positions' heading path moved (Ares 9, BCRED 264, Blue Owl 136, Apollo 20, HPS 46; baseline T4 fix round 1, against the 5b6056eb snapshot) |
+| 2026-11-30 | Per-filer layout rules in the wrapper, accepted only on filings they were not written from | T5: 27 rules from fitted filings only, one acceptance run on the holdout; holdout determined blocks tie 8,094 of 8,162 (99.2 pct), unseen evidence for the 27 rules only: T4's general steps were revised with holdout layouts in view (layout rule 7,177 of 7,223, general step 917 of 939; `q_tf_5_holdout_split.sql`) |
 | 2026-11-30 | Zero tolerance; every block that does not tie is a finding; all go to the ledger | T6 tolerance 0 units; T8 lists all 79 block findings |
 | 2026-11-30 | A warehouse ledger that will replace production's when the warehouse replaces production | T8, `warehouse/ledger/`; production's ledger still drives sign-off |
 | 2026-11-30 | Note-table class totals (old part C) left out | Not built |
@@ -1861,15 +1869,15 @@ on the decisions above.
 | Rule 10 contexts (tagged totals made aggregate) | 13,954 (Ares 6,360, BCRED 1,769, Blue Owl 964, Apollo 3,056, HPS 1,805); 0 published rows changed (T1) |
 | Aggregates | 15,720 (total 77, subtotal 9,905, cross_subtotal 5,691, unknown 47); twins 26 |
 | Printed total rows | 14,393: aggregate 12,579, entity_schedule_total 1,601, context_unresolved 157, context_not_aggregate 48, not_period_end 8 |
-| Heading defects (T4) | superseded_section_heading 451 -> 110; Blue Owl cell_differs_from_heading 135 -> 0; HPS page-top continuations 13 -> 10; 0 published name or class values moved |
+| Heading defects (T4) | superseded_section_heading 451 -> 110; Blue Owl cell_differs_from_heading 135 -> 0; HPS page-top continuations 13 -> 10; 0 published name or class values moved; 475 published positions' heading path moved (Ares 9, BCRED 264, Blue Owl 136, Apollo 20, HPS 46) |
 | Layout rules | 27 (Ares 2, BCRED 8, Blue Owl 10, Apollo 2, HPS 5) |
 | Blocks | 12,569: ties 10,872, not tied 69, line item 50, no membership 1,578 |
-| Acceptance (determined blocks that tie) | fitted 2,006 of 2,006; seen 772 of 773; holdout 8,094 of 8,162 (99.2 pct; 1,578 holdout blocks with no membership) |
+| Acceptance (determined blocks that tie) | fitted 2,006 of 2,006; seen 772 of 773; holdout 8,094 of 8,162 (99.2 pct; 1,578 holdout blocks with no membership); the holdout is unseen evidence for the layout rules only (ruling 23) |
 | Hints on the 69 misses | rounding_1_2_units 52, neighbour_offsets 41, equals_row_in_block 10, equals_one_member 6, equals_adjacent_row 1, none 6 |
-| Findings in the ledger | 489, all open (block 79, total row 205, text rate 62, text class 58, class constraint 53, text name 31, name corrected 1); 0 decisions |
+| Findings in the ledger | 489, all open (block 79, total row 205, text rate 62, text class 58, class constraint 53, text name 31, name corrected 1); 0 decisions; the 205 total-row finding ids all changed on 2026-12-01 (schedule identity in place of the table ordinal; count unchanged) |
 | Seeded trial | 21 cases, 41 of 41 rows as expected |
-| Paid agent run | 4.04 USD; seeded cause right 31 of 40, row named 36 of 40, repeat 40 of 40; real: 64 agree (rounding 48, layout 15, cannot_tell 1) |
-| T10 | 80 fund-dates; fund-total agreement 59 agree, 5 disagree; published row sum ties the filed total at every date with one |
+| Paid agent run | 4.04 USD; seeded cause right 31 of 40, row named 36 of 40, repeat 40 of 40; real: 64 agree (rounding 48, layout 15, cannot_tell 1); the 4 seeded misses are the 4 bundles that hid the seeded row's cells; 10 of the 48 rounding proposals sit on such bundles (unconfirmed); 40 bundles come from 20 cases (13 of 20 right on every bundle); repeat = fwd against rev, not a resample |
+| T10 | 80 fund-dates; fund-total agreement 59 agree, 5 disagree; published row sum ties the filed total at every date with a filed total (said before 2026-12-01, cut off: "at every date with one") |
 | T11 | both tie 10,066; both miss 69; production-only miss 17 (all BCRED cash convention, 5,066M absolute); our-only 0; not comparable 789 |
 
 ### Controller rulings, with the cost if wrong
@@ -1946,7 +1954,7 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
   comes before the general step; openings are taken back over "(continued)" repeats; rules are open-dated.
 - T6: the holdout record is a source, not a seed (CIKs may not sit under `seeds/`); `equals_adjacent_row` also looks at
   printed total rows; "equal" for hints is within one printing unit; the fund-total block is the first-schedule block equal
-  to the filed total; the warn tests never fail the build (`over_ceiling` marks a rise).
+  to the filed total; the warn tests never fail the build (`over_ceiling` marks a rise); since 2026-12-01 (ruling 26) the six per-fund tests return a row only above their ceiling, so a WARN from them means a rise.
 - T7: drop, duplicate and move act on one block, change on the position's value everywhere; the move target is the next
   block of the same level and kinds; the scale-slip hint is not given to a member `equals_one_member` already names.
 - T8: finding id is `<model>:<model id>`; `seen` values are exact decimal text; text findings keep the position count
@@ -1962,8 +1970,16 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
 ### Open for the owner, in order
 
 1. The agent's proposals of the paid run (64 real findings where both orders agree: rounding 48, layout rule 15,
-   cannot_tell 1). Record them in the ledger as proposals (`scripts/totals/record_block_proposals.py`), yes or no. A
-   proposal decides nothing.
+   cannot_tell 1). Proposed (ruling 24, 2026-12-01): record 54 as ledger proposals with
+   `scripts/totals/record_block_proposals.py`, and hold the 10 `rounding` proposals made on bundles whose member rows were
+   compacted (cells not shown). On that bundle shape the agent read 0 of 4 planted small value changes correctly (it said
+   `rounding`); where the seeded row's cells were shown it read all 3 correctly. So those 10 are unconfirmed. The script
+   now holds them itself and refuses a line whose difference has changed since the bundle (dry run: 54 to record, 10 held,
+   0 refused). Note: of the 54, 45 sit on bundles that show every member row in full; 9 (row_missing_from_data 7,
+   row_in_wrong_block 1, cannot_tell 1) also sit on compacted bundles (`q_tf_3_compact_bundles.sql`). Or re-run the 10
+   with full rows: about 1.1 to 1.7 USD for 20 requests, an estimate (`q_tf_6_held_bundles.sql`; the exporter needs a
+   switch to keep every row full). A proposal decides nothing. (Said before 2026-12-01: "Record them in the ledger as
+   proposals, yes or no", for all 64.)
 2. BCRED row c-6276: a money-market cash position ("Fidelity Investments Money Market Treasury Portfolio - Class I")
    printed inside the Verdelite JV schedule at 2025-09-30, published as the fund's (its context has no JV member). It makes
    40 findings (the JV's own totals become context_not_aggregate) and the schedule counts as the fund's. Possibly a JV
@@ -1979,7 +1995,9 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
 6. The two production defects in AGENTS.md (HPS about 6 pct over its filed total; BCRED dropping 11 positions) are not in
    the production build `cmp_row_set` reads: HPS's published sum equals its filed total at 2026-03-31, and BCRED has every
    published position this layer reads outside cash. The AGENTS.md line may be stale; the owner edits AGENTS.md, not an
-   agent. (Production's data is the build `cmp_row_set` reads, not re-dated here.)
+   agent. (Production's data is the build `cmp_row_set` reads, not re-dated here.) Caveat (baseline T11): the HPS
+   overshoot may have been on another basis, for example JV schedule rows, which this check does not test. "May be stale"
+   is not "fixed".
 7. Ruling 22, the macro fix: every fund was treated as ex-cash since D16 (`e1df3d6f`). Fixed; no tie changed. Confirm.
 8. Push `warehouse-totals` and open the pull request into `dev`. Nothing is pushed.
 
@@ -1998,6 +2016,8 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
   a re-filed quarter (ids shown stable only on invented rows), the paid agent (pytest drives it with a fake package).
 - The class vocabulary CSV (`scripts/text/class_vocabulary.csv`) is byte-bound by its generator's `--check` like the layout
   rule file but is not `-text` in `.gitattributes`; T12 marked only the layout rule file (the brief's scope).
+- The HPS `line_member` key `cash` is generic (any HPS total labelled "Cash" becomes a line). Narrow it to the JV schedule
+  in the next dated rule version (review minor 11, 2026-12-01; not a small fix: a wrapper rule version and a reload).
 
 ### Next
 
