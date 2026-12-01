@@ -2054,3 +2054,198 @@ Test lines (T10 and T11, all run on the final tree): full build `PASS=1871 WARN=
 each at its ceiling); pytest 562 passed (2 added in T11; the brief's starting figure was 561); CI fixture (new empty folder)
 build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402` (unchanged: the new models read production or the marts and are not built
 there), step 7 `PASS=139` (unit test `cmp_block_cases`), step 8 `PASS=110`, finding ids identical (2, 2, 2, 4, 3).
+
+## Final counts of the totals slice (task T12, 2026-12-01)
+
+Every number here was measured again on the T12 full build by a named query in `scripts/totals/` (prefix `q_t12_`), run
+read-only from `warehouse/` with `.venv\Scripts\python.exe scripts\slice5\run_sql_db.py target\warehouse.duckdb
+scripts\totals\<file>.sql 300`. None is copied from an earlier section. Where an earlier section gives the same figure, it
+reproduced. A tie of sums is consistency, not correctness. No page was read by a person in T12.
+
+### Roles, aggregates, printed total rows (`q_t12_2_roles_aggregates_totals.sql`)
+
+| Fund | Rule 10 contexts | Aggregates (total / subtotal / cross_subtotal / unknown) | Twins | Printed total rows (aggregate / context_unresolved / context_not_aggregate / entity_schedule_total / not_period_end) |
+|---|---:|---|---:|---|
+| Ares | 6,360 | 6,764 (17 / 6,747 / 0 / 0) | 2 | 6,143 (6,135 / 1 / 1 / 0 / 6) |
+| BCRED | 1,769 | 1,816 (16 / 232 / 1,521 / 47) | 20 | 2,826 (1,469 / 0 / 40 / 1,317 / 0) |
+| Blue Owl | 964 | 1,026 (15 / 109 / 902 / 0) | 0 | 1,166 (963 / 0 / 0 / 203 / 0) |
+| Apollo | 3,056 | 4,309 (15 / 2,108 / 2,186 / 0) | 1 | 3,093 (2,935 / 156 / 0 / 0 / 2) |
+| HPS | 1,805 | 1,805 (14 / 709 / 1,082 / 0) | 3 | 1,165 (1,077 / 0 / 7 / 81 / 0) |
+| All | 13,954 | 15,720 | 26 | 14,393 (12,579 / 157 / 48 / 1,601 / 8) |
+
+Total-row findings: 205 (context_unresolved 157: Apollo 156, Ares 1; context_not_aggregate 48: BCRED 40, HPS 7, Ares 1).
+
+### Heading defects, before (T4; that snapshot is not kept) and now (`q_t12_3_headings.sql`)
+
+| Measure | Before T4 | Now |
+|---|---|---|
+| Held `superseded_section_heading` | 451 (BCRED 327, HPS 124) | 110 (BCRED 16, HPS 94) |
+| Held `heading_conflict` | BCRED 1, HPS 59 | BCRED 0, HPS 43 |
+| Held `cell_differs_from_heading`, Blue Owl | 135 | 0 (BCRED 32 and HPS 6 remain: a joint-venture heading against an equity cell) |
+| Heading rows that carry facts (defect 2) | 0 | 5 (Blue Owl, one filing, nil facts only) |
+| Page-top repeats read as continuations (defect 3) | BCRED 181, Blue Owl 25, Apollo 1, HPS 13 | BCRED 180, Blue Owl 25, Apollo 1, HPS 10 |
+| Page-top repeats read as new because a total closed the section | - | 4 (BCRED 1, HPS 3) |
+
+Closing rows by rule now: label_match 1,294, member_match 2,050, kind_level 503, fund_total 47, close_unmatched 8,693
+(Ares 5,795, BCRED 1,203, Blue Owl 116, Apollo 875, HPS 704).
+
+### Layout rules (`q_t12_4_layout_rules.sql`, `q_t12_11_holdout.sql`)
+
+27 rules, each fund's written from its two fitted filings: Ares 2 (unlabelled_open 2); BCRED 8 (unlabelled_open 1,
+label_heading 3, affiliation_in_class 3, line_member 1); Blue Owl 10 (unlabelled_open 1, label_heading 3, other_schedule 6);
+Apollo 2 (unlabelled_open 1, label_heading 1); HPS 5 (label_heading 4, line_member 1). Holdout record: 10 fitted, 3 seen,
+64 holdout filings.
+
+### Blocks: the acceptance table and per fund (`q_t12_5_blocks.sql`)
+
+| Role | Filings | Blocks | Determined | Ties | Not tied | Line item | No membership |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fitted | 10 | 2,014 | 2,006 | 2,006 | 0 | 8 | 0 |
+| seen | 3 | 773 | 773 | 772 | 1 | 0 | 0 |
+| holdout | 64 | 9,782 | 8,162 | 8,094 | 68 | 42 | 1,578 |
+| All | 77 | 12,569 | 10,941 | 10,872 | 69 | 50 | 1,578 |
+
+Holdout determined blocks that tie: 8,094 of 8,162 (99.2 pct), with the fallback of ruling 17 (decided after the holdout
+run; as frozen, BCRED holdout had 4 fewer determined blocks, section T5). Partial or empty: 0.
+
+| Fund | Blocks | Ties | Not tied | Line item | No membership |
+|---|---:|---:|---:|---:|---:|
+| Ares | 6,135 | 6,122 | 7 | 0 | 6 |
+| BCRED | 1,462 | 1,356 | 40 | 47 | 19 |
+| Blue Owl | 963 | 949 | 7 | 0 | 7 |
+| Apollo | 2,935 | 2,051 | 15 | 0 | 869 |
+| HPS | 1,074 | 394 | 0 | 3 | 677 |
+
+Hints on the 69 misses (a block may carry several): rounding_1_2_units 52 (BCRED 35, Apollo 15, Ares 2); neighbour_offsets
+41 (BCRED 28, Apollo 13); equals_row_in_block 10 (Ares 1, BCRED 4, Blue Owl 5); equals_one_member 6 (Ares 2, BCRED 1,
+Blue Owl 3); equals_adjacent_row 1 (Blue Owl); scale_slip_1000 0; multiple_of_1000 0; none 6 (Ares 4, BCRED 1, Blue Owl 1).
+
+Block findings: 79 (block_not_tied 69: Ares 7, BCRED 40, Blue Owl 7, Apollo 15; layout_not_described 10 over 1,578
+blocks: Ares 1, BCRED 3, Blue Owl 2, Apollo 1, HPS 3).
+
+### Ledger (`q_t12_6_ledger.sql`)
+
+489 findings, all `open`; 0 decisions in the store; 0 orphans.
+
+| Check | Ares | BCRED | Blue Owl | Apollo | HPS | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| int_block_finding | 8 | 43 | 9 | 16 | 3 | 79 |
+| int_page_total_row_finding | 2 | 40 | 0 | 156 | 7 | 205 |
+| int_text_rate_finding | 8 | 41 | 0 | 6 | 7 | 62 |
+| int_text_class_finding | 31 | 9 | 5 | 5 | 8 | 58 |
+| int_text_class_constraint_finding | 4 | 5 | 32 | 5 | 7 | 53 |
+| int_text_name_finding | 6 | 9 | 8 | 5 | 3 | 31 |
+| int_name_corrected_finding | 1 | 0 | 0 | 0 | 0 | 1 |
+| Total | 60 | 147 | 54 | 193 | 35 | 489 |
+
+### Seeded trial (`q_t12_7_seeded.sql`)
+
+21 cases (drop 6, duplicate 5, change 5, move 5; one drop is the blind-spot case t7-21), 41 trial rows, 41 as expected.
+
+### The paid agent run (`q_t12_8_agent_run.sql`, from the run folder's files)
+
+Cost 4.04 USD for 218 requests (usage.csv at the cost_guard prices). Seeded set, 40 units: cause right 31 in each order
+(drop 5 of 5, duplicate 5 of 5, change 16 of 20, move 5 of 10), seeded row named 36 in each order, repeat agreement 40 of
+40. Real set, 69 findings: both orders agree on cause and fix on 64; of those rounding 48 (fix disposition_as_filed),
+row_in_wrong_block 8 and row_missing_from_data 7 (fix layout_rule), cannot_tell 1 (layout_rule). The evaluator's "64 of
+68" leaves out the unit with one invalid reply.
+
+### T10 and T11 (`q_t12_9_t10_t11.sql`)
+
+`fact_fund_period`: 80 fund-dates (16 per fund), 74 with blocks. Blocks in the mart: Ares 5,722, BCRED 1,462, Blue Owl 886,
+Apollo 2,636, HPS 1,074 (the 2026-09-30 blocks of Ares, Blue Owl and Apollo are outside the mart). Basis ex_cash: BCRED 16,
+Apollo 11, others 0. Fund-total agreement: agree 59, disagree 5 (Ares 1, BCRED 2, Blue Owl 2). Notes: unresolved_total_row
+9 (Apollo), no_fund_total_block 1 (Ares), no_rows_read and no_blocks 2 each and no_filed_total 1 each for Blue Owl, Apollo
+and HPS (2022). Published row sum not tied to the filed total: 0.
+
+`cmp_block`: 10,941 determined blocks. Both tie 10,066; both miss 69; production-only miss 17 (BCRED: convention 16, mixed
+1; 5,065,971,000 USD absolute); our-only miss 0; not comparable 789 (2026-09-30 of Ares 413, Blue Owl 77, Apollo 299).
+
+### Test sweep (T12)
+
+Every test the slice added. Count ceilings are vars in `dbt_project.yml`; each was re-measured by
+`q_t12_1_ceilings.sql` and equals the measured value (none changed).
+
+| Test | Checks | Severity | Ceiling (holder) |
+|---|---|---|---|
+| int_aggregate_one_row_per_aggregate, int_aggregate_twin_same_value, int_aggregate_block_key_unique | one row per aggregate; twins equal; block key unique among non-twins | error | 0 (rule) |
+| baseline_int_aggregate_level_unknown | level unknown | warn above 0, error above ceiling | 47 (baseline_max) |
+| baseline_int_aggregate_fair_value_two_precisions | two precisions, finer taken | warn above 0, error above ceiling | 45 (baseline_max) |
+| baseline_int_aggregate_fair_value_conflict | two numbers at one precision | error above 0 | 0 (baseline_max; a rule) |
+| baseline_int_aggregate_twins_by_fund | twins per fund | warn above ceiling | Ares 2, BCRED 20, Apollo 1, HPS 3 (aggregate_twin_max) |
+| baseline_int_source_row_rule_10_by_fund | rule 10 contexts per fund | warn on any change | 6,360 / 1,769 / 964 / 3,056 / 1,805 (rule_10_contexts) |
+| int_page_total_row_one_row, _finding_not_published, _finding_ids_stable, _finding_key_not_empty | one row per printed row; no finding published; id from its key; key not empty | error | 0 (rule) |
+| baseline_int_page_total_row_context_unresolved, _entity_schedule_total, _not_period_end, _context_not_aggregate, _several_contexts | printed total rows per status | warn above 0, error above ceiling | 157, 1,601, 8, 48, 0 (baseline_max) |
+| int_page_heading_total_matches_total_row | heading model's total rows equal T3's; excused rows at most 8 and close nothing | error | 0; 8 in the test |
+| baseline_int_page_heading_close_unmatched, baseline_int_page_heading_with_facts | rows closing nothing; heading rows with facts | warn above 0, error above ceiling | 8,693, 5 (baseline_max) |
+| int_block_one_row_per_total, int_block_member_once, int_block_status_members, int_block_open_one_rule, int_block_twin_not_a_block, int_block_layout_rule_fitted | block invariants | error | 0 (rule) |
+| baseline_int_block_no_membership | blocks with no membership per fund | warn, over_ceiling column | 6 / 19 / 7 / 869 / 677 (block_no_membership_max) |
+| int_block_check_one_row_per_block, int_block_check_statuses_and_hints, int_block_finding_ids_stable | check invariants, ids | error | 0 (rule) |
+| baseline_int_block_not_tied, baseline_int_block_layout_not_described, baseline_int_block_check_fund_agreement | misses, layout findings, fund-total disagreements per fund | warn, over_ceiling column | block_not_tied_max, block_layout_findings_max, block_fund_agreement_max |
+| int_block_seeded_trial_as_expected, _fitted_only, _coverage, _real_untouched | the seeded trial | error | 0 (rule) |
+| ledger_decision_hash_recorded, ledger_decision_fields_valid, ledger_decision_kind_class_valid, ledger_disposition_has_evidence, ledger_finding_models_listed, ledger_seen_sorted_keys | ledger contract | error | 0 (rule) |
+| fact_fund_period_block_counts_agree, _grain_unchanged, _null_has_note, filed_total_excludes_cash_declared_binds | mart invariants; macro binding | error | 0 (rule) |
+| baseline_fact_fund_period_blocks_outside | fund-dates with blocks and no mart row | warn, over_ceiling column | Ares 1, Blue Owl 1, Apollo 1 (fact_fund_period_blocks_outside_max) |
+| cmp_block_one_row_per_block | one row per determined block | error | 0 (rule) |
+| baseline_cmp_block_production_only_miss | production-only misses per fund and cause | warn, over_ceiling column | BCRED convention 16, mixed 1 (cmp_block_production_only_miss_max) |
+| ci_fixture_expected_total_rows, _blocks, _ledger (CI fixture only) | every fixture row and finding stated | error | 0 (rule) |
+
+Plus generic not_null, unique and accepted_values tests in the new yml files, and the unit tests named in each task's
+section.
+
+What the sweep changed:
+- Duplicates removed (the same check twice; one kept): the generic `unique` on `cmp_block.block_id`
+  (`cmp_block_one_row_per_block` already fails on a block id seen twice); the branch "case id repeated" of
+  `int_block_seeded_trial_fitted_only` (generic `unique` on `stg_totals_seeded_error.case_id`); the branches "block id used
+  by two blocks" and "id used twice" of `int_block_finding_ids_stable` (generic `unique` on `int_block_check.block_id` and
+  `int_block_finding.finding_id`); the branch "id used for two keys" of `int_page_total_row_finding_ids_stable` (generic
+  `unique` on `finding_id`). One node fewer: TOTAL 2023 -> 2022.
+- Ceilings: none differed from its measured value; none changed.
+- Severity: none changed. Every invariant is an error; every count of data warns at its measured value. Two patterns of
+  count test coexist: the `baseline_max` ones (T2 to T4) warn at the ceiling and fail above it; the T5 to T11 ones warn
+  while any row remains and only mark a rise in `over_ceiling` (implementer ruling T6-9). The second kind never fails the
+  build on a rise: a person must read the WARN lines.
+- WARN 152 = 138 before the slice plus 14 count tests of the slice at their ceilings: baseline_int_aggregate_level_unknown,
+  _fair_value_two_precisions, baseline_int_page_total_row_context_unresolved, _context_not_aggregate,
+  _entity_schedule_total, _not_period_end, baseline_int_page_heading_close_unmatched, _with_facts,
+  baseline_int_block_no_membership, _not_tied, _layout_not_described, baseline_int_block_check_fund_agreement,
+  baseline_fact_fund_period_blocks_outside, baseline_cmp_block_production_only_miss.
+
+### T12 parked fixes
+
+- `.gitattributes`: `warehouse/scripts/totals/layout_rules.json -text`. It is not a recorded sha256, but its generator's
+  `--check` compares exact bytes with the canonical LF form, so a CRLF checkout (core.autocrlf true) would fail
+  `pytests/test_block_layout_rules.py`. The wrapper copies need no entry (the generators keep a wrapper's own line ends and
+  the drift check reads CRLF as LF). The class vocabulary CSV has the same exposure and is not listed; left for the owner
+  (outside this slice).
+- `class_text_read` (T1 review minor 5): `conflicts` and `superseded` are now `list_sort(list(distinct ...))`; `held` is
+  built from them in a fixed order. `q_t12_10_class_read_order.sql` against the snapshot of the 762c62e8 build: 0 rows only
+  before and 0 only after in `int_text_class_read` (254,900 rows) and `int_class_corrected_page` (368), lists compared
+  sorted; 0 unsorted lists after. The before build also had 0 unsorted lists, so this pair of builds does not show the
+  order changing; the fix makes the order certain rather than lucky. All 199 tables of the warehouse are identical row for
+  row before and after the T12 build (`scripts/slice5/compare_snapshots.py`, every column), which also shows every finding
+  id and ledger id unchanged across two builds.
+- T8 review minor 1: `test_committed_decisions_are_kept_unchanged` fails when git does not run, skips only when no ref holds
+  the hash list, and checks HEAD and `dev` where it exists. The old test listed the committed decision files with a root
+  path from `warehouse/`, so its line check compared nothing; new test `test_the_committed_store_listing_sees_the_folder`.
+- T8 review minor 2: `record_decision.verify()` runs the contract's rules on every line (pytest
+  `test_verify_applies_the_contract_to_every_line`, with a false positive).
+- T8 review minor 5: the record script prints when the database it reads was last written (it cannot tell whether that
+  build matches the models).
+- T8 review minor 6: `validate()` refuses a field holding character 31 (pytest with a false positive).
+
+### What the totals slice does not show
+
+- That any row is right. A block that ties shows the printed rows add up to the printed total. Two errors that offset, a
+  row under the wrong heading inside a block, a right number with a wrong meaning: all tie.
+- Anything about the 1,578 blocks with no membership: most of Apollo 2023 to 2025 and of HPS's older filings is unchecked.
+- Which side is wrong when a block misses. A hint names a candidate row, not a cause; the 1 and 2 unit hints are at chance
+  level.
+- That the layout rules hold on future filings. The holdout tested them on older filings only, and the fallback of ruling
+  17 was decided after the holdout was seen.
+- That the agent is right on real findings. It was measured on planted errors only; its real proposals are leads.
+- That a finding id survives a real re-filed quarter (shown on invented rows only).
+- Anything about JV schedules (not checked), note-table totals (counted, not checked) or untagged totals (not seen).
+- That production is wrong or right beyond the 17 BCRED cash-convention blocks; the two AGENTS.md defects were not found
+  in the production build compared.
+- No page was read by a person beyond the T0 eye check.

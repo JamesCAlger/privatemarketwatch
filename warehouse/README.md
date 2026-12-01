@@ -795,6 +795,17 @@ through to the next), never the accession; the CI
 fixture compares the ids of two builds. Each status but aggregate has a ceiling. A total tagged on a position context is not
 seen here. Counts in the baseline, section T3.
 
+Task T4 lets total rows close sections in the heading model (no role, amount or correction changes). `int_page_heading_total`
+holds the printed total rows before corrections (the aggregate rows of `int_page_total_row`, from macro `page_total_row_core`)
+with a label key, the innermost kind and its member key; `int_page_heading_close` says how each closes (`close_by`, first that
+applies): `label_match` (the label less "total" equals an open heading above), `fund_total` (every level), `member_match`
+(the row's own member names an open heading), `kind_level` (the level the kind's headings hold in the schedule), else
+`close_unmatched` (closes nothing, counted). `int_position_heading` drops a heading from a position's path when a closing
+row of its level or higher lies between them. `int_page_heading` also takes a text row whose facts are all on aggregate
+contexts or nil, above a position, as a heading (`heading_with_facts`), and treats a page-top repeat as a new section when
+a total closed the earlier one (`page_top_repeat_closed`). Published issuer, instrument, category, lien, type and issuer
+kind moved on 0 positions. Counts and every moved column in the baseline, section T4.
+
 Task T5 decides which printed rows belong to each printed total's block (it sums nothing; T6 does). `int_block` has one row per
 printed total row of status aggregate whose aggregate is not a twin, with `membership_status` (`determined`, `line_item` for a
 printed line such as a cash bucket, `no_membership`) and what decided it; `int_block_member` lists the members (printed
@@ -807,6 +818,27 @@ that belongs to a block. A layout rule never changes an amount. Edit the rules i
 `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\layout_rules_to_wrappers.py --check` and without `--check`,
 `.\warehouse\load_readings.ps1`, a full build. Every rule names the fitted filings it was written from (`fitted_from`); the
 holdout acceptance run is `scripts/totals/q_t5_acceptance.sql`. Counts in the baseline, section T5.
+
+How to change a layout rule, step by step (from the repository root, no dbt running):
+1. Edit `warehouse/scripts/totals/layout_rules.json` (the generator input; never edit the `block_layout` entries of a wrapper
+   copy by hand). A rule is {cik, valid_from, valid_to, parameter}; `parameter.layout` is one of `unlabelled_open`,
+   `label_heading`, `affiliation_in_class`, `other_schedule`, `line_member`, and `parameter.fitted_from` lists the filings the
+   rule was written from. A new layout of an older period gets a new DATED rule (valid_from, valid_to), not an edit of the
+   open one.
+2. `warehouse\.venv\Scripts\python.exe warehouse\scripts\totals\layout_rules_to_wrappers.py --check` (writes nothing; exit 1
+   if anything would change), then the same without `--check` (rewrites the rule file in canonical LF form and the
+   `block_layout` entries of each wrapper copy, through the loader's own checks).
+3. `.\warehouse\load_readings.ps1` (reloads the wrapper copies; loader version 15 knows `block_layout`).
+4. A full build (`.\warehouse\dbt.ps1 build --threads 2`), then re-run `scripts/totals/q_t5_acceptance.sql` and the T6 counts.
+A layout rule decides which rows belong to a block. It never changes an amount, and nothing is corrected from a total.
+
+Holdout discipline. A rule is written from FITTED filings only (`scripts/totals/holdout_2026-11-30.csv`, role `fitted`; the
+two latest filings per fund at 2026-11-30). Filings of role `seen` (three 2026-03-31 filings the measuring run read) may
+not be used to write rules, and are reported apart. The acceptance run reads the holdout once, after the rules are
+committed; a rule is not edited after seeing the holdout. A layout the holdout shows undescribed gets a new dated rule
+version, and the filings it is written from lose their holdout role (record them in the holdout file in the same commit).
+`pytests/test_block_layout_rules.py` checks every `fitted_from` against the record; `tests/int_block_layout_rule_fitted.sql`
+checks each rule decides at least one block in its fitted filings.
 
 Task T6 sums the blocks. `int_block_check` has one row per `int_block` row: the printed total (`filed_value`), the members'
 fair value after corrections (`our_sum`, on the PRINTED basis: unpublished printed positions count, shown in
@@ -853,6 +885,37 @@ production rows printed inside the block's span that are no member, a status per
 (`pytests/test_text_models_no_production.py`). Nothing is written to production. Counts and the production-only misses in
 the baseline, section T11.
 
+Task T8 is the ledger (section "Ledger" below). Task T9 is the block agent: an LLM reads one block that does not tie and
+proposes a probable cause, the printed rows it relies on and a kind of fix; it changes no data. The chain (bundles, the
+paid run, the evaluation on seeded errors first, the recorder of proposals) is in section "Names", paragraph "Kind block";
+the run of 2026-12-01 is in the baseline, section "T9 part 2". Its proposals are NOT recorded in the ledger until the owner
+says so.
+
+Models by task (grain):
+
+| Task | Models (grain) |
+|---|---|
+| T1 | rule 10 in `int_role_structure` and `int_source_row` (per context); seed `aggregate_axis` (per axis) |
+| T2 | `int_aggregate` (per aggregate context) |
+| T3 | `int_page_total_row` (per printed total row), `int_page_total_row_finding` (per finding id) |
+| T4 | `int_page_heading_total` (per printed total row, before corrections), `int_page_heading_close` (per closing row); changes to `int_page_heading`, `int_position_heading` |
+| T5 | `int_block_layout_rule` (per layout rule), `int_block_open` (per block), `int_block_member` (per block and member), `int_block` (per printed total row of status aggregate, not a twin) |
+| T6 | `stg_totals_holdout` (per filing), `int_block_check` (per block), `int_block_finding` (per finding id) |
+| T7 | macro `block_check`; `stg_totals_seeded_error` (per case), `stg_totals_seeded_error_expected` (per case and block), `int_block_seeded_trial` (per case and block) |
+| T8 | `stg_ledger_decision_hash`, `stg_ledger_decision` (per decision), `ledger_finding` (per finding), `ledger_orphan_decision` (per decision), `ledger_state` (per finding) |
+| T9 | no model: scripts and the run folder `text_runs/2026-11-30_block_run1/` |
+| T10 | new columns in `fact_fund_period` (per fund and report date) |
+| T11 | `cmp_block` (per determined block) |
+
+Which side each totals model is on. Read side (before corrections): `int_aggregate`, `int_page_heading_total`,
+`int_page_heading_close`, and the T4 changes to `int_page_heading` and `int_position_heading`. Corrected side (they read
+`int_row_corrected`, `int_field_corrected` or `int_name_corrected_page_cell`): `int_page_total_row` and its findings,
+`int_block_open`, `int_block_member`, `int_block`, `int_block_check`, `int_block_finding`, `int_block_seeded_trial`, the
+T10 columns of `fact_fund_period`; `int_block_layout_rule` reads rule data only. The ledger reads the finding models of
+both sides. Comparison side: `cmp_block` only, the one totals model that reads production (through `cmp_row_set`); no
+model outside `cmp_` reads it (`test_cmp_block_is_read_by_no_other_model`). No pytest pins the read and corrected sides
+of the other totals models; this paragraph is the record.
+
 ## Ledger
 
 Task T8 of the totals slice built the warehouse's own findings ledger; its contract is `ledger/README.md`. `ledger_finding`
@@ -864,4 +927,12 @@ records each line's hash in `ledger/decision_hashes.txt`; the build fails on a l
 or a fix, check_repair_requested, fix_recorded, resolved when no longer produced with a known cause, not_produced when
 no cause is known). An agent may only propose, but `by` is self-declared (the harness must set it). The
 ledger does not drive sign-off and writes nothing to production; a recorded decision can be wrong. The store was empty at
-the end of T8.
+the end of T8 and is still empty at the end of the slice (T12): no decision has been recorded, the agent's proposals of
+T9 included.
+
+The contract (fields, kinds, states, carry-forward, who may record what, how to record) is `ledger/README.md`; read it
+before recording anything. In short: record only with `ledger/record_decision.py` (it copies `seen` from the last build
+and prints when that build was written); `verify` checks the hash list and every line against the contract; a changed
+mind is a new decision. Findings: `ledger_finding`; states: `ledger_state`; decisions whose finding is gone:
+`ledger_orphan_decision`. A text finding's `seen` holds its position count, so a disposition reopens when a quarter adds
+a position to the group (controller ruling 21; an owner question).
