@@ -17,6 +17,7 @@
   {'check': 'int_text_class_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
   {'check': 'int_text_class_constraint_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
   {'check': 'int_text_rate_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
+  {'check': 'int_row_coverage_finding', 'report_date': 'report_date', 'summary': "finding_kind || ': ' || cast(rows as varchar) || ' published rows in no block | fair value ' || cast(cast(fair_value as double) as varchar)", 'seen_num': ['rows', 'fair_value'], 'seen_text': []},
 ]) }}
 {% endmacro %}
 

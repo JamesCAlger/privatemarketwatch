@@ -255,9 +255,11 @@ def main(argv=None):
     total_row_first = _finding_ids(work / "ci.duckdb", "int_page_total_row_finding")
     # totals slice T6: and the block finding ids (block_not_tied, block_empty, layout_not_described)
     block_first = _finding_ids(work / "ci.duckdb", "int_block_finding")
+    # row coverage (2026-12-01): and the row coverage finding ids (the fixture has three: funds 1, 2 and 3 at 2026-03-31)
+    coverage_first = _finding_ids(work / "ci.duckdb", "int_row_coverage_finding")
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
-          "+int_page_total_row_finding", "+int_block_finding", "--exclude",
+          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -284,6 +286,11 @@ def main(argv=None):
         print(f"== block finding ids differ across two builds: first {block_first}, second {block_second}", flush=True)
         sys.exit(1)
     print(f"== block finding ids identical across two builds: {len(block_first)} ids", flush=True)
+    coverage_second = _finding_ids(second / "ci.duckdb", "int_row_coverage_finding")
+    if not coverage_first or coverage_first != coverage_second:
+        print(f"== row coverage finding ids differ across two builds: first {coverage_first}, second {coverage_second}", flush=True)
+        sys.exit(1)
+    print(f"== row coverage finding ids identical across two builds: {len(coverage_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

@@ -20,7 +20,12 @@ with expected as (
         ('int_text_class_constraint_finding:266688971587ebe8', 'open', null),
         ('int_text_class_constraint_finding:d1c4f2e558b710e0', 'open', null),
         ('int_text_class_finding:03d3dcb163998a88', 'open', null),
-        ('int_text_name_finding:13ce81c19e2551b3', 'open', null)
+        ('int_text_name_finding:13ce81c19e2551b3', 'open', null),
+        -- Row coverage (2026-12-01): fund 1's rows 40 to 42 are printed after its Total investments row (in no block);
+        -- funds 2 and 3 print no total row, so none of their positions is in a block
+        ('int_row_coverage_finding:651047cc29c72ab2', 'open', null),
+        ('int_row_coverage_finding:8e65acfeac802f3a', 'open', null),
+        ('int_row_coverage_finding:a04a094a73634351', 'open', null)
     ) as t(finding_id, state, resolved_reason)
 )
 

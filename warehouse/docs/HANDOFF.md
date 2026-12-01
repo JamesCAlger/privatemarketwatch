@@ -2044,6 +2044,15 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
   - The macro fix of ruling 22 moved two Apollo numbers (2023-03-31, 2023-06-30 `difference_to_filed_on_basis`) inside
     tolerance, not only labels.
 
+### Row coverage (2026-12-01, branch `warehouse-row-coverage`)
+
+Published positions in no determined block are now a finding per fund and date (`int_row_coverage_finding`, in the
+ledger), and `fact_fund_period` carries coverage shares. On dev: Apollo 15 dates, Blue Owl 2, Ares 2, BCRED 1; most clear
+when the read-layer defects branch (PR 27) merges: rebase this branch then and lower `row_coverage_findings_max`. Blue
+Owl's two dates stay: the commitment rows after the swaps table are published, as production does, and the filed total
+includes them; the fix is a dated layout rule adding them to the fund-total block (later, with remediation). Counts:
+`docs/baseline_totals_2026-11-30.md`, section "Row coverage".
+
 ### Next
 
 1. A written procedure to onboard a new fund (wrapper copy, layout rules from two fitted filings, holdout record,

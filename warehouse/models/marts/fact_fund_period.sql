@@ -87,7 +87,28 @@ based as (
 --                             schedule equals the filed total), unresolved_total_row (one does, but its context is no
 --                             block), candidates_differ; and rows_without_value when a published position has no counted
 --                             fair value (the sum is then short). Null when nothing is null.
+-- Row coverage (2026-12-01), from int_row_coverage (this layer's published positions after corrections, all on the
+-- with_cash set whatever the basis), shares of the absolute fair value so negative rows (unfunded commitments) do not
+-- offset others; null when no published position carries a counted value:
+--   coverage_share_in_tied_block  in at least one block that ties
+--   coverage_share_total_only     covered by a total-level block only (the fund or schedule total)
+--   coverage_share_no_block       in no determined block (each such fund and date is an int_row_coverage_finding)
+--   coverage_rows_no_block        rows in no determined block (with or without a counted value)
 -- A tie of sums is consistency, not correctness.
+coverage as (
+    select
+        cik,
+        report_date,
+        coalesce(sum(abs(fair_value)) filter (where in_tied_block), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_in_tied_block,
+        coalesce(sum(abs(fair_value)) filter (where coverage = 'total_only'), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_total_only,
+        coalesce(sum(abs(fair_value)) filter (where coverage = 'no_block'), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_no_block,
+        count(*) filter (where coverage = 'no_block')                                                 as coverage_rows_no_block
+    from {{ ref('int_row_coverage') }}
+    group by 1, 2
+),
 layer as (
     select * from ({{ fund_period_sum_rows(corrected=true) }}) fund_period_sums
 ),
@@ -137,12 +158,17 @@ reconciled as (
         bc.blocks_line_item,
         case when ft.statuses = 1 then ft.status end                         as fund_total_block_status,
         ft.statuses                                                          as fund_total_block_statuses,
-        pt.cik is not null                                                   as has_printed_fund_total
+        pt.cik is not null                                                   as has_printed_fund_total,
+        cv.coverage_share_in_tied_block,
+        cv.coverage_share_total_only,
+        cv.coverage_share_no_block,
+        cv.coverage_rows_no_block
     from based b
     left join layer l on l.cik = b.cik and l.report_date = b.report_date
     left join block_counts bc on bc.cik = b.cik and bc.report_date = b.report_date
     left join fund_total_block ft on ft.cik = b.cik and ft.report_date = b.report_date
     left join printed_total pt on pt.cik = b.cik and pt.report_date = b.report_date
+    left join coverage cv on cv.cik = b.cik and cv.report_date = b.report_date
 )
 select
     cik,
@@ -186,5 +212,9 @@ select
                   and has_printed_fund_total then 'unresolved_total_row' end,
         case when fund_total_block_statuses > 1 then 'candidates_differ' end,
         case when fair_value_not_normalised > 0 then 'rows_without_value' end
-    ), '')                                                                   as reconciliation_note
+    ), '')                                                                   as reconciliation_note,
+    coverage_share_in_tied_block,
+    coverage_share_total_only,
+    coverage_share_no_block,
+    coverage_rows_no_block
 from reconciled

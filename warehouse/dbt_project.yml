@@ -322,6 +322,15 @@ vars:
   #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
   #   file does not hold. A missing key is 0.
   fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
+  # Row coverage (2026-12-01): row_coverage_findings_max (tests/baseline_int_row_coverage_finding.sql):
+  #   rows_not_in_block findings (fund and report dates with a published position in no determined block) per fund,
+  #   measured 2026-12-01 on dev (before the read-layer defects branch) with scripts/totals/q_rc_1_findings.sql. Apollo 15 (904 rows:
+  #   the 2023-03-31 to 2025-03-31 subtotals with no term fact, and one or two rows a date after); Blue Owl 2 (462 unfunded
+  #   commitment rows printed after the swaps table, 2024-12-31 and 2025-03-31); Ares 2 (2023-03-31 one position of 1 unit
+  #   printed below the total; 2023-09-30 six rows); BCRED 1 (2025-09-30, a money-market row of a JV schedule). The
+  #   read-layer defects branch clears BCRED's, Ares 2023-09-30 and most of Apollo's: lower these when it is merged.
+  #   A missing key is 0.
+  row_coverage_findings_max: {'0001287750': 2, '0001803498': 1, '0001812554': 2, '0001837532': 15}
   # Totals slice T11 (2026-12-01), measured with scripts/totals/q_t11_5_ceiling.sql:
   # cmp_block_production_only_miss_max (tests/baseline_cmp_block_production_only_miss.sql): blocks where production does not
   #   tie and this layer does, per fund and computed cause. BCRED 17: 16 no_production_row|convention (cash and money-market

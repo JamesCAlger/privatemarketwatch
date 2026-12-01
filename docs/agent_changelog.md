@@ -16134,3 +16134,12 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; `warehouse/pytests` 569 passed. Not run: CI fixture, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download.
 - Limits: a tie is consistency, not correctness. A member worth 0 cannot be checked. Three "(note 7)" commitments lines on 2025-06-30 and 2025-09-30 still have no membership. No page was read by a person.
 - Added the same day (owner request): the three "(note 7)" commitments lines of 2025-06-30 and 2025-09-30 now have members and tie (-10,298; -12,141; -7 thousand). Two more dated rules and one widened (32 rules, Blue Owl 15); filings 0001812554-25-000052 and 0001812554-25-000081 also move from `holdout` to `fitted`. Eight existing blocks changed in all, none outside Blue Owl. Blue Owl ceilings now `block_no_membership_max` 3, `block_not_tied_max` 4, `block_layout_findings_max` 1. Second full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`. This supersedes "still have no membership" in the Limits line above.
+
+## 2026-12-01 - warehouse/: row-coverage finding
+
+- Where: branch `warehouse-row-coverage` off `dev` (before PR 27), local commit, not pushed.
+- Code: new `int_row_coverage` (each published position: below_total, total_only or no_block by its determined blocks) and `int_row_coverage_finding` (one `rows_not_in_block` finding per fund and date, id md5 of fund and date; listed in the ledger). `fact_fund_period` gains `coverage_share_in_tied_block`, `coverage_share_total_only`, `coverage_share_no_block`, `coverage_rows_no_block`. Ceiling `row_coverage_findings_max`; CI fixture expects three new open findings and compares their ids across two builds.
+- Counts (dev): findings Apollo 15 (904 rows), Blue Owl 2 (462 commitment rows), Ares 2 (7), BCRED 1 (1), HPS 0. PR 27 clears BCRED's, Ares 2023-09-30 and most of Apollo's.
+- Results: full build `PASS=1892 WARN=146 ERROR=0 TOTAL=2038`; CI fixture `PASS=1411 WARN=6 ERROR=0 TOTAL=1417`, ids identical across two builds (incl. 3 row coverage ids); `warehouse/pytests` 568 passed.
+- Not run: production's test suite, `diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed).
+- Limits: a row in a tied block is consistency, not correctness.

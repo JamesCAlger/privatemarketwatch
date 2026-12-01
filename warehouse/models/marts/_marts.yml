@@ -224,3 +224,13 @@ models:
                 values: [agree, disagree]
       - name: reconciliation_note
         description: Why a reconciliation column is null ('; '-separated reasons); null when none is.
+      # Row coverage (2026-12-01), from int_row_coverage: shares of this layer's published positions' absolute fair value.
+      # Null when no published position carries a counted value. In a tied block is consistency, not correctness.
+      - name: coverage_share_in_tied_block
+        description: Share of published absolute fair value in at least one block that ties.
+      - name: coverage_share_total_only
+        description: Share covered by total-level blocks only (the fund or a schedule total).
+      - name: coverage_share_no_block
+        description: Share in no determined block; each fund and date with such rows is an int_row_coverage_finding.
+      - name: coverage_rows_no_block
+        description: Published rows in no determined block.
