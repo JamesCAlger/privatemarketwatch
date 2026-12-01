@@ -16,7 +16,8 @@ models:
       tests/cmp_block_one_row_per_block.sql (error), tests/baseline_cmp_block_production_only_miss.sql (warn, ceilings).
     columns:
       - name: block_id
-        data_tests: [not_null, unique]
+        # unique dropped in the T12 sweep: tests/cmp_block_one_row_per_block.sql already fails on a block_id seen twice
+        data_tests: [not_null]
       - name: our_status
         data_tests:
           - not_null

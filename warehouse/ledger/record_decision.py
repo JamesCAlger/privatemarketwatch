@@ -10,12 +10,14 @@ Usage (from the repository root; no dbt may be running, the script opens the dat
       --reason "<why>"
   ... record --finding-id <id> --kind fix_recorded --fix-ref <commit or rule id> --by owner --reason "<what was fixed>"
   ... record --finding-id <id> --kind check_repair_request --by owner --reason "<how the check misfires>"
-  ... verify          (checks the store against its hash list; writes nothing; exit 1 on a problem)
+  ... verify          (checks the store against its hash list and every line against the contract; writes nothing;
+                       exit 1 on a problem)
 
 Options of record: --at YYYY-MM-DD (default today), --dry-run (validate and print the line, write nothing),
 --db (default warehouse/target/warehouse.duckdb, the last build), --store and --hashes (default the real store).
 
-What it does: reads the finding from table main.ledger_finding of the last build (it must exist there), copies its
+What it does: prints when the database it reads was last written (a stale build gives stale numbers; the script cannot
+tell whether the build matches the models), reads the finding from table main.ledger_finding of the last build (it must exist there), copies its
 check, cik and seen into the decision (seen is never typed by hand), validates the decision against the contract
 (kinds and classes from seeds ledger_decision_kind.csv and ledger_disposition_class.csv), verifies the whole store
 first (a store that fails verification is never appended to), then appends one JSON line to
@@ -120,6 +122,9 @@ def validate(decision: dict, kind_list: list[str], class_list: list[str]) -> lis
         value = decision.get(field)
         if value is not None and not isinstance(value, str):
             errs.append(field + " must be text")
+        # totals T12 (T8 review minor 6): the hash joins the fields with chr(31); a field holding it could move a boundary
+        if isinstance(value, str) and "\x1f" in value:
+            errs.append(field + " must not contain the unit separator (chr 31)")
     return errs
 
 
@@ -140,16 +145,21 @@ def read_store(store: Path = STORE, hashes: Path = HASHES) -> tuple[list[dict], 
     return lines, recorded
 
 
-def verify(store: Path = STORE, hashes: Path = HASHES) -> list[str]:
-    """The append-only checks (the same as tests/ledger_decision_hash_recorded.sql). An empty list means intact."""
+def verify(store: Path = STORE, hashes: Path = HASHES, seeds: Path = SEEDS) -> list[str]:
+    """The append-only checks (the same as tests/ledger_decision_hash_recorded.sql), and the contract's rules on every
+    line (validate(); totals T12, T8 review minor 2: a hand-written agent disposition with a correct hash is caught here,
+    not only by the dbt test). An empty list means intact."""
     lines, recorded = read_store(store, hashes)
     problems = []
     seen_ids = set()
     recorded_set = set(recorded)
+    kind_list, class_list = kinds(seeds), classes(seeds)
     for entry in lines:
         where = entry.pop("_where")
         if set(entry) != LINE_KEYS:
             problems.append("%s: keys are not the contract's" % where)
+        for err in validate(entry, kind_list, class_list):
+            problems.append("%s: %s" % (where, err))
         did = entry.get("decision_id")
         if did != content_hash(entry):
             problems.append("%s: content does not match its hash (edited in place)" % where)
@@ -255,6 +265,10 @@ def main(argv=None) -> int:
         print("store %s: %d lines, %d recorded hashes, %d problems" % (args.store, len(lines), len(recorded), len(problems)))
         return 1 if problems else 0
 
+    # totals T12 (T8 review minor 5): seen is copied from this database; a stale build gives stale numbers. Say how old it is.
+    if args.db.exists():
+        print("build read: %s, last written %s" % (args.db, dt.datetime.fromtimestamp(args.db.stat().st_mtime)
+                                                  .isoformat(sep=" ", timespec="seconds")))
     try:
         decision = build(args.finding_id, args.kind, args.by, args.reason, finding_from_db(args.finding_id, args.db),
                          cls=args.cls, evidence=args.evidence, fix_ref=args.fix_ref, at=args.at)

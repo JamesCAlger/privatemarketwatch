@@ -115,6 +115,14 @@ def test_by_at_fix_ref_and_prefix():
     assert any("seen is missing" in e for e in errors(seen=None))
 
 
+def test_the_unit_separator_is_refused_in_any_field():
+    """totals T12 (T8 review minor 6): the hash joins fields with chr(31); a field holding it is refused. FALSE POSITIVE:
+    other control-free punctuation passes."""
+    assert any("unit separator" in e for e in errors(reason="a\x1fb"))
+    assert any("unit separator" in e for e in errors(kind="disposition", by="owner", evidence="p\x1f1", **{"class": "as_filed"}))
+    assert errors(reason="a | b ; c") == []
+
+
 def test_build_refuses_a_finding_the_last_build_did_not_produce():
     with pytest.raises(ValueError, match="not in the last build"):
         rd.build("int_block_finding:zzz", "proposal", "agent:r", "x", None)
@@ -196,6 +204,23 @@ def test_an_extra_key_is_found(store):
     assert any("keys are not" in p for p in rd.verify(folder, hashes))
 
 
+def test_verify_applies_the_contract_to_every_line(store):
+    """totals T12 (T8 review minor 2): a line written by hand with its hash recorded, so that the append-only checks pass,
+    is still caught when it breaks the contract (an agent recording a disposition). FALSE POSITIVE: a valid line written
+    the same way passes verify."""
+    folder, hashes = store
+    folder.mkdir(parents=True)
+    good = rd.line_text(decision())
+    bad = rd.line_text(decision(kind="disposition", evidence="p1", reason="by hand", **{"class": "as_filed"}))
+    (folder / "2026-11.jsonl").write_text(good + "\n", encoding="utf-8")
+    hashes.write_text(json.loads(good)["decision_id"] + "\n", encoding="utf-8")
+    assert rd.verify(folder, hashes) == []
+    (folder / "2026-11.jsonl").write_text(good + "\n" + bad + "\n", encoding="utf-8")
+    hashes.write_text(json.loads(good)["decision_id"] + "\n" + json.loads(bad)["decision_id"] + "\n", encoding="utf-8")
+    problems = rd.verify(folder, hashes)
+    assert problems == ["2026-11.jsonl:2: an agent may only record a proposal"]
+
+
 def test_a_held_lock_refuses_a_second_writer(store):
     folder, hashes = store
     hashes.parent.mkdir(parents=True, exist_ok=True)
@@ -218,13 +243,15 @@ def make_db(path):
         con.close()
 
 
-def test_command_line_records_with_seen_from_the_build(tmp_path):
+def test_command_line_records_with_seen_from_the_build(tmp_path, capsys):
     db = tmp_path / "w.duckdb"
     make_db(db)
     folder, hashes = tmp_path / "d", tmp_path / "h.txt"
     common = ["--db", str(db), "--store", str(folder), "--hashes", str(hashes)]
     assert rd.main(["record", "--finding-id", "int_block_finding:abc", "--kind", "disposition", "--class", "as_filed",
                     "--by", "owner", "--evidence", "page 3", "--reason", "filer's sum", "--at", "2026-11-30", *common]) == 0
+    # totals T12 (T8 review minor 5): the script says when the database it copied seen from was last written
+    assert "build read: " + str(db) + ", last written " in capsys.readouterr().out
     entry = json.loads((folder / "2026-11.jsonl").read_text(encoding="utf-8"))
     assert entry["seen"] == SEEN and entry["check"] == "int_block_finding" and entry["cik"] == "0000000001"
     # an unknown finding id and a dry run write nothing more
@@ -254,24 +281,61 @@ def _git(*args):
     return subprocess.run(["git", *args], cwd=WAREHOUSE, capture_output=True, text=True, encoding="utf-8")
 
 
+HASH_LIST_PATH = "warehouse/ledger/decision_hashes.txt"
+
+
+def _ls_tree(ref, path_from_warehouse):
+    """Repository-root paths under a path given from warehouse/ (git runs in warehouse/, where ls-tree reads paths
+    relative to it; --full-name prints them from the root, as git show needs)."""
+    return _git("ls-tree", "--full-name", "--name-only", ref, path_from_warehouse)
+
+
+def _refs_holding_the_store():
+    """The refs to compare with: HEAD, and dev where that branch exists here (a CI checkout has no dev). git must work:
+    a failing git is an error, not a skip (totals T12, T8 review minor 1). A ref without the hash list is left out."""
+    head = _git("rev-parse", "--verify", "HEAD")
+    assert head.returncode == 0, "git does not work here: " + head.stderr.strip()
+    refs = []
+    for ref in ("HEAD", "dev"):
+        if _git("rev-parse", "--verify", "--quiet", ref + "^{commit}").returncode != 0:
+            continue
+        listed = _ls_tree(ref, "ledger/decision_hashes.txt")
+        assert listed.returncode == 0, listed.stderr.strip()
+        if listed.stdout.strip():
+            refs.append(ref)
+    return refs
+
+
+def test_the_committed_store_listing_sees_the_folder():
+    """totals T12: before this fix the listing ran from warehouse/ with a root path and saw nothing, so the line check
+    above compared nothing and passed. The committed decisions folder (it holds .gitkeep) must be listed."""
+    listed = _ls_tree("HEAD", "ledger/decisions/")
+    assert listed.returncode == 0 and "warehouse/ledger/decisions/.gitkeep" in listed.stdout.split()
+
+
 def test_committed_decisions_are_kept_unchanged():
-    """Append-only against the last commit: the committed hash list is a prefix of today's, and every committed decision
-    line is still present, byte for byte apart from the line ending."""
-    shown = _git("show", "HEAD:warehouse/ledger/decision_hashes.txt")
-    if shown.returncode != 0:
+    """Append-only against the last commit and against dev: each ref's committed hash list is a prefix of today's, and
+    every decision line committed there is still present, byte for byte apart from the line ending. Skips only when no
+    ref holds the hash list yet."""
+    refs = _refs_holding_the_store()
+    if not refs:
         pytest.skip("the hash list is not committed yet")
-    committed = [h for h in shown.stdout.splitlines() if h.strip()]
     _, today = rd.read_store()
-    assert today[:len(committed)] == committed
-    listed = _git("ls-tree", "--name-only", "HEAD", "warehouse/ledger/decisions/")
     now = set()
     for path in (WAREHOUSE / "ledger" / "decisions").glob("*.jsonl"):
         now |= {line.rstrip("\r") for line in path.read_text(encoding="utf-8").splitlines() if line.strip()}
-    for name in listed.stdout.split():
-        if name.endswith(".jsonl"):
-            for line in _git("show", "HEAD:" + name).stdout.splitlines():
-                if line.strip():
-                    assert line.rstrip("\r") in now
+    for ref in refs:
+        shown = _git("show", ref + ":" + HASH_LIST_PATH)
+        assert shown.returncode == 0, shown.stderr.strip()
+        committed = [h for h in shown.stdout.splitlines() if h.strip()]
+        assert today[:len(committed)] == committed, ref
+        listed = _ls_tree(ref, "ledger/decisions/")
+        assert listed.returncode == 0, listed.stderr.strip()
+        for name in listed.stdout.split():
+            if name.endswith(".jsonl"):
+                for line in _git("show", ref + ":" + name).stdout.splitlines():
+                    if line.strip():
+                        assert line.rstrip("\r") in now, (ref, name)
 
 
 ALLOWED_WRITERS = {WAREHOUSE / "ledger" / "record_decision.py", FIXTURE_LEDGER / "make_fixture_store.py",

@@ -109,7 +109,11 @@ Only through the record script, from the repository root, with no dbt running (i
 
 `--dry-run` validates and prints the line without writing. The script refuses a finding id the last build did not
 produce, a kind or class outside the lists, a disposition without evidence, an agent recording anything but a proposal,
-the same decision twice, and any append to a store that fails verification. Then `.\warehouse\dbt.ps1 build --select
+a field holding the unit separator (character 31), the same decision twice, and any append to a store that fails
+verification. `verify` checks the hash list and also runs the contract's rules on every line (a hand-written agent
+disposition with a correct hash fails it). The script prints when the database it reads was last written: `seen` comes
+from that build, and a stale build gives stale numbers (the script cannot tell whether the build matches the models).
+Then `.\warehouse\dbt.ps1 build --select
 path:models/ledger+` (or a full build) shows the new state.
 
 **How an agent submits a proposal (T9).** The agent reads a finding (`ledger_finding`, and the finding model's own row
@@ -124,8 +128,9 @@ The store is never edited. A changed mind is a new decision (the latest deciding
 build (`tests/ledger_decision_hash_recorded.sql`, error): a line whose hash is not recorded (added by hand), a recorded
 hash with no line (deleted), a line whose content no longer matches its hash (edited in place); also a hash recorded
 twice. `tests/ledger_decision_fields_valid.sql` fails on a line with keys other than the contract's. The pytest
-`test_committed_decisions_are_kept_unchanged` checks the store against the last commit: the committed hash list is a
-prefix of today's and every committed line is still there.
+`test_committed_decisions_are_kept_unchanged` checks the store against the last commit and against `dev` where that
+branch exists: each committed hash list is a prefix of today's and every committed line is still there. It skips only
+when no such ref holds the hash list; a git that does not run fails it.
 
 ## States (`ledger_state`)
 
