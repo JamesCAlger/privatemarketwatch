@@ -39,7 +39,7 @@ with expected_outcome as (
         , ('row_corrections', 'c-3', 'cost', 'no_op', 'equal_to_normalised', null, '990.0')
         , ('row_corrections_by_context', 'c-99', 'cost', 'rejected', 'target_not_found', null, null)
         , ('row_corrections', '', 'cost', 'rejected', 'target_not_found', null, null)
-        , ('agent_b2_corrections', '', 'interest_rate_cash', 'rejected', 'target_not_found', null, null)
+        , ('agent_b2_corrections', '', 'interest_rate', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'interest_rate_kind', 'rejected', 'target_not_found', null, null)
         , ('agent_b2_corrections', '', 'pik_rate', 'rejected', 'target_not_found', null, null)
         -- text slice L task L10: c-4's issuer correction is reproduced by the read (the page prints Beta LLC and the fund's page rule

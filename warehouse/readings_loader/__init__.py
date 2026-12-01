@@ -55,7 +55,9 @@ import hashlib
 # parameter is an object with a `layout` (unlabelled_open, label_heading, affiliation_in_class, other_schedule,
 # line_member), the fitted filings it was written from (`fitted_from`) and the layout's own keys; stored as canonical
 # JSON. Rows and ids of every existing rule are unchanged.
-LOADER_VERSION = "15"
+# 16: PR #22 review fix. B2 cash replacement is an interest_rate input correction with kind cash, not an independent
+# interest_rate_cash observation. Reload readings: the affected correction's field and content-derived id change.
+LOADER_VERSION = "16"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",
