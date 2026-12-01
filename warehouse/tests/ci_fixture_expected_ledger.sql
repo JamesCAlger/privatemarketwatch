@@ -6,17 +6,17 @@
 {{ config(enabled=var('ci_fixture', false)) }}
 with expected as (
     select * from (values
-        ('int_page_total_row_finding:9783cca7a69afea0', 'proposed', null),
+        ('int_page_total_row_finding:8275739da37944c6', 'proposed', null),
         ('int_block_finding:bfbca6f1a2111050', 'disposed', null),
         ('int_text_name_finding:e2467212c2ac6876', 'reopened', null),
         ('int_text_class_finding:aa34e61e66b4b82c', 'check_repair_requested', null),
-        ('int_page_total_row_finding:b34da30c0db346bd', 'fix_recorded', null),
+        ('int_page_total_row_finding:94aa512dc872b6ef', 'fix_recorded', null),
         ('int_block_finding:0000000000000000', 'resolved', 'fixed'),
         ('int_page_total_row_finding:00000000000000aa', 'resolved', 'id_changed'),
         ('int_block_finding:2c30b3b5ad0e0dad', 'open', null),
         ('int_block_finding:ae98c8e0ceb1930f', 'open', null),
-        ('int_page_total_row_finding:cee66e4def72e848', 'open', null),
-        ('int_page_total_row_finding:f4ca10b606bfd192', 'open', null),
+        ('int_page_total_row_finding:688015ba48101bf9', 'open', null),
+        ('int_page_total_row_finding:76faec11d815283c', 'open', null),
         ('int_text_class_constraint_finding:266688971587ebe8', 'open', null),
         ('int_text_class_constraint_finding:d1c4f2e558b710e0', 'open', null),
         ('int_text_class_finding:03d3dcb163998a88', 'open', null),
@@ -34,7 +34,7 @@ from expected e
 full outer join actual a on a.finding_id = e.finding_id
 where e.state is distinct from a.state or e.resolved_reason is distinct from a.resolved_reason
 union all
-select o.finding_id, 'candidate int_page_total_row_finding:f4ca10b606bfd192', array_to_string(o.candidate_finding_ids, ','), null, null
+select o.finding_id, 'candidate int_page_total_row_finding:76faec11d815283c', array_to_string(o.candidate_finding_ids, ','), null, null
 from {{ ref('ledger_orphan_decision') }} o
 where o.reason_gone = 'id_changed'
-  and o.candidate_finding_ids is distinct from ['int_page_total_row_finding:f4ca10b606bfd192']
+  and o.candidate_finding_ids is distinct from ['int_page_total_row_finding:76faec11d815283c']

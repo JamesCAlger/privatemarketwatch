@@ -5,6 +5,10 @@
 -- 0). Measured 2026-12-01 with scripts/totals/q_t10_0_dates.sql: 2026-09-30 of three funds. Their blocks are in
 -- int_block_check and cmp_block (not_comparable) but not published in the mart. Severity warn while any row remains;
 -- over_ceiling marks a fund above its measured ceiling.
+-- Final fix wave (ruling 26, 2026-12-01): a row only ABOVE the ceiling (having), the pattern of
+-- tests/int_text_class_held_fund_ceiling.sql, so a WARN means a rise. Before, every fund with any such block was a row
+-- and the build warned all the time (over_ceiling was only a column). The text above saying "warn while any row
+-- remains" describes the test before this change.
 {{ config(severity='warn', warn_if='>0') }}
 with ceiling as (
     select * from (values ('-', 0)
@@ -23,3 +27,4 @@ select o.cik, count(*) as fund_dates, list(o.report_date order by o.report_date)
 from outside o
 left join ceiling ce on ce.cik = o.cik
 group by o.cik
+having count(*) > coalesce(any_value(ce.ceiling), 0)

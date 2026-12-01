@@ -10,6 +10,14 @@ Each decision goes through the record script's own validation and append (the fi
 store is verified before every append). A proposal decides nothing and changes no data. A line already recorded by this run (same finding
 id, by, reason and evidence) is skipped, so a second invocation does not record it again under a new date.
 
+Final fix wave (2026-12-01):
+- review minor 6: a line is refused when its difference (the number the agent saw, from the bundle via block_proposals.tsv)
+  is not the finding's difference in the last build's seen; the bundle may have been exported from an older build.
+- ruling 24: a line whose agreed cause is `rounding` and whose bundle (<run folder>/bundles/real/<unit key>.json) shows a
+  member row compacted (no cells) is HELD, not recorded: on that bundle shape the agent read 0 of 4 planted small value
+  changes correctly, so its `rounding` is unconfirmed. A re-run with full rows (a new run folder) is recorded normally. A
+  line with no bundle file is refused.
+
 Not run in task T9 part 1: the controller runs it after the paid run and after the owner has seen the evaluation.
 
 Usage (from the repository root; no dbt may be running; opens the last build read-only):
@@ -18,7 +26,9 @@ ASCII output.
 """
 import argparse
 import csv
+import json
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 WAREHOUSE = Path(__file__).resolve().parent.parent.parent
@@ -28,6 +38,28 @@ from ledger import record_decision as rd  # noqa: E402
 KIND = "proposal"
 # a proposal may carry the class it proposes (ledger/README.md); only disposition_as_filed maps to one of the three classes
 CLASS_OF_FIX = {"disposition_as_filed": "as_filed"}
+# agreed causes held when the bundle compacted a member row (ruling 24, 2026-12-01)
+HELD_ON_COMPACT = {"rounding"}
+
+
+def compact_member_rows(run, unit_key):
+    """Member rows of a real bundle shown without cells (compacted). Refuses when the bundle file is missing."""
+    path = Path(run) / "bundles" / "real" / (unit_key + ".json")
+    if not path.exists():
+        raise ValueError("refused: no bundle file %s" % path.name)
+    rows = json.loads(path.read_text(encoding="utf-8")).get("rows", [])
+    return sum(1 for r in rows if r.get("k") == "member" and "cells" not in r)
+
+
+def check_difference(row, finding):
+    """Refuses a line whose difference (what the agent saw) is not the finding's difference in the last build."""
+    try:
+        seen = Decimal(json.loads(finding["seen"])["difference"])
+        shown = Decimal(row["difference"])
+    except (KeyError, TypeError, ValueError, InvalidOperation):
+        raise ValueError("refused: the difference of %s cannot be compared with the finding's seen" % row.get("finding_id"))
+    if seen != shown:
+        raise ValueError("refused: the bundle's difference %s is not the finding's difference today %s" % (shown, seen))
 
 
 def read_proposals(run):
@@ -45,6 +77,8 @@ def make_decision(row, run_id, finding, kind=KIND, at=None):
         raise ValueError("refused: this script records only proposals, not %s" % kind)
     if row.get("agree") != "yes" or not row.get("cause") or not row.get("fix_kind"):
         raise ValueError("refused: fwd and rev do not agree on %s" % row.get("finding_id"))
+    if finding is not None:
+        check_difference(row, finding)
     reason = "probable cause: %s; proposed kind of fix: %s; confidence %s; %s" % (
         row["cause"], row["fix_kind"], row["confidence"], row.get("fwd_reason") or "")
     evidence = "printed rows %s of block bundle %s (run %s, orders fwd and rev agree)" % (
@@ -62,13 +96,17 @@ def already_recorded(decision, store, hashes):
 def record(run, store, hashes, lookup, dry_run=False, at=None):
     """Record the agreeing proposals of a run folder. lookup(finding_id) gives the finding (check, cik, seen) or None. Returns counts."""
     run_id = run_id_of(run)
-    counts = {"lines": 0, "not_agreeing": 0, "recorded": 0, "already": 0, "refused": 0}
+    counts = {"lines": 0, "not_agreeing": 0, "held_compact": 0, "recorded": 0, "already": 0, "refused": 0}
     for row in read_proposals(run):
         counts["lines"] += 1
         if row.get("agree") != "yes":
             counts["not_agreeing"] += 1
             continue
         try:
+            if row.get("cause") in HELD_ON_COMPACT and compact_member_rows(run, row["unit_key"]) > 0:
+                counts["held_compact"] += 1
+                print("HELD %s: cause %s on a bundle with compacted member rows" % (row.get("finding_id"), row.get("cause")))
+                continue
             decision = make_decision(row, run_id, lookup(row["finding_id"]), at=at)
             if already_recorded(decision, store, hashes):
                 counts["already"] += 1
@@ -95,7 +133,7 @@ def main(argv=None):
     ap.add_argument("--at")
     args = ap.parse_args(argv)
     counts = record(args.run_folder, rd.STORE, rd.HASHES, lambda fid: rd.finding_from_db(fid, rd.DB), args.dry_run, args.at)
-    print("lines %(lines)d, orders disagree %(not_agreeing)d, recorded %(recorded)d, already recorded %(already)d, "
+    print("lines %(lines)d, orders disagree %(not_agreeing)d, held (rounding on a compact bundle) %(held_compact)d, recorded %(recorded)d, already recorded %(already)d, "
           "refused %(refused)d" % counts + (" (dry run: nothing written)" if args.dry_run else ""))
     return 1 if counts["refused"] else 0
 

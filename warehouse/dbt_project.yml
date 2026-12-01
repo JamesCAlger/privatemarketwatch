@@ -280,6 +280,10 @@ vars:
   block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 7, '0001837532': 869, '0001838126': 677}
   # Totals slice T6 (2026-11-30), measured on the full build with scripts/totals/q_t6_4_status.sql and q_t6_10_findings.sql;
   # tolerance 0 printing units, printed basis. Both tests warn while any row remains; over_ceiling marks a rise.
+  # Final fix wave (ruling 26, 2026-12-01): the six per-fund block tests of the totals slice (no_membership, not_tied,
+  #   layout findings, fund agreement, blocks outside the mart, production-only misses) now return a row only ABOVE the
+  #   ceiling, like tests/int_text_class_held_fund_ceiling.sql, so a WARN means a rise. Before, they warned while any row
+  #   remained (the text above and below says so).
   # block_not_tied_max (tests/baseline_int_block_not_tied.sql): blocks of status not_tied per fund, each one a finding.
   #   Ares 7 (6 holdout, 1 seen: the shared line of 2026-03-31); BCRED 40 (35 of 1 or 2 units in 2022, 5 larger); Blue Owl 7
   #   (each with a cause named in the baseline, section T6); Apollo 15 (all of 1 or 2 units); HPS 0.

@@ -9,6 +9,9 @@ design, because it copies seen from the last build and refuses an unknown id. So
 as it is assumed to have been when decided, and go through the record script's own validation and append
 (record_decision.append), with its hash. The finding ids and seen texts are the fixture's (ledger_finding of a fixture
 build, scripts/totals/q_t8_3_fixture_findings.sql); tests/ci_fixture_expected_ledger.sql states the state each gets.
+Final fix wave (2026-12-01): the printed-total-row finding ids changed (schedule identity in place of the table
+ordinal), so the three int_page_total_row_finding ids below were replaced by the new ids of the same rows (same seen)
+and the store was written again.
 """
 import sys
 from pathlib import Path
@@ -25,7 +28,7 @@ CIK = "0000000001"
 
 DECISIONS = [
     # proposed: an agent's proposal on a printed total row
-    {"finding_id": "int_page_total_row_finding:9783cca7a69afea0", "check": "int_page_total_row_finding", "cik": CIK,
+    {"finding_id": "int_page_total_row_finding:8275739da37944c6", "check": "int_page_total_row_finding", "cik": CIK,
      "kind": "proposal", "class": "as_filed", "by": "agent:fixture-run",
      "seen": '{"printed_fair_value":"45","printed_rows":"1"}', "evidence": "fixture row c-19",
      "reason": "fixture: the agent proposes the row is the filer's own total"},
@@ -46,7 +49,7 @@ DECISIONS = [
      "seen": '{"example":"instrument_type: published=term_loan held=revolver","positions":"2"}',
      "reason": "fixture: the check should not hold a heading type under a cell type"},
     # fix_recorded: a fix recorded while the finding is still produced
-    {"finding_id": "int_page_total_row_finding:b34da30c0db346bd", "check": "int_page_total_row_finding", "cik": CIK,
+    {"finding_id": "int_page_total_row_finding:94aa512dc872b6ef", "check": "int_page_total_row_finding", "cik": CIK,
      "kind": "fix_recorded", "fix_ref": "fixture-rule-1", "by": "owner",
      "seen": '{"printed_fair_value":"20","printed_rows":"1"}', "reason": "fixture: a role rule that has not taken effect"},
     # resolved, fixed: a fix on a finding no build produces any more
@@ -55,7 +58,7 @@ DECISIONS = [
      "seen": '{"blocks":"1","difference":"5","filed_value":"65","first_report_date":"2026-03-31",'
              '"last_report_date":"2026-03-31","our_sum":"60"}', "reason": "fixture: a block fixed by a layout rule"},
     # resolved, id_changed: a disposition on an id no build produces, whose seen equals a produced finding's of the
-    # same check and fund (int_page_total_row_finding:f4ca10b606bfd192)
+    # same check and fund (int_page_total_row_finding:76faec11d815283c)
     {"finding_id": "int_page_total_row_finding:00000000000000aa", "check": "int_page_total_row_finding", "cik": CIK,
      "kind": "disposition", "class": "not_applicable", "by": "check:fixture_check",
      "seen": '{"printed_fair_value":"460","printed_rows":"1"}', "evidence": "fixture page, entity total row",

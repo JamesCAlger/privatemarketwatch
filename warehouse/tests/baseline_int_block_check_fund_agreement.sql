@@ -18,6 +18,10 @@
 -- The two checks differ in basis (printed rows above the total against published rows) and in tolerance (0 printing units
 -- against reconcile_tolerance dollars), so they can disagree with both right. Severity warn while any row remains;
 -- over_ceiling marks a fund and kind above its measured ceiling.
+-- Final fix wave (ruling 26, 2026-12-01): a row only ABOVE the ceiling (having), the pattern of
+-- tests/int_text_class_held_fund_ceiling.sql, so a WARN means a rise. Before, every fund with any such block was a row
+-- and the build warned all the time (over_ceiling was only a column). The text above saying "warn while any row
+-- remains" describes the test before this change.
 {{ config(severity='warn', warn_if='>0') }}
 with ceiling as (
     select * from (values ('-', '-', 0)
@@ -67,3 +71,4 @@ from compared c
 left join ceiling ce on ce.cik = c.cik and ce.kind = c.kind
 where c.kind is not null
 group by c.cik, c.kind
+having count(*) > coalesce(any_value(ce.ceiling), 0)

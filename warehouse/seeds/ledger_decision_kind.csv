@@ -2,4 +2,4 @@ kind,decides,meaning
 proposal,false,"An agent's or a person's proposed cause, kind of fix or class. It changes no data and decides nothing: a finding with only proposals is proposed, never disposed."
 disposition,true,"A person or a deterministic check closes the finding with a class (as_filed, not_applicable, informational) and evidence. It holds while the finding's numbers equal the numbers it saw; when they change the finding is reopened."
 fix_recorded,true,"A fix was made (a commit or a rule id in fix_ref). The finding closes when the next build no longer produces it (resolved, reason fixed); while it is still produced its state is fix_recorded."
-check_repair_request,true,"The check misfires on this finding. Not a disposition: it does not close the finding. It clears only when the check is repaired and the finding is no longer produced."
+check_repair_request,true,"The check misfires on this finding. Not a disposition: it does not close the finding. It clears only when the check is repaired and the finding is no longer produced: then resolved, reason check_repaired (final fix wave, 2026-12-01)."

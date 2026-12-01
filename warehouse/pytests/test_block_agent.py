@@ -390,12 +390,23 @@ def _tmp_store(tmp_path):
     return tmp_path / "decisions", tmp_path / "hashes.txt"
 
 
+def _write_bundle(run, unit_key, compact):
+    """A real bundle with one member row, compacted (no cells) or full."""
+    member = {"i": 3, "k": "member", "fv": 100, "counted": 1}
+    if not compact:
+        member["cells"] = "Acme | 100"
+    folder = run / "bundles" / "real"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / (unit_key + ".json")).write_text(json.dumps({"block": {}, "rows": [member], "rows_omitted": 0}), encoding="utf-8")
+
+
 def test_recorder_records_agreeing_proposals_only_as_the_run_agent(tmp_path):
     run = _evaluated_run(tmp_path)
     ev.block_main(run)
+    _write_bundle(run, "r1", compact=False)
     store, hashes = _tmp_store(tmp_path)
     counts = rbp.record(run, store, hashes, _lookup, at="2026-12-01")
-    assert counts == {"lines": 3, "not_agreeing": 2, "recorded": 1, "already": 0, "refused": 0}
+    assert counts == {"lines": 3, "not_agreeing": 2, "held_compact": 0, "recorded": 1, "already": 0, "refused": 0}
     lines = [json.loads(l) for p in store.glob("*.jsonl") for l in p.read_text(encoding="utf-8").splitlines()]
     assert len(lines) == 1
     d = lines[0]
@@ -409,7 +420,7 @@ def test_recorder_records_agreeing_proposals_only_as_the_run_agent(tmp_path):
 
 def test_recorder_refuses_other_kinds_disagreement_and_unknown_findings(tmp_path):
     row = {"finding_id": "int_block_finding:f", "unit_key": "u", "agree": "yes", "cause": "rounding", "fix_kind": "none",
-           "confidence": "low", "rows": "", "fwd_reason": "within a unit"}
+           "confidence": "low", "rows": "", "fwd_reason": "within a unit", "difference": "-5000"}
     with pytest.raises(ValueError, match="only proposals"):
         rbp.make_decision(row, "run1", _lookup(row["finding_id"]), kind="disposition")
     with pytest.raises(ValueError, match="do not agree"):
@@ -418,6 +429,38 @@ def test_recorder_refuses_other_kinds_disagreement_and_unknown_findings(tmp_path
         rbp.make_decision(dict(row, finding_id="int_block_finding:unknown"), "run1", None)
     ok = rbp.make_decision(row, "run1", _lookup(row["finding_id"]))
     assert ok["kind"] == "proposal" and ok["by"] == "agent:run1" and ok["class"] is None
+    # final fix wave (review minor 6): the difference the agent saw must be the finding's difference today
+    with pytest.raises(ValueError, match="not the finding's difference today"):
+        rbp.make_decision(dict(row, difference="-4000"), "run1", _lookup(row["finding_id"]))
+    with pytest.raises(ValueError, match="cannot be compared"):
+        rbp.make_decision(dict(row, difference=""), "run1", _lookup(row["finding_id"]))
+    # the same number written another way is the same difference (FALSE POSITIVE)
+    assert rbp.make_decision(dict(row, difference="-5000.00"), "run1", _lookup(row["finding_id"]))["kind"] == "proposal"
+
+
+def test_recorder_holds_rounding_on_compact_bundles(tmp_path):
+    """Final fix wave (ruling 24): an agreeing `rounding` line whose bundle compacted a member row is held, not recorded. A
+    `rounding` line on a full bundle and a line of another cause on a compact bundle are recorded (FALSE POSITIVES). A line
+    with no bundle file and a line whose difference changed are refused."""
+    run = tmp_path / "2026-11-30_block_hold"
+    run.mkdir()
+    cols = ["unit_key", "finding_id", "difference", "agree", "cause", "fix_kind", "confidence", "rows", "fwd_reason"]
+    lines = [("full", "rounding", "-5000"), ("compact", "rounding", "-5000"), ("other", "row_missing_from_data", "-5000"),
+             ("nobundle", "rounding", "-5000"), ("moved", "rounding", "-4000")]
+    with open(run / "block_proposals.tsv", "w", encoding="utf-8", newline="") as f:
+        f.write("\t".join(cols) + "\n")
+        for uk, cause, diff in lines:
+            f.write("\t".join([uk, "int_block_finding:f_" + uk, diff, "yes", cause, "disposition_as_filed", "medium", "",
+                               "reason " + uk]) + "\n")
+    _write_bundle(run, "full", compact=False)
+    _write_bundle(run, "compact", compact=True)
+    _write_bundle(run, "other", compact=True)
+    _write_bundle(run, "moved", compact=False)
+    store, hashes = _tmp_store(tmp_path)
+    counts = rbp.record(run, store, hashes, _lookup, at="2026-12-01")
+    assert counts == {"lines": 5, "not_agreeing": 0, "held_compact": 1, "recorded": 2, "already": 0, "refused": 2}
+    recorded = sorted(json.loads(l)["finding_id"] for p in store.glob("*.jsonl") for l in p.read_text(encoding="utf-8").splitlines())
+    assert recorded == ["int_block_finding:f_full", "int_block_finding:f_other"]
 
 
 def test_recorder_has_no_by_option():

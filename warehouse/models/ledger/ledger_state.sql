@@ -12,12 +12,13 @@
 --   reopened                the deciding decision is a disposition or a fix_recorded and its seen differs: the numbers
 --                           changed (owner answer 2; a fix_recorded likewise since T8 fix round 1). Not closed; it
 --                           needs a new decision.
---   check_repair_requested  the deciding decision is a check_repair_request: the check misfires. NOT closed; it clears
---                           when the repaired check no longer produces the finding.
+--   check_repair_requested  the deciding decision is a check_repair_request and the finding is still produced: the
+--                           check misfires. NOT closed; it clears when the repaired check no longer produces the finding
+--                           (then resolved, reason check_repaired; final fix wave, ruling 25, 2026-12-01).
 --   fix_recorded            the deciding decision is a fix_recorded and the finding is still produced with the numbers the
 --                           fix saw: the fix has not taken effect in this build (or did not fix it). Not closed.
 --   resolved                the finding is no longer produced, a decision names it and a cause is known
---                           (ledger_orphan_decision, resolved_reason fixed or id_changed). Closed.
+--                           (ledger_orphan_decision, resolved_reason check_repaired, fixed or id_changed). Closed.
 --   not_produced            (T8 fix round 1) the finding is no longer produced, a decision names it and no cause is known
 --                           (no fix recorded, no finding of the same check and fund with equal numbers; also a decision on
 --                           an id no build produced). NOT closed: nobody recorded why it went.
@@ -88,6 +89,7 @@ with finding as (
         , any_value(o."check") as "check"
         , any_value(o.cik) as cik
         , case
+            when bool_or(o.reason_gone = 'check_repaired') then 'check_repaired'
             when bool_or(o.reason_gone = 'fixed') then 'fixed'
             when bool_or(o.reason_gone = 'id_changed') then 'id_changed'
             else 'not_produced'
