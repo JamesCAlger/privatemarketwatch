@@ -45,12 +45,15 @@
 --   rejected  conflict                 two corrections that pass the above set the same column of the same field row
 --                                      of one target to different values (a withdrawal differs from any value);
 --                                      neither applies (decision 7)
+--   rejected  b2_rate_replacement_incomplete  another field of the same B2 cash-replacement leaf failed this
+--                                      screen. The cash kind must not reinterpret an unreplaced filed rate.
 with target as (
     select
         t.*
         , c.value
         , c.value_unit
         , c.expected_value
+        , c.source_file
         , nullif(m.companion_of, '') as companion_of
     from {{ ref('int_correction_target') }} t
     join {{ ref('stg_correction') }} c on c.correction_id = t.correction_id
@@ -163,6 +166,26 @@ with target as (
         and x.value_column = f.value_column
 )
 
+, incomplete_b2_replacement as (
+    -- One B2 loader leaf per source file. Only leaves expanding into a cash replacement are grouped.
+    select cik, source_file
+    from conflicted
+    where store = 'agent_b2_corrections' and nullif(source_file, '') is not null
+    group by cik, source_file
+    having count(*) filter (where field = 'interest_rate') > 0
+       and count(*) filter (where field = 'interest_rate_kind') > 0
+       and count(*) filter (where coalesce(first_key, conflict_key) is not null) > 0
+)
+
+, screened as (
+    select c.*
+        , coalesce(c.first_key, c.conflict_key,
+            case when b.source_file is not null then 'rejected|b2_rate_replacement_incomplete' end) as outcome_key
+    from conflicted c
+    left join incomplete_b2_replacement b
+        on c.store = 'agent_b2_corrections' and b.cik = c.cik and b.source_file = c.source_file
+)
+
 select
     correction_id
     , store
@@ -187,6 +210,6 @@ select
     , value_date
     , printed_cell
     , identifier_label
-    , split_part(coalesce(first_key, conflict_key), '|', 1) as screen_outcome
-    , split_part(coalesce(first_key, conflict_key), '|', 2) as screen_reason
-from conflicted
+    , split_part(outcome_key, '|', 1) as screen_outcome
+    , split_part(outcome_key, '|', 2) as screen_reason
+from screened

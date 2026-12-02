@@ -1,11 +1,17 @@
 """Slice 5 Task 2: the agent stores loader (readings_loader/agent_stores.py). Invented funds only."""
+import csv
 import json
+from pathlib import Path
 
+import duckdb
 import pytest
+import yaml
+from jinja2 import Environment
 
 from readings_loader import LoadError, agent_stores, cli, store
 
 FUND = "0000000001"
+WAREHOUSE = Path(__file__).resolve().parents[1]
 
 
 def _write(base, folder, name, obj):
@@ -37,11 +43,12 @@ def _row_add(*positions):
             "evidence": [{"source": "filing", "quote": "q"}], "rationale": "r"}
 
 
-def test_pik_leaf_sets_what_the_production_applier_sets(tmp_path):
-    _write(tmp_path, FUND, "all_pik_normalization.json", _pik_leaf())
+@pytest.mark.parametrize("cash_rate", [0.0, 8.0])
+def test_pik_leaf_sets_what_the_production_applier_sets(tmp_path, cash_rate):
+    _write(tmp_path, FUND, "all_pik_normalization.json", _pik_leaf(cash_rate=cash_rate))
     corrections, rules, hashes, skipped = agent_stores.read_agent_store("agent_b2_corrections", tmp_path, [FUND])
     got = {(c["field"], c["value"]) for c in corrections}
-    assert got == {("pik_rate", "14.0"), ("interest_rate_cash", "0.0"), ("interest_rate_kind", "cash")}
+    assert got == {("pik_rate", "14.0"), ("interest_rate", str(cash_rate)), ("interest_rate_kind", "cash")}
     assert {(c["kind"], c["row_id"], c["report_date"], c["accession"]) for c in corrections} == {
         ("value", "ROW-1", "2025-12-31", "")}
     assert rules == [] and skipped == {}
@@ -52,6 +59,103 @@ def test_pik_leaf_without_set_cash_sets_only_the_pik_rate(tmp_path):
     _write(tmp_path, FUND, "all_pik_normalization.json", _pik_leaf(cash_rate=None, set_interest_to_cash=None))
     corrections = agent_stores.read_agent_store("agent_b2_corrections", tmp_path, [FUND])[0]
     assert [(c["field"], c["value"]) for c in corrections] == [("pik_rate", "14.0")]
+
+
+@pytest.mark.parametrize("manual_rate", [None, 9, 8])
+def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_rate):
+    _write(tmp_path, FUND, "all_pik_normalization.json", _pik_leaf(cash_rate=8.0, pik_rate=2.0))
+    _write(tmp_path, FUND, "pik_only.json", _pik_leaf(cash_rate=None, set_interest_to_cash=None, pik_rate=2.0))
+    corrections = agent_stores.read_agent_store("agent_b2_corrections", tmp_path, [FUND])[0]
+    pik_only_id, = [row["correction_id"] for row in corrections if row["source_file"].endswith("/pik_only.json")]
+    with (WAREHOUSE / "seeds/correction_field.csv").open(encoding="utf-8") as seed:
+        mappings = list(csv.DictReader(seed))
+
+    def from_warehouse(path):
+        return (WAREHOUSE / path).read_text(encoding="utf-8")
+
+    variables = yaml.safe_load(from_warehouse("dbt_project.yml"))["vars"]
+    env = Environment()
+    env.globals.update(ref=lambda name: name, var=variables.__getitem__)
+    for name in ("field_lists", "rate_reading"):
+        module = env.from_string(from_warehouse(f"macros/{name}.sql")).make_module()
+        env.globals.update({key: getattr(module, key) for key in dir(module) if not key.startswith("_")})
+    fixtures = yaml.safe_load(from_warehouse("models/intermediate/_intermediate.yml"))["unit_tests"]
+    unit = next(test for test in fixtures if test["name"] == "int_rate_corrected_reading")
+    model = env.from_string(from_warehouse("models/intermediate/int_rate_corrected.sql")).render()
+    screen = env.from_string(from_warehouse("models/intermediate/int_correction_screen.sql")).render()
+    # b1 supplies the filed all-in inputs. Wire each surviving correction into the corrected reading.
+    with duckdb.connect(":memory:", config={"threads": 1}) as con:
+        con.execute("""
+            create table correction_field(correction_field varchar, store_pattern varchar, layer_field varchar,
+                                           step varchar, companion_of varchar);
+            create table corrections(correction_id varchar, field varchar, store varchar, value varchar, source_file varchar);
+            create table int_context_feature as
+                select 'A' accession, 'b1' context_id, 'Loan' identifier_label, 1 fair_value_fact_count;
+            create table stg_fx_rate(currency varchar);
+            create table int_correction_fair_value_cell(accession varchar, context_id varchar,
+                                                       printed_cell varchar, prints_dash_or_zero boolean);
+        """)
+        con.executemany("insert into correction_field values (?, ?, ?, ?, ?)", [
+            tuple(row[key] for key in ("correction_field", "store_pattern", "layer_field", "step", "companion_of"))
+            for row in mappings
+        ])
+        con.executemany("insert into corrections values (?, ?, ?, ?, ?)", [
+            tuple(row[key] for key in ("correction_id", "field", "store", "value", "source_file"))
+            for row in corrections
+        ])
+        if manual_rate is not None:
+            con.execute("insert into corrections values ('manual', 'interest_rate', 'row_corrections_by_context', ?, 'manual.json')",
+                        [manual_rate])
+        con.execute("""
+            create view stg_correction as
+                select *, null::varchar value_unit, null::varchar expected_value from corrections;
+            create view int_correction_target as
+                select c.correction_id, c.store, 'value' as kind, '1' cik, 'A' accession, 'b1' context_id, c.field,
+                       m.layer_field, m.step, 'context' key_resolution, 1 target_count, 'position' target_role,
+                       date '2026-03-31' report_date
+                from corrections c
+                join correction_field m on m.correction_field = c.field and regexp_full_match(c.store, m.store_pattern)
+        """)
+        screened = con.execute(f"""select correction_id, layer_field, value, value_number, screen_outcome, screen_reason
+                                  from ({screen})""").fetchall()
+        assert len(screened) == len(corrections) + (manual_rate is not None)
+        assert [row[4:] for row in screened if row[0] == pik_only_id] == [(None, None)]
+        if manual_rate == 9:
+            assert {(field, outcome, reason) for _, field, _, _, outcome, reason in screened} == {
+                ("interest_rate", "rejected", "conflict"),
+                ("rate_kind", "rejected", "b2_rate_replacement_incomplete"),
+                ("pik_rate", "rejected", "b2_rate_replacement_incomplete"),
+                ("pik_rate", None, None),
+            }
+        else:
+            assert all(outcome is None for _, _, _, _, outcome, _ in screened)
+
+        con.execute("create table int_rate_corrected_input as " + unit["given"][0]["rows"])
+        con.execute("delete from int_rate_corrected_input where context_id <> 'b1'")
+        con.execute("""update int_rate_corrected_input set it_pct=7, it_filed=.07,
+                       it_correction_id=null, it_number=null, it_withdrawal=null,
+                       ir_rule_id='r1', ir_action='rate_is_all_in',
+                       kind_correction_id=null, kind_value=null, kind_before=null, kind_action=null""")
+        prefixes = {"interest_rate": "it", "pik_rate": "pk"}
+        for correction_id, field, value, rate, outcome, _ in screened:
+            if outcome is not None:
+                continue
+            if field == "rate_kind":
+                assert value == "cash"
+                con.execute("""update int_rate_corrected_input set kind_correction_id=?, kind_value='cash',
+                               kind_before='all_in', kind_action='rate_is_cash_leg',
+                               ir_rule_id=?, ir_action='rate_is_cash_leg' where run='corrected'""",
+                            [correction_id, correction_id])
+                continue
+            prefix = prefixes[field]
+            con.execute(f"""update int_rate_corrected_input set {prefix}_state='value', {prefix}_pct=?,
+                            {prefix}_filed=?, {prefix}_correction_id=?, {prefix}_number=?, {prefix}_withdrawal=false
+                            where run='corrected'""", [rate, rate / 100, correction_id, rate])
+        result = con.execute(f"""select run, field, value, row_failure from ({model})
+                              where field in ('interest_rate', 'interest_rate_cash') order by run, field""").fetchall()
+    all_in, cash = (7, 5) if manual_rate == 9 else (10, 8)
+    assert result == [("before", "interest_rate", 7, None), ("before", "interest_rate_cash", 5, None),
+                      ("corrected", "interest_rate", all_in, None), ("corrected", "interest_rate_cash", cash, None)]
 
 
 def test_cash_rate_without_set_cash_stops_the_load(tmp_path):
@@ -186,7 +290,7 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     tables, inputs = cli.load([FUND], wrappers, [], None, [("agent_b2_corrections", b2),
                                                            ("agent_investigate_rules", rules)])
     manifest = store.write(tmp_path / "out", tables, inputs)
-    assert manifest["loader_version"] == "15"
+    assert manifest["loader_version"] == "16"
     assert manifest["tables"]["correction"]["rows"] == 3 + 5
     assert manifest["tables"]["correction_rule"]["rows"] == 0
     assert sorted(manifest["agent_store_sha256"]) == [

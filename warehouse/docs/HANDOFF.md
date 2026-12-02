@@ -788,7 +788,7 @@ From the ledger (`progress.md`, every `Ruling:` line). Each was made by the cont
 | 1 | The implementer's foreign-currency pattern (any three capitals except USD) replaces the brief's faulty one | None measured |
 | 1 | Seed rows `iso4217:USD/shares` and `utr:Q` (kind other) accepted | None: no value reads them |
 | 2 | Four stores outside the plan's table (`agent_anchor`, a `.proposed` section bridge, `fund_highlights_wrappers`, `position_id_registry/retirements.csv`) are not holdings corrections | A value-changing store not applied; Task 5's comparison would show it |
-| 2 | Production's B2 "interest_rate 0.0 kind cash" is loaded as `interest_rate_cash`, never as the all-in rate | One Ares row's rate legs |
+| 2 | Production's B2 "interest_rate 0.0 kind cash" was loaded as `interest_rate_cash`, never as the all-in rate; superseded by the 2026-12-01 review fix below | One Ares row's rate legs |
 | 2 | The loader's silent skip of `.review.` files becomes a load error (done in Task 3) | A build stops on a file production would load |
 | 3 | The 8 Ares `add_row` contexts may be promoted although their role rule is 1 (owner decision 1 approved loading them; all 8 match production to the dollar) | 8 rows and their ceiling come out |
 | 3 | The move of six model bodies into macros stands (tables identical row for row) | A future macro edit affects both runs |
@@ -2043,3 +2043,12 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
 2. Slice I (industry: what an industry heading means), using the same block check: industry subtotals are the blocks that
    test it.
 3. Then F (footnotes), then slice 6.
+
+## 2026-12-01 - Follow-up to PR #22: correction input isolation
+
+- A failed or no-op filed principal trial can no longer supply the dollar principal, FX rate or shares to a row where an independent cost correction applies. The accepted cost and accepted principal paths keep working. The new dbt unit test checks all three cases and their provenance.
+- B2 `set_interest_to_cash` now replaces `interest_rate` with kind `cash`, as the production applier does. It no longer adds an independent cash-pay observation beside the old rate. A loader-to-rate regression checks old rate 9, cash correction 8 and PIK 2 produce all-in 10 and cash 8. Independent conflicting observations still fail the existing rate check.
+- Reload readings with loader version 16 before building: the B2 rate correction's field and content-derived id change. No production store, output or public site data is changed by this PR.
+- Impact screen: read-only query of `.claude/worktrees/warehouse-dbt/warehouse/target/warehouse.duckdb`, last modified 2026-12-01 20:11:44 local. Zero non-applied filed principal corrections with an applied filed peer; one B2 cash replacement, zero with an existing rate tag or manual rate correction. This is a local warehouse build, not production acceptance or a filing-level correctness claim.
+- Boundary: this guard preserves the previous dependent values rather than replaying every combination of accepted/rejected inputs. Simultaneous cost-driven shares/par reinterpretation and failed principal input, and cost-to-principal dependency isolation, remain separate cases requiring a broader accepted-input replay design. No such principal/peer combination was found in the inspected build. The existing conservative conflict screen remains in force for overlapping manual and B2 corrections.
+- Local checks: 569 warehouse Python tests passed; one existing CRLF-sensitive vocabulary generator check failed on Windows and passed after restoring that file's committed LF representation (no content diff). Two targeted dbt tests passed, including the new principal regression. Full fixture verification is delegated to this PR's GitHub warehouse job because another local fixture build was already running. Production suite/rebuild not run. Semantic diff attempted in the isolated worktree, unavailable because production outputs and baseline are absent.

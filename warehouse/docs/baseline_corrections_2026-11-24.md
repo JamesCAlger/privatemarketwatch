@@ -180,6 +180,10 @@ PIK. The loader maps the three to this layer's names: `pik_rate` 14.0, `interest
 `interest_rate` under kind `cash`), `interest_rate_kind` `cash`. All three are fields this layer holds. A
 `cash_rate` without `set_interest_to_cash` is a LoadError (production ignores it).
 
+The 2026-12-01 retrospective review of PR #22 superseded the loader mapping above. B2 writes `interest_rate` with `interest_rate_kind` set to `cash`, so the
+reading uses the replacement instead of the original rate tag and derives all-in from cash plus PIK. Regenerate the
+readings export with loader version 16 before building the warehouse with this mapping.
+
 ### 1.7 Counts that differ from the plan or brief
 
 | Count | Plan / brief | Measured | Why |
