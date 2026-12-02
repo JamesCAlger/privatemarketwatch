@@ -2053,6 +2053,15 @@ Owl's two dates stay: the commitment rows after the swaps table are published, a
 includes them; the fix is a dated layout rule adding them to the fund-total block (later, with remediation). Counts:
 `docs/baseline_totals_2026-11-30.md`, section "Row coverage".
 
+### Slice I (industry), 2026-12-02: planned, not built
+
+Branch `warehouse-slice-i` (off `dev` 3d3078dd). Plan `2026-12-02-text-slice-i-plan.md`; the owner answered its five
+questions the same day (section "Owner answers"). Measurement queries `scripts/text/q_i0_*.sql` (run with
+`scripts/slice5/run_sql_db.py target/warehouse.duckdb <file> 60`). Not started: the owner's go on the build, and PR 27
+(read-layer defects) merged into `dev` first, then rebase this branch. State of the other branches at hand-off:
+`warehouse-row-coverage` (b811a1f4, local, never pushed: rebase after PR 27, lower `row_coverage_findings_max`, then
+ask to push); PR 27 and PRs 28 to 32 (review fixes) open on GitHub.
+
 ### Next
 
 1. A written procedure to onboard a new fund (wrapper copy, layout rules from two fitted filings, holdout record,
