@@ -1,0 +1,109 @@
+# Text slice I (industry: heading path, Apollo label, sector mapping): plan, for owner review
+
+Date 2026-12-02. Branch `warehouse-slice-i` (off `dev` at `3d3078dd`). Nothing here is built. Build starts on the
+owner's go, and after PR 27 (read-layer defects) is merged and this branch rebased: Apollo's 2023 to 2025 industry
+blocks are checked only with PR 27's dated rule. Governing spec: `text_fields_spec_2026-11-19.md` (19-T1 to 19-T13).
+Replaces the slice I line of `2026-11-26-text-plan.md`. Method, rule storage and model pattern are those of slices L
+and C (`2026-11-29-text-slice-c-plan.md`). Scope as the owner kept it (2026-12-01): heading path, Apollo label, sector
+mapping.
+
+For executors: run task by task with superpowers:subagent-driven-development (implementer, independent reviewer,
+ledger). Sonnet or Opus subagents only. A watchdog on every dispatch. No inline Python of any kind.
+
+Agreement of two readings, or with production, is consistency, not correctness. The industry block check is the one
+check here against a number the filer computed separately; it tests which rows sit under a heading, not that the
+heading names the right industry.
+
+## What was measured before this plan (2026-12-02, dev build plus row coverage; queries to be filed by task I0)
+
+| # | Fact | Measured | What it changes |
+|---|---|---|---|
+| 1 | Which heading level is the industry, per fund (heading text equal to production's `extracted_industry`, case-folded) | Ares level 0, 93.3 pct; BCRED level 0, 60.3 pct; Blue Owl level 0, 73.5 pct; Apollo level 1, 90.2 pct (level 0 is the brand); HPS level 0, 97.1 pct | One rule per fund (and dated version) names the level. No general inference |
+| 2 | Why the misses | BCRED: page-top repeats "Software (continued)" (1,844 positions on the top pair alone). Blue Owl: commitment sections "Non-controlled/non-affiliated - debt commitments" sit at level 0 (about 2,200 positions; production has no industry there). Ares and Apollo: production has no row for the position. HPS: "Structured Finance Investments" heading where production holds an industry (about 240) | The as-reported text drops " (continued)". Section headings that are not industries are listed in the rule, so the position takes no industry from them |
+| 3 | Distinct heading texts at the industry level | Ares 42, BCRED 93 (with "(continued)" forms), Blue Owl 43, Apollo 70, HPS 90 | Small enough for a person to read per fund |
+| 4 | Industry blocks (`int_block_check`, innermost kind industry) | Ares 390 tie, 4 not tied; BCRED 1,073 tie, 28 not tied (one filing); Blue Owl 794 tie; Apollo 328 tie, 2 not tied (6 filings only on dev); HPS 220 tie, 666 no membership (unlabelled subtotals, 12 filings) | Published positions inside a tied industry block: Ares 21,039 of 21,201; BCRED 13,542 of 15,531; Blue Owl 8,253 of 10,527; Apollo 4,369 of 8,084; HPS 1,680 of 8,442 |
+| 5 | Apollo label against heading | 7,835 positions carry an industry part in the label; all 7,835 equal the level-1 heading. 179 have a heading and no label industry | Not an independent check: slice L cuts Apollo's label at the printed headings (`head_cut`). The label confirms only that the cut found the heading |
+| 6 | Production's industry | `extracted_industry` on 19,771 of 19,779 Ares rows, 15,401 of 15,499 BCRED, 7,756 of 9,719 Blue Owl, 7,290 of 7,298 Apollo, 8,433 of 8,442 HPS | Comparison target for the as-reported text (task I7) |
+| 7 | Production's sector | 11 GICS sectors, 35 to 68 sub-industries per fund. Two paths in production: printed label to GICS through a cache (`gics_mapping.py`, exact, alias, fuzzy or LLM; wrapper `dispatch.industry_label_gics`) and company name to GICS through an LLM (`gics_classification.py`, `company_gics_cache.csv`) | Industry texts that carry more than one production sector: Ares 2 (914 rows), Blue Owl 3 (352), Apollo 1 (5), HPS 19 (4,694), BCRED 0. Production's sector follows the company, not the printed industry, on those rows |
+| 8 | Industry corrections | `extracted_industry`: Apollo 101 (22 values, `row_corrections`), HPS 227 (1 value, `row_corrections_by_context`); all `deferred` today. No sector corrections | Test set for task I6 |
+| 9 | Existing wrapper rules (19-T7) | Apollo: `printed_industry_labels`, `extra_industry_labels`; HPS: `printed_industry_labels`, `gics_industry_carry_back` | Measured in I0 before a rule is written |
+
+Not measured yet (task I0): how often a heading at the industry level is not an industry (sections, joint ventures,
+structured finance) per fund; the members of tagged industry subtotals and whether they name the heading; positions
+with no heading at the industry level; Blue Owl and BCRED dated layout changes; the 60 positions placed after
+corrections.
+
+## Owner decisions already made
+
+| Decision | How it is built |
+|---|---|
+| Slice I keeps its three parts (2026-12-01) | Tasks I2 (heading path), I2 for Apollo through its level-1 rule and the label check (Apollo label), I5 (sector mapping) |
+| Per-fund heading rule decides what a heading means (2026-11-26) | Rule kind `industry_heading` (task I1); no model holds a CIK |
+| The page leads; the label is a check (slice L, C) | Heading first; the label industry part where a fund's label carries one (Apollo) |
+
+## Scope
+
+| Field | Meaning | First source | Check |
+|---|---|---|---|
+| `industry_text` | The fund's own industry as printed, " (continued)" and footnote marks removed, white-space runs one space, case kept | Heading at the fund's industry level (rule) | Industry block tie; the block's tagged member or printed total label ("Total Software"); the label part (Apollo only, not independent); production |
+| `gics_sector`, `gics_industry_group`, `gics_sub_industry` | GICS roll-up of `industry_text` | Mapping rule per fund and text (task I5) | Production's two paths, comparison only; owner read of the sheet |
+
+Out of scope: issuer identity and a per-company sector (the borrower work); footnotes (slice F); any change to
+production, `pipeline/`, `data/` or `AGENTS.md`; an LLM reader.
+
+## Method
+
+- **Rules as data.** Rule kind `industry_heading` in the wrapper copies' `reading_rules`: fund, valid_from, valid_to,
+  the heading level that carries industry, and the heading texts at that level that are not industries (section,
+  joint venture, structured finance, commitments), each with what it is. Rule kind `industry_member`: per fund, a
+  tagged industry member and the printed industry it names (for the block check and the HPS unlabelled subtotals,
+  question 3). Rule kind `industry_gics`: per fund and industry text, the GICS sector, industry group and, only where
+  the text names one, sub-industry. Generator `scripts/text/industry_rules_to_wrappers.py` (hash-bound, LF,
+  `--check`), loader version bump, loader tests.
+- **Existing rules first (19-T7).** The wrapper lists in row 9 are measured in I0 before a rule row is written.
+- **A text with no rule is not guessed.** A heading text at the industry level with no decision is published as
+  printed and graded `untested`; a GICS mapping with no rule leaves the sector empty, listed, under a ceiling.
+- **Grades:** `checked` (the position sits in a tied industry block whose printed label or tagged member names the
+  same industry), `owner` (the owner accepted the mapping row), `untested`.
+- **Held and findings** as slices L and C: a disagreement holds the other value beside the field; one finding per
+  fund, constraint and rule, stable id, in the ledger.
+
+## Tasks, in order
+
+Each task: implementer, then an independent reviewer. Each ends with a build (`--threads 2`), the pytest suite, and a
+section in `warehouse/docs/baseline_text_industry_2026-12-02.md`. One review of the whole branch at the end, one fix
+wave.
+
+| # | Task | Output | Check that accepts it | What it cannot show |
+|---|---|---|---|---|
+| I0 | Measure, no model. (a) Heading texts at each level per fund and dated layout: positions, first and last quarter, production's industry for those rows. (b) Texts at the industry level that are not industries. (c) Tagged industry subtotals: axis, member, the heading above their block. (d) Existing wrapper rules: coverage. (e) Positions with no industry heading. (f) The 328 corrections by fund, value and key. (g) Production's label and company GICS paths per fund: which one set each row's sector | baseline sections 1 to 7; queries `scripts/text/q_i0_*.sql` | Counts sum to published positions per fund; reviewer re-runs five queries | Meaning |
+| I1 | Rules. `industry_heading`, `industry_member` rows for the five funds from I0; generator, loader, tests. Owner sheet `docs/i1_industry_headings.csv`: per fund, each text at the industry level, positions, rule decision, production's industry beside it | wrapper copies; `stg_reading_rule` rows; the sheet | Every published position matches one `industry_heading` rule by date, or is listed under a ceiling; cases per rule with false positives ("Software (continued)" is Software; "Investments in Joint Ventures" gives no industry; an Apollo brand heading at level 0 gives none) | Whether a decision is right: I3 and the owner |
+| I2 | The read. One row per published position: `industry_text`, source (`heading`, `label`), rule, grade, status. Label part as the check where a fund's label carries industry. Positions a correction made published read in the corrected layer through the same macro (pattern of L11 part B) | `int_text_industry_read`, `int_text_industry_held`, `int_text_industry_finding`, `int_industry_corrected_page` | Every published position has `industry_text` or is listed (ceiling); every disagreement a held row and a finding | A heading that is wrong the same way in every quarter |
+| I3 | The industry block check as grade. A position in a tied industry block gets `checked` where the block's printed label or tagged member names its `industry_text`; a block that ties but names another industry is a finding. HPS's 666 unlabelled subtotals: membership by the tagged member (question 3), as a dated layout rule with holdout, if the owner agrees | `int_text_industry_block` (block, industry named, positions, status); grade update in `int_text_industry_read`; layout rule rows | Unit cases: tied and named the same (checked); tied and named another (finding); not tied (untested); a block with two industries' positions (finding) | Offsetting errors inside one industry; a correct set of rows under a misnamed heading where the member is also misnamed |
+| I4 | Freshness. Same printed issuer in consecutive quarters, `industry_text` changes while the issuer's other industry-bearing text does not. Listed, never a value change | `int_text_industry_freshness` | Unit cases both ways and a false positive (a fund renaming its industry list for every issuer in one quarter is one rename, not N findings) | Which quarter is right |
+| I5 | Sector mapping. `industry_gics` rows per fund and text, drafted from production's label path (cache and `industry_label_gics`) as `untested`, sector and industry group always, sub-industry only where the text names one. Owner sheet `docs/i5_industry_gics.csv`: text, positions, proposed sector, group, sub-industry, production's sectors on those rows with counts | rules; `int_industry_gics`; the sheet | Every published `industry_text` maps to exactly one sector or is listed (ceiling); GICS names valid against the GICS list; HPS's 19 multi-sector texts shown with production's split | That a fund's industry word means one GICS sector for every company under it |
+| I6 | Industry corrections as a test set (19-T11), then applied: Apollo 101, HPS 227 | outcomes in `int_correction_application`; `int_industry_corrected`; lists of reproduced and applied | `extracted_industry` not `deferred`; reproduced only on agreement; a correction that differs from the printed heading listed with both | Whether a typed correction was right |
+| I7 | Against production | `cmp_industry` (context, field: industry text, sector, industry group, sub-industry): one cause per difference | `not_yet_explained` 0 or under a ceiling with rows named | Correctness |
+| I8 | Marts. `fact_observation` gains `industry_as_read`, `gics_sector_as_mapped` (and group, sub-industry) beside production's; `fact_fund_period` gains the share of fair value with a `checked` industry | marts, yml | Shares reconcile to `int_row_coverage` totals per fund and period | |
+| I9 | Tests and records: CI fixture (an industry heading, a "(continued)" repeat, a non-industry section, a tied and a mis-named block, an unmapped text), sweep of the tests, README section "Industry", HANDOFF, changelog, baseline | `warehouse/ci/`, docs | CI green; finding ids identical across two builds | |
+
+Expected causes in I7 (each counted, none assumed): `continued_suffix`; `production_no_row`;
+`production_label_path` (production's label cache differs from the fund's text); `production_company_path` (sector
+from the company, not the industry text: the HPS 19 texts); `non_industry_section` (Blue Owl commitments, HPS
+structured finance); `correction`; `this_layer_unmapped`; `not_yet_explained`.
+
+## Questions for the owner
+
+1. **Sector: by industry text or by company?** Production's sector follows the company on the rows where the two
+   disagree (HPS 4,694 rows on 19 texts). Recommendation: map the fund's industry text to a GICS sector and industry
+   group (task I5), sub-industry only where the text names it; production's company sector stays beside it as a
+   comparison. A per-company sector belongs to the borrower work. Cost: the marts' sector mix moves on those rows.
+2. **As-reported text.** Recommendation: as printed, with " (continued)" and footnote marks removed and white space
+   collapsed, case kept (the slice L rule for issuers). No merging of two funds' lists.
+3. **HPS unlabelled industry subtotals (666 blocks, 12 filings).** Recommendation: set their membership by the tagged
+   industry member matched to the heading above (`industry_member` rule), as a dated layout rule checked on a holdout
+   filing. Without it, HPS industry stays `untested` on about 6,700 positions.
+4. **Positions under a non-industry section** (Blue Owl commitments, HPS joint ventures and structured finance).
+   Recommendation: `industry_text` empty, reason listed; production keeps whatever it has, compared in I7.
+5. **Corrections that disagree with the printed heading** (I6). Recommendation: list both, apply none until you read
+   the list.
