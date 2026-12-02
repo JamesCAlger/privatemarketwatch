@@ -2160,28 +2160,31 @@ unit_tests:
   - name: int_role_scope_by_label
     description: >
       Read-layer defects 1c (2026-12-01). Rule f2, set_scope_by_label, limited to filing A, label "Money Fund - Class I,
-      1" (white space and case ignored). k1 in A carries that whole label: scope "JV One". k2 carries the same label in
+      1" (white space and case ignored). k1 in A carries that whole label on the effective date: scope "JV One". k2 carries the same label in
       filing B: the rule does not reach it. k3 in A carries a longer label that starts with it: not a whole-label match,
       no scope. k4 in B carries the JV suffix and is caught by the suffix rule f3 (no accession): sel_accession on one
-      rule does not narrow another.
+      rule does not narrow another. k5 matches a rule that has a date range and no accession, but falls outside that range.
     model: int_role_scope
     given:
       - input: ref('int_role_structure')
         rows:
           - {accession: A, context_id: k1, cik: "1", report_date: 2025-09-30, role: null}
-          - {accession: B, context_id: k2, cik: "1", report_date: 2025-12-31, role: null}
+          - {accession: B, context_id: k2, cik: "1", report_date: 2025-09-30, role: null}
           - {accession: A, context_id: k3, cik: "1", report_date: 2025-09-30, role: null}
           - {accession: B, context_id: k4, cik: "1", report_date: 2025-12-31, role: null}
+          - {accession: B, context_id: k5, cik: "1", report_date: 2025-12-31, role: null}
       - input: ref('int_context_feature')
         rows:
           - {accession: A, context_id: k1, identifier_label: "Money  Fund - Class I, 1", has_identifier_member: true}
           - {accession: B, context_id: k2, identifier_label: "Money Fund - Class I, 1", has_identifier_member: true}
           - {accession: A, context_id: k3, identifier_label: "Money Fund - Class I, 1, Other", has_identifier_member: true}
           - {accession: B, context_id: k4, identifier_label: "Money Fund - Class I | JV One", has_identifier_member: true}
+          - {accession: B, context_id: k5, identifier_label: "Money Fund - Class Z", has_identifier_member: true}
       - input: ref('stg_reading_rule')
         rows:
-          - {rule_id: f2, cik: "1", valid_from: null, valid_to: null, action: set_scope_by_label, sel_axis: null, sel_member: null, sel_label: "money fund - class i, 1", sel_accession: A, parameter: "JV One", priority: 30}
+          - {rule_id: f2, cik: "1", valid_from: 2025-09-30, valid_to: 2025-09-30, action: set_scope_by_label, sel_axis: null, sel_member: null, sel_label: "money fund - class i, 1", sel_accession: A, parameter: "JV One", priority: 30}
           - {rule_id: f3, cik: "1", valid_from: null, valid_to: null, action: set_scope_by_label_suffix, sel_axis: null, sel_member: null, sel_label: "JV One", sel_accession: null, parameter: "JV One", priority: 30}
+          - {rule_id: f4, cik: "1", valid_from: 2025-09-30, valid_to: 2025-09-30, action: set_scope_by_label, sel_axis: null, sel_member: null, sel_label: "money fund - class z", sel_accession: null, parameter: "JV One", priority: 30}
       - input: ref('stg_filed_context_member')
         rows:
           - {accession: A, context_id: k1, axis: "x:InvestmentIdentifierAxis", member: "Money Fund"}
@@ -2194,6 +2197,7 @@ unit_tests:
         - {accession: B, context_id: k2, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
         - {accession: A, context_id: k3, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
         - {accession: B, context_id: k4, scope_count: 1, scope: "JV One", scope_rule_id: f3, scope_how: set_scope_by_label_suffix}
+        - {accession: B, context_id: k5, scope_count: 0, scope: null, scope_rule_id: null, scope_how: null}
 
   - name: int_role_structure_cash_axis_with_affiliation
     description: >
@@ -2604,7 +2608,7 @@ unit_tests:
       resolves two scopes (t7). Read-layer defects 1b, fund rule aggregate_without_term_fact (int_role_fund_aggregate):
       one match on a row held for want of a term fact makes it an aggregate, role_rule 11 (t8); two matches leave it
       unresolved (t9); a position rule matching too wins (t10); a row with a term fact is untouched (t11); a JV-scope
-      row keeps its scope (t12).
+      row keeps its scope (t12). The custom fair-value concept on t8 remains traceable; t12 uses the standard concept.
     model: int_source_row
     given:
       - input: ref('int_role_structure')
@@ -2623,11 +2627,11 @@ unit_tests:
           - {accession: A, context_id: t12, cik: "1", role: null, role_rule: null, reason: null, is_cash_axis: false}
       - input: ref('int_context_feature')
         rows:
-          - {accession: A, context_id: t8, has_term_fact: false}
+          - {accession: A, context_id: t8, has_term_fact: false, fair_value_source: fv_rule}
           - {accession: A, context_id: t9, has_term_fact: false}
           - {accession: A, context_id: t10, has_term_fact: false}
           - {accession: A, context_id: t11, has_term_fact: true}
-          - {accession: A, context_id: t12, has_term_fact: false}
+          - {accession: A, context_id: t12, has_term_fact: false, fair_value_source: standard}
           - {accession: A, context_id: t1, has_term_fact: false}
           - {accession: A, context_id: t2, has_term_fact: false}
           - {accession: A, context_id: t3, has_term_fact: false}
@@ -2668,18 +2672,18 @@ unit_tests:
           - {accession: A, context_id: t12, aggregate_rule_id: a1, is_total: true, match_count: 1}
     expect:
       rows:
-        - {context_id: t8, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, reason: "no term fact; aggregate by fund rule aggregate_without_term_fact"}
-        - {context_id: t9, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no rule removes it, but no term fact"}
-        - {context_id: t10, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, reason: "no term fact; position by fund rule position_without_term_fact"}
-        - {context_id: t11, role: position, role_rule: 9, is_published: true, cross_check_agrees: true, position_rule_id: null, reason: "position"}
-        - {context_id: t12, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, reason: "scope JV One by set_scope; no term fact, aggregate by fund rule aggregate_without_term_fact"}
-        - {context_id: t1, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, reason: "no term fact; position by fund rule position_without_term_fact"}
-        - {context_id: t2, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no rule removes it, but no term fact"}
-        - {context_id: t3, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, reason: "no term fact, and 2 fund rules position_without_term_fact match"}
-        - {context_id: t4, role: position, role_rule: 7, is_published: false, cross_check_agrees: false, position_rule_id: p1, reason: "scope JV One by set_scope; no term fact, position by fund rule position_without_term_fact"}
-        - {context_id: t5, role: aggregate, role_rule: 4, is_published: false, cross_check_agrees: true, position_rule_id: null, reason: "label pattern r4_total"}
-        - {context_id: t6, role: position, role_rule: 9, is_published: true, cross_check_agrees: true, position_rule_id: null, reason: "position"}
-        - {context_id: t7, role: unresolved, role_rule: 7, is_published: false, cross_check_agrees: null, position_rule_id: null, reason: "two scopes: JV One; JV Two"}
+        - {context_id: t8, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, concept_rule_id: fv_rule, reason: "no term fact; aggregate by fund rule aggregate_without_term_fact"}
+        - {context_id: t9, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, concept_rule_id: null, reason: "no rule removes it, but no term fact"}
+        - {context_id: t10, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, concept_rule_id: null, reason: "no term fact; position by fund rule position_without_term_fact"}
+        - {context_id: t11, role: position, role_rule: 9, is_published: true, cross_check_agrees: true, position_rule_id: null, concept_rule_id: null, reason: "position"}
+        - {context_id: t12, role: aggregate, role_rule: 11, is_published: false, cross_check_agrees: true, position_rule_id: null, concept_rule_id: null, reason: "scope JV One by set_scope; no term fact, aggregate by fund rule aggregate_without_term_fact"}
+        - {context_id: t1, role: position, role_rule: 9, is_published: true, cross_check_agrees: false, position_rule_id: p1, concept_rule_id: null, reason: "no term fact; position by fund rule position_without_term_fact"}
+        - {context_id: t2, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, concept_rule_id: null, reason: "no rule removes it, but no term fact"}
+        - {context_id: t3, role: unresolved, role_rule: 9, is_published: false, cross_check_agrees: false, position_rule_id: null, concept_rule_id: null, reason: "no term fact, and 2 fund rules position_without_term_fact match"}
+        - {context_id: t4, role: position, role_rule: 7, is_published: false, cross_check_agrees: false, position_rule_id: p1, concept_rule_id: null, reason: "scope JV One by set_scope; no term fact, position by fund rule position_without_term_fact"}
+        - {context_id: t5, role: aggregate, role_rule: 4, is_published: false, cross_check_agrees: true, position_rule_id: null, concept_rule_id: null, reason: "label pattern r4_total"}
+        - {context_id: t6, role: position, role_rule: 9, is_published: true, cross_check_agrees: true, position_rule_id: null, concept_rule_id: null, reason: "position"}
+        - {context_id: t7, role: unresolved, role_rule: 7, is_published: false, cross_check_agrees: null, position_rule_id: null, concept_rule_id: null, reason: "two scopes: JV One; JV Two"}
 
   - name: int_role_fund_position_selectors
     description: >
@@ -6129,24 +6133,26 @@ unit_tests:
       Text slice P, fix round 1. Filing A: t1 and t2 share a header and have no title (schedule 1). t3 has the same
       header and the title "JV Schedule (continued)", the first title in the filing: schedule 2. t4's title "JV  schedule"
       normalises to the same key: still 2. t5's header differs: 3. t7 has t5's header but a non-schedule table (t6) lies
-      between: 4. t8 has no header and no title: continues 4.
+      between: 4. t8 has no header and no title: continues 4. t9 is trailing totals, so also continues 4.
+      t10 has t7's header but t9 still separates the position tables: 5. Adjacent position table t11 stays in 5.
     model: int_page_schedule
     given:
       - input: ref('int_page_table')
         format: sql
         rows: |
-          select 'A' as accession, ti as table_index, '1' as cik, date '2026-03-31' as report_date, tt as title_text
+          select 'A' as accession, ti as table_index, '1' as cik, date '2026-03-31' as report_date, tt as title_text, tk as table_kind
           from (values
-            (1, null::varchar), (2, null), (3, 'JV Schedule (continued)'), (4, 'JV  schedule'), (5, null), (7, null),
-            (8, null)
-          ) t(ti, tt)
+            (1, null::varchar, 'positions'), (2, null, 'positions'), (3, 'JV Schedule (continued)', 'positions'),
+            (4, 'JV  schedule', 'positions'), (5, null, 'positions'), (7, null, 'positions'), (8, null, null),
+            (9, null, 'trailing_totals'), (10, null, 'positions'), (11, null, 'positions')
+          ) t(ti, tt, tk)
       - input: ref('int_page_column')
         format: sql
         rows: |
           select 'A' as accession, ti as table_index, ix as column_index, sig as header_signature
           from (values
             (1, 0, 'a'), (1, 1, 'b'), (2, 0, 'a'), (2, 1, 'b'), (3, 0, 'a'), (3, 1, 'b'), (4, 0, 'a'), (4, 1, 'b'),
-            (5, 0, 'a'), (5, 1, 'c'), (7, 0, 'a'), (7, 1, 'c')
+            (5, 0, 'a'), (5, 1, 'c'), (7, 0, 'a'), (7, 1, 'c'), (10, 0, 'a'), (10, 1, 'c'), (11, 0, 'a'), (11, 1, 'c')
           ) t(ti, ix, sig)
     expect:
       rows:
@@ -6157,6 +6163,9 @@ unit_tests:
         - {table_index: 5, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 3}
         - {table_index: 7, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 4}
         - {table_index: 8, table_signature: null, title_key: null, starts_schedule: false, schedule_seq: 4}
+        - {table_index: 9, table_signature: null, title_key: null, starts_schedule: false, schedule_seq: 4}
+        - {table_index: 10, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 5}
+        - {table_index: 11, table_signature: a|c, title_key: null, starts_schedule: false, schedule_seq: 5}
 
   - name: int_page_heading_detection
     description: >
