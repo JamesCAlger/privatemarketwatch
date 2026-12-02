@@ -12,8 +12,8 @@
 -- PRIVATE_CREDIT_FUND; o1 other secured debt to a company: no lien value in production's set, so empty; c1 cash: LIQUID
 -- whatever the issuer kind.
 -- Disallowed, one case per exclusion rule (rollup_status incomplete, the false positives of the roll-up): x1 a lien on
--- common equity; x2 a lien on structured debt; x3 a lien on cash; x4 a fund interest with a company issuer (its
--- asset_category has no rule).
+-- common equity; x2 a lien on structured debt; x3 a lien on cash; x4 a fund interest with a company issuer, as when
+-- an issuer-kind correction changes f1's issuer to company. That combination must not emit DIRECT from the wildcard rule.
 with combo as (
     select * from (values
         ('u1', 'loan', 'unitranche', 'term_loan', 'company', 'complete')
@@ -66,7 +66,7 @@ with combo as (
     select * from (values ('w1', 'instrument_type', 'it_revolver')) as w(combo_id, target_field, rule_id)
 )
 , resolved as (
-    select c.combo_id, c.expected_rollup_status, r.rollup_status
+    select c.combo_id, c.expected_rollup_status, r.rollup_status, r.prod_exposure_type, r.prod_exposure_type_status
     from combo c
     left join {{ ref('int_class_rollup_resolved') }} r
       on r.category = c.category
@@ -91,3 +91,11 @@ union all
 select combo_id, 'rollup_status', expected_rollup_status, null, rollup_status, null, null
 from resolved
 where rollup_status is distinct from expected_rollup_status
+union all
+select r.combo_id, 'exposure_type', e.expected_value, e.expected_status,
+       r.prod_exposure_type, r.prod_exposure_type_status, null
+from resolved r
+join (values ('f1', 'FUND', 'value'), ('x4', null, 'no_rule')) e(combo_id, expected_value, expected_status)
+    on e.combo_id = r.combo_id
+where r.prod_exposure_type is distinct from e.expected_value
+   or r.prod_exposure_type_status is distinct from e.expected_status
