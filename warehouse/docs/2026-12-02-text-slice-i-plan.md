@@ -46,9 +46,12 @@ corrections.
 | Field | Meaning | First source | Check |
 |---|---|---|---|
 | `industry_text` | The fund's own industry as printed, " (continued)" and footnote marks removed, white-space runs one space, case kept | Heading at the fund's industry level (rule) | Industry block tie; the block's tagged member or printed total label ("Total Software"); the label part (Apollo only, not independent); production |
-| `gics_sector`, `gics_industry_group`, `gics_sub_industry` | GICS roll-up of `industry_text` | Mapping rule per fund and text (task I5) | Production's two paths, comparison only; owner read of the sheet |
+| `industry_filled`, `industry_fill_source` | `industry_text` where printed; otherwise the same issuer's industry heading, then production's industry (owner answer 4) | as stated | `untested` unless printed |
+| `text_gics_sector`, `_industry_group`, `_sub_industry` | GICS roll-up of `industry_filled` | Mapping rule per fund and text (task I5) | Production's label path; owner read of the sheet |
+| `company_gics_sector`, `_industry_group`, `_sub_industry` | Production's company classification | `company_gics_cache.csv` by issuer name (task I5b) | Listed where it differs from the text path |
 
-Out of scope: issuer identity and a per-company sector (the borrower work); footnotes (slice F); any change to
+Out of scope: issuer identity, and classifying companies ourselves (the company sector is read from production's
+cache; a warehouse classifier belongs to the borrower work); footnotes (slice F); any change to
 production, `pipeline/`, `data/` or `AGENTS.md`; an LLM reader.
 
 ## Method
@@ -78,13 +81,14 @@ wave.
 |---|---|---|---|---|
 | I0 | Measure, no model. (a) Heading texts at each level per fund and dated layout: positions, first and last quarter, production's industry for those rows. (b) Texts at the industry level that are not industries. (c) Tagged industry subtotals: axis, member, the heading above their block. (d) Existing wrapper rules: coverage. (e) Positions with no industry heading. (f) The 328 corrections by fund, value and key. (g) Production's label and company GICS paths per fund: which one set each row's sector | baseline sections 1 to 7; queries `scripts/text/q_i0_*.sql` | Counts sum to published positions per fund; reviewer re-runs five queries | Meaning |
 | I1 | Rules. `industry_heading`, `industry_member` rows for the five funds from I0; generator, loader, tests. Owner sheet `docs/i1_industry_headings.csv`: per fund, each text at the industry level, positions, rule decision, production's industry beside it | wrapper copies; `stg_reading_rule` rows; the sheet | Every published position matches one `industry_heading` rule by date, or is listed under a ceiling; cases per rule with false positives ("Software (continued)" is Software; "Investments in Joint Ventures" gives no industry; an Apollo brand heading at level 0 gives none) | Whether a decision is right: I3 and the owner |
-| I2 | The read. One row per published position: `industry_text`, source (`heading`, `label`), rule, grade, status. Label part as the check where a fund's label carries industry. Positions a correction made published read in the corrected layer through the same macro (pattern of L11 part B) | `int_text_industry_read`, `int_text_industry_held`, `int_text_industry_finding`, `int_industry_corrected_page` | Every published position has `industry_text` or is listed (ceiling); every disagreement a held row and a finding | A heading that is wrong the same way in every quarter |
+| I2 | The read. One row per published position: `industry_text`, source (`heading`, `label`), rule, grade, status; then `industry_filled` and `industry_fill_source` by the order of owner answer 4. Label part as the check where a fund's label carries industry. Positions a correction made published read in the corrected layer through the same macro (pattern of L11 part B) | `int_text_industry_read`, `int_text_industry_held`, `int_text_industry_finding`, `int_industry_corrected_page` | Every published position has `industry_text` or is listed (ceiling); every disagreement a held row and a finding | A heading that is wrong the same way in every quarter |
 | I3 | The industry block check as grade. A position in a tied industry block gets `checked` where the block's printed label or tagged member names its `industry_text`; a block that ties but names another industry is a finding. HPS's 666 unlabelled subtotals: membership by the tagged member (question 3), as a dated layout rule with holdout, if the owner agrees | `int_text_industry_block` (block, industry named, positions, status); grade update in `int_text_industry_read`; layout rule rows | Unit cases: tied and named the same (checked); tied and named another (finding); not tied (untested); a block with two industries' positions (finding) | Offsetting errors inside one industry; a correct set of rows under a misnamed heading where the member is also misnamed |
 | I4 | Freshness. Same printed issuer in consecutive quarters, `industry_text` changes while the issuer's other industry-bearing text does not. Listed, never a value change | `int_text_industry_freshness` | Unit cases both ways and a false positive (a fund renaming its industry list for every issuer in one quarter is one rename, not N findings) | Which quarter is right |
-| I5 | Sector mapping. `industry_gics` rows per fund and text, drafted from production's label path (cache and `industry_label_gics`) as `untested`, sector and industry group always, sub-industry only where the text names one. Owner sheet `docs/i5_industry_gics.csv`: text, positions, proposed sector, group, sub-industry, production's sectors on those rows with counts | rules; `int_industry_gics`; the sheet | Every published `industry_text` maps to exactly one sector or is listed (ceiling); GICS names valid against the GICS list; HPS's 19 multi-sector texts shown with production's split | That a fund's industry word means one GICS sector for every company under it |
+| I5 | Sector mapping. `industry_gics` rows per fund and text, drafted from production's label path (cache and `industry_label_gics`) as `untested`, sector and industry group always, sub-industry only where the text names one. Owner sheet `docs/i5_industry_gics.csv`: text, positions, proposed sector, group, sub-industry, production's sectors on those rows with counts | rules; `int_industry_gics`; the sheet | Every published `industry_filled` maps to exactly one sector or is `unmapped` (ceiling); GICS names valid against the GICS list; HPS's 19 multi-sector texts shown with production's split | That a fund's industry word means one GICS sector for every company under it |
+| I5b | Company path. Production's `company_gics_cache.csv` as a source (read only), joined on the normalised issuer name; `company_gics_*` columns; positions with no cache entry counted per fund and quarter; the list where text and company sectors differ | `stg_company_gics`, `int_industry_company_gics`, `int_industry_gics_differ` | Unit cases: a hit, a miss, a differing pair; no write path to production (pytest extended) | Whether production's company label is right |
 | I6 | Industry corrections as a test set (19-T11), then applied: Apollo 101, HPS 227 | outcomes in `int_correction_application`; `int_industry_corrected`; lists of reproduced and applied | `extracted_industry` not `deferred`; reproduced only on agreement; a correction that differs from the printed heading listed with both | Whether a typed correction was right |
 | I7 | Against production | `cmp_industry` (context, field: industry text, sector, industry group, sub-industry): one cause per difference | `not_yet_explained` 0 or under a ceiling with rows named | Correctness |
-| I8 | Marts. `fact_observation` gains `industry_as_read`, `gics_sector_as_mapped` (and group, sub-industry) beside production's; `fact_fund_period` gains the share of fair value with a `checked` industry | marts, yml | Shares reconcile to `int_row_coverage` totals per fund and period | |
+| I8 | Marts. `fact_observation` gains `industry_as_read`, `industry_filled` and its source, both GICS sets (text and company) beside production's; `fact_fund_period` gains the share of fair value with a `checked` industry | marts, yml | Shares reconcile to `int_row_coverage` totals per fund and period | |
 | I9 | Tests and records: CI fixture (an industry heading, a "(continued)" repeat, a non-industry section, a tied and a mis-named block, an unmapped text), sweep of the tests, README section "Industry", HANDOFF, changelog, baseline | `warehouse/ci/`, docs | CI green; finding ids identical across two builds | |
 
 Expected causes in I7 (each counted, none assumed): `continued_suffix`; `production_no_row`;
@@ -92,18 +96,49 @@ Expected causes in I7 (each counted, none assumed): `continued_suffix`; `product
 from the company, not the industry text: the HPS 19 texts); `non_industry_section` (Blue Owl commitments, HPS
 structured finance); `correction`; `this_layer_unmapped`; `not_yet_explained`.
 
-## Questions for the owner
+## Owner answers (2026-12-02)
 
-1. **Sector: by industry text or by company?** Production's sector follows the company on the rows where the two
-   disagree (HPS 4,694 rows on 19 texts). Recommendation: map the fund's industry text to a GICS sector and industry
-   group (task I5), sub-industry only where the text names it; production's company sector stays beside it as a
-   comparison. A per-company sector belongs to the borrower work. Cost: the marts' sector mix moves on those rows.
-2. **As-reported text.** Recommendation: as printed, with " (continued)" and footnote marks removed and white space
-   collapsed, case kept (the slice L rule for issuers). No merging of two funds' lists.
-3. **HPS unlabelled industry subtotals (666 blocks, 12 filings).** Recommendation: set their membership by the tagged
-   industry member matched to the heading above (`industry_member` rule), as a dated layout rule checked on a holdout
-   filing. Without it, HPS industry stays `untested` on about 6,700 positions.
-4. **Positions under a non-industry section** (Blue Owl commitments, HPS joint ventures and structured finance).
-   Recommendation: `industry_text` empty, reason listed; production keeps whatever it has, compared in I7.
-5. **Corrections that disagree with the printed heading** (I6). Recommendation: list both, apply none until you read
-   the list.
+1. **Sector: capture both.** Two sets of columns, never merged:
+   - `text_gics_*` (sector, industry group, sub-industry where the text names one): the fund's industry text through
+     the `industry_gics` rule (task I5).
+   - `company_gics_*`: production's company path, read from `company_gics_cache.csv` as a source table, keyed on the
+     normalised issuer name (task I5b).
+   Where the two sectors differ, the position is listed (a measurement, not a finding: they answer different
+   questions). New unknown names:
+   - **A new industry text** (a new name in a known slot, 19-T13 section 4.1a, so the build does not stop): no
+     `industry_gics` rule matches, so `text_gics_*` is empty with status `unmapped`, listed under a ceiling per fund.
+     The rule row is proposed in the quarter-end pass, never in a build: from production's label cache when it holds
+     the text, otherwise one agent proposal per text. The proposal is checked by a deterministic gate (the GICS name
+     exists in the GICS list; the sector is the parent of the group; the fund's other texts are unchanged), then the
+     owner accepts it on the sheet. Fund lists are small and stable (42 to 93 texts), so expect a handful per quarter.
+   - **A new company:** not in production's company cache, so `company_gics_*` is empty until production's LLM pass
+     classifies it. The warehouse never calls a model in a build. The count of such positions is reported per fund
+     and quarter.
+2. **As-reported text: yes.** As printed, with " (continued)" and footnote marks removed and white space collapsed,
+   case kept.
+3. **HPS unlabelled subtotals: yes.** Membership by the tagged industry member matched to the heading above, as a dated
+   layout rule with a holdout filing (task I3).
+4. **Positions under a non-industry section: fill from other evidence, in this order, each with its source.**
+   Measured 2026-12-02 (`q_i0_8`):
+
+   | Fund | Section | Positions | Same issuer under an industry heading, same filing | Any filing of the fund | Production has an industry |
+   |---|---|---|---|---|---|
+   | Blue Owl | commitments (all forms) | 2,271 | 2,237 | 2,250 | 17 |
+   | Blue Owl | joint ventures | 27 | 0 | 0 | 0 |
+   | BCRED | structured finance obligations | 133 | 0 | 123 | 133 |
+   | BCRED | joint ventures | 31 | 0 | 0 | 31 |
+   | HPS | structured finance | 270 | 0 | 0 | 270 |
+   | HPS | joint ventures | 11 | 0 | 0 | 2 |
+
+   The order of sources is:
+   1. `issuer_same_filing`: the industry heading of the same printed issuer in the same filing.
+   2. `issuer_other_filing`: the same printed issuer under an industry heading in the fund's nearest other filing.
+   3. `production`: production's industry for the row (its LLM and label paths; I0 records which path set it).
+   4. Otherwise empty, with the reason listed.
+
+   All of these are graded `untested`. `industry_text` holds only what was printed above the row; the filled value
+   goes in `industry_filled` with `industry_fill_source`, so a reader can always tell the two apart. The `_filled`
+   column is the one the marts use. Production's value on structured finance rows is often the section name itself
+   ("Structured Finance"); I7 counts these.
+5. **Corrections that disagree with the printed heading: yes.** List both values; apply none until the owner reads the
+   list.
