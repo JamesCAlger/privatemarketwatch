@@ -32,11 +32,11 @@
 --                                     applied_at_step label. int_label reads these rows; no field row of
 --                                     int_field_corrected holds a label (it is text).
 -- Step text (text slice L task L8: issuer_name and instrument_description; field_row issuer or instrument_text), after
--- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the READ value of the
--- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; consistency, not a reason to retire the correction), no_op
+-- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the name before applying
+-- any name correction, including a page found after row corrections: no_op reproduced_by_read (consistency, not a reason to retire the correction), no_op
 -- already_absent, applied (reason empty; the correction differs from the read or the read has none), applied
 -- instrument_withheld | page_rule_gives_no_instrument | label_text_over_page (distinct reasons of an applied correction, one each: see
--- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the read value,
+-- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the compared value,
 -- value_after the corrected text, applied_at_step text. int_name_corrected holds the corrected name; no field row of
 -- int_field_corrected does (a name is text).
 -- Step class (text slice C task C10: the seven class fields, field_row asset_category, lien_position, instrument_type, asset_class,
@@ -202,7 +202,7 @@ with screen as (
             -- text slice L task L1: a relabel (step label) sets the identifier text, which int_label reads
             when step = 'label' and value is not distinct from identifier_label then 'no_op|equal_to_normalised'
             when step = 'label' then 'applied|'
-            -- text slice L task L8: a name correction is decided against the name read (int_correction_name)
+            -- text slice L task L8: a name correction is decided against the name before it applies (int_correction_name)
             when step = 'text' then name_outcome_key
             -- text slice C task C10: a class correction is decided against the roll-up of the class read (int_correction_class)
             when step = 'class' then class_outcome_key

@@ -3,6 +3,7 @@
 -- It sits downstream of the corrections (it reads int_name_corrected), so it is not part of the text read; the read's constraints
 -- (int_text_name_constraint) stay on the positions with a printed row, which the read can see.
 --   N2_issuer_present_corrected  hard: the position has an issuer after corrections (int_name_corrected, field issuer, value not null).
+--                                Source and rule describe the final issuer. A typed correction is identified by correction_id.
 --                                The hard constraint N2 is TESTED here (tests/int_name_corrected_n2.sql, warn, ceiling 0): this basis
 --                                holds every published position, the page basis holds those with a printed row only.
 --   whole_label_no_page_row      flag: a position with no printed row whose issuer is the whole-label fallback (int_name_corrected reason
@@ -34,7 +35,13 @@ with pos as (
 )
 
 , iss as (
-    select * from {{ ref('int_name_corrected') }} where field = 'issuer'
+    select *
+        , case when correction_id is not null then 'correction'
+               when reason = 'after_corrections_page' then 'page' else source_read end as value_source
+        , case when correction_id is not null then null
+               when reason = 'after_corrections_page' then page_rule_id else rule_id_read end as value_rule_id
+    from {{ ref('int_name_corrected') }}
+    where field = 'issuer'
 )
 
 , ins as (
@@ -51,8 +58,7 @@ with pos as (
         , case when i.value is not null then 'pass' else 'fail' end as result
         , case when i.value is null then coalesce(i.reason, 'no issuer row') end as reason
         , 'issuer' as part, i.value
-        , case when i.correction_id is not null then 'correction' else i.source_read end as value_source
-        , i.rule_id_read as value_rule_id, c.covering_rule_id, i.correction_id
+        , i.value_source, i.value_rule_id, c.covering_rule_id, i.correction_id
     from pos p
     left join iss i on i.accession = p.accession and i.context_id = p.context_id
     left join cover c on c.accession = p.accession and c.context_id = p.context_id
@@ -68,8 +74,7 @@ with pos as (
                                             else 'no printed row' end || ': ' || coalesce(i.label_unparsed_reason, '') end
             as reason
         , 'issuer' as part, i.value
-        , case when i.correction_id is not null then 'correction' else i.source_read end as value_source
-        , i.rule_id_read as value_rule_id, c.covering_rule_id, i.correction_id
+        , i.value_source, i.value_rule_id, c.covering_rule_id, i.correction_id
     from pos p
     left join iss i on i.accession = p.accession and i.context_id = p.context_id
     left join cover c on c.accession = p.accession and c.context_id = p.context_id

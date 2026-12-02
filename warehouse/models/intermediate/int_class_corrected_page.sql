@@ -8,7 +8,7 @@
 --                   states a class or an issuer kind (0 of 60 would change). Test int_class_corrected_page_heading_rules warns the
 --                   first time such a position belongs to a filing whose headings carry a class rule that states a category or lien.
 --   corrected_text  positions of the read side whose instrument text a name correction changed (int_name_corrected, field
---                   instrument_text, a correction whose value differs from the read's value; fix round 1, review M6). cell: the
+--                   instrument_text, a correction whose value differs from the baseline; fix round 1, review M6). cell: the
 --                   corrected text; heading: int_position_heading (the same headings the read uses).
 -- label: the label's instrument part (int_label_part); cash: int_row_corrected.is_cash.
 -- This model sits AFTER the corrections (it reads int_row_corrected and int_name_corrected); the read has no path to it. Held values of
@@ -17,7 +17,7 @@
 with name_corrected as (
     select accession, context_id, value
     from {{ ref('int_name_corrected') }}
-    where field = 'instrument_text' and is_published and correction_id is not null and value is distinct from value_read
+    where field = 'instrument_text' and is_published and correction_id is not null and value is distinct from value_before
 )
 
 , target as (
@@ -37,7 +37,7 @@ with name_corrected as (
 )
 
 , cell as (
-    select t.accession, t.context_id, coalesce(n.value, c.instrument_text) as text
+    select t.accession, t.context_id, case when n.context_id is not null then n.value else c.instrument_text end as text
     from target t
     left join name_corrected n on n.accession = t.accession and n.context_id = t.context_id
     left join {{ ref('int_name_corrected_page_cell') }} c on c.accession = t.accession and c.context_id = t.context_id
