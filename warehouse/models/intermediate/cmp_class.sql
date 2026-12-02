@@ -32,7 +32,7 @@
 --   class_from_label_only     the deciding read field has status label_only (the label fallback, ruling 16).
 --   class_from_unsure_rule    the vocabulary line that gave the deciding read field is on the owner's unsure list
 --                             (int_class_text_rule.unsure_other not null; the same test as class_basis unsure_rule of task C10).
---   page_sources_differ       int_text_class_held holds, for the position and the deciding read field, a cell_differs_from_heading or a
+--   page_sources_differ       the effective class read holds, for the position and the deciding read field, a cell_differs_from_heading or a
 --                             heading_conflict.
 --   production_follows_label  the label carries a vocabulary line for the deciding read field (int_text_class_read.label_rule_id, not a
 --                             states_no_class line); that line rolled up (int_class_rollup_resolved on the label line's category, else the
@@ -148,9 +148,19 @@ with base as (
     group by 1, 2
 )
 
+, held_rows as (
+    select h.accession, h.context_id, h.field, h.constraint_name
+    from {{ ref('int_text_class_held') }} h
+    anti join {{ ref('int_class_corrected_page') }} c on c.accession = h.accession and c.context_id = h.context_id
+    union all
+    select c.accession, c.context_id, c.field, h.constraint_name
+    from {{ ref('int_class_corrected_page') }} c
+    cross join unnest(c.held) as u(h)
+)
+
 , held as (
     select accession, context_id, field, string_agg(distinct constraint_name, ',' order by constraint_name) as held_constraints
-    from {{ ref('int_text_class_held') }}
+    from held_rows
     where constraint_name in ('cell_differs_from_heading', 'heading_conflict')
     group by 1, 2, 3
 )

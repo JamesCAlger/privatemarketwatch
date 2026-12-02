@@ -679,6 +679,8 @@ unit_tests:
       sets the spread to the PIK rate. p8 a preferred-like PIK-only row: Za. FALSE POSITIVES: p1 a debt-like position with a principal is no
       X candidate; p2 an equity-like position with a tagged zero principal is no candidate; p9 a debt-like PIK-only row in a fund that
       declares no PIK-only reading is no candidate; p10 a debt-like row with a rate tag (not withheld) is no Y candidate.
+      p11, p12 and p13 otherwise qualify for Ya but have no text read, an undecided printed code and a conflicting read,
+      respectively. None is a coupon or margin candidate.
     model: int_class_value_candidate
     given:
       - input: ref('class_value_rule')
@@ -707,7 +709,8 @@ unit_tests:
           from (values ('p1', '1', 'c_debt', 'r1', 'cell'), ('p2', '1', 'c_com', 'r2', 'cell'), ('p3', '1', 'c_pref', 'r3', 'cell'),
                        ('p4', '1', 'c_com', 'r4', 'label'), ('p5', '1', 'c_fund', 'r_unsure', 'heading'), ('p6', '1', 'c_debt', 'r1', 'cell'),
                        ('p7', '1', 'c_debt', 'r1', 'cell'), ('p8', '1', 'c_pref', 'r3', 'cell'), ('p9', '2', 'c_debt', 'r1', 'cell'),
-                       ('p10', '1', 'c_debt', 'r1', 'cell')) t(ctx, cik, cat, rid, src)
+                       ('p10', '1', 'c_debt', 'r1', 'cell'), ('p11', '1', 'c_debt', 'r1', 'cell'),
+                       ('p12', '1', 'c_debt', 'r1', 'cell'), ('p13', '1', 'c_debt', 'r1', 'cell')) t(ctx, cik, cat, rid, src)
       - input: ref('int_class_text_rule')
         format: sql
         rows: |
@@ -734,6 +737,15 @@ unit_tests:
             ('p9', 'pik_rate', 6.0, 'fraction_to_percent', 'normalised', 'applied'),
             ('p10', 'interest_rate', 9.0, 'rate_is_all_in', 'normalised', 'applied'),
             ('p10', 'pik_rate', 2.0, 'fraction_to_percent', 'normalised', 'applied')) t(ctx, field, v, act, st, rs)
+          union all
+          select 'A', ctx, field, v, act, st, rs
+          from (values ('p11'), ('p12'), ('p13')) p(ctx)
+          cross join (values
+            ('interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('interest_rate_cash', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('spread', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('pik_rate', 12.0, 'fraction_to_percent', 'normalised', 'applied')
+          ) t(field, v, act, st, rs)
       - input: ref('stg_reading_rule')
         format: sql
         rows: |
@@ -743,8 +755,10 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
-                 null::double as spread, null::double as spread_cash, null::double as pik_spread, rr as reference_rate
-          from (values ('p7', 'SOFR')) t(ctx, rr)
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, rr as reference_rate,
+                 rs as reference_rate_status
+          from (values ('p6', null, 'not_printed'), ('p7', 'SOFR', 'read_no_tag'), ('p8', null, 'not_printed'),
+                       ('p9', null, 'not_printed'), ('p12', null, 'code_undecided'), ('p13', null, 'conflict')) t(ctx, rr, rs)
     expect:
       rows:
         - {context_id: p3, rule: Xb, field: principal_amount, value_before: 50.0, value_after: null, class_basis: page}

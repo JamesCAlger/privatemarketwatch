@@ -4,19 +4,25 @@
 -- field_row issuer_kind) says the issuer is a fund vehicle (or a company), the position's issuer kind is that kind, issuer_kind_from is
 -- correction, and the roll-up is looked up again with it (int_class_rollup_resolved on category, lien, instrument_type, issuer kind). The
 -- other six fields are not corrected here: int_class_corrected applies those corrections and the effect of this one.
--- A correction that agrees with the read (no_op reproduced_by_read) changes nothing here. A position with two applied issuer-kind
--- corrections of different values cannot occur: the screen rejects the conflict.
+-- An issuer correction reproduced by the printed-text basis still takes effect when the effective read disagrees. If the
+-- effective read also reproduces it, the read's issuer and provenance stand. The screen rejects conflicting corrections.
 -- Lineage (cycle guard): int_correction_class reads int_class_read_basis, not int_class_position_read nor this model; this model reads
 -- int_correction_class. The read side models (int_text_class_*) have no path to it.
 -- Columns: those of int_class_position_read, with issuer_kind and issuer_kind_rollup after the correction, issuer_kind_from page | label |
--- default | correction, issuer_kind_correction_id (the applied correction, else null), and the roll-up fields looked up with the issuer kind
+-- default | correction, issuer_kind_correction_id (the effective correction, else null), issuer_kind_correction_outcome_key
+-- (the correction's recorded outcome on the printed-text basis), and the roll-up fields looked up with the issuer kind
 -- used. The read's fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56) fires on a PAGE-stated fund vehicle only: an applied
 -- issuer-kind correction does not turn an equity category into fund_interest here. A roll-up is a mapping of the read; it is as good as the read and the mapping rows. Agreement with production is task C11.
 with corr as (
-    select accession, context_id, min(correction_id) as correction_id, min(value_after) as issuer_kind
-    from {{ ref('int_correction_class') }}
-    where field_row = 'issuer_kind' and outcome_key like 'applied|%'
-    group by 1, 2
+    select c.accession, c.context_id, c.correction_id, c.value_after as issuer_kind, c.outcome_key
+    from {{ ref('int_correction_class') }} c
+    join {{ ref('int_class_position_read') }} p on p.accession = c.accession and p.context_id = c.context_id
+    where c.field_row = 'issuer_kind'
+      and (c.outcome_key like 'applied|%'
+           or (c.outcome_key = 'no_op|reproduced_by_read' and c.value_after is distinct from p.issuer_kind_rollup))
+    qualify row_number() over (
+        partition by c.accession, c.context_id order by (c.outcome_key like 'applied|%') desc, c.correction_id
+    ) = 1
 )
 
 , base as (
@@ -28,6 +34,7 @@ with corr as (
         , coalesce(c.issuer_kind, p.issuer_kind_rollup) as issuer_kind_rollup
         , case when c.correction_id is not null then 'correction' else p.issuer_kind_from end as issuer_kind_from
         , c.correction_id as issuer_kind_correction_id
+        , c.outcome_key as issuer_kind_correction_outcome_key
     from {{ ref('int_class_position_read') }} p
     left join corr c on c.accession = p.accession and c.context_id = p.context_id
 )

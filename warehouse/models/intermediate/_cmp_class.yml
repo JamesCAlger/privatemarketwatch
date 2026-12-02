@@ -64,8 +64,8 @@ unit_tests:
       c2 the same without a correction: production_type_empty. lo1 class_from_label_only (the type, the deciding field, is label_only); lo2
       FALSE POSITIVE: the category is label_only but the type row's deciding field is the type: not_yet_explained. us1
       class_from_unsure_rule; us2 the same with a rule not on the unsure list: not_yet_explained (also a false positive of
-      equity_common_against_preferred_rollup: common_equity is not in the rolled-up set). ps1 page_sources_differ (held
-      cell_differs_from_heading on the type); ps2 FALSE POSITIVE: a held label_differs is not. s1 structured_credit_mapping. l1
+      equity_common_against_preferred_rollup: common_equity is not in the rolled-up set). ps1 a corrected read resolves a type conflict.
+      ps2 a corrected read introduces a type conflict. ps3 retains a type conflict on the original read. s1 structured_credit_mapping. l1
       this_layer_lien_without_production_value. h1 production_keyword_rule_finds_no_lien (lien from a heading, production empty, production LOAN); h2 FALSE POSITIVE:
       the same lien from the cell: not_yet_explained; h3 FALSE POSITIVE (ruling 39): from a heading but production's asset category FUND: not_yet_explained. t1 this_layer_type_not_in_production_set (read type bond_or_note rolled up to empty);
       t2 FALSE POSITIVE: no type read at all: not_yet_explained. q1 equity_common_against_preferred_rollup (warrant). re1
@@ -94,6 +94,7 @@ unit_tests:
             ('lo1', 'instrument_type', 'Revolver', null), ('lo2', 'instrument_type', 'Revolver', null),
             ('us1', 'asset_category', 'EQUITY_COMMON', null), ('us2', 'asset_category', 'EQUITY_COMMON', null),
             ('ps1', 'instrument_type', 'Revolver', null), ('ps2', 'instrument_type', 'Revolver', null),
+            ('ps3', 'instrument_type', 'Revolver', null),
             ('s1', 'asset_category', 'EQUITY_COMMON', null), ('l1', 'lien_position', '(empty)', null),
             ('h1', 'lien_position', 'First Lien', null), ('h2', 'lien_position', 'First Lien', null),
             ('t1', 'instrument_type', '(empty)', null), ('t2', 'instrument_type', '(empty)', null),
@@ -117,7 +118,7 @@ unit_tests:
           select 'published' as basis, 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
                  case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
                  case when ctx = 'n2' then 'new_only' else 'both' end as side, null::varchar as production_context_id
-          from (values ('e1'), ('e2'), ('u1'), ('u2'), ('c1'), ('c2'), ('lo1'), ('lo2'), ('us1'), ('us2'), ('ps1'), ('ps2'), ('s1'),
+          from (values ('e1'), ('e2'), ('u1'), ('u2'), ('c1'), ('c2'), ('lo1'), ('lo2'), ('us1'), ('us2'), ('ps1'), ('ps2'), ('ps3'), ('s1'),
                        ('l1'), ('h1'), ('h2'), ('t1'), ('t2'), ('q1'), ('re1'), ('re2'), ('f1'), ('f2'), ('f4'), ('fp1'), ('fe1'), ('ns1'),
                        ('ns2'), ('o1'), ('o2'), ('o3'), ('n1'), ('n2'), ('n3'), ('b1'), ('lb1'), ('lb2'), ('lb3'), ('h3'), ('dl2'), ('f3')) t(ctx)
       - input: ref('cmp_excluded_quarter')
@@ -140,6 +141,7 @@ unit_tests:
             ('us1', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null), ('us2', 'EQUITY_PREFERRED', null, null, null, 'DIRECT', null),
             ('ps1', null, null, 'Delayed Draw Term Loan', null, 'DIRECT', null),
             ('ps2', null, null, 'Delayed Draw Term Loan', null, 'DIRECT', null),
+            ('ps3', null, null, 'Delayed Draw Term Loan', null, 'DIRECT', null),
             ('s1', 'LOAN', null, null, null, 'DIRECT', null), ('l1', null, 'Unsecured', null, null, 'DIRECT', null),
             ('h1', 'LOAN', null, null, null, 'DIRECT', null), ('h2', 'LOAN', null, null, null, 'DIRECT', null),
             ('t1', null, null, 'Term Loan', null, 'DIRECT', null), ('t2', null, null, 'Revolver', null, 'DIRECT', null),
@@ -175,8 +177,9 @@ unit_tests:
             ('lo2', 'loan', 'label_only', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
             ('us1', 'common_equity', 'one_source', 'r_unsure', null, null, 'no_value', 'default', 'complete'),
             ('us2', 'common_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
-            ('ps1', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'differ', 'default', 'complete'),
-            ('ps2', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('ps1', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'one_source', 'default', 'complete'),
+            ('ps2', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'differ', 'default', 'complete'),
+            ('ps3', 'loan', 'one_source', 'r_sure', 'first_lien', 'revolver', 'differ', 'default', 'complete'),
             ('s1', 'structured_equity', 'one_source', 'r_sure', null, null, 'no_value', 'default', 'complete'),
             ('l1', 'debt_unspecified', 'one_source', 'r_sure', 'other_secured', null, 'no_value', 'default', 'complete'),
             ('h1', 'debt_unspecified', 'one_source', 'r_sure', 'first_lien', null, 'no_value', 'default', 'complete'),
@@ -217,9 +220,9 @@ unit_tests:
       - input: ref('int_class_corrected_page')
         format: sql
         rows: |
-          select 'A' as accession, 'none' as context_id, 'lien' as field, 'x' as value, 'cell' as source, 'one_source' as status,
-                 'r_sure' as rule_id, null::varchar as label_rule_id
-          where false
+          select 'A' as accession, ctx as context_id, 'instrument_type' as field, 'revolver' as value, 'cell' as source, st as status,
+                 'r_sure' as rule_id, null::varchar as label_rule_id, [{'constraint_name': cn}] as held
+          from (values ('ps1', 'one_source', 'label_differs'), ('ps2', 'differ', 'cell_differs_from_heading')) t(ctx, st, cn)
       - input: ref('int_class_rollup_resolved')
         format: sql
         rows: |
@@ -233,7 +236,7 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, 'instrument_type' as field, cn as constraint_name
-          from (values ('ps1', 'cell_differs_from_heading'), ('ps2', 'label_differs')) t(ctx, cn)
+          from (values ('ps1', 'cell_differs_from_heading'), ('ps2', 'label_differs'), ('ps3', 'cell_differs_from_heading')) t(ctx, cn)
       - input: ref('int_class_text_rule')
         format: sql
         rows: |
@@ -274,8 +277,9 @@ unit_tests:
         - {context_id: lo2, field: instrument_type, result: differ, cause: not_yet_explained}
         - {context_id: us1, field: asset_category, result: differ, cause: class_from_unsure_rule}
         - {context_id: us2, field: asset_category, result: differ, cause: not_yet_explained}
-        - {context_id: ps1, field: instrument_type, result: differ, cause: page_sources_differ}
-        - {context_id: ps2, field: instrument_type, result: differ, cause: not_yet_explained}
+        - {context_id: ps1, field: instrument_type, result: differ, cause: not_yet_explained}
+        - {context_id: ps2, field: instrument_type, result: differ, cause: page_sources_differ}
+        - {context_id: ps3, field: instrument_type, result: differ, cause: page_sources_differ}
         - {context_id: s1, field: asset_category, result: differ, cause: structured_credit_mapping}
         - {context_id: l1, field: lien_position, result: empty_here, cause: this_layer_lien_without_production_value}
         - {context_id: h1, field: lien_position, result: empty_in_production, cause: production_keyword_rule_finds_no_lien}

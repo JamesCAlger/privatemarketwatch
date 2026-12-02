@@ -15,7 +15,7 @@ Bundle, source instrument_text (a cell of the instrument column):
   The paths are the headings printed above the positions that carry the text, outer level first, most positions first
   (ties by text). A path is shown with the word "(continued)" removed.
 Bundle, source heading (a heading of the schedule):
-  {"source_kind": "schedule_heading", "text": "<as printed>", "level": <int: 0 is the outermost kept heading>,
+  {"source_kind": "schedule_heading", "text": "<as printed>", "level": <int: 0 is the innermost level; larger levels are outer>,
    "cells_under": ["<cell text>", ...up to 5...], "more_cells": <number of further distinct cell texts>}
   The cell texts are the instrument cells of the positions under the heading, most positions first (ties by text).
 The answer options (value lists and definitions) are in the system prompt of class_proposal_contract.py, not in the bundle.
@@ -66,7 +66,7 @@ with pos as (select cik, accession, context_id from int_row_corrected where is_p
 )
 , path as (
     select p.cik, p.accession, p.context_id
-        , string_agg(trim(regexp_replace(h.text, '\\(?\\s*continued\\s*\\)?', '', 'gi')), ' > ' order by h.heading_level) as path
+        , string_agg(trim(regexp_replace(h.text, '\\(?\\s*continued\\s*\\)?', '', 'gi')), ' > ' order by h.heading_level desc) as path
     from pos p join int_position_heading h on h.accession = p.accession and h.context_id = p.context_id
     where not exists (select 1 from issuer_heading ih where ih.cik = p.cik and ih.text = h.text)
     group by all
