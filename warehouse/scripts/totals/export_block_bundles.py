@@ -24,6 +24,7 @@ replaced by [fund] if a printed cell holds one.
 
 Usage (from the repository root or from warehouse/):
   warehouse\\.venv\\Scripts\\python.exe warehouse\\scripts\\totals\\export_block_bundles.py <run folder> [--db FILE]
+Use an empty or new run folder. A run's bundles must stay paired with its saved replies.
 Self-check: for every bundle the sum of the counted member values equals the model's our_sum exactly (a mismatch stops the export).
 ASCII output.
 """
@@ -239,12 +240,25 @@ def build(con, accession, row_index, schedule_seq, entries, check, case, names, 
     return bundle, our_sum, ctx_row
 
 
+def reserve_run_folder(run):
+    """Claim an empty run folder before exporting, without overwriting a prior run."""
+    os.makedirs(run, exist_ok=True)
+    if os.listdir(run):
+        raise ValueError("run folder is not empty: %s" % run)
+    os.mkdir(os.path.join(run, "bundles"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_folder")
     ap.add_argument("--db", default=DEFAULT_DB)
     args = ap.parse_args()
     run = args.run_folder
+    try:
+        reserve_run_folder(run)
+    except (ValueError, FileExistsError) as exc:
+        print("STOP: %s" % exc)
+        return 1
     names, ciks = forbidden_terms()
     con = duckdb.connect(args.db, read_only=True)
     manifest, sizes = [], {"real": [], "seeded": []}

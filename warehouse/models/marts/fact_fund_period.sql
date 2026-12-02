@@ -79,13 +79,14 @@ based as (
 --   blocks, blocks_*          int_block_check's blocks at the date, by status (all filings at the date; one today).
 --   fund_total_block_status   the status of the fund-total block (T6): the block of the first schedule whose printed
 --                             value equals the filed total; null when there is none, or two with different statuses.
---   fund_total_agreement      agree or disagree: the fund-total block ties (0 printing units) against the row-sum check
+--   fund_total_agreement      agree or disagree: a checked fund-total block ties (0 printing units) against the row-sum check
 --                             ties (published_row_difference within var reconcile_tolerance). Different bases and
 --                             tolerances, so the two can disagree with both right.
 --   reconciliation_note       why a column above is null, '; '-separated: no_filed_total, no_rows_read (no published
 --                             position read at the date), no_blocks, no_fund_total_block (no printed total row of the first
 --                             schedule equals the filed total), unresolved_total_row (one does, but its context is no
---                             block), candidates_differ; and rows_without_value when a published position has no counted
+--                             block), candidates_differ, fund_total_block_unchecked (the block could not tie or miss);
+--                             and rows_without_value when a published position has no counted
 --                             fair value (the sum is then short). Null when nothing is null.
 -- A tie of sums is consistency, not correctness.
 layer as (
@@ -172,7 +173,8 @@ select
     blocks_no_membership,
     blocks_line_item,
     fund_total_block_status,
-    case when fund_total_block_status is null or published_row_difference is null then null
+    case when fund_total_block_status is null or fund_total_block_status not in ('ties', 'not_tied')
+                   or published_row_difference is null then null
          when (fund_total_block_status = 'ties')
               = (abs(published_row_difference) <= {{ var('reconcile_tolerance') }}) then 'agree'
          else 'disagree' end                                                 as fund_total_agreement,
@@ -185,6 +187,7 @@ select
         case when blocks is not null and filed_total is not null and fund_total_block_statuses is null
                   and has_printed_fund_total then 'unresolved_total_row' end,
         case when fund_total_block_statuses > 1 then 'candidates_differ' end,
+        case when fund_total_block_status not in ('ties', 'not_tied') then 'fund_total_block_unchecked' end,
         case when fair_value_not_normalised > 0 then 'rows_without_value' end
     ), '')                                                                   as reconciliation_note
 from reconciled

@@ -222,10 +222,10 @@ select
     , j.difference
     , j.printing_unit
     , j.member_count
-    , coalesce(c.case_resolved, false) and j.in_expected and j.status is not null
+    , coalesce(c.case_resolved and j.in_expected
         and j.status = j.expected_status
-        and abs(coalesce(j.difference_units, 0) - coalesce(j.expected_difference_units, 0)) < 1e-6
-        and coalesce(list_sort(j.hints), []::varchar[]) = coalesce(j.expected_hints, []::varchar[])
+        and abs(j.difference_units - j.expected_difference_units) < 1e-6
+        and coalesce(list_sort(j.hints), []::varchar[]) = coalesce(j.expected_hints, []::varchar[]), false)
         as as_expected
     , j.expected_note
     , c.note as case_note

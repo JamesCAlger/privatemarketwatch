@@ -12,7 +12,7 @@ with expected as (
         ('int_text_class_finding:aa34e61e66b4b82c', 'check_repair_requested', null),
         ('int_page_total_row_finding:94aa512dc872b6ef', 'fix_recorded', null),
         ('int_block_finding:0000000000000000', 'resolved', 'fixed'),
-        ('int_page_total_row_finding:00000000000000aa', 'resolved', 'id_changed'),
+        ('int_page_total_row_finding:00000000000000aa', 'not_produced', 'id_changed'),
         ('int_block_finding:2c30b3b5ad0e0dad', 'open', null),
         ('int_block_finding:ae98c8e0ceb1930f', 'open', null),
         ('int_page_total_row_finding:688015ba48101bf9', 'open', null),

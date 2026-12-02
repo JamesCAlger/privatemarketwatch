@@ -11,8 +11,8 @@ store is verified before every append). A proposal decides nothing and changes n
 id, by, reason and evidence) is skipped, so a second invocation does not record it again under a new date.
 
 Final fix wave (2026-12-01):
-- review minor 6: a line is refused when its difference (the number the agent saw, from the bundle via block_proposals.tsv)
-  is not the finding's difference in the last build's seen; the bundle may have been exported from an older build.
+- A line is refused unless the bundle belongs to the finding and its printed total, sum and difference match the last
+  build. Cited row indexes must appear in that bundle.
 - ruling 24: a line whose agreed cause is `rounding` and whose bundle (<run folder>/bundles/real/<unit key>.json) shows a
   member row compacted (no cells) is HELD, not recorded: on that bundle shape the agent read 0 of 4 planted small value
   changes correctly, so its `rounding` is unconfirmed. A re-run with full rows (a new run folder) is recorded normally. A
@@ -35,6 +35,7 @@ import json
 import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from export_block_bundles import unit_key
 
 WAREHOUSE = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(WAREHOUSE))
@@ -46,13 +47,21 @@ CLASS_OF_FIX = {"disposition_as_filed": "as_filed"}
 # ruling 24 held only `rounding` on a compacted bundle; review 2 (2026-12-01) holds every cause on a compacted bundle
 
 
-def compact_member_rows(run, unit_key):
-    """Member rows of a real bundle shown without cells (compacted). Refuses when the bundle file is missing."""
-    path = Path(run) / "bundles" / "real" / (unit_key + ".json")
-    if not path.exists():
-        raise ValueError("refused: no bundle file %s" % path.name)
-    rows = json.loads(path.read_text(encoding="utf-8")).get("rows", [])
-    return sum(1 for r in rows if r.get("k") == "member" and "cells" not in r)
+def read_bundle(run, row):
+    """Load only the real bundle identified by the evaluated finding."""
+    check, _, source_id = row["finding_id"].partition(":")
+    if check != "int_block_finding" or not source_id or row["unit_key"] != unit_key(source_id):
+        raise ValueError("refused: bundle unit key does not match the finding id")
+    path = Path(run) / "bundles" / "real" / (row["unit_key"] + ".json")
+    try:
+        bundle = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)
+    except FileNotFoundError:
+        raise ValueError("refused: no bundle file %s" % path.name) from None
+    if not isinstance(bundle, dict) or not isinstance(bundle.get("rows"), list) or any(
+        not isinstance(r, dict) or type(r.get("i")) is not int for r in bundle["rows"]
+    ):
+        raise ValueError("refused: malformed bundle rows")
+    return bundle
 
 
 def check_difference(row, finding):
@@ -64,6 +73,28 @@ def check_difference(row, finding):
         raise ValueError("refused: the difference of %s cannot be compared with the finding's seen" % row.get("finding_id"))
     if seen != shown:
         raise ValueError("refused: the bundle's difference %s is not the finding's difference today %s" % (shown, seen))
+
+
+def check_bundle(row, bundle, finding):
+    """Check the evidence and its numbers against the live finding."""
+    if finding is None:
+        raise ValueError("nothing recorded: finding %s is not in the last build's ledger_finding" % row["finding_id"])
+    seen = json.loads(finding["seen"])
+    for shown_key, seen_key in (("printed_total", "filed_value"), ("our_sum", "our_sum"), ("difference", "difference")):
+        try:
+            shown = Decimal(bundle["block"][shown_key])
+            current = Decimal(seen[seen_key])
+            if not shown.is_finite() or not current.is_finite():
+                raise ValueError
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            raise ValueError("refused: %s cannot be compared with the finding's seen" % shown_key) from None
+        if shown != current:
+            raise ValueError("refused: bundle %s %s differs from the finding today %s" % (shown_key, shown, current))
+    shown_rows = {r["i"] for r in bundle["rows"]}
+    for field in ("rows", "fwd_rows", "rev_rows"):
+        text = row.get(field)
+        if text and any(int(index) not in shown_rows for index in text.split(",")):
+            raise ValueError("refused: %s cites a row absent from the bundle" % field)
 
 
 def read_proposals(run):
@@ -107,11 +138,14 @@ def record(run, store, hashes, lookup, dry_run=False, at=None):
             counts["not_agreeing"] += 1
             continue
         try:
-            if compact_member_rows(run, row["unit_key"]) > 0:
+            bundle = read_bundle(run, row)
+            if any(r.get("k") == "member" and "cells" not in r for r in bundle["rows"]):
                 counts["held_compact"] += 1
                 print("HELD %s: cause %s on a bundle with compacted member rows" % (row.get("finding_id"), row.get("cause")))
                 continue
-            decision = make_decision(row, run_id, lookup(row["finding_id"]), at=at)
+            finding = lookup(row["finding_id"])
+            check_bundle(row, bundle, finding)
+            decision = make_decision(row, run_id, finding, at=at)
             if already_recorded(decision, store, hashes):
                 counts["already"] += 1
                 continue
