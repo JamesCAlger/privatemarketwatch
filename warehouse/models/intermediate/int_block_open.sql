@@ -18,13 +18,13 @@
 --   unlabelled_open first_column_row: the later of the nearest heading above (any level) and the row above the nearest
 --                  position row above whose first column (col_start 0) holds text.
 --   label_heading  (label key in label_keys) heading: the nearest heading above whose norm_text is heading_key, still in
---                  the stack, taken back to its chain start; schedule_start: -1; nothing: no opening (members come only
+--                  the stack (no new heading at the same or a higher level between), taken back to its chain start; schedule_start: -1; nothing: no opening (members come only
 --                  from other_schedule or line_member).
 --   affiliation_in_class: no opening row; int_block_member takes the positions by their heading's affiliation words.
 --   other_schedule and line_member ADD members to whatever opened the block (int_block_member).
 -- Continuation chain of a heading: walking back over earlier headings of the same schedule and norm_text while the later
 --   one is a continuation (int_page_heading.is_continuation) and no closing total row (int_page_heading_close, close_level
---   >= the heading's level) and no non-continuation heading of a higher level lies between them. A page-top repeat or a
+--   >= the heading's level) and no non-continuation heading at the same or a higher level lies between them. A page-top repeat or a
 --   "(continued)" heading thus opens nothing new; its section opened at the first heading of the chain.
 -- line_item: the total row is a printed line, not a sum of rows: a cash bucket (label_kind cash, role rule 5), or a row
 --   whose label key a line_member rule in force names. It has no members.
@@ -98,7 +98,7 @@ with total as (
 )
 
 , chain_cut as (
-    -- a continuation that does not continue the previous heading of its text: a closing total or a higher new section
+    -- a continuation that does not continue the previous heading of its text: a closing total or a new section at the same or a higher level
     -- lies between them
     select s.accession, s.row_index
     from same_text s
@@ -111,7 +111,7 @@ with total as (
     from same_text s
     join head x
         on x.accession = s.accession and x.schedule_seq = s.schedule_seq
-        and x.row_index > s.prev_same and x.row_index < s.row_index and x.level > s.level and not x.is_continuation
+        and x.row_index > s.prev_same and x.row_index < s.row_index and x.level >= s.level and not x.is_continuation
     where s.is_continuation and s.prev_same is not null
 )
 
@@ -149,7 +149,8 @@ with total as (
 )
 
 , found_heading as (
-    -- still in the stack: no heading of a higher level that is not a continuation between the heading and the total.
+    -- A higher non-continuation heading drops lower headings. A different heading at the same level replaces a
+    -- keyed heading as well. The nearest_level search already picks the latest heading at its level.
     -- (A guard "no other unlabelled total of the same kind between them" was tried and dropped on the fitted filings: a
     -- filer that tags an issuer subtotal on the industry axis put one between an industry heading and its true industry
     -- total, and the guard left that total with no membership. A wrong opening shows as a block that does not tie.)
@@ -165,7 +166,8 @@ with total as (
     where not exists (
             select 1 from head x
             where x.accession = k.accession and x.schedule_seq = k.schedule_seq
-              and x.row_index > k.heading_row and x.row_index < k.row_index and x.level > k.level and not x.is_continuation)
+              and x.row_index > k.heading_row and x.row_index < k.row_index
+              and x.level >= k.level and not x.is_continuation)
 )
 
 , position_row as (

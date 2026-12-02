@@ -185,6 +185,9 @@ def test_two_objects_are_rejected_one_object_and_a_fenced_one_are_accepted():
     assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one) == (GOOD, None)
     assert contract.parse_block_reply("Row 12 prints 4,751.\n\n" + one + "\nmore text") == (None, "text after the last object")
     assert contract.parse_block_reply("working\n" + one + "\n" + one) == (None, "two objects")
+    assert contract.parse_block_reply('working\n{"fix_kind":"none"}\n' + one) == (None, "two objects")
+    reordered = dict(reversed(list(GOOD.items())))
+    assert contract.parse_block_reply("working\n" + json.dumps(reordered)) == (GOOD, None)
 
 
 def test_duplicate_key_and_malformed_final_object_are_rejected():
@@ -204,6 +207,18 @@ def test_duplicate_key_and_malformed_final_object_are_rejected():
 
 def _snapshot(folder):
     return {str(p.relative_to(folder)): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+
+
+def test_export_refuses_to_overwrite_prior_run(tmp_path, monkeypatch):
+    run = tmp_path / "run"
+    run.mkdir()
+    export.reserve_run_folder(run)
+    original = run / "bundles" / "existing.json"
+    original.write_text("old evidence", encoding="ascii")
+    before = _snapshot(run)
+    monkeypatch.setattr(sys, "argv", ["export_block_bundles.py", str(run), "--db", "unused"])
+    assert export.main() == 1
+    assert _snapshot(run) == before
 
 
 def test_reparse_block_raw_on_a_temporary_folder(tmp_path):
@@ -431,7 +446,7 @@ def test_evaluator_real_list_most_dollars_first_and_proposals_file(tmp_path):
 
 # ---- recorder (writes a store in tmp_path only) ----
 
-SEEN = '{"difference":"-5000","filed_value":"10000"}'
+SEEN = '{"difference":"-5000","filed_value":"10000","our_sum":"5000"}'
 
 
 def _lookup(fid):
@@ -442,20 +457,25 @@ def _tmp_store(tmp_path):
     return tmp_path / "decisions", tmp_path / "hashes.txt"
 
 
-def _write_bundle(run, unit_key, compact):
-    """A real bundle with one member row, compacted (no cells) or full."""
+def _write_bundle(run, unit, compact, *, total=10000, total_members=5000, difference=-5000):
+    """A real bundle with one member row and one total row."""
     member = {"i": 3, "k": "member", "fv": 100, "counted": 1}
     if not compact:
         member["cells"] = "Acme | 100"
     folder = run / "bundles" / "real"
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / (unit_key + ".json")).write_text(json.dumps({"block": {}, "rows": [member], "rows_omitted": 0}), encoding="utf-8")
+    block = {"printed_total": total, "our_sum": total_members, "difference": difference}
+    rows = [member, {"i": 4, "k": "this_total", "fv": total, "cells": "Total"}]
+    (folder / (unit + ".json")).write_text(json.dumps({"block": block, "rows": rows, "rows_omitted": 0}), encoding="utf-8")
 
 
 def test_recorder_records_agreeing_proposals_only_as_the_run_agent(tmp_path):
     run = _evaluated_run(tmp_path)
     ev.block_main(run)
-    _write_bundle(run, "r1", compact=False)
+    tsv = run / "block_proposals.tsv"
+    key = export.unit_key("f_r1")
+    tsv.write_text(tsv.read_text(encoding="utf-8").replace("r1\t", key + "\t", 1), encoding="utf-8")
+    _write_bundle(run, key, compact=False)
     store, hashes = _tmp_store(tmp_path)
     counts = rbp.record(run, store, hashes, _lookup, at="2026-12-01")
     assert counts == {"lines": 3, "not_agreeing": 2, "held_compact": 0, "recorded": 1, "already": 0, "refused": 0}
@@ -502,13 +522,10 @@ def test_recorder_holds_every_cause_on_compact_bundles(tmp_path):
     with open(run / "block_proposals.tsv", "w", encoding="utf-8", newline="") as f:
         f.write("\t".join(cols) + "\n")
         for uk, cause, diff in lines:
-            f.write("\t".join([uk, "int_block_finding:f_" + uk, diff, "yes", cause, "disposition_as_filed", "medium", "",
+            f.write("\t".join([export.unit_key("f_" + uk), "int_block_finding:f_" + uk, diff, "yes", cause, "disposition_as_filed", "medium", "",
                                "reason " + uk]) + "\n")
-    _write_bundle(run, "full", compact=False)
-    _write_bundle(run, "compact", compact=True)
-    _write_bundle(run, "other", compact=True)
-    _write_bundle(run, "otherfull", compact=False)
-    _write_bundle(run, "moved", compact=False)
+    for name, compact in (("full", False), ("compact", True), ("other", True), ("otherfull", False), ("moved", False)):
+        _write_bundle(run, export.unit_key("f_" + name), compact=compact)
     store, hashes = _tmp_store(tmp_path)
     counts = rbp.record(run, store, hashes, _lookup, at="2026-12-01")
     assert counts == {"lines": 6, "not_agreeing": 0, "held_compact": 2, "recorded": 2, "already": 0, "refused": 2}
@@ -519,3 +536,23 @@ def test_recorder_holds_every_cause_on_compact_bundles(tmp_path):
 def test_recorder_has_no_by_option():
     with pytest.raises(SystemExit):
         rbp.main(["somewhere", "--by", "owner"])
+
+
+@pytest.mark.parametrize(("case", "error"), [
+    ("stale", "printed_total"),
+    ("wrong_key", "unit key does not match"),
+    ("bad_row", "absent from the bundle"),
+])
+def test_recorder_refuses_stale_mismatched_or_missing_bundle_evidence(tmp_path, capsys, case, error):
+    run = tmp_path / "run"
+    key = export.unit_key("f")
+    _write_bundle(run, key, compact=False, total=10001 if case == "stale" else 10000,
+                  total_members=5001 if case == "stale" else 5000)
+    row = {"finding_id": "int_block_finding:g" if case == "wrong_key" else "int_block_finding:f",
+           "unit_key": key, "difference": "-5000", "agree": "yes", "cause": "rounding",
+           "fix_kind": "none", "confidence": "low", "rows": "3", "rev_rows": "3,999" if case == "bad_row" else "3"}
+    (run / "block_proposals.tsv").write_text("\t".join(row) + "\n" + "\t".join(row.values()) + "\n", encoding="ascii")
+    store, hashes = _tmp_store(tmp_path)
+    counts = rbp.record(run, store, hashes, _lookup, dry_run=True)
+    assert counts["refused"] == 1 and counts["recorded"] == 0
+    assert error in capsys.readouterr().out

@@ -18,10 +18,10 @@
 --   fix_recorded            the deciding decision is a fix_recorded and the finding is still produced with the numbers the
 --                           fix saw: the fix has not taken effect in this build (or did not fix it). Not closed.
 --   resolved                the finding is no longer produced, a decision names it and a cause is known
---                           (ledger_orphan_decision, resolved_reason check_repaired, fixed or id_changed). Closed.
+--                           (ledger_orphan_decision, resolved_reason check_repaired or fixed). Closed.
 --   not_produced            (T8 fix round 1) the finding is no longer produced, a decision names it and no cause is known
---                           (no fix recorded, no finding of the same check and fund with equal numbers; also a decision on
---                           an id no build produced). NOT closed: nobody recorded why it went.
+--                           (no fix recorded; also a decision on an id no build produced). An id_changed candidate
+--                           with equal numbers is only a possible identity match and stays here, NOT closed.
 -- closed is true for disposed and resolved only (not for not_produced). A later proposal does not change a deciding
 -- decision's state; it is counted in proposals.
 with finding as (
@@ -109,7 +109,7 @@ select
     , cast(null as varchar) as summary
     , cast(null as varchar) as seen
     , false as produced
-    , case when g.resolved_reason = 'not_produced' then 'not_produced' else 'resolved' end as state
+    , case when g.resolved_reason in ('check_repaired', 'fixed') then 'resolved' else 'not_produced' end as state
     , g.resolved_reason
     , d.decision_id as deciding_decision_id
     , d.kind as deciding_kind

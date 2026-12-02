@@ -216,11 +216,71 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [ties, not_tied, partial, empty]
+                values: [ties, not_tied, partial, empty, no_membership, line_item]
       - name: fund_total_agreement
+        description: Agreement between the row-sum check and a fund-total block with a ties or not_tied result.
         data_tests:
           - accepted_values:
               arguments:
                 values: [agree, disagree]
       - name: reconciliation_note
         description: Why a reconciliation column is null ('; '-separated reasons); null when none is.
+
+unit_tests:
+  - name: fact_fund_period_agreement_requires_checked_block
+    model: fact_fund_period
+    description: Agreement requires a tie or miss on both sides. Unchecked block statuses stay visible and give no agreement.
+    given:
+      - input: ref('fact_observation')
+        format: sql
+        rows: |
+          select null::varchar as cik, null::date as report_date, null::varchar as accession_number,
+                 null::boolean as is_published, null::boolean as is_cash, null::double as fair_value
+          where false
+      - input: ref('stg_fund_financials')
+        format: sql
+        rows: |
+          select cik, date '2026-03-31' as report_date, 1 as net_assets, 1 as total_assets,
+                 1000000 as investments_at_fair_value, 0 as cash_equivalents_at_fair_value
+          from (values ('tied'), ('missed'), ('different'), ('partial'), ('empty'), ('no_membership'), ('line_item')) t(cik)
+      - input: ref('dim_date')
+        format: sql
+        rows: select date '2026-03-31' as report_date
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select null::varchar as cik, null::varchar as action, null::date as valid_from, null::date as valid_to
+          where false
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select cik as accession, 'position' as context_id, cik, date '2026-03-31' as report_date,
+                 true as is_published, false as is_cash
+          from (values ('tied'), ('missed'), ('different'), ('partial'), ('empty'), ('no_membership'), ('line_item')) t(cik)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select cik as accession, 'position' as context_id, 'fair_value' as field, 'normalised' as status,
+                 case when cik in ('tied', 'empty') then 1000000 else 1 end as value
+          from (values ('tied'), ('missed'), ('different'), ('partial'), ('empty'), ('no_membership'), ('line_item')) t(cik)
+      - input: ref('int_block_check')
+        format: sql
+        rows: |
+          select cik, date '2026-03-31' as report_date, 1 as schedule_seq, 1000000 as filed_value, status
+          from (values ('tied', 'ties'), ('missed', 'not_tied'), ('different', 'ties'), ('partial', 'partial'),
+                       ('empty', 'empty'), ('no_membership', 'no_membership'), ('line_item', 'line_item')) t(cik, status)
+      - input: ref('int_page_total_row')
+        format: sql
+        rows: |
+          select null::varchar as cik, null::date as report_date, null::integer as schedule_seq,
+                 null::double as printed_fair_value
+          where false
+    expect:
+      rows:
+        - {cik: tied, fund_total_block_status: ties, fund_total_agreement: agree, reconciliation_note: null}
+        - {cik: missed, fund_total_block_status: not_tied, fund_total_agreement: agree, reconciliation_note: null}
+        - {cik: different, fund_total_block_status: ties, fund_total_agreement: disagree, reconciliation_note: null}
+        - {cik: partial, fund_total_block_status: partial, fund_total_agreement: null, reconciliation_note: fund_total_block_unchecked}
+        - {cik: empty, fund_total_block_status: empty, fund_total_agreement: null, reconciliation_note: fund_total_block_unchecked}
+        - {cik: no_membership, fund_total_block_status: no_membership, fund_total_agreement: null, reconciliation_note: fund_total_block_unchecked}
+        - {cik: line_item, fund_total_block_status: line_item, fund_total_agreement: null, reconciliation_note: fund_total_block_unchecked}
