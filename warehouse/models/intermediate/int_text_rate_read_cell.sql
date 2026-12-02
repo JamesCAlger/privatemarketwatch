@@ -143,13 +143,13 @@ with column_rule as (
 )
 
 , table_nearest as (
-    select *, count(distinct rate) over (partition by accession, context_id, unit_key) as n_nearest_rates
+    select *
     from table_candidate
     qualify distance = min(distance) over (partition by accession, context_id, unit_key)
 )
 
 , table_pick as (
-    select accession, context_id, unit_key, min(n_nearest_rates) as n_nearest_rates
+    select accession, context_id, unit_key, count(distinct rate) as n_nearest_rates
         , min_by(rate, rule_id) as rate, min(rule_id) as rule_id, min_by(source_grade, rule_id) as source_grade
         , min_by(grade_rank, rule_id) as grade_rank
     from table_nearest

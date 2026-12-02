@@ -1208,7 +1208,8 @@ vars:
   # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
   # applied|class_basis_unsure_rule.
   correction_outcome_max:
-    "applied|": 1765
+    # Thirteen name corrections are reproduced by the pages found after row corrections.
+    "applied|": 1752
     "applied|instrument_withheld": 0
     "applied|rollup_undecided": 0
     "applied|read_has_no_value": 0
@@ -1223,7 +1224,7 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 772
+    "no_op|reproduced_by_read": 785
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
@@ -1268,7 +1269,7 @@ vars:
   name_correction_outcome_max:
     issuer_name:
       agent_investigate_rules:
-        '0001287750': {"applied|": 8}
+        '0001287750': {"no_op|reproduced_by_read": 8}
       row_corrections:
         '0001803498': {"applied|": 5}
         '0001812554': {"no_op|reproduced_by_read": 13}
@@ -1282,7 +1283,7 @@ vars:
         '0001838126': {"applied|": 3, "no_op|reproduced_by_read": 5}
     instrument_description:
       agent_investigate_rules:
-        '0001287750': {"applied|": 8}
+        '0001287750': {"applied|": 4, "no_op|reproduced_by_read": 4}
       row_corrections:
         '0001287750': {"no_op|reproduced_by_read": 7}
         '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 4}
@@ -1292,7 +1293,7 @@ vars:
         '0001287750': {"applied|": 6, "no_op|reproduced_by_read": 44, "rejected|target_not_position": 2}
         '0001803498': {"applied|": 1, "applied|page_rule_gives_no_instrument": 20, "no_op|reproduced_by_read": 7}
         '0001812554': {"no_op|reproduced_by_read": 34}
-        '0001837532': {"applied|": 1, "no_op|reproduced_by_read": 50}
+        '0001837532': {"no_op|reproduced_by_read": 51}
         '0001838126': {"no_op|reproduced_by_read": 7}
   # Text slice C task C10 (2026-11-29): the outcomes of the 232 class corrections by field, store, fund and outcome|reason
   # (tests/baseline_int_correction_class_outcomes.sql; query scripts/text/q_c10_7_outcomes.sql). A combination with no entry has ceiling 0.

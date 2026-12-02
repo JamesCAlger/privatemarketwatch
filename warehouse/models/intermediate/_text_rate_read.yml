@@ -263,13 +263,15 @@ unit_tests:
     description: >
       Rules applied to cells. r1 "S+525, 0.50% Floor" (2026-03-31): roles read (spread 5.25 from basis points, floor
       0.50); code S has no own legend in the filing, the table entry S=SOFR (2025-03-31 to 2025-12-31) is nearest:
-      SOFR, code_table. r2 "S+525, 0.50% FLOOR": another spelling, no role rule: no_role_rule (code still read). r3 code
+      SOFR, code_table, despite a more distant S=LIBOR entry. r2 "S+525, 0.50% FLOOR": another spelling, no role rule:
+      no_role_rule (code still read). r3 code
       C in filing F3 whose own legend says CDOR and CORRA: legend_two_rates. r4 code C in filing F4 (2023-06-30), own
       legend none; the only table entry C=CORRA (2025-03-31 on) lies beyond F5 (2024-12-31) whose legend gives C two
       names: not carried, code_no_rule. r5 "SONIA+350": self-named (owner item 1), rule reference_rate:SONIA. r6
       "Variable": not_a_code. r7 code E with its own legend EURIBOR in F7: legend_own, citing the table rule E=EURIBOR.
       Fix round 1: r8 "8.00%" whose row prints N/A in the condition column: the conditional fixed-rate rule wins; r9 the
-      same number where that column prints "S+": the unconditional spread rule.
+      same number where that column prints "S+": the unconditional spread rule. r10 code X has two different rates at
+      equal nearest distances and stays code_undecided.
     model: int_text_rate_read_cell
     given:
       - input: ref('int_text_rate_rule')
@@ -278,6 +280,9 @@ unit_tests:
           - {rule_id: ro1, cik: "1", action: rate_role, table_signature: T, header_signature: h, shape: "S+#, #% Floor", number_index: 1, role: spread_bps, source_grade: checked, grade_rank: 1}
           - {rule_id: ro2, cik: "1", action: rate_role, table_signature: T, header_signature: h, shape: "S+#, #% Floor", number_index: 2, role: floor_pct, source_grade: untested, grade_rank: 4}
           - {rule_id: cS, cik: "1", action: rate_code, code_key: S, rate: SOFR, first_filing_date: 2025-03-31, last_filing_date: 2025-12-31, source_grade: checked, grade_rank: 1}
+          - {rule_id: cSL, cik: "1", action: rate_code, code_key: S, rate: LIBOR, first_filing_date: 2023-03-31, last_filing_date: 2023-12-31, source_grade: checked, grade_rank: 1}
+          - {rule_id: cXS, cik: "1", action: rate_code, code_key: X, rate: SOFR, first_filing_date: 2025-12-31, last_filing_date: 2026-03-30, source_grade: checked, grade_rank: 1}
+          - {rule_id: cXL, cik: "1", action: rate_code, code_key: X, rate: LIBOR, first_filing_date: 2026-04-01, last_filing_date: 2026-06-30, source_grade: checked, grade_rank: 1}
           - {rule_id: cC, cik: "1", action: rate_code, code_key: C, rate: CORRA, first_filing_date: 2025-03-31, last_filing_date: 2026-06-30, source_grade: owner, grade_rank: 3}
           - {rule_id: cE, cik: "1", action: rate_code, code_key: E, rate: EURIBOR, first_filing_date: 2025-03-31, last_filing_date: 2026-06-30, source_grade: checked, grade_rank: 1}
           - {rule_id: nv, cik: "1", action: rate_text_not_a_code, code_key: VARIABLE, source_grade: owner, grade_rank: 3}
@@ -297,7 +302,8 @@ unit_tests:
                        ('F1', 6, date '2026-03-31', 'Variable', 'Variable', 'Variable'),
                        ('F7', 7, date '2026-03-31', 'E+450', 'E+#', 'E'),
                        ('F1', 8, date '2026-03-31', '8.00%', '#%', null),
-                       ('F1', 9, date '2026-03-31', '8.00%', '#%', null)) t(acc, ri, rd, txt, shp, cd)
+                       ('F1', 9, date '2026-03-31', '8.00%', '#%', null),
+                       ('F1', 10, date '2026-03-31', 'X+', 'X+', 'X')) t(acc, ri, rd, txt, shp, cd)
           union all
           select 'F1', ri, 1, 9::hugeint, '1', date '2026-03-31', true, 'T', 'ref', 'uref', txt, txt, null
           from (values (8, 'N/A'), (9, 'S+')) t(ri, txt)
@@ -312,6 +318,7 @@ unit_tests:
           - {accession: F7, context_id: r7, placement_status: one_row, row_index: 7}
           - {accession: F1, context_id: r8, placement_status: one_row, row_index: 8}
           - {accession: F1, context_id: r9, placement_status: one_row, row_index: 9}
+          - {accession: F1, context_id: r10, placement_status: one_row, row_index: 10}
       - input: ref('int_text_legend_rate')
         rows:
           - {cik: "1", accession: F3, report_date: 2024-12-31, code_key: C, verdict: two_rates, rates: [CDOR, CORRA]}
@@ -344,6 +351,7 @@ unit_tests:
         - {context_id: r7, number_index: 1, field: null, reference_rate: null, status: no_role_rule, code_step: null, rule_id: null, value: null}
         - {context_id: r8, number_index: 1, field: fixed_rate, reference_rate: null, status: read, code_step: null, rule_id: ro4, value: 8.0}
         - {context_id: r9, number_index: 1, field: spread_cash, reference_rate: null, status: read, code_step: null, rule_id: ro3, value: 8.0}
+        - {context_id: r10, number_index: 0, field: reference_rate, reference_rate: null, status: code_undecided, code_step: null, rule_id: null, value: null}
 
   - name: int_text_rate_read_constraints_drop_real_errors
     description: >

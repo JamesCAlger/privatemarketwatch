@@ -35,12 +35,15 @@
 --                         the section it repeats is still open: no printed total row of the schedule
 --                         (int_page_heading_total) lies between the latest earlier heading of that norm_text and this one
 --                         whose label_key equals the norm_text or that totals the whole schedule (closes_all).
+--                         A different heading at the same level, or a new heading above that level, also displaces
+--                         the earlier section. An explicit 'continued' marker still takes precedence.
 --   page_top_repeat_closed  (T4) a page-top heading whose norm_text appeared earlier but whose section such a total
 --                         closed: a new heading, not a continuation.
 --   level                 the most frequent depth_from_bottom of the heading's norm_text in its schedule (the filing's
 --                         schedules are counted apart: a joint venture's schedule has fewer levels, and mixing them
 --                         gave the fund's 'First Lien Debt' the joint venture's level), counting only occurrences that
---                         are not continuations; ties go to the larger depth. A norm_text seen only as continuations
+--                         did not look like continuations before the level was known; ties go to the larger depth.
+--                         A norm_text seen only as continuations
 --                         takes the depth of its first occurrence in the schedule (its own depth when it is the first). So 'Equity (continued)' and 'Equity' share one level, and a page-top repeat
 --                         that drops a level keeps each heading at the level its text has elsewhere.
 -- Plain features, not a classification:
@@ -51,7 +54,7 @@
 --   seen_in_prior_filing  the same text is a heading row in the fund's previous filing here (the accession with the
 --                         latest report_date before this one among int_page_table's filings of the same cik); null for
 --                         the fund's first filing.
-with header_table as (
+with recursive header_table as (
     select t.accession, t.table_index, t.cik, t.report_date, t.header_last_row_in_table, s.schedule_seq
     from {{ ref('int_page_table') }} t
     join {{ ref('int_page_schedule') }} s on s.accession = t.accession and s.table_index = t.table_index
@@ -226,7 +229,7 @@ with header_table as (
         , r.is_page_top_run and r.prev_row_index is not null and cr.row_index is not null as page_top_repeat_closed
         , r.is_continued
             or (r.is_page_top_run and r.prev_row_index is not null and cr.row_index is null)
-            as is_continuation
+            as candidate_continuation
     from repeat r
     left join closed_repeat cr on cr.accession = r.accession and cr.row_index = r.row_index
 )
@@ -238,7 +241,7 @@ with header_table as (
     from (
         select accession, schedule_seq, norm_text, depth_from_bottom, count(*) as n
         from continued
-        where not is_continuation
+        where not candidate_continuation
         group by 1, 2, 3, 4
     )
     qualify row_number() over (partition by accession, schedule_seq, norm_text order by n desc, depth_from_bottom desc) = 1
@@ -248,6 +251,51 @@ with header_table as (
     select accession, schedule_seq, norm_text, arg_min(depth_from_bottom, row_index) as first_depth
     from continued
     group by 1, 2, 3
+)
+
+, levelled as (
+    select c.*, coalesce(tl.level, fd.first_depth) as level
+    from continued c
+    left join text_level tl on tl.accession = c.accession and tl.schedule_seq = c.schedule_seq and tl.norm_text = c.norm_text
+    left join first_depth fd on fd.accession = c.accession and fd.schedule_seq = c.schedule_seq and fd.norm_text = c.norm_text
+)
+
+, level_repeat as (
+    select
+        l.*
+        , lag(l.norm_text) over (
+            partition by l.accession, l.schedule_seq, l.level order by l.row_index
+          ) as previous_level_text
+    from levelled l
+)
+
+, level_start as (
+    select
+        r.*
+        , not r.candidate_continuation or (not r.is_continued and r.norm_text is distinct from r.previous_level_text)
+            as starts_level
+    from level_repeat r
+)
+
+, section_start as (
+    select accession, schedule_seq, row_index, level
+    from level_start
+    where starts_level
+    union
+    -- A reopened higher section can itself displace lower repeats. Every step goes down a level.
+    select h.accession, h.schedule_seq, h.row_index, h.level
+    from section_start a
+    join level_start h
+        on a.accession = h.accession and a.schedule_seq = h.schedule_seq and a.level > h.level
+        and a.row_index > h.prev_row_index and a.row_index < h.row_index
+    where not h.starts_level and not h.is_continued
+)
+
+, active_repeat as (
+    select h.*, a.row_index is null as is_continuation
+    from level_start h
+    left join section_start a on a.accession = h.accession and a.schedule_seq = h.schedule_seq
+        and a.row_index = h.row_index
 )
 
 , filing_order as (
@@ -277,7 +325,7 @@ select
     , c.depth_from_bottom
     , c.is_page_top_run
     , c.is_continuation
-    , coalesce(tl.level, fd.first_depth) as level
+    , c.level
     , c.is_continued
     , c.next_row_kind
     , case
@@ -286,8 +334,6 @@ select
     end as seen_in_prior_filing
     , c.heading_with_facts
     , c.page_top_repeat_closed
-from continued c
+from active_repeat c
 join filing_order f on f.accession = c.accession
-left join text_level tl on tl.accession = c.accession and tl.schedule_seq = c.schedule_seq and tl.norm_text = c.norm_text
-left join first_depth fd on fd.accession = c.accession and fd.schedule_seq = c.schedule_seq and fd.norm_text = c.norm_text
 left join filing_text pt on pt.cik = c.cik and pt.filing_seq = f.filing_seq - 1 and pt.text = c.text
