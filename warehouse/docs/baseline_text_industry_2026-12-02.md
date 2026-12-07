@@ -1413,3 +1413,81 @@ and where a draft rule was copied from production's label cache, agreement on se
 rows whose draft production's label path does not reach). production_gics_path is inferred from a pattern in production's rows, not
 reproduced: the label cache is not read, the alias table is Python code, and the carry-back cannot be told from the company path. A cause
 names what differs and where, not which side is right.
+
+## 16. I8 marts
+
+Task I8 (2026-12-07). Measured on `target/warehouse.duckdb` after the full build `logs/slice_i_I8_build.log` (`PASS=2101 WARN=147
+ERROR=0 TOTAL=2248`; the 147 warnings are the same tests as on the I7 build, none from this task). Queries `scripts/text/q_i8_*.sql`.
+
+controller ruling 2026-12-07: the fact's rows are production's; warehouse industry columns are joined on with the prefix wh_; fund-period shares are computed on the warehouse's row coverage basis
+
+**fact_observation.** Its rows stay production's (`stg_holdings`; `fact_observation_matches_staging` unchanged). New columns, joined on
+accession and context id to the warehouse's published position after corrections: `wh_position_matched`, `wh_industry_text`,
+`wh_industry_filled`, `wh_industry_fill_source`, `wh_industry_grade`, `wh_industry_checked_by` (from `int_industry_corrected`, fill source
+and route from `int_industry_read`), `wh_text_gics_sector`, `_industry_group`, `_sub_industry`, `_status`, `_draft_source`
+(`int_industry_gics`), `wh_company_gics_sector`, `_industry_group`, `_sub_industry`, `_status`, `_source` (`int_industry_company_gics`).
+Production's own `industry_as_filed`, `gics_sector_as_read`, `gics_sub_industry_as_read` sit beside them, unchanged. Test
+`fact_observation_wh_join_one_match`: the row count equals `stg_holdings`, no key matches two warehouse rows in any of the four models,
+`wh_position_matched` is true exactly where the key exists.
+
+**Warehouse positions with no production row** (`q_i8_1`, all quarters; absolute fair value of each side's own reading, USD million):
+
+| Fund | Warehouse positions | Matched to a production row | No production row | Warehouse abs FV | of which no production row | Production published rows | Production abs FV | Production rows with no warehouse position |
+|---|---|---|---|---|---|---|---|---|
+| Ares | 21,201 | 19,777 | 1,424 | 432,556.1 | 29,333.8 | 19,779 | 403,343.5 | 2 (121.2) |
+| BCRED | 15,530 | 15,499 | 31 | 994,081.4 | 3,781.1 | 15,499 | 990,300.3 | 0 |
+| Blue Owl | 10,527 | 9,719 | 808 | 385,870.6 | 35,147.2 | 9,719 | 350,723.5 | 0 |
+| Apollo | 8,084 | 7,298 | 786 | 232,373.1 | 26,105.7 | 7,298 | 206,267.4 | 0 |
+| HPS | 8,442 | 8,442 | 0 | 218,721.9 | 0 | 8,442 | 218,721.9 | 0 |
+
+The fact cannot show these warehouse positions: they have no production row, so they are not in `fact_observation`. Most are the
+2026-09-30 quarter of Ares (1,422), Blue Owl (807) and Apollo (786), which production has not built (`q_i8_4`).
+
+**fact_fund_period.** Eight shares from `int_industry_fund_period_share` (one row per fund and date of `int_row_coverage`), on the basis
+of the coverage shares: absolute fair value of the published positions after corrections, with cash rows; a position with no counted
+value counts nowhere; null when the denominator is 0. `industry_share_printed` (industry_text after corrections), `_filled`, `_checked`
+(grade checked), `_checked_label`, `_checked_member_string`, `_checked_member_rule` (by the route of the deciding block; the three sum to
+`_checked`), `_text_sector`, `_company_sector`. Each industry input is reduced to one row per position before it is counted.
+
+Latest date in the mart with shares, per fund (`q_i8_2`, pct of published absolute fair value):
+
+| Fund | Date | Printed | Filled | Checked | by label | by member_string | by member_rule | Text sector | Company sector | In a tied block |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ares | 2026-06-30 | 99.75 | 100.00 | 99.51 | 0.00 | 89.65 | 9.86 | 89.61 | 18.78 | 100.00 |
+| BCRED | 2026-06-30 | 97.84 | 97.84 | 95.39 | 0.00 | 92.37 | 3.02 | 96.38 | 81.98 | 100.00 |
+| Blue Owl | 2026-06-30 | 98.95 | 99.01 | 98.95 | 0.00 | 91.15 | 7.79 | 97.76 | 92.55 | 100.00 |
+| Apollo | 2026-06-30 | 98.42 | 98.42 | 96.43 | 96.43 | 0.00 | 0.00 | 97.13 | 41.43 | 98.42 |
+| HPS | 2026-06-30 | 97.95 | 97.95 | 97.95 | 97.95 | 0.00 | 0.00 | 97.23 | 53.28 | 100.00 |
+
+All dates pooled (`q_i8_3`, pooled numerator over pooled denominator, from the model; it includes the 2026-09-30 dates outside the mart):
+
+| Fund | Dates | Printed | Filled | Checked | by label | by member_string | by member_rule | Text sector | Company sector |
+|---|---|---|---|---|---|---|---|---|---|
+| Ares | 17 | 99.98 | 100.00 | 99.38 | 0.00 | 83.49 | 15.89 | 89.63 | 19.36 |
+| BCRED | 16 | 96.41 | 96.48 | 90.03 | 0.00 | 86.45 | 3.58 | 95.53 | 83.39 |
+| Blue Owl | 15 | 98.82 | 98.85 | 98.76 | 0.00 | 90.95 | 7.81 | 97.16 | 87.75 |
+| Apollo | 15 | 98.27 | 98.27 | 59.39 | 59.39 | 0.00 | 0.00 | 96.75 | 49.82 |
+| HPS | 14 | 98.08 | 98.08 | 98.00 | 22.07 | 31.33 | 44.60 | 88.31 | 58.71 |
+
+Apollo's and HPS's latest checked shares rest on the label route alone (a tie, no independent name test). Section 13 gives why company lookups miss
+(the cache's keys against the warehouse's issuer).
+
+**Fund-dates outside the mart** (`q_i8_4`): 2026-09-30 of Ares (1,422 positions, 29,212.6), Blue Owl (807, 35,147.2) and Apollo (786,
+26,105.7) have shares in the model and no row in `fact_fund_period`, whose grain is production's positions and the filed financials
+(`fact_fund_period_grain_unchanged`). The first build of this task failed on them (`fact_fund_period_industry_shares_reconcile`, 3 rows);
+they are now listed by `baseline_fact_fund_period_industry_shares_outside` (warn), under the existing ceiling
+`fact_fund_period_blocks_outside_max` (same cause and fund-dates as the blocks; value unchanged).
+
+**Tests.** `int_industry_fund_period_share_reconciles` (error, runs in CI too): the fund-dates and every denominator equal
+`int_row_coverage`'s, every share equals a row-by-row recount, the three route shares sum to the checked share: 0 rows.
+`fact_fund_period_industry_shares_reconcile` (error): on every mart row the shares equal the model's, and the checked share is not above
+`coverage_share_in_tied_block`: 0 rows. Unit test `int_industry_fund_period_share_cases`: a zero denominator (all shares null), a null
+fair value (counted nowhere), a negative value (counted as absolute), a position with two readings (counted once), a stray route on an
+untested row and an industry row with no published position (false positives). `ci_fixture_expected_industry_shares` states the
+fixture's three funds.
+
+What the shares cannot show: a share of fair value checked is a share whose rows tie to the filer's industry subtotal; it is not a share
+whose industry is right. Only the member_string share tests the block's name independently of the heading read; label and member_rule
+agree with the heading by construction. A filled share counts industries copied from another filing of the same issuer. Text sector
+shares count unreviewed draft mappings; company sector shares count production's labels. The fact's wh_ columns show only positions
+production also holds.

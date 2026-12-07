@@ -400,7 +400,8 @@ vars:
   # Totals slice T10 (2026-12-01), measured with scripts/totals/q_t10_0_dates.sql:
   # fact_fund_period_blocks_outside_max (tests/baseline_fact_fund_period_blocks_outside.sql): fund-dates with blocks but no
   #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
-  #   file does not hold. A missing key is 0.
+  #   file does not hold. A missing key is 0. Text slice I task I8: also the ceiling of
+  #   tests/baseline_fact_fund_period_industry_shares_outside.sql (same cause, same fund-dates; value unchanged).
   fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
   # Row coverage (2026-12-01): row_coverage_findings_max (tests/baseline_int_row_coverage_finding.sql):
   #   rows_not_in_block findings (fund and report dates with a published position in no determined block) per fund,

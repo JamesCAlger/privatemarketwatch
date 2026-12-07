@@ -95,6 +95,13 @@ based as (
 --   coverage_share_no_block       in no determined block (each such fund and date is an int_row_coverage_finding)
 --   coverage_rows_no_block        rows in no determined block (with or without a counted value)
 -- A tie of sums is consistency, not correctness.
+-- Industry shares (text slice I task I8, 2026-12-07), from int_industry_fund_period_share: on the same basis as the coverage
+-- shares (int_row_coverage's absolute fair value; controller ruling 2026-12-07: fund-period shares are computed on the
+-- warehouse's row coverage basis, not on fact_observation's production rows). Null when no published position carries a
+-- counted value. Rules in that model's header; test tests/fact_fund_period_industry_shares_reconcile.sql.
+--   industry_share_printed, _filled, _checked, _checked_label, _checked_member_string, _checked_member_rule, _text_sector,
+--   _company_sector. A share checked is a share whose rows tie to the filer's industry subtotal, not a share whose industry is
+--   right.
 coverage as (
     select
         cik,
@@ -162,13 +169,22 @@ reconciled as (
         cv.coverage_share_in_tied_block,
         cv.coverage_share_total_only,
         cv.coverage_share_no_block,
-        cv.coverage_rows_no_block
+        cv.coverage_rows_no_block,
+        ish.industry_share_printed,
+        ish.industry_share_filled,
+        ish.industry_share_checked,
+        ish.industry_share_checked_label,
+        ish.industry_share_checked_member_string,
+        ish.industry_share_checked_member_rule,
+        ish.industry_share_text_sector,
+        ish.industry_share_company_sector
     from based b
     left join layer l on l.cik = b.cik and l.report_date = b.report_date
     left join block_counts bc on bc.cik = b.cik and bc.report_date = b.report_date
     left join fund_total_block ft on ft.cik = b.cik and ft.report_date = b.report_date
     left join printed_total pt on pt.cik = b.cik and pt.report_date = b.report_date
     left join coverage cv on cv.cik = b.cik and cv.report_date = b.report_date
+    left join {{ ref('int_industry_fund_period_share') }} ish on ish.cik = b.cik and ish.report_date = b.report_date
 )
 select
     cik,
@@ -216,5 +232,13 @@ select
     coverage_share_in_tied_block,
     coverage_share_total_only,
     coverage_share_no_block,
-    coverage_rows_no_block
+    coverage_rows_no_block,
+    industry_share_printed,
+    industry_share_filled,
+    industry_share_checked,
+    industry_share_checked_label,
+    industry_share_checked_member_string,
+    industry_share_checked_member_rule,
+    industry_share_text_sector,
+    industry_share_company_sector
 from reconciled

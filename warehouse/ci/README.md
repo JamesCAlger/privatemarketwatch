@@ -445,3 +445,9 @@ Text slice I task I6 (2026-12-07, new empty folder): the fixture's row store by 
 and c-36 'Health Care Services' under the printed Healthcare (`no_op held_for_owner`, owner answer 5: listed, not applied).
 `tests/ci_fixture_expected_corrections.sql` states both; `int_industry_corrected_equals_read` checks that neither changes the
 industry. Build `PASS=1591 WARN=6 ERROR=0 TOTAL=1597`, step 7 `PASS=157`, step 8 `PASS=119`, finding ids identical (2, 2, 2, 4, 3, 3).
+
+Text slice I task I8 (2026-12-07, new empty folder): the marts are still not built here. The industry shares are computed in
+`int_industry_fund_period_share` (an int_ model, so built here); `tests/ci_fixture_expected_industry_shares.sql` states the fixture's
+three funds (fund 1: 3,270 absolute fair value, printed 1,430, checked 360 all by label, text sector 300, company sector 210; fund 2:
+300, nothing; fund 3: 450, printed 450, none checked) and `int_industry_fund_period_share_reconciles` recounts them; unit test
+`int_industry_fund_period_share_cases`. Build `PASS=1597 WARN=6 ERROR=0 TOTAL=1603`, step 7 `PASS=159`, step 8 `PASS=119`, finding ids identical (2, 2, 2, 4, 3, 3).
