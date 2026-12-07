@@ -2145,3 +2145,11 @@ A tie is consistency, not correctness. No page was read by a person; rows were r
   members), row 713 (-12,141, 262 members) and row 830 (-7, 2 members) go from no_membership to ties. Eight existing blocks
   changed in all (these 3 and the 5 above), none outside Blue Owl. Blue Owl ceilings: `block_no_membership_max` 3,
   `block_not_tied_max` 4, `block_layout_findings_max` 1.
+
+## 2026-12-07: row coverage rebased onto dev (branch `warehouse-row-coverage`)
+
+Replayed onto `dev` at `d5462c2f` (after PRs 27, 24 and 33). Re-measured with `scripts/totals/q_rc_1_findings.sql` on a full
+build (`PASS=1904 WARN=146 ERROR=0 TOTAL=2050`): rows_not_in_block findings Ares 1 (was 2), BCRED 0 (was 1), Blue Owl 0
+(was 2: the 2024-12-31 and 2025-03-31 commitment rows now sit in the fund total's block), Apollo 6 (was 15; 10 rows, one or
+two a date from 2025-06-30). `row_coverage_findings_max` lowered to those counts. The "Row coverage" section of
+`baseline_totals_2026-11-30.md` keeps the 2026-12-01 counts.

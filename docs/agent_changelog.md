@@ -16143,3 +16143,9 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: full build `PASS=1892 WARN=146 ERROR=0 TOTAL=2038`; CI fixture `PASS=1411 WARN=6 ERROR=0 TOTAL=1417`, ids identical across two builds (incl. 3 row coverage ids); `warehouse/pytests` 568 passed.
 - Not run: production's test suite, `diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed).
 - Limits: a row in a tied block is consistency, not correctness.
+
+## 2026-12-07 - Warehouse: row coverage rebased onto dev and re-measured
+
+- Branch `warehouse-row-coverage` replayed onto `dev` `d5462c2f` (after PRs 27, 24, 33); two doc conflicts resolved by keeping both entries. No model changed in the replay.
+- rows_not_in_block findings re-measured on a full build (`PASS=1904 WARN=146 ERROR=0 TOTAL=2050`): Ares 1 (was 2), BCRED 0 (was 1), Blue Owl 0 (was 2), Apollo 6 (was 15). `row_coverage_findings_max` lowered to match.
+- Not run: CI fixture locally, production's test suite, semantic diff (nothing under `pipeline/` or `data/output` changed).

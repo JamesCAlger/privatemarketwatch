@@ -330,7 +330,10 @@ vars:
   #   printed below the total; 2023-09-30 six rows); BCRED 1 (2025-09-30, a money-market row of a JV schedule). The
   #   read-layer defects branch clears BCRED's, Ares 2023-09-30 and most of Apollo's: lower these when it is merged.
   #   A missing key is 0.
-  row_coverage_findings_max: {'0001287750': 2, '0001803498': 1, '0001812554': 2, '0001837532': 15}
+  #   2026-12-07, re-measured on dev after PRs 27 and 33 (read-layer defects, Blue Owl commitments rules): Ares 1 (2023-03-31, one
+  #   position of 1 unit); BCRED 0; Blue Owl 0 (the commitment rows now sit in the fund total's block); Apollo 6 (10 rows, one or
+  #   two a date, 2025-06-30 to 2026-09-30).
+  row_coverage_findings_max: {'0001287750': 1, '0001837532': 6}
   # Totals slice T11 (2026-12-01), measured with scripts/totals/q_t11_5_ceiling.sql:
   # cmp_block_production_only_miss_max (tests/baseline_cmp_block_production_only_miss.sql): blocks where production does not
   #   tie and this layer does, per fund and computed cause. BCRED 17: 16 no_production_row|convention (cash and money-market
