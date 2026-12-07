@@ -1,0 +1,1061 @@
+cik,heading_level,text_as_printed,printed_forms,positions,first_quarter,last_quarter,quarters,with_prod_row,eq_prod,prod_top_industry,prod_top_n
+0001287750,0,Software and Services,1,3895,2023-03-31,2026-09-30,15,3637,3637,Software and Services,3637
+0001287750,0,Commercial and Professional Services,1,2466,2023-03-31,2026-09-30,15,2284,2284,Commercial and Professional Services,2284
+0001287750,0,Consumer Services,1,1837,2022-09-30,2026-09-30,17,1694,1694,Consumer Services,1694
+0001287750,0,Financial Services,1,1251,2023-03-31,2026-09-30,15,1150,1150,Financial Services,1150
+0001287750,0,Health Care Services,1,1166,2022-09-30,2024-09-30,9,1166,1166,Health Care Services,1166
+0001287750,0,Health Care Equipment and Services,1,1134,2024-12-31,2026-09-30,8,999,999,Health Care Equipment and Services,999
+0001287750,0,Capital Goods,1,1063,2022-09-30,2026-09-30,17,973,973,Capital Goods,973
+0001287750,0,Insurance,1,622,2024-12-31,2026-09-30,8,540,540,Insurance,540
+0001287750,0,Materials,1,603,2022-09-30,2026-09-30,17,560,560,Materials,560
+0001287750,0,Consumer Distribution and Retail,1,598,2024-12-31,2026-09-30,8,523,523,Consumer Distribution and Retail,523
+0001287750,0,Consumer Durables and Apparel,1,594,2023-03-31,2026-09-30,14,544,544,Consumer Durables and Apparel,544
+0001287750,0,Food and Beverage,1,556,2023-03-31,2026-09-30,15,512,512,Food and Beverage,512
+0001287750,0,Insurance Services,1,532,2022-09-30,2024-09-30,9,532,532,Insurance Services,532
+0001287750,0,"Pharmaceuticals, Biotechnology and Life Sciences",1,468,2023-03-31,2026-09-30,15,436,436,"Pharmaceuticals, Biotechnology and Life Sciences",436
+0001287750,0,"Sports, Media and Entertainment",1,455,2025-03-31,2026-09-30,7,391,391,"Sports, Media and Entertainment",391
+0001287750,0,Software & Services,1,441,2022-09-30,2022-12-31,2,441,441,Software & Services,441
+0001287750,0,Media and Entertainment,1,366,2023-03-31,2024-12-31,8,366,366,Media and Entertainment,366
+0001287750,0,Automobiles and Components,1,363,2023-03-31,2026-09-30,14,334,334,Automobiles and Components,334
+0001287750,0,Household and Personal Products,1,302,2023-03-31,2026-09-30,14,275,275,Household and Personal Products,275
+0001287750,0,Retailing and Distribution,1,299,2022-09-30,2024-09-30,9,299,299,Retailing and Distribution,299
+0001287750,0,Consumer Staples Distribution and Retail,1,231,2023-03-31,2024-09-30,7,231,231,Consumer Staples Distribution and Retail,231
+0001287750,0,Investment Funds and Vehicles,1,228,2022-09-30,2026-09-30,17,214,214,Investment Funds and Vehicles,214
+0001287750,0,Commercial & Professional Services,1,227,2022-09-30,2022-12-31,2,227,227,Commercial & Professional Services,227
+0001287750,0,Energy,1,210,2022-09-30,2026-09-30,17,197,197,Energy,197
+0001287750,0,Technology Hardware and Equipment,1,187,2023-03-31,2026-09-30,13,177,177,Technology Hardware and Equipment,177
+0001287750,0,Power Generation,1,147,2022-09-30,2024-09-30,9,147,147,Power Generation,147
+0001287750,0,Consumer Durables & Apparel,1,125,2022-09-30,2025-09-30,3,125,125,Consumer Durables & Apparel,125
+0001287750,0,Diversified Financials,1,98,2022-09-30,2022-12-31,2,98,98,Diversified Financials,98
+0001287750,0,Transportation,1,86,2022-09-30,2026-09-30,17,77,77,Transportation,77
+0001287750,0,Automobiles & Components,1,83,2022-09-30,2025-09-30,3,83,83,Automobiles & Components,83
+0001287750,0,Independent Power and Renewable Electricity Producers,1,72,2024-12-31,2026-09-30,8,65,65,Independent Power and Renewable Electricity Producers,65
+0001287750,0,Education,1,64,2022-09-30,2024-09-30,9,64,64,Education,64
+0001287750,0,Food & Beverage,1,64,2022-09-30,2022-12-31,2,64,64,Food & Beverage,64
+0001287750,0,Media & Entertainment,1,63,2022-09-30,2022-12-31,2,63,63,Media & Entertainment,63
+0001287750,0,"Pharmaceuticals, Biotechnology & Life Sciences",1,58,2022-09-30,2022-12-31,2,58,58,"Pharmaceuticals, Biotechnology & Life Sciences",58
+0001287750,0,Household & Personal Products,1,48,2022-09-30,2025-09-30,3,48,48,Household & Personal Products,48
+0001287750,0,Technology Hardware & Equipment,1,48,2022-09-30,2025-12-31,4,48,48,Technology Hardware & Equipment,48
+0001287750,0,Food & Staples Retailing,1,41,2022-09-30,2022-12-31,2,41,41,Food & Staples Retailing,41
+0001287750,0,Telecommunication Services,1,40,2022-09-30,2026-09-30,16,36,36,Telecommunication Services,36
+0001287750,0,Gas Utilities,1,32,2024-12-31,2026-09-30,8,28,28,Gas Utilities,28
+0001287750,0,Real Estate Management and Development,1,12,2024-06-30,2026-09-30,5,6,6,Real Estate Management and Development,6
+0001287750,0,Data Centers,1,6,2025-12-31,2026-09-30,4,4,4,Data Centers,4
+0001803498,0,Software,2,2658,2022-09-30,2026-06-30,16,2658,2658,Software,2658
+0001803498,0,Health Care Providers & Services,2,1272,2022-09-30,2026-06-30,16,1272,1272,Health Care Providers & Services,1272
+0001803498,0,Financial Services,2,1220,2024-09-30,2026-06-30,8,1220,1122,Financial Services,1122
+0001803498,0,Professional Services,2,1152,2022-09-30,2026-06-30,16,1152,1152,Professional Services,1152
+0001803498,0,Commercial Services & Supplies,2,889,2022-09-30,2026-06-30,16,889,889,Commercial Services & Supplies,889
+0001803498,0,Insurance,2,870,2022-09-30,2026-06-30,16,870,870,Insurance,870
+0001803498,0,Diversified Financial Services,2,539,2022-09-30,2024-06-30,8,539,539,Diversified Financial Services,539
+0001803498,0,IT Services,2,523,2022-09-30,2026-06-30,16,523,523,IT Services,523
+0001803498,0,Health Care Technology,2,514,2022-09-30,2026-06-30,16,514,514,Health Care Technology,514
+0001803498,0,Diversified Consumer Services,2,441,2022-09-30,2026-06-30,16,441,441,Diversified Consumer Services,441
+0001803498,0,Transportation Infrastructure,2,392,2022-09-30,2026-06-30,16,392,392,Transportation Infrastructure,392
+0001803498,0,Aerospace & Defense,2,365,2022-09-30,2026-06-30,16,365,365,Aerospace & Defense,365
+0001803498,0,Air Freight & Logistics,2,299,2022-09-30,2026-06-30,16,299,299,Air Freight & Logistics,299
+0001803498,0,Building Products,2,265,2022-09-30,2026-06-30,16,265,265,Building Products,265
+0001803498,0,Health Care Equipment & Supplies,2,256,2022-09-30,2026-06-30,16,256,256,Health Care Equipment & Supplies,256
+0001803498,0,"Hotels, Restaurants & Leisure",2,227,2022-09-30,2026-06-30,16,227,227,"Hotels, Restaurants & Leisure",227
+0001803498,0,Distributors,2,225,2022-09-30,2026-06-30,16,224,224,Distributors,224
+0001803498,0,Pharmaceuticals,1,222,2022-09-30,2026-06-30,16,222,222,Pharmaceuticals,222
+0001803498,0,Construction & Engineering,2,211,2022-09-30,2026-06-30,16,211,211,Construction & Engineering,211
+0001803498,0,Capital Markets,2,196,2022-09-30,2026-06-30,16,196,196,Capital Markets,196
+0001803498,0,Containers & Packaging,1,187,2022-09-30,2026-06-30,16,187,187,Containers & Packaging,187
+0001803498,0,"Electronic Equipment, Instruments & Components",1,176,2022-09-30,2026-06-30,16,176,176,"Electronic Equipment, Instruments & Components",176
+0001803498,0,Trading Companies & Distributors,1,175,2022-09-30,2026-06-30,16,175,175,Trading Companies & Distributors,175
+0001803498,0,Real Estate Management & Development,2,170,2022-09-30,2026-06-30,16,170,170,Real Estate Management & Development,170
+0001803498,0,Life Sciences Tools & Services,1,158,2022-09-30,2026-06-30,16,158,158,Life Sciences Tools & Services,158
+0001803498,0,Machinery,1,158,2022-09-30,2026-06-30,16,158,158,Machinery,158
+0001803498,0,Chemicals,2,153,2022-09-30,2026-06-30,16,153,153,Chemicals,153
+0001803498,0,Media,1,148,2022-09-30,2026-06-30,16,148,148,Media,148
+0001803498,0,Industrial Conglomerates,2,135,2022-09-30,2026-06-30,16,135,135,Industrial Conglomerates,135
+0001803498,0,Structured Finance Obligations,2,133,2022-09-30,2022-12-31,2,133,0,Trading Companies & Distributors,67
+0001803498,0,Interactive Media & Services,2,130,2022-09-30,2026-06-30,16,130,130,Interactive Media & Services,130
+0001803498,0,Diversified Telecommunication Services,1,112,2022-09-30,2026-06-30,16,112,112,Diversified Telecommunication Services,112
+0001803498,0,Specialty Retail,1,97,2022-09-30,2026-06-30,16,97,97,Specialty Retail,97
+0001803498,0,Biotechnology,1,78,2023-09-30,2026-06-30,12,78,78,Biotechnology,78
+0001803498,0,"Oil, Gas & Consumable Fuels",1,64,2022-09-30,2026-06-30,16,64,64,"Oil, Gas & Consumable Fuels",64
+0001803498,0,Electrical Equipment,1,58,2022-09-30,2026-06-30,16,58,58,Electrical Equipment,58
+0001803498,0,Electric Utilities,1,56,2022-09-30,2026-06-30,16,56,56,Electric Utilities,56
+0001803498,0,Energy Equipment & Services,1,51,2022-09-30,2026-06-30,16,51,51,Energy Equipment & Services,51
+0001803498,0,Internet & Direct Marketing Retail,1,40,2022-09-30,2025-03-31,11,40,40,Internet & Direct Marketing Retail,40
+0001803498,0,Auto Components,1,38,2022-09-30,2025-12-31,14,38,38,Auto Components,38
+0001803498,0,Paper & Forest Products,1,37,2022-09-30,2026-06-30,16,37,37,Paper & Forest Products,37
+0001803498,0,Entertainment,1,34,2022-09-30,2026-06-30,16,34,34,Entertainment,34
+0001803498,0,Marine,1,32,2022-09-30,2025-12-31,14,32,32,Marine,32
+0001803498,0,Metals & Mining,1,31,2022-09-30,2026-06-30,16,31,31,Metals & Mining,31
+0001803498,0,Airlines,1,30,2022-09-30,2025-12-31,14,30,30,Airlines,30
+0001803498,0,Cash and Cash Equivalents,1,30,2022-09-30,2026-06-30,14,0,0,,
+0001803498,0,Food Products,1,30,2022-09-30,2026-06-30,16,30,30,Food Products,30
+0001803498,0,Household Durables,1,29,2022-09-30,2026-06-30,16,29,29,Household Durables,29
+0001803498,0,Wireless Telecommunication Services,1,29,2022-09-30,2026-06-30,16,29,29,Wireless Telecommunication Services,29
+0001803498,0,Investments in Joint Ventures,1,24,2022-12-31,2026-06-30,12,24,0,Specialty Retail,24
+0001803498,0,Construction Materials,1,20,2022-09-30,2026-06-30,14,20,20,Construction Materials,20
+0001803498,0,Ground Transportation,1,19,2023-06-30,2026-06-30,12,19,19,Ground Transportation,19
+0001803498,0,Leisure Products,1,19,2022-09-30,2024-09-30,9,19,19,Leisure Products,19
+0001803498,0,Beverages,1,17,2022-09-30,2025-12-31,14,17,17,Beverages,17
+0001803498,0,"Technology Hardware, Storage & Peripherals",1,16,2022-09-30,2026-06-30,16,16,16,"Technology Hardware, Storage & Peripherals",16
+0001803498,0,Broadline Retail,1,10,2024-06-30,2026-06-30,9,10,10,Broadline Retail,10
+0001803498,0,Diversified REITs,1,9,2024-06-30,2026-06-30,9,9,9,Diversified REITs,9
+0001803498,0,Airlines (Passenger Airlines),1,8,2026-03-31,2026-06-30,2,8,8,Airlines (Passenger Airlines),8
+0001803498,0,Marine Transportation,1,8,2026-03-31,2026-06-30,2,8,8,Marine Transportation,8
+0001803498,0,"Textiles, Apparel & Luxury Goods",1,8,2022-09-30,2023-06-30,4,8,8,"Textiles, Apparel & Luxury Goods",8
+0001803498,0,Consumer Staples Distribution & Retail,1,7,2025-06-30,2026-06-30,5,7,7,Consumer Staples Distribution & Retail,7
+0001803498,0,Independent Power and Renewable Electricity Producers,1,7,2025-06-30,2026-06-30,4,7,7,Independent Power and Renewable Electricity Producers,7
+0001803498,0,Investment in Joint Venture,1,7,2022-09-30,2024-06-30,4,7,0,Specialty Retail,7
+0001803498,0,Automobile Components,1,4,2026-03-31,2026-06-30,2,4,4,Automobile Components,4
+0001803498,0,Semiconductors & Semiconductor Equipment,1,4,2025-06-30,2026-03-31,4,4,4,Semiconductors & Semiconductor Equipment,4
+0001803498,0,Gas Utilities,1,3,2025-06-30,2025-12-31,3,3,3,Gas Utilities,3
+0001803498,0,Road & Rail,1,3,2022-09-30,2023-03-31,3,3,3,Road & Rail,3
+0001803498,0,Communications Equipment,1,1,2022-09-30,2022-09-30,1,1,1,Communications Equipment,1
+0001803498,0,Personal Products,1,1,2022-09-30,2022-09-30,1,1,1,Personal Products,1
+0001803498,1,First Lien Debt - non-controlled/non-affiliated,2,10065,2023-06-30,2026-06-30,13,10065,0,Software,1991
+0001803498,1,First Lien Debt,2,1728,2022-09-30,2023-03-31,3,1728,0,Software,272
+0001803498,1,Structured Finance Obligations - Debt Instruments - non-controlled/non-affiliated,2,941,2024-06-30,2026-06-30,9,941,0,Financial Services,743
+0001803498,1,Second Lien Debt - non-controlled/non-affiliated,4,534,2023-06-30,2026-06-30,13,534,0,Software,184
+0001803498,1,Equity - non-controlled/non-affiliated,2,419,2023-06-30,2025-03-31,8,419,0,Software,88
+0001803498,1,Equity and other - non-controlled/non-affiliated,2,357,2025-06-30,2026-06-30,5,356,0,Software,64
+0001803498,1,Structured Finance Obligations - non-controlled/non-affiliated,2,292,2023-06-30,2024-03-31,4,292,0,Diversified Financial Services,292
+0001803498,1,Structured Finance Obligations - Equity Instruments - non-controlled/non-affiliated,2,265,2024-06-30,2026-06-30,9,265,0,Financial Services,262
+0001803498,1,Unsecured Debt - non-controlled/non-affiliated,2,195,2024-09-30,2026-06-30,8,195,0,Pharmaceuticals,95
+0001803498,1,Second Lien Debt,2,138,2022-09-30,2023-03-31,3,138,0,Software,35
+0001803498,1,Equity,2,118,2022-09-30,2023-03-31,3,118,0,Software,22
+0001803498,1,First Lien Debt - controlled/affiliated,2,75,2024-03-31,2026-06-30,10,75,0,Professional Services,22
+0001803498,1,Structured Finance Obligations,2,67,2023-03-31,2023-03-31,1,67,0,Diversified Financial Services,67
+0001803498,1,Equity and other - controlled/affiliated (excluding Investments in Joint Ventures),2,44,2025-06-30,2026-06-30,5,44,0,Professional Services,11
+0001803498,1,Equity - controlled/affiliated (excluding Investments in Joint Ventures),2,32,2023-06-30,2025-03-31,7,32,0,Chemicals,7
+0001803498,1,Equity and other - non-controlled/affiliated,1,16,2025-06-30,2026-06-30,5,16,0,Distributors,5
+0001803498,1,First Lien Debt - non-controlled/affiliated,1,14,2025-03-31,2026-06-30,6,14,0,Aerospace & Defense,8
+0001803498,1,First Lien Debt - controlled/affiliated (excluding Investments in Joint Ventures),1,10,2023-06-30,2023-12-31,3,10,0,Chemicals,6
+0001803498,1,Equity - non-controlled/affiliated,1,9,2023-06-30,2025-03-31,8,9,0,Distributors,8
+0001803498,1,Equity - controlled/affiliated,1,5,2024-06-30,2024-06-30,1,5,0,Chemicals,1
+0001803498,1,Unsecured Debt- non-controlled/non-affiliated,1,5,2023-12-31,2024-06-30,3,5,0,Health Care Technology,3
+0001803498,1,Unsecured Debt,1,4,2022-09-30,2022-12-31,2,4,0,Health Care Technology,2
+0001803498,1,Investments - controlled/affiliated (excluding Investments in Joint Ventures),1,2,2023-03-31,2023-03-31,1,2,0,Diversified Financial Services,1
+0001803498,1,Second Lien Debt - controlled/affiliated,1,1,2026-06-30,2026-06-30,1,1,0,Health Care Providers & Services,1
+0001803498,2,First Lien Debt,1,9354,2023-06-30,2026-06-30,12,9354,0,Software,1820
+0001803498,2,Investments—non-controlled/non-affiliated,1,2181,2022-09-30,2023-03-31,3,2181,0,Software,331
+0001803498,2,Structured Finance Obligations,2,1218,2023-09-30,2026-06-30,10,1218,0,Financial Services,892
+0001803498,2,First Lien,1,810,2025-03-31,2025-03-31,1,810,0,Software,171
+0001803498,2,Equity and other,1,621,2024-06-30,2026-06-30,8,620,0,Software,101
+0001803498,2,Second Lien Debt,1,494,2023-06-30,2026-06-30,12,494,0,Software,168
+0001803498,2,Equity,2,276,2023-06-30,2025-03-31,5,275,0,Software,51
+0001803498,2,Structured Finance Obligations - Debt Instruments,1,201,2024-06-30,2024-09-30,2,201,0,Financial Services,104
+0001803498,2,Unsecured Debt,1,199,2024-03-31,2026-06-30,10,199,0,Pharmaceuticals,95
+0001803498,2,Second Lien,1,41,2025-03-31,2025-03-31,1,41,0,Software,16
+0001803498,2,Invesments-controlled/affiliated,1,4,2022-09-30,2022-09-30,1,3,0,Specialty Retail,2
+0001803498,2,Investments - controlled/affiliated (excluding investments in joint ventures,1,4,2022-12-31,2022-12-31,1,4,0,Specialty Retail,3
+0001803498,2,Investments - non-controlled/affiliated,1,3,2022-09-30,2023-03-31,3,3,0,Distributors,3
+0001812554,0,Non-controlled/non-affiliated - debt commitments,1,1762,2025-06-30,2026-09-30,6,1461,0,U.S. Retirement and Benefits Partners,10
+0001812554,0,Internet software and services,1,1420,2023-03-31,2026-09-30,15,1320,1320,Internet software and services,1320
+0001812554,0,Healthcare providers and services,1,858,2023-03-31,2026-09-30,15,802,802,Healthcare providers and services,802
+0001812554,0,Insurance,1,748,2023-03-31,2026-09-30,15,706,706,Insurance,706
+0001812554,0,Healthcare technology,1,503,2023-03-31,2026-09-30,15,474,474,Healthcare technology,474
+0001812554,0,Business services,1,475,2023-03-31,2026-09-30,15,450,450,Business services,450
+0001812554,0,Financial services,1,441,2023-03-31,2026-09-30,15,405,405,Financial services,405
+0001812554,0,Healthcare equipment and services,1,422,2023-03-31,2026-09-30,15,393,393,Healthcare equipment and services,393
+0001812554,0,Professional services,2,296,2023-03-31,2026-09-30,15,279,279,Professional services,266
+0001812554,0,Manufacturing,1,295,2023-03-31,2026-09-30,15,289,289,Manufacturing,289
+0001812554,0,Food and beverage,1,280,2023-03-31,2026-09-30,15,263,263,Food and beverage,263
+0001812554,0,Containers and packaging,1,266,2023-03-31,2026-09-30,15,252,252,Containers and packaging,252
+0001812554,0,Non-controlled/non-affiliated - revolving debt commitments,1,263,2024-12-31,2025-03-31,2,263,0,U.S. Retirement and Benefits Partners,2
+0001812554,0,Infrastructure and environmental services,1,233,2023-03-31,2026-09-30,15,216,216,Infrastructure and environmental services,216
+0001812554,0,Household products,1,224,2023-03-31,2026-09-30,15,215,215,Household products,215
+0001812554,0,Distribution,1,210,2023-03-31,2026-09-30,15,201,201,Distribution,201
+0001812554,0,Non-controlled/non-affiliated - delayed draw debt commitments,1,195,2024-12-31,2025-03-31,2,195,0,U.S. Retirement and Benefits Partners,2
+0001812554,0,Buildings and real estate,1,168,2023-03-31,2026-09-30,15,161,161,Buildings and real estate,161
+0001812554,0,Specialty retail,2,165,2023-03-31,2026-09-30,15,160,160,Specialty retail,154
+0001812554,0,Chemicals,1,144,2023-03-31,2026-09-30,15,136,136,Chemicals,136
+0001812554,0,Consumer products,1,139,2023-03-31,2026-09-30,15,133,133,Consumer products,133
+0001812554,0,Education,1,136,2023-03-31,2026-09-30,15,130,130,Education,130
+0001812554,0,Asset based lending and fund finance,1,110,2023-03-31,2026-09-30,15,100,100,Asset based lending and fund finance,100
+0001812554,0,Aerospace and defense,1,103,2023-03-31,2026-09-30,15,97,97,Aerospace and defense,97
+0001812554,0,Human resource support services,1,102,2023-03-31,2026-09-30,15,96,96,Human resource support services,96
+0001812554,0,Telecommunications,1,84,2023-03-31,2026-09-30,15,79,79,Telecommunications,79
+0001812554,0,Advertising and media,1,76,2023-03-31,2026-09-30,15,74,74,Advertising and media,74
+0001812554,0,Automotive services,1,76,2024-03-31,2026-09-30,11,68,68,Automotive services,68
+0001812554,0,Leisure and entertainment,1,69,2023-03-31,2026-09-30,15,62,62,Leisure and entertainment,62
+0001812554,0,Transportation,1,53,2023-03-31,2026-09-30,15,51,51,Transportation,51
+0001812554,0,Automotive,1,42,2023-03-31,2025-06-30,7,42,42,Automotive,42
+0001812554,0,Pharmaceuticals,1,41,2023-03-31,2026-09-30,15,37,37,Pharmaceuticals,37
+0001812554,0,Joint ventures,2,27,2023-06-30,2026-09-30,14,24,0,,
+0001812554,0,Automotive aftermarket,1,26,2024-03-31,2026-09-30,11,24,24,Automotive aftermarket,24
+0001812554,0,Energy equipment and services,1,23,2023-03-31,2026-06-30,14,23,23,Energy equipment and services,23
+0001812554,0,Non-controlled/non-affiliated - equity commitments,1,17,2025-12-31,2026-09-30,4,11,0,,
+0001812554,0,Non-controlled/affiliated - debt commitments,1,12,2025-06-30,2026-09-30,6,10,0,,
+0001812554,0,Controlled/affiliated - equity commitments,1,11,2025-12-31,2026-09-30,4,7,0,,
+0001812554,0,Controlled/affiliated - debt commitments,1,4,2025-12-31,2026-09-30,4,3,0,,
+0001812554,0,Non-controlled/affiliated - equity commitments,1,3,2025-12-31,2026-09-30,3,2,0,,
+0001812554,0,Non-controlled/affiliated - delayed draw debt commitments,1,2,2024-12-31,2025-03-31,2,2,0,,
+0001812554,0,Non-controlled/affiliated - revolving debt commitments,1,2,2024-12-31,2025-03-31,2,2,0,,
+0001812554,0,Investment funds & vehicles,1,1,2023-03-31,2023-03-31,1,1,1,Investment funds & vehicles,1
+0001812554,1,Debt Investments,3,7335,2023-03-31,2026-09-30,15,6924,0,Internet software and services,1137
+0001812554,1,Equity Investments,1,911,2023-03-31,2026-09-30,15,829,0,Internet software and services,183
+0001812554,1,Controlled/affiliated portfolio company investments,1,10,2023-03-31,2023-06-30,2,10,0,Asset based lending and fund finance,6
+0001812554,2,Non-controlled/non-affiliated portfolio company investments,1,8078,2023-03-31,2026-09-30,15,7605,0,Internet software and services,1320
+0001812554,2,Controlled/affiliated portfolio company investments,2,119,2023-09-30,2026-09-30,13,104,0,Asset based lending and fund finance,51
+0001812554,2,Non-controlled/affiliated portfolio company investments,2,59,2023-03-31,2026-09-30,15,54,0,Education,27
+0001837532,0,Tranzonic,1,70,2023-03-31,2026-09-30,15,65,0,Commercial Services & Supplies,36
+0001837532,0,Forterro,1,56,2023-03-31,2026-03-31,13,56,0,"Technology Hardware, Storage & Peripherals",46
+0001837532,0,Version 1,1,56,2023-03-31,2026-09-30,15,52,0,IT Services,50
+0001837532,0,Alcresta,1,49,2024-03-31,2026-09-30,11,45,0,Pharmaceuticals,45
+0001837532,0,CNSI,1,47,2023-03-31,2026-09-30,15,43,0,Health Care Providers & Services,19
+0001837532,0,Trench Plate Rental Co.,1,46,2023-03-31,2026-09-30,15,43,0,Construction & Engineering,43
+0001837532,0,Gateway Services,1,45,2023-03-31,2026-09-30,15,42,0,Health Care Providers & Services,22
+0001837532,0,Team Select,1,45,2023-06-30,2026-09-30,14,42,0,Health Care Providers & Services,42
+0001837532,0,Heat Makes Sense,1,44,2023-03-31,2026-09-30,15,41,0,Personal Care Products,37
+0001837532,0,PIB,1,43,2023-03-31,2026-09-30,15,39,0,Financial Services,38
+0001837532,0,RMC,1,43,2023-12-31,2026-09-30,12,40,0,Chemicals,40
+0001837532,0,Delivery Hero,1,42,2023-03-31,2026-09-30,15,38,0,"Hotels, Restaurants & Leisure",38
+0001837532,0,Eating Recovery Center,1,42,2023-03-31,2026-09-30,15,40,0,Health Care Providers & Services,40
+0001837532,0,Public Partnerships,1,42,2023-03-31,2026-09-30,15,40,0,Health Care Providers & Services,25
+0001837532,0,Advantice Health,1,40,2023-03-31,2026-09-30,15,37,0,Household Products,19
+0001837532,0,GrayMatter,1,40,2024-06-30,2026-09-30,10,36,0,IT Services,24
+0001837532,0,CoreTrust,1,39,2023-03-31,2026-09-30,15,37,0,Health Care Providers & Services,20
+0001837532,0,Gannett,1,39,2023-03-31,2026-09-30,15,35,0,Media,35
+0001837532,0,HKA,1,39,2023-03-31,2026-09-30,15,36,0,Commercial Services & Supplies,36
+0001837532,0,Alpha FMC,1,38,2024-09-30,2026-09-30,9,32,0,Financial Services,28
+0001837532,0,Avenu Insights,1,38,2023-12-31,2026-09-30,12,34,0,IT Services,21
+0001837532,0,Boasso,1,38,2023-06-30,2026-09-30,14,36,0,Ground Transportation,36
+0001837532,0,SAVATREE,1,37,2023-03-31,2026-09-30,15,34,0,Commercial Services & Supplies,17
+0001837532,0,Zendesk,1,37,2023-03-31,2026-09-30,15,34,0,Software,34
+0001837532,0,AffiniPay,1,36,2024-09-30,2026-09-30,9,32,0,Financial Services,32
+0001837532,0,Clarience Technologies,1,36,2024-03-31,2026-09-30,11,32,0,Automobile Components,32
+0001837532,0,Instem,1,36,2023-12-31,2026-09-30,12,33,0,Software,27
+0001837532,0,ORS Nasco,1,36,2024-09-30,2026-09-30,9,32,0,Trading Companies & Distributors,24
+0001837532,0,Sky Zone,1,36,2023-09-30,2026-09-30,13,34,0,"Hotels, Restaurants & Leisure",34
+0001837532,0,Village Pet Care,1,36,2023-09-30,2026-09-30,13,33,0,Diversified Consumer Services,18
+0001837532,0,Volunteer Materials,1,36,2023-09-30,2026-09-30,13,33,0,Construction Materials,33
+0001837532,0,Avid Bioservices,1,35,2025-03-31,2026-09-30,7,30,0,Pharmaceuticals,30
+0001837532,0,Higginbotham,1,35,2023-09-30,2026-09-30,13,32,0,Insurance,32
+0001837532,0,MCA,1,35,2023-12-31,2026-09-30,12,32,0,Communications Equipment,32
+0001837532,0,Nutpods,1,35,2023-12-31,2026-09-30,12,32,0,Food Products,32
+0001837532,0,Patriot Pickle,1,35,2023-12-31,2026-09-30,12,32,0,Consumer Staples Distribution & Retail,17
+0001837532,0,Accelerate Learning,1,34,2023-03-31,2026-09-30,15,32,0,Diversified Consumer Services,32
+0001837532,0,Camin Cargo,1,34,2023-12-31,2026-09-30,12,31,0,Energy Equipment & Services,31
+0001837532,0,Reliable Doors,1,34,2023-12-31,2026-09-30,12,31,0,Diversified Consumer Services,18
+0001837532,0,Resource Innovations,1,34,2024-03-31,2026-09-30,11,31,0,Commercial Services & Supplies,31
+0001837532,0,SERVPRO,1,34,2023-12-31,2026-09-30,12,31,0,Diversified Consumer Services,31
+0001837532,0,M-Files,1,33,2024-12-31,2026-09-30,8,29,0,Software,29
+0001837532,0,Ocorian,1,33,2024-12-31,2026-09-30,8,29,0,Financial Services,29
+0001837532,0,Patriot Growth Insurance Services,1,33,2023-03-31,2026-09-30,15,30,0,Insurance,30
+0001837532,0,True Potential,1,33,2023-06-30,2026-09-30,14,32,0,Capital Markets,32
+0001837532,0,Alteryx,1,32,2024-03-31,2026-09-30,11,29,0,Software,29
+0001837532,0,Associa,1,32,2023-03-31,2026-09-30,15,30,0,Media,13
+0001837532,0,G&A,1,32,2024-03-31,2026-09-30,11,29,0,Professional Services,15
+0001837532,0,GridTek,1,32,2024-06-30,2026-09-30,10,28,0,Electric Utilities,28
+0001837532,0,Meritus Gas Partners,1,32,2024-03-31,2026-09-30,11,29,0,Trading Companies & Distributors,18
+0001837532,0,RF Fager,1,32,2024-03-31,2026-09-30,11,29,0,Building Products,29
+0001837532,0,Howden Group,1,31,2023-03-31,2026-09-30,15,28,0,Insurance,28
+0001837532,0,Mitel Networks,1,31,2023-03-31,2026-09-30,15,29,0,Communications Equipment,29
+0001837532,0,ASDA,1,30,2023-06-30,2026-09-30,14,28,0,Consumer Staples Distribution & Retail,28
+0001837532,0,Accelerate360,1,30,2023-03-31,2026-09-30,15,28,0,Media,28
+0001837532,0,Beeline,1,30,2023-03-31,2026-09-30,15,28,0,Commercial Services & Supplies,14
+0001837532,0,Coupa Software,1,30,2023-03-31,2026-09-30,15,27,0,Software,27
+0001837532,0,Ergotron,1,30,2023-03-31,2026-09-30,15,28,0,Household Durables,16
+0001837532,0,Golden Hippo,1,30,2023-06-30,2026-09-30,14,25,0,Consumer Staples Distribution & Retail,13
+0001837532,0,Ironclad,1,30,2023-12-31,2026-09-30,12,28,0,Commercial Services & Supplies,28
+0001837532,0,NARS,1,30,2025-09-30,2026-09-30,5,24,0,Transportation Infrastructure,24
+0001837532,0,Pave America,1,30,2023-03-31,2025-06-30,10,30,0,Construction & Engineering,26
+0001837532,0,Rarebreed,1,30,2024-06-30,2026-09-30,10,27,0,Health Care Providers & Services,18
+0001837532,0,USA DeBusk,1,30,2024-06-30,2026-09-30,10,27,0,Commercial Services & Supplies,27
+0001837532,0,VFS Global,1,30,2023-03-31,2025-12-31,12,30,0,Professional Services,24
+0001837532,0,All Star Healthcare,1,29,2024-06-30,2026-09-30,10,26,0,Health Care Providers & Services,26
+0001837532,0,Legacy.com,1,29,2024-06-30,2026-09-30,10,27,0,Diversified Consumer Services,18
+0001837532,0,SafetyCo,1,29,2023-12-31,2026-06-30,11,29,0,Commercial Services & Supplies,29
+0001837532,0,Zeus,1,29,2024-03-31,2026-09-30,11,26,0,Health Care Equipment & Supplies,26
+0001837532,0,American Restoration,1,28,2024-09-30,2026-09-30,9,25,0,Construction & Engineering,25
+0001837532,0,Asurion,1,28,2023-03-31,2026-06-30,14,28,0,Insurance,28
+0001837532,0,Crete PA,1,28,2024-12-31,2026-09-30,8,23,0,Financial Services,16
+0001837532,0,Jensen Hughes,1,28,2024-09-30,2026-09-30,9,25,0,Financial Services,18
+0001837532,0,Solenis,1,28,2023-03-31,2026-09-30,13,25,0,Chemicals,25
+0001837532,0,Trescal,1,28,2023-06-30,2025-06-30,9,28,0,Electrical Equipment,28
+0001837532,0,Vantive,1,28,2025-03-31,2026-09-30,7,24,0,Health Care Equipment & Supplies,24
+0001837532,0,Alera Group,1,27,2023-06-30,2026-03-31,12,27,0,Insurance,27
+0001837532,0,Best Trash,1,27,2024-09-30,2026-09-30,9,24,0,Commercial Services & Supplies,24
+0001837532,0,CorroHealth,1,27,2024-09-30,2026-09-30,9,24,0,Health Care Providers & Services,24
+0001837532,0,Escalent,1,27,2023-06-30,2026-09-30,14,25,0,Media,13
+0001837532,0,Galway,1,27,2024-09-30,2026-09-30,9,24,0,Insurance,24
+0001837532,0,Legends,1,27,2024-09-30,2026-09-30,9,24,0,Professional Services,15
+0001837532,0,RoC Skincare,1,27,2024-03-31,2026-09-30,11,24,0,Personal Care Products,24
+0001837532,0,Truvant,1,27,2024-09-30,2026-09-30,9,24,0,Containers & Packaging,18
+0001837532,0,Walter's Wedding,1,27,2024-09-30,2026-09-30,9,24,0,"Hotels, Restaurants & Leisure",15
+0001837532,0,HOV,1,26,2023-12-31,2026-09-30,12,25,0,Household Durables,25
+0001837532,0,International Wire Group,1,26,2023-06-30,2026-09-30,14,25,0,Electrical Equipment,25
+0001837532,0,Jagex,1,26,2024-06-30,2026-09-30,10,24,0,Entertainment,15
+0001837532,0,MRO Holdings,1,26,2023-03-31,2026-09-30,15,23,0,Aerospace & Defense,23
+0001837532,0,Polywood,1,26,2024-03-31,2026-09-30,11,24,0,Household Durables,24
+0001837532,0,Service Express,1,26,2024-09-30,2026-09-30,9,23,0,"Technology Hardware, Storage & Peripherals",23
+0001837532,0,Access Group,1,25,2023-03-31,2026-09-30,15,23,0,Software,23
+0001837532,0,GTreasury,1,25,2023-06-30,2025-09-30,9,25,0,Software,25
+0001837532,0,Heritage Environmental Services,1,25,2024-03-31,2026-03-31,9,25,0,Commercial Services & Supplies,25
+0001837532,0,Risk Strategies,1,25,2023-03-31,2025-06-30,10,25,0,Insurance,25
+0001837532,0,Treace Medical Concepts,1,25,2023-03-31,2025-09-30,11,25,0,Health Care Equipment & Supplies,25
+0001837532,0,United Site Services,1,25,2023-03-31,2026-09-30,15,23,0,Commercial Services & Supplies,23
+0001837532,0,Waystone,1,25,2025-03-31,2026-09-30,7,21,0,Professional Services,21
+0001837532,0,Antylia Scientific,1,24,2023-03-31,2025-03-31,9,24,0,Electrical Equipment,24
+0001837532,0,CINC Systems,1,24,2024-03-31,2026-09-30,11,22,0,Software,16
+0001837532,0,EG Group,1,24,2023-12-31,2026-09-30,12,23,0,Specialty Retail,23
+0001837532,0,GC Waves,1,24,2024-12-31,2026-09-30,8,21,0,Financial Services,21
+0001837532,0,GSI,1,24,2024-12-31,2026-09-30,8,21,0,Transportation Infrastructure,15
+0001837532,0,Hilb Group,1,24,2024-12-31,2026-09-30,8,21,0,Insurance,21
+0001837532,0,Olympus Terminals,1,24,2024-12-31,2026-09-30,8,21,0,Ground Transportation,21
+0001837532,0,Redwood,1,24,2024-12-31,2026-09-30,8,21,0,Software,18
+0001837532,0,Strongpoint,1,24,2024-12-31,2026-09-30,8,21,0,Financial Services,21
+0001837532,0,Traffic Management Solutions,1,24,2024-12-31,2026-09-30,8,21,0,Construction & Engineering,21
+0001837532,0,Uniguest,1,24,2024-12-31,2026-09-30,8,21,0,Software,21
+0001837532,0,Accelevation,1,23,2025-03-31,2026-09-30,7,19,0,Construction & Engineering,15
+0001837532,0,Advarra,1,23,2023-03-31,2026-09-30,15,22,0,Health Care Providers & Services,18
+0001837532,0,Esdec,1,23,2023-09-30,2026-09-30,13,21,0,Independent Power & Renewable Electricity Producers,15
+0001837532,0,Fortis Fire,1,23,2023-09-30,2026-09-30,13,22,0,Commercial Services & Supplies,16
+0001837532,0,Smith System,1,23,2023-12-31,2026-09-30,12,21,0,Commercial Services & Supplies,21
+0001837532,0,48forty Solutions,1,22,2023-03-31,2026-09-30,15,18,0,Special Purpose Entity,9
+0001837532,0,ASC Engineered Solutions,1,22,2024-09-30,2026-09-30,9,19,0,Construction & Engineering,15
+0001837532,0,Authentic Brands,1,22,2023-03-31,2026-09-30,15,21,0,"Textiles, Apparel & Luxury Goods",21
+0001837532,0,Citrix,1,22,2023-03-31,2025-09-30,11,22,0,Software,22
+0001837532,0,Everbridge,1,22,2024-09-30,2026-09-30,9,19,0,Software,19
+0001837532,0,Excelligence,1,22,2024-03-31,2026-09-30,11,20,0,Diversified Consumer Services,20
+0001837532,0,G2CI,1,22,2023-09-30,2026-09-30,13,20,0,Software,20
+0001837532,0,Omega Healthcare,1,22,2023-12-31,2026-09-30,12,20,0,Health Care Providers & Services,20
+0001837532,0,PARS,1,22,2023-03-31,2026-09-30,15,21,0,"Hotels, Restaurants & Leisure",21
+0001837532,0,Protein for Pets,1,22,2024-03-31,2026-09-30,11,20,0,Consumer Staples Distribution & Retail,20
+0001837532,0,Quorum,1,22,2024-12-31,2026-09-30,8,19,0,Software,19
+0001837532,0,Safe-Guard,1,22,2023-06-30,2026-09-30,14,20,0,Insurance,20
+0001837532,0,Allied Benefit Systems,1,21,2023-12-31,2026-09-30,12,19,0,Health Care Providers & Services,19
+0001837532,0,Berry Global,1,21,2025-03-31,2026-09-30,7,18,0,Containers & Packaging,18
+0001837532,0,CompTIA,1,21,2025-03-31,2026-09-30,7,18,0,Software,18
+0001837532,0,GAT,1,21,2024-06-30,2025-12-31,7,21,0,Transportation Infrastructure,21
+0001837532,0,Greencross,1,21,2023-03-31,2026-09-30,15,20,0,Diversified Consumer Services,20
+0001837532,0,Iconix Brand Group,1,21,2023-03-31,2026-09-30,15,19,0,"Textiles, Apparel & Luxury Goods",19
+0001837532,0,Mariani,1,21,2025-03-31,2026-09-30,7,18,0,Diversified Consumer Services,18
+0001837532,0,PAI,1,21,2025-03-31,2026-09-30,7,18,0,Pharmaceuticals,18
+0001837532,0,Relativity,1,21,2023-03-31,2025-12-31,12,21,0,Software,21
+0001837532,0,Transportation Insight,1,21,2023-03-31,2026-06-30,14,21,0,Ground Transportation,19
+0001837532,0,VIP,1,21,2025-03-31,2026-09-30,7,18,0,Software,18
+0001837532,0,Accela,1,20,2023-09-30,2026-09-30,13,18,0,Software,18
+0001837532,0,Astek,1,20,2024-06-30,2026-09-30,10,18,0,IT Services,18
+0001837532,0,Biamp,1,20,2024-06-30,2026-09-30,10,18,0,"Technology Hardware, Storage & Peripherals",18
+0001837532,0,Karo,1,20,2025-09-30,2026-09-30,5,16,0,Pharmaceuticals,16
+0001837532,0,Material+,1,20,2023-03-31,2026-09-30,15,18,0,Media,18
+0001837532,0,Nexity,1,20,2024-06-30,2026-09-30,10,18,0,Financial Services,18
+0001837532,0,Novotech,1,20,2024-06-30,2026-09-30,10,18,0,Health Care Technology,18
+0001837532,0,PDC Brands,1,20,2024-06-30,2026-09-30,10,18,0,Personal Care Products,18
+0001837532,0,Paessler,1,20,2024-06-30,2026-09-30,10,18,0,Software,18
+0001837532,0,US Fertility,1,20,2023-06-30,2026-09-30,10,19,0,Health Care Providers & Services,19
+0001837532,0,Affordable Care,1,19,2023-03-31,2026-09-30,15,16,0,Health Care Providers & Services,16
+0001837532,0,Anaplan,1,19,2023-03-31,2026-03-31,13,19,0,IT Services,12
+0001837532,0,Avetta,1,19,2024-09-30,2026-09-30,9,16,0,Software,16
+0001837532,0,Bausch Health,1,19,2023-03-31,2025-12-31,12,19,0,Pharmaceuticals,16
+0001837532,0,Catalent,1,19,2023-12-31,2026-09-30,12,18,0,Pharmaceuticals,14
+0001837532,0,Corpuls,1,19,2023-06-30,2026-09-30,14,17,0,Health Care Equipment & Supplies,17
+0001837532,0,Curia,1,19,2024-03-31,2026-09-30,11,13,0,Life Sciences Tools & Services,13
+0001837532,0,Datavant,1,19,2025-09-30,2026-09-30,5,15,0,Health Care Technology,15
+0001837532,0,EAB,1,19,2023-12-31,2026-09-30,12,17,0,Professional Services,17
+0001837532,0,Heubach,1,19,2023-03-31,2026-09-30,15,18,0,Chemicals,18
+0001837532,0,Rise and Brill,1,19,2023-03-31,2024-09-30,7,19,0,Consumer Staples Distribution & Retail,17
+0001837532,0,Truist,1,19,2024-03-31,2026-09-30,11,18,0,Insurance,17
+0001837532,0,US LBM,1,19,2023-03-31,2026-09-30,15,16,0,Building Products,16
+0001837532,0,Cambrex,1,18,2025-03-31,2026-09-30,7,15,0,Life Sciences Tools & Services,15
+0001837532,0,Certinia,1,18,2023-09-30,2025-09-30,9,18,0,Software,18
+0001837532,0,Exemplar Healthcare,1,18,2024-09-30,2026-09-30,9,16,0,Health Care Providers & Services,16
+0001837532,0,Ideal Tridon,1,18,2025-06-30,2026-09-30,6,15,0,Machinery,15
+0001837532,0,Kroll,1,18,2023-03-31,2026-09-30,13,16,0,Professional Services,16
+0001837532,0,Ping Identity,1,18,2023-03-31,2025-09-30,11,18,0,Software,18
+0001837532,0,Practice Plus Group,1,18,2023-03-31,2026-09-30,15,17,0,Health Care Providers & Services,17
+0001837532,0,PureStar,1,18,2024-03-31,2026-09-30,11,16,0,Commercial Services & Supplies,11
+0001837532,0,Rocket Youth,1,18,2025-06-30,2026-09-30,6,15,0,Diversified Consumer Services,9
+0001837532,0,Tekni-Plex,1,18,2023-03-31,2026-09-30,15,17,0,Containers & Packaging,17
+0001837532,0,Vensure,1,18,2023-12-31,2026-09-30,12,17,0,IT Services,17
+0001837532,0,Allied Universal,1,17,2023-06-30,2026-09-30,13,16,0,Commercial Services & Supplies,16
+0001837532,0,Altice USA,1,17,2025-09-30,2026-09-30,5,13,0,Diversified Telecommunication Services,13
+0001837532,0,BDO USA,1,17,2023-09-30,2026-09-30,13,15,0,Professional Services,9
+0001837532,0,ExactCare,1,17,2023-12-31,2026-09-30,12,16,0,Pharmaceuticals,10
+0001837532,0,New Relic,1,17,2023-12-31,2026-09-30,12,15,0,Software,15
+0001837532,0,Alliance Ground International,1,16,2023-03-31,2025-12-31,12,16,0,Transportation Infrastructure,16
+0001837532,0,Citation Group,1,16,2025-03-31,2026-09-30,7,13,0,Professional Services,7
+0001837532,0,Encore,1,16,2024-12-31,2026-09-30,8,14,0,Commercial Services & Supplies,14
+0001837532,0,FGS Global,1,16,2024-12-31,2026-09-30,8,14,0,Professional Services,14
+0001837532,0,ISIO,1,16,2024-12-31,2026-09-30,8,14,0,Financial Services,14
+0001837532,0,Mavis Tire Express Services,1,16,2023-03-31,2026-09-30,15,15,0,Automobile Components,14
+0001837532,0,Medallia,1,16,2023-03-31,2026-09-30,15,14,0,Software,14
+0001837532,0,PMA,1,16,2024-12-31,2026-09-30,8,14,0,Financial Services,14
+0001837532,0,TerSera Therapeutics,1,16,2023-06-30,2025-12-31,11,16,0,Health Care Equipment & Supplies,12
+0001837532,0,VikingCloud,1,16,2024-09-30,2026-09-30,8,14,0,IT Services,12
+0001837532,0,Avalara,1,15,2023-03-31,2025-12-31,12,15,0,Software,15
+0001837532,0,Circor,1,15,2023-12-31,2026-09-30,12,14,0,Machinery,10
+0001837532,0,Couchbase,1,15,2025-09-30,2026-09-30,5,12,0,Software,12
+0001837532,0,Dental Care Alliance,1,15,2023-03-31,2026-06-30,14,15,0,Health Care Providers & Services,15
+0001837532,0,Edelman Financial Services,1,15,2023-03-31,2026-09-30,15,14,0,Capital Markets,14
+0001837532,0,Evelyn,1,15,2024-06-30,2026-03-31,8,15,0,Financial Services,11
+0001837532,0,Gainwell,1,15,2023-06-30,2026-09-30,14,13,0,Health Care Providers & Services,7
+0001837532,0,Hanger,1,15,2024-12-31,2026-09-30,8,13,0,Health Care Providers & Services,13
+0001837532,0,Keystone,1,15,2025-09-30,2026-09-30,5,12,0,Insurance,12
+0001837532,0,PetSmart,1,15,2023-03-31,2026-09-30,15,14,0,Specialty Retail,14
+0001837532,0,ProMach,1,15,2023-06-30,2026-09-30,14,14,0,Machinery,14
+0001837532,0,R.R. Donnelley,1,15,2023-03-31,2026-09-30,15,14,0,Commercial Services & Supplies,14
+0001837532,0,Rialto,1,15,2024-12-31,2026-09-30,8,14,0,Capital Markets,14
+0001837532,0,Smile Brands,1,15,2023-03-31,2026-09-30,15,14,0,Health Care Providers & Services,14
+0001837532,0,Stamps.com,1,15,2023-03-31,2026-09-30,15,14,0,Commercial Services & Supplies,7
+0001837532,0,VEPF VII,1,15,2023-03-31,2026-09-30,15,14,0,Financial Services,14
+0001837532,0,Vita Global,1,15,2023-03-31,2026-09-30,15,14,0,Chemicals,14
+0001837532,0,mPulse,1,15,2025-09-30,2026-09-30,5,12,0,Software,12
+0001837532,0,Arrowhead Engineered Products,1,14,2023-03-31,2026-06-30,14,14,0,Capital Markets,11
+0001837532,0,BOX Partners,1,14,2023-03-31,2026-06-30,14,14,0,Containers & Packaging,14
+0001837532,0,Cablevision Systems,1,14,2024-06-30,2025-06-30,5,14,0,Diversified Telecommunication Services,7
+0001837532,0,Clanwilliam,1,14,2025-09-30,2026-09-30,5,11,0,Software,11
+0001837532,0,Dr. Scholls,1,14,2025-03-31,2026-09-30,7,12,0,Health Care Equipment & Supplies,6
+0001837532,0,Duck Creek Technologies,1,14,2023-03-31,2025-06-30,10,14,0,Software,14
+0001837532,0,Eagle Railcar,1,14,2025-06-30,2026-09-30,6,11,0,Transportation Infrastructure,11
+0001837532,0,Endeavor,1,14,2025-03-31,2026-09-30,7,12,0,"Hotels, Restaurants & Leisure",12
+0001837532,0,ExamWorks,1,14,2024-06-30,2026-09-30,10,13,0,Health Care Providers & Services,13
+0001837532,0,Milacron,1,14,2025-03-31,2026-09-30,7,12,0,Machinery,10
+0001837532,0,Peloton,1,14,2023-06-30,2026-09-30,14,13,0,Leisure Products,13
+0001837532,0,Pritchard Industries,1,14,2023-03-31,2026-06-30,14,14,0,Real Estate Management & Development,14
+0001837532,0,Solera,1,14,2023-03-31,2026-09-30,14,13,0,Software,13
+0001837532,0,Sunfire,1,14,2024-06-30,2026-03-31,8,14,0,Software,14
+0001837532,0,Tivity Health,1,14,2023-03-31,2026-06-30,14,14,0,Health Care Providers & Services,14
+0001837532,0,Triumph,1,14,2025-09-30,2026-09-30,5,12,0,Aerospace & Defense,12
+0001837532,0,Varsity Brands,1,14,2023-09-30,2026-09-30,11,13,0,Leisure Products,9
+0001837532,0,Verscend,1,14,2024-03-31,2026-03-31,9,14,0,Software,10
+0001837532,0,Zafin,1,14,2025-03-31,2026-09-30,7,12,0,Software,12
+0001837532,0,AOC,1,13,2023-03-31,2024-12-31,8,13,0,Chemicals,13
+0001837532,0,Chernin Entertainment,1,13,2023-03-31,2026-03-31,13,13,0,Entertainment,13
+0001837532,0,Congruex,1,13,2023-06-30,2026-06-30,13,13,0,Electric Utilities,7
+0001837532,0,Enverus,1,13,2025-12-31,2026-09-30,4,10,0,Software,10
+0001837532,0,GardaWorld,1,13,2023-03-31,2026-06-30,12,13,0,Commercial Services & Supplies,13
+0001837532,0,Genesys Cloud,1,13,2023-03-31,2025-12-31,10,13,0,IT Services,13
+0001837532,0,KDC,1,13,2023-09-30,2026-09-30,13,12,0,Personal Care Products,12
+0001837532,0,Kaman,1,13,2024-03-31,2026-06-30,9,13,0,Aerospace & Defense,13
+0001837532,0,Profile Products,1,13,2023-06-30,2026-06-30,13,13,0,Commercial Services & Supplies,13
+0001837532,0,QA Group,1,13,2023-09-30,2026-09-30,13,12,0,Commercial Services & Supplies,6
+0001837532,0,AMAG,1,12,2025-12-31,2026-09-30,4,9,0,Software,9
+0001837532,0,Astound Broadband,1,12,2025-12-31,2026-09-30,4,9,0,Media,9
+0001837532,0,Athenahealth,1,12,2023-03-31,2025-12-31,12,12,0,Health Care Providers & Services,12
+0001837532,0,CONSTELLATION AUTOMOTIVE,1,12,2025-06-30,2026-09-30,6,10,0,Specialty Retail,10
+0001837532,0,Carlisle Fluid Technologies,1,12,2023-12-31,2026-09-30,12,11,0,Machinery,11
+0001837532,0,Carvana,1,12,2023-03-31,2024-03-31,5,12,0,Specialty Retail,12
+0001837532,0,Cenavera,1,12,2025-12-31,2026-09-30,4,9,0,Consumer Staples Distribution & Retail,9
+0001837532,0,Elida Beauty,1,12,2024-06-30,2025-09-30,6,12,0,Consumer Staples Distribution & Retail,6
+0001837532,0,First Student,1,12,2024-06-30,2026-09-30,10,11,0,Ground Transportation,11
+0001837532,0,Fortnox,1,12,2025-06-30,2026-09-30,6,10,0,Software,10
+0001837532,0,Funecap,1,12,2025-12-31,2026-09-30,4,9,0,Diversified Consumer Services,9
+0001837532,0,Galaxy Service Partners,1,12,2025-12-31,2026-09-30,4,9,0,Commercial Services & Supplies,9
+0001837532,0,Gruppo Florence,1,12,2023-12-31,2026-09-30,12,11,0,"Textiles, Apparel & Luxury Goods",11
+0001837532,0,ISC,1,12,2025-12-31,2026-09-30,4,9,0,Insurance,9
+0001837532,0,Infoblox,1,12,2023-03-31,2025-12-31,12,12,0,Software,12
+0001837532,0,Kaseya,1,12,2025-03-31,2026-09-30,7,11,0,Specialty Retail,6
+0001837532,0,Mari,1,12,2025-12-31,2026-09-30,4,9,0,Media,9
+0001837532,0,Paymentsense,1,12,2023-12-31,2026-09-30,12,11,0,Financial Services,11
+0001837532,0,Quikrete,1,12,2025-03-31,2026-09-30,7,10,0,Building Products,6
+0001837532,0,Redfin,1,12,2023-12-31,2025-06-30,7,12,0,Real Estate Management & Development,12
+0001837532,0,Stretto,1,12,2023-12-31,2026-09-30,12,11,0,Financial Services,11
+0001837532,0,Suvoda,1,12,2025-03-31,2026-09-30,7,10,0,Health Care Technology,10
+0001837532,0,Trading Technologies,1,12,2025-12-31,2026-09-30,4,9,0,Software,9
+0001837532,0,Wellsky,1,12,2023-03-31,2025-12-31,12,12,0,Health Care Technology,12
+0001837532,0,3Phase Elevator,1,11,2023-03-31,2025-09-30,11,11,0,Real Estate Management & Development,11
+0001837532,0,American Express GBT,1,11,2023-03-31,2025-09-30,11,11,0,Consumer Finance,6
+0001837532,0,BMC Software,1,11,2023-03-31,2025-12-31,10,11,0,Software,11
+0001837532,0,Chamberlain Group,1,11,2024-03-31,2026-09-30,11,10,0,Building Products,10
+0001837532,0,Charter Next Generation,1,11,2023-03-31,2025-09-30,11,11,0,Machinery,11
+0001837532,0,Dental Corp,1,11,2026-03-31,2026-09-30,3,6,0,Health Care Providers & Services,6
+0001837532,0,Duravant,1,11,2024-03-31,2026-09-30,11,10,0,Machinery,10
+0001837532,0,FE Fundinfo,1,11,2025-06-30,2026-09-30,6,6,0,Financial Services,6
+0001837532,0,ISP,1,11,2024-12-31,2026-09-30,8,9,0,Diversified Consumer Services,9
+0001837532,0,JPW,1,11,2023-12-31,2026-06-30,11,11,0,Machinery,11
+0001837532,0,Lime,1,11,2023-12-31,2026-06-30,11,11,0,Leisure Products,11
+0001837532,0,Mitchell,1,11,2023-09-30,2026-03-31,11,11,0,Software,11
+0001837532,0,NextEra Energy,1,11,2025-06-30,2025-12-31,3,11,0,Independent Power & Renewable Electricity Producers,11
+0001837532,0,Parexel,1,11,2024-03-31,2026-09-30,11,10,0,Health Care Providers & Services,7
+0001837532,0,Rise Baking,1,11,2024-12-31,2026-09-30,8,9,0,Consumer Staples Distribution & Retail,9
+0001837532,0,Scientific Games Lottery,1,11,2024-03-31,2026-09-30,11,10,0,"Hotels, Restaurants & Leisure",10
+0001837532,0,Service Logic,1,11,2025-12-31,2026-09-30,4,9,0,Commercial Services & Supplies,9
+0001837532,0,Tailored Brands,1,11,2024-03-31,2026-09-30,11,10,0,Specialty Retail,10
+0001837532,0,Transdigm,1,11,2023-03-31,2026-09-30,10,10,0,Aerospace & Defense,10
+0001837532,0,United Flow Technologies,1,11,2025-12-31,2026-09-30,4,8,0,Machinery,8
+0001837532,0,Virtusa,1,11,2023-03-31,2025-09-30,11,11,0,IT Services,11
+0001837532,0,Wood Mackenzie,1,11,2023-03-31,2024-09-30,7,11,0,IT Services,8
+0001837532,0,Zest Dental Solutions,1,11,2023-03-31,2025-09-30,11,11,0,Health Care Equipment & Supplies,11
+0001837532,0,AVI-SPL,1,10,2024-06-30,2025-06-30,5,10,0,Software,6
+0001837532,0,Adevinta,1,10,2024-06-30,2026-09-30,10,9,0,Interactive Media & Services,6
+0001837532,0,Advantage Sales,1,10,2023-03-31,2025-06-30,10,10,0,Media,10
+0001837532,0,Bowlero,1,10,2025-09-30,2026-09-30,5,8,0,Leisure Products,8
+0001837532,0,Caesars Entertainment,1,10,2024-03-31,2026-03-31,9,10,0,"Hotels, Restaurants & Leisure",10
+0001837532,0,CohnReznick,1,10,2025-06-30,2026-06-30,5,10,0,Professional Services,10
+0001837532,0,DISH Network,2,10,2024-06-30,2026-09-30,5,9,0,Media,9
+0001837532,0,DXC,1,10,2025-09-30,2026-09-30,5,8,0,Health Care Technology,8
+0001837532,0,DigiCert,1,10,2023-03-31,2025-06-30,10,10,0,Software,10
+0001837532,0,Flexera,1,10,2023-03-31,2025-06-30,10,10,0,Software,10
+0001837532,0,Hobbs & Associates,1,10,2024-09-30,2026-06-30,8,10,0,Construction Materials,10
+0001837532,0,JOA,1,10,2024-06-30,2026-09-30,10,9,0,"Hotels, Restaurants & Leisure",9
+0001837532,0,Leaf Home,1,10,2025-09-30,2026-09-30,5,8,0,Building Products,8
+0001837532,0,LendingTree,1,10,2024-03-31,2025-06-30,6,10,0,Consumer Finance,10
+0001837532,0,McGraw Hill,1,10,2023-03-31,2025-09-30,10,10,0,Media,10
+0001837532,0,Omnimax,1,10,2024-12-31,2025-12-31,5,10,0,Building Products,10
+0001837532,0,One Call Medical,1,10,2025-09-30,2026-09-30,5,8,0,Health Care Providers & Services,8
+0001837532,0,Resonetics,1,10,2024-06-30,2026-09-30,10,9,0,Health Care Equipment & Supplies,9
+0001837532,0,Roaring Fork III-B,1,10,2023-03-31,2024-09-30,7,10,0,Asset Backed Securities,10
+0001837532,0,Singular Bank,1,10,2024-06-30,2026-09-30,10,9,0,Banks,4
+0001837532,0,SumUp,1,10,2024-06-30,2026-09-30,10,9,0,Commercial Services & Supplies,9
+0001837532,0,Title Resource Group,1,10,2024-09-30,2026-09-30,9,9,0,Financial Services,9
+0001837532,0,Uniti Group Inc.,1,10,2025-09-30,2026-09-30,5,9,0,Diversified Telecommunication Services,9
+0001837532,0,Vantage Specialty Chemicals,1,10,2025-09-30,2026-09-30,5,8,0,Chemicals,8
+0001837532,0,Accel International,1,9,2025-06-30,2026-09-30,6,8,0,Aerospace & Defense,7
+0001837532,0,Alliance Laundry Systems,1,9,2024-09-30,2026-09-30,9,8,0,Machinery,8
+0001837532,0,Amey,1,9,2024-12-31,2026-09-30,8,8,0,Transportation Infrastructure,7
+0001837532,0,April,1,9,2023-06-30,2024-03-31,4,9,0,Insurance,9
+0001837532,0,Bally's,1,9,2024-06-30,2025-09-30,6,9,0,"Hotels, Restaurants & Leisure",9
+0001837532,0,Brookfield Infrastructure Partners,1,9,2024-03-31,2026-03-31,9,9,0,"Oil, Gas & Consumable Fuels",9
+0001837532,0,Consumer Cellular,1,9,2025-06-30,2026-09-30,6,8,0,Wireless Telecommunication Services,8
+0001837532,0,Crunch Fitness,1,9,2025-06-30,2026-09-30,6,8,0,"Hotels, Restaurants & Leisure",8
+0001837532,0,Databricks,1,9,2024-12-31,2026-09-30,8,8,0,Software,8
+0001837532,0,EchoStar Corporation,1,9,2024-12-31,2025-09-30,3,9,0,Media,9
+0001837532,0,Ensemble Health,1,9,2024-03-31,2026-03-31,9,9,0,Health Care Providers & Services,6
+0001837532,0,Foundation Building Materials,1,9,2024-03-31,2025-09-30,7,9,0,Trading Companies & Distributors,9
+0001837532,0,HHAeXchange,1,9,2024-09-30,2026-09-30,9,8,0,Software,8
+0001837532,0,Husky Technologies,1,9,2023-09-30,2025-12-31,9,9,0,Machinery,9
+0001837532,0,Kodiak,1,9,2024-03-31,2026-03-31,9,9,0,Building Products,9
+0001837532,0,MRO Parent Corporation,1,9,2025-06-30,2025-12-31,3,9,0,Health Care Technology,9
+0001837532,0,Mace Consult,1,9,2026-03-31,2026-09-30,3,6,0,Professional Services,6
+0001837532,0,Madison Air,1,9,2025-06-30,2026-06-30,5,9,0,Commercial Services & Supplies,6
+0001837532,0,Medline,1,9,2023-06-30,2025-12-31,9,9,0,Health Care Equipment & Supplies,9
+0001837532,0,Opseo,1,9,2026-03-31,2026-09-30,3,6,0,Health Care Providers & Services,6
+0001837532,0,Soho House & Co Inc.,1,9,2026-03-31,2026-09-30,3,6,0,"Hotels, Restaurants & Leisure",6
+0001837532,0,Weber-Stephen Products,1,9,2024-06-30,2026-09-30,9,8,0,Household Durables,8
+0001837532,0,AL GCX,1,8,2025-03-31,2026-09-30,7,7,0,"Oil, Gas & Consumable Fuels",7
+0001837532,0,AssetMark,1,8,2024-06-30,2026-03-31,8,8,0,Financial Services,8
+0001837532,0,Azurity Pharmaceuticals,1,8,2023-03-31,2024-12-31,8,8,0,Biotechnology,8
+0001837532,0,Berlin Packaging,1,8,2023-03-31,2025-12-31,8,8,0,Containers & Packaging,8
+0001837532,0,Cerity Partners,1,8,2025-12-31,2026-09-30,4,6,0,Financial Services,6
+0001837532,0,Clario,1,8,2023-03-31,2024-12-31,8,8,0,Health Care Technology,8
+0001837532,0,CommScope,1,8,2024-12-31,2025-12-31,5,8,0,Communications Equipment,8
+0001837532,0,Consilio,1,8,2023-09-30,2024-09-30,5,8,0,Software,8
+0001837532,0,Creative Planning,1,8,2025-03-31,2026-09-30,7,7,0,Banks,7
+0001837532,0,Dynagrid,1,8,2025-03-31,2026-09-30,7,7,0,Electric Utilities,4
+0001837532,0,Emerson Climate Technologies,1,8,2025-12-31,2026-09-30,4,6,0,Building Products,6
+0001837532,0,Eversana,1,8,2024-03-31,2025-12-31,8,8,0,Pharmaceuticals,8
+0001837532,0,Froneri,1,8,2025-09-30,2026-06-30,4,8,0,Food Products,8
+0001837532,0,GIP Pilot,1,8,2024-09-30,2026-06-30,8,8,0,"Oil, Gas & Consumable Fuels",8
+0001837532,0,Genesee & Wyoming,1,8,2024-09-30,2026-06-30,8,8,0,Ground Transportation,8
+0001837532,0,Hub International,1,8,2023-06-30,2025-12-31,8,8,0,Insurance,8
+0001837532,0,Iris Software,1,8,2024-12-31,2026-09-30,8,7,0,Software,6
+0001837532,0,Jeppesen,1,8,2025-12-31,2026-09-30,4,6,0,Software,6
+0001837532,0,Legacy Service Partners,1,8,2025-12-31,2026-09-30,4,6,0,Diversified Consumer Services,6
+0001837532,0,Lightning Power,1,8,2024-09-30,2026-06-30,8,8,0,"Electronic Equipment, Instruments & Components",5
+0001837532,0,"Lindstrom, LLC",1,8,2025-12-31,2026-09-30,4,6,0,Trading Companies & Distributors,6
+0001837532,0,MyDentist,1,8,2025-12-31,2026-09-30,4,6,0,Health Care Providers & Services,6
+0001837532,0,NEFCO,1,8,2026-03-31,2026-09-30,3,6,0,Machinery,3
+0001837532,0,Novaria,1,8,2026-03-31,2026-09-30,3,6,0,Aerospace & Defense,3
+0001837532,0,Primeflight,1,8,2025-12-31,2026-09-30,4,6,0,Air Freight & Logistics,6
+0001837532,0,Public Trust Advisors,1,8,2023-12-31,2024-09-30,4,8,0,Banks,8
+0001837532,0,Qualtrics,1,8,2025-03-31,2026-09-30,7,7,0,Software,7
+0001837532,0,S&S,1,8,2024-12-31,2026-09-30,8,7,0,Specialty Retail,7
+0001837532,0,Sempra,1,8,2025-09-30,2026-09-30,5,6,0,"Oil, Gas & Consumable Fuels",6
+0001837532,0,Southern Veterinary Partners,1,8,2024-12-31,2026-09-30,8,7,0,Health Care Providers & Services,7
+0001837532,0,Sports Invest,1,8,2024-12-31,2026-09-30,8,7,0,"Hotels, Restaurants & Leisure",7
+0001837532,0,Suave,1,8,2025-12-31,2026-09-30,4,6,0,Personal Care Products,6
+0001837532,0,WHP Global,1,8,2025-03-31,2026-09-30,7,7,0,Financial Services,7
+0001837532,0,WhiteWater DBR,1,8,2024-09-30,2026-06-30,8,8,0,"Oil, Gas & Consumable Fuels",5
+0001837532,0,Acuity,1,7,2023-03-31,2024-06-30,6,7,0,Financial Services,6
+0001837532,0,Ardagh,1,7,2024-06-30,2025-09-30,6,7,0,Containers & Packaging,4
+0001837532,0,Ardonagh,1,7,2024-06-30,2026-06-30,7,7,0,Insurance,7
+0001837532,0,BiOrigin Specialty,1,7,2025-03-31,2026-09-30,7,6,0,Paper & Forest Products,6
+0001837532,0,Cogentrix,1,7,2025-03-31,2026-09-30,7,6,0,Independent Power & Renewable Electricity Producers,6
+0001837532,0,Cohesity,1,7,2024-12-31,2026-06-30,7,7,0,Software,7
+0001837532,0,Fertitta Entertainment,1,7,2023-03-31,2026-03-31,7,7,0,"Hotels, Restaurants & Leisure",7
+0001837532,0,Focus Financial,1,7,2024-09-30,2025-12-31,6,7,0,Capital Markets,7
+0001837532,0,Hargreaves Lansdown,1,7,2025-03-31,2026-09-30,7,6,0,Financial Services,6
+0001837532,0,Houghton Mifflin,1,7,2023-03-31,2024-09-30,7,7,0,Diversified Consumer Services,7
+0001837532,0,Imprivata,1,7,2024-03-31,2025-09-30,7,7,0,Health Care Technology,7
+0001837532,0,Ingenovis Health,1,7,2023-06-30,2024-03-31,4,7,0,Professional Services,7
+0001837532,0,KeHE Distributors,1,7,2025-06-30,2026-09-30,6,5,0,Consumer Staples Distribution & Retail,5
+0001837532,0,Madison Safety,1,7,2024-12-31,2026-06-30,7,7,0,"Electronic Equipment, Instruments & Components",7
+0001837532,0,OpenBet,1,7,2025-03-31,2026-09-30,7,6,0,"Hotels, Restaurants & Leisure",6
+0001837532,0,Peraton,1,7,2023-06-30,2024-12-31,7,7,0,IT Services,7
+0001837532,0,Press Ganey,1,7,2024-06-30,2025-12-31,7,7,0,Health Care Technology,7
+0001837532,0,Russell,1,7,2025-12-31,2026-09-30,4,6,0,Capital Markets,6
+0001837532,0,Sedgwick,1,7,2024-06-30,2025-12-31,7,7,0,Insurance,7
+0001837532,0,Softbank ARM Loan,1,7,2025-12-31,2026-09-30,4,6,0,Semiconductors & Semiconductor Equipment,6
+0001837532,0,SupplyHouse,1,7,2025-12-31,2026-09-30,4,6,0,Distributors,6
+0001837532,0,TKO,1,7,2025-03-31,2026-09-30,7,6,0,Banks,2
+0001837532,0,Veeam Software,1,7,2024-06-30,2025-12-31,7,7,0,Software,7
+0001837532,0,Westinghouse,1,7,2024-06-30,2025-12-31,7,7,0,Electric Utilities,7
+0001837532,0,X.AI,1,7,2025-06-30,2025-12-31,3,7,0,Software,7
+0001837532,0,2U,1,6,2023-03-31,2024-06-30,6,6,0,Diversified Consumer Services,6
+0001837532,0,365 Retail Markets,1,6,2026-06-30,2026-09-30,2,3,0,"Electronic Equipment, Instruments & Components",3
+0001837532,0,AVC,1,6,2026-03-31,2026-09-30,3,4,0,"Hotels, Restaurants & Leisure",4
+0001837532,0,Alliant,1,6,2025-06-30,2026-09-30,6,5,0,Insurance,5
+0001837532,0,American Bath,1,6,2024-06-30,2026-09-30,6,5,0,Building Products,5
+0001837532,0,AssuredPartners,1,6,2024-03-31,2025-06-30,6,6,0,Insurance,6
+0001837532,0,CFC Group,1,6,2025-06-30,2026-09-30,6,5,0,Financial Services,5
+0001837532,0,CQP,1,6,2025-03-31,2026-06-30,6,6,0,"Oil, Gas & Consumable Fuels",6
+0001837532,0,Calpine Corporation,1,6,2024-09-30,2025-12-31,6,6,0,Independent Power & Renewable Electricity Producers,6
+0001837532,0,Ceva,1,6,2023-12-31,2025-03-31,6,6,0,Pharmaceuticals,6
+0001837532,0,Charter Communications,1,6,2023-03-31,2025-03-31,6,6,0,Media,6
+0001837532,0,Clearwater Analytics Holdings Inc,1,6,2026-06-30,2026-09-30,2,3,0,Software,3
+0001837532,0,Convergint,1,6,2025-03-31,2026-09-30,6,5,0,Commercial Services & Supplies,5
+0001837532,0,Creative Artists Agency,1,6,2023-09-30,2026-06-30,6,6,0,Entertainment,6
+0001837532,0,Cumming Group,1,6,2026-06-30,2026-09-30,2,3,0,Professional Services,3
+0001837532,0,Dragon Buyer,1,6,2024-12-31,2026-03-31,6,6,0,Capital Markets,6
+0001837532,0,ECS Group,1,6,2026-03-31,2026-09-30,3,4,0,Air Freight & Logistics,2
+0001837532,0,Flexdev,1,6,2026-06-30,2026-09-30,2,3,0,"Textiles, Apparel & Luxury Goods",3
+0001837532,0,Fosber,1,6,2026-06-30,2026-09-30,2,3,0,Machinery,3
+0001837532,0,Gen II,1,6,2024-12-31,2026-03-31,6,6,0,Financial Services,6
+0001837532,0,Grant Thornton Advisors,1,6,2025-09-30,2026-09-30,5,5,0,Professional Services,5
+0001837532,0,Grant Thornton UK,1,6,2025-06-30,2026-09-30,6,5,0,Professional Services,5
+0001837532,0,"Industrial Service Solutions WC, Inc.",1,6,2026-03-31,2026-09-30,3,4,0,Machinery,4
+0001837532,0,Invited,1,6,2026-06-30,2026-09-30,2,3,0,"Hotels, Restaurants & Leisure",3
+0001837532,0,"L.A. Specialty Produce Co., LLC",1,6,2026-06-30,2026-09-30,2,3,0,Consumer Staples Distribution & Retail,3
+0001837532,0,LEVEL 3 FINANCING INC,1,6,2025-06-30,2026-09-30,6,5,0,Diversified Telecommunication Services,5
+0001837532,0,Liberty Tire Recycling,1,6,2023-03-31,2024-06-30,6,6,0,Commercial Services & Supplies,6
+0001837532,0,MYOB,1,6,2025-06-30,2026-09-30,6,5,0,Software,5
+0001837532,0,Nottingham Forest FC,1,6,2024-12-31,2026-03-31,6,6,0,"Hotels, Restaurants & Leisure",6
+0001837532,0,PODS,1,6,2023-03-31,2023-09-30,3,6,0,Ground Transportation,6
+0001837532,0,Patterson Companies,1,6,2025-06-30,2026-06-30,5,6,0,Health Care Providers & Services,6
+0001837532,0,Pye-Barker,1,6,2025-12-31,2026-09-30,4,4,0,Commercial Services & Supplies,4
+0001837532,0,Qualus,1,6,2026-06-30,2026-09-30,2,3,0,Professional Services,3
+0001837532,0,Radiology Partners,1,6,2025-06-30,2026-09-30,6,5,0,Health Care Providers & Services,5
+0001837532,0,Restoration Hardware,1,6,2025-12-31,2026-09-30,4,4,0,Household Durables,4
+0001837532,0,Revlon,1,6,2023-06-30,2024-06-30,5,6,0,Personal Care Products,6
+0001837532,0,Rochester Midland Corporation,1,6,2023-09-30,2026-09-30,4,5,0,Chemicals,5
+0001837532,0,Sazerac,1,6,2025-06-30,2026-09-30,6,5,0,Beverages,5
+0001837532,0,Signature Aviation,1,6,2025-06-30,2026-09-30,6,5,0,Transportation Infrastructure,5
+0001837532,0,Student Transportation of America,1,6,2025-06-30,2026-06-30,5,6,0,Ground Transportation,6
+0001837532,0,Tate & Lyle,1,6,2023-03-31,2026-09-30,6,5,0,Food Products,5
+0001837532,0,Twitter,1,6,2025-06-30,2025-12-31,3,6,0,Interactive Media & Services,6
+0001837532,0,"USG Buyer, LLC",1,6,2026-06-30,2026-09-30,2,3,0,Commercial Services & Supplies,3
+0001837532,0,Valor,1,6,2025-12-31,2026-03-31,2,6,0,"Technology Hardware, Storage & Peripherals",6
+0001837532,0,Visual Comfort,1,6,2024-03-31,2026-06-30,6,6,0,Building Products,6
+0001837532,0,Wolfspeed,1,6,2023-06-30,2024-09-30,6,6,0,Semiconductors & Semiconductor Equipment,6
+0001837532,0,Actus Nutrition,1,5,2025-09-30,2026-09-30,5,4,0,Consumer Staples Distribution & Retail,4
+0001837532,0,Apex Group Treasury,1,5,2025-06-30,2026-06-30,5,5,0,Financial Services,5
+0001837532,0,Aston,1,5,2025-06-30,2025-12-31,3,5,0,"Hotels, Restaurants & Leisure",5
+0001837532,0,Busy Bees,1,5,2025-09-30,2026-09-30,5,4,0,Diversified Consumer Services,4
+0001837532,0,Claire's,1,5,2023-03-31,2024-03-31,5,5,0,"Textiles, Apparel & Luxury Goods",5
+0001837532,0,Colonial,1,5,2025-06-30,2026-06-30,5,5,0,Energy Equipment & Services,4
+0001837532,0,Entertainment Partners,1,5,2025-06-30,2026-06-30,5,5,0,Entertainment,5
+0001837532,0,FLYNN RESTAURANT GROUP,1,5,2025-09-30,2026-09-30,5,4,0,"Hotels, Restaurants & Leisure",4
+0001837532,0,Formula One,1,5,2024-09-30,2025-03-31,3,5,0,"Hotels, Restaurants & Leisure",5
+0001837532,0,Hispania,1,5,2025-12-31,2026-09-30,4,4,0,Real Estate Management & Development,4
+0001837532,0,LABL,1,5,2023-06-30,2024-06-30,5,5,0,Commercial Services & Supplies,5
+0001837532,0,MRO Parent,1,5,2026-03-31,2026-09-30,3,3,0,Health Care Technology,3
+0001837532,0,PTI,1,5,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Primesource,2,5,2025-09-30,2026-09-30,5,4,0,Building Products,4
+0001837532,0,Recorded Future,1,5,2024-06-30,2024-09-30,2,5,0,Software,5
+0001837532,0,Reworld Holding Corporation,1,5,2025-09-30,2026-09-30,5,4,0,Commercial Services & Supplies,4
+0001837532,0,SPX Flow,1,5,2023-03-31,2025-12-31,5,5,0,Machinery,5
+0001837532,0,Skechers,1,5,2025-09-30,2026-09-30,5,4,0,Specialty Retail,4
+0001837532,0,Swissport,1,5,2023-03-31,2024-03-31,5,5,0,Transportation Infrastructure,3
+0001837532,0,Thrive Pet Healthcare,1,5,2023-03-31,2024-03-31,5,5,0,Health Care Providers & Services,5
+0001837532,0,Trugreen,1,5,2025-06-30,2026-06-30,5,5,0,Commercial Services & Supplies,5
+0001837532,0,UKG,1,5,2024-03-31,2025-03-31,5,5,0,Software,5
+0001837532,0,Venture Global,1,5,2025-09-30,2026-09-30,5,4,0,Gas Utilities,2
+0001837532,0,W.R. Grace,1,5,2023-03-31,2024-03-31,5,5,0,Chemicals,5
+0001837532,0,Wealth Enhancement Group,1,5,2025-09-30,2026-09-30,5,4,0,Financial Services,4
+0001837532,0,AL GCX Fund VIII,1,4,2025-12-31,2026-09-30,4,3,0,"Oil, Gas & Consumable Fuels",3
+0001837532,0,Acrisure,1,4,2025-12-31,2026-09-30,4,3,0,Insurance,3
+0001837532,0,Action,1,4,2024-06-30,2025-03-31,4,4,0,Household Products,4
+0001837532,0,Alliant Holdings,1,4,2024-06-30,2025-03-31,4,4,0,Insurance,4
+0001837532,0,Alter Domus,1,4,2024-06-30,2025-03-31,4,4,0,Financial Services,4
+0001837532,0,Amwins,1,4,2025-03-31,2025-12-31,4,4,0,Insurance,4
+0001837532,0,ArcLight,1,4,2024-09-30,2025-06-30,4,4,0,"Oil, Gas & Consumable Fuels",4
+0001837532,0,Arcadia,1,4,2025-09-30,2026-09-30,4,3,0,Personal Care Products,3
+0001837532,0,Ascensus,1,4,2024-06-30,2025-09-30,4,4,0,Financial Services,4
+0001837532,0,Aspen,1,4,2026-06-30,2026-09-30,2,2,0,Pharmaceuticals,2
+0001837532,0,Blackfin,1,4,2025-12-31,2026-09-30,4,3,0,"Oil, Gas & Consumable Fuels",2
+0001837532,0,Broadstreet Partners,1,4,2024-12-31,2025-12-31,4,4,0,Insurance,4
+0001837532,0,Champions Group,1,4,2026-06-30,2026-09-30,2,2,0,Commercial Services & Supplies,2
+0001837532,0,Concentra Health Services,1,4,2024-06-30,2025-03-31,4,4,0,Health Care Providers & Services,4
+0001837532,0,Culligan,1,4,2025-12-31,2026-06-30,3,4,0,Household Products,4
+0001837532,0,Eiffel,1,4,2023-12-31,2024-09-30,4,4,0,Commercial Services & Supplies,4
+0001837532,0,EmpiRx Health,1,4,2025-12-31,2026-09-30,4,3,0,Health Care Providers & Services,3
+0001837532,0,Interpath,1,4,2026-06-30,2026-09-30,2,2,0,Financial Services,2
+0001837532,0,Intralot Capital Luxembourg SA,1,4,2025-12-31,2026-09-30,4,3,0,"Hotels, Restaurants & Leisure",3
+0001837532,0,JD Power,1,4,2024-12-31,2025-09-30,4,4,0,Software,4
+0001837532,0,Life Time Fitness,1,4,2024-12-31,2025-09-30,4,4,0,"Hotels, Restaurants & Leisure",4
+0001837532,0,Norwegian Cruise Line,1,4,2023-03-31,2023-12-31,4,4,0,"Hotels, Restaurants & Leisure",4
+0001837532,0,OSTTRA,1,4,2025-06-30,2026-03-31,4,4,0,Financial Services,4
+0001837532,0,RealPage,1,4,2024-12-31,2025-09-30,4,4,0,Software,4
+0001837532,0,"SCP WQS BUYER, LLC",1,4,2026-06-30,2026-09-30,2,1,0,Diversified Consumer Services,1
+0001837532,0,Stonepeak Bayou,1,4,2025-12-31,2026-09-30,4,3,0,"Oil, Gas & Consumable Fuels",3
+0001837532,0,Storable,1,4,2025-03-31,2025-12-31,4,4,0,Software,4
+0001837532,0,Summit,1,4,2025-12-31,2026-09-30,4,3,0,"Electronic Equipment, Instruments & Components",3
+0001837532,0,Talen Energy,1,4,2025-12-31,2026-09-30,4,3,0,Electric Utilities,3
+0001837532,0,Valor 1,1,4,2026-06-30,2026-09-30,2,2,0,"Technology Hardware, Storage & Peripherals",2
+0001837532,0,Valor 2,1,4,2026-06-30,2026-09-30,2,2,0,"Technology Hardware, Storage & Peripherals",2
+0001837532,0,Valor 3,1,4,2026-06-30,2026-09-30,2,2,0,"Technology Hardware, Storage & Peripherals",2
+0001837532,0,Waystar,1,4,2024-03-31,2025-03-31,4,4,0,Software,4
+0001837532,0,"Acme Bidco, Inc.",1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Aedas Homes S.A.U.,1,3,2026-03-31,2026-09-30,3,2,0,Real Estate Management & Development,2
+0001837532,0,Aggreko Holdings Inc (Albion Financing 3 S.a.r.l.),1,3,2026-03-31,2026-09-30,3,2,0,Energy Equipment & Services,2
+0001837532,0,Alix Partners,1,3,2025-09-30,2026-03-31,3,3,0,Professional Services,3
+0001837532,0,Alkeme,1,3,2026-03-31,2026-09-30,3,2,0,Financial Services,2
+0001837532,0,Allwyn Entertainment Financing US LLC,1,3,2025-12-31,2026-06-30,3,3,0,"Hotels, Restaurants & Leisure",3
+0001837532,0,Arcosa,1,3,2024-09-30,2025-03-31,3,3,0,Construction & Engineering,3
+0001837532,0,Ardagh Metal,1,3,2024-12-31,2025-09-30,3,3,0,Containers & Packaging,3
+0001837532,0,Avantus,1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,"Azuria Water Solutions, Inc.",1,3,2026-03-31,2026-06-30,2,3,0,Commercial Services & Supplies,3
+0001837532,0,Biogaran,1,3,2026-03-31,2026-09-30,3,2,0,Pharmaceuticals,2
+0001837532,0,Caliber,1,3,2024-06-30,2024-12-31,3,3,0,Automobile Components,3
+0001837532,0,Calypso,1,3,2023-03-31,2023-09-30,3,3,0,Commercial Services & Supplies,3
+0001837532,0,Clear Channel International,1,3,2024-06-30,2024-12-31,3,3,0,Media,3
+0001837532,0,CompoSecure Holdings LLC,1,3,2026-03-31,2026-09-30,3,2,0,"Electronic Equipment, Instruments & Components",2
+0001837532,0,Conga Corp,1,3,2026-03-31,2026-09-30,3,2,0,Software,2
+0001837532,0,Crash Champions,1,3,2024-03-31,2024-09-30,3,3,0,Automobile Components,3
+0001837532,0,Creation Technologies Inc.,1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Custom Ingredients,1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,DTI,1,3,2024-09-30,2025-03-31,3,3,0,"Technology Hardware, Storage & Peripherals",3
+0001837532,0,Electronic Arts,1,3,2026-03-31,2026-09-30,3,2,0,Interactive Media & Services,2
+0001837532,0,G Treasury,1,3,2025-03-31,2025-03-31,1,3,0,Software,3
+0001837532,0,"Gannett Co., Inc.",1,3,2023-03-31,2024-09-30,2,3,0,Media,3
+0001837532,0,Genmab,1,3,2025-12-31,2026-03-31,2,3,0,Pharmaceuticals,3
+0001837532,0,Hudson River Trading,1,3,2025-06-30,2025-12-31,3,3,0,Capital Markets,3
+0001837532,0,Imperva,1,3,2023-03-31,2023-09-30,3,3,0,Software,3
+0001837532,0,Jane Street Group,1,3,2025-06-30,2025-12-31,3,3,0,Capital Markets,3
+0001837532,0,MITER Brands Acquisition Holdco Inc,1,3,2026-03-31,2026-09-30,3,2,0,Construction Materials,2
+0001837532,0,Medical Solutions,1,3,2023-06-30,2023-12-31,3,3,0,Health Care Providers & Services,3
+0001837532,0,ORBCOMM,1,3,2023-03-31,2023-09-30,3,3,0,Diversified Telecommunication Services,3
+0001837532,0,PROAMPAC PG BORROWER LLC,1,3,2026-03-31,2026-09-30,3,2,0,Containers & Packaging,2
+0001837532,0,Playa Hotels & Resorts,1,3,2024-09-30,2025-03-31,3,3,0,"Hotels, Restaurants & Leisure",3
+0001837532,0,Proofpoint,1,3,2025-03-31,2025-09-30,3,3,0,Software,3
+0001837532,0,QTS Project Ram,1,3,2025-09-30,2026-03-31,3,3,0,Diversified REITs,3
+0001837532,0,Qlik,1,3,2024-12-31,2025-09-30,3,3,0,Software,3
+0001837532,0,Ring Container Technologies,1,3,2025-12-31,2026-06-30,3,3,0,Containers & Packaging,3
+0001837532,0,Sovos Compliance,1,3,2023-03-31,2026-03-31,3,3,0,Software,3
+0001837532,0,Spirit Aerosystems,1,3,2025-03-31,2025-09-30,3,3,0,Aerospace & Defense,3
+0001837532,0,"TricorBraun Holdings, Inc.",1,3,2026-03-31,2026-09-30,3,2,0,Containers & Packaging,2
+0001837532,0,Tronox,1,3,2025-09-30,2026-03-31,3,3,0,Chemicals,3
+0001837532,0,Ufinet,1,3,2023-03-31,2023-09-30,3,3,0,Communications Equipment,3
+0001837532,0,Unitex,1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,VENTURE GLOBAL LNG INC,1,3,2026-06-30,2026-09-30,2,2,0,"Oil, Gas & Consumable Fuels",2
+0001837532,0,Vantor Holdings Inc,1,3,2026-03-31,2026-09-30,3,2,0,Aerospace & Defense,2
+0001837532,0,Virgin Media Inc,1,3,2026-03-31,2026-06-30,2,3,0,Diversified Telecommunication Services,3
+0001837532,0,Warner Media,1,3,2025-09-30,2026-06-30,3,3,0,Entertainment,3
+0001837532,0,Wasserman Media Group,1,3,2025-06-30,2025-12-31,3,3,0,Media,3
+0001837532,0,"Whiskey Borrower, LLC",1,3,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Ziggo,1,3,2025-12-31,2026-06-30,3,3,0,Media,3
+0001837532,0,AL NGPL Fund VIII,1,2,2026-06-30,2026-09-30,2,1,0,"Oil, Gas & Consumable Fuels",1
+0001837532,0,Acrisure LLC,1,2,2025-06-30,2025-09-30,2,2,0,Insurance,2
+0001837532,0,Ahlstrom-Munksjö,1,2,2023-03-31,2023-06-30,2,2,0,Paper & Forest Products,2
+0001837532,0,"Alera Group, Inc.",1,2,2023-03-31,2023-03-31,1,2,0,Insurance,2
+0001837532,0,Amer Sports,1,2,2024-03-31,2024-06-30,2,2,0,Leisure Products,2
+0001837532,0,Apterra Project Ram Microsoft DC,1,2,2026-06-30,2026-09-30,2,1,0,Diversified REITs,1
+0001837532,0,"Arctera Holdings II, Inc.",1,2,2026-03-31,2026-06-30,2,2,0,Software,2
+0001837532,0,"Ascensus Holdings, Inc.",1,2,2024-12-31,2025-03-31,2,2,0,Financial Services,2
+0001837532,0,BCPE EMPIRE HOLDINGS INC,1,2,2026-03-31,2026-06-30,2,2,0,Consumer Staples Distribution & Retail,2
+0001837532,0,Bayer,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Calcasieu Pass Funding LLC,1,2,2026-06-30,2026-09-30,2,1,0,"Oil, Gas & Consumable Fuels",1
+0001837532,0,Celsius,1,2,2025-06-30,2025-09-30,2,2,0,Beverages,2
+0001837532,0,Cognita Schools,1,2,2024-12-31,2025-03-31,2,2,0,Diversified Consumer Services,2
+0001837532,0,Construction Partners,1,2,2024-12-31,2025-03-31,2,2,0,Construction & Engineering,2
+0001837532,0,CoreWeave Financing DDTL V LLC,1,2,2026-06-30,2026-09-30,2,1,0,Software,1
+0001837532,0,Cornerstone Building Brands,1,2,2023-03-31,2023-06-30,2,2,0,Building Products,2
+0001837532,0,Cotiviti,1,2,2026-06-30,2026-09-30,2,1,0,Software,1
+0001837532,0,Dechra,1,2,2024-12-31,2025-03-31,2,2,0,Financial Services,2
+0001837532,0,Dynasty Acquisition Co I,2,2,2024-12-31,2025-03-31,2,2,0,Aerospace & Defense,2
+0001837532,0,EPIC Crude,1,2,2025-06-30,2025-09-30,2,2,0,"Oil, Gas & Consumable Fuels",2
+0001837532,0,Embecta,1,2,2023-06-30,2023-09-30,2,2,0,Health Care Equipment & Supplies,2
+0001837532,0,"Emerson Climate Technologies, Inc.",1,2,2025-09-30,2025-09-30,1,2,0,Building Products,2
+0001837532,0,Flutter Entertainment,1,2,2025-12-31,2026-03-31,2,2,0,"Hotels, Restaurants & Leisure",2
+0001837532,0,Grant Thornton,1,2,2024-06-30,2024-09-30,2,2,0,Professional Services,2
+0001837532,0,Kaman Corp,1,2,2025-03-31,2025-03-31,1,2,0,Aerospace & Defense,2
+0001837532,0,Kidde,1,2,2024-12-31,2025-09-30,2,2,0,"Electronic Equipment, Instruments & Components",2
+0001837532,0,Lyons Magnus,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,MillerKnoll,1,2,2025-12-31,2026-03-31,2,2,0,Commercial Services & Supplies,2
+0001837532,0,Naples US HoldCo Inc,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,NielsenIQ,1,2,2025-09-30,2025-12-31,2,2,0,Commercial Services & Supplies,2
+0001837532,0,Nottingham Forest Football Club,1,2,2026-06-30,2026-09-30,2,1,0,"Hotels, Restaurants & Leisure",1
+0001837532,0,OG Crimson Parent Inc,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,ONEOK,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,OneDigital,1,2,2025-09-30,2025-12-31,2,2,0,Insurance,2
+0001837532,0,Paramount,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Pathfinder Power LLC,1,2,2026-06-30,2026-09-30,2,1,0,Electric Utilities,1
+0001837532,0,"Pro Mach Group, Inc.",1,2,2023-03-31,2023-03-31,1,2,0,Machinery,2
+0001837532,0,Resurge Buyer LLC,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Rhaegal Holdco BV,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Sabre Industries,1,2,2026-06-30,2026-09-30,2,1,0,Metals & Mining,1
+0001837532,0,Schoen Klinik,1,2,2025-12-31,2026-03-31,2,2,0,Health Care Providers & Services,2
+0001837532,0,Solenis Holding Limited,1,2,2024-12-31,2025-03-31,2,2,0,Chemicals,2
+0001837532,0,"Solera, LLC",1,2,2024-12-31,2025-03-31,2,2,0,Software,2
+0001837532,0,Sumitomo Mitsui Trust Bank,1,2,2025-12-31,2026-03-31,2,2,0,Banks,2
+0001837532,0,SupplyHouse LLC,1,2,2025-09-30,2025-09-30,1,2,0,Distributors,2
+0001837532,0,Sweetwater Borrower LLC,1,2,2026-03-31,2026-06-30,2,2,0,Specialty Retail,2
+0001837532,0,Sysnet North America,1,2,2024-12-31,2024-12-31,1,2,0,IT Services,2
+0001837532,0,Thunder Generation,1,2,2024-12-31,2025-03-31,2,2,0,Electric Utilities,2
+0001837532,0,Trilon Group LLC,1,2,2026-06-30,2026-09-30,2,1,0,Professional Services,1
+0001837532,0,US RADIOLOGY SPECIALISTS,1,2,2025-12-31,2026-03-31,2,2,0,Health Care Providers & Services,2
+0001837532,0,"Varsity Brands, LLC",1,2,2024-12-31,2025-03-31,2,2,0,Leisure Products,2
+0001837532,0,"Venture Global CP2 LNG, LLC",1,2,2026-06-30,2026-09-30,2,1,0,"Oil, Gas & Consumable Fuels",1
+0001837532,0,Vizient,1,2,2024-09-30,2024-12-31,2,2,0,Health Care Providers & Services,2
+0001837532,0,WFC,1,2,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,"Yucca Growth Infrastructure, LLC",1,2,2026-06-30,2026-06-30,1,2,0,IT Services,2
+0001837532,0,ABB Robotics,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,ACP Tara Holdings Inc,1,1,2026-06-30,2026-06-30,1,1,0,Personal Care Products,1
+0001837532,0,AkzoNobel,1,1,2023-03-31,2023-03-31,1,1,0,Chemicals,1
+0001837532,0,Amentum,1,1,2024-09-30,2024-09-30,1,1,0,Specialty Retail,1
+0001837532,0,Ardagh Metal Packaging Finance plc,1,1,2024-09-30,2024-09-30,1,1,0,Containers & Packaging,1
+0001837532,0,BCPE NORTH STAR US HOLDC,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Berkeley Research Group LLC,1,1,2025-03-31,2025-03-31,1,1,0,Professional Services,1
+0001837532,0,Betclic Everest Group SAS,1,1,2026-03-31,2026-03-31,1,1,0,"Hotels, Restaurants & Leisure",1
+0001837532,0,BradyPLUS,1,1,2025-12-31,2025-12-31,1,1,0,Containers & Packaging,1
+0001837532,0,Buckeye Partners,1,1,2024-06-30,2024-06-30,1,1,0,"Oil, Gas & Consumable Fuels",1
+0001837532,0,"Burlington Stores, Inc.",1,1,2024-09-30,2024-09-30,1,1,0,Specialty Retail,1
+0001837532,0,CDK,1,1,2024-12-31,2024-12-31,1,1,0,Commercial Services & Supplies,1
+0001837532,0,Celsius Holdings Inc,1,1,2025-03-31,2025-03-31,1,1,0,Beverages,1
+0001837532,0,CenturyLink,1,1,2025-12-31,2025-12-31,1,1,0,Diversified Telecommunication Services,1
+0001837532,0,Clear Channel International B.V.,1,1,2024-03-31,2024-03-31,1,1,0,Media,1
+0001837532,0,Clearwater Analytics,1,1,2025-03-31,2025-03-31,1,1,0,Software,1
+0001837532,0,CohnReznick Advisory LLC,1,1,2025-03-31,2025-03-31,1,1,0,Professional Services,1
+0001837532,0,Congruex Group LLC,1,1,2023-03-31,2023-03-31,1,1,0,Electric Utilities,1
+0001837532,0,CoreWeave Financing DDTL V-V LLC,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Darktrace,1,1,2024-09-30,2024-09-30,1,1,0,Software,1
+0001837532,0,Dragon Buyer Inc,1,1,2024-09-30,2024-09-30,1,1,0,Capital Markets,1
+0001837532,0,DwyerOmega,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,EP Wealth Advisors Inc,1,1,2025-12-31,2025-12-31,1,1,0,Financial Services,1
+0001837532,0,Embecta Corp.,1,1,2023-03-31,2023-03-31,1,1,0,Health Care Equipment & Supplies,1
+0001837532,0,Entrata,1,1,2025-09-30,2025-09-30,1,1,0,Software,1
+0001837532,0,Flutter Entertainment PLC,1,1,2025-09-30,2025-09-30,1,1,0,"Hotels, Restaurants & Leisure",1
+0001837532,0,"GB AIT Buyer, Inc.",1,1,2026-06-30,2026-06-30,1,1,0,Ground Transportation,1
+0001837532,0,Gaia Purchaser Inc,1,1,2026-06-30,2026-06-30,1,1,0,"Hotels, Restaurants & Leisure",1
+0001837532,0,"Heartland Dental, LLC.",1,1,2025-09-30,2025-09-30,1,1,0,Health Care Providers & Services,1
+0001837532,0,ITP Aero,1,1,2025-09-30,2025-09-30,1,1,0,Aerospace & Defense,1
+0001837532,0,JD Power / Autodata,1,1,2024-09-30,2024-09-30,1,1,0,Software,1
+0001837532,0,Jones DesLauriers,1,1,2025-12-31,2025-12-31,1,1,0,Financial Services,1
+0001837532,0,Jupiter Borrower Inc,1,1,2026-03-31,2026-03-31,1,1,0,Financial Services,1
+0001837532,0,"LABL, Inc.",1,1,2023-03-31,2023-03-31,1,1,0,Commercial Services & Supplies,1
+0001837532,0,Lakeview Farms,1,1,2025-03-31,2025-03-31,1,1,0,Consumer Staples Distribution & Retail,1
+0001837532,0,"Level 3 Financing, Inc.",1,1,2025-03-31,2025-03-31,1,1,0,Diversified Telecommunication Services,1
+0001837532,0,Lockton Inc,1,1,2026-06-30,2026-06-30,1,1,0,Insurance,1
+0001837532,0,MI Windows,1,1,2024-03-31,2024-03-31,1,1,0,Construction & Engineering,1
+0001837532,0,Madison IAQ LLC,1,1,2025-03-31,2025-03-31,1,1,0,Construction Materials,1
+0001837532,0,Madison Safety & Flow LLC,1,1,2024-09-30,2024-09-30,1,1,0,"Electronic Equipment, Instruments & Components",1
+0001837532,0,Medical Solutions Holdings,1,1,2023-03-31,2023-03-31,1,1,0,Health Care Providers & Services,1
+0001837532,0,"Mercury Borrower, Inc.",1,1,2024-03-31,2024-03-31,1,1,0,Financial Services,1
+0001837532,0,"MillerKnoll Inc (fka Herman Miller, Inc.)",1,1,2025-09-30,2025-09-30,1,1,0,Commercial Services & Supplies,1
+0001837532,0,Minimax Viking,1,1,2025-03-31,2025-03-31,1,1,0,"Electronic Equipment, Instruments & Components",1
+0001837532,0,Nord Anglia Education Inc,1,1,2025-06-30,2025-06-30,1,1,0,Diversified Consumer Services,1
+0001837532,0,OUTFRONT MEDIA CAPITAL L,1,1,2025-09-30,2025-09-30,1,1,0,Media,1
+0001837532,0,Oak View Group,1,1,2023-03-31,2023-03-31,1,1,0,Equity Real Estate Investment Trusts (REITs),1
+0001837532,0,Oldcastle Building,1,1,2023-03-31,2023-03-31,1,1,0,Building Products,1
+0001837532,0,"PHOENIX TOWER INTERNATIONAL GLOBAL 2, LLC",1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,PRESTIGE BRANDS INC,1,1,2026-06-30,2026-06-30,1,1,0,Household Products,1
+0001837532,0,Pembina Pipeline Corp,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Peraton Corp.,1,1,2023-03-31,2023-03-31,1,1,0,IT Services,1
+0001837532,0,Pinnacle Buyer LLC,1,1,2025-09-30,2025-09-30,1,1,0,"Electronic Equipment, Instruments & Components",1
+0001837532,0,"PrimeFlight Acquisition, LLC",1,1,2025-09-30,2025-09-30,1,1,0,Air Freight & Logistics,1
+0001837532,0,Primo Brands Corp,1,1,2026-03-31,2026-03-31,1,1,0,Beverages,1
+0001837532,0,Profile Products LLC,1,1,2023-03-31,2023-03-31,1,1,0,Commercial Services & Supplies,1
+0001837532,0,Propulsion BC Newco LLC,1,1,2025-06-30,2025-06-30,1,1,0,Aerospace & Defense,1
+0001837532,0,Puma Buyer LLC,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,"QXO Building Products, Inc.",1,1,2026-06-30,2026-06-30,1,1,0,Building Products,1
+0001837532,0,Qnity Electronics Inc,1,1,2025-09-30,2025-09-30,1,1,0,Chemicals,1
+0001837532,0,R1 RCM,1,1,2023-12-31,2023-12-31,1,1,0,Health Care Providers & Services,1
+0001837532,0,Restaurant Brands International Inc.,1,1,2024-03-31,2024-03-31,1,1,0,"Hotels, Restaurants & Leisure",1
+0001837532,0,"Restoration Hardware, Inc.",1,1,2025-09-30,2025-09-30,1,1,0,Household Durables,1
+0001837532,0,Ring Container Technologies Group LLC,1,1,2025-09-30,2025-09-30,1,1,0,Containers & Packaging,1
+0001837532,0,"S&S Holdings, LLC",1,1,2024-09-30,2024-09-30,1,1,0,Specialty Retail,1
+0001837532,0,SHARP SERVICES LLC,1,1,2025-09-30,2025-09-30,1,1,0,Health Care Providers & Services,1
+0001837532,0,Savers,1,1,2025-09-30,2025-09-30,1,1,0,Specialty Retail,1
+0001837532,0,Sharp Services,1,1,2025-12-31,2025-12-31,1,1,0,Pharmaceuticals,1
+0001837532,0,Signia Aerospace,1,1,2024-12-31,2024-12-31,1,1,0,Aerospace & Defense,1
+0001837532,0,Sketchers,1,1,2025-06-30,2025-06-30,1,1,0,Specialty Retail,1
+0001837532,0,Softbank OpenAI Loan,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,Stonepeak Bayou Holdings LP,1,1,2025-09-30,2025-09-30,1,1,0,Diversified REITs,1
+0001837532,0,Syneos,1,1,2023-09-30,2023-09-30,1,1,0,Health Care Providers & Services,1
+0001837532,0,Tailwind Fire Flow,1,1,2024-06-30,2024-06-30,1,1,0,Financial Services,1
+0001837532,0,Thunder Generation Funding LLC,1,1,2024-09-30,2024-09-30,1,1,0,Software,1
+0001837532,0,"Tivity Health, Inc.",1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,"Transportation Insight Parent Company, LLC",1,1,2026-03-31,2026-03-31,1,1,0,Ground Transportation,1
+0001837532,0,TravelCenters of America Inc,1,1,2023-03-31,2023-03-31,1,1,0,Commercial Services & Supplies,1
+0001837532,0,Truck Hero,1,1,2023-03-31,2023-03-31,1,1,0,Automobile Components,1
+0001837532,0,Uniti Group,1,1,2025-06-30,2025-06-30,1,1,0,Specialized REITs,1
+0001837532,0,VSE Corporation,1,1,2026-03-31,2026-03-31,1,1,0,Aerospace & Defense,1
+0001837532,0,"Valvoline, Inc.",1,1,2025-03-31,2025-03-31,1,1,0,Specialty Retail,1
+0001837532,0,Visual Comfort & Co,1,1,2026-09-30,2026-09-30,1,0,0,,
+0001837532,0,WAND NEWCO 3 INC,1,1,2024-03-31,2024-03-31,1,1,0,Automobile Components,1
+0001837532,1,Software,1,993,2023-03-31,2026-09-30,15,904,904,Software,904
+0001837532,1,Commercial Services & Supplies,1,624,2023-03-31,2026-09-30,15,574,574,Commercial Services & Supplies,574
+0001837532,1,Health Care Providers & Services,1,598,2023-03-31,2026-09-30,15,551,551,Health Care Providers & Services,551
+0001837532,1,Financial Services,1,452,2023-03-31,2026-09-30,15,408,408,Financial Services,408
+0001837532,1,Insurance,1,363,2023-03-31,2026-09-30,15,337,337,Insurance,337
+0001837532,1,Diversified Consumer Services,1,333,2023-03-31,2026-09-30,15,290,290,Diversified Consumer Services,290
+0001837532,1,"Hotels, Restaurants & Leisure",1,278,2023-03-31,2026-09-30,15,251,251,"Hotels, Restaurants & Leisure",251
+0001837532,1,Professional Services,1,271,2023-03-31,2026-09-30,15,225,225,Professional Services,225
+0001837532,1,IT Services,1,217,2023-03-31,2026-09-30,15,198,198,IT Services,198
+0001837532,1,Pharmaceuticals,1,212,2023-03-31,2026-09-30,15,190,190,Pharmaceuticals,190
+0001837532,1,Media,1,207,2023-03-31,2026-09-30,15,193,193,Media,193
+0001837532,1,Construction & Engineering,1,184,2023-03-31,2026-09-30,15,166,166,Construction & Engineering,166
+0001837532,1,Health Care Equipment & Supplies,1,165,2023-03-31,2026-09-30,15,155,155,Health Care Equipment & Supplies,155
+0001837532,1,Machinery,1,162,2023-03-31,2026-09-30,15,140,140,Machinery,140
+0001837532,1,Personal Care Products,1,158,2023-06-30,2026-09-30,14,141,141,Personal Care Products,141
+0001837532,1,Consumer Staples Distribution & Retail,1,154,2023-06-30,2026-09-30,14,134,134,Consumer Staples Distribution & Retail,134
+0001837532,1,Building Products,1,149,2023-03-31,2026-09-30,15,133,133,Building Products,133
+0001837532,1,Chemicals,1,149,2023-03-31,2026-09-30,15,135,135,Chemicals,135
+0001837532,1,Health Care Technology,1,144,2023-03-31,2026-09-30,15,125,125,Health Care Technology,125
+0001837532,1,"Technology Hardware, Storage & Peripherals",1,137,2023-03-31,2026-09-30,15,122,122,"Technology Hardware, Storage & Peripherals",122
+0001837532,1,Specialty Retail,1,132,2023-03-31,2026-09-30,15,125,125,Specialty Retail,125
+0001837532,1,Ground Transportation,1,119,2023-03-31,2026-09-30,15,111,111,Ground Transportation,111
+0001837532,1,Transportation Infrastructure,1,113,2023-03-31,2026-09-30,15,102,102,Transportation Infrastructure,102
+0001837532,1,Capital Markets,1,101,2023-03-31,2026-09-30,15,97,97,Capital Markets,97
+0001837532,1,Containers & Packaging,1,101,2023-03-31,2026-09-30,15,92,92,Containers & Packaging,92
+0001837532,1,Aerospace & Defense,1,95,2023-03-31,2026-09-30,15,81,81,Aerospace & Defense,81
+0001837532,1,Household Durables,1,84,2023-03-31,2026-09-30,15,78,78,Household Durables,78
+0001837532,1,Communications Equipment,1,79,2023-03-31,2026-09-30,15,74,74,Communications Equipment,74
+0001837532,1,Electrical Equipment,1,79,2023-03-31,2026-09-30,15,77,77,Electrical Equipment,77
+0001837532,1,Household Products,1,79,2023-03-31,2026-09-30,15,72,72,Household Products,72
+0001837532,1,"Oil, Gas & Consumable Fuels",1,78,2024-03-31,2026-09-30,11,64,64,"Oil, Gas & Consumable Fuels",64
+0001837532,1,Trading Companies & Distributors,1,71,2024-03-31,2026-09-30,11,62,62,Trading Companies & Distributors,62
+0001837532,1,Food Products,1,70,2023-03-31,2026-09-30,13,60,60,Food Products,60
+0001837532,1,"Textiles, Apparel & Luxury Goods",1,67,2023-03-31,2026-09-30,15,59,59,"Textiles, Apparel & Luxury Goods",59
+0001837532,1,Electric Utilities,1,62,2023-03-31,2026-09-30,15,56,56,Electric Utilities,56
+0001837532,1,Real Estate Management & Development,1,60,2023-03-31,2026-09-30,15,54,54,Real Estate Management & Development,54
+0001837532,1,Automobile Components,1,59,2023-03-31,2026-09-30,15,54,54,Automobile Components,54
+0001837532,1,Entertainment,1,54,2023-03-31,2026-09-30,15,47,47,Entertainment,47
+0001837532,1,Construction Materials,1,52,2023-09-30,2026-09-30,13,48,48,Construction Materials,48
+0001837532,1,Diversified Telecommunication Services,1,48,2023-03-31,2026-09-30,10,42,42,Diversified Telecommunication Services,42
+0001837532,1,Leisure Products,1,48,2023-06-30,2026-09-30,14,45,45,Leisure Products,45
+0001837532,1,Banks,1,44,2023-12-31,2026-09-30,12,42,42,Banks,42
+0001837532,1,Energy Equipment & Services,1,44,2023-12-31,2026-09-30,12,40,40,Energy Equipment & Services,40
+0001837532,1,Independent Power & Renewable Electricity Producers,1,43,2023-09-30,2026-09-30,13,38,38,Independent Power & Renewable Electricity Producers,38
+0001837532,1,Life Sciences Tools & Services,1,41,2024-03-31,2026-09-30,11,31,31,Life Sciences Tools & Services,31
+0001837532,1,"Electronic Equipment, Instruments & Components",1,36,2024-09-30,2026-09-30,9,27,27,"Electronic Equipment, Instruments & Components",27
+0001837532,1,Distributors,1,22,2024-03-31,2026-09-30,9,21,21,Distributors,21
+0001837532,1,Paper & Forest Products,1,20,2023-03-31,2026-09-30,9,15,15,Paper & Forest Products,15
+0001837532,1,Consumer Finance,1,16,2023-03-31,2025-06-30,10,16,16,Consumer Finance,16
+0001837532,1,Interactive Media & Services,1,16,2025-03-31,2026-09-30,7,14,14,Interactive Media & Services,14
+0001837532,1,Wireless Telecommunication Services,1,16,2025-06-30,2026-09-30,6,8,8,Wireless Telecommunication Services,8
+0001837532,1,Air Freight & Logistics,1,15,2023-12-31,2026-09-30,7,11,11,Air Freight & Logistics,11
+0001837532,1,Semiconductors & Semiconductor Equipment,1,13,2023-06-30,2026-09-30,10,12,12,Semiconductors & Semiconductor Equipment,12
+0001837532,1,Marine Transportation,1,11,2024-03-31,2024-12-31,4,11,11,Marine Transportation,11
+0001837532,1,Asset Backed Securities,1,10,2023-03-31,2024-09-30,7,10,10,Asset Backed Securities,10
+0001837532,1,Beverages,1,10,2025-03-31,2026-09-30,7,9,9,Beverages,9
+0001837532,1,Special Purpose Entity,1,9,2023-03-31,2025-09-30,9,9,9,Special Purpose Entity,9
+0001837532,1,Biotechnology,1,8,2023-03-31,2024-12-31,8,8,8,Biotechnology,8
+0001837532,1,Industrial Conglomerates,1,7,2025-03-31,2026-09-30,7,6,6,Industrial Conglomerates,6
+0001837532,1,Diversified REITs,1,6,2025-09-30,2026-09-30,5,5,5,Diversified REITs,5
+0001837532,1,Personal Products,1,6,2023-03-31,2023-03-31,1,6,6,Personal Products,6
+0001837532,1,Financing,1,5,2023-03-31,2024-12-31,5,5,5,Financing,5
+0001837532,1,Multi-Utilities,1,4,2025-09-30,2026-06-30,4,4,4,Multi-Utilities,4
+0001837532,1,Diversified Financial Services,1,2,2023-03-31,2023-03-31,1,2,2,Diversified Financial Services,2
+0001837532,1,Food & Staples Retailing,1,2,2023-03-31,2023-03-31,1,2,2,Food & Staples Retailing,2
+0001837532,1,Gas Utilities,1,2,2025-09-30,2025-12-31,2,2,2,Gas Utilities,2
+0001837532,1,Metals & Mining,1,2,2026-06-30,2026-09-30,2,1,1,Metals & Mining,1
+0001837532,1,Auto Components,1,1,2023-03-31,2023-03-31,1,1,1,Auto Components,1
+0001837532,1,Equity Real Estate Investment Trusts (REITs),1,1,2023-03-31,2023-03-31,1,1,1,Equity Real Estate Investment Trusts (REITs),1
+0001837532,1,Specialized REITs,1,1,2025-06-30,2025-06-30,1,1,1,Specialized REITs,1
+0001838126,0,Software and Computer Services,1,1094,2023-03-31,2025-09-30,11,1094,1094,Software and Computer Services,1094
+0001838126,0,Industrial Support Services,1,669,2023-03-31,2025-09-30,11,669,669,Industrial Support Services,669
+0001838126,0,Health Care Providers,1,528,2023-03-31,2025-09-30,11,528,528,Health Care Providers,528
+0001838126,0,Software,1,420,2025-12-31,2026-06-30,3,420,420,Software,420
+0001838126,0,Non-life Insurance,1,413,2023-03-31,2025-09-30,11,413,413,Non-life Insurance,413
+0001838126,0,Consumer Services,1,391,2023-03-31,2025-09-30,11,391,391,Consumer Services,391
+0001838126,0,Media,1,350,2023-03-31,2026-06-30,14,350,350,Media,350
+0001838126,0,Medical Equipment and Services,1,304,2023-03-31,2025-09-30,11,304,304,Medical Equipment and Services,304
+0001838126,0,Health Care Providers & Services,1,284,2025-12-31,2026-06-30,3,284,284,Health Care Providers & Services,284
+0001838126,0,Aerospace and Defense,1,230,2023-03-31,2025-12-31,12,230,230,Aerospace and Defense,230
+0001838126,0,Structured Finance Investments,1,229,2023-03-31,2025-12-31,12,229,0,Structured Finance,190
+0001838126,0,Investment Banking and Brokerage Services,1,212,2023-03-31,2025-09-30,11,212,212,Investment Banking and Brokerage Services,212
+0001838126,0,Travel and Leisure,1,198,2023-03-31,2025-09-30,11,198,198,Travel and Leisure,198
+0001838126,0,Pharmaceuticals and Biotechnology,1,152,2023-03-31,2025-09-30,11,152,152,Pharmaceuticals and Biotechnology,152
+0001838126,0,General Industrials,1,146,2023-03-31,2025-09-30,11,146,146,General Industrials,146
+0001838126,0,Commercial Services & Supplies,1,140,2025-12-31,2026-06-30,3,140,140,Commercial Services & Supplies,140
+0001838126,0,Financial Services,1,134,2025-12-31,2026-06-30,3,134,134,Financial Services,134
+0001838126,0,Industrial Engineering,1,128,2023-03-31,2025-09-30,11,128,128,Industrial Engineering,128
+0001838126,0,Diversified Consumer Services,1,106,2025-12-31,2026-06-30,3,106,106,Diversified Consumer Services,106
+0001838126,0,"Hotels, Restaurants & Leisure",1,105,2025-12-31,2026-06-30,3,105,105,"Hotels, Restaurants & Leisure",105
+0001838126,0,Insurance,1,104,2025-12-31,2026-06-30,3,104,104,Insurance,104
+0001838126,0,Retailers,1,97,2023-03-31,2025-09-30,11,97,97,Retailers,97
+0001838126,0,Professional Services,1,90,2025-12-31,2026-06-30,3,90,90,Professional Services,90
+0001838126,0,Technology Hardware and Equipment,1,87,2023-03-31,2025-09-30,11,87,87,Technology Hardware and Equipment,87
+0001838126,0,Automobiles and Parts,1,81,2023-03-31,2025-09-30,11,81,81,Automobiles and Parts,81
+0001838126,0,Telecommunications Service Providers,1,75,2023-03-31,2025-09-30,11,75,75,Telecommunications Service Providers,75
+0001838126,0,Aerospace & Defense,1,72,2026-03-31,2026-06-30,2,72,72,Aerospace & Defense,72
+0001838126,0,Industrial Transportation,1,69,2023-03-31,2025-09-30,11,69,69,Industrial Transportation,69
+0001838126,0,"Personal Care, Drug and Grocery Stores",1,69,2023-03-31,2025-09-30,11,69,69,"Personal Care, Drug and Grocery Stores",69
+0001838126,0,Health Care Equipment & Supplies,1,64,2025-12-31,2026-06-30,3,64,64,Health Care Equipment & Supplies,64
+0001838126,0,Construction and Materials,1,61,2023-03-31,2025-09-30,11,61,61,Construction and Materials,61
+0001838126,0,Life Sciences Tools & Services,1,55,2025-12-31,2026-06-30,3,55,55,Life Sciences Tools & Services,55
+0001838126,0,Electricity,1,53,2023-03-31,2025-09-30,11,53,53,Electricity,53
+0001838126,0,Food Producers,1,53,2023-03-31,2025-09-30,11,53,53,Food Producers,53
+0001838126,0,Finance and Credit Services,1,52,2023-03-31,2025-09-30,11,52,52,Finance and Credit Services,52
+0001838126,0,Specialty Retail,1,51,2025-12-31,2026-06-30,3,51,51,Specialty Retail,51
+0001838126,0,Personal Goods,1,49,2023-03-31,2025-09-30,11,49,49,Personal Goods,49
+0001838126,0,Chemicals,1,47,2023-03-31,2026-06-30,14,47,47,Chemicals,47
+0001838126,0,"Gas, Water and Multi-utilities",1,43,2023-03-31,2025-09-30,11,43,43,"Gas, Water and Multi-utilities",43
+0001838126,0,Real Estate Investment and Services,1,43,2023-03-31,2025-09-30,11,43,43,Real Estate Investment and Services,43
+0001838126,0,IT Services,1,42,2025-12-31,2026-06-30,3,42,42,IT Services,42
+0001838126,0,Machinery,1,41,2025-12-31,2026-06-30,3,41,41,Machinery,41
+0001838126,0,Structured Finance,1,41,2026-03-31,2026-06-30,2,41,37,Structured Finance,37
+0001838126,0,Pharmaceuticals,1,38,2025-12-31,2026-06-30,3,38,38,Pharmaceuticals,38
+0001838126,0,Building Products,1,33,2025-12-31,2026-06-30,3,33,33,Building Products,33
+0001838126,0,Industrial Metals and Mining,1,33,2023-03-31,2025-09-30,11,33,33,Industrial Metals and Mining,33
+0001838126,0,"Oil, Gas and Coal",1,31,2023-12-31,2025-09-30,8,31,31,"Oil, Gas and Coal",31
+0001838126,0,Telecommunications Equipment,1,31,2023-03-31,2025-09-30,11,31,31,Telecommunications Equipment,31
+0001838126,0,Asset Based Lending and Fund Finance,1,30,2023-12-31,2026-06-30,11,30,30,Asset Based Lending and Fund Finance,30
+0001838126,0,Capital Markets,1,30,2025-12-31,2026-06-30,3,30,30,Capital Markets,30
+0001838126,0,Alternative Energy,1,29,2023-12-31,2025-09-30,8,29,29,Alternative Energy,29
+0001838126,0,Entertainment,1,28,2025-12-31,2026-06-30,3,28,28,Entertainment,28
+0001838126,0,Household Goods and Home Construction,1,27,2023-03-31,2025-09-30,11,27,27,Household Goods and Home Construction,27
+0001838126,0,"Electronic Equipment, Instruments & Components",1,26,2025-12-31,2026-06-30,3,26,26,"Electronic Equipment, Instruments & Components",26
+0001838126,0,Automobile Components,1,25,2025-12-31,2026-06-30,3,25,25,Automobile Components,25
+0001838126,0,Consumer Staples Distribution & Retail,1,25,2025-12-31,2026-06-30,3,25,25,Consumer Staples Distribution & Retail,25
+0001838126,0,Real Estate Management & Development,1,24,2025-12-31,2026-06-30,3,24,24,Real Estate Management & Development,24
+0001838126,0,Health Care Technology,1,23,2025-12-31,2026-06-30,3,23,23,Health Care Technology,23
+0001838126,0,Electrical Equipment,1,21,2025-12-31,2026-06-30,3,21,21,Electrical Equipment,21
+0001838126,0,Independent Power and Renewable Electricity Producers,1,21,2025-12-31,2026-06-30,3,21,21,Independent Power and Renewable Electricity Producers,21
+0001838126,0,Trading Companies & Distributors,1,21,2025-12-31,2026-06-30,3,21,21,Trading Companies & Distributors,21
+0001838126,0,Construction & Engineering,1,18,2025-12-31,2026-06-30,3,18,18,Construction & Engineering,18
+0001838126,0,Containers & Packaging,1,18,2025-12-31,2026-06-30,3,18,18,Containers & Packaging,18
+0001838126,0,Electronic and Electrical Equipment,1,18,2023-03-31,2025-09-30,10,18,18,Electronic and Electrical Equipment,18
+0001838126,0,Food Products,1,18,2025-12-31,2026-06-30,3,18,18,Food Products,18
+0001838126,0,Metals & Mining,1,18,2025-12-31,2026-06-30,3,18,18,Metals & Mining,18
+0001838126,0,"Oil, Gas & Consumable Fuels",1,13,2025-12-31,2026-06-30,3,13,13,"Oil, Gas & Consumable Fuels",13
+0001838126,0,Household Durables,1,12,2025-12-31,2026-06-30,3,12,12,Household Durables,12
+0001838126,0,Personal Care Products,1,12,2025-12-31,2026-06-30,3,12,12,Personal Care Products,12
+0001838126,0,Semiconductors & Semiconductor Equipment,1,12,2025-12-31,2026-06-30,3,12,12,Semiconductors & Semiconductor Equipment,12
+0001838126,0,Broadline Retail,1,11,2025-12-31,2026-06-30,3,11,11,Broadline Retail,11
+0001838126,0,Diversified Telecommunication Services,1,11,2025-12-31,2026-06-30,3,11,11,Diversified Telecommunication Services,11
+0001838126,0,Life Insurance,1,11,2023-03-31,2025-09-30,11,11,11,Life Insurance,11
+0001838126,0,Leisure Goods,1,10,2023-03-31,2025-06-30,10,10,10,Leisure Goods,10
+0001838126,0,Air Freight & Logistics,1,9,2025-12-31,2026-06-30,3,9,9,Air Freight & Logistics,9
+0001838126,0,Energy Equipment & Services,1,9,2025-12-31,2026-06-30,3,9,9,Energy Equipment & Services,9
+0001838126,0,Investments in Joint Ventures,1,9,2024-06-30,2026-06-30,9,9,0,,
+0001838126,0,"Textiles, Apparel & Luxury Goods",1,9,2025-12-31,2026-06-30,3,9,9,"Textiles, Apparel & Luxury Goods",9
+0001838126,0,Transportation Infrastructure,1,9,2025-12-31,2026-06-30,3,9,9,Transportation Infrastructure,9
+0001838126,0,Wireless Telecommunication Services,1,9,2025-12-31,2026-06-30,3,9,9,Wireless Telecommunication Services,9
+0001838126,0,Beverages,1,6,2025-12-31,2026-06-30,3,6,6,Beverages,6
+0001838126,0,Communications Equipment,1,6,2025-12-31,2026-06-30,3,6,6,Communications Equipment,6
+0001838126,0,Electric Utilities,1,5,2025-12-31,2026-06-30,3,5,5,Electric Utilities,5
+0001838126,0,Interactive Media & Services,1,5,2025-12-31,2026-06-30,3,5,5,Interactive Media & Services,5
+0001838126,0,Distributors,1,4,2025-12-31,2026-06-30,3,4,4,Distributors,4
+0001838126,0,Consumer Finance,1,3,2025-12-31,2026-06-30,3,3,3,Consumer Finance,3
+0001838126,0,Gas Utilities,1,3,2025-12-31,2026-06-30,3,3,3,Gas Utilities,3
+0001838126,0,Investments in Joint Ventures - Controlled/Affiliated,1,2,2023-12-31,2024-03-31,2,2,0,Travel and Leisure,2
+0001838126,0,Multi-Utilities,1,2,2025-12-31,2026-03-31,2,2,2,Multi-Utilities,2
+0001838126,0,Real Estate and Investment Services,1,2,2024-12-31,2024-12-31,1,2,2,Real Estate and Investment Services,2
+0001838126,1,First Lien Debt,1,6440,2023-03-31,2026-06-30,11,6440,0,Software and Computer Services,867
+0001838126,1,First Lien Debt - Non-Controlled/Non-Affiliated,1,1177,2023-09-30,2024-03-31,3,1177,0,Software and Computer Services,203
+0001838126,1,Equity Investments,1,255,2023-03-31,2026-06-30,11,255,0,Consumer Services,38
+0001838126,1,Structured Finance,1,189,2023-03-31,2025-12-31,9,189,158,Structured Finance,158
+0001838126,1,Unsecured Debt,1,121,2023-03-31,2026-06-30,11,121,0,Health Care Providers,22
+0001838126,1,Other Secured Debt,1,55,2024-06-30,2026-06-30,9,55,0,Asset Based Lending and Fund Finance,19
+0001838126,1,Structured Finance Investments,1,41,2026-03-31,2026-06-30,2,41,0,Structured Finance,37
+0001838126,1,Structured Finance - Non-Controlled/Non-Affiliated,1,40,2023-09-30,2024-03-31,3,40,0,Structured Finance,32
+0001838126,1,Second Lien Debt,1,34,2023-03-31,2026-06-30,11,34,0,Industrial Support Services,17
+0001838126,1,Equity Investments - Non-Controlled/Non-Affiliated,1,25,2023-09-30,2024-03-31,3,25,0,Consumer Services,10
+0001838126,1,Unsecured Debt - Non-Controlled/Non-Affiliated,1,25,2023-09-30,2024-03-31,3,25,0,Health Care Providers,9
+0001838126,1,Second Lien Debt - Non-Controlled/Non-Affiliated,1,15,2023-09-30,2024-03-31,3,15,0,Software and Computer Services,6
+0001838126,1,Controlled/Affiliated Investments,1,9,2024-06-30,2026-06-30,9,9,0,,
+0001838126,1,Equity Investments - Non-Controlled/Affiliated,1,6,2023-09-30,2024-03-31,3,6,0,Industrial Support Services,3
+0001838126,1,First Lien Debt - Non-Controlled/Affiliated,1,4,2023-09-30,2024-03-31,3,4,0,Industrial Support Services,3
+0001838126,1,Second Lien Debt - Non-Controlled/Affiliated,1,3,2023-09-30,2024-03-31,3,3,0,Industrial Support Services,3
+0001838126,1,Investments in Joint Ventures,1,2,2023-12-31,2024-03-31,2,2,0,Travel and Leisure,2
+0001838126,1,Other Secured Debt - Non-Controlled/Non-Affiliated,1,1,2024-03-31,2024-03-31,1,1,0,Asset Based Lending and Fund Finance,1
+0001838126,2,Non-Controlled/Non-Affiliated Investments,1,4755,2023-03-31,2026-06-30,8,4755,0,Software and Computer Services,439
+0001838126,2,First Lien Debt - Non-Controlled/Non-Affiliated,1,1447,2025-03-31,2025-06-30,2,1447,0,Software and Computer Services,290
+0001838126,2,First Lien Debt,1,1181,2023-09-30,2024-03-31,3,1181,0,Software and Computer Services,203
+0001838126,2,Non-Controlled/Non-Affiliated,1,778,2025-09-30,2025-09-30,1,778,0,Software and Computer Services,149
+0001838126,2,Non-Controlled/Affiliated Investments,1,164,2024-06-30,2026-06-30,9,164,0,Industrial Support Services,39
+0001838126,2,Equity Investments,1,31,2023-09-30,2024-03-31,3,31,0,Consumer Services,10
+0001838126,2,Other Secured Debt,1,22,2024-03-31,2024-03-31,1,22,0,Structured Finance,10
+0001838126,2,Second Lien Debt,1,18,2023-09-30,2024-03-31,3,18,0,Industrial Support Services,6
