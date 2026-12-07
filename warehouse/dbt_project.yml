@@ -279,8 +279,8 @@ vars:
   # subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count; the test warns.
   # 2026-12-01 (read-layer defects 1b): Apollo 953 (+84): the unlabelled issuer subtotals the fund rule
   # aggregate_without_term_fact makes aggregates (2023-03-31 to 2025-03-31); no layout rule covers those dates.
-  # 2026-12-07 (Blue Owl commitments): Blue Owl 6 (-1): the 2025-03-31 commitments line now has members (dated other_schedule rule).
-  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 6, '0001837532': 953, '0001838126': 677}
+  # 2026-12-07 (Blue Owl commitments): Blue Owl 3 (-4): the four commitments lines (note 7) of 2025-03-31 to 2025-09-30 now have members (dated other_schedule rules).
+  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 3, '0001837532': 953, '0001838126': 677}
   # Totals slice T6 (2026-11-30), measured on the full build with scripts/totals/q_t6_4_status.sql and q_t6_10_findings.sql;
   # tolerance 0 printing units, printed basis. Both tests warn while any row remains; over_ceiling marks a rise.
   # Final fix wave (ruling 26, 2026-12-01): the six per-fund block tests of the totals slice (no_membership, not_tied,
@@ -300,7 +300,8 @@ vars:
   #   per fund and layout over the no_membership blocks above, owner answer 1). Ares 1 (6 blocks), BCRED 3 (19), Blue Owl 2
   #   (7), Apollo 1 (869), HPS 3 (677). 2026-12-01 (read-layer defects 1b): Apollo 2 (953): a second layout, the fund
   #   rule's unlabelled subtotals (84 blocks).
-  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 2, '0001837532': 2, '0001838126': 3}
+  #   2026-12-07 (Blue Owl commitments): Blue Owl 1 (3 blocks): the commitments-line layout is described.
+  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 1, '0001837532': 2, '0001838126': 3}
   # block_fund_agreement_max (tests/baseline_int_block_check_fund_agreement.sql): fund-quarters where the fund-total block
   #   and fact_fund_period's published-vs-filed check disagree, per fund and kind, measured with
   #   scripts/totals/q_t6_7_fund_agreement.sql. Each is explained in the baseline, section T6: Ares 1 disagree (one published

@@ -2098,7 +2098,7 @@ Owner item 1 of "Open for the owner" above (1d). Owner ruling 2026-12-01: the co
   ("<affiliation> - debt commitments"). On 2024-12-31 and 2025-03-31 the headings are "<affiliation> - delayed draw debt
   commitments" and "<affiliation> - revolving debt commitments", so no rule added the rows to any block.
 - Fix: three dated Blue Owl layout rules in `scripts/totals/layout_rules.json` (30 rules now, Blue Owl 13). No model, macro or
-  amount changed.
+  amount changed. (Later the same day, owner request: two more rules for the "(note 7)" lines of 2025-06-30 and 2025-09-30; 32 rules, Blue Owl 15. See the end of this section.)
   - `other_schedule`, 2024-12-31 to 2025-03-31: the fund total holds the four delayed draw and revolving sections.
   - `other_schedule`, 2025-03-31: the commitments line "(note 7)", the debt total and the affiliation total of
     non-controlled/non-affiliated hold that affiliation's two sections.
@@ -2119,8 +2119,20 @@ Owner item 1 of "Open for the owner" above (1d). Owner ruling 2026-12-01: the co
 1. 2024-12-31, 89 left on the fund total: page row 1729 (KABAFUSION Parent, LLC, first lien revolving loan, fair value (89))
    carries three tagged facts but is not a placed position. The printed "Total Portfolio Company Commitments" (9,837) on row 1823 is not a block. Why
    the reader does not place the row is not established. A row-coverage matter.
-2. 2025-06-30 and 2025-09-30: three commitments lines "(note 7)" (rows 711; 713 and 830) still have no membership. The
-   totals above them tie. Describing them takes two more filings out of the holdout.
+2. DONE the same day (owner request): the three commitments lines "(note 7)" of 2025-06-30 and 2025-09-30 (rows 711; 713 and 830). The
+   totals above them already tied. See "Added the same day" below.
 3. A member worth 0 cannot be checked: the two non-controlled/affiliated commitment rows on each date are 0.
 
 A tie is consistency, not correctness. No page was read by a person; rows were read as query output.
+
+### Added the same day (owner request): the "(note 7)" commitments lines of 2025-06-30 and 2025-09-30
+
+- Rules: the `label_heading` opens-nothing rule now runs 2025-03-31 to 2025-09-30 and names both affiliations' lines; two
+  `other_schedule` rules give each line its affiliation's "debt commitments" section (non-affiliated 2025-06-30 to
+  2025-09-30, affiliated 2025-09-30). 32 rules, Blue Owl 15.
+- Holdout: filings 0001812554-25-000052 and 0001812554-25-000081 also move to `fitted`. Blue Owl now has 6 fitted filings
+  and 8 holdout; the holdout tie rate was not re-measured.
+- Measured (second full build, `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; pytests 569 passed): row 711 (-10,298, 234
+  members), row 713 (-12,141, 262 members) and row 830 (-7, 2 members) go from no_membership to ties. Eight existing blocks
+  changed in all (these 3 and the 5 above), none outside Blue Owl. Blue Owl ceilings: `block_no_membership_max` 3,
+  `block_not_tied_max` 4, `block_layout_findings_max` 1.
