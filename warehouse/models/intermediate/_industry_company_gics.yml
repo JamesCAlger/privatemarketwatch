@@ -10,9 +10,14 @@ models:
       reproduces production's key is measured in docs/baseline_text_industry_2026-12-02.md section 13). The exact key only:
       production's further fallbacks (short name, name as filed, canonical name) are not reproduced, and a cache key of
       another spelling is not matched. A separate set of columns beside the text path (int_industry_gics), never merged into
-      it. A company the cache does not hold has no company sector until production's LLM pass classifies it (the warehouse
-      never calls a model); such positions are counted per fund under a ceiling (test company_gics_no_cache_entry_fund_ceiling)
-      and per fund and quarter in docs/i5b_company_gics_no_cache_entry.csv. Where company_gics_source is extracted_industry the
+      it. no_cache_entry means the exact key of the warehouse's issuer is not a cache key. It is mostly the shape of the join, not
+      a new company: the cache is keyed on production's as-filed names (with instruments and row numbers), which production
+      reaches by its filed-name and short-name lookups, not reproduced here (scripts/text/q_i5b_15_miss_split.sql; 15,076 of
+      19,050 such positions have a production label that way). Only the positions production also leaves unclassified (and
+      those with no production row, which cannot be told) are candidates for a company production's classifier has not seen.
+      Counted per fund under a ceiling (test company_gics_no_cache_entry_fund_ceiling: a measurement of the join, not a count of
+      new companies) and per fund and quarter, by class, in docs/i5b_company_gics_no_cache_entry.csv. The warehouse never calls
+      a model. Where company_gics_source is extracted_industry the
       cache row was copied from a fund's printed industry, so on those rows the company path is not independent of the text
       path. What this cannot show: whether production's company label is right (an LLM reading a name alone is a guess).
     columns:

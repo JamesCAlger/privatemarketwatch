@@ -317,11 +317,13 @@ vars:
     '0001838126': 1060
   # Text slice I task I5b (2026-12-07; error above, tests/company_gics_no_cache_entry_fund_ceiling.sql): published positions (all
   # quarters) whose issuer key (macro company_name_key) production's company cache does not hold, keyed by cik; a fund with no key
-  # has ceiling 0. Measured with scripts/text/q_i5b_3_status_counts.sql. Most misses are a name production never classified in
-  # this form: production's cache keys come from production's issuer names, which often carry a row number or an instrument
-  # ('turing holdco, inc. 1'), while the warehouse reads the issuer alone (scripts/text/q_i5b_4_miss_examples.sql). Ares 14,193
-  # (561 keys; its issuers join several companies, 'X LLC and X Holdco LLC'), BCRED 932 (85), Blue Owl 660 (109), Apollo 1,873
-  # (185), HPS 1,392 (85).
+  # has ceiling 0. Measured with scripts/text/q_i5b_3_status_counts.sql. A measurement of the join, not a count of new
+  # companies: the cache is keyed on production's as-filed names, which often carry a row number or an instrument ('turing
+  # holdco, inc. 1'), and production reaches them by filed-name and short-name lookups the warehouse does not reproduce
+  # (q_i5b_4_miss_examples.sql). Split of the 19,050 (fix round 1, q_i5b_15_miss_split.sql, first class that holds): production
+  # labels them by another lookup 15,076; production's canonical-name key is a cache key 1,461; no production row 1,304;
+  # production's issuer key is a cache key 171; production unclassified too 1,038 (only this class and the no-row class can be
+  # new companies). Ares 14,193 (561 keys), BCRED 932 (85), Blue Owl 660 (109), Apollo 1,873 (185), HPS 1,392 (85).
   company_gics_no_cache_entry_max:
     '0001287750': 14193
     '0001803498': 932

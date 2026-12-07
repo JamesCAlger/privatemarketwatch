@@ -890,7 +890,10 @@ sub-industry sits in a GICS industry with more than one sub-industry in the seed
 BCRED "Diversified Financial Services" 662, Apollo "Diversified Financial Services" 2, Apollo "Specialized REITs" 1). The drafting script now refuses a key when any spelling the cache holds fails the gate or
 disagrees, and takes `industry_printed` from the drafted spelling (I5 review B3); re-drafting all 295 keys from scratch with the
 changed script gives the 266 stored rows byte for byte (2 keys have two spellings, both Blue Owl, both agree), and the script
-run leaves the rule file unchanged. The reviewer's independent check is kept as `q_i5_8_rules_vs_cache.sql` (every rule against
+run leaves the rule file unchanged. The re-draft check is kept as `scripts/text/i5_redraft_check.py` (I5b fix round 1; run from
+`warehouse/`: `.venv\Scripts\python.exe scripts\text\i5_redraft_check.py target\warehouse.duckdb`; writes nothing, exit 1 when a
+stored row would differ, be refused or a new row be drafted); re-run 2026-12-07: `keys 295; several spellings 2; stored rows
+re-drafted identical 266; differ 0; new 0`. The reviewer's independent check is kept as `q_i5_8_rules_vs_cache.sql` (every rule against
 production's label cache, exact else case-folded, and the seed): 0 mismatches (I5 review B4). The wrapper evidence of
 `industry_gics` rows now says the cache was looked up on the exact text, else case-folded.
 
@@ -1045,13 +1048,36 @@ How exactly it reproduces production's key (no Python run, so measured on produc
 | HPS | 8,442 | 4,195 | 2,855 | 1,392 | 0 | 49.7 | 85 |
 | All | 63,784 | 29,775 | 14,959 | 19,050 | 0 | 46.7 | 1,004 |
 
-no_cache_entry is the ceiling `company_gics_no_cache_entry_max`. Why the misses (`q_i5b_4`, largest keys per fund with the
-nearest cache key): production's cache keys come from production's issuer names, which often carry a row number or an instrument
-(`turing holdco, inc. 1`, `cielo bidco limited , first lien term loan 1`), while the warehouse reads the issuer alone. Ares's
-issuers join several companies (`High Street Buyer, Inc. and High Street Holdco LLC`; the cache holds `high street buyer` and the
-long form with the instrument). Blue Owl's carry a dba ( `Oranje Holdco, Inc. (dba KnowBe4)`; the cache holds the form with
-` 1` and `oranje holdco`). These are misses of a company the cache does hold under another spelling; the exact-key rule leaves
-them out on purpose (a prefix or nearest match is not a reading of production's key). not_gics is a cache value 'Other'.
+no_cache_entry means the exact key of the warehouse's issuer is not a cache key; it is the ceiling
+`company_gics_no_cache_entry_max`. It is mostly the shape of the join, not a count of new companies (corrected in fix round 1;
+the first text called these companies production's LLM pass has not classified). The cache is keyed on production's as-filed
+names, which often carry a row number or an instrument (`turing holdco, inc. 1`, `cielo bidco limited , first lien term loan 1`,
+`q_i5b_4`), and production reaches them by its filed-name and short-name lookups, which the warehouse does not reproduce.
+
+Split of the no_cache_entry positions (`q_i5b_15_miss_split.sql`): each position joined to production's rows of the same
+accession and context, put in the first class that holds, in this order: (1) no production row; (2) the key of production's
+issuer_name is a cache key (a true difference in the input string); (3) the key of production's canonical_name is a cache key;
+(4) production holds a label anyway, through a lookup the warehouse does not reproduce; (5) production leaves it unclassified too.
+
+| Fund | no_cache_entry | 1 no production row | 2 production issuer key in cache | 3 canonical key in cache | 4 production label by another lookup | 5 production unclassified too |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 14,193 | 957 | 74 | 662 | 11,607 | 893 |
+| BCRED | 932 | 22 | 25 | 112 | 773 | 0 |
+| Blue Owl | 660 | 63 | 0 | 261 | 297 | 39 |
+| Apollo | 1,873 | 262 | 35 | 388 | 1,161 | 27 |
+| HPS | 1,392 | 0 | 37 | 38 | 1,238 | 79 |
+| All | 19,050 | 1,304 | 171 | 1,461 | 15,076 | 1,038 |
+
+These equal the reviewer's independent count class for class. In 17,315 of the 19,050 positions (90.9 pct) the warehouse issuer
+is the same string as production's issuer_name on the same row (the reviewer counted 17,363; the 48 between the two are not
+explained here: the reviewer's string comparison is not recorded; `q_i5b_15` compares exactly). Only class 5 (1,038) and class 1
+(1,304, which cannot be told apart) are candidates for a company production's classifier has not seen. The per-fund ceiling is a
+measurement of the join, not a count of new companies. Examples of the join's shape: Ares's issuers join several companies
+(`High Street Buyer, Inc. and High Street Holdco LLC`; the cache holds `high street buyer` and the long form with the
+instrument); Blue Owl's carry a dba (`Oranje Holdco, Inc. (dba KnowBe4)`; the cache holds the form with ` 1` and
+`oranje holdco`). The exact-key rule leaves these out on purpose (a prefix or nearest match is not a reading of production's key).
+The cache can also hold different values for one company's filed forms (for example the Eagle Football keys hold 'Other',
+'Movies & Entertainment' and 'Diversified Support Services' for numbered forms of one loan). not_gics is a cache value 'Other'.
 
 **Hits by source** (`q_i5b_10`, share of the fund's hits):
 
@@ -1068,11 +1094,16 @@ path is not independent of the text path. The LLM alone (llm) gives 10 to 21 pct
 passes (cc_review) 22 to 36 pct.
 
 **Positions with no cache entry per fund and quarter** (`q_i5b_11`; full list with the five largest keys per quarter in
-`docs/i5b_company_gics_no_cache_entry.csv`, 77 rows, `scripts/text/i5b_export_no_cache_entry.py`). At 2026-03-31: Ares 927 of
-1,419 (65.3 pct, 325 keys), Apollo 181 of 778 (23.3 pct), HPS 158 of 813 (19.4 pct), BCRED 109 of 1,291 (8.4 pct), Blue Owl 12 of
-864 (1.4 pct). The latest quarter of each fund: Ares 2026-09-30 957 of 1,422 (67.3 pct), Apollo 2026-09-30 262 of 786 (33.3 pct),
-HPS 2026-06-30 170 of 796 (21.4 pct), BCRED 2026-06-30 128 of 1,234 (10.4 pct), Blue Owl 2026-09-30 63 of 807 (7.8 pct). The
-cache file is dated 2026-06-23, so companies first filed after it have no entry until production's LLM pass runs again.
+`docs/i5b_company_gics_no_cache_entry.csv`, 77 rows, `scripts/text/i5b_export_no_cache_entry.py`, which compiles the query with
+dbt; since fix round 1 with a column per class of the split above). At 2026-03-31: Ares 927 of 1,419 (65.3 pct, 325 keys), Apollo
+181 of 778 (23.3 pct), HPS 158 of 813 (19.4 pct), BCRED 109 of 1,291 (8.4 pct), Blue Owl 12 of 864 (1.4 pct). The latest quarter
+of each fund: Ares 2026-09-30 957 of 1,422 (67.3 pct), Apollo 2026-09-30 262 of 786 (33.3 pct), HPS 2026-06-30 170 of 796 (21.4
+pct), BCRED 2026-06-30 128 of 1,234 (10.4 pct), Blue Owl 2026-09-30 63 of 807 (7.8 pct).
+
+The figure for "new companies per fund and quarter" is column `c5_prod_unclassified` (production unclassified too), with
+`c1_no_production_row` beside it. At 2026-03-31: Ares 88, Blue Owl 3, Apollo 1, BCRED 0, HPS 0 (and BCRED 2 with no production
+row). In each fund's latest quarter production has no rows yet for Ares, Apollo and Blue Owl (2026-09-30: all 957, 262 and 63 are
+class 1, not attributable); HPS 2026-06-30 and BCRED 2026-06-30 have 0 in class 5. The cache file is dated 2026-06-23.
 
 **Where the two sectors differ** (`q_i5b_12`, `q_i5b_14`; positions with both sectors present):
 
@@ -1140,11 +1171,21 @@ ATTACH) or an external materialization, and the profile's database files are not
 `warehouse/` that names the cache file is the CI fixture runner, which copies the fixture's own cache into its work folder; each
 check with a planted violation and a false positive.
 
+**Owner question (fix round 1).** Should the warehouse reproduce production's filed-name and short-name lookups to raise coverage?
+They would reach most of class 4 above (15,076 positions). But the cache holds different values for one company's filed forms
+(the Eagle Football keys: 'Other', 'Movies & Entertainment', 'Diversified Support Services'), so a rule for choosing between them
+would be needed first (production's own rule takes the filed form only where every filed form of the issuer carries one label).
+Until the owner decides, the warehouse keeps the exact key of its own issuer.
+
 What this cannot show: whether production's company label is right. An LLM reading a name alone is a guess, and so is a web search
 read by a model; neither is checked against the company's own business here. Agreement between the two paths where the cache row
 was copied from the printed industry (extracted_industry) is not evidence: it compares fund text with fund text. Agreement or
 difference elsewhere is consistency between two readings, not correctness of either. The exact-key join leaves out companies the
-cache holds under another spelling, so a no_cache_entry position is not proof the company was never classified.
+cache holds under another spelling, so a no_cache_entry position is not proof the company was never classified. Production's key
+merges names that differ only by words its suffix list removes ('Holdings', 'Group', 'International', 'Company' as well as legal
+forms: 'Ascensus Group Holdings, Inc.' and 'Ascensus Holdings, Inc.' share the key `ascensus`); the warehouse inherits that by
+design. Pre-2023 GICS names still in the seed (for example "Specialty Stores") count as a hit, so a hit is not proof the name is
+current GICS.
 
 ## 14. I6 corrections
 

@@ -6,9 +6,11 @@
 -- the cache (pytests/test_text_models_no_production.py).
 --   company_status   hit (the cache holds the key with a GICS sub-industry), not_gics (the cache holds the key with a value
 --                    that is not a GICS sub-industry of the seed, such as 'Other': roll-ups null, the value kept in
---                    company_gics_cache_value), no_cache_entry (a key the cache does not hold: a company production's LLM
---                    pass has not classified; counted per fund under a ceiling, test
---                    company_gics_no_cache_entry_fund_ceiling), no_issuer_name (no issuer, or an issuer whose key is empty)
+--                    company_gics_cache_value), no_cache_entry (the exact key of the warehouse's issuer is not a cache key;
+--                    counted per fund under a ceiling, test company_gics_no_cache_entry_fund_ceiling. Mostly the shape of the
+--                    join, not a new company: the cache is keyed on production's as-filed names with instruments and row
+--                    numbers, which production reaches by lookups not reproduced here; scripts/text/q_i5b_15_miss_split.sql),
+--                    no_issuer_name (no issuer, or an issuer whose key is empty)
 --   company_gics_*   the cache's sub-industry and its industry, industry group and sector from the GICS seed (gics_hierarchy),
 --                    on hit rows only
 --   company_gics_source, company_gics_confidence  the cache row's source and confidence, on hit and not_gics rows. Source

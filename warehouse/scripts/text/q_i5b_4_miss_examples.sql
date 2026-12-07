@@ -1,7 +1,8 @@
 -- Slice I task I5b: keys with no cache entry (int_industry_company_gics), largest first per fund, with the nearest cache key
 -- that looks like the same company: a cache key that begins with the key followed by a space or comma, or a key that
 -- begins with the cache key followed by a space or comma (the longest such). Shown to judge whether a miss is the
--- normalisation or a name production never classified. Read only; the model matches the exact key only.
+-- normalisation or the shape of the join (fix round 1: q_i5b_15_miss_split.sql gives the split). Read only; the model matches
+-- the exact key only.
 with miss as (
     select cik, company_name_key as k, any_value(issuer) as issuer, count(*) as positions
     from main.int_industry_company_gics where company_status = 'no_cache_entry'
