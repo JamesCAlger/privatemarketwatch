@@ -1621,6 +1621,7 @@
         "note": "Generic sector member over the fund's word (q_i1_2)."
       },
       "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -1633,6 +1634,7 @@
         "note": "Generic sector member over the fund's word (q_i1_2)."
       },
       "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -1645,6 +1647,7 @@
         "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
       },
       "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -1657,6 +1660,7 @@
         "note": "Generic sector member over the fund's word (q_i1_2)."
       },
       "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {

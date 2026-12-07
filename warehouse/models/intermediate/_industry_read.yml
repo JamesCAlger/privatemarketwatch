@@ -29,6 +29,66 @@ models:
       - name: row_index
         description: The printed row the position was placed on (null when it was not placed on one row).
 
+  - name: int_industry_read_ungraded
+    description: >
+      Text slice I task I3. Task I2's read before the grade: the body of int_industry_read moved here unchanged except that the
+      grade column is gone, so that the industry block check (int_industry_block) can read the positions' industry_text and
+      int_industry_read can take the grade from the check without a cycle. Columns and meanings as int_industry_read (below),
+      without grade, industry_block_status, checked_by, checked_block_id and checked_member_rule_id. Unit test
+      int_industry_read_cases (task I2) runs on this model.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+
+  - name: int_industry_block
+    description: >
+      Text slice I task I3. The industry block check: one row per industry block (an int_block_check block whose innermost kind
+      is industry). The block's tie status (block_status), what names its industry (the printed total label without "Total",
+      and the tagged industry member, by string or through an industry_member rule in force; both kept, named_by says which
+      matched, label first), the distinct industry_text values of its published member positions, position counts, and
+      check_status (not_tied, no_industry_text, several_industries, no_name, named_same, names_another; see the model header).
+      The check is against the filer's own subtotal: it tests which rows sit under a heading, not that the heading names the
+      right industry. A block of another kind (issuer, class, affiliation, fund total) is not here and never grades an industry.
+    columns:
+      - name: block_id
+        description: int_block_check's block_id (stable across a re-filed quarter).
+        data_tests: [unique, not_null]
+      - name: block_status
+        description: int_block_check status (ties, not_tied, partial, empty, no_membership).
+        data_tests: [not_null]
+      - name: member
+        description: The block context's member on an industry axis (seed aggregate_axis kind industry), as filed. Null where the context has none.
+      - name: member_rule_id
+        description: The industry_member rule in force for the member at the report date (int_industry_member_rule), where one is.
+      - name: industry_texts
+        description: The distinct industry_text values of the block's published positions (int_industry_read_ungraded), sorted.
+      - name: industry_keys
+        description: Their page keys (macro page_heading_key); industries counts them.
+      - name: industry_text
+        description: The block's one industry (where industries is 1).
+      - name: named_by
+        description: label (the printed total label names the industry; label key and industry reduced by the same string test, macro industry_heading_name_key), member_string (macro industry_member_name_key equals it), member_rule (an industry_member rule in force maps the member to its page key). Null where none does or the block has not one industry.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['label', 'member_string', 'member_rule']
+      - name: label_names_industry
+        description: The label test on its own (null where there is no label or not one industry).
+      - name: member_names_industry
+        description: The member test on its own, string or rule (null where there is no member or not one industry).
+      - name: check_status
+        description: >
+          not_tied (block_status is not ties); no_industry_text (ties, no published position with an industry_text); several_industries
+          (ties, two or more industries: a finding); no_name (ties, one industry, no label and no member); named_same (ties, one
+          industry, the label or the member names it); names_another (ties, one industry, neither names it: a finding).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['not_tied', 'no_industry_text', 'several_industries', 'no_name', 'named_same', 'names_another']
+
   - name: int_industry_read
     description: >
       Text slice I task I2. The industry of each published position: one row per position published after corrections
@@ -40,9 +100,12 @@ models:
       answer 4 (2026-12-02) without its production step (owner decision 2026-12-07: no fill from production), in this order,
       each with its source - issuer_same_filing, issuer_other_filing - else empty with the reason. int_row_corrected gives the
       population only (which positions are published, their fund and date); production's industry is not read here (task I7
-      compares it). Every row is graded untested (task I3 raises rows in tied industry blocks to checked). Agreement of the
+      compares it). Task I3: the read is int_industry_read_ungraded; this model adds the grade from the industry block check
+      (int_industry_block): checked where the position sits in a tied industry block whose label or member names its industry and
+      in no tied industry block that names another industry or holds several; untested otherwise. Agreement of the
       heading and the label is consistency, not correctness; a heading
-      that is wrong the same way in every quarter is not seen here.
+      that is wrong the same way in every quarter is not seen here, and a tie says the rows sum to the filer's own subtotal, not
+      that the heading names the company's industry.
     columns:
       - name: accession
         data_tests: [not_null]
@@ -64,12 +127,39 @@ models:
       - name: rule_id
         description: The industry_heading rule in force (null for no_rule and several_rules).
       - name: grade
-        description: checked (task I3, the position sits in a tied industry block whose printed label or tagged member names the same industry), owner (the owner accepted the row), untested. This task writes untested on every row.
+        description: >
+          checked (task I3: the position has an industry_text, sits in at least one industry block of check_status named_same and in
+          no tied industry block of check_status names_another or several_industries), owner (the owner accepted the row; never
+          written by this model), untested (everything else). Which block decides when several nested industry blocks hold the
+          position: any tied block that names another industry or holds several industries keeps it untested; otherwise the
+          deciding block is, among its named_same blocks, the one with the strongest evidence (label, then member_string, then
+          member_rule), then the innermost (fewest published positions), then the lowest total row, then block_id. A block that
+          does not tie neither checks nor blocks.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['checked', 'owner', 'untested']
+      - name: industry_block_status
+        description: >
+          Why the grade: the deciding check_status over the position's industry blocks (int_industry_block), first that applies:
+          names_another, several_industries, named_same, no_name, no_industry_text, not_tied; no_industry_block where no industry
+          block holds the position. named_same with grade untested: the position has no industry_text.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['names_another', 'several_industries', 'named_same', 'no_name', 'no_industry_text', 'not_tied', 'no_industry_block']
+      - name: checked_by
+        description: For checked rows, the deciding block's named_by (label, member_string, member_rule); null otherwise. Rows checked by member_rule rest on an industry_member rule (checked_member_rule_id); docs/i3_industry_members.csv marks the rules with an owner_question.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['label', 'member_string', 'member_rule']
+      - name: checked_block_id
+        description: The deciding block's block_id (checked rows only).
+      - name: checked_member_rule_id
+        description: The industry_member rule of the deciding block, where checked_by is member_rule.
       - name: status
         description: >
           read (industry_text has a value); not_industry (the heading at the level is a not_industry entry of the rule: a section,
@@ -155,27 +245,36 @@ models:
       constraint). label_differs_from_heading (the label's heading part differs from the heading; the heading stands) and
       corrected_page_differs_from_page (the corrected page read keeps another heading than the page read; the page stands).
       Production is not compared here (task I7). Every held row is in exactly one finding (test
-      int_industry_held_finding_complete). Measured 0 rows on 2026-12-07.
+      int_industry_held_finding_complete). Measured 0 rows on 2026-12-07 (task I2). Task I3 adds two constraints from the industry
+      block check, for each published position with an industry_text in a tied industry block of that check_status (the innermost
+      such block; block_id names it): tied_block_names_another_industry (held: the block's member as filed, or its label where it
+      has no member) and tied_block_holds_several_industries (held: the block's industries joined by ' | ').
     columns:
       - name: constraint_name
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['label_differs_from_heading', 'corrected_page_differs_from_page']
+                values: ['label_differs_from_heading', 'corrected_page_differs_from_page', 'tied_block_names_another_industry', 'tied_block_holds_several_industries']
       - name: held_source
         data_tests:
           - accepted_values:
               arguments:
-                values: ['label', 'corrected_page']
+                values: ['label', 'corrected_page', 'block_member', 'block_label', 'block_industries']
+      - name: block_id
+        description: The industry block (int_industry_block) of a block constraint; null for the others.
+      - name: block_name
+        description: What names the block in the finding key ('member:' and the member as filed, else 'label:' and the label key); null for the other constraints.
 
   - name: int_industry_finding
     description: >
       Text slice I task I2. One finding per (fund, constraint, rule pair) over int_industry_held, in the ledger (macro
       ledger_finding_sources). finding_id: left(md5(cik | constraint_name | against_rule_key | held_rule_key), 16); the
       industry_heading rule's key hashes fund, level and dates; the label rule's key is macro name_label_rule_key;
-      'corrected_page' for the corrected page read. No count, date or position enters the id (test
-      int_industry_finding_ids_stable).
+      'corrected_page' for the corrected page read; task I3: 'block:' and the held block_name for the two block constraints (one
+      finding per fund, constraint, heading rule and block member or label, over all quarters). No count, date or position enters
+      the id (test int_industry_finding_ids_stable). Task I3 (I2 review): every rule date is coalesced to '' before concat_ws, so
+      a null date does not shift the other fields.
     columns:
       - name: finding_id
         data_tests: [unique, not_null]
@@ -185,7 +284,8 @@ models:
 unit_tests:
   - name: int_industry_read_cases
     description: >
-      Text slice I task I2. Fund 1 (rule r1, level 0), filings A0 (2023-12-31), A1 (2024-03-31), A2 (2024-06-30). A1 cases:
+      Text slice I task I2 (task I3: runs on int_industry_read_ungraded, the read before the grade). Fund 1 (rule r1, level 0),
+      filings A0 (2023-12-31), A1 (2024-03-31), A2 (2024-06-30). A1 cases:
       p1 printed Software (Acme); p2 commitments section, issuer Acme: filled from the same filing (Software); p5 commitments,
       issuer Beta, who sits under Software and Health in A1 (p3, p4): the same filing step is skipped, A0 (Health) and A2
       (Software) are 91 days away each, the earlier wins (Health); p7 issuer Gamma, only in A0 (Software): filled from the other
@@ -200,7 +300,7 @@ unit_tests:
       (label_not_industry); FALSE POSITIVE b5: a label part at level 0 is not compared with the level 1 heading; b6 no page
       heading, corrected page reads Energy (read_by corrected_page); b7 page Software and corrected page Media: page stands,
       corrected_page_check differ. An unpublished position (p99) has no row.
-    model: int_industry_read
+    model: int_industry_read_ungraded
     given:
       - input: ref('page_name_mark_pattern')
         format: sql
@@ -351,3 +451,221 @@ unit_tests:
         - {context_id: c2, rule_id: r1, heading_reading: not_industry, industry_text: null, row_index: 32}
         - {context_id: c3, rule_id: r1, heading_reading: no_heading_at_level, industry_text: null, row_index: 5}
         - {context_id: c4, rule_id: r1, heading_reading: no_heading_at_level, industry_text: null, row_index: null}
+
+  - name: int_industry_block_cases
+    description: >
+      Text slice I task I3. Fund 1, filing A (2024-03-31). k10 ties, label "Total Software" over Software (p1, p2; p12 is an
+      unpublished member and has no read): named_same by label. k20 ties, no label, member x:HealthcareSectorMember over "Health
+      Care": named_same by member_string. k30 ties, member us-gaap:InsuranceSectorMember, rule m1 in force maps it to Life Insurance:
+      named_same by member_rule. FALSE POSITIVE k40: member us-gaap:EnergySectorMember over Electricity, rule m2 maps it to
+      Electricity but ends 2023-12-31, outside the report date: names_another. k50 ties, member x:RetailSectorMember over
+      Telecommunications: names_another. k60 does not tie (label names Media): not_tied. k70 ties, positions under Media and
+      Aerospace: several_industries. k80 ties, its one position has no industry_text: no_industry_text. k90 ties, no label, and its
+      context's only member is on a class axis (FALSE POSITIVE: not taken as the industry member): no_name. FALSE POSITIVE k100: a
+      tied block of kind issuer whose label names Software has no row (a block of another kind never grades an industry).
+    model: int_industry_block
+    given:
+      - input: ref('int_block_check')
+        format: sql
+        rows: |
+          select 'A' as accession, '1' as cik, '2024-03-31'::date as report_date, 1::hugeint as schedule_seq, ri as row_index
+              , 'c' || ri as context_id, 'k' || ri as block_id, 'key' || ri as block_key, 'fitted' as filing_role, st as status
+              , 'rule:x' as membership_source, lbl as printed_label, lk as label_key, kind as innermost_kind
+          from (values
+            (10, 'ties', 'Total Software', 'software', 'industry'), (20, 'ties', null, '', 'industry'),
+            (30, 'ties', null, '', 'industry'), (40, 'ties', null, '', 'industry'), (50, 'ties', null, '', 'industry'),
+            (60, 'not_tied', 'Total Media', 'media', 'industry'), (70, 'ties', null, '', 'industry'),
+            (80, 'ties', null, '', 'industry'), (90, 'ties', null, '', 'industry'),
+            (100, 'ties', 'Total Software', 'software', 'issuer')
+          ) t(ri, st, lbl, lk, kind)
+      - input: ref('aggregate_axis')
+        format: sql
+        rows: |
+          select axis, kind from (values ('IndAxis', 'industry'), ('TypeAxis', 'class')) t(axis, kind)
+      - input: ref('stg_filed_context_member')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ax as axis, mem as member
+          from (values
+            ('c10', 'us-gaap:IndAxis', 'x:SoftwareSectorMember'), ('c20', 'us-gaap:IndAxis', 'x:HealthcareSectorMember'),
+            ('c30', 'us-gaap:IndAxis', 'us-gaap:InsuranceSectorMember'), ('c40', 'us-gaap:IndAxis', 'us-gaap:EnergySectorMember'),
+            ('c50', 'us-gaap:IndAxis', 'x:RetailSectorMember'), ('c60', 'us-gaap:IndAxis', 'x:MediaSectorMember'),
+            ('c70', 'us-gaap:IndAxis', 'x:MediaSectorMember'), ('c80', 'us-gaap:IndAxis', 'x:JointVenturesMember'),
+            ('c90', 'us-gaap:TypeAxis', 'x:ChemicalsSectorMember'), ('c100', 'us-gaap:IndAxis', 'x:SoftwareSectorMember')
+          ) t(ctx, ax, mem)
+      - input: ref('int_industry_member_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, '1' as cik, mem as member, ik as industry_key, ip as industry_printed, vf::date as valid_from
+              , vt::date as valid_to
+          from (values
+            ('m1', 'us-gaap:InsuranceSectorMember', 'lifeinsurance', 'Life Insurance', '2023-03-31', null),
+            ('m2', 'us-gaap:EnergySectorMember', 'electricity', 'Electricity', '2023-03-31', '2023-12-31')
+          ) t(rid, mem, ik, ip, vf, vt)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, ctx as member_context_id, 'position' as member_kind, pub as is_published
+          from (values
+            (10, 'p1', true), (10, 'p2', true), (10, 'p12', false), (20, 'p3', true), (30, 'p4', true), (40, 'p5', true),
+            (50, 'p6', true), (60, 'p7', true), (70, 'p8', true), (70, 'p9', true), (80, 'p10', true), (90, 'p11', true),
+            (100, 'p1', true)
+          ) t(ri, ctx, pub)
+      - input: ref('int_industry_read_ungraded')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, txt as industry_text
+          from (values
+            ('p1', 'Software'), ('p2', 'Software'), ('p3', 'Health Care'), ('p4', 'Life Insurance'), ('p5', 'Electricity'),
+            ('p6', 'Telecommunications'), ('p7', 'Media'), ('p8', 'Media'), ('p9', 'Aerospace'), ('p10', null),
+            ('p11', 'Chemicals')
+          ) t(ctx, txt)
+    expect:
+      rows:
+        - {block_id: k10, check_status: named_same, named_by: label, positions: 3, positions_published: 2, industries: 1, industry_text: Software, member_rule_id: null}
+        - {block_id: k20, check_status: named_same, named_by: member_string, positions: 1, positions_published: 1, industries: 1, industry_text: Health Care, member_rule_id: null}
+        - {block_id: k30, check_status: named_same, named_by: member_rule, positions: 1, positions_published: 1, industries: 1, industry_text: Life Insurance, member_rule_id: m1}
+        - {block_id: k40, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Electricity, member_rule_id: null}
+        - {block_id: k50, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Telecommunications, member_rule_id: null}
+        - {block_id: k60, check_status: not_tied, named_by: label, positions: 1, positions_published: 1, industries: 1, industry_text: Media, member_rule_id: null}
+        - {block_id: k70, check_status: several_industries, named_by: null, positions: 2, positions_published: 2, industries: 2, industry_text: null, member_rule_id: null}
+        - {block_id: k80, check_status: no_industry_text, named_by: null, positions: 1, positions_published: 1, industries: 0, industry_text: null, member_rule_id: null}
+        - {block_id: k90, check_status: no_name, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Chemicals, member_rule_id: null}
+
+  - name: int_industry_read_grade_cases
+    description: >
+      Text slice I task I3, the grade. Filing A. g1 in a named_same block (label): checked. g2 in a named_same block by member_rule
+      m1: checked, checked_member_rule_id m1. g3 in a tied block naming another industry: untested (names_another). g4 only in a
+      block that does not tie: untested (not_tied). g5 in a tied block holding two industries: untested (several_industries). g6
+      in a named_same block AND a tied block naming another industry (nested): untested. g7 in a named_same block by member_rule (5
+      positions) and one by member_string (20): checked by member_string (stronger evidence before innermost). g8 in two label
+      blocks, 10 and 3 positions: the innermost (B7) decides. g9 in no industry block: untested (no_industry_block). g10 in a
+      named_same block with no industry_text: untested. g11 in a not-tied block and a named_same block: checked (a block that does
+      not tie neither checks nor blocks).
+    model: int_industry_read
+    given:
+      - input: ref('int_industry_read_ungraded')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, '2024-03-31'::date as report_date, txt as industry_text
+          from (values
+            ('g1', 'Software'), ('g2', 'Life Insurance'), ('g3', 'Software'), ('g4', 'Software'), ('g5', 'Software'),
+            ('g6', 'Software'), ('g7', 'Health Care'), ('g8', 'Software'), ('g9', 'Software'), ('g10', null), ('g11', 'Software')
+          ) t(ctx, txt)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, ctx as member_context_id, 'position' as member_kind, true as is_published
+          from (values
+            (10, 'g1'), (20, 'g2'), (30, 'g3'), (40, 'g4'), (50, 'g5'), (10, 'g6'), (30, 'g6'), (20, 'g7'), (60, 'g7'),
+            (10, 'g8'), (70, 'g8'), (10, 'g10'), (40, 'g11'), (10, 'g11')
+          ) t(ri, ctx)
+      - input: ref('int_industry_block')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, bid as block_id, cs as check_status, nb as named_by, mr as member_rule_id
+              , pp as positions_published
+          from (values
+            (10, 'B1', 'named_same', 'label', null, 10), (20, 'B2', 'named_same', 'member_rule', 'm1', 5),
+            (30, 'B3', 'names_another', null, null, 4), (40, 'B4', 'not_tied', 'label', null, 30),
+            (50, 'B5', 'several_industries', null, null, 2), (60, 'B6', 'named_same', 'member_string', null, 20),
+            (70, 'B7', 'named_same', 'label', null, 3)
+          ) t(ri, bid, cs, nb, mr, pp)
+    expect:
+      rows:
+        - {context_id: g1, grade: checked, industry_block_status: named_same, checked_by: label, checked_block_id: B1, checked_member_rule_id: null}
+        - {context_id: g2, grade: checked, industry_block_status: named_same, checked_by: member_rule, checked_block_id: B2, checked_member_rule_id: m1}
+        - {context_id: g3, grade: untested, industry_block_status: names_another, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g4, grade: untested, industry_block_status: not_tied, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g5, grade: untested, industry_block_status: several_industries, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g6, grade: untested, industry_block_status: names_another, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g7, grade: checked, industry_block_status: named_same, checked_by: member_string, checked_block_id: B6, checked_member_rule_id: null}
+        - {context_id: g8, grade: checked, industry_block_status: named_same, checked_by: label, checked_block_id: B7, checked_member_rule_id: null}
+        - {context_id: g9, grade: untested, industry_block_status: no_industry_block, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g10, grade: untested, industry_block_status: named_same, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
+        - {context_id: g11, grade: checked, industry_block_status: named_same, checked_by: label, checked_block_id: B1, checked_member_rule_id: null}
+
+  - name: int_industry_held_block_cases
+    description: >
+      Text slice I task I3, the held rows of the block check. h1 sits in two tied blocks naming another industry (B3, 4 positions;
+      B8, 2 positions): one held row, from the innermost (B8, its member x:BMember). h2 sits in a tied block holding two industries:
+      held the block's industries. h3 sits in a block naming another industry that has no member: its label is held. FALSE
+      POSITIVES: h4 has no industry_text and is not held; h5 sits in a named_same block and is not held. h6's label differs from its
+      heading (the task I2 constraint, unchanged).
+    model: int_industry_held
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, '2024-03-31'::date as report_date, txt as heading_text
+              , txt as industry_text, 'r1' as rule_id, lc as label_check, lt as label_text, 'L1' as label_rule_id
+              , null::varchar as corrected_page_check, null::varchar as corrected_page_heading_text, txt as page_heading_text
+          from (values
+            ('h1', 'Software', null, null), ('h2', 'Media', null, null), ('h3', 'Energy', null, null), ('h4', null, null, null),
+            ('h5', 'Software', null, null), ('h6', 'Software', 'differ', 'Hardware')
+          ) t(ctx, txt, lc, lt)
+      - input: ref('int_block_member')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, ctx as member_context_id, 'position' as member_kind, true as is_published
+          from (values (30, 'h1'), (80, 'h1'), (50, 'h2'), (90, 'h3'), (30, 'h4'), (10, 'h5')) t(ri, ctx)
+      - input: ref('int_industry_block')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, bid as block_id, cs as check_status, mem as member, lbl as printed_label
+              , lk as label_key, null::varchar as member_rule_id, inds::varchar[] as industry_texts, pp as positions_published
+          from (values
+            (10, 'B1', 'named_same', 'x:SoftwareMember', null, '', ['Software'], 10),
+            (30, 'B3', 'names_another', 'x:AMember', null, '', ['Software'], 4),
+            (80, 'B8', 'names_another', 'x:BMember', null, '', ['Software'], 2),
+            (50, 'B5', 'several_industries', 'x:MediaMember', null, '', ['Aerospace', 'Media'], 2),
+            (90, 'B9', 'names_another', null, 'Total Utilities', 'utilities', ['Energy'], 1)
+          ) t(ri, bid, cs, mem, lbl, lk, inds, pp)
+    expect:
+      rows:
+        - {context_id: h1, constraint_name: tied_block_names_another_industry, held_value: 'x:BMember', held_source: block_member, block_id: B8, block_name: 'member:x:BMember'}
+        - {context_id: h2, constraint_name: tied_block_holds_several_industries, held_value: 'Aerospace | Media', held_source: block_industries, block_id: B5, block_name: 'member:x:MediaMember'}
+        - {context_id: h3, constraint_name: tied_block_names_another_industry, held_value: Total Utilities, held_source: block_label, block_id: B9, block_name: 'label:utilities'}
+        - {context_id: h6, constraint_name: label_differs_from_heading, held_value: Hardware, held_source: label, block_id: null, block_name: null}
+
+  - name: int_industry_finding_cases
+    description: >
+      Text slice I task I3 (I2 review, part D): the first unit test of int_industry_finding with rows. Fund 1, heading rule r1 (level
+      0, from 2023-03-31, open): three positions held under tied_block_names_another_industry for member x:FooMember, in two filings,
+      give ONE finding (3 positions, 3 held rows, 2024-03-31 to 2024-06-30); one position under tied_block_holds_several_industries
+      gives a second. Fund 2, heading rule r2 with NO valid_from (to 2024-12-31): a label_differs_from_heading row with label rule L1
+      gives a third; its rule key is md5('2|1||2024-12-31') (67449ceaf6511360), not the shifted md5('2|1|2024-12-31') concat_ws
+      would give without the coalesce. finding_id values computed with DuckDB md5 (task I3 report).
+    model: int_industry_finding
+    given:
+      - input: ref('int_industry_held')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d::date as report_date, cn as constraint_name, hv as held_value
+              , hs as held_source, hr as held_rule_id, 'Software' as value, 'Software' as industry_text, rid as rule_id
+              , bid as block_id, bn as block_name
+          from (values
+            ('A', 'p1', '1', '2024-03-31', 'tied_block_names_another_industry', 'x:FooMember', 'block_member', null, 'r1', 'b1', 'member:x:FooMember'),
+            ('A', 'p2', '1', '2024-03-31', 'tied_block_names_another_industry', 'x:FooMember', 'block_member', null, 'r1', 'b1', 'member:x:FooMember'),
+            ('B', 'p3', '1', '2024-06-30', 'tied_block_names_another_industry', 'x:FooMember', 'block_member', null, 'r1', 'b2', 'member:x:FooMember'),
+            ('A', 'p4', '1', '2024-03-31', 'tied_block_holds_several_industries', 'Media | Software', 'block_industries', null, 'r1', 'b3', 'member:x:MediaMember'),
+            ('C', 'p5', '2', '2024-09-30', 'label_differs_from_heading', 'Hardware', 'label', 'L1', 'r2', null, null)
+          ) t(acc, ctx, cik, d, cn, hv, hs, hr, rid, bid, bn)
+      - input: ref('int_industry_heading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, lvl as heading_level, vf::date as valid_from, vt::date as valid_to
+          from (values ('r1', '1', 0, '2023-03-31', null), ('r2', '2', 1, null, '2024-12-31')) t(rid, cik, lvl, vf, vt)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select null::varchar as rule_id, null::varchar as cik, null::varchar as action, null::varchar as parameter where false
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'L1' as rule_id
+    expect:
+      rows:
+        - {finding_id: 555767ea91e0a076, cik: '1', constraint_name: tied_block_names_another_industry, against_rule_key: e1f61a3752446d6c, held_rule_key: 'block:member:x:FooMember', positions: 3, held_rows: 3}
+        - {finding_id: 0c900357fa6ac5e1, cik: '1', constraint_name: tied_block_holds_several_industries, against_rule_key: e1f61a3752446d6c, held_rule_key: 'block:member:x:MediaMember', positions: 1, held_rows: 1}
+        - {finding_id: 2b02adf829d17817, cik: '2', constraint_name: label_differs_from_heading, against_rule_key: 67449ceaf6511360, held_rule_key: L1, positions: 1, held_rows: 1}

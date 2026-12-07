@@ -564,3 +564,126 @@ checks only which rows sit under it). The label check is not independent (the la
 fill assumes that a company's industry is the same across its positions and filings, which is not tested; the case-folded name
 match misses a company printed under two spellings and joins two companies printed under one name. Agreement of heading and label
 is consistency, not correctness. No page was read by a person.
+
+## 10. I3 block check
+
+Task I3, 2026-12-07. Measured on `target/warehouse.duckdb` after the full build `logs/slice_i_I3_build.log` (`PASS=1995 WARN=146
+ERROR=0 TOTAL=2141`). Queries `scripts/text/q_i3_*.sql`.
+
+The check is against a number the filer computed separately: an industry block ties when its rows sum to the printed industry
+subtotal. It tests which rows sit under a heading, not that the heading names the right industry. The name test (label or member
+against the heading) is a string test between texts and tags the same filer wrote.
+
+**Models.** `int_industry_block`: one row per `int_block_check` block whose innermost kind is industry; block status, the printed
+label (without "Total") and the tagged industry member (string test, macros `industry_member_name_key` and
+`industry_heading_name_key`, or an `industry_member` rule in force), `named_by` (label, else member_string, else member_rule),
+the industries of its published positions, and `check_status`: not_tied, no_industry_text, several_industries, no_name,
+named_same, names_another. `int_industry_read` now takes the read from `int_industry_read_ungraded` (task I2's body, unchanged
+except that the grade column is gone; one model could not both feed the check and take the grade from it) and adds `grade`,
+`industry_block_status`, `checked_by`, `checked_block_id`, `checked_member_rule_id`. A position is `checked` when it has an
+industry_text, sits in a named_same block and in no tied block that names another industry or holds several. Held rows and
+findings: `tied_block_names_another_industry` and `tied_block_holds_several_industries` in `int_industry_held` /
+`int_industry_finding`.
+
+**Industry blocks by check status** (`q_i3_2`; blocks, published positions in them):
+
+| Fund | named_same: label | member_string | member_rule | names_another | several_industries | no_industry_text | not_tied |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 0 | 355 (17,815) | 32 (3,222) | 4 (14) | 0 | 0 | 4 (148) |
+| BCRED | 0 | 991 (12,765) | 78 (753) | 3 (23) | 1 (3) | 0 | 28 (436) |
+| Blue Owl | 0 | 660 (7,474) | 117 (749) | 3 (3) | 0 | 14 (27) | 0 |
+| Apollo | 326 (4,369) | 0 | 0 | 2 (12) | 0 | 0 | 2 (122) |
+| HPS | 181 (1,566) | 366 (2,790) | 325 (3,802) | 0 | 0 | 14 (270) | 0 |
+
+no_name: 0 blocks. no_industry_text: Blue Owl's joint venture member blocks (27 positions) and HPS's structured finance blocks
+(270), whose headings are not-industry entries of the rule. Label and member disagree on 5 tied blocks (label names it, member
+does not: Apollo 1, "Total Special Purpose Entity" over SpecializedREITsMember, 2025-09-30; member names it, label does not:
+Blue Owl 1, HPS 3, labels that name a class or affiliation total on an industry-tagged context); the label is used first.
+
+**Published positions by grade** (`q_i3_3`):
+
+| Fund | Published | checked | by label | by member_string | by member_rule | untested: names_another | several | no_industry_text | named_same, no text | not_tied only | no industry block |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 21,022 | 0 | 17,800 | 3,222 | 14 | 0 | 0 | 9 | 66 | 90 |
+| BCRED | 15,530 | 13,516 | 0 | 12,763 | 753 | 23 | 3 | 0 | 0 | 436 | 1,552 |
+| Blue Owl | 10,527 | 8,223 | 0 | 7,474 | 749 | 3 | 0 | 27 | 0 | 0 | 2,274 |
+| Apollo | 8,084 | 4,357 | 4,357 | 0 | 0 | 12 | 0 | 0 | 0 | 122 | 3,593 |
+| HPS | 8,442 | 8,158 | 1,566 | 2,790 | 3,802 | 0 | 0 | 270 | 0 | 0 | 14 |
+
+"named_same, no text": Ares's 9 rows of 2026-06-30 with no heading at the level (section 9) sit in a tied block named by its
+member but have no industry_text to grade.
+
+**Against the plan's row 4** (published positions in at least one tied industry block, `q_i3_3`): Ares 21,045 of 21,201 (plan
+21,039: I0 measured 21,045 on this branch, the +6 explained there), BCRED 13,542 of 15,530 (plan 13,542 of 15,531, one fewer
+published since), Blue Owl 8,253 of 10,527 (same), Apollo 4,369 of 8,084 (same; Apollo's 2023 to 2025 industry blocks wait for
+PR 27), HPS 8,428 of 8,442 (plan 1,680): part B gives HPS's 666 unlabelled subtotals their members and all tie. Checked is lower
+than "in a tied block" by the names_another, several_industries, no_industry_text and no-text rows above.
+
+**Findings** (`q_i3_7`; one per fund, constraint, heading rule and block member, over all quarters; 9 findings, 55 held rows):
+
+| Fund | Constraint | Member | Positions | Quarters |
+|---|---|---|---:|---|
+| Ares | names another | A365RMHoldcoLLC (company), over Technology Hardware and Equipment | 2 | 2026-06-30 |
+| Ares | names another | A760203N.B.LTD. (company), over Consumer Durables and Apparel | 4 | 2025-06-30 |
+| Ares | names another | OpalFuelsIntermediateHoldCoLLCAndOpalFuelsInc. (company), over Gas Utilities | 8 | 2025-03-31 to 2025-06-30 |
+| BCRED | several industries | MediaSector, over Aerospace & Defense and Media (label "Total First Lien Debt - non-controlled/affiliated") | 3 | 2026-06-30 |
+| BCRED | names another | AirlinesSector, over Auto Components | 2 | 2025-03-31 |
+| BCRED | names another | BroadlineRetailSector, over Building Products | 17 | 2025-12-31 |
+| BCRED | names another | ITServicesSector, over Professional Services | 4 | 2024-12-31 |
+| Blue Owl | names another | us-gaap:RetailSector (rule: Specialty retail), over Telecommunications | 3 | 2026-03-31 to 2026-09-30 |
+| Apollo | names another | NARS (company), over Transportation Infrastructure | 12 | 2025-09-30 to 2025-12-31 |
+
+These are the I0/I1 "differs" pairs that still tie. The Ares VPROP and WRE Sports members are on not-tied blocks and are not
+graded by them. Whether a finding is the filer's tagging error or this layer's block placement is not decided here.
+
+**Part B: HPS unlabelled industry subtotals.** Owner answer 3. Layout used: the existing `unlabelled_open`, `opens_at
+nearest_heading`, `level` 0, kinds `[industry]`, dated to 2025-12-31 (from 2026-03-31 HPS labels its industry totals). No new
+layout: in the fitted filings each unlabelled industry subtotal sits directly below its level-0 industry heading, so "the heading
+the tagged member names" is the nearest level-0 heading; the member's naming is then tested by the block check rather than used
+to open the block (a layout that opened at the heading the member names would make the name test agree by construction). Ares,
+BCRED and Blue Owl use the same layout. Written from two filings, `0001628280-26-020206` (2025-12-31) and `0001838126-25-000073`
+(2025-09-30), the latest of each heading-rule era with unlabelled subtotals; both moved from holdout to fitted in
+`scripts/totals/holdout_2026-11-30.csv` in the same commit. The 10 older HPS filings stay holdout. The rule was not edited after
+the holdout was read.
+
+| Filings | Unlabelled industry blocks (`q_i3_1`) | Tie | named_same (`q_i3_9`) | no_industry_text | names another |
+|---|---:|---:|---:|---:|---:|
+| Fitted (2) | 155 | 155 | 153 | 2 | 0 |
+| Holdout (10) | 545 | 545 | 535 | 10 | 0 |
+
+The 700 blocks are the 666 that had no membership plus 34 that the general member_match step had opened and tied; the rule now
+opens all of them (it comes before the general step). Holdout tie rate 545 of 545: unseen evidence for this rule only. HPS
+ceilings (`q_i3_6`): `block_no_membership_max` 677 -> 11 (the 11 affiliation totals stay), `block_layout_findings_max` 3 -> 1;
+`block_not_tied_max` unchanged (HPS has no not-tied block). The other four funds' no_membership, not_tied and layout finding counts
+(`q_i3_6`) equal their ceilings, unchanged.
+
+**Part C: industry_member rule dates** (`q_i3_4`). Each rule's `valid_to` is now the last quarter its (member, industry) pair was
+seen on an industry block of the fund (member filed, a published position under the block printed under the rule's industry),
+or open where that quarter is the fund's latest filing. 39 of 58 rules changed (all were open; 12 open rules stay open, the 7
+closed ones already ended at their last quarter). Examples: HPS `us-gaap:EnergySectorMember` to Electricity now ends 2023-09-30;
+Blue Owl's four `us-gaap-supplement:*` rules end 2023-03-31; the three Ares renamed members end 2024-12-31, 2024-12-31 and
+2025-12-31. The dead-rule test `industry_member_rule_dead` now checks the pair: 0 rows. Grades did not move with the dates (the
+changes only close quarters where the pair was not seen).
+
+**Owner sheet** `docs/i3_industry_members.csv` (58 rows, `i3_export_sheet.py` from `q_i3_5`): per rule, fund, member, target,
+dates, blocks it names, of which tied, positions checked through it, and `owner_question`, computed as string tests:
+`member_word_not_in_target` (22 rules, among them HPS Energy over Electricity and the three Ares renamed members),
+`member_word_in_other_industry` (6: HPS Insurance (two members) over Life Insurance while Non-life Insurance is printed, Blue Owl Automotive,
+BCRED Consumer, HPS Construction (two members)), `member_over_several_industries` (2: Blue Owl Automotive over Automotive and Automotive services,
+3 quarters; Blue Owl Retail over Specialty retail and Telecommunications, 3 quarters); 29 of 58 rules carry a reason (`q_i3_10`). Positions checked only through a rule with
+an owner question (`q_i3_8`): Ares 390, BCRED 599, Blue Owl 495, HPS 1,141; through a rule without one: Ares 2,832, BCRED 154,
+Blue Owl 254, HPS 2,661. `checked_by` and `checked_member_rule_id` on the read let a mart separate them.
+
+**Tests.** Unit tests `int_industry_block_cases` (named by label, member string, member rule; tied and named another; not tied;
+two industries; no industry text; no name; FALSE POSITIVES: a member rule outside its dates is not a match, a member on a class
+axis is not the industry member, a tied issuer block has no row), `int_industry_read_grade_cases` (checked; names another,
+several, not tied untested; nested blocks: one naming another keeps the row untested; evidence then innermost decide; a not-tied
+outer block neither checks nor blocks), `int_industry_held_block_cases`, `int_industry_finding_cases` (first with rows: two
+constraints in one fund, one finding over two filings, the null valid_from key). Task I2's `int_industry_read_cases` now runs on
+`int_industry_read_ungraded`, unchanged. Data tests: `block_id` unique, accepted values of the new columns, the pair-based dead
+test.
+
+What this cannot show: offsetting errors inside one industry (a row missing and another wrongly added with equal value still
+tie); a correct set of rows under a misnamed heading where the member is also misnamed (label, member and heading would agree);
+a member worth 0 (it changes no sum); a block that ties by offsetting errors. A tie is consistency with the filer's own subtotal,
+not correctness, and the name test is a string test, not a reading of meaning. No page was read by a person.

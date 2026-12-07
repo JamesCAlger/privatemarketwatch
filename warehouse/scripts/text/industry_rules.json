@@ -20,7 +20,7 @@
       "note": "Older industry name kept on the member after the 2024-12-31 rename; names its own equal heading before (q_i1_2)."
     },
     "valid_from": "2024-12-31",
-    "valid_to": ""
+    "valid_to": "2024-12-31"
   },
   {
     "cik": "0001287750",
@@ -32,7 +32,7 @@
       "note": "Older industry name (Power Generation) kept on the member after the 2024-12-31 rename (q_i1_2)."
     },
     "valid_from": "2024-12-31",
-    "valid_to": ""
+    "valid_to": "2024-12-31"
   },
   {
     "cik": "0001287750",
@@ -44,7 +44,7 @@
       "note": "Older industry name (Retailing and Distribution) kept on the member after the 2024-12-31 rename (q_i1_2)."
     },
     "valid_from": "2025-03-31",
-    "valid_to": ""
+    "valid_to": "2025-12-31"
   },
   {
     "cik": "0001287750",
@@ -56,7 +56,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2022-09-30",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001287750",
@@ -163,7 +163,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2022-09-30",
-    "valid_to": ""
+    "valid_to": "2022-09-30"
   },
   {
     "cik": "0001803498",
@@ -175,7 +175,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2022-09-30",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001803498",
@@ -187,7 +187,7 @@
       "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
     },
     "valid_from": "2022-09-30",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001803498",
@@ -199,7 +199,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2022-09-30",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001803498",
@@ -259,7 +259,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001803498",
@@ -367,7 +367,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001812554",
@@ -379,7 +379,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001812554",
@@ -391,7 +391,7 @@
       "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001812554",
@@ -403,7 +403,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001812554",
@@ -540,7 +540,7 @@
       "note": "Fund member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-12-31",
-    "valid_to": ""
+    "valid_to": "2025-03-31"
   },
   {
     "cik": "0001838126",
@@ -552,7 +552,7 @@
       "note": "Fund member; singular and plural break the string test (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -564,7 +564,7 @@
       "note": "Fund member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2023-06-30"
   },
   {
     "cik": "0001838126",
@@ -576,7 +576,7 @@
       "note": "Fund member; singular and plural break the string test (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -588,7 +588,7 @@
       "note": "Fund member; singular and plural break the string test (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -600,7 +600,7 @@
       "note": "Fund member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -612,7 +612,7 @@
       "note": "Fund member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2024-12-31"
   },
   {
     "cik": "0001838126",
@@ -624,7 +624,7 @@
       "note": "Fund member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -636,7 +636,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -648,7 +648,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -660,7 +660,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -672,7 +672,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -684,7 +684,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -696,7 +696,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -708,7 +708,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -720,7 +720,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -732,7 +732,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2023-03-31"
   },
   {
     "cik": "0001838126",
@@ -768,7 +768,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -804,7 +804,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -816,7 +816,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -828,7 +828,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2023-09-30"
   },
   {
     "cik": "0001838126",
@@ -852,7 +852,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -864,7 +864,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -888,7 +888,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-03-31",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -900,7 +900,7 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   },
   {
     "cik": "0001838126",
@@ -912,6 +912,6 @@
       "note": "Generic sector member over the fund's word (q_i1_2)."
     },
     "valid_from": "2023-06-30",
-    "valid_to": ""
+    "valid_to": "2025-09-30"
   }
 ]

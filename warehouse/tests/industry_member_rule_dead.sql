@@ -1,13 +1,14 @@
--- Text slice I task I1: every industry_member rule's member is filed on the total context of at least one industry block
--- (int_block_check innermost_kind industry) of its fund in the rule's dates. A dead rule is a member with a typo or a member
--- the fund no longer files. It does not check the heading above the block: that is the industry block check (task I3).
--- Ceiling 0, error.
-select r.rule_id, r.cik, r.member, r.valid_from, r.valid_to
+-- Text slice I task I1: an industry_member rule is dead when its fund files it on no industry block in the rule's dates.
+-- Task I3 (2026-12-07, I1 review): the test checks the (member, industry) PAIR, not the member alone: the rule is alive only where
+-- an industry block of its fund in the rule's dates (int_industry_block) carries the member AND holds a published position whose
+-- industry_text has the rule's industry_key as its page key (industry_keys). A rule whose member is filed but always over
+-- another heading in its dates is dead too. It does not check that the dates end where the pair was last seen
+-- (scripts/text/q_i3_4_member_rule_dates.sql measures that). Ceiling 0, error.
+select r.rule_id, r.cik, r.member, r.industry_key, r.valid_from, r.valid_to
 from {{ ref('int_industry_member_rule') }} r
 where not exists (
     select 1
-    from {{ ref('int_block_check') }} b
-    join {{ ref('stg_filed_context_member') }} m on m.accession = b.accession and m.context_id = b.context_id
-    where b.innermost_kind = 'industry' and b.cik = r.cik and m.member = r.member
+    from {{ ref('int_industry_block') }} b
+    where b.cik = r.cik and b.member = r.member and list_contains(b.industry_keys, r.industry_key)
       and {{ industry_rule_in_force('r', 'b.report_date') }}
 )

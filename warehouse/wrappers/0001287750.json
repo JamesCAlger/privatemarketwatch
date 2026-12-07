@@ -931,6 +931,7 @@
         "note": "Older industry name kept on the member after the 2024-12-31 rename; names its own equal heading before (q_i1_2)."
       },
       "valid_from": "2024-12-31",
+      "valid_to": "2024-12-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -943,6 +944,7 @@
         "note": "Older industry name (Power Generation) kept on the member after the 2024-12-31 rename (q_i1_2)."
       },
       "valid_from": "2024-12-31",
+      "valid_to": "2024-12-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -955,6 +957,7 @@
         "note": "Older industry name (Retailing and Distribution) kept on the member after the 2024-12-31 rename (q_i1_2)."
       },
       "valid_from": "2025-03-31",
+      "valid_to": "2025-12-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
@@ -967,6 +970,7 @@
         "note": "Generic sector member over the fund's word (q_i1_2)."
       },
       "valid_from": "2022-09-30",
+      "valid_to": "2023-03-31",
       "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
