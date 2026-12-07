@@ -619,6 +619,24 @@ published since), Blue Owl 8,253 of 10,527 (same), Apollo 4,369 of 8,084 (same; 
 PR 27), HPS 8,428 of 8,442 (plan 1,680): part B gives HPS's 666 unlabelled subtotals their members and all tie. Checked is lower
 than "in a tied block" by the names_another, several_industries, no_industry_text and no-text rows above.
 
+**How independent the name test is, per route** (fix round 1, review of 2026-12-07; `q_i3_11_checked_by_route.sql`):
+- `label`: every label-named block on the five funds is opened by `general:label_match` (Apollo 328, HPS 181 blocks), which
+  opens the block at the heading whose key equals the label key. The label agrees with the heading by construction.
+- `member_rule`: the I1 `industry_member` rules were written by pairing each tagged member with the nearest heading of the fund's
+  industry level above the total row (`q_i1_2_member_heading_pairs.sql`), across all filings, HPS's holdout filings included.
+  That is the heading the blocks open at, so the rule agrees with the heading by construction.
+- `member_string`: the only route where the name tests the heading read (a member string the filer tagged against a heading it
+  printed, neither derived from the other here).
+On the label and member_rule routes `checked` rests on the tie alone.
+
+| Fund | checked by label | by member_rule | by member_string | Name independent of the heading read |
+|---|---:|---:|---:|---|
+| Ares | 0 | 3,222 | 17,800 | member_string only |
+| BCRED | 0 | 753 | 12,763 | member_string only |
+| Blue Owl | 0 | 749 | 7,474 | member_string only |
+| Apollo | 4,357 | 0 | 0 | member_string only (none here) |
+| HPS | 1,566 | 3,802 | 2,790 | member_string only |
+
 **Findings** (`q_i3_7`; one per fund, constraint, heading rule and block member, over all quarters; 9 findings, 55 held rows):
 
 | Fund | Constraint | Member | Positions | Quarters |
@@ -639,17 +657,21 @@ graded by them. Whether a finding is the filer's tagging error or this layer's b
 **Part B: HPS unlabelled industry subtotals.** Owner answer 3. Layout used: the existing `unlabelled_open`, `opens_at
 nearest_heading`, `level` 0, kinds `[industry]`, dated to 2025-12-31 (from 2026-03-31 HPS labels its industry totals). No new
 layout: in the fitted filings each unlabelled industry subtotal sits directly below its level-0 industry heading, so "the heading
-the tagged member names" is the nearest level-0 heading; the member's naming is then tested by the block check rather than used
-to open the block (a layout that opened at the heading the member names would make the name test agree by construction). Ares,
-BCRED and Blue Owl use the same layout. Written from two filings, `0001628280-26-020206` (2025-12-31) and `0001838126-25-000073`
+the tagged member names" is the nearest level-0 heading. Ares, BCRED and Blue Owl use the same layout. The member is not used to
+open the block, but that does not make the name test independent on every block: where named_by is member_rule, the rule was
+written from the same nearest heading (route list above), so only the member_string blocks test the name. Written from two filings, `0001628280-26-020206` (2025-12-31) and `0001838126-25-000073`
 (2025-09-30), the latest of each heading-rule era with unlabelled subtotals; both moved from holdout to fitted in
 `scripts/totals/holdout_2026-11-30.csv` in the same commit. The 10 older HPS filings stay holdout. The rule was not edited after
 the holdout was read.
 
-| Filings | Unlabelled industry blocks (`q_i3_1`) | Tie | named_same (`q_i3_9`) | no_industry_text | names another |
-|---|---:|---:|---:|---:|---:|
-| Fitted (2) | 155 | 155 | 153 | 2 | 0 |
-| Holdout (10) | 545 | 545 | 535 | 10 | 0 |
+| Filings | Unlabelled industry blocks (`q_i3_1`) | Tie | named_same (`q_i3_9`) | of which member_string (`q_i3_11`) | of which member_rule | no_industry_text | names another |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fitted (2) | 155 | 155 | 153 | 123 | 30 | 2 | 0 |
+| Holdout (10) | 545 | 545 | 535 | 243 | 292 (not unseen evidence) | 10 | 0 |
+
+The tie is the unseen evidence: 545 of 545 holdout blocks. The holdout named_same count is unseen evidence for the 243
+member_string blocks only; the 292 member_rule blocks agree by construction, because the I1 rules were written from these
+filings' headings.
 
 The 700 blocks are the 666 that had no membership plus 34 that the general member_match step had opened and tied; the rule now
 opens all of them (it comes before the general step). Holdout tie rate 545 of 545: unseen evidence for this rule only. HPS

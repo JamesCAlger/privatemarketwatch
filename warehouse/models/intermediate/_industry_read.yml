@@ -56,7 +56,7 @@ models:
         description: int_block_check's block_id (stable across a re-filed quarter).
         data_tests: [unique, not_null]
       - name: block_status
-        description: int_block_check status (ties, not_tied, partial, empty, no_membership).
+        description: int_block_check status (ties, not_tied, partial, empty, no_membership, line_item).
         data_tests: [not_null]
       - name: member
         description: The block context's member on an industry axis (seed aggregate_axis kind industry), as filed. Null where the context has none.
@@ -69,7 +69,8 @@ models:
       - name: industry_text
         description: The block's one industry (where industries is 1).
       - name: named_by
-        description: label (the printed total label names the industry; label key and industry reduced by the same string test, macro industry_heading_name_key), member_string (macro industry_member_name_key equals it), member_rule (an industry_member rule in force maps the member to its page key). Null where none does or the block has not one industry.
+        description: >
+          label (the printed total label names the industry; label key and industry reduced by the same string test, macro industry_heading_name_key), member_string (macro industry_member_name_key equals it), member_rule (an industry_member rule in force maps the member to its page key). Null where none does or the block has not one industry. Only member_string tests the name against the heading read: label blocks are opened by general:label_match at the heading equal to the label, and the member rules were written from the nearest heading above the total (q_i1_2), so those two agree with the heading by construction.
         data_tests:
           - accepted_values:
               arguments:
@@ -134,7 +135,8 @@ models:
           position: any tied block that names another industry or holds several industries keeps it untested; otherwise the
           deciding block is, among its named_same blocks, the one with the strongest evidence (label, then member_string, then
           member_rule), then the innermost (fewest published positions), then the lowest total row, then block_id. A block that
-          does not tie neither checks nor blocks.
+          does not tie neither checks nor blocks. Only checked_by member_string tests the name independently of the heading read; on
+          label and member_rule rows checked rests on the tie alone (the name agrees with the heading by construction).
         data_tests:
           - not_null
           - accepted_values:
@@ -151,7 +153,8 @@ models:
               arguments:
                 values: ['names_another', 'several_industries', 'named_same', 'no_name', 'no_industry_text', 'not_tied', 'no_industry_block']
       - name: checked_by
-        description: For checked rows, the deciding block's named_by (label, member_string, member_rule); null otherwise. Rows checked by member_rule rest on an industry_member rule (checked_member_rule_id); docs/i3_industry_members.csv marks the rules with an owner_question.
+        description: >
+          For checked rows, the deciding block's named_by (label, member_string, member_rule); null otherwise. Rows checked by member_rule rest on an industry_member rule (checked_member_rule_id); docs/i3_industry_members.csv marks the rules with an owner_question. Only member_string is a name test independent of the heading read; label and member_rule agree with the heading by construction, so those rows rest on the tie alone.
         data_tests:
           - accepted_values:
               arguments:
