@@ -25,13 +25,24 @@
 --
 -- Production's GICS path (column production_gics_path), as far as the build's data shows (baseline section 7, scripts/text/q_i0_21): the
 -- label cache is not read by any model, so the label path is inferred, never reproduced. Over the fund's production rows (all quarters,
--- not underlying_schedule) with an industry text and a sub-industry, per text (trimmed, exact): the number of sub-industries and of issuers.
---   none     production holds no sub-industry on the row.
---   label    the row's text carries ONE sub-industry across two or more issuers in the fund (the label path sets one value per text;
---            production runs it after the company path, so it wins).
---   company  else, where production's sub-industry equals the company path's (int_industry_company_gics, exact key: reproduced), or the
---            row has no industry text, or its text carries more than one sub-industry in the fund (inferred).
---   cannot_tell  anything else (a text with one issuer and a sub-industry the warehouse's company key does not give).
+-- not underlying_schedule) with an industry text and a sub-industry, per text (trimmed, exact): the number of sub-industries and of issuers
+-- (issuer_name as production holds it: numbered names such as "X 1" and "X 2" count as separate issuers). The first signal that holds sets
+-- the path; production_gics_path_basis names the signal (fix round 1):
+--   none     (basis no_sub_industry) production holds no sub-industry on the row.
+--   label    (basis two_issuers) the row's text carries ONE sub-industry across two or more issuers in the fund: the label path sets one
+--            value per text and production runs it after the company path, so it wins.
+--   company  (basis several_sub_industries) the row's text carries more than one sub-industry in the fund: the label path, which gives every
+--            row of a text one value, did not set this text.
+--   company  (basis no_text) production holds no industry text, so its label path had nothing to map.
+--   label    (basis gics_name) production's text has the key (page_heading_key) of production's own sub-industry, a GICS name of the seed:
+--            production's label path maps an exact GICS name (baseline section 7).
+--   label    (basis exact_draft_rule) the position's industry_filled has the key of production's text and maps through an industry_gics rule
+--            drafted from the EXACT text (draft_source not ending _casefold) to production's sub-industry where the rule holds one, else to
+--            production's sector and industry group. The rule was copied from production's label cache, so this signal is itself by
+--            construction: it shows which path is consistent with the data, not which path production ran. A case-folded draft is never a
+--            label signal (production's label path does not look the printed text up case-folded).
+--   company  (basis company_value) production's sub-industry equals the company path's (int_industry_company_gics, exact key: reproduced).
+--   cannot_tell  (basis none_holds) anything else.
 --
 -- cause: set on every differ, only_here and only_production row by TESTS on columns of the row (never a list of ids, no fund, no word test
 -- on a text), and production_no_row on every not_compared row. Closed list, in this order; the first test that holds gives the cause;
@@ -61,13 +72,15 @@
 --                             text that differs from this layer's; on company_sector: production's label path overrode the company).
 --   company_cache_other       company_sector: company_status not_gics (the company cache holds the warehouse's key with a value that is
 --                             not a GICS sub-industry, such as Other).
---   production_company_path   text GICS fields and company_sector: production_gics_path company (production took the sector from the
---                             company; on company_sector: a company value the warehouse's exact key does not reach, or reaches with
---                             another value).
+--   production_company_path   text GICS fields: production_gics_path company (production took the sector from the company, not the text).
+--                             company_sector: production_gics_path company with basis company_value or no_text (reproduced, or production
+--                             has no text, so only its company path can have set the sector).
+--   production_company_value_not_reproduced  company_sector: production_gics_path company and the warehouse's exact-key lookup of
+--                             production's company cache is a hit with another value or has no entry (cause_detail hit_other_value or
+--                             no_cache_entry): production's company value is not the one the warehouse reaches. Where a fund's production wrapper
+--                             carries gics_industry_carry_back, its carry-back of later industries cannot be told from the company path.
 --   not_yet_explained         anything else. Ceiling per fund, field and cause (dbt_project.yml var cmp_industry_max); every row listed
---                             in docs/i7_not_yet_explained.csv. On the build of 2026-12-07 every such row has production_gics_path
---                             cannot_tell: a production text with one issuer in the fund, so neither inferred path holds, and the
---                             warehouse's company key does not give production's sub-industry.
+--                             in docs/i7_not_yet_explained.csv.
 -- Null cause on agree and both_empty rows. Production is the comparison side only: nothing outside the comparison reads this model
 -- (pytests/test_cmp_industry.py), and no value of production feeds anything else. Agreement with production is consistency, not
 -- correctness; where the draft rule was copied from production's label cache (draft_source not _casefold), agreement on a text GICS field
@@ -163,11 +176,21 @@ with base as (
         , co.company_gics_sub_industry
         , case
             when p.accession is null then null
-            when p.gics_sub_industry is null then 'none'
-            when pt.text_sub_industries = 1 and pt.text_issuers >= 2 then 'label'
-            when p.gics_sub_industry = co.company_gics_sub_industry or p.industry is null or pt.text_sub_industries > 1 then 'company'
-            else 'cannot_tell'
-          end as production_gics_path
+            when p.gics_sub_industry is null then 'no_sub_industry'
+            when pt.text_sub_industries = 1 and pt.text_issuers >= 2 then 'two_issuers'
+            when pt.text_sub_industries > 1 then 'several_sub_industries'
+            when p.industry is null then 'no_text'
+            when {{ page_heading_key('p.industry') }} = {{ page_heading_key('p.gics_sub_industry') }} and ph.sub_industry is not null
+              then 'gics_name'
+            when g.gics_status = 'mapped' and g.draft_source not like '%\_casefold' escape '\'
+                 and {{ page_heading_key('b.industry_filled') }} = {{ page_heading_key('p.industry') }}
+                 and ((g.text_gics_sub_industry is not null and g.text_gics_sub_industry = p.gics_sub_industry)
+                      or (g.text_gics_sub_industry is null and g.text_gics_sector = p.gics_sector
+                          and g.text_gics_industry_group = ph.industry_group))
+              then 'exact_draft_rule'
+            when p.gics_sub_industry = co.company_gics_sub_industry then 'company_value'
+            else 'none_holds'
+          end as production_gics_path_basis
         , p.industry is not null
           and not exists (select 1 from fund_industry f where f.cik = b.cik and f.industry_key = {{ page_heading_key('p.industry') }})
             as production_value_not_a_fund_industry
@@ -184,6 +207,12 @@ with base as (
 , rows_ as (
     select
         j.*
+        , case
+            when j.production_gics_path_basis = 'no_sub_industry' then 'none'
+            when j.production_gics_path_basis in ('two_issuers', 'gics_name', 'exact_draft_rule') then 'label'
+            when j.production_gics_path_basis in ('several_sub_industries', 'no_text', 'company_value') then 'company'
+            when j.production_gics_path_basis = 'none_holds' then 'cannot_tell'
+          end as production_gics_path
         , f.field
         , f.field in ('industry_text', 'industry_filled') as is_text_field
         , f.field in ('sector', 'industry_group', 'sub_industry') as is_text_gics_field
@@ -246,7 +275,12 @@ with base as (
                    and draft_source like '%\_casefold' escape '\', false) as t_draft_from_casefold
         , coalesce((is_text_gics_field or field = 'company_sector') and production_gics_path = 'label', false) as t_production_label_path
         , coalesce(field = 'company_sector' and company_status = 'not_gics', false) as t_company_cache_other
-        , coalesce((is_text_gics_field or field = 'company_sector') and production_gics_path = 'company', false) as t_production_company_path
+        , coalesce(production_gics_path = 'company'
+                   and (is_text_gics_field
+                        or (field = 'company_sector' and production_gics_path_basis in ('company_value', 'no_text'))), false)
+            as t_production_company_path
+        , coalesce(field = 'company_sector' and production_gics_path = 'company' and company_status in ('hit', 'no_cache_entry'), false)
+            as t_company_value_not_reproduced
     from parts p
 )
 
@@ -269,6 +303,7 @@ with base as (
             when t_production_label_path then 'production_label_path'
             when t_company_cache_other then 'company_cache_other'
             when t_production_company_path then 'production_company_path'
+            when t_company_value_not_reproduced then 'production_company_value_not_reproduced'
             else 'not_yet_explained'
           end as cause
         , case when status in ('differ', 'only_here', 'only_production') then array_to_string(list_filter([
@@ -285,8 +320,18 @@ with base as (
             , case when t_production_label_path then 'production_label_path' end
             , case when t_company_cache_other then 'company_cache_other' end
             , case when t_production_company_path then 'production_company_path' end
+            , case when t_company_value_not_reproduced then 'production_company_value_not_reproduced' end
           ], x -> x is not null), ',') end as tests_matched
     from tests t
+)
+
+, detailed as (
+    select
+        c.*
+        , case when cause = 'production_company_value_not_reproduced' then
+            case company_status when 'hit' then 'hit_other_value' else 'no_cache_entry' end
+          end as cause_detail
+    from caused c
 )
 
 select
@@ -299,6 +344,7 @@ select
     , value_production
     , status
     , cause
+    , cause_detail
     , tests_matched
     , not_compared
     , key_here
@@ -316,7 +362,8 @@ select
     , production_industry
     , production_sub_industry
     , production_gics_path
+    , production_gics_path_basis
     , production_text_sub_industries
     , production_text_issuers
     , production_value_not_a_fund_industry
-from caused
+from detailed

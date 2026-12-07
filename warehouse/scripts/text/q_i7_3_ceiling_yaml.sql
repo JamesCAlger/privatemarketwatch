@@ -4,7 +4,7 @@ with keys(key) as (
     values ('continued_suffix'), ('correction'), ('non_industry_section'), ('production_value_not_a_fund_industry'),
            ('this_layer_no_heading'), ('production_no_industry'), ('this_layer_unmapped'), ('rule_names_no_sub_industry'),
            ('production_no_sector'), ('draft_from_casefold_cache_row'), ('production_label_path'), ('company_cache_other'),
-           ('production_company_path'), ('not_yet_explained'), ('production_no_row')
+           ('production_company_path'), ('production_company_value_not_reproduced'), ('not_yet_explained'), ('production_no_row')
 ), fields(field, ord) as (
     values ('industry_text', 1), ('industry_filled', 2), ('sector', 3), ('industry_group', 4), ('sub_industry', 5), ('company_sector', 6)
 ), grid as (

@@ -2,7 +2,8 @@
 -- holds and nothing else; a cause from the closed list exactly on the differ, only_here, only_production and not_compared rows and on no
 -- other; production_no_row exactly on the not_compared rows, and not_compared (the reason) exactly there; any other cause is one of the
 -- tests that hold (tests_matched) and not_yet_explained only where none holds; this layer's text values are int_industry_corrected's;
--- an agree row has the same value on both sides. Ceiling 0 (error).
+-- an agree row has the same value on both sides; cause_detail exactly on production_company_value_not_reproduced rows and equal to the
+-- company lookup outcome (fix round 1). Ceiling 0 (error).
 select accession, context_id, field, 'duplicate key' as problem
 from {{ ref('cmp_industry') }}
 group by 1, 2, 3
@@ -43,3 +44,9 @@ union all
 select accession, context_id, field, 'agree row with different values'
 from {{ ref('cmp_industry') }}
 where status = 'agree' and value_here is distinct from value_production
+union all
+select accession, context_id, field, 'cause_detail not exactly on production_company_value_not_reproduced, or not the lookup outcome'
+from {{ ref('cmp_industry') }}
+where coalesce(cause = 'production_company_value_not_reproduced', false) is distinct from (cause_detail is not null)
+   or (cause_detail = 'hit_other_value' and company_status <> 'hit')
+   or (cause_detail = 'no_cache_entry' and company_status <> 'no_cache_entry')

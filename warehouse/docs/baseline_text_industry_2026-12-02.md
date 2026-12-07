@@ -1247,8 +1247,10 @@ them; only the page can. Whether "Structured Finance" is an industry is the owne
 
 ## 15. I7 against production
 
-Task I7 (2026-12-07). Measured on `target/warehouse.duckdb` after the full build `logs/slice_i_I7_build.log` (`PASS=2087 WARN=147
-ERROR=0 TOTAL=2234`; the 147 warnings are the same tests as on the I6 build, none from `cmp_industry`). Queries `scripts/text/q_i7_*.sql`.
+Task I7 (2026-12-07), with fix round 1 the same day. Measured on `target/warehouse.duckdb` after the full build of fix round 1
+(`logs/dbt.log`: `Done. PASS=2103 WARN=147 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250`; no warning from `cmp_industry`). Queries
+`scripts/text/q_i7_*.sql`. The first build (`logs/slice_i_I7_build.log`, `PASS=2087 WARN=147 ERROR=0 TOTAL=2234`) gave the same counts
+on every field except company_sector, whose changes are listed under "Fix round 1" below.
 
 **Model.** `cmp_industry`: one row per published position (`int_industry_corrected`, all quarters) and field, six fields:
 `industry_text` and `industry_filled` against production's `extracted_industry`; `sector`, `industry_group`, `sub_industry` (the text
@@ -1260,11 +1262,29 @@ Text fields are compared raw (agree = same characters) and by the read's key (`p
 "(continued)" only is a difference with cause `continued_suffix`, never an agreement by accident. Nothing outside the comparison reads
 the model (pytest); not built in the CI fixture (it reads production), its unit test runs there.
 
-**production_gics_path.** No model reads production's label cache, so production's path is inferred from production's own rows, as
-`q_i0_21` does without the cache: `label` where the row's text carries one sub-industry across two or more issuers in the fund;
-`company` where production's sub-industry equals the warehouse's company-cache value, or the row has no text, or the text carries more
-than one sub-industry; `none` where production has no sub-industry; else `cannot_tell`. Inferred, not reproduced. The HPS carry-back
-(section 4) cannot be told from the company path; both show as `company`.
+**production_gics_path.** No model reads production's label cache, so production's path is inferred from production's rows and the
+warehouse's own columns. Column `production_gics_path_basis` names the signal; the first that holds sets the path:
+
+| Order | Basis | Path | Signal |
+|---:|---|---|---|
+| 1 | no_sub_industry | none | production holds no sub-industry |
+| 2 | two_issuers | label | the text carries one sub-industry across two or more issuers in the fund (the label path gives one value per text) |
+| 3 | several_sub_industries | company | the text carries more than one sub-industry in the fund (so the label path did not set it) |
+| 4 | no_text | company | production holds no industry text |
+| 5 | gics_name | label | production's text has the key of production's own sub-industry, a GICS name (production's label path maps exact GICS names, section 7) |
+| 6 | exact_draft_rule | label | the position's industry_filled has production's text key and maps through a rule drafted from the exact text (not `_casefold`) to production's sub-industry, or, where the rule holds none, to production's sector and industry group |
+| 7 | company_value | company | production's sub-industry equals the warehouse's company-cache value (reproduced) |
+| 8 | none_holds | cannot_tell | anything else |
+
+Signals 5 and 6 are fix round 1; they need no second issuer. Signal 6 is itself by construction: the rule was copied from production's
+label cache, so it shows which path is consistent with the data, not which path production ran. A case-folded draft is never a label
+signal (production's label path does not look the printed text up case-folded). The issuer count uses production's issuer_name as
+stored: HPS's numbered names ("X 1", "X 2") count as separate issuers. Inferred, not reproduced. The HPS carry-back (section 4) cannot
+be told from the company path; both show as `company`.
+
+Bases over compared positions (`q_i7_13`): two_issuers Ares 18,512, BCRED 15,291, Blue Owl 7,376, Apollo 7,211, HPS 2,521;
+several_sub_industries 125, 26, 304, 5, 5,361; no_text 2, 22, 1,736, 0, 9; gics_name 0, 20, 0, 40, 23; exact_draft_rule 0, 19, 0, 5, 35;
+company_value 4, 0, 17, 9, 0; none_holds 0, 37, 1, 0, 66; no_sub_industry 1,136, 84, 285, 28, 427.
 
 **Causes, in order** (first test that holds; `tests_matched` lists every test that holds):
 
@@ -1282,14 +1302,34 @@ than one sub-industry; `none` where production has no sub-industry; else `cannot
 | 10 | draft_from_casefold_cache_row | text GICS | label path, same text key on both sides, the rule's draft_source ends `_casefold` |
 | 11 | production_label_path | text GICS, company | production_gics_path label |
 | 12 | company_cache_other | company | company_status not_gics (the cache holds Other) |
-| 13 | production_company_path | text GICS, company | production_gics_path company |
-| 14 | not_yet_explained | all | anything else |
+| 13 | production_company_path | text GICS; company | text GICS: production_gics_path company. company_sector: path company with basis company_value or no_text (reproduced, or production has no text) |
+| 14 | production_company_value_not_reproduced | company | path company and the warehouse's lookup of production's company cache is a hit with another value or has no entry (cause_detail hit_other_value, no_cache_entry) |
+| 15 | not_yet_explained | all | anything else |
 | - | production_no_row | all | every not_compared row (excluded quarter, one side only, no production row): counted, not a difference |
 
 Causes added to the plan's list, each because the data shows a class the list does not cover: `production_value_not_a_fund_industry`
 (Apollo's 10 cash rows where production's industry is a company-group name), `this_layer_no_heading` (the Ares 10 of section 9),
 `production_no_industry` (BCRED 98 at 2024-12-31 and Ares 8 where production has a row but no industry), `rule_names_no_sub_industry`
-(191 of 266 rules hold no sub-industry, section 12), `production_no_sector`, `draft_from_casefold_cache_row`, `company_cache_other`.
+(191 of 266 rules hold no sub-industry, section 12), `production_no_sector`, `draft_from_casefold_cache_row`, `company_cache_other`,
+`production_company_value_not_reproduced` (fix round 1).
+
+**Overlaps of non_industry_section** (`q_i7_11`): on the text GICS fields non_industry_section is assigned although a production-path
+cause also holds on these rows (tests_matched):
+
+| Fund | Field | non_industry_section | also production_label_path | also production_company_path |
+|---|---|---:|---:|---:|
+| BCRED | sector | 164 | 164 | 0 |
+| BCRED | industry_group | 164 | 164 | 0 |
+| BCRED | sub_industry | 164 | 164 | 0 |
+| Blue Owl | sector | 796 | 0 | 599 |
+| Blue Owl | industry_group | 963 | 0 | 766 |
+| Blue Owl | sub_industry | 1,707 | 0 | 1,694 |
+| HPS | sector | 128 | 6 | 122 |
+| HPS | industry_group | 128 | 6 | 122 |
+| HPS | sub_industry | 128 | 6 | 122 |
+
+The order puts the section first: these positions' text comes from the issuer's other heading (or none), not from the heading above
+them, and that is the difference the row shows first.
 
 **Per fund and field** (`q_i7_1`, positions all quarters; NYE = not_yet_explained):
 
@@ -1306,7 +1346,7 @@ Causes added to the plan's list, each because the data shows a class the list do
 | BCRED | sector | 15,530 | 15,499 | 14,969 | 163 | 82 | 283 | 2 | 31 | 0 |
 | BCRED | industry_group | 15,530 | 15,499 | 14,943 | 189 | 82 | 283 | 2 | 31 | 0 |
 | BCRED | sub_industry | 15,530 | 15,499 | 3,486 | 123 | 0 | 11,806 | 84 | 31 | 0 |
-| BCRED | company_sector | 15,530 | 15,499 | 6,809 | 3,048 | 0 | 5,558 | 84 | 31 | 8 |
+| BCRED | company_sector | 15,530 | 15,499 | 6,809 | 3,048 | 0 | 5,558 | 84 | 31 | 0 |
 | Blue Owl | industry_text | 10,527 | 9,719 | 7,739 | 0 | 0 | 17 | 1,963 | 808 | 0 |
 | Blue Owl | industry_filled | 10,527 | 9,719 | 7,739 | 17 | 1,918 | 0 | 45 | 808 | 0 |
 | Blue Owl | sector | 10,527 | 9,719 | 8,546 | 715 | 255 | 173 | 30 | 808 | 0 |
@@ -1318,13 +1358,13 @@ Causes added to the plan's list, each because the data shows a class the list do
 | Apollo | sector | 8,084 | 7,298 | 7,107 | 0 | 10 | 163 | 18 | 786 | 0 |
 | Apollo | industry_group | 8,084 | 7,298 | 7,107 | 0 | 10 | 163 | 18 | 786 | 0 |
 | Apollo | sub_industry | 8,084 | 7,298 | 1,473 | 0 | 0 | 5,797 | 28 | 786 | 0 |
-| Apollo | company_sector | 8,084 | 7,298 | 2,371 | 771 | 0 | 4,128 | 28 | 786 | 18 |
+| Apollo | company_sector | 8,084 | 7,298 | 2,371 | 771 | 0 | 4,128 | 28 | 786 | 0 |
 | HPS | industry_text | 8,442 | 8,442 | 8,161 | 0 | 0 | 272 | 9 | 0 | 0 |
 | HPS | industry_filled | 8,442 | 8,442 | 8,161 | 0 | 0 | 272 | 9 | 0 | 0 |
 | HPS | sector | 8,442 | 8,442 | 6,456 | 439 | 206 | 1,120 | 221 | 0 | 29 |
 | HPS | industry_group | 8,442 | 8,442 | 6,191 | 704 | 206 | 1,120 | 221 | 0 | 29 |
 | HPS | sub_industry | 8,442 | 8,442 | 559 | 0 | 0 | 7,456 | 427 | 0 | 0 |
-| HPS | company_sector | 8,442 | 8,442 | 3,202 | 993 | 0 | 3,820 | 427 | 0 | 90 |
+| HPS | company_sector | 8,442 | 8,442 | 3,202 | 993 | 0 | 3,820 | 427 | 0 | 55 |
 
 Not compared = production_no_row (`q_i7_9`): Ares 1,422, Blue Owl 807 and Apollo 786 are 2026-09-30, a quarter production has no rows for
 (excluded_quarter); BCRED 31 (1 to 5 a quarter) and Blue Owl 1 are published on one side only (one_side).
@@ -1347,66 +1387,132 @@ Not compared = production_no_row (`q_i7_9`): Ares 1,422, Blue Owl 807 and Apollo
 - sub_industry: rule_names_no_sub_industry Ares 16,108, BCRED 11,523, Blue Owl 6,724, Apollo 5,634, HPS 6,336; this_layer_unmapped as
   sector; non_industry_section BCRED 164, Blue Owl 1,707, HPS 128; Ares this_layer_no_heading 10. No mapped sub-industry differs from
   production's.
-- company_sector: production_label_path Ares 16,118, BCRED 8,565, Blue Owl 3,429, Apollo 4,868, HPS 1,631; production_company_path Blue
-  Owl 42, HPS 1,406; company_cache_other Ares 5, BCRED 33, Blue Owl 12, Apollo 13, HPS 1,686; production_no_sector Blue Owl 3;
-  not_yet_explained BCRED 8, Blue Owl 1, Apollo 18, HPS 90.
+- company_sector: production_label_path Ares 16,118, BCRED 8,584, Blue Owl 3,429, Apollo 4,894, HPS 1,689; production_company_path Blue
+  Owl 10 (all basis no_text); production_company_value_not_reproduced Blue Owl 32 (no_cache_entry 32), HPS 1,406 (hit_other_value 652,
+  no_cache_entry 754); company_cache_other Ares 5, BCRED 22, Blue Owl 12, Apollo 5, HPS 1,663; production_no_sector Blue Owl 3;
+  not_yet_explained Blue Owl 1, HPS 55. Of the HPS production_company_value_not_reproduced rows, 648 of the 652 hit_other_value rows and
+  728 of the 754 no_cache_entry rows are dated on or before 2025-09-30 (`q_i7_12`), the period of production's HPS carry-back
+  (`gics_industry_carry_back`, section 4): for those rows the carry-back cannot be told from the company path. All 1,406 have basis
+  several_sub_industries: production's text carries more than one sub-industry, and the warehouse's exact-key lookup does not give
+  production's value. No company_sector row is reproduced and different: "production's sub equals the company value" is agreement there.
 
-**Ten largest differing pairs per fund** (status differ, both sides hold a value; `q_i7_5` over all fields). In every fund but HPS the top pairs
-are company_sector rows under production_label_path (production's label path set the sector from the text, the company cache gives
-another): Ares Industrials/Information Technology 232, Industrials/Financials 178, Health Care/Information Technology 133; BCRED
-Industrials/Information Technology 447, Industrials/Consumer Discretionary 253, Financials/Industrials 226 (and sector
-Financials/Industrials 123, non_industry_section); Blue Owl Industrials/Financials 207, Information Technology/Industrials 190 (and sector
-Financials/Industrials 68, non_industry_section); Apollo Industrials/Information Technology 88, Financials/Industrials 77. HPS:
-industry_group Health Care Equipment & Services/Pharmaceuticals, Biotechnology & Life Sciences 76, company_sector
-Industrials/Information Technology 62, Industrials/Health Care 59, industry_group Commercial & Professional Services/Financial Services
-54, sector Industrials/Financials 54, all production_company_path except one label row. The full ten per fund are in the query output.
+**Ten largest differing pairs per fund, industry text** (`q_i7_10`; field industry_text, status differ, only_here or only_production;
+"(empty)" for a missing side; fewer than ten exist in every fund):
 
-On the text path's sector alone (`q_i7_8`, industry text with both sectors): Ares "Data Centers" Real Estate/Information Technology 4
-(case-folded draft); BCRED "Diversified Financial Services" filled onto structured finance rows, production holding the company's
-industry ("Trading Companies & Distributors" 67, "Transportation Infrastructure" 56), and "Internet & Direct Marketing Retail" 40 (label
-path); Blue Owl commitments filled from the issuer where production has no text (55, 38, 30, ...), "Leisure and entertainment" 40,
-"Infrastructure and environmental services" 27, "Advertising and media" 24 (company path); HPS "Industrial Support Services" 54,
-"Personal Goods" 49, "Software and Computer Services" 38, 25, 20, "Investment Banking and Brokerage Services" 34 (company path) and
-"Alternative Energy" Utilities/Materials 29 (not_yet_explained).
+| Fund | This layer | Production | Cause | Positions |
+|---|---|---|---|---:|
+| Ares | (empty) | Technology Hardware and Equipment | this_layer_no_heading | 9 |
+| Ares | Consumer Durables and Apparel | (empty) | production_no_industry | 2 |
+| Ares | Consumer Services | (empty) | production_no_industry | 2 |
+| Ares | Energy | (empty) | production_no_industry | 2 |
+| Ares | Household and Personal Products | (empty) | production_no_industry | 2 |
+| Ares | (empty) | Consumer Services | this_layer_no_heading | 1 |
+| BCRED | Financial Services | (empty) | production_no_industry | 98 |
+| BCRED | (empty) | Trading Companies & Distributors | non_industry_section | 67 |
+| BCRED | (empty) | Transportation Infrastructure | non_industry_section | 66 |
+| BCRED | (empty) | Specialty Retail | non_industry_section | 31 |
+| Blue Owl | (empty) | U.S. Retirement and Benefits Partners | non_industry_section | 14 |
+| Blue Owl | (empty) | STS Aviation Group | non_industry_section | 3 |
+| Apollo | (empty) | GSI | production_value_not_a_fund_industry | 4 |
+| Apollo | (empty) | Swissport | production_value_not_a_fund_industry | 3 |
+| Apollo | (empty) | GAT | production_value_not_a_fund_industry | 2 |
+| Apollo | (empty) | Alliance Ground International | production_value_not_a_fund_industry | 1 |
+| HPS | (empty) | Structured Finance | correction | 227 |
+| HPS | (empty) | Telecommunications Service Providers | non_industry_section | 37 |
+| HPS | (empty) | Software | non_industry_section | 6 |
+| HPS | (empty) | Travel and Leisure | non_industry_section | 2 |
 
-**not_yet_explained** (175 rows, every one listed in `docs/i7_not_yet_explained.csv`, query `q_i7_4`): BCRED company_sector 8, Blue
-Owl company_sector 1, Apollo company_sector 18, HPS sector 29, industry_group 29 ("Alternative Energy"), company_sector 90. All 175 have
-production_gics_path cannot_tell: production's text has one issuer in the fund, so the build's data cannot tell the label path from the
-company path, and the warehouse's exact company key does not give production's sub-industry. No cause was made for them: the data
-shows no path. Ceiling per fund and field in `cmp_industry_max`.
+No industry_text differs with both sides present. Blue Owl's two production values are company names on commitment rows.
+
+**Ten largest differing pairs per fund, sector** (`q_i7_8`; field sector, status differ, with this layer's industry_filled and
+production's text; Apollo has none):
+
+| Fund | industry_filled | Production text | This layer | Production | Cause | Positions |
+|---|---|---|---|---|---|---:|
+| Ares | Data Centers | Data Centers | Real Estate | Information Technology | draft_from_casefold_cache_row | 4 |
+| Ares | Commercial & Professional Services | Consumer Services | Industrials | Consumer Discretionary | this_layer_no_heading | 1 |
+| BCRED | Diversified Financial Services | Trading Companies & Distributors | Financials | Industrials | non_industry_section | 67 |
+| BCRED | Diversified Financial Services | Transportation Infrastructure | Financials | Industrials | non_industry_section | 56 |
+| BCRED | Internet & Direct Marketing Retail | Internet & Direct Marketing Retail | Information Technology | Consumer Discretionary | production_label_path | 40 |
+| Blue Owl | Financial services | (empty) | Financials | Industrials | non_industry_section | 55 |
+| Blue Owl | Leisure and entertainment | Leisure and entertainment | Communication Services | Consumer Discretionary | production_company_path | 40 |
+| Blue Owl | Internet software and services | (empty) | Information Technology | Industrials | non_industry_section | 38 |
+| Blue Owl | Healthcare technology | (empty) | Health Care | Industrials | non_industry_section | 30 |
+| Blue Owl | Leisure and entertainment | (empty) | Communication Services | Consumer Discretionary | non_industry_section | 30 |
+| Blue Owl | Healthcare equipment and services | (empty) | Health Care | Materials | non_industry_section | 27 |
+| Blue Owl | Infrastructure and environmental services | Infrastructure and environmental services | Industrials | Information Technology | production_company_path | 27 |
+| Blue Owl | Advertising and media | Advertising and media | Communication Services | Information Technology | production_company_path | 24 |
+| Blue Owl | Financial services | (empty) | Financials | Information Technology | non_industry_section | 22 |
+| Blue Owl | Household products | (empty) | Consumer Staples | Industrials | non_industry_section | 22 |
+| HPS | Industrial Support Services | Industrial Support Services | Industrials | Financials | production_company_path | 54 |
+| HPS | Personal Goods | Personal Goods | Consumer Staples | Consumer Discretionary | production_company_path | 49 |
+| HPS | Software and Computer Services | Software and Computer Services | Information Technology | Health Care | production_company_path | 38 |
+| HPS | Investment Banking and Brokerage Services | Investment Banking and Brokerage Services | Financials | Industrials | production_company_path | 34 |
+| HPS | Media | Media | Communication Services | Real Estate | production_company_path | 30 |
+| HPS | Alternative Energy | Alternative Energy | Utilities | Materials | not_yet_explained | 29 |
+| HPS | Pharmaceuticals and Biotechnology | Pharmaceuticals and Biotechnology | Health Care | Industrials | production_company_path | 27 |
+| HPS | Software and Computer Services | Software and Computer Services | Information Technology | Materials | production_company_path | 25 |
+| HPS | Household Goods and Home Construction | Household Goods and Home Construction | Consumer Discretionary | Industrials | production_company_path | 20 |
+| HPS | Software and Computer Services | Software and Computer Services | Information Technology | Industrials | production_company_path | 20 |
+
+Over all fields (`q_i7_5`), the largest differing pairs in every fund but HPS are company_sector rows under production_label_path
+(production's label path set the sector from the text; the company cache gives another), for example Ares Industrials/Information
+Technology 232, BCRED Industrials/Information Technology 447, Blue Owl Industrials/Financials 207, Apollo Industrials/Information
+Technology 88.
+
+**not_yet_explained** (114 rows after fix round 1, 175 before; every one listed in `docs/i7_not_yet_explained.csv`, query `q_i7_4`):
+Blue Owl company_sector 1, HPS sector 29, industry_group 29, company_sector 55. All have basis none_holds (cannot_tell). HPS sector and
+industry_group: "Alternative Energy", single-issuer text, whose exact draft maps to Utilities while production holds Materials
+(Specialty Chemicals), so no label signal holds. company_sector: HPS "Alternative Energy" 29, "Electronic and Electrical Equipment" 12
+and "Real Estate and Investment Services" 2 (case-folded drafts: not a label signal), "Household Durables" 12 (unmapped); Blue Owl
+"Investment funds & vehicles" 1 (unmapped). No cause was made for them. Ceiling per fund and field in `cmp_industry_max`.
 
 **Agreement and how it was made** (`q_i7_6`, `q_i7_7`). Every `industry_gics` rule was drafted from production's label cache (section
 12). Where the draft took the exact text (draft_source not `_casefold`), agreement with production's label path on a text GICS field
-is by construction. Sector agreement split:
+is by construction. Sector agreement split by draft and by production_gics_path:
 
 | Fund | Agree | Exact draft | of which label path | of which company path | Case-folded draft | of which label path | of which company path | Other path |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Ares | 17,307 | 10,929 | 10,927 | 2 | 6,378 | 6,378 | 0 | 0 |
-| BCRED | 14,969 | 14,932 | 14,874 | 26 | 37 | 8 | 26 | 35 |
+| BCRED | 14,969 | 14,932 | 14,910 | 22 | 37 | 11 | 26 | 0 |
 | Blue Owl | 8,546 | 3,538 | 3,180 | 358 | 5,008 | 4,063 | 945 | 0 |
-| Apollo | 7,107 | 7,093 | 7,062 | 9 | 14 | 0 | 0 | 36 |
-| HPS | 6,456 | 3,176 | 2,428 | 693 | 3,280 | 63 | 3,189 | 83 |
+| Apollo | 7,107 | 7,093 | 7,093 | 0 | 14 | 14 | 0 | 0 |
+| HPS | 6,456 | 3,176 | 2,483 | 693 | 3,280 | 66 | 3,189 | 25 |
 
-("Other path" is cannot_tell; it is counted once, not split by draft.) The exact-draft, label-path column (Ares 10,927, BCRED 14,874,
-Blue Owl 3,180, Apollo 7,062, HPS 2,428) is agreement by construction. The case-folded drafts rest on a cache row production's label path
-does not look up for the printed text; their agreement under the label path (Ares 6,378, Blue Owl 4,063) still comes from the same
-cache, so it is not independent either. Agreement where production took the company path (HPS 3,882, Blue Owl 1,303) compares the
-fund's word with production's company classifier: two readings, still not proof. company_sector agrees on Ares 2,520, BCRED 6,809, Blue
+("Other path" is cannot_tell, counted once, not split by draft.) The exact-draft, label-path column (Ares 10,927, BCRED 14,910, Blue Owl
+3,180, Apollo 7,093, HPS 2,483) is agreement by construction; part of it is label path only because of signal exact_draft_rule, which
+is the same rule agreeing, so it adds no evidence. The case-folded drafts rest on a cache row production's label path does not look up
+for the printed text; their agreement under the label path (Ares 6,378, Blue Owl 4,063) still comes from the same cache, so it is not
+independent either. Agreement where production took the company path (HPS 3,882, Blue Owl 1,303) compares the fund's word with
+production's company classifier: two readings, not proof, and not fully independent, because production's company cache itself holds
+rows drafted from a printed industry (source extracted_industry, section 13). company_sector agrees on Ares 2,520, BCRED 6,809, Blue
 Owl 5,950, Apollo 2,371, HPS 3,202 rows; of these 616, 1,529, 771, 848 and 1,105 rest on a company cache row copied from a printed
 industry (source extracted_industry), so text is compared with text there.
 
-**Tests.** Unit test `cmp_industry_causes` (20 positions, six rows each: agree; one case per cause; FALSE POSITIVES: a case-only and a
-"(continued)" difference are continued_suffix, never not_yet_explained; a correction whose value is not production's is not correction;
-production's value that is a fund industry is not production_value_not_a_fund_industry; an exact draft under the label path is not
-draft_from_casefold_cache_row; every-empty rows under a not_industry section get no cause; positions in an excluded quarter and on one side
-only are production_no_row, not differences; CAUSE ORDER: correction before non_industry_section, non_industry_section before
-production_no_industry, rule_names_no_sub_industry and production_company_path, production_value_not_a_fund_industry before
-this_layer_no_heading, rule_names_no_sub_industry before production_label_path, production_label_path before company_cache_other,
-company_cache_other before production_company_path). A planted wrong cause fails it. Data tests: `cmp_industry_key_and_cause` (one row
-per position and field, all positions, a cause exactly on difference and not_compared rows, the cause among tests_matched, values equal
-to int_industry_corrected's, agree rows equal), accepted values, `baseline_cmp_industry_above` (error) and `baseline_cmp_industry_moved`
-(warn). Pytest `pytests/test_cmp_industry.py`: nothing outside the comparison reads the model; every fund, field and cause has a recorded
-number; the not_yet_explained numbers equal the listed rows; each check with a planted violation.
+**Tests.** Unit test `cmp_industry_causes` (25 positions after fix round 1, six rows each: agree; one case per cause; FALSE POSITIVES:
+a case-only and a "(continued)" difference are continued_suffix, never not_yet_explained; a correction whose value is not production's
+is not correction; production's value that is a fund industry is not production_value_not_a_fund_industry; an exact draft under the
+label path is not draft_from_casefold_cache_row; a case-folded draft is no label signal (ec1: not_yet_explained); every-empty rows under
+a not_industry section get no cause; positions in an excluded quarter and on one side only are production_no_row, not differences;
+label path from gics_name (gn1) and from exact_draft_rule (ed1) on single-issuer texts; CAUSE ORDER: correction before
+non_industry_section, non_industry_section before production_no_industry, rule_names_no_sub_industry and production_company_path,
+production_value_not_a_fund_industry before this_layer_no_heading, rule_names_no_sub_industry before production_label_path,
+production_label_path before company_cache_other, company_cache_other before production_company_path, production_company_path (basis
+no_text) before production_company_value_not_reproduced (cn1); cp1 and cv1 give the new cause with no entry and with another value). A
+planted wrong cause fails it. Data tests: `cmp_industry_key_and_cause` (one row per position and field, all positions, a cause exactly
+on difference and not_compared rows, the cause among tests_matched, values equal to int_industry_corrected's, agree rows equal,
+cause_detail exactly on the new cause and equal to the lookup outcome), accepted values (cause, cause_detail, production_gics_path,
+production_gics_path_basis), `baseline_cmp_industry_above` (error) and `baseline_cmp_industry_moved` (warn). Pytest
+`pytests/test_cmp_industry.py`: nothing outside the comparison reads the model; every fund, field and cause has a recorded number; the
+not_yet_explained numbers equal the listed rows; each check with a planted violation.
+
+**Fix round 1** (review of 2026-12-07). Two label signals that need no second issuer (gics_name, exact_draft_rule) and column
+production_gics_path_basis; on company_sector, production_company_path kept only where reproduced or production has no text, the rest
+production_company_value_not_reproduced with cause_detail. Moves, all on company_sector (text and text GICS fields unchanged):
+not_yet_explained BCRED 8 -> 0, Apollo 18 -> 0, HPS 90 -> 55, Blue Owl 1 -> 1 (175 -> 114 over all fields); production_label_path
+BCRED 8,565 -> 8,584, Apollo 4,868 -> 4,894, HPS 1,631 -> 1,689; company_cache_other BCRED 33 -> 22, Apollo 13 -> 5, HPS 1,686 -> 1,663
+(rows now under a label signal, which comes first); production_company_path Blue Owl 42 -> 10, HPS 1,406 -> 0;
+production_company_value_not_reproduced Blue Owl 0 -> 32, HPS 0 -> 1,406. No not_yet_explained count rose.
 
 What this cannot show: correctness. Agreement with production is consistency: production's industry came from the same printed headings,
 and where a draft rule was copied from production's label cache, agreement on sector is by construction (counted above apart from the

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import yaml
 
-from test_text_models_no_production import _ancestors, _graph
+from test_text_models_no_production import _ancestors, _graph, _readers_outside_cmp
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 PROJECT = WAREHOUSE / "dbt_project.yml"
@@ -27,22 +27,18 @@ def load(path):
         return yaml.safe_load(fh)
 
 
-def readers_outside_cmp(graph, model="cmp_industry"):
-    return sorted(name for name in graph if not name.startswith("cmp_") and model in _ancestors(graph, name))
-
-
 def test_nothing_outside_the_comparison_reads_cmp_industry():
     graph = _graph()
     assert "cmp_industry" in graph
     assert "stg_holdings" in _ancestors(graph, "cmp_industry")
-    assert readers_outside_cmp(graph) == []
+    assert _readers_outside_cmp(graph, "cmp_industry") == []
 
 
 def test_the_reader_check_bites():
     # false-positive guards: a mart that gained a path to cmp_industry (directly or through a model in between) is found; a cmp_ model
     # reading it and a model with no path are not
     toy = {"mart_x": {"y"}, "y": {"cmp_industry"}, "cmp_other": {"cmp_industry"}, "int_z": {"int_industry_corrected"}, "cmp_industry": set()}
-    assert readers_outside_cmp(toy) == ["mart_x", "y"]
+    assert _readers_outside_cmp(toy, "cmp_industry") == ["mart_x", "y"]
 
 
 def closed_list(models_yml):
