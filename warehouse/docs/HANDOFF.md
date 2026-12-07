@@ -2088,3 +2088,39 @@ F, slice 6.
 ### Next
 
 The row-coverage finding (new branch, needs the owner's branch confirmation), then slice I.
+
+## 2026-12-07: Blue Owl commitments schedule on 2024-12-31 and 2025-03-31 (branch `warehouse-blue-owl-commitments`)
+
+Owner item 1 of "Open for the owner" above (1d). Owner ruling 2026-12-01: the commitment rows stay published.
+
+- Cause (measured, replaces "the swaps table splits the schedule"): the commitments schedule is a second schedule on every
+  date from 2024-12-31. The existing `other_schedule` rules name its headings as printed from 2025-06-30
+  ("<affiliation> - debt commitments"). On 2024-12-31 and 2025-03-31 the headings are "<affiliation> - delayed draw debt
+  commitments" and "<affiliation> - revolving debt commitments", so no rule added the rows to any block.
+- Fix: three dated Blue Owl layout rules in `scripts/totals/layout_rules.json` (30 rules now, Blue Owl 13). No model, macro or
+  amount changed.
+  - `other_schedule`, 2024-12-31 to 2025-03-31: the fund total holds the four delayed draw and revolving sections.
+  - `other_schedule`, 2025-03-31: the commitments line "(note 7)", the debt total and the affiliation total of
+    non-controlled/non-affiliated hold that affiliation's two sections.
+  - `label_heading` opens nothing, 2025-03-31: the commitments line holds no row of the main schedule.
+- Holdout: both filings (0001812554-25-000009, 0001812554-25-000030) were holdout filings and are now `fitted` in
+  `scripts/totals/holdout_2026-11-30.csv` (README, Holdout discipline). Their 129 blocks (63 and 66) are no longer unseen evidence;
+  the 99.2 pct holdout tie rate of 2026-12-01 was not re-measured.
+- Measured on the full build (before: the build of 2026-12-01; the only existing blocks that changed are these 5):
+  - 2025-03-31: row 667 (commitments line, -12,008) no_membership -> ties with 240 members; rows 668, 765 and 813 (fund
+    total) not_tied by 12,008 -> tie.
+  - 2024-12-31: fund total row 1501 not_tied by 9,837 -> not_tied by 89, with 220 commitment rows added.
+  - Blue Owl ceilings: `block_no_membership_max` 7 -> 6, `block_not_tied_max` 7 -> 4.
+- Results: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; `warehouse/pytests` 569 passed. Not run: the CI fixture
+  (no model changed), production's suite, `diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed).
+
+### Open for the owner
+
+1. 2024-12-31, 89 left on the fund total: page row 1729 (KABAFUSION Parent, LLC, first lien revolving loan, fair value (89))
+   carries three tagged facts but is not a placed position. The printed "Total Portfolio Company Commitments" (9,837) on row 1823 is not a block. Why
+   the reader does not place the row is not established. A row-coverage matter.
+2. 2025-06-30 and 2025-09-30: three commitments lines "(note 7)" (rows 711; 713 and 830) still have no membership. The
+   totals above them tie. Describing them takes two more filings out of the holdout.
+3. A member worth 0 cannot be checked: the two non-controlled/affiliated commitment rows on each date are 0.
+
+A tie is consistency, not correctness. No page was read by a person; rows were read as query output.

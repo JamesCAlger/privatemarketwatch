@@ -192,6 +192,23 @@
     "cik": "0001812554",
     "parameter": {
       "fitted_from": [
+        "0001812554-25-000030"
+      ],
+      "heading_key": null,
+      "label_keys": [
+        "non-controlled/non-affiliatedmisc.debtcommitments(note7)"
+      ],
+      "layout": "label_heading",
+      "note": "2025-03-31: the commitments line holds no row of the main schedule; its rows are in the commitments schedule.",
+      "opens_at": "nothing"
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": "2025-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
         "0001812554-26-000047",
         "0001812554-26-000060"
       ],
@@ -250,6 +267,49 @@
     },
     "valid_from": "",
     "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-25-000009",
+        "0001812554-25-000030"
+      ],
+      "heading_keys": [
+        "non-controlled/affiliated-delayeddrawdebtcommitments",
+        "non-controlled/affiliated-revolvingdebtcommitments",
+        "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+        "non-controlled/non-affiliated-revolvingdebtcommitments"
+      ],
+      "label_keys": [
+        "investments"
+      ],
+      "layout": "other_schedule",
+      "note": "2024-12-31 and 2025-03-31: the commitments schedule splits each affiliation's debt commitments into delayed draw and revolving sections; the fund total includes all of them."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": "2025-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "parameter": {
+      "fitted_from": [
+        "0001812554-25-000030"
+      ],
+      "heading_keys": [
+        "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+        "non-controlled/non-affiliated-revolvingdebtcommitments"
+      ],
+      "label_keys": [
+        "non-controlled/non-affiliatedmisc.debtcommitments(note7)",
+        "non-controlled/non-affiliatedportfoliocompanydebtinvestments",
+        "non-controlled/non-affiliatedportfoliocompanyinvestments"
+      ],
+      "layout": "other_schedule",
+      "note": "2025-03-31: the commitments line, the debt total and the affiliation total include the affiliation's delayed draw and revolving debt commitments listed in the commitments schedule."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": "2025-03-31"
   },
   {
     "cik": "0001812554",
