@@ -178,3 +178,31 @@ def test_the_rule_file_and_the_wrappers_agree():
             from_wrappers.append((path.stem, e["target"], json.dumps(e["parameter"], sort_keys=True),
                                   e.get("valid_from", ""), e.get("valid_to", "")))
     assert from_file == sorted(from_wrappers)
+
+
+# Text slice I task I2: the positions placed after corrections are read through the SAME definitions as the page read (pattern of
+# L11 part B): macro position_heading (the body of int_position_heading) and macro industry_heading_read (the body of
+# int_industry_heading_match). Neither model holds the heading or rule logic itself. And the industry read models carry no
+# int_text_ prefix: they sit on the corrected side (controller ruling 2026-12-07, slice C ruling 17 precedent).
+def _code(model):
+    text = (WAREHOUSE / "models" / "intermediate" / f"{model}.sql").read_text(encoding="utf-8")
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("--"))
+
+
+def test_industry_corrected_page_reads_through_the_page_macros():
+    for model in ("int_position_heading", "int_industry_corrected_page"):
+        code = _code(model)
+        assert "position_heading(" in code, model
+        assert "asof join" not in code, model
+    for model in ("int_industry_heading_match", "int_industry_corrected_page"):
+        code = _code(model)
+        assert "industry_heading_read(" in code, model
+        assert "int_industry_heading_not_industry" not in code and "rules_in_force" not in code, model
+
+
+def test_industry_read_models_are_not_named_as_read_side_models():
+    names = {p.stem for p in (WAREHOUSE / "models").rglob("*.sql")}
+    assert {"int_industry_read", "int_industry_held", "int_industry_finding", "int_industry_corrected_page"} <= names
+    assert not any(n.startswith("int_text_industry") for n in names)
+    # false-positive guard: the code check sees logic held in a model (a model that copied the asof join would fail)
+    assert "asof join" in (WAREHOUSE / "macros" / "position_heading.sql").read_text(encoding="utf-8")

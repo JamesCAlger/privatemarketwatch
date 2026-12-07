@@ -1,0 +1,354 @@
+version: 2
+
+# Text slice I task I2 (2026-12-07): the industry read. The models are named int_industry_* (not int_text_industry_* as the
+# plan wrote): they sit on the corrected side (their population is int_row_corrected, which reaches production through the
+# correction keys, and the production fill step reads stg_holdings), so they may not carry the int_text_ prefix that
+# pytests/test_text_models_no_production.py guards. Controller ruling of 2026-12-07 on the I2 question, slice C ruling 17
+# precedent (int_class_position); the guard is unchanged.
+
+models:
+  - name: int_industry_corrected_page
+    description: >
+      Text slice I task I2. The industry heading read for the positions a correction made published that the page read has no
+      printed row for (int_name_corrected_page_cell, L11 part B; 60 on 2026-12-07, in two funds). The printed row they were
+      placed on is read with the same definitions as the page read: macro position_heading (the body of int_position_heading)
+      and macro industry_heading_read (the body of int_industry_heading_match). One row per such position published after
+      corrections; columns as int_industry_heading_match plus the placed row (row_index, schedule_seq). A position not placed on
+      one row is read with no heading. Production is not read. Nothing here says the heading names the company's industry.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: heading_reading
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['industry', 'not_industry', 'no_heading_at_level', 'no_rule', 'several_rules']
+      - name: row_index
+        description: The printed row the position was placed on (null when it was not placed on one row).
+
+  - name: int_industry_read
+    description: >
+      Text slice I task I2. The industry of each published position: one row per position published after corrections
+      (int_row_corrected is_published, all quarters). Two values, never mixed. industry_text is what the page prints above the
+      row at the fund's industry level through its industry_heading rule (int_industry_heading_match; for a position the page
+      read has no heading for, int_industry_corrected_page), or, only where no heading is kept at the level, the label's heading
+      part at that level (funds whose labels are cut at the printed headings). industry_text NEVER holds a production value (test
+      int_industry_read_text_from_page). industry_filled is the value the marts use: industry_text where printed, otherwise owner
+      answer 4 (2026-12-02) in this order, each with its source - issuer_same_filing, issuer_other_filing, production - else empty
+      with the reason. int_row_corrected gives the population only (which positions are published, their fund and date);
+      production (stg_holdings) enters only the production step. Every row is graded untested (task I3 raises rows in tied
+      industry blocks to checked). Agreement of the heading, the label or production is consistency, not correctness; a heading
+      that is wrong the same way in every quarter is not seen here.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: industry_text
+        description: >
+          The fund's own industry as printed (macro industry_text: " (continued)" and trailing footnote marks removed, white
+          space runs one space, case kept). Null where nothing that is an industry is printed above the row at the rule's level
+          (status says why). Never a production value and never a filled value.
+      - name: industry_source
+        description: heading (the heading read) or label (the label's heading part, only where no heading is kept at the level and the label text is not a not_industry entry of the rule). Null where industry_text is null.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['heading', 'label']
+      - name: rule_id
+        description: The industry_heading rule in force (null for no_rule and several_rules).
+      - name: grade
+        description: checked (task I3, the position sits in a tied industry block whose printed label or tagged member names the same industry), owner (the owner accepted the row), untested. This task writes untested on every row.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['checked', 'owner', 'untested']
+      - name: status
+        description: >
+          read (industry_text has a value); not_industry (the heading at the level is a not_industry entry of the rule: a section,
+          joint ventures, structured finance, commitments or cash; not_industry_kind says which); no_heading_at_level (no heading
+          kept at the rule's level by the page read nor by the corrected page read, and no label part: cash and money
+          market rows printed after the last industry block, rows whose heading a total row closed); label_not_industry (no heading at the
+          level and the label's part is a not_industry entry); no_rule / several_rules (no industry_heading rule, or more than one,
+          in force at the report date; ceiling of task I1).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['read', 'not_industry', 'no_heading_at_level', 'label_not_industry', 'no_rule', 'several_rules']
+      - name: not_industry_kind
+        description: The not_industry entry's kind where status is not_industry.
+      - name: read_by
+        description: page (int_industry_heading_match) or corrected_page (int_industry_corrected_page, taken only where the page read keeps no heading at the level and the corrected page read does).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'corrected_page']
+      - name: heading_text
+        description: The heading at the level that was read (macro industry_text), whatever its reading; null where none is kept.
+      - name: page_heading_text
+        description: The page read's heading at the level (int_industry_heading_match).
+      - name: corrected_page_heading_text
+        description: The corrected page read's heading at the level (int_industry_corrected_page), where the position has one.
+      - name: corrected_page_check
+        description: agree / differ where both the page read and the corrected page read keep a heading at the level (page keys compared); differ is held (corrected_page_differs_from_page). Null otherwise.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['agree', 'differ']
+      - name: label_text
+        description: The label's heading part at the rule's industry level (int_label_part part heading_text), as the fund's text.
+      - name: label_check
+        description: >
+          agree / differ where the label has a heading part at the level and a heading is kept at the level (page keys compared);
+          differ is held (label_differs_from_heading), the heading stands. Not an independent check: slice L cuts the label at the
+          printed headings, so agreement says only that the cut found the heading.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['agree', 'differ']
+      - name: issuer
+        description: The issuer the warehouse reads for the position after corrections (int_name_corrected, field issuer). The issuer fill steps match it case-folded and nothing else; a similar name is a different issuer.
+      - name: industry_filled
+        description: The value the marts use. industry_text where it has a value; otherwise the first fill step that gives one (industry_fill_source).
+      - name: industry_fill_source
+        description: >
+          printed (industry_filled = industry_text); issuer_same_filing (the same issuer's printed industry in the same filing,
+          where the issuer sits under exactly one industry there); issuer_other_filing (the same issuer's printed industry in the
+          fund's nearest other filing that has the issuer under a printed industry: nearest by report date, the earlier date
+          before the later on equal distance, then the lower accession; used only where the issuer sits under exactly one
+          industry in that filing); production (production's extracted_industry for the row, stg_holdings); null with
+          fill_empty_reason. All fill steps are untested.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['printed', 'issuer_same_filing', 'issuer_other_filing', 'production']
+      - name: fill_from_accession
+        description: The filing the issuer_other_filing value came from.
+      - name: fill_skipped
+        description: >
+          The issuer fill steps that were reached and left empty because the issuer sits under more than one printed industry
+          in that filing (issuer_same_filing, issuer_other_filing, or both joined by '+'). No industry is picked between them; the
+          next step is tried. Null where no step was skipped.
+      - name: fill_empty_reason
+        description: >
+          Why industry_filled is empty: no_issuer_industry_production_no_row (no issuer fill and production has no row for the
+          position) or no_issuer_industry_production_empty (production has the row and no industry). Null where filled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['no_issuer_industry_production_no_row', 'no_issuer_industry_production_empty']
+
+  - name: int_industry_held
+    description: >
+      Text slice I task I2. The industry values held beside the field, never written into it: one row per (position,
+      constraint). label_differs_from_heading (the label's heading part differs from the heading; the heading stands) and
+      corrected_page_differs_from_page (the corrected page read keeps another heading than the page read; the page stands).
+      Production is not compared here (task I7). Every held row is in exactly one finding (test
+      int_industry_held_finding_complete). Measured 0 rows on 2026-12-07.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['label_differs_from_heading', 'corrected_page_differs_from_page']
+      - name: held_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['label', 'corrected_page']
+
+  - name: int_industry_finding
+    description: >
+      Text slice I task I2. One finding per (fund, constraint, rule pair) over int_industry_held, in the ledger (macro
+      ledger_finding_sources). finding_id: left(md5(cik | constraint_name | against_rule_key | held_rule_key), 16); the
+      industry_heading rule's key hashes fund, level and dates; the label rule's key is macro name_label_rule_key;
+      'corrected_page' for the corrected page read. No count, date or position enters the id (test
+      int_industry_finding_ids_stable).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_industry_read_cases
+    description: >
+      Text slice I task I2. Fund 1 (rule r1, level 0), filings A0 (2023-12-31), A1 (2024-03-31), A2 (2024-06-30). A1 cases:
+      p1 printed Software (Acme); p2 commitments section, issuer Acme, production 'Tech': filled from the same filing
+      (Software), not from production; p5 commitments, issuer Beta, who sits under Software and Health in A1 (p3, p4): the same
+      filing step is skipped, A0 (Health) and A2 (Software) are 91 days away each, the earlier wins (Health); p7 issuer Gamma,
+      only in A0 (Software), production 'Other': other filing beats production; p8 printed Energy with production 'Oil': never
+      overwritten; p9 issuer Delta, no production row: empty; p10 issuer Epsilon, production row with no industry: empty;
+      p12 issuer Zeta, under two industries in A2 (its only other filing): skipped, production used. FALSE POSITIVE: p6 issuer
+      'Acme Holdings' is not Acme: no issuer fill, production used. Fund 2 (rule r2, level 1), filing B1: b1 label agrees;
+      b2 label 'Hardware' differs from heading Software (heading stands, label_check differ); b3 no heading at the level, label
+      Retail: industry_text from the label; b4 no heading, label is the rule's not_industry text: no industry
+      (label_not_industry); FALSE POSITIVE b5: a label part at level 0 is not compared with the level 1 heading; b6 no page
+      heading, corrected page reads Energy (read_by corrected_page); b7 page Software and corrected page Media: page stands,
+      corrected_page_check differ. An unpublished position (p99) has no row.
+    model: int_industry_read
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d::date as report_date, pub as is_published
+          from (values
+            ('A1', 'p1', '1', '2024-03-31', true), ('A1', 'p2', '1', '2024-03-31', true), ('A1', 'p3', '1', '2024-03-31', true),
+            ('A1', 'p4', '1', '2024-03-31', true), ('A1', 'p5', '1', '2024-03-31', true), ('A1', 'p6', '1', '2024-03-31', true),
+            ('A1', 'p7', '1', '2024-03-31', true), ('A1', 'p8', '1', '2024-03-31', true), ('A1', 'p9', '1', '2024-03-31', true),
+            ('A1', 'p10', '1', '2024-03-31', true), ('A1', 'p12', '1', '2024-03-31', true), ('A1', 'p99', '1', '2024-03-31', false),
+            ('A0', 'q1', '1', '2023-12-31', true), ('A0', 'q2', '1', '2023-12-31', true),
+            ('A2', 's1', '1', '2024-06-30', true), ('A2', 's2', '1', '2024-06-30', true), ('A2', 's3', '1', '2024-06-30', true),
+            ('B1', 'b1', '2', '2024-03-31', true), ('B1', 'b2', '2', '2024-03-31', true), ('B1', 'b3', '2', '2024-03-31', true),
+            ('B1', 'b4', '2', '2024-03-31', true), ('B1', 'b5', '2', '2024-03-31', true), ('B1', 'b6', '2', '2024-03-31', true),
+            ('B1', 'b7', '2', '2024-03-31', true)
+          ) t(acc, ctx, cik, d, pub)
+      - input: ref('int_industry_heading_match')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, rid as rule_id, lvl as heading_level, rd as heading_reading
+              , case when rd = 'not_industry' then 'commitments' end as not_industry_kind
+              , txt as heading_text_printed, txt as heading_text, lower(replace(txt, ' ', '')) as heading_key
+              , case when rd = 'industry' then txt end as industry_text
+          from (values
+            ('A1', 'p1', 'r1', 0, 'industry', 'Software'), ('A1', 'p2', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A1', 'p3', 'r1', 0, 'industry', 'Software'), ('A1', 'p4', 'r1', 0, 'industry', 'Health'),
+            ('A1', 'p5', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p6', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A1', 'p7', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p8', 'r1', 0, 'industry', 'Energy'),
+            ('A1', 'p9', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p10', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A1', 'p12', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A0', 'q1', 'r1', 0, 'industry', 'Health'), ('A0', 'q2', 'r1', 0, 'industry', 'Software'),
+            ('A2', 's1', 'r1', 0, 'industry', 'Software'), ('A2', 's2', 'r1', 0, 'industry', 'Software'),
+            ('A2', 's3', 'r1', 0, 'industry', 'Health'),
+            ('B1', 'b1', 'r2', 1, 'industry', 'Software'), ('B1', 'b2', 'r2', 1, 'industry', 'Software'),
+            ('B1', 'b3', 'r2', 1, 'no_heading_at_level', null), ('B1', 'b4', 'r2', 1, 'no_heading_at_level', null),
+            ('B1', 'b5', 'r2', 1, 'industry', 'Media'), ('B1', 'b6', 'r2', 1, 'no_heading_at_level', null),
+            ('B1', 'b7', 'r2', 1, 'industry', 'Software')
+          ) t(acc, ctx, rid, lvl, rd, txt)
+      - input: ref('int_industry_corrected_page')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'r2' as rule_id, 1 as heading_level, 'industry' as heading_reading
+              , null::varchar as not_industry_kind, txt as heading_text_printed, txt as heading_text
+              , lower(txt) as heading_key, txt as industry_text
+          from (values ('B1', 'b6', 'Energy'), ('B1', 'b7', 'Media')) t(acc, ctx, txt)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'heading_text' as part, lvl as level, txt as text, 'L1' as rule_id
+          from (values
+            ('B1', 'b1', 1, 'Software'), ('B1', 'b2', 1, 'Hardware'), ('B1', 'b3', 1, 'Retail'),
+            ('B1', 'b4', 1, 'Investments in Joint Ventures'), ('B1', 'b5', 0, 'Brand')
+          ) t(acc, ctx, lvl, txt)
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select 'r2' as rule_id, 'investmentsinjointventures' as heading_key, 'joint_venture' as kind
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'issuer' as field, v as value
+          from (values
+            ('A1', 'p1', 'Acme'), ('A1', 'p2', 'Acme'), ('A1', 'p3', 'Beta'), ('A1', 'p4', 'Beta'), ('A1', 'p5', 'Beta'),
+            ('A1', 'p6', 'Acme Holdings'), ('A1', 'p7', 'Gamma'), ('A1', 'p8', 'Eta'), ('A1', 'p9', 'Delta'),
+            ('A1', 'p10', 'Epsilon'), ('A1', 'p12', 'Zeta'),
+            ('A0', 'q1', 'Beta'), ('A0', 'q2', 'Gamma'), ('A2', 's1', 'Beta'), ('A2', 's2', 'Zeta'), ('A2', 's3', 'Zeta'),
+            ('B1', 'b1', 'B one'), ('B1', 'b2', 'B two'), ('B1', 'b3', 'B three'), ('B1', 'b4', 'B four'),
+            ('B1', 'b5', 'B five'), ('B1', 'b6', 'B six'), ('B1', 'b7', 'B seven')
+          ) t(acc, ctx, v)
+      - input: ref('stg_holdings')
+        format: sql
+        rows: |
+          select acc as accession_number, ctx as src_context_id, ind as extracted_industry
+          from (values
+            ('A1', 'p2', 'Tech'), ('A1', 'p6', 'Prod Ind'), ('A1', 'p7', 'Other'), ('A1', 'p8', 'Oil'), ('A1', 'p10', null),
+            ('A1', 'p12', 'Zeta Prod')
+          ) t(acc, ctx, ind)
+    expect:
+      rows:
+        - {context_id: p1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p2, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Software, industry_fill_source: issuer_same_filing, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p3, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p4, industry_text: Health, industry_source: heading, status: read, read_by: page, industry_filled: Health, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p5, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Health, industry_fill_source: issuer_other_filing, fill_skipped: issuer_same_filing, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p6, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Prod Ind, industry_fill_source: production, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p7, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Software, industry_fill_source: issuer_other_filing, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p8, industry_text: Energy, industry_source: heading, status: read, read_by: page, industry_filled: Energy, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p9, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_no_row, label_check: null, corrected_page_check: null}
+        - {context_id: p10, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_empty, label_check: null, corrected_page_check: null}
+        - {context_id: p12, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Zeta Prod, industry_fill_source: production, fill_skipped: issuer_other_filing, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: q1, industry_text: Health, industry_source: heading, status: read, read_by: page, industry_filled: Health, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: q2, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: s1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: s2, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: s3, industry_text: Health, industry_source: heading, status: read, read_by: page, industry_filled: Health, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: b1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: agree, corrected_page_check: null}
+        - {context_id: b2, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: differ, corrected_page_check: null}
+        - {context_id: b3, industry_text: Retail, industry_source: label, status: read, read_by: page, industry_filled: Retail, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: b4, industry_text: null, industry_source: null, status: label_not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_no_row, label_check: null, corrected_page_check: null}
+        - {context_id: b5, industry_text: Media, industry_source: heading, status: read, read_by: page, industry_filled: Media, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: b6, industry_text: Energy, industry_source: heading, status: read, read_by: corrected_page, industry_filled: Energy, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: b7, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: differ}
+
+  - name: int_industry_corrected_page_cases
+    description: >
+      Text slice I task I2. Positions placed after corrections are read through macros position_heading and
+      industry_heading_read. Filing A (fund 1, level-0 rule): c1 placed on row 12 under the level-0 heading "Software
+      (continued)" (row 10) reads Software; c2 placed on row 32 under "Investments in Joint Ventures" (row 30, a not_industry
+      entry) reads not_industry. FALSE POSITIVES: c3 placed on row 5 of schedule 2 does not take the heading of schedule 1;
+      c4 placed on several rows has no row to read (no_heading_at_level); c5 is not published after corrections (no row).
+    model: int_industry_corrected_page
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ri as row_index, 1 as table_index, sch::hugeint as schedule_seq, st as placement_status
+          from (values ('c1', 12, 1, 'one_row'), ('c2', 32, 1, 'one_row'), ('c3', 5, 2, 'one_row'), ('c4', null, null, 'several_rows'),
+                       ('c5', 14, 1, 'one_row')) t(ctx, ri, sch, st)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, '2024-03-31'::date as report_date, pub as is_published
+          from (values ('c1', true), ('c2', true), ('c3', true), ('c4', true), ('c5', false)) t(ctx, pub)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, sch::hugeint as schedule_seq, ri as row_index, 1 as table_index, 0 as col_start, txt as text
+              , false as is_continued, cont as is_continuation, 1 as run_length, 0 as depth_from_bottom, 0 as level
+          from (values (1, 10, 'Software (continued)', true), (1, 30, 'Investments in Joint Ventures', false)) t(sch, ri, txt, cont)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::hugeint as schedule_seq, null::integer as row_index, null::integer as close_level
+          where false
+      - input: ref('int_industry_heading_rule')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, '1' as cik, 0 as heading_level, '2023-03-31'::date as valid_from, null::date as valid_to
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, 'investmentsinjointventures' as heading_key, 'joint_venture' as kind
+    expect:
+      rows:
+        - {context_id: c1, rule_id: r1, heading_reading: industry, industry_text: Software, row_index: 12}
+        - {context_id: c2, rule_id: r1, heading_reading: not_industry, industry_text: null, row_index: 32}
+        - {context_id: c3, rule_id: r1, heading_reading: no_heading_at_level, industry_text: null, row_index: 5}
+        - {context_id: c4, rule_id: r1, heading_reading: no_heading_at_level, industry_text: null, row_index: null}

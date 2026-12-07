@@ -276,6 +276,28 @@ vars:
   # (scripts/text/q_i1_4_acceptance.sql). The other industry rule tests (overlap, key against printed spelling, redundant or
   # dead member rule, dead not_industry entry) have no ceiling: each is an error on any row.
   industry_heading_unmatched_max: {}
+  # Text slice I task I2 (2026-12-07): the industry read ceilings, keyed by cik, error above (measured on the full build with
+  # scripts/text/q_i2_2_read_counts.sql and q_i2_3_fill_counts.sql; a fund with no key has ceiling 0).
+  # industry_text_missing_max (tests/industry_text_missing_fund_ceiling.sql): published positions with no industry_text.
+  #   Ares 10: no heading at level 0 (9 rows of 2026-06-30 whose heading a company subtotal tagged as an industry closes, slice T4
+  #   close rule; 1 row in a 2023-03-31 schedule with no headings). BCRED 194: not-industry sections (structured finance 133,
+  #   joint ventures 31, cash 30). Blue Owl 2,298: commitments sections 2,271, joint ventures 27. Apollo 20: cash and money
+  #   market rows after the last industry block, no heading. HPS 281: structured finance 270, joint ventures 11.
+  # industry_filled_missing_max (tests/industry_filled_missing_fund_ceiling.sql): published positions with no industry_filled
+  #   after owner answer 4. Ares 0. BCRED 30: the cash rows (production has no row). Blue Owl 48: joint ventures 27 and 21
+  #   commitments (45 with a production row and no industry, 3 with no production row). Apollo 10: money market rows
+  #   (8 production empty, 2 of 2026-09-30 with no production row). HPS 9: joint ventures (production empty).
+  industry_text_missing_max:
+    '0001287750': 10
+    '0001803498': 194
+    '0001812554': 2298
+    '0001837532': 20
+    '0001838126': 281
+  industry_filled_missing_max:
+    '0001803498': 30
+    '0001812554': 48
+    '0001837532': 10
+    '0001838126': 9
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
   # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate

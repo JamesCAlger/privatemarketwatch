@@ -213,6 +213,11 @@ def main(argv=None):
         # text slice I task I1: published positions with no industry_heading rule in force (tests/industry_heading_unmatched_fund_ceiling.sql).
         # Funds 1 and 3 have one rule each (level 0); fund 2 declares nothing on purpose, so its one position matches no rule.
         "industry_heading_unmatched_max": {"0000000002": 1},
+        # text slice I task I2: published positions with no industry_text / no industry_filled (tests/industry_text_missing_fund_ceiling.sql,
+        # tests/industry_filled_missing_fund_ceiling.sql). Fund 1: 5 positions with no heading at level 0 (c-3, c-4, c-40, c-41, c-42)
+        # and no issuer under an industry elsewhere; fund 2: its one position (no rule). The fixture has no production rows.
+        "industry_text_missing_max": {"0000000001": 5, "0000000002": 1},
+        "industry_filled_missing_max": {"0000000001": 5, "0000000002": 1},
         "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
                                "lien": {"0000000001": 7},
                                "instrument_type": {"0000000001": 14, "0000000002": 1}},

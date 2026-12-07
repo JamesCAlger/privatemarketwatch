@@ -464,3 +464,99 @@ Vehicles") is read as printed, not checked. A new non-industry text printed insi
 form, a new joint venture wording) is read as an industry until a rule lists it; the dead-entry test does not catch a
 missing entry. The member rules say what a member names; whether the rows under the block are the right rows is the block
 check (task I3). Agreement with production is consistency, not correctness: production read the same headings.
+
+## 9. I2 read
+
+Task I2, 2026-12-07. Measured on `target/warehouse.duckdb` after building the new models on this branch (queries
+`scripts/text/q_i2_*.sql`; full build `logs/slice_i_I2_build.log`: `Done. PASS=1978 WARN=146 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2124`, WARN count as after I1; pytest 615 passed; CI fixture run passed).
+
+**Names.** The models are `int_industry_read`, `int_industry_held`, `int_industry_finding` and `int_industry_corrected_page`,
+not `int_text_industry_*` as the plan wrote. They sit on the corrected side: the population is `int_row_corrected`, which
+reaches production through the correction keys, and the production fill step reads `stg_holdings`. Controller ruling of
+2026-12-07, following the slice C ruling 17 precedent (`int_class_position`); the guard `test_no_text_model_reads_production`
+is left as it is. Condition of the ruling: `industry_text` and `industry_source` come only from the page and rule models
+(`int_industry_heading_match`, `int_industry_corrected_page`) and the label part; production enters only the `production` step
+of `industry_filled`; `int_row_corrected` gives the population only. Test `int_industry_read_text_from_page` recomputes
+`industry_text` from those models and fails on any other value.
+
+**How it reads.**
+- `industry_text`: the heading at the fund's industry level through its `industry_heading` rule (task I1), as the fund's text.
+  The page read leads. Where it keeps no heading at the level and the position was placed on a printed row after corrections
+  (`int_name_corrected_page_cell`), that row is read through the same macros (`position_heading`, the body of
+  `int_position_heading`; `industry_heading_read`, the body of `int_industry_heading_match`; both moved into macros unchanged,
+  `q_i2_6` gives the section 1 counts again). Where still no heading is kept at the level, the label's heading part at that
+  level is used (source `label`), unless it is a not-industry text of the rule. Grade `untested` on every row (task I3).
+- `industry_filled`: owner answer 4. Issuer = `int_name_corrected` issuer, matched case-folded and nothing else. Same filing:
+  used only where the issuer sits under exactly one printed industry in the filing. Other filing: the fund's nearest other
+  filing by report date in which the issuer sits under a printed industry (equal distance: the earlier date, then the lower
+  accession), used only where it sits under exactly one there. A step where the issuer sits under two or more industries is
+  left empty and listed in `fill_skipped`; the next step is tried. Then production's `extracted_industry`; else empty with
+  `fill_empty_reason`.
+- Task I1's macro gave the empty text for `heading_text` and `heading_key` where no heading is kept (90 rows), against its own
+  header; the moved macro gives null there.
+
+**Read** (`q_i2_2`). Published positions equal section 1 in every fund.
+
+| Fund | Published | Source heading | Source label | No industry_text | Not-industry section | No heading at level | Read by corrected page | Label agrees | Label differs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 21,191 | 0 | 10 | 0 | 10 | 10 | 0 | 0 |
+| BCRED | 15,530 | 15,336 | 0 | 194 | 194 | 0 | 0 | 0 | 0 |
+| Blue Owl | 10,527 | 8,229 | 0 | 2,298 | 2,298 | 0 | 0 | 0 | 0 |
+| Apollo | 8,084 | 8,064 | 0 | 20 | 0 | 20 | 50 | 7,835 | 0 |
+| HPS | 8,442 | 8,161 | 0 | 281 | 281 | 0 | 0 | 0 | 0 |
+
+Against section 8: the 60 placed positions (Ares 10, Apollo 50) now have `industry_text` from the corrected page read, as
+section 5 measured. What stays with no heading: Ares 10 (9 rows of 2026-06-30 whose heading a company subtotal tagged as an
+industry closes, slice T4 close rule; 1 row in a 2023-03-31 schedule with no headings), Apollo 20 (cash and money market rows
+after the last industry block). No label part is used as `industry_text` today: every Apollo position with a label industry
+part also has a heading, and all 7,835 agree. Only Apollo's labels carry a heading part (`q_i2_1`).
+
+**Fill** (`q_i2_3`, `q_i2_4`):
+
+| Fund | Printed | Same filing | Other filing | Production | Empty | Empty, why |
+|---|---:|---:|---:|---:|---:|---|
+| Ares | 21,191 | 0 | 10 | 0 | 0 | |
+| BCRED | 15,336 | 0 | 123 | 41 | 30 | cash 30: production has no row |
+| Blue Owl | 8,229 | 2,237 | 13 | 0 | 48 | joint ventures 27 and commitments 21; 45 production empty, 3 no production row |
+| Apollo | 8,064 | 0 | 0 | 10 | 10 | 8 production empty, 2 of 2026-09-30 no production row |
+| HPS | 8,161 | 0 | 0 | 272 | 9 | joint ventures 9, production empty |
+
+`fill_skipped` (issuer under two or more industries in the filing a step reached): 0 rows in every fund.
+
+Against the plan's owner-answer-4 table (`q_i0_8`):
+
+| Fund | Section | Plan: positions / same filing / any filing / production | Read: same filing / other filing / production / empty | Difference |
+|---|---|---|---|---|
+| Blue Owl | commitments | 2,271 / 2,237 / 2,250 / 17 | 2,237 / 13 / 0 / 21 | None. 2,237 + 13 = 2,250. The 17 production values all fall on rows already filled from the issuer |
+| Blue Owl | joint ventures | 27 / 0 / 0 / 0 | 0 / 0 / 0 / 27 | None |
+| BCRED | structured finance | 133 / 0 / 123 / 133 | 0 / 123 / 10 / 0 | None |
+| BCRED | joint ventures | 31 / 0 / 0 / 31 | 0 / 0 / 31 / 0 | None |
+| HPS | structured finance | 270 / 0 / 0 / 270 | 0 / 0 / 270 / 0 | None |
+| HPS | joint ventures | 11 / 0 / 0 / 2 | 0 / 0 / 2 / 9 | None |
+
+Rows not in the plan's table: BCRED cash 30 (empty); Ares 10 and Apollo 20 with no heading (Ares all 10 from another filing;
+Apollo 10 production, whose values I0 found to be company group names, not industries, and 10 empty). Production's value on
+structured finance rows is often the section name ("Structured Finance"): it is filled as production gave it and counted in
+task I7.
+
+**Held and findings** (`q_i2_5`): 0 held rows and 0 findings. `label_differs_from_heading` 0 (all 7,835 Apollo label parts
+agree); `corrected_page_differs_from_page` 0 (no position has both a page heading and a corrected page heading at the level).
+The finding model is in the ledger (macro `ledger_finding_sources`).
+
+**Ceilings** (error, `dbt_project.yml`): `industry_text_missing_max` Ares 10, BCRED 194, Blue Owl 2,298, Apollo 20, HPS 281;
+`industry_filled_missing_max` Ares 0, BCRED 30, Blue Owl 48, Apollo 10, HPS 9.
+
+**Tests.** Unit tests `int_industry_read_cases` (printed never overwritten; same filing beats other filing beats production;
+an issuer under two industries in the same filing is skipped, and in its only other filing too; equal distance takes the
+earlier filing; a similar issuer name, "Acme Holdings" for "Acme", is not used; label agrees, differs, fills where no heading,
+is refused when it is a not-industry text, is not compared at another level; the corrected page read is used only where the
+page has no heading; an unpublished position has no row) and `int_industry_corrected_page_cases` (a placed row reads its
+heading, a not-industry heading, a heading of another schedule is not taken, a position on several rows reads none). Data
+tests `int_industry_read_one_row`, `int_industry_read_text_from_page`, `int_industry_held_finding_complete`,
+`int_industry_finding_ids_stable`, the two ceilings. Pytest `test_industry_rules.py`: both entry points call the macros.
+
+What this cannot show: a heading that is wrong the same way in every quarter (the same filer prints it each time; task I3
+checks only which rows sit under it). The label check is not independent (the label is cut at the printed headings). An issuer
+fill assumes that a company's industry is the same across its positions and filings, which is not tested; the case-folded name
+match misses a company printed under two spellings and joins two companies printed under one name. Agreement with production
+is consistency, not correctness. No page was read by a person.
