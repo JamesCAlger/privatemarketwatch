@@ -178,9 +178,9 @@ select
     -- held unresolved because two different scopes name the row (rule 7), not for want of a term fact
     , role_rule = 7 and scope_count > 1 as held_for_two_scopes
     -- The fund concept rule a role was decided through: the fair value that let the row past
-    -- rule 3, else the only term fact the cross-check read (on a row that reached rules 4 to 9).
+    -- rule 3 (rules 4 to 9 or 11), else the only term fact the cross-check read (rules 4 to 9).
     , case
-        when role_rule between 4 and 9 and fair_value_source <> 'standard' then fair_value_source
+        when (role_rule between 4 and 9 or role_rule = 11) and fair_value_source <> 'standard' then fair_value_source
         when role_rule between 4 and 9 and term_fact_source <> 'standard' then term_fact_source
       end as concept_rule_id
     , case when is_released then position_rule_id end as position_rule_id

@@ -9,6 +9,7 @@
 --   aggregate_without_term_fact                  : a filer, a label pattern (the words of a position's label) and a
 --                                                  parameter (the fund total's label); dates optional; no other
 --                                                  selector (read-layer defects 1b, 2026-12-01)
+--   set_scope_by_label                           : a filer, a whole label and a scope; accession and dates optional
 --   any other action                             : no concept selector and no label pattern
 select rule_id, cik, action, 'concept rule needs cik, namespace and local name, and reads no axis, member, label or feature' as problem
 from {{ ref('stg_reading_rule') }}
@@ -36,6 +37,12 @@ where action = 'aggregate_without_term_fact'
   and (cik is null or sel_label_pattern is null or coalesce(parameter, '') = '' or sel_feature is not null
        or sel_accession is not null or sel_axis is not null or sel_member is not null or sel_label is not null
        or sel_concept_namespace is not null or sel_concept_local is not null)
+union all
+select rule_id, cik, action, 'set_scope_by_label needs cik, a whole label and a scope, and only accepts accession and dates'
+from {{ ref('stg_reading_rule') }}
+where action = 'set_scope_by_label'
+  and (nullif(trim(cik), '') is null or nullif(trim(sel_label), '') is null or nullif(trim(parameter), '') is null
+       or sel_axis is not null or sel_member is not null or sel_feature is not null)
 union all
 select rule_id, cik, action, 'only concept rules read concept selectors'
 from {{ ref('stg_reading_rule') }}
