@@ -756,25 +756,52 @@ so no pair is dropped for a gap). An issuer absent in the previous quarter is no
 The issuer_moved counts are the warn ceilings `industry_freshness_moved_max`. Changed pairs (`q_i4_2`) less issuer rows are the
 issuers fully explained by a rename (Ares 458 - 21 = 437, BCRED 145 - 50 = 95, Apollo 131 - 127 = 4, HPS 369 - 289 = 80).
 
-**Renames found against section 1** (`q_i4_3`, 33 rows):
-- Ares 2023-03-31 ("&" to "and", section 1: 11 texts, 614 positions): 11 renames found, 239 issuers, 578 positions before and 593
-  after (positions of the issuers counted in the renames only; section 1's 614 is not reconciled to it here). Two of the 11 are new names, not spellings: "Diversified
-  Financials" to "Financial Services", "Food & Staples Retailing" to "Consumer Staples Distribution and Retail".
-- Ares 2024-12-31 (section 1: 6 new, 7 gone, 305 positions): 4 renames (Health Care Services to Health Care Equipment and
-  Services; Insurance Services to Insurance; Consumer Staples Distribution and Retail and Retailing and Distribution, both to
-  Consumer Distribution and Retail). Power Generation went to two texts (Independent Power and Renewable Electricity Producers 6
-  issuers, Gas Utilities 2): issuer rows, no rename. 15 of Ares's 21 issuer_moved rows are at this date (`q_i4_5`).
-- Ares, not in section 1 as a rename: 2025-03-31 Media and Entertainment to Sports, Media and Entertainment (20 issuers). The
-  "&" forms that come back (section 1) show as renames back and forth: four "and" to "&" at 2025-09-30, three "&" to "and" at
-  2025-12-31, one at 2026-03-31.
-- BCRED 2024-09-30 (Diversified Financial Services to Financial Services): 1 rename, 92 of 95 issuers; the other three moved
-  elsewhere (issuer rows). Also 2026-03-31 Airlines to "Airlines (Passenger Airlines)" (3 of 3).
-- HPS 2025-12-31 (non-GICS to GICS, section 1: 48 new texts): only 5 renames (69 issuers). The rest of the change is a list
-  re-mapping where one old text went to several new ones, so no new text took 90 pct: 269 of HPS's 289 issuer_moved rows are at
-  this date (`q_i4_5`). The largest (`q_i4_6`): Software and Computer Services to Software 54 issuers, to IT Services 6, to Health
-  Care Technology 3; Industrial Support Services to Commercial Services & Supplies 18, Professional Services 10, Financial
-  Services 6, Trading Companies & Distributors 4. Also 2026-03-31 Aerospace and Defense to Aerospace & Defense (11).
-- Apollo 2023-06-30 Personal Products to Personal Care Products (4 issuers). Not in section 1. Blue Owl: none.
+Do not add the two columns of the table: an issuer that followed a rename and also moved otherwise is counted in the rename row's
+`issuers` and listed as an issuer row as well.
+
+Decision (controller ruling, fix round 1): industries are compared on `page_heading_key`, not on `industry_heading_name_key`, so
+"&" against "and" stays visible as a rename.
+
+**Renames against section 1** (`q_i4_8_renames_vs_section1.sql`; the four named dates and their section 1 figures are copied into
+the query from section 1, not computed; every rename row is matched by fund and date, so this is a date match, not a text match):
+
+| Fund | Date | Named in section 1 | Section 1 says | Renames | Issuers | Positions before / after |
+|---|---|---|---|---:|---:|---|
+| Ares | 2023-03-31 | yes | "&" to "and": 11 texts renamed, 614 positions | 11 | 239 | 578 / 593 |
+| Ares | 2024-12-31 | yes | renamed list: 6 new and 7 gone, 305 positions | 4 | 105 | 266 / 271 |
+| BCRED | 2024-09-30 | yes | "Financial Services" replaces "Diversified Financial Services" | 1 | 92 | 98 / 98 |
+| HPS | 2025-12-31 | yes | non-GICS to GICS: 48 new texts and 31 gone, 736 positions | 5 | 69 | 143 / 145 |
+| Ares | 2025-03-31 | no | | 1 | 20 | 53 / 53 |
+| Ares | 2025-09-30 | no | | 4 | 36 | 93 / 98 |
+| Ares | 2025-12-31 | no | | 3 | 32 | 89 / 90 |
+| Ares | 2026-03-31 | no | | 1 | 5 | 9 / 9 |
+| BCRED | 2026-03-31 | no | | 1 | 3 | 3 / 4 |
+| Apollo | 2023-06-30 | no | | 1 | 4 | 6 / 6 |
+| HPS | 2026-03-31 | no | | 1 | 11 | 32 / 31 |
+
+Named dates with no rename: none. Renames on a named date: 21 rows; on other dates: 12 rows (33 in all, as `q_i4_3`).
+
+Where the figures do not reconcile (both given, neither corrected):
+- Ares 2023-03-31: section 1 counts 11 texts renamed and 614 positions. Here 11 renames, but only 9 are "&" to "and" spellings;
+  the other two are new names ("Diversified Financials" to "Financial Services", "Food & Staples Retailing" to "Consumer Staples
+  Distribution and Retail"). Whether section 1's 11 are the same 11 texts is not shown by either query. Positions: 614 against
+  578 before / 593 after; this model counts only issuers printed in both quarters and counted in a rename, section 1 counts
+  every position under the texts. Not reconciled.
+- Ares 2024-12-31: section 1 has 6 new and 7 gone texts, 305 positions. Here 4 renames (4 old texts, 3 new: two old texts both
+  go to Consumer Distribution and Retail), 266 / 271 positions. The rest of the change is issuer rows (Power Generation went to
+  two texts: Independent Power and Renewable Electricity Producers 6 issuers, Gas Utilities 2, `q_i4_6`; 15 of Ares's 21
+  issuer_moved rows are at this date, `q_i4_5`). Not reconciled text by text.
+- BCRED 2024-09-30: section 1 gives no count. Here 92 of 95 carrying issuers; the other three moved elsewhere (issuer rows).
+- HPS 2025-12-31: section 1 has 48 new and 31 gone texts, 736 positions. Here 5 renames, 69 issuers, 143 / 145 positions. The
+  rest is a list re-mapping where one old text went to several new ones, so no new text took 90 pct: 269 of HPS's 289
+  issuer_moved rows are at this date (`q_i4_5`). Largest (`q_i4_6`): Software and Computer Services to Software 54 issuers, to IT
+  Services 6, to Health Care Technology 3; Industrial Support Services to Commercial Services & Supplies 18, Professional
+  Services 10, Financial Services 6, Trading Companies & Distributors 4.
+- Renames on other dates: Ares 2025-03-31 Media and Entertainment to Sports, Media and Entertainment; the Ares "&" forms that
+  section 1 says come back show as renames back and forth (four "and" to "&" at 2025-09-30, three "&" to "and" at 2025-12-31,
+  one at 2026-03-31); BCRED 2026-03-31 Airlines to "Airlines (Passenger Airlines)"; HPS 2026-03-31 Aerospace and Defense to
+  Aerospace & Defense; Apollo 2023-06-30 Personal Products to Personal Care Products. Section 1 names none of these as a
+  vocabulary change. Blue Owl: no rename.
 
 **Apollo's label part** (`q_i4_7`): `label_changed` is true on all 127 issuer_moved rows and on the rename. Slice L cuts Apollo's
 label at the printed headings, so the label changes with the heading by construction: it is no second reading. The condition of

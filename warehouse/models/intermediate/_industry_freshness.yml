@@ -24,6 +24,11 @@ models:
       and the other several). An issuer whose whole change the renames explain has no row of its own. label_changed: where the
       fund's label carries an industry part (int_industry_read.label_text), whether the issuer's label industry keys changed too
       (on a rename row: for any issuer counted in it); null where there is no label part in either quarter.
+      Decision (controller ruling, task I4 fix round 1): industries are compared on page_heading_key, not on
+      industry_heading_name_key, so '&' against 'and' stays visible as a rename.
+      Two accessions on one report date of a fund would be merged into one set for that date (accession shows the lowest; none
+      today, one accession per date on 2026-12-07). An issuer counted in a rename row's issuers can also be listed as an issuer
+      row (it followed the rename and also moved otherwise), so rename issuers and issuer rows must not be summed.
     columns:
       - name: cik
         data_tests: [not_null]
