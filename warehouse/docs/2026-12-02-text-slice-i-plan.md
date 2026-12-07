@@ -140,5 +140,7 @@ structured finance); `correction`; `this_layer_unmapped`; `not_yet_explained`.
    goes in `industry_filled` with `industry_fill_source`, so a reader can always tell the two apart. The `_filled`
    column is the one the marts use. Production's value on structured finance rows is often the section name itself
    ("Structured Finance"); I7 counts these.
+
+   2026-12-07, owner: step 3 (production) removed; rows the issuer steps cannot fill stay empty.
 5. **Corrections that disagree with the printed heading: yes.** List both values; apply none until the owner reads the
    list.

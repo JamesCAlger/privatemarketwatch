@@ -3,19 +3,20 @@
 --
 -- Named int_industry_read, not int_text_industry_read (controller ruling 2026-12-07 on the I2 question, slice C ruling 17
 -- precedent): it sits on the corrected side (its population is int_row_corrected, which reaches production through the
--- correction keys, and its last fill step reads production), so it may not carry the int_text_ prefix that
--- pytests/test_text_models_no_production.py guards. The guard is unchanged.
+-- correction keys), so it may not carry the int_text_ prefix that pytests/test_text_models_no_production.py guards. The guard
+-- is unchanged.
 --
 -- Two values, never mixed:
 --   industry_text   ONLY what the page (or the label, below) prints for the position, through the fund's industry_heading rule:
 --                   the heading read of int_industry_heading_match, or of int_industry_corrected_page for a position the page read
---                   has no heading for. NEVER a production value: production enters only the production step of industry_filled
---                   (test int_industry_read_text_from_page).
---   industry_filled the value the marts use: industry_text where printed, else owner answer 4 (2026-12-02), in this order:
---                   issuer_same_filing, issuer_other_filing, production, else empty with the reason. See the yml.
+--                   has no heading for. Never a production value (test int_industry_read_text_from_page).
+--   industry_filled the value the marts use: industry_text where printed, else owner answer 4 (2026-12-02) without its
+--                   production step (owner decision 2026-12-07: no fill from production), in this order: issuer_same_filing,
+--                   issuer_other_filing, else empty with the reason. See the yml. Production's industry is not read here; task I7
+--                   compares it.
 -- int_row_corrected is read for the population only (which positions are published) and the fund and date.
--- Grade: untested on every row (task I3 raises rows in tied industry blocks to checked). Agreement of the page, the label or
--- production is consistency, not correctness.
+-- Grade: untested on every row (task I3 raises rows in tied industry blocks to checked). Agreement of the page and the label is
+-- consistency, not correctness.
 with pos as (
     select accession, context_id, cik, report_date
     from {{ ref('int_row_corrected') }}
@@ -150,74 +151,70 @@ with pos as (
         order by abs(date_diff('day', f.report_date, n.report_date)), f.report_date, f.accession) = 1
 )
 
-, production as (
-    -- production's industry for the row: used ONLY in the production step of industry_filled
-    select accession_number as accession, src_context_id as context_id, nullif(trim(extracted_industry), '') as industry
-    from {{ ref('stg_holdings') }}
-)
-
 , filled as (
     select r.*
         , s.industries as same_filing_industries
         , o.industries as other_filing_industries
         , o.from_accession as other_filing_accession
-        , pr.accession is not null as production_has_row
         , case
             when r.industry_text is not null then 'printed'
             when s.industries = 1 then 'issuer_same_filing'
             when o.industries = 1 then 'issuer_other_filing'
-            when pr.industry is not null then 'production'
           end as industry_fill_source
         , case
             when r.industry_text is not null then r.industry_text
             when s.industries = 1 then s.industry
             when o.industries = 1 then o.industry
-            else pr.industry
           end as industry_filled
     from read_issuer r
     left join same_filing s on s.accession = r.accession and s.context_id = r.context_id
     left join other_filing o on o.accession = r.accession and o.context_id = r.context_id
-    left join production pr on pr.accession = r.accession and pr.context_id = r.context_id
 )
 
-select
-    accession
-    , context_id
-    , cik
-    , report_date
-    , industry_text
-    , industry_source
-    , rule_id
-    , heading_level
-    , 'untested' as grade
-    , case
-        when industry_text is not null then 'read'
-        when heading_reading = 'no_heading_at_level' and label_not_industry then 'label_not_industry'
-        else heading_reading
-      end as status
-    , not_industry_kind
-    , read_by
-    , heading_text_printed
-    , heading_text
-    , heading_key
-    , page_heading_text
-    , corrected_page_heading_text
-    , corrected_page_check
-    , label_text
-    , label_rule_id
-    , label_check
-    , issuer
-    , industry_filled
-    , industry_fill_source
-    , case when industry_fill_source = 'issuer_other_filing' then other_filing_accession end as fill_from_accession
-    -- fill steps reached and left empty because the issuer sits under more than one industry in that filing ('+' between two)
-    , nullif(concat_ws('+'
-        , case when industry_text is null and same_filing_industries > 1 then 'issuer_same_filing' end
-        , case when industry_text is null and coalesce(same_filing_industries, 0) <> 1 and other_filing_industries > 1
-               then 'issuer_other_filing' end), '') as fill_skipped
+, out as (
+    select
+        accession
+        , context_id
+        , cik
+        , report_date
+        , industry_text
+        , industry_source
+        , rule_id
+        , heading_level
+        , 'untested' as grade
+        , case
+            when industry_text is not null then 'read'
+            when heading_reading = 'no_heading_at_level' and label_not_industry then 'label_not_industry'
+            else heading_reading
+          end as status
+        , not_industry_kind
+        , read_by
+        , heading_text_printed
+        , heading_text
+        , heading_key
+        , page_heading_text
+        , corrected_page_heading_text
+        , corrected_page_check
+        , label_text
+        , label_rule_id
+        , label_check
+        , issuer
+        , industry_filled
+        , industry_fill_source
+        , case when industry_fill_source = 'issuer_other_filing' then other_filing_accession end as fill_from_accession
+        -- fill steps reached and left empty because the issuer sits under more than one industry in that filing ('+' between two)
+        , nullif(concat_ws('+'
+            , case when industry_text is null and same_filing_industries > 1 then 'issuer_same_filing' end
+            , case when industry_text is null and coalesce(same_filing_industries, 0) <> 1 and other_filing_industries > 1
+                   then 'issuer_other_filing' end), '') as fill_skipped
+    from filled
+)
+
+select *
     , case
         when industry_filled is not null then null
-        when production_has_row then 'no_issuer_industry_production_empty'
-        else 'no_issuer_industry_production_no_row'
+        when issuer is null then 'no_issuer_name'
+        when fill_skipped is not null then 'issuer_under_several_industries'
+        else 'no_issuer_under_an_industry'
       end as fill_empty_reason
-from filled
+from out

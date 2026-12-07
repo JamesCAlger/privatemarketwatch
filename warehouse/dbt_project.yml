@@ -284,9 +284,10 @@ vars:
   #   joint ventures 31, cash 30). Blue Owl 2,298: commitments sections 2,271, joint ventures 27. Apollo 20: cash and money
   #   market rows after the last industry block, no heading. HPS 281: structured finance 270, joint ventures 11.
   # industry_filled_missing_max (tests/industry_filled_missing_fund_ceiling.sql): published positions with no industry_filled
-  #   after owner answer 4. Ares 0. BCRED 30: the cash rows (production has no row). Blue Owl 48: joint ventures 27 and 21
-  #   commitments (45 with a production row and no industry, 3 with no production row). Apollo 10: money market rows
-  #   (8 production empty, 2 of 2026-09-30 with no production row). HPS 9: joint ventures (production empty).
+  #   after the issuer fill steps. Owner decision 2026-12-07: no fill from production (was BCRED 30, Apollo 10, HPS 9 with the
+  #   production step). Ares 0. BCRED 71: cash 30, joint ventures 31, structured finance 10. Blue Owl 48: joint ventures 27,
+  #   commitments 21. Apollo 20: cash and money market rows after the last industry block. HPS 281: structured finance 270,
+  #   joint ventures 11. In every case the issuer sits under no printed industry in any filing of the fund.
   industry_text_missing_max:
     '0001287750': 10
     '0001803498': 194
@@ -294,10 +295,10 @@ vars:
     '0001837532': 20
     '0001838126': 281
   industry_filled_missing_max:
-    '0001803498': 30
+    '0001803498': 71
     '0001812554': 48
-    '0001837532': 10
-    '0001838126': 9
+    '0001837532': 20
+    '0001838126': 281
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
   # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate

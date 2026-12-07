@@ -2,7 +2,7 @@ version: 2
 
 # Text slice I task I2 (2026-12-07): the industry read. The models are named int_industry_* (not int_text_industry_* as the
 # plan wrote): they sit on the corrected side (their population is int_row_corrected, which reaches production through the
-# correction keys, and the production fill step reads stg_holdings), so they may not carry the int_text_ prefix that
+# correction keys), so they may not carry the int_text_ prefix that
 # pytests/test_text_models_no_production.py guards. Controller ruling of 2026-12-07 on the I2 question, slice C ruling 17
 # precedent (int_class_position); the guard is unchanged.
 
@@ -37,10 +37,11 @@ models:
       read has no heading for, int_industry_corrected_page), or, only where no heading is kept at the level, the label's heading
       part at that level (funds whose labels are cut at the printed headings). industry_text NEVER holds a production value (test
       int_industry_read_text_from_page). industry_filled is the value the marts use: industry_text where printed, otherwise owner
-      answer 4 (2026-12-02) in this order, each with its source - issuer_same_filing, issuer_other_filing, production - else empty
-      with the reason. int_row_corrected gives the population only (which positions are published, their fund and date);
-      production (stg_holdings) enters only the production step. Every row is graded untested (task I3 raises rows in tied
-      industry blocks to checked). Agreement of the heading, the label or production is consistency, not correctness; a heading
+      answer 4 (2026-12-02) without its production step (owner decision 2026-12-07: no fill from production), in this order,
+      each with its source - issuer_same_filing, issuer_other_filing - else empty with the reason. int_row_corrected gives the
+      population only (which positions are published, their fund and date); production's industry is not read here (task I7
+      compares it). Every row is graded untested (task I3 raises rows in tied industry blocks to checked). Agreement of the
+      heading and the label is consistency, not correctness; a heading
       that is wrong the same way in every quarter is not seen here.
     columns:
       - name: accession
@@ -124,12 +125,12 @@ models:
           where the issuer sits under exactly one industry there); issuer_other_filing (the same issuer's printed industry in the
           fund's nearest other filing that has the issuer under a printed industry: nearest by report date, the earlier date
           before the later on equal distance, then the lower accession; used only where the issuer sits under exactly one
-          industry in that filing); production (production's extracted_industry for the row, stg_holdings); null with
-          fill_empty_reason. All fill steps are untested.
+          industry in that filing); null with fill_empty_reason. No fill from production (owner decision 2026-12-07). All fill
+          steps are untested.
         data_tests:
           - accepted_values:
               arguments:
-                values: ['printed', 'issuer_same_filing', 'issuer_other_filing', 'production']
+                values: ['printed', 'issuer_same_filing', 'issuer_other_filing']
       - name: fill_from_accession
         description: The filing the issuer_other_filing value came from.
       - name: fill_skipped
@@ -139,12 +140,14 @@ models:
           next step is tried. Null where no step was skipped.
       - name: fill_empty_reason
         description: >
-          Why industry_filled is empty: no_issuer_industry_production_no_row (no issuer fill and production has no row for the
-          position) or no_issuer_industry_production_empty (production has the row and no industry). Null where filled.
+          Why industry_filled is empty: no_issuer_name (the position has no issuer read), issuer_under_several_industries (an
+          issuer step was reached and skipped, fill_skipped, and no later step filled it), no_issuer_under_an_industry (the
+          issuer sits under no printed industry in the filing or in any other filing of the fund). Null where filled. The row
+          stays empty even where production holds an industry for it (owner decision 2026-12-07).
         data_tests:
           - accepted_values:
               arguments:
-                values: ['no_issuer_industry_production_no_row', 'no_issuer_industry_production_empty']
+                values: ['no_issuer_name', 'issuer_under_several_industries', 'no_issuer_under_an_industry']
 
   - name: int_industry_held
     description: >
@@ -183,13 +186,15 @@ unit_tests:
   - name: int_industry_read_cases
     description: >
       Text slice I task I2. Fund 1 (rule r1, level 0), filings A0 (2023-12-31), A1 (2024-03-31), A2 (2024-06-30). A1 cases:
-      p1 printed Software (Acme); p2 commitments section, issuer Acme, production 'Tech': filled from the same filing
-      (Software), not from production; p5 commitments, issuer Beta, who sits under Software and Health in A1 (p3, p4): the same
-      filing step is skipped, A0 (Health) and A2 (Software) are 91 days away each, the earlier wins (Health); p7 issuer Gamma,
-      only in A0 (Software), production 'Other': other filing beats production; p8 printed Energy with production 'Oil': never
-      overwritten; p9 issuer Delta, no production row: empty; p10 issuer Epsilon, production row with no industry: empty;
-      p12 issuer Zeta, under two industries in A2 (its only other filing): skipped, production used. FALSE POSITIVE: p6 issuer
-      'Acme Holdings' is not Acme: no issuer fill, production used. Fund 2 (rule r2, level 1), filing B1: b1 label agrees;
+      p1 printed Software (Acme); p2 commitments section, issuer Acme: filled from the same filing (Software); p5 commitments,
+      issuer Beta, who sits under Software and Health in A1 (p3, p4): the same filing step is skipped, A0 (Health) and A2
+      (Software) are 91 days away each, the earlier wins (Health); p7 issuer Gamma, only in A0 (Software): filled from the other
+      filing; p8 printed Energy: never overwritten. Rows no issuer step can fill stay empty with their reason, whatever
+      production holds (owner decision 2026-12-07: no fill from production; the model does not read production, so no input
+      for it is given): p9 issuer Delta and p10 issuer Epsilon, under no printed industry anywhere (no_issuer_under_an_industry);
+      p11 no issuer read (no_issuer_name); p12 issuer Zeta, under two industries in A2 (its only other filing): skipped
+      (issuer_under_several_industries). FALSE POSITIVE: p6 issuer 'Acme Holdings' is not Acme: no issuer fill, empty. Fund 2
+      (rule r2, level 1), filing B1: b1 label agrees;
       b2 label 'Hardware' differs from heading Software (heading stands, label_check differ); b3 no heading at the level, label
       Retail: industry_text from the label; b4 no heading, label is the rule's not_industry text: no industry
       (label_not_industry); FALSE POSITIVE b5: a label part at level 0 is not compared with the level 1 heading; b6 no page
@@ -210,6 +215,7 @@ unit_tests:
             ('A1', 'p4', '1', '2024-03-31', true), ('A1', 'p5', '1', '2024-03-31', true), ('A1', 'p6', '1', '2024-03-31', true),
             ('A1', 'p7', '1', '2024-03-31', true), ('A1', 'p8', '1', '2024-03-31', true), ('A1', 'p9', '1', '2024-03-31', true),
             ('A1', 'p10', '1', '2024-03-31', true), ('A1', 'p12', '1', '2024-03-31', true), ('A1', 'p99', '1', '2024-03-31', false),
+            ('A1', 'p11', '1', '2024-03-31', true),
             ('A0', 'q1', '1', '2023-12-31', true), ('A0', 'q2', '1', '2023-12-31', true),
             ('A2', 's1', '1', '2024-06-30', true), ('A2', 's2', '1', '2024-06-30', true), ('A2', 's3', '1', '2024-06-30', true),
             ('B1', 'b1', '2', '2024-03-31', true), ('B1', 'b2', '2', '2024-03-31', true), ('B1', 'b3', '2', '2024-03-31', true),
@@ -229,7 +235,7 @@ unit_tests:
             ('A1', 'p5', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p6', 'r1', 0, 'not_industry', 'Debt Commitments'),
             ('A1', 'p7', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p8', 'r1', 0, 'industry', 'Energy'),
             ('A1', 'p9', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p10', 'r1', 0, 'not_industry', 'Debt Commitments'),
-            ('A1', 'p12', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A1', 'p12', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p11', 'r1', 0, 'not_industry', 'Debt Commitments'),
             ('A0', 'q1', 'r1', 0, 'industry', 'Health'), ('A0', 'q2', 'r1', 0, 'industry', 'Software'),
             ('A2', 's1', 'r1', 0, 'industry', 'Software'), ('A2', 's2', 'r1', 0, 'industry', 'Software'),
             ('A2', 's3', 'r1', 0, 'industry', 'Health'),
@@ -269,14 +275,6 @@ unit_tests:
             ('B1', 'b1', 'B one'), ('B1', 'b2', 'B two'), ('B1', 'b3', 'B three'), ('B1', 'b4', 'B four'),
             ('B1', 'b5', 'B five'), ('B1', 'b6', 'B six'), ('B1', 'b7', 'B seven')
           ) t(acc, ctx, v)
-      - input: ref('stg_holdings')
-        format: sql
-        rows: |
-          select acc as accession_number, ctx as src_context_id, ind as extracted_industry
-          from (values
-            ('A1', 'p2', 'Tech'), ('A1', 'p6', 'Prod Ind'), ('A1', 'p7', 'Other'), ('A1', 'p8', 'Oil'), ('A1', 'p10', null),
-            ('A1', 'p12', 'Zeta Prod')
-          ) t(acc, ctx, ind)
     expect:
       rows:
         - {context_id: p1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
@@ -284,12 +282,13 @@ unit_tests:
         - {context_id: p3, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: p4, industry_text: Health, industry_source: heading, status: read, read_by: page, industry_filled: Health, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: p5, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Health, industry_fill_source: issuer_other_filing, fill_skipped: issuer_same_filing, fill_empty_reason: null, label_check: null, corrected_page_check: null}
-        - {context_id: p6, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Prod Ind, industry_fill_source: production, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p6, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_under_an_industry, label_check: null, corrected_page_check: null}
         - {context_id: p7, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Software, industry_fill_source: issuer_other_filing, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: p8, industry_text: Energy, industry_source: heading, status: read, read_by: page, industry_filled: Energy, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
-        - {context_id: p9, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_no_row, label_check: null, corrected_page_check: null}
-        - {context_id: p10, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_empty, label_check: null, corrected_page_check: null}
-        - {context_id: p12, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: Zeta Prod, industry_fill_source: production, fill_skipped: issuer_other_filing, fill_empty_reason: null, label_check: null, corrected_page_check: null}
+        - {context_id: p9, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_under_an_industry, label_check: null, corrected_page_check: null}
+        - {context_id: p10, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_under_an_industry, label_check: null, corrected_page_check: null}
+        - {context_id: p12, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: issuer_other_filing, fill_empty_reason: issuer_under_several_industries, label_check: null, corrected_page_check: null}
+        - {context_id: p11, industry_text: null, industry_source: null, status: not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_name, label_check: null, corrected_page_check: null}
         - {context_id: q1, industry_text: Health, industry_source: heading, status: read, read_by: page, industry_filled: Health, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: q2, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: s1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
@@ -298,7 +297,7 @@ unit_tests:
         - {context_id: b1, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: agree, corrected_page_check: null}
         - {context_id: b2, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: differ, corrected_page_check: null}
         - {context_id: b3, industry_text: Retail, industry_source: label, status: read, read_by: page, industry_filled: Retail, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
-        - {context_id: b4, industry_text: null, industry_source: null, status: label_not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_industry_production_no_row, label_check: null, corrected_page_check: null}
+        - {context_id: b4, industry_text: null, industry_source: null, status: label_not_industry, read_by: page, industry_filled: null, industry_fill_source: null, fill_skipped: null, fill_empty_reason: no_issuer_under_an_industry, label_check: null, corrected_page_check: null}
         - {context_id: b5, industry_text: Media, industry_source: heading, status: read, read_by: page, industry_filled: Media, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: b6, industry_text: Energy, industry_source: heading, status: read, read_by: corrected_page, industry_filled: Energy, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: b7, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: differ}
