@@ -373,3 +373,94 @@ with 9 sub-industries in 5 sectors) and Ares "Sports, Media and Entertainment".
 
 What this cannot show: whether production's sector is right for the company. Nor can it show, for inferred rows, which
 path actually ran: it shows which path the row's value is consistent with.
+
+## 8. I1 rules (industry_heading, industry_member)
+
+Task I1, 2026-12-07. Rules as data in the wrapper copies `warehouse/wrappers/<cik>.json`, written by
+`scripts/text/industry_rules_to_wrappers.py` from the one rule file `scripts/text/industry_rules.json` (loader version 16).
+Typed models `int_industry_heading_rule`, `int_industry_heading_not_industry`, `int_industry_member_rule`; the read of each
+published position through its rule is `int_industry_heading_match`. Owner sheet `docs/i1_industry_headings.csv` (319 rows,
+written by `scripts/text/i1_export_sheet.py` from `q_i1_3_owner_sheet.sql`). Queries `scripts/text/q_i1_*.sql`.
+
+**Rule shapes.**
+- `industry_heading`: fund, valid_from (required), valid_to (open allowed), the heading level that carries the industry, and
+  the not-industry texts at that level as `{key, kind, text_printed}` (key: macro `page_heading_key`; kind: cash, commitments,
+  joint_venture, section, structured_finance). Any other heading at the level is the industry as printed (macro
+  `industry_text`), graded later; no text is guessed. Rules are dated by layout era (section 1): an era's list holds the
+  non-industry texts printed in that era (`q_i1_1`). Two rules of one fund may not overlap.
+- `industry_member`: fund, dates, a member as filed and the printed industry it names (`industry_key`, `industry_printed`).
+  Written only for members that do not name the heading by string (macros `industry_member_name_key` and
+  `industry_heading_name_key`: letters and digits, the letters "and" removed, the member's prefix, "Member" and a trailing
+  "Sector" dropped). A string-equal member needs no row; a row for one is an error (test `industry_member_rule_redundant`).
+  A member that names a company, another industry or a non-industry section gets no row. Dates: the first quarter the pair
+  was seen; closed at the last quarter where the member later sits over another text (`q_i1_2`).
+
+**Rule counts** (`q_i1_5`):
+
+| Fund | industry_heading rules | Level | Not-industry entries (summed over rules) | industry_member rules |
+|---|---:|---:|---|---:|
+| Ares | 1 (from 2022-09-30) | 0 | 0 | 7 |
+| BCRED | 2 (2022-09-30 to 2022-12-31; from 2023-03-31) | 0 | 7: cash 2, joint_venture 4, structured_finance 1 | 10 |
+| Blue Owl | 2 (2023-03-31 to 2024-09-30; from 2024-12-31) | 0 | 12: commitments 10, joint_venture 2 | 9 |
+| Apollo | 1 (from 2023-03-31) | 1 | 0 | 0 |
+| HPS | 2 (2023-03-31 to 2025-09-30; from 2025-12-31) | 0 | 6: joint_venture 3, structured_finance 3 | 32 |
+
+**Acceptance** (`q_i1_4`; test `industry_heading_unmatched_fund_ceiling`, ceiling 0 in every fund, error): every published
+position matches exactly one `industry_heading` rule at its report date. `sum_check` 0 for every fund.
+
+| Fund | Published | Industry | Commitments | Joint venture | Structured finance | Cash | No heading at level | No rule | Several rules | Industry texts (case kept) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 21,181 | 0 | 0 | 0 | 0 | 20 | 0 | 0 | 42 |
+| BCRED | 15,530 | 15,336 | 0 | 31 | 133 | 30 | 0 | 0 | 0 | 65 |
+| Blue Owl | 10,527 | 8,229 | 2,271 | 27 | 0 | 0 | 0 | 0 | 0 | 34 |
+| Apollo | 8,084 | 8,014 | 0 | 0 | 0 | 0 | 70 | 0 | 0 | 70 |
+| HPS | 8,442 | 8,161 | 0 | 11 | 270 | 0 | 0 | 0 | 0 | 86 |
+
+These equal section 2's sum check with borderline texts counted as industries (Blue Owl 8,118 + 111; HPS 8,131 + 30;
+Ares 20,953 + 228). "No heading at level" is section 5's 20 and 70: positions placed after corrections (task I2 reads
+them through the corrected page) and printed rows with no heading (Apollo cash rows, the Ares 2026-06-30 close defect).
+
+**Members** (`q_i1_6`, blocks of `int_block_check` innermost_kind industry, all statuses):
+
+| Fund | Blocks | Name equal | A rule names the heading | A rule names another industry | No rule (listed) |
+|---|---:|---:|---:|---:|---:|
+| Ares | 395 | 356 | 32 | 0 | 7 |
+| BCRED | 1,101 | 1,017 | 80 | 0 | 4 |
+| Blue Owl | 794 | 673 | 117 | 3 | 1 |
+| Apollo | 330 | 327 | 0 | 0 | 3 |
+| HPS | 886 | 544 | 326 | 3 | 13 |
+
+Listed for task I3, with no rule row: Ares 5 company members (VPROP, WRE Sports, Opal Fuels, A365RM Holdco, A760203 N.B.);
+BCRED 4 members naming another industry (Airlines over Auto Components, BroadlineRetail over Building Products, ITServices
+over Professional Services, Media over Wireless Telecommunication Services); Blue Owl Education over Specialty retail, and
+RetailSector over Telecommunications (a rule maps RetailSector to Specialty retail); Apollo NARS (a company) and
+SpecializedREITs over Special Purpose Entity; HPS CommercialAndIndustrial over Software and Computer Services (a rule maps it
+to Industrial Support Services) and two structured finance members over the structured finance sections (not industries).
+
+Judgement calls in the member rules: three Ares members keep an older industry name after the 2024-12-31 rename
+(ConsumerStaplesDistributionAndRetail and RetailingAndDistribution over "Consumer Distribution and Retail", PowerGeneration
+over "Independent Power and Renewable Electricity Producers"). They are written as synonyms, not as another industry. A
+generic sector member over a narrower fund word (HealthcareSector over "Health Care Providers") is written as a synonym, per
+the brief.
+
+**Owner sheet.** One row per fund, level, text (cleaned as `industry_text`, case kept) and decision: positions, first and last
+quarter, rule ids, production's commonest industry and its share. `owner_question` is computed: `vehicle_or_financing_text`
+on 7 texts read as industries (Ares "Investment Funds and Vehicles", Blue Owl "Asset based lending and fund finance" and
+"Investment funds & vehicles", Apollo "Asset Backed Securities", "Special Purpose Entity", "Financing", HPS "Asset Based
+Lending and Fund Finance"); `production_reads_section_as_industry` on HPS "Structured Finance Investments" and "Structured
+Finance" (production holds "Structured Finance" as the industry on 190 and 37 of those rows; these are the 227 corrections
+of section 6). The build reads them meanwhile as the rule says, graded `untested`.
+
+Tests (all error on any row unless a ceiling is named): `industry_heading_rule_overlap`, `industry_member_rule_overlap`,
+`industry_rule_key_matches_printed`, `industry_member_rule_redundant`, `industry_member_rule_dead` (member filed on no industry
+block of the fund in the rule's dates), `industry_heading_not_industry_dead` (entry matches no published heading in its
+dates), `int_industry_heading_match_one_row`, `industry_text_macro_cases`, `industry_heading_unmatched_fund_ceiling`; unit
+test `int_industry_heading_match_cases`; pytest `pytests/test_industry_rules.py` (shapes, refusals, overlaps, generator
+`--check`, rule file against wrappers).
+
+What this cannot show: whether a decision is right. The not-industry lists and member synonyms are string and word
+judgements from query output; no page was read by a person. A text left as an industry (for example "Investment Funds and
+Vehicles") is read as printed, not checked. A new non-industry text printed inside an open rule's dates (a new commitment
+form, a new joint venture wording) is read as an industry until a rule lists it; the dead-entry test does not catch a
+missing entry. The member rules say what a member names; whether the rows under the block are the right rows is the block
+check (task I3). Agreement with production is consistency, not correctness: production read the same headings.

@@ -1527,6 +1527,199 @@
       "evidence": "As above with Par and Units as two columns (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2026-03-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          }
+        ],
+        "note": "One schedule table; joint ventures from 2023-06-30 (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2024-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          },
+          {
+            "key": "non-controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - revolving debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - revolving debt commitments"
+          }
+        ],
+        "note": "From 2024-12-31 a second table (commitments) whose level 0 is affiliation and commitment kind: 10 forms (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap-supplement:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap-supplement:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap-supplement:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "automotiveservices",
+        "industry_printed": "Automotive services",
+        "member": "us-gaap:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word; the same member also sits over Automotive (equal by string) in 2023-06-30 to 2025-06-30 (q_i1_2)."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
       "target": "class_text",
       "action": "class_text",
       "parameter": {

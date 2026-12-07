@@ -55,7 +55,12 @@ import hashlib
 # parameter is an object with a `layout` (unlabelled_open, label_heading, affiliation_in_class, other_schedule,
 # line_member), the fitted filings it was written from (`fitted_from`) and the layout's own keys; stored as canonical
 # JSON. Rows and ids of every existing rule are unchanged.
-LOADER_VERSION = "15"
+# 16: text slice I task I1. Two new rule kinds in `reading_rules`, each with target and action of its name, valid_from
+# required: `industry_heading` (the heading level that carries a fund's industry and the texts at that level that are not
+# industries, each with its kind) and `industry_member` (a tagged industry member that names a printed industry by another
+# name). Overlap refused: two industry_heading rules of one fund, or two industry_member rules of one fund and member, in
+# force at once. The parameter is an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
+LOADER_VERSION = "16"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

@@ -270,6 +270,12 @@ vars:
   # class_text_dead_max: rules that match no published text in their dates (tests/class_text_dead_rule.sql). Measured 0.
   # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
   class_text_unmapped_max: {}
+  # Text slice I task I1 (2026-12-07): published positions (after corrections, all quarters) with no industry_heading rule of
+  # their fund in force at the report date, or more than one (tests/industry_heading_unmatched_fund_ceiling.sql, error above
+  # the ceiling), keyed by cik; a fund with no key has ceiling 0. Measured 0 in all five funds
+  # (scripts/text/q_i1_4_acceptance.sql). The other industry rule tests (overlap, key against printed spelling, redundant or
+  # dead member rule, dead not_industry entry) have no ceiling: each is an error on any row.
+  industry_heading_unmatched_max: {}
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
   # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate

@@ -1,0 +1,194 @@
+version: 2
+
+models:
+  - name: int_industry_heading_rule
+    description: >
+      Text slice I task I1 (2026-12-07). One row per industry_heading rule of a wrapper copy (loader version 16), as typed columns:
+      for one fund between valid_from and valid_to (valid_to null: open), the printed heading level that carries the industry
+      (heading_level, as int_page_heading.level and int_position_heading.heading_level). The texts at that level that are not
+      industries are in int_industry_heading_not_industry. Written by scripts/text/industry_rules_to_wrappers.py from
+      scripts/text/industry_rules.json. Read by int_industry_heading_match (and task I2). Tests: industry_heading_rule_overlap
+      (no two rules of a fund at once), industry_heading_unmatched_fund_ceiling (every published position matches one rule).
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: heading_level
+        description: The heading level whose heading is the industry, an integer of 0 or more.
+        data_tests: [not_null]
+      - name: not_industry_count
+        description: How many not_industry entries the rule lists (may be 0).
+        data_tests: [not_null]
+      - name: valid_from
+        description: First report date the rule applies to (required by the loader).
+        data_tests: [not_null]
+      - name: valid_to
+        description: Last report date the rule applies to; null is open.
+      - name: note
+        description: Why, short (the queries the rule was written from).
+
+  - name: int_industry_heading_not_industry
+    description: >
+      Text slice I task I1. One row per not_industry entry of an industry_heading rule: a heading text at the fund's industry
+      level that is not an industry, with what it is (kind). Matched exactly on heading_key (macro page_heading_key) against the
+      key of the heading at the rule's level, in the rule's fund and dates only. Tests: industry_rule_key_matches_printed,
+      industry_heading_not_industry_dead.
+    columns:
+      - name: rule_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_industry_heading_rule')
+                field: rule_id
+      - name: heading_key
+        description: The heading's page key (lower case, no white space, '(continued)' and short bracketed marks removed).
+        data_tests: [not_null]
+      - name: kind
+        description: What the text is instead of an industry.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['cash', 'commitments', 'joint_venture', 'section', 'structured_finance']
+      - name: text_printed
+        description: One verbatim spelling of the text.
+        data_tests: [not_null]
+
+  - name: int_industry_member_rule
+    description: >
+      Text slice I task I1. One row per industry_member rule of a wrapper copy (loader version 16): in one fund between
+      valid_from and valid_to, the tagged industry member `member` (as filed, prefix and local name) names the printed industry
+      whose page key is industry_key. Only for members that name the industry by another word (a generic sector member over the
+      fund's own word, an older industry name kept on the member); a member equal to the heading by string needs no rule
+      (macros industry_member_name_key, industry_heading_name_key), and a member that names a company or another industry gets
+      none (the industry block check, task I3, lists it). Tests: industry_member_rule_overlap, industry_rule_key_matches_printed,
+      industry_member_rule_redundant, industry_member_rule_dead.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: member
+        description: The member as filed, prefix:LocalName.
+        data_tests: [not_null]
+      - name: industry_key
+        description: Page key of the printed industry the member names (macro page_heading_key).
+        data_tests: [not_null]
+      - name: industry_printed
+        description: One verbatim spelling of that industry.
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        description: Null is open.
+
+  - name: int_industry_heading_match
+    description: >
+      Text slice I task I1. One row per published position (int_row_corrected is_published, all quarters): the fund's
+      industry_heading rule in force at the report date and what it reads from the heading kept at the rule's level
+      (int_position_heading). heading_reading is industry, not_industry (the heading key is a not_industry entry of the rule),
+      no_heading_at_level (no heading kept at the level: positions placed after corrections, which int_position_heading does not
+      hold, and printed rows with no heading), no_rule or several_rules. industry_text is the heading as the fund's text (macro
+      industry_text) when the reading is industry. A text no rule names is read as printed, never guessed. The acceptance check is
+      test industry_heading_unmatched_fund_ceiling. Reading a heading is not checking it: whether the text names the company's
+      industry is task I3's (industry block check) and the owner's (docs/i1_industry_headings.csv).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: rules_in_force
+        description: The fund's industry_heading rules in force at the report date (1 expected).
+        data_tests: [not_null]
+      - name: rule_id
+        description: The rule when exactly one is in force, else null.
+      - name: heading_key
+        description: Page key of the heading at the rule's level (macro page_heading_key).
+      - name: heading_text
+        description: That heading as the fund's text (macro industry_text), whatever the reading.
+      - name: heading_reading
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['industry', 'not_industry', 'no_heading_at_level', 'no_rule', 'several_rules']
+      - name: not_industry_kind
+        description: The not_industry entry's kind when heading_reading is not_industry.
+      - name: industry_text
+        description: heading_text when heading_reading is industry, else null.
+
+unit_tests:
+  - name: int_industry_heading_match_cases
+    description: >
+      Text slice I task I1. Fund 1 reads level 0, with a dated rule (2022-09-30 to 2022-12-31) that lists a structured finance
+      section and a joint venture heading as not industries, and a later rule (from 2023-03-31) that lists only the joint venture
+      heading. Fund 2 reads level 1 (its level 0 is a brand). Fund 3 reads level 0 with no exceptions. Fund 4 has no rule; fund 5
+      has two rules at once. Cases: "Software (continued)" and "Software (2)" are the industry Software (p1, p2); "Investments in
+      Joint Ventures" gives no industry (p3, joint_venture); the structured finance section inside its rule's dates gives none
+      (p4); a level 1 industry under a brand (p6). FALSE POSITIVES: the same structured finance text outside the dated rule is
+      read as printed, an industry (p5); a brand heading at level 0 gives no industry when the level is 1 (p7); a heading at
+      another level gives none (p13); fund 1's joint venture exception does not apply to fund 3 (p8, an industry); no rule (p9,
+      and p11 before the first rule) and two rules (p10) give no reading; an unpublished position has no row.
+    model: int_industry_heading_match
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, cik, d::date as report_date, pub as is_published
+          from (values
+            ('p1', '1', '2023-06-30', true), ('p2', '1', '2023-06-30', true), ('p3', '1', '2023-06-30', true),
+            ('p4', '1', '2022-12-31', true), ('p5', '1', '2023-06-30', true), ('p6', '2', '2024-03-31', true),
+            ('p7', '2', '2024-03-31', true), ('p8', '3', '2024-03-31', true), ('p9', '4', '2024-03-31', true),
+            ('p10', '5', '2024-03-31', true), ('p11', '1', '2022-06-30', true), ('p12', '1', '2023-06-30', false),
+            ('p13', '1', '2023-06-30', true)
+          ) t(ctx, cik, d, pub)
+      - input: ref('int_industry_heading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, lvl as heading_level, vf::date as valid_from, vt::date as valid_to
+          from (values
+            ('r1a', '1', 0, '2022-09-30', '2022-12-31'), ('r1b', '1', 0, '2023-03-31', null),
+            ('r2', '2', 1, '2023-03-31', null), ('r3', '3', 0, '2023-03-31', null),
+            ('r5a', '5', 0, '2023-03-31', null), ('r5b', '5', 0, '2024-03-31', null)
+          ) t(rid, cik, lvl, vf, vt)
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select rid as rule_id, k as heading_key, kind
+          from (values
+            ('r1a', 'structuredfinanceobligations', 'structured_finance'),
+            ('r1a', 'investmentsinjointventures', 'joint_venture'),
+            ('r1b', 'investmentsinjointventures', 'joint_venture')
+          ) t(rid, k, kind)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, lvl as heading_level, txt as text
+          from (values
+            ('p1', 0, 'Software (continued)'), ('p2', 0, 'Software (2)'), ('p3', 0, 'Investments in Joint Ventures'),
+            ('p4', 0, 'Structured Finance Obligations (continued)'), ('p5', 0, 'Structured Finance Obligations'),
+            ('p6', 0, 'Brand Group'), ('p6', 1, 'Software'), ('p7', 0, 'Brand Group'),
+            ('p8', 0, 'Investments in Joint Ventures'), ('p9', 0, 'Software'), ('p10', 0, 'Software'),
+            ('p11', 0, 'Software'), ('p12', 0, 'Software'), ('p13', 1, 'Software')
+          ) t(ctx, lvl, txt)
+    expect:
+      rows:
+        - {context_id: p1, rule_id: r1b, heading_reading: industry, not_industry_kind: null, industry_text: Software}
+        - {context_id: p2, rule_id: r1b, heading_reading: industry, not_industry_kind: null, industry_text: Software}
+        - {context_id: p3, rule_id: r1b, heading_reading: not_industry, not_industry_kind: joint_venture, industry_text: null}
+        - {context_id: p4, rule_id: r1a, heading_reading: not_industry, not_industry_kind: structured_finance, industry_text: null}
+        - {context_id: p5, rule_id: r1b, heading_reading: industry, not_industry_kind: null, industry_text: Structured Finance Obligations}
+        - {context_id: p6, rule_id: r2, heading_reading: industry, not_industry_kind: null, industry_text: Software}
+        - {context_id: p7, rule_id: r2, heading_reading: no_heading_at_level, not_industry_kind: null, industry_text: null}
+        - {context_id: p8, rule_id: r3, heading_reading: industry, not_industry_kind: null, industry_text: Investments in Joint Ventures}
+        - {context_id: p9, rule_id: null, heading_reading: no_rule, not_industry_kind: null, industry_text: null}
+        - {context_id: p10, rule_id: null, heading_reading: several_rules, not_industry_kind: null, industry_text: null}
+        - {context_id: p11, rule_id: null, heading_reading: no_rule, not_industry_kind: null, industry_text: null}
+        - {context_id: p13, rule_id: r1b, heading_reading: no_heading_at_level, not_industry_kind: null, industry_text: null}
+

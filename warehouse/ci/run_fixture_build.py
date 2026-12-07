@@ -210,6 +210,9 @@ def main(argv=None):
         # C9: c-31 (the K4 position, an equity position with a principal) is the fixture's one class-dependent candidate (rule R1d, its
         # principal and dollar principal); nothing is applied (the sign-off seed is empty)
         "class_value_candidate_max": {"R1d": {"0000000001": 1}},
+        # text slice I task I1: published positions with no industry_heading rule in force (tests/industry_heading_unmatched_fund_ceiling.sql).
+        # Funds 1 and 3 have one rule each (level 0); fund 2 declares nothing on purpose, so its one position matches no rule.
+        "industry_heading_unmatched_max": {"0000000002": 1},
         "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
                                "lien": {"0000000001": 7},
                                "instrument_type": {"0000000001": 14, "0000000002": 1}},

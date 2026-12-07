@@ -911,6 +911,103 @@
       "evidence": "Ares prints the issuer in the first column, once for several positions (the cell is empty on the following rows), and the instrument in the Investment column (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4; q_l4_signatures.sql). Carried from the nearest row above in the same schedule with an issuer cell, when that row has tagged facts. Seen in every quarter to the latest, so no end date. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [],
+        "note": "Level 0 is the industry in every quarter (q_i0_10: 100.0 pct equal to production). No non-industry text at the level (q_i1_1)."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerdistributionandretail",
+        "industry_printed": "Consumer Distribution and Retail",
+        "member": "arcc:ConsumerStaplesDistributionAndRetailMember",
+        "note": "Older industry name kept on the member after the 2024-12-31 rename; names its own equal heading before (q_i1_2)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "independentpowerandrenewableelectricityproducers",
+        "industry_printed": "Independent Power and Renewable Electricity Producers",
+        "member": "arcc:PowerGenerationMember",
+        "note": "Older industry name (Power Generation) kept on the member after the 2024-12-31 rename (q_i1_2)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerdistributionandretail",
+        "industry_printed": "Consumer Distribution and Retail",
+        "member": "arcc:RetailingAndDistributionMember",
+        "note": "Older industry name (Retailing and Distribution) kept on the member after the 2024-12-31 rename (q_i1_2)."
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "insuranceservices",
+        "industry_printed": "Insurance Services",
+        "member": "us-gaap-supplement:InsuranceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "healthcareservices",
+        "industry_printed": "Health Care Services",
+        "member": "us-gaap:HealthcareSectorMember",
+        "note": "Generic sector member over the fund's word, before the 2024-12-31 rename (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2024-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "healthcareequipmentandservices",
+        "industry_printed": "Health Care Equipment and Services",
+        "member": "us-gaap:HealthcareSectorMember",
+        "note": "Generic sector member over the fund's word, from the 2024-12-31 rename (q_i1_2)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "insuranceservices",
+        "industry_printed": "Insurance Services",
+        "member": "us-gaap:InsuranceSectorMember",
+        "note": "Generic sector member over the fund's word; from 2024-12-31 it sits over Insurance, equal by string (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "valid_to": "2024-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
       "target": "class_text",
       "action": "class_text",
       "parameter": {
