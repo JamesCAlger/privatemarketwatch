@@ -1,0 +1,3992 @@
+[
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobiles&components",
+      "industry_printed": "Automobiles & Components",
+      "note": "Cache: 'Automobiles & Components' -> 'Automobile Manufacturers' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobilesandcomponents",
+      "industry_printed": "Automobiles and Components",
+      "note": "Cache: 'automobiles and components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "capitalgoods",
+      "industry_printed": "Capital Goods",
+      "note": "Cache: 'Capital Goods' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "commercial&professionalservices",
+      "industry_printed": "Commercial & Professional Services",
+      "note": "Cache: 'Commercial & Professional Services' -> 'Diversified Support Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "commercialandprofessionalservices",
+      "industry_printed": "Commercial and Professional Services",
+      "note": "Cache: 'Commercial and Professional Services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "consumerservices",
+      "industry_printed": "Consumer Services",
+      "note": "Cache: 'Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "datacenters",
+      "industry_printed": "Data Centers",
+      "note": "Cache: 'data centers' -> 'Data Center REITs' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedfinancials",
+      "industry_printed": "Diversified Financials",
+      "note": "Cache: 'Diversified Financials' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "education",
+      "industry_printed": "Education",
+      "note": "Cache: 'Education' -> 'Education Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "energy",
+      "industry_printed": "Energy",
+      "note": "Cache: 'Energy' -> 'Oil & Gas Exploration & Production' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financialservices",
+      "industry_printed": "Financial Services",
+      "note": "Cache: 'Financial Services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "food&beverage",
+      "industry_printed": "Food & Beverage",
+      "note": "Cache: 'Food & Beverage' -> 'Packaged Foods & Meats' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "food&staplesretailing",
+      "industry_printed": "Food & Staples Retailing",
+      "note": "Cache: 'Food & Staples Retailing' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodandbeverage",
+      "industry_printed": "Food and Beverage",
+      "note": "Cache: 'Food and Beverage' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Gas Utilities",
+      "industry_key": "gasutilities",
+      "industry_printed": "Gas Utilities",
+      "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareequipmentandservices",
+      "industry_printed": "Health Care Equipment and Services",
+      "note": "Cache: 'health care equipment and services' -> 'Health Care Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Health Care Services",
+      "industry_key": "healthcareservices",
+      "industry_printed": "Health Care Services",
+      "note": "Cache: 'Health Care Services' -> 'Health Care Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "household&personalproducts",
+      "industry_printed": "Household & Personal Products",
+      "note": "Cache: 'Household & Personal Products' -> 'Household Products' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "householdandpersonalproducts",
+      "industry_printed": "Household and Personal Products",
+      "note": "Cache: 'household and personal products' -> 'Household Products' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "independentpowerandrenewableelectricityproducers",
+      "industry_printed": "Independent Power and Renewable Electricity Producers",
+      "note": "Cache: 'Independent Power and Renewable Electricity Producers' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "insurance",
+      "industry_printed": "Insurance",
+      "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "investmentfundsandvehicles",
+      "industry_printed": "Investment Funds and Vehicles",
+      "note": "Cache: 'investment funds and vehicles' -> 'Asset Management & Custody Banks' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "materials",
+      "industry_printed": "Materials",
+      "note": "Cache: 'Materials' -> 'Diversified Metals & Mining' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "media&entertainment",
+      "industry_printed": "Media & Entertainment",
+      "note": "Cache: 'Media & Entertainment' -> 'Movies & Entertainment' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "mediaandentertainment",
+      "industry_printed": "Media and Entertainment",
+      "note": "Cache: 'media and entertainment' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "pharmaceuticals,biotechnology&lifesciences",
+      "industry_printed": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "note": "Cache: 'Pharmaceuticals, Biotechnology & Life Sciences' -> 'Pharmaceuticals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "pharmaceuticals,biotechnologyandlifesciences",
+      "industry_printed": "Pharmaceuticals, Biotechnology and Life Sciences",
+      "note": "Cache: 'Pharmaceuticals, Biotechnology and Life Sciences' -> 'Pharmaceuticals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "powergeneration",
+      "industry_printed": "Power Generation",
+      "note": "Cache: 'power generation' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestatemanagementanddevelopment",
+      "industry_printed": "Real Estate Management and Development",
+      "note": "Cache: 'real estate management and development' -> 'Real Estate Development' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "retailinganddistribution",
+      "industry_printed": "Retailing and Distribution",
+      "note": "Cache: 'retailing and distribution' -> 'Broadline Retail' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "software&services",
+      "industry_printed": "Software & Services",
+      "note": "Cache: 'Software & Services' -> 'Application Software' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "softwareandservices",
+      "industry_printed": "Software and Services",
+      "note": "Cache: 'software and services' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "technologyhardware&equipment",
+      "industry_printed": "Technology Hardware & Equipment",
+      "note": "Cache: 'Technology Hardware & Equipment' -> 'Technology Hardware, Storage & Peripherals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "technologyhardwareandequipment",
+      "industry_printed": "Technology Hardware and Equipment",
+      "note": "Cache: 'technology hardware and equipment' -> 'Technology Hardware, Storage & Peripherals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "telecommunicationservices",
+      "industry_printed": "Telecommunication Services",
+      "note": "Cache: 'Telecommunication Services' -> 'Integrated Telecommunication Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "transportation",
+      "industry_printed": "Transportation",
+      "note": "Cache: 'Transportation' -> 'Cargo Ground Transportation' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Aerospace & Defense",
+      "industry_key": "aerospace&defense",
+      "industry_printed": "Aerospace & Defense",
+      "note": "Cache: 'Aerospace & Defense' -> 'Aerospace & Defense' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Air Freight & Logistics",
+      "industry_key": "airfreight&logistics",
+      "industry_printed": "Air Freight & Logistics",
+      "note": "Cache: 'Air Freight & Logistics' -> 'Air Freight & Logistics' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "airlines",
+      "industry_printed": "Airlines",
+      "note": "Cache: 'Airlines' -> 'Passenger Airlines' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "autocomponents",
+      "industry_printed": "Auto Components",
+      "note": "Cache: 'Auto Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobilecomponents",
+      "industry_printed": "Automobile Components",
+      "note": "Cache: 'Automobile Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "beverages",
+      "industry_printed": "Beverages",
+      "note": "Cache: 'Beverages' -> 'Soft Drinks & Non-alcoholic Beverages' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Biotechnology",
+      "industry_key": "biotechnology",
+      "industry_printed": "Biotechnology",
+      "note": "Cache: 'Biotechnology' -> 'Biotechnology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Broadline Retail",
+      "industry_key": "broadlineretail",
+      "industry_printed": "Broadline Retail",
+      "note": "Cache: 'Broadline Retail' -> 'Broadline Retail' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Building Products",
+      "industry_key": "buildingproducts",
+      "industry_printed": "Building Products",
+      "note": "Cache: 'Building Products' -> 'Building Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "capitalmarkets",
+      "industry_printed": "Capital Markets",
+      "note": "Cache: 'Capital Markets' -> 'Diversified Capital Markets' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "chemicals",
+      "industry_printed": "Chemicals",
+      "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "commercialservices&supplies",
+      "industry_printed": "Commercial Services & Supplies",
+      "note": "Cache: 'Commercial Services & Supplies' -> 'Office Services & Supplies' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "Communications Equipment",
+      "industry_key": "communicationsequipment",
+      "industry_printed": "Communications Equipment",
+      "note": "Cache: 'Communications Equipment' -> 'Communications Equipment' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Construction & Engineering",
+      "industry_key": "construction&engineering",
+      "industry_printed": "Construction & Engineering",
+      "note": "Cache: 'Construction & Engineering' -> 'Construction & Engineering' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "Construction Materials",
+      "industry_key": "constructionmaterials",
+      "industry_printed": "Construction Materials",
+      "note": "Cache: 'Construction Materials' -> 'Construction Materials' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "consumerstaplesdistribution&retail",
+      "industry_printed": "Consumer Staples Distribution & Retail",
+      "note": "Cache: 'Consumer Staples Distribution & Retail' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "containers&packaging",
+      "industry_printed": "Containers & Packaging",
+      "note": "Cache: 'Containers & Packaging' -> 'Metal, Glass & Plastic Containers' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Distributors",
+      "industry_key": "distributors",
+      "industry_printed": "Distributors",
+      "note": "Cache: 'Distributors' -> 'Distributors' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedconsumerservices",
+      "industry_printed": "Diversified Consumer Services",
+      "note": "Cache: 'Diversified Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "Diversified Financial Services",
+      "industry_key": "diversifiedfinancialservices",
+      "industry_printed": "Diversified Financial Services",
+      "note": "Cache: 'Diversified Financial Services' -> 'Diversified Financial Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "Diversified REITs",
+      "industry_key": "diversifiedreits",
+      "industry_printed": "Diversified REITs",
+      "note": "Cache: 'Diversified REITs' -> 'Diversified REITs' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedtelecommunicationservices",
+      "industry_printed": "Diversified Telecommunication Services",
+      "note": "Cache: 'Diversified Telecommunication Services' -> 'Integrated Telecommunication Services' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "electricalequipment",
+      "industry_printed": "Electrical Equipment",
+      "note": "Cache: 'Electrical Equipment' -> 'Electrical Components & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Electric Utilities",
+      "industry_key": "electricutilities",
+      "industry_printed": "Electric Utilities",
+      "note": "Cache: 'Electric Utilities' -> 'Electric Utilities' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "electronicequipment,instruments&components",
+      "industry_printed": "Electronic Equipment, Instruments & Components",
+      "note": "Cache: 'Electronic Equipment, Instruments & Components' -> 'Electronic Equipment & Instruments' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "energyequipment&services",
+      "industry_printed": "Energy Equipment & Services",
+      "note": "Cache: 'Energy Equipment & Services' -> 'Oil & Gas Equipment & Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "entertainment",
+      "industry_printed": "Entertainment",
+      "note": "Cache: 'Entertainment' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financialservices",
+      "industry_printed": "Financial Services",
+      "note": "Cache: 'Financial Services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodproducts",
+      "industry_printed": "Food Products",
+      "note": "Cache: 'Food Products' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Gas Utilities",
+      "industry_key": "gasutilities",
+      "industry_printed": "Gas Utilities",
+      "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "groundtransportation",
+      "industry_printed": "Ground Transportation",
+      "note": "Cache: 'Ground Transportation' -> 'Cargo Ground Transportation' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareequipment&supplies",
+      "industry_printed": "Health Care Equipment & Supplies",
+      "note": "Cache: 'Health Care Equipment & Supplies' -> 'Health Care Supplies' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareproviders&services",
+      "industry_printed": "Health Care Providers & Services",
+      "note": "Cache: 'Health Care Providers & Services' -> 'Health Care Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Health Care Technology",
+      "industry_key": "healthcaretechnology",
+      "industry_printed": "Health Care Technology",
+      "note": "Cache: 'Health Care Technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "hotels,restaurants&leisure",
+      "industry_printed": "Hotels, Restaurants & Leisure",
+      "note": "Cache: 'Hotels, Restaurants & Leisure' -> 'Hotels, Resorts & Cruise Lines' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "independentpowerandrenewableelectricityproducers",
+      "industry_printed": "Independent Power and Renewable Electricity Producers",
+      "note": "Cache: 'Independent Power and Renewable Electricity Producers' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Industrial Conglomerates",
+      "industry_key": "industrialconglomerates",
+      "industry_printed": "Industrial Conglomerates",
+      "note": "Cache: 'Industrial Conglomerates' -> 'Industrial Conglomerates' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "insurance",
+      "industry_printed": "Insurance",
+      "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Interactive Media & Services",
+      "industry_key": "interactivemedia&services",
+      "industry_printed": "Interactive Media & Services",
+      "note": "Cache: 'Interactive Media & Services' -> 'Interactive Media & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "internet&directmarketingretail",
+      "industry_printed": "Internet & Direct Marketing Retail",
+      "note": "Cache: 'Internet & Direct Marketing Retail' -> 'Internet Services & Infrastructure' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "itservices",
+      "industry_printed": "IT Services",
+      "note": "Cache: 'IT Services' -> 'IT Consulting & Other Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Leisure Products",
+      "industry_key": "leisureproducts",
+      "industry_printed": "Leisure Products",
+      "note": "Cache: 'Leisure Products' -> 'Leisure Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Life Sciences Tools & Services",
+      "industry_key": "lifesciencestools&services",
+      "industry_printed": "Life Sciences Tools & Services",
+      "note": "Cache: 'Life Sciences Tools & Services' -> 'Life Sciences Tools & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "machinery",
+      "industry_printed": "Machinery",
+      "note": "Cache: 'Machinery' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "marine",
+      "industry_printed": "Marine",
+      "note": "Cache: 'marine' -> 'Marine Transportation' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Marine Transportation",
+      "industry_key": "marinetransportation",
+      "industry_printed": "Marine Transportation",
+      "note": "Cache: 'marine transportation' -> 'Marine Transportation' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "media",
+      "industry_printed": "Media",
+      "note": "Cache: 'Media' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "metals&mining",
+      "industry_printed": "Metals & Mining",
+      "note": "Cache: 'Metals & Mining' -> 'Diversified Metals & Mining' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "oil,gas&consumablefuels",
+      "industry_printed": "Oil, Gas & Consumable Fuels",
+      "note": "Cache: 'Oil, Gas & Consumable Fuels' -> 'Coal & Consumable Fuels' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "personalproducts",
+      "industry_printed": "Personal Products",
+      "note": "Cache: 'Personal Products' -> 'Personal Care Products' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Pharmaceuticals",
+      "industry_key": "pharmaceuticals",
+      "industry_printed": "Pharmaceuticals",
+      "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "professionalservices",
+      "industry_printed": "Professional Services",
+      "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "road&rail",
+      "industry_printed": "Road & Rail",
+      "note": "Cache: 'Road & Rail' -> 'Rail Transportation' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Semiconductors & Semiconductor Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "semiconductors&semiconductorequipment",
+      "industry_printed": "Semiconductors & Semiconductor Equipment",
+      "note": "Cache: 'Semiconductors & Semiconductor Equipment' -> 'Semiconductors' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "software",
+      "industry_printed": "Software",
+      "note": "Cache: 'Software' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty Retail",
+      "note": "Cache: 'Specialty Retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "Technology Hardware, Storage & Peripherals",
+      "industry_key": "technologyhardware,storage&peripherals",
+      "industry_printed": "Technology Hardware, Storage & Peripherals",
+      "note": "Cache: 'Technology Hardware, Storage & Peripherals' -> 'Technology Hardware, Storage & Peripherals' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "textiles,apparel&luxurygoods",
+      "industry_printed": "Textiles, Apparel & Luxury Goods",
+      "note": "Cache: 'Textiles, Apparel & Luxury Goods' -> 'Apparel, Accessories & Luxury Goods' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Trading Companies & Distributors",
+      "industry_key": "tradingcompanies&distributors",
+      "industry_printed": "Trading Companies & Distributors",
+      "note": "Cache: 'Trading Companies & Distributors' -> 'Trading Companies & Distributors' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "transportationinfrastructure",
+      "industry_printed": "Transportation Infrastructure",
+      "note": "Cache: 'Transportation Infrastructure' -> 'Highways & Railtracks' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Wireless Telecommunication Services",
+      "industry_key": "wirelesstelecommunicationservices",
+      "industry_printed": "Wireless Telecommunication Services",
+      "note": "Cache: 'Wireless Telecommunication Services' -> 'Wireless Telecommunication Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "advertisingandmedia",
+      "industry_printed": "Advertising and media",
+      "note": "Cache: 'advertising and media' -> 'Advertising' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Aerospace & Defense",
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and defense",
+      "note": "Cache: 'Aerospace and Defense' -> 'Aerospace & Defense' (alias); 'aerospace and defense' -> 'Aerospace & Defense' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "assetbasedlendingandfundfinance",
+      "industry_printed": "Asset based lending and fund finance",
+      "note": "Cache: 'asset based lending and fund finance' -> 'Specialized Finance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automotive",
+      "industry_printed": "Automotive",
+      "note": "Cache: 'Automotive' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automotiveaftermarket",
+      "industry_printed": "Automotive aftermarket",
+      "note": "Cache: 'automotive aftermarket' -> 'Automobile Parts & Equipment' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automotiveservices",
+      "industry_printed": "Automotive services",
+      "note": "Cache: 'automotive services' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "buildingsandrealestate",
+      "industry_printed": "Buildings and real estate",
+      "note": "Cache: 'buildings and real estate' -> 'Real Estate Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "businessservices",
+      "industry_printed": "Business services",
+      "note": "Cache: 'Business services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "chemicals",
+      "industry_printed": "Chemicals",
+      "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "containersandpackaging",
+      "industry_printed": "Containers and packaging",
+      "note": "Cache: 'Containers and Packaging' -> 'Metal, Glass & Plastic Containers' (alias); 'containers and packaging' -> 'Metal, Glass & Plastic Containers' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "distribution",
+      "industry_printed": "Distribution",
+      "note": "Cache: 'Distribution' -> 'Distributors' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "education",
+      "industry_printed": "Education",
+      "note": "Cache: 'Education' -> 'Education Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "energyequipmentandservices",
+      "industry_printed": "Energy equipment and services",
+      "note": "Cache: 'energy equipment and services' -> 'Oil & Gas Equipment & Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financialservices",
+      "industry_printed": "Financial services",
+      "note": "Cache: 'Financial services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodandbeverage",
+      "industry_printed": "Food and beverage",
+      "note": "Cache: 'Food and Beverage' -> 'Packaged Foods & Meats' (alias); 'food and beverage' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareequipmentandservices",
+      "industry_printed": "Healthcare equipment and services",
+      "note": "Cache: 'healthcare equipment and services' -> 'Health Care Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareprovidersandservices",
+      "industry_printed": "Healthcare providers and services",
+      "note": "Cache: 'Healthcare Providers and Services' -> 'Health Care Services' (alias); 'healthcare providers and services' -> 'Health Care Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Health Care Technology",
+      "industry_key": "healthcaretechnology",
+      "industry_printed": "Healthcare technology",
+      "note": "Cache: 'Healthcare Technology' -> 'Health Care Technology' (alias); 'healthcare technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "Household Products",
+      "industry_key": "householdproducts",
+      "industry_printed": "Household products",
+      "note": "Cache: 'Household products' -> 'Household Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "humanresourcesupportservices",
+      "industry_printed": "Human resource support services",
+      "note": "Cache: 'human resource support services' -> 'Human Resource & Employment Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "infrastructureandenvironmentalservices",
+      "industry_printed": "Infrastructure and environmental services",
+      "note": "Cache: 'infrastructure and environmental services' -> 'Environmental & Facilities Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "insurance",
+      "industry_printed": "Insurance",
+      "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "internetsoftwareandservices",
+      "industry_printed": "Internet software and services",
+      "note": "Cache: 'Internet Software and Services' -> 'Application Software' (alias); 'internet software and services' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "leisureandentertainment",
+      "industry_printed": "Leisure and entertainment",
+      "note": "Cache: 'leisure and entertainment' -> 'Movies & Entertainment' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "manufacturing",
+      "industry_printed": "Manufacturing",
+      "note": "Cache: 'Manufacturing' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Pharmaceuticals",
+      "industry_key": "pharmaceuticals",
+      "industry_printed": "Pharmaceuticals",
+      "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "professionalservices",
+      "industry_printed": "Professional services",
+      "note": "Cache: 'Professional services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty retail",
+      "note": "Cache: 'Specialty retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "telecommunications",
+      "industry_printed": "Telecommunications",
+      "note": "Cache: 'Telecommunications' -> 'Integrated Telecommunication Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "transportation",
+      "industry_printed": "Transportation",
+      "note": "Cache: 'Transportation' -> 'Cargo Ground Transportation' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Aerospace & Defense",
+      "industry_key": "aerospace&defense",
+      "industry_printed": "Aerospace & Defense",
+      "note": "Cache: 'Aerospace & Defense' -> 'Aerospace & Defense' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Air Freight & Logistics",
+      "industry_key": "airfreight&logistics",
+      "industry_printed": "Air Freight & Logistics",
+      "note": "Cache: 'Air Freight & Logistics' -> 'Air Freight & Logistics' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "assetbackedsecurities",
+      "industry_printed": "Asset Backed Securities",
+      "note": "Cache: 'asset backed securities' -> 'Diversified Financial Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "autocomponents",
+      "industry_printed": "Auto Components",
+      "note": "Cache: 'Auto Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobilecomponents",
+      "industry_printed": "Automobile Components",
+      "note": "Cache: 'Automobile Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Banks",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "banks",
+      "industry_printed": "Banks",
+      "note": "Cache: 'Banks' -> 'Diversified Banks' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "beverages",
+      "industry_printed": "Beverages",
+      "note": "Cache: 'Beverages' -> 'Soft Drinks & Non-alcoholic Beverages' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Biotechnology",
+      "industry_key": "biotechnology",
+      "industry_printed": "Biotechnology",
+      "note": "Cache: 'Biotechnology' -> 'Biotechnology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Building Products",
+      "industry_key": "buildingproducts",
+      "industry_printed": "Building Products",
+      "note": "Cache: 'Building Products' -> 'Building Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "capitalmarkets",
+      "industry_printed": "Capital Markets",
+      "note": "Cache: 'Capital Markets' -> 'Diversified Capital Markets' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "chemicals",
+      "industry_printed": "Chemicals",
+      "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "commercialservices&supplies",
+      "industry_printed": "Commercial Services & Supplies",
+      "note": "Cache: 'Commercial Services & Supplies' -> 'Office Services & Supplies' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "Communications Equipment",
+      "industry_key": "communicationsequipment",
+      "industry_printed": "Communications Equipment",
+      "note": "Cache: 'Communications Equipment' -> 'Communications Equipment' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Construction & Engineering",
+      "industry_key": "construction&engineering",
+      "industry_printed": "Construction & Engineering",
+      "note": "Cache: 'Construction & Engineering' -> 'Construction & Engineering' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "Construction Materials",
+      "industry_key": "constructionmaterials",
+      "industry_printed": "Construction Materials",
+      "note": "Cache: 'Construction Materials' -> 'Construction Materials' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "Consumer Finance",
+      "industry_key": "consumerfinance",
+      "industry_printed": "Consumer Finance",
+      "note": "Cache: 'Consumer Finance' -> 'Consumer Finance' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "consumerstaplesdistribution&retail",
+      "industry_printed": "Consumer Staples Distribution & Retail",
+      "note": "Cache: 'Consumer Staples Distribution & Retail' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "containers&packaging",
+      "industry_printed": "Containers & Packaging",
+      "note": "Cache: 'Containers & Packaging' -> 'Metal, Glass & Plastic Containers' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Distributors",
+      "industry_key": "distributors",
+      "industry_printed": "Distributors",
+      "note": "Cache: 'Distributors' -> 'Distributors' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedconsumerservices",
+      "industry_printed": "Diversified Consumer Services",
+      "note": "Cache: 'Diversified Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "Diversified Financial Services",
+      "industry_key": "diversifiedfinancialservices",
+      "industry_printed": "Diversified Financial Services",
+      "note": "Cache: 'Diversified Financial Services' -> 'Diversified Financial Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "Diversified REITs",
+      "industry_key": "diversifiedreits",
+      "industry_printed": "Diversified REITs",
+      "note": "Cache: 'Diversified REITs' -> 'Diversified REITs' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedtelecommunicationservices",
+      "industry_printed": "Diversified Telecommunication Services",
+      "note": "Cache: 'Diversified Telecommunication Services' -> 'Integrated Telecommunication Services' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "electricalequipment",
+      "industry_printed": "Electrical Equipment",
+      "note": "Cache: 'Electrical Equipment' -> 'Electrical Components & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Electric Utilities",
+      "industry_key": "electricutilities",
+      "industry_printed": "Electric Utilities",
+      "note": "Cache: 'Electric Utilities' -> 'Electric Utilities' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "electronicequipment,instruments&components",
+      "industry_printed": "Electronic Equipment, Instruments & Components",
+      "note": "Cache: 'Electronic Equipment, Instruments & Components' -> 'Electronic Equipment & Instruments' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "energyequipment&services",
+      "industry_printed": "Energy Equipment & Services",
+      "note": "Cache: 'Energy Equipment & Services' -> 'Oil & Gas Equipment & Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "entertainment",
+      "industry_printed": "Entertainment",
+      "note": "Cache: 'Entertainment' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "equityrealestateinvestmenttrusts(reits)",
+      "industry_printed": "Equity Real Estate Investment Trusts (REITs)",
+      "note": "Cache: 'Equity Real Estate Investment Trusts (REITs)' -> 'Diversified REITs' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financialservices",
+      "industry_printed": "Financial Services",
+      "note": "Cache: 'Financial Services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "food&staplesretailing",
+      "industry_printed": "Food & Staples Retailing",
+      "note": "Cache: 'Food & Staples Retailing' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodproducts",
+      "industry_printed": "Food Products",
+      "note": "Cache: 'Food Products' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Gas Utilities",
+      "industry_key": "gasutilities",
+      "industry_printed": "Gas Utilities",
+      "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "groundtransportation",
+      "industry_printed": "Ground Transportation",
+      "note": "Cache: 'Ground Transportation' -> 'Cargo Ground Transportation' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareequipment&supplies",
+      "industry_printed": "Health Care Equipment & Supplies",
+      "note": "Cache: 'Health Care Equipment & Supplies' -> 'Health Care Supplies' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareproviders&services",
+      "industry_printed": "Health Care Providers & Services",
+      "note": "Cache: 'Health Care Providers & Services' -> 'Health Care Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Health Care Technology",
+      "industry_key": "healthcaretechnology",
+      "industry_printed": "Health Care Technology",
+      "note": "Cache: 'Health Care Technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "hotels,restaurants&leisure",
+      "industry_printed": "Hotels, Restaurants & Leisure",
+      "note": "Cache: 'Hotels, Restaurants & Leisure' -> 'Hotels, Resorts & Cruise Lines' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "Household Products",
+      "industry_key": "householdproducts",
+      "industry_printed": "Household Products",
+      "note": "Cache: 'Household Products' -> 'Household Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "independentpower&renewableelectricityproducers",
+      "industry_printed": "Independent Power & Renewable Electricity Producers",
+      "note": "Cache: 'Independent Power & Renewable Electricity Producers' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Industrial Conglomerates",
+      "industry_key": "industrialconglomerates",
+      "industry_printed": "Industrial Conglomerates",
+      "note": "Cache: 'Industrial Conglomerates' -> 'Industrial Conglomerates' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "insurance",
+      "industry_printed": "Insurance",
+      "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Interactive Media & Services",
+      "industry_key": "interactivemedia&services",
+      "industry_printed": "Interactive Media & Services",
+      "note": "Cache: 'Interactive Media & Services' -> 'Interactive Media & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "itservices",
+      "industry_printed": "IT Services",
+      "note": "Cache: 'IT Services' -> 'IT Consulting & Other Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Leisure Products",
+      "industry_key": "leisureproducts",
+      "industry_printed": "Leisure Products",
+      "note": "Cache: 'Leisure Products' -> 'Leisure Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Life Sciences Tools & Services",
+      "industry_key": "lifesciencestools&services",
+      "industry_printed": "Life Sciences Tools & Services",
+      "note": "Cache: 'Life Sciences Tools & Services' -> 'Life Sciences Tools & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "machinery",
+      "industry_printed": "Machinery",
+      "note": "Cache: 'Machinery' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Marine Transportation",
+      "industry_key": "marinetransportation",
+      "industry_printed": "Marine Transportation",
+      "note": "Cache: 'marine transportation' -> 'Marine Transportation' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "media",
+      "industry_printed": "Media",
+      "note": "Cache: 'Media' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "metals&mining",
+      "industry_printed": "Metals & Mining",
+      "note": "Cache: 'Metals & Mining' -> 'Diversified Metals & Mining' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Multi-Utilities",
+      "industry_key": "multi-utilities",
+      "industry_printed": "Multi-Utilities",
+      "note": "Cache: 'Multi-Utilities' -> 'Multi-Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "oil,gas&consumablefuels",
+      "industry_printed": "Oil, Gas & Consumable Fuels",
+      "note": "Cache: 'Oil, Gas & Consumable Fuels' -> 'Coal & Consumable Fuels' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "Personal Care Products",
+      "industry_key": "personalcareproducts",
+      "industry_printed": "Personal Care Products",
+      "note": "Cache: 'Personal Care Products' -> 'Personal Care Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "personalproducts",
+      "industry_printed": "Personal Products",
+      "note": "Cache: 'Personal Products' -> 'Personal Care Products' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Pharmaceuticals",
+      "industry_key": "pharmaceuticals",
+      "industry_printed": "Pharmaceuticals",
+      "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "professionalservices",
+      "industry_printed": "Professional Services",
+      "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Semiconductors & Semiconductor Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "semiconductors&semiconductorequipment",
+      "industry_printed": "Semiconductors & Semiconductor Equipment",
+      "note": "Cache: 'Semiconductors & Semiconductor Equipment' -> 'Semiconductors' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "software",
+      "industry_printed": "Software",
+      "note": "Cache: 'Software' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "Specialized REITs",
+      "industry_key": "specializedreits",
+      "industry_printed": "Specialized REITs",
+      "note": "Cache: 'specialized reits' -> 'Specialized REITs' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty Retail",
+      "note": "Cache: 'Specialty Retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "Technology Hardware, Storage & Peripherals",
+      "industry_key": "technologyhardware,storage&peripherals",
+      "industry_printed": "Technology Hardware, Storage & Peripherals",
+      "note": "Cache: 'Technology Hardware, Storage & Peripherals' -> 'Technology Hardware, Storage & Peripherals' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "textiles,apparel&luxurygoods",
+      "industry_printed": "Textiles, Apparel & Luxury Goods",
+      "note": "Cache: 'Textiles, Apparel & Luxury Goods' -> 'Apparel, Accessories & Luxury Goods' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Trading Companies & Distributors",
+      "industry_key": "tradingcompanies&distributors",
+      "industry_printed": "Trading Companies & Distributors",
+      "note": "Cache: 'Trading Companies & Distributors' -> 'Trading Companies & Distributors' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "transportationinfrastructure",
+      "industry_printed": "Transportation Infrastructure",
+      "note": "Cache: 'Transportation Infrastructure' -> 'Highways & Railtracks' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Wireless Telecommunication Services",
+      "industry_key": "wirelesstelecommunicationservices",
+      "industry_printed": "Wireless Telecommunication Services",
+      "note": "Cache: 'Wireless Telecommunication Services' -> 'Wireless Telecommunication Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Aerospace & Defense",
+      "industry_key": "aerospace&defense",
+      "industry_printed": "Aerospace & Defense",
+      "note": "Cache: 'Aerospace & Defense' -> 'Aerospace & Defense' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Aerospace & Defense",
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and Defense",
+      "note": "Cache: 'Aerospace and Defense' -> 'Aerospace & Defense' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Air Freight & Logistics",
+      "industry_key": "airfreight&logistics",
+      "industry_printed": "Air Freight & Logistics",
+      "note": "Cache: 'Air Freight & Logistics' -> 'Air Freight & Logistics' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "alternativeenergy",
+      "industry_printed": "Alternative Energy",
+      "note": "Cache: 'Alternative Energy' -> 'Renewable Electricity' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "assetbasedlendingandfundfinance",
+      "industry_printed": "Asset Based Lending and Fund Finance",
+      "note": "Cache: 'asset based lending and fund finance' -> 'Specialized Finance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobilecomponents",
+      "industry_printed": "Automobile Components",
+      "note": "Cache: 'Automobile Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Automobiles & Components",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "automobilesandparts",
+      "industry_printed": "Automobiles and Parts",
+      "note": "Cache: 'automobiles and parts' -> 'Automobile Manufacturers' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "beverages",
+      "industry_printed": "Beverages",
+      "note": "Cache: 'Beverages' -> 'Soft Drinks & Non-alcoholic Beverages' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Broadline Retail",
+      "industry_key": "broadlineretail",
+      "industry_printed": "Broadline Retail",
+      "note": "Cache: 'Broadline Retail' -> 'Broadline Retail' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Building Products",
+      "industry_key": "buildingproducts",
+      "industry_printed": "Building Products",
+      "note": "Cache: 'Building Products' -> 'Building Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "capitalmarkets",
+      "industry_printed": "Capital Markets",
+      "note": "Cache: 'Capital Markets' -> 'Diversified Capital Markets' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "chemicals",
+      "industry_printed": "Chemicals",
+      "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "commercialservices&supplies",
+      "industry_printed": "Commercial Services & Supplies",
+      "note": "Cache: 'Commercial Services & Supplies' -> 'Office Services & Supplies' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "Communications Equipment",
+      "industry_key": "communicationsequipment",
+      "industry_printed": "Communications Equipment",
+      "note": "Cache: 'Communications Equipment' -> 'Communications Equipment' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Construction & Engineering",
+      "industry_key": "construction&engineering",
+      "industry_printed": "Construction & Engineering",
+      "note": "Cache: 'Construction & Engineering' -> 'Construction & Engineering' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "Consumer Finance",
+      "industry_key": "consumerfinance",
+      "industry_printed": "Consumer Finance",
+      "note": "Cache: 'Consumer Finance' -> 'Consumer Finance' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "consumerservices",
+      "industry_printed": "Consumer Services",
+      "note": "Cache: 'Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "consumerstaplesdistribution&retail",
+      "industry_printed": "Consumer Staples Distribution & Retail",
+      "note": "Cache: 'Consumer Staples Distribution & Retail' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "containers&packaging",
+      "industry_printed": "Containers & Packaging",
+      "note": "Cache: 'Containers & Packaging' -> 'Metal, Glass & Plastic Containers' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "Distributors",
+      "industry_key": "distributors",
+      "industry_printed": "Distributors",
+      "note": "Cache: 'Distributors' -> 'Distributors' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedconsumerservices",
+      "industry_printed": "Diversified Consumer Services",
+      "note": "Cache: 'Diversified Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "diversifiedtelecommunicationservices",
+      "industry_printed": "Diversified Telecommunication Services",
+      "note": "Cache: 'Diversified Telecommunication Services' -> 'Integrated Telecommunication Services' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "electricalequipment",
+      "industry_printed": "Electrical Equipment",
+      "note": "Cache: 'Electrical Equipment' -> 'Electrical Components & Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "electricity",
+      "industry_printed": "Electricity",
+      "note": "Cache: 'electricity' -> 'Electric Utilities' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Electric Utilities",
+      "industry_key": "electricutilities",
+      "industry_printed": "Electric Utilities",
+      "note": "Cache: 'Electric Utilities' -> 'Electric Utilities' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "electronicandelectricalequipment",
+      "industry_printed": "Electronic and Electrical Equipment",
+      "note": "Cache: 'electronic and electrical equipment' -> 'Electronic Equipment & Instruments' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "electronicequipment,instruments&components",
+      "industry_printed": "Electronic Equipment, Instruments & Components",
+      "note": "Cache: 'Electronic Equipment, Instruments & Components' -> 'Electronic Equipment & Instruments' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "energyequipment&services",
+      "industry_printed": "Energy Equipment & Services",
+      "note": "Cache: 'Energy Equipment & Services' -> 'Oil & Gas Equipment & Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "entertainment",
+      "industry_printed": "Entertainment",
+      "note": "Cache: 'Entertainment' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financialservices",
+      "industry_printed": "Financial Services",
+      "note": "Cache: 'Financial Services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodproducers",
+      "industry_printed": "Food Producers",
+      "note": "Cache: 'food producers' -> 'Packaged Foods & Meats' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Food, Beverage & Tobacco",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "foodproducts",
+      "industry_printed": "Food Products",
+      "note": "Cache: 'Food Products' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact_casefold",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Gas Utilities",
+      "industry_key": "gasutilities",
+      "industry_printed": "Gas Utilities",
+      "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareequipment&supplies",
+      "industry_printed": "Health Care Equipment & Supplies",
+      "note": "Cache: 'Health Care Equipment & Supplies' -> 'Health Care Supplies' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareproviders",
+      "industry_printed": "Health Care Providers",
+      "note": "Cache: 'health care providers' -> 'Health Care Services' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "healthcareproviders&services",
+      "industry_printed": "Health Care Providers & Services",
+      "note": "Cache: 'Health Care Providers & Services' -> 'Health Care Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Health Care Technology",
+      "industry_key": "healthcaretechnology",
+      "industry_printed": "Health Care Technology",
+      "note": "Cache: 'Health Care Technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "hotels,restaurants&leisure",
+      "industry_printed": "Hotels, Restaurants & Leisure",
+      "note": "Cache: 'Hotels, Restaurants & Leisure' -> 'Hotels, Resorts & Cruise Lines' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "householdgoodsandhomeconstruction",
+      "industry_printed": "Household Goods and Home Construction",
+      "note": "Cache: 'household goods and home construction' -> 'Housewares & Specialties' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "independentpowerandrenewableelectricityproducers",
+      "industry_printed": "Independent Power and Renewable Electricity Producers",
+      "note": "Cache: 'Independent Power and Renewable Electricity Producers' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "industrialengineering",
+      "industry_printed": "Industrial Engineering",
+      "note": "Cache: 'industrial engineering' -> 'Construction & Engineering' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "industrialmetalsandmining",
+      "industry_printed": "Industrial Metals and Mining",
+      "note": "Cache: 'industrial metals and mining' -> 'Diversified Metals & Mining' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "industrialsupportservices",
+      "industry_printed": "Industrial Support Services",
+      "note": "Cache: 'industrial support services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "insurance",
+      "industry_printed": "Insurance",
+      "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Interactive Media & Services",
+      "industry_key": "interactivemedia&services",
+      "industry_printed": "Interactive Media & Services",
+      "note": "Cache: 'Interactive Media & Services' -> 'Interactive Media & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "investmentbankingandbrokerageservices",
+      "industry_printed": "Investment Banking and Brokerage Services",
+      "note": "Cache: 'investment banking and brokerage services' -> 'Investment Banking & Brokerage' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "itservices",
+      "industry_printed": "IT Services",
+      "note": "Cache: 'IT Services' -> 'IT Consulting & Other Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "leisuregoods",
+      "industry_printed": "Leisure Goods",
+      "note": "Cache: 'leisure goods' -> 'Leisure Products' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "lifeinsurance",
+      "industry_printed": "Life Insurance",
+      "note": "Cache: 'life insurance' -> 'Reinsurance' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Life Sciences Tools & Services",
+      "industry_key": "lifesciencestools&services",
+      "industry_printed": "Life Sciences Tools & Services",
+      "note": "Cache: 'Life Sciences Tools & Services' -> 'Life Sciences Tools & Services' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "machinery",
+      "industry_printed": "Machinery",
+      "note": "Cache: 'Machinery' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "media",
+      "industry_printed": "Media",
+      "note": "Cache: 'Media' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Health Care Equipment & Services",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "medicalequipmentandservices",
+      "industry_printed": "Medical Equipment and Services",
+      "note": "Cache: 'medical equipment and services' -> 'Health Care Equipment' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "metals&mining",
+      "industry_printed": "Metals & Mining",
+      "note": "Cache: 'Metals & Mining' -> 'Diversified Metals & Mining' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "Multi-Utilities",
+      "industry_key": "multi-utilities",
+      "industry_printed": "Multi-Utilities",
+      "note": "Cache: 'Multi-Utilities' -> 'Multi-Utilities' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "oil,gas&consumablefuels",
+      "industry_printed": "Oil, Gas & Consumable Fuels",
+      "note": "Cache: 'Oil, Gas & Consumable Fuels' -> 'Coal & Consumable Fuels' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "Personal Care Products",
+      "industry_key": "personalcareproducts",
+      "industry_printed": "Personal Care Products",
+      "note": "Cache: 'Personal Care Products' -> 'Personal Care Products' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias_casefold",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "personalgoods",
+      "industry_printed": "Personal Goods",
+      "note": "Cache: 'personal goods' -> 'Personal Care Products' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "Pharmaceuticals",
+      "industry_key": "pharmaceuticals",
+      "industry_printed": "Pharmaceuticals",
+      "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+      "gics_sector": "Health Care",
+      "gics_sub_industry": "",
+      "industry_key": "pharmaceuticalsandbiotechnology",
+      "industry_printed": "Pharmaceuticals and Biotechnology",
+      "note": "Cache: 'pharmaceuticals and biotechnology' -> 'Pharmaceuticals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Commercial & Professional Services",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "professionalservices",
+      "industry_printed": "Professional Services",
+      "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestateandinvestmentservices",
+      "industry_printed": "Real Estate and Investment Services",
+      "note": "Cache: 'real estate and investment services' -> 'Real Estate Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Semiconductors & Semiconductor Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "semiconductors&semiconductorequipment",
+      "industry_printed": "Semiconductors & Semiconductor Equipment",
+      "note": "Cache: 'Semiconductors & Semiconductor Equipment' -> 'Semiconductors' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "software",
+      "industry_printed": "Software",
+      "note": "Cache: 'Software' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Software & Services",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "softwareandcomputerservices",
+      "industry_printed": "Software and Computer Services",
+      "note": "Cache: 'software and computer services' -> 'Application Software' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty Retail",
+      "note": "Cache: 'Specialty Retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "technologyhardwareandequipment",
+      "industry_printed": "Technology Hardware and Equipment",
+      "note": "Cache: 'technology hardware and equipment' -> 'Technology Hardware, Storage & Peripherals' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_fuzzy_casefold",
+      "gics_industry_group": "Technology Hardware & Equipment",
+      "gics_sector": "Information Technology",
+      "gics_sub_industry": "",
+      "industry_key": "telecommunicationsequipment",
+      "industry_printed": "Telecommunications Equipment",
+      "note": "Cache: 'telecommunications equipment' -> 'Communications Equipment' (fuzzy); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "telecommunicationsserviceproviders",
+      "industry_printed": "Telecommunications Service Providers",
+      "note": "Cache: 'telecommunications service providers' -> 'Integrated Telecommunication Services' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "textiles,apparel&luxurygoods",
+      "industry_printed": "Textiles, Apparel & Luxury Goods",
+      "note": "Cache: 'Textiles, Apparel & Luxury Goods' -> 'Apparel, Accessories & Luxury Goods' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_exact",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "Trading Companies & Distributors",
+      "industry_key": "tradingcompanies&distributors",
+      "industry_printed": "Trading Companies & Distributors",
+      "note": "Cache: 'Trading Companies & Distributors' -> 'Trading Companies & Distributors' (exact); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "transportationinfrastructure",
+      "industry_printed": "Transportation Infrastructure",
+      "note": "Cache: 'Transportation Infrastructure' -> 'Highways & Railtracks' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_llm_casefold",
+      "gics_industry_group": "Consumer Services",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "travelandleisure",
+      "industry_printed": "Travel and Leisure",
+      "note": "Cache: 'travel and leisure' -> 'Leisure Facilities' (llm); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "label_cache_alias",
+      "gics_industry_group": "Telecommunication Services",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "Wireless Telecommunication Services",
+      "industry_key": "wirelesstelecommunicationservices",
+      "industry_printed": "Wireless Telecommunication Services",
+      "note": "Cache: 'Wireless Telecommunication Services' -> 'Wireless Telecommunication Services' (alias); sub-industry kept: the text names it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  }
+]

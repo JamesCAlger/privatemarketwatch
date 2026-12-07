@@ -303,6 +303,18 @@ vars:
   # is not).
   industry_rename_min_share: 0.9
   industry_rename_min_issuers: 3
+  # Text slice I task I5 (2026-12-07; error above, tests/industry_gics_unmapped_fund_ceiling.sql): published positions (all
+  # quarters) with an industry_filled and no industry_gics rule of their fund in force (unmapped), keyed by cik; a fund with no
+  # key has ceiling 0. Measured with scripts/text/q_i5_3_status_counts.sql on the I5 build. The rules are drafts from
+  # production's label cache (scripts/text/i5_draft_gics_rules.py); a text the cache does not hold, holds as 'Other', or holds
+  # with a GICS name the text's own words contradict, has no rule and stays unmapped for the owner (docs/i5_industry_gics.csv,
+  # owner_question unmapped). Ares 2,538 (6 texts), BCRED 244 (4), Blue Owl 168 (2), Apollo 180 (5), HPS 1,060 (12).
+  industry_gics_unmapped_max:
+    '0001287750': 2538
+    '0001803498': 244
+    '0001812554': 168
+    '0001837532': 180
+    '0001838126': 1060
   # Text slice I task I4 (2026-12-07; warn, tests/industry_freshness_moved_fund_ceiling.sql): issuer_moved rows per fund, all
   # quarters, keyed by cik; a fund with no key has ceiling 0. Measured on the I4 build with scripts/text/q_i4_1_counts.sql.
   # A listing, not a pass mark. HPS 289: 269 of them at 2025-12-31, the change from the fund's own list to GICS, where one old

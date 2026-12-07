@@ -218,6 +218,10 @@ def main(argv=None):
         # and no issuer under an industry elsewhere; fund 2: its one position (no rule). The fixture has no production rows.
         "industry_text_missing_max": {"0000000001": 5, "0000000002": 1},
         "industry_filled_missing_max": {"0000000001": 5, "0000000002": 1},
+        # text slice I task I5: positions with an industry_filled and no industry_gics rule (tests/industry_gics_unmapped_fund_ceiling.sql).
+        # Fund 1 maps Technology (5 positions, its one rule); its other 16 (Healthcare 3, Gamma Holdings 6, Cash and cash
+        # equivalents 3, Theta Group 4) have no rule. Fund 3: Zephyr, 3 positions, no rule.
+        "industry_gics_unmapped_max": {"0000000001": 16, "0000000003": 3},
         "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
                                "lien": {"0000000001": 7},
                                "instrument_type": {"0000000001": 14, "0000000002": 1}},

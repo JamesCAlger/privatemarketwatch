@@ -1057,3 +1057,25 @@ seeds:
     columns:
       - name: class
         data_tests: [unique, not_null]
+  - name: gics_hierarchy
+    description: >
+      Text slice I task I5 (2026-12-07): the GICS list the warehouse checks names against. One row per GICS sub-industry with
+      its industry, industry group and sector. Generated from data/reference/gics_hierarchy.json (the file production's
+      pipeline/gics_mapping.py reads) by scripts/text/make_gics_seed.py (--check in pytests/test_industry_gics.py); never
+      edited by hand. Each child has one parent (tests/gics_hierarchy_one_parent.sql). Read by tests/industry_gics_rule_names_valid.sql
+      and by the drafting script scripts/text/i5_draft_gics_rules.py.
+    config:
+      column_types:
+        sub_industry: varchar
+        industry: varchar
+        industry_group: varchar
+        sector: varchar
+    columns:
+      - name: sub_industry
+        data_tests: [unique, not_null]
+      - name: industry
+        data_tests: [not_null]
+      - name: industry_group
+        data_tests: [not_null]
+      - name: sector
+        data_tests: [not_null]

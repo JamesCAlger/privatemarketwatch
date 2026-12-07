@@ -1,0 +1,152 @@
+version: 2
+
+models:
+  - name: int_industry_gics_rule
+    description: >
+      Text slice I task I5 (2026-12-07). One row per industry_gics rule of a wrapper copy (loader version 17), as typed columns:
+      in one fund between valid_from and valid_to (null: open), the printed industry text whose page key is industry_key maps to
+      gics_sector and gics_industry_group, and to gics_sub_industry only where the text names one. Drafted by
+      scripts/text/i5_draft_gics_rules.py from production's label cache through a deterministic gate (draft_source says which
+      cache row), into scripts/text/industry_gics_rules.json, then into the wrapper copies by
+      scripts/text/industry_rules_to_wrappers.py. Every row is a draft the owner has not accepted (docs/i5_industry_gics.csv).
+      Tests: industry_gics_rule_overlap, industry_gics_rule_names_valid, industry_rule_key_matches_printed.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: industry_key
+        description: Page key of the printed text (macro page_heading_key).
+        data_tests: [not_null]
+      - name: industry_printed
+        description: One verbatim spelling of the text.
+        data_tests: [not_null]
+      - name: gics_sector
+        data_tests: [not_null]
+      - name: gics_industry_group
+        data_tests: [not_null]
+      - name: gics_sub_industry
+        description: Null where the text names no sub-industry.
+      - name: draft_source
+        description: label_cache_<source> (production's gics_label_cache.csv held the exact text; the cache row's source), with
+          _casefold appended where it held the text only case-folded.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['label_cache_alias', 'label_cache_exact', 'label_cache_fuzzy', 'label_cache_llm',
+                         'label_cache_alias_casefold', 'label_cache_exact_casefold', 'label_cache_fuzzy_casefold',
+                         'label_cache_llm_casefold']
+      - name: valid_from
+        data_tests: [not_null]
+      - name: valid_to
+        description: Null is open.
+
+  - name: int_industry_gics
+    description: >
+      Text slice I task I5 (2026-12-07). One row per position of int_industry_read (published after corrections, all quarters):
+      the GICS roll-up of its industry_filled through the fund's industry_gics rule in force at the report date with the same
+      text key (macro page_heading_key of macro industry_text). The text path only: production is not read here or upstream,
+      and the company path (task I5b) is a separate set of columns. A text with no rule is unmapped, listed, under a ceiling
+      per fund (test industry_gics_unmapped_fund_ceiling); it is never guessed. Every row is graded untested. What this cannot
+      show: that a fund's industry word means one GICS sector for every company under it.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: industry_key
+        description: Page key of industry_filled (null where there is none).
+      - name: rules_in_force
+        description: Rules of the fund with this key in force at the report date (1 expected for a mapped text).
+        data_tests: [not_null]
+      - name: rule_id
+        description: The rule when exactly one is in force, else null.
+      - name: gics_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['mapped', 'unmapped', 'several_rules', 'no_industry']
+      - name: text_gics_sector
+        description: The rule's GICS sector when mapped, else null.
+      - name: text_gics_industry_group
+        description: The rule's GICS industry group when mapped, else null.
+      - name: text_gics_sub_industry
+        description: The rule's GICS sub-industry when mapped and the text names one, else null.
+      - name: draft_source
+        description: The rule's draft_source when mapped.
+      - name: grade
+        description: untested on every row (no row is graded owner by an agent).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['untested']
+
+unit_tests:
+  - name: int_industry_gics_cases
+    description: >
+      Text slice I task I5. Fund 1 rules: Software (from 2024-03-31, open; group only), Application Software (sub-industry),
+      Retail (in force 2024-06-30 only). Fund 2 rule: Health. Fund 3: two rules of one key in force at once. Mapped: 'Software',
+      'SOFTWARE' (case) and 'Software (continued)' to the Software rule; 'Application Software' with its sub-industry; Retail at
+      2024-06-30; fund 2's Health. FALSE POSITIVES, unmapped: fund 1's 'Health' (only fund 2 has a Health rule);
+      'Software & Services' (a near miss of 'Software'); Retail at 2024-03-31 and 2024-09-30 (outside its rule's dates);
+      'Software' at 2023-12-31 (before its rule's valid_from). Fund 3's text: several_rules, no sector picked. A position with no
+      industry_filled: no_industry.
+    model: int_industry_gics
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, c as cik, d::date as report_date, t as industry_filled
+          from (values
+            ('a1', '1', '2024-06-30', 'Software'), ('a2', '1', '2024-06-30', 'SOFTWARE'),
+            ('a3', '1', '2024-06-30', 'Software (continued)'), ('a4', '1', '2024-06-30', 'Software & Services'),
+            ('a5', '1', '2024-06-30', 'Health'), ('a6', '2', '2024-06-30', 'Health'),
+            ('a7', '1', '2024-03-31', 'Retail'), ('a8', '1', '2024-09-30', 'Retail'), ('a9', '1', '2024-06-30', 'Retail'),
+            ('a10', '1', '2023-12-31', 'Software'), ('a11', '1', '2024-06-30', null),
+            ('a12', '1', '2024-06-30', 'Application Software'), ('a13', '3', '2024-06-30', 'Media')
+          ) t(a, c, d, t)
+      - input: ref('int_industry_gics_rule')
+        format: sql
+        rows: |
+          select r as rule_id, c as cik, k as industry_key, s as gics_sector, g as gics_industry_group, sub as gics_sub_industry
+              , 'label_cache_alias' as draft_source, vf::date as valid_from, vt::date as valid_to
+          from (values
+            ('r1', '1', 'software', 'Information Technology', 'Software & Services', null, '2024-03-31', null),
+            ('r2', '1', 'applicationsoftware', 'Information Technology', 'Software & Services', 'Application Software',
+             '2024-03-31', null),
+            ('r3', '1', 'retail', 'Consumer Discretionary', 'Retailing', null, '2024-06-30', '2024-06-30'),
+            ('r4', '2', 'health', 'Health Care', 'Health Care Equipment & Services', null, '2024-03-31', null),
+            ('r5', '3', 'media', 'Communication Services', 'Media & Entertainment', null, '2024-03-31', null),
+            ('r6', '3', 'media', 'Communication Services', 'Media & Entertainment', null, '2024-06-30', null)
+          ) t(r, c, k, s, g, sub, vf, vt)
+    expect:
+      format: sql
+      rows: |
+        select a as accession, 'c' as context_id, c as cik, d::date as report_date, t as industry_filled, k as industry_key
+            , n::bigint as rules_in_force, r as rule_id, st as gics_status, s as text_gics_sector
+            , g as text_gics_industry_group, sub as text_gics_sub_industry
+            , case when r is not null then 'label_cache_alias' end as draft_source, 'untested' as grade
+        from (values
+          ('a1', '1', '2024-06-30', 'Software', 'software', 1, 'r1', 'mapped', 'Information Technology', 'Software & Services', null),
+          ('a2', '1', '2024-06-30', 'SOFTWARE', 'software', 1, 'r1', 'mapped', 'Information Technology', 'Software & Services', null),
+          ('a3', '1', '2024-06-30', 'Software (continued)', 'software', 1, 'r1', 'mapped', 'Information Technology',
+           'Software & Services', null),
+          ('a4', '1', '2024-06-30', 'Software & Services', 'software&services', 0, null, 'unmapped', null, null, null),
+          ('a5', '1', '2024-06-30', 'Health', 'health', 0, null, 'unmapped', null, null, null),
+          ('a6', '2', '2024-06-30', 'Health', 'health', 1, 'r4', 'mapped', 'Health Care', 'Health Care Equipment & Services', null),
+          ('a7', '1', '2024-03-31', 'Retail', 'retail', 0, null, 'unmapped', null, null, null),
+          ('a8', '1', '2024-09-30', 'Retail', 'retail', 0, null, 'unmapped', null, null, null),
+          ('a9', '1', '2024-06-30', 'Retail', 'retail', 1, 'r3', 'mapped', 'Consumer Discretionary', 'Retailing', null),
+          ('a10', '1', '2023-12-31', 'Software', 'software', 0, null, 'unmapped', null, null, null),
+          ('a11', '1', '2024-06-30', null, null, 0, null, 'no_industry', null, null, null),
+          ('a12', '1', '2024-06-30', 'Application Software', 'applicationsoftware', 1, 'r2', 'mapped', 'Information Technology',
+           'Software & Services', 'Application Software'),
+          ('a13', '3', '2024-06-30', 'Media', 'media', 2, null, 'several_rules', null, null, null)
+        ) t(a, c, d, t, k, n, r, st, s, g, sub)

@@ -661,7 +661,7 @@ _MEMBER_QNAME = re.compile(r"[A-Za-z][A-Za-z0-9-]*:[A-Za-z_][A-Za-z0-9_.-]*")
 
 
 def _industry_common(cik, key, entry, e, kind, param, keys):
-    """Checks shared by the two industry kinds. Returns (valid_from, valid_to)."""
+    """Checks shared by the industry kinds. Returns (valid_from, valid_to)."""
     if not isinstance(param, dict) or set(param) != keys:
         raise LoadError(f"{cik} {key}: {kind} parameter must be an object with exactly {', '.join(sorted(keys))} in {entry!r}")
     if e["target"] != kind or e["action"] != kind:
@@ -730,6 +730,46 @@ def _industry_member(cik, key, entry, e):
     return (param["member"],) + dates
 
 
+# Rule kind industry_gics (loader version 17, text slice I task I5). valid_from required, valid_to may be open, no selector.
+#   industry_gics  one fund's printed industry text (industry_filled of int_industry_read) mapped to GICS: sector and industry
+#                  group always, sub-industry only where the text itself names one. The parameter is an object with exactly:
+#                    industry_key         the text's page key (macro page_heading_key)
+#                    industry_printed     one verbatim spelling of the text
+#                    gics_sector          a GICS sector name
+#                    gics_industry_group  a GICS industry group name
+#                    gics_sub_industry    a GICS sub-industry name, or "" where the text names none
+#                    draft_source         how the row was drafted: one of _GICS_DRAFT_SOURCES (label_cache_<source>: production's
+#                                         gics_label_cache.csv held the exact text, with that cache row's own source;
+#                                         _casefold appended: it held the text only case-folded)
+#                    note                 why, short ("" allowed)
+#                  Whether the names exist in the GICS list and sit under each other is a dbt test against the seed
+#                  gics_hierarchy (industry_gics_rule_names_valid). Two industry_gics rules of one fund and industry_key may
+#                  not be in force at the same time (both would map the text).
+_INDUSTRY_GICS_KEYS = {"industry_key", "industry_printed", "gics_sector", "gics_industry_group", "gics_sub_industry",
+                       "draft_source", "note"}
+_GICS_DRAFT_SOURCES = ("label_cache_alias", "label_cache_exact", "label_cache_fuzzy", "label_cache_llm",
+                       "label_cache_alias_casefold", "label_cache_exact_casefold", "label_cache_fuzzy_casefold",
+                       "label_cache_llm_casefold")
+
+
+def _industry_gics(cik, key, entry, e):
+    """Check one industry_gics entry (e: its stripped fields). Returns (industry_key, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "industry_gics", param, _INDUSTRY_GICS_KEYS)
+    _industry_key(cik, key, entry, "industry_gics", "industry_key", param["industry_key"])
+    _printed(cik, key, entry, "industry_gics", "industry_printed", param["industry_printed"])
+    for name in ("gics_sector", "gics_industry_group"):
+        _printed(cik, key, entry, "industry_gics", name, param[name])
+    if param["gics_sub_industry"] != "":
+        _printed(cik, key, entry, "industry_gics", "gics_sub_industry", param["gics_sub_industry"])
+    if param["draft_source"] not in _GICS_DRAFT_SOURCES:
+        raise LoadError(f"{cik} {key}: industry_gics draft_source must be one of {', '.join(_GICS_DRAFT_SOURCES)} in {entry!r}")
+    return (param["industry_key"],) + dates
+
+
 def _overlap(vf, vt, vf2, vt2):
     """Two date ranges share a day (an open start or end is unbounded)."""
     return (vf or "0000-01-01") <= (vt2 or "9999-12-31") and (vf2 or "0000-01-01") <= (vt or "9999-12-31")
@@ -744,7 +784,7 @@ def _reading_rules(cik, entries):
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
     rules, examples, splits, sources, classes, blocks = [], [], [], [], [], []
-    headings, members = [], []
+    headings, members, gics = [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -791,6 +831,8 @@ def _reading_rules(cik, entries):
             headings.append(_industry_heading(cik, key, entry, e))
         if e["action"] == "industry_member" or e["target"] == "industry_member":
             members.append(_industry_member(cik, key, entry, e))
+        if e["action"] == "industry_gics" or e["target"] == "industry_gics":
+            gics.append(_industry_gics(cik, key, entry, e))
         cols ={col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -837,6 +879,12 @@ def _reading_rules(cik, entries):
         for member2, vf2, vt2 in members[i + 1:]:
             if member == member2 and _overlap(vf, vt, vf2, vt2):
                 raise LoadError(f"{cik} {key}: two industry_member rules of {member} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two industry_gics rules of one fund and text in force at the same time would both map the text
+    for i, (text_key, vf, vt) in enumerate(gics):
+        for text_key2, vf2, vt2 in gics[i + 1:]:
+            if text_key == text_key2 and _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two industry_gics rules of {text_key} overlap in time "
                                 f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
     return rules, examples
 

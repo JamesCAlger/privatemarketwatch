@@ -50,8 +50,8 @@ def _load(*rules):
     return flatten(CIK, {"reading_rules": list(rules)})[0]
 
 
-def test_the_loader_version_is_16():
-    assert LOADER_VERSION == "16"
+def test_the_loader_version_is_16_or_later():
+    assert int(LOADER_VERSION) >= 16
 
 
 @pytest.mark.parametrize("rule", [
