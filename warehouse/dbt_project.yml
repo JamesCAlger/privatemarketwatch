@@ -294,6 +294,26 @@ vars:
     '0001812554': 2298
     '0001837532': 20
     '0001838126': 281
+  # Text slice I task I4 (2026-12-07): freshness (int_industry_freshness). A before industry A became the after industry B by a
+  # fund rename when, in one pair of consecutive quarters, at least industry_rename_min_issuers issuers AND at least
+  # industry_rename_min_share of the issuers that carried A (compared in both quarters) moved from A to B. Below either bar each
+  # issuer is listed on its own (issuer_moved). The share is 0.9 so that one or two issuers that really moved (or were split)
+  # inside a renamed list do not stop the rename; the minimum of 3 issuers stops one or two issuers that moved together being
+  # read as a rename. Tested in unit test int_industry_freshness_cases (3 of 3 is a rename, 2 of 2 is not, 9 of 10 is, 8 of 10
+  # is not).
+  industry_rename_min_share: 0.9
+  industry_rename_min_issuers: 3
+  # Text slice I task I4 (2026-12-07; warn, tests/industry_freshness_moved_fund_ceiling.sql): issuer_moved rows per fund, all
+  # quarters, keyed by cik; a fund with no key has ceiling 0. Measured on the I4 build with scripts/text/q_i4_1_counts.sql.
+  # A listing, not a pass mark. HPS 289: 269 of them at 2025-12-31, the change from the fund's own list to GICS, where one old
+  # text went to several new ones (no single new text took 90 pct of its issuers, so no rename; q_i4_5, q_i4_6). Apollo 127:
+  # 51 at 2025-03-31 (q_i4_5); the label part changes with the heading on all 127 (q_i4_7).
+  industry_freshness_moved_max:
+    '0001287750': 21
+    '0001803498': 48
+    '0001812554': 15
+    '0001837532': 127
+    '0001838126': 289
   industry_filled_missing_max:
     '0001803498': 71
     '0001812554': 48

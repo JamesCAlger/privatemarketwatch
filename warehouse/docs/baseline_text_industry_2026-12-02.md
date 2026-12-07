@@ -709,3 +709,103 @@ What this cannot show: offsetting errors inside one industry (a row missing and 
 tie); a correct set of rows under a misnamed heading where the member is also misnamed (label, member and heading would agree);
 a member worth 0 (it changes no sum); a block that ties by offsetting errors. A tie is consistency with the filer's own subtotal,
 not correctness, and the name test is a string test, not a reading of meaning. No page was read by a person.
+
+## 11. I4 freshness
+
+Task I4, 2026-12-07. Measured on `target/warehouse.duckdb` after the full build `logs/slice_i_I4_build.log` (`PASS=2004 WARN=146
+ERROR=0 TOTAL=2150`). Queries `scripts/text/q_i4_*.sql`.
+
+**Model.** `int_industry_freshness` reads `int_industry_read` and writes nothing back: no value, grade or fill changes. No slice L
+or C model lists industry changes; the pattern copied is `int_text_class_freshness` (slice C task C5): keyed on text, the set of
+values under the key in the previous quarter against the set in this quarter. Here the key is the printed issuer
+(`int_industry_read.issuer`, case-folded and trimmed) and the values are its `industry_text` keys (macro `page_heading_key`: case,
+spacing and "(continued)" are not changes; "&" against "and" is). Only the printed `industry_text` is compared, never
+`industry_filled`. A pair is the fund's previous report date and this one (gap at most 3 months; every fund files every quarter,
+so no pair is dropped for a gap). An issuer absent in the previous quarter is not compared.
+
+`change_kind`:
+- `fund_rename`: one row per fund, quarter, before text and after text. At least `industry_rename_min_issuers` (3) issuers and at
+  least `industry_rename_min_share` (0.9) of the issuers compared in the pair that carried the before text moved to the after
+  text. 0.9 lets one issuer that really moved inside a renamed list not stop the rename; 3 stops two issuers that moved together
+  being read as a rename. An issuer whose whole change the renames explain has no row of its own.
+- `issuer_moved`: the issuer's set changed and the pair's renames do not explain it (one industry to another, or several to
+  several).
+- `issuer_split_or_merged`: the same where one side has one industry and the other several.
+`label_changed`: whether the issuer's label industry part changed too, where the label carries one; null otherwise.
+
+**What is compared** (`q_i4_2`; issuer pairs = an issuer printed in two consecutive quarters):
+
+| Fund | Issuer pairs | Compared | Skipped, no industry_text on a side | Unchanged | Changed | Positions with no issuer |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 7,700 | 7,688 | 12 | 7,230 | 458 | 0 |
+| BCRED | 9,345 | 9,182 | 163 | 9,037 | 145 | 0 |
+| Blue Owl | 4,836 | 4,794 | 42 | 4,779 | 15 | 0 |
+| Apollo | 3,968 | 3,954 | 14 | 3,823 | 131 | 0 |
+| HPS | 3,795 | 3,581 | 214 | 3,212 | 369 | 0 |
+
+**Rows by change_kind** (`q_i4_1`; rename rows count the issuers in them):
+
+| Fund | fund_rename rows (issuers) | issuer_moved | issuer_split_or_merged |
+|---|---:|---:|---:|
+| Ares | 24 (437) | 21 | 0 |
+| BCRED | 2 (95) | 48 | 2 |
+| Blue Owl | 0 | 15 | 0 |
+| Apollo | 1 (4) | 127 | 0 |
+| HPS | 6 (80) | 289 | 0 |
+
+The issuer_moved counts are the warn ceilings `industry_freshness_moved_max`. Changed pairs (`q_i4_2`) less issuer rows are the
+issuers fully explained by a rename (Ares 458 - 21 = 437, BCRED 145 - 50 = 95, Apollo 131 - 127 = 4, HPS 369 - 289 = 80).
+
+**Renames found against section 1** (`q_i4_3`, 33 rows):
+- Ares 2023-03-31 ("&" to "and", section 1: 11 texts, 614 positions): 11 renames found, 239 issuers, 578 positions before and 593
+  after (positions of the issuers counted in the renames only; section 1's 614 is not reconciled to it here). Two of the 11 are new names, not spellings: "Diversified
+  Financials" to "Financial Services", "Food & Staples Retailing" to "Consumer Staples Distribution and Retail".
+- Ares 2024-12-31 (section 1: 6 new, 7 gone, 305 positions): 4 renames (Health Care Services to Health Care Equipment and
+  Services; Insurance Services to Insurance; Consumer Staples Distribution and Retail and Retailing and Distribution, both to
+  Consumer Distribution and Retail). Power Generation went to two texts (Independent Power and Renewable Electricity Producers 6
+  issuers, Gas Utilities 2): issuer rows, no rename. 15 of Ares's 21 issuer_moved rows are at this date (`q_i4_5`).
+- Ares, not in section 1 as a rename: 2025-03-31 Media and Entertainment to Sports, Media and Entertainment (20 issuers). The
+  "&" forms that come back (section 1) show as renames back and forth: four "and" to "&" at 2025-09-30, three "&" to "and" at
+  2025-12-31, one at 2026-03-31.
+- BCRED 2024-09-30 (Diversified Financial Services to Financial Services): 1 rename, 92 of 95 issuers; the other three moved
+  elsewhere (issuer rows). Also 2026-03-31 Airlines to "Airlines (Passenger Airlines)" (3 of 3).
+- HPS 2025-12-31 (non-GICS to GICS, section 1: 48 new texts): only 5 renames (69 issuers). The rest of the change is a list
+  re-mapping where one old text went to several new ones, so no new text took 90 pct: 269 of HPS's 289 issuer_moved rows are at
+  this date (`q_i4_5`). The largest (`q_i4_6`): Software and Computer Services to Software 54 issuers, to IT Services 6, to Health
+  Care Technology 3; Industrial Support Services to Commercial Services & Supplies 18, Professional Services 10, Financial
+  Services 6, Trading Companies & Distributors 4. Also 2026-03-31 Aerospace and Defense to Aerospace & Defense (11).
+- Apollo 2023-06-30 Personal Products to Personal Care Products (4 issuers). Not in section 1. Blue Owl: none.
+
+**Apollo's label part** (`q_i4_7`): `label_changed` is true on all 127 issuer_moved rows and on the rename. Slice L cuts Apollo's
+label at the printed headings, so the label changes with the heading by construction: it is no second reading. The condition of
+the plan ("the issuer's other industry-bearing text does not change") holds on no Apollo row. No other fund has a label part.
+Apollo's issuer_moved rows cluster at 2025-03-31 (51 of 127, `q_i4_5`); why is not established here.
+
+**Ten largest issuer_moved rows by positions** (`q_i4_4`):
+
+| Fund | Quarter | Issuer | Before | After | Positions before / after |
+|---|---|---|---|---|---|
+| Ares | 2024-12-31 | Shur-Co Acquisition, Inc. and Shur-Co Holdco, Inc. | Transportation | Consumer Distribution and Retail | 6 / 6 |
+| Apollo | 2025-03-31 | TZ Buyer LLC | Commercial Services & Supplies | Household Products | 6 / 6 |
+| HPS | 2024-12-31 | Meralm Bidco AB | Industrial Support Services | Software and Computer Services | 6 / 6 |
+| HPS | 2025-12-31 | Bamboo US BidCo LLC | Medical Equipment and Services | Life Sciences Tools & Services | 6 / 6 |
+| HPS | 2025-12-31 | Empower Payments Investor, LLC | Industrial Support Services | Financial Services | 5 / 7 |
+| HPS | 2025-12-31 | Kona Buyer, LLC | Software and Computer Services | Software | 6 / 6 |
+| HPS | 2025-12-31 | Meralm Bidco AB | Software and Computer Services | IT Services | 6 / 6 |
+| HPS | 2025-12-31 | Truck-Lite Co, LLC | Industrial Transportation | Electrical Equipment | 6 / 6 |
+| Apollo | 2025-03-31 | Gateway US Holdings, Inc. | Health Care Providers & Services | Diversified Consumer Services | 6 / 5 |
+| HPS | 2025-12-31 | Yes Energy LLC | Finance and Credit Services | Capital Markets | 6 / 5 |
+
+**Tests.** Unit test `int_industry_freshness_cases`: an issuer that moves (listed, issuer name differing only in case); an issuer
+that does not (not listed); FALSE POSITIVE: three issuers renamed together give one fund_rename row and no issuer rows; two
+issuers moved together (below the minimum of 3) give two issuer rows; the share bar (9 of 10 is a rename, 8 of 10 is not, eight
+issuer rows); a change only in case or "(continued)" (not listed); split and merge; an issuer that followed a rename and also
+moved (counted in the rename and listed); an issuer absent for a quarter (not compared); no industry_text on one side (not
+compared); a 9-month gap (not compared); label_changed true and false. With `industry_rename_min_share` set to 0.8 the unit test
+fails (checked once). Data tests: one row per item (`int_industry_freshness_one_row`), not null and accepted values, the warn
+ceiling `industry_freshness_moved_fund_ceiling`.
+
+What this cannot show: which quarter is right (a move can be the filer correcting an old error or making a new one); an issuer
+whose printed name changed between quarters (it is a new issuer and is not matched); an issuer absent for a quarter; a rename
+carried by fewer than 3 issuers (listed as issuer rows, not as a rename); a change of meaning where the text stays the same. The
+rename test is a count over texts the same filer typed, not a reading of meaning. No page was read by a person.
