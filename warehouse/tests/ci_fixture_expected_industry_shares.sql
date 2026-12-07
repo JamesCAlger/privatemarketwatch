@@ -1,11 +1,12 @@
 -- CI fixture only (warehouse/ci/README.md; enabled by --vars ci_fixture: true). Text slice I task I8: the industry shares per
 -- fund on the fixture, as absolute fair value (share times fair_value_abs). Fund 1 (26 positions, 3,270): printed and filled
--- 1,430, checked 360 all by the label route, text sector 300, company sector 210. Fund 2 (1 position, 300): nothing. Fund 3 (3
--- positions, 450): printed and filled 450, none checked, no sector. Returns every fund-period that differs.
+-- 1,340 (task I9: 1,430 less the three cash positions, 50 + 30 + 10, now under a not_industry heading), checked 360 all by the
+-- label route, text sector 300, company sector 210. Fund 2 (1 position, 300): nothing. Fund 3 (3 positions, 450): printed and
+-- filled 450, none checked (task I9: its tied block names another industry), no sector. Returns every fund-period that differs.
 {{ config(enabled=var('ci_fixture', false)) }}
 with expected as (
     select * from (values
-          ('0000000001', 3270, 1430, 1430, 360, 360, 0, 0, 300, 210)
+          ('0000000001', 3270, 1340, 1340, 360, 360, 0, 0, 300, 210)
         , ('0000000002', 300, 0, 0, 0, 0, 0, 0, 0, 0)
         , ('0000000003', 450, 450, 450, 0, 0, 0, 0, 0, 0)
     ) t(cik, den, printed, filled, checked, label, member_string, member_rule, text_sector, company_sector)

@@ -400,9 +400,15 @@ vars:
   # Totals slice T10 (2026-12-01), measured with scripts/totals/q_t10_0_dates.sql:
   # fact_fund_period_blocks_outside_max (tests/baseline_fact_fund_period_blocks_outside.sql): fund-dates with blocks but no
   #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
-  #   file does not hold. A missing key is 0. Text slice I task I8: also the ceiling of
-  #   tests/baseline_fact_fund_period_industry_shares_outside.sql (same cause, same fund-dates; value unchanged).
+  #   file does not hold. A missing key is 0. (Text slice I task I8 read this var for the industry shares too; task I9 gave that
+  #   test its own var below.)
   fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
+  # Text slice I task I9 (2026-12-07): fact_fund_period_industry_shares_outside_max
+  #   (tests/baseline_fact_fund_period_industry_shares_outside.sql): fund-dates with industry shares (int_industry_fund_period_share,
+  #   non-zero denominator) but no row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, the same cause and dates as
+  #   the blocks var above, measured on the I9 build with scripts/text/q_i8_4_shares_outside.sql. Its own var so that a change to
+  #   the blocks ceiling cannot move it silently. A missing key is 0.
+  fact_fund_period_industry_shares_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
   # Row coverage (2026-12-01): row_coverage_findings_max (tests/baseline_int_row_coverage_finding.sql):
   #   rows_not_in_block findings (fund and report dates with a published position in no determined block) per fund,
   #   measured 2026-12-01 on dev (before the read-layer defects branch) with scripts/totals/q_rc_1_findings.sql. Apollo 15 (904 rows:

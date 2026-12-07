@@ -572,7 +572,8 @@ ERROR=0 TOTAL=2141`). Queries `scripts/text/q_i3_*.sql`.
 
 The check is against a number the filer computed separately: an industry block ties when its rows sum to the printed industry
 subtotal. It tests which rows sit under a heading, not that the heading names the right industry. The name test (label or member
-against the heading) is a string test between texts and tags the same filer wrote.
+against the heading) is a test between texts and tags the same filer wrote; how independent it is depends on the route (see the
+paragraph "How independent the name test is, per route" below: only `member_string` is independent of the heading read).
 
 **Models.** `int_industry_block`: one row per `int_block_check` block whose innermost kind is industry; block status, the printed
 label (without "Total") and the tagged industry member (string test, macros `industry_member_name_key` and
@@ -708,7 +709,8 @@ test.
 What this cannot show: offsetting errors inside one industry (a row missing and another wrongly added with equal value still
 tie); a correct set of rows under a misnamed heading where the member is also misnamed (label, member and heading would agree);
 a member worth 0 (it changes no sum); a block that ties by offsetting errors. A tie is consistency with the filer's own subtotal,
-not correctness, and the name test is a string test, not a reading of meaning. No page was read by a person.
+not correctness, and the name test is not a reading of meaning; on the label and member_rule routes it agrees by construction
+(paragraph "How independent the name test is, per route" above). No page was read by a person.
 
 ## 11. I4 freshness
 
@@ -1221,10 +1223,14 @@ Held rows by value (`q_i6_3_held_by_value.sql`), all HPS, value "Structured Fina
 The 37 equal the printed heading but are still held: the HPS `industry_heading` rule lists "Structured Finance" as a not_industry
 entry, so the read gives no industry for those positions, and the correction names one. Section 6 (task I0) counted them as
 "equal to the printed heading"; under the I6 rule (reproduced only where the correction equals the read's `industry_text`) they
-are held. The owner question on all 227 rows is the same: is "Structured Finance" to be an industry for these positions? Yes would
-be a change to the HPS `industry_heading` rule (its not_industry entries), not 227 row corrections.
+are held. The owner list carries two question texts on the 227 rows (one for the 190 under "Structured Finance Investments", one
+for the 37 under "Structured Finance", differing only in the heading named; corrected in task I9, the text said "the same question
+for all 227"), but they ask for one
+decision: is "Structured Finance" to be an industry for these positions? Yes would be a change to the HPS `industry_heading` rule
+(its not_industry entries), not 227 row corrections.
 
-Reproduced rows: 24 Apollo values, each equal to the printed heading and to `industry_text` (`q_i6_3`), largest Health Care
+Reproduced rows: 22 Apollo values (corrected in task I9, the text said 24; `q_i6_3` lists 22 Apollo rows, the bridge row's
+"Entertainment" among them), each equal to the printed heading and to `industry_text` (`q_i6_3`), largest Health Care
 Providers & Services 23, Electrical Equipment 22, Asset Backed Securities 10.
 
 Deferred counts (`q_i6_2_all_outcomes.sql`, var `correction_outcome_max`): `deferred|field_not_held` 1,478 -> 1,150 (-328, a fall
@@ -1582,7 +1588,8 @@ Apollo's and HPS's latest checked shares rest on the label route alone (a tie, n
 26,105.7) have shares in the model and no row in `fact_fund_period`, whose grain is production's positions and the filed financials
 (`fact_fund_period_grain_unchanged`). The first build of this task failed on them (`fact_fund_period_industry_shares_reconcile`, 3 rows);
 they are now listed by `baseline_fact_fund_period_industry_shares_outside` (warn), under the existing ceiling
-`fact_fund_period_blocks_outside_max` (same cause and fund-dates as the blocks; value unchanged).
+`fact_fund_period_blocks_outside_max` (same cause and fund-dates as the blocks; value unchanged). Since task I9 the test has its own
+var, `fact_fund_period_industry_shares_outside_max`, with the same values.
 
 **Tests.** `int_industry_fund_period_share_reconciles` (error, runs in CI too): the fund-dates and every denominator equal
 `int_row_coverage`'s, every share equals a row-by-row recount, the three route shares sum to the checked share: 0 rows.
@@ -1597,3 +1604,98 @@ whose industry is right. Only the member_string share tests the block's name ind
 agree with the heading by construction. A filled share counts industries copied from another filing of the same issuer. Text sector
 shares count unreviewed draft mappings; company sector shares count production's labels. The fact's wh_ columns show only positions
 production also holds.
+
+## 17. Summary and limits
+
+Task I9 (2026-12-07). Re-measured on `target/warehouse.duckdb` after the full build of task I9 (`logs/slice_i_I9_build.log`; line in
+`docs/HANDOFF.md`, section "State after text slice I"). Published positions after corrections, all quarters. Queries
+`scripts/text/q_i9_1_summary.sql` (positions) and `q_i9_2_cmp_summary.sql` (comparison). Every number equals the last figure in the
+task reports (I2 fix round, I3, I5, I5b, I7 fix round); none differed.
+
+| Fund | Published | Printed industry | Filled | Empty | Checked | by label | by member_rule | by member_string (independent) | Text sector | Company sector |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 21,191 | 21,201 | 0 | 21,022 | 0 | 3,222 | 17,800 | 18,663 | 3,974 |
+| BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 | 0 | 753 | 12,763 | 15,215 | 9,864 |
+| Blue Owl | 10,527 | 8,229 | 10,479 | 48 | 8,223 | 0 | 749 | 7,474 | 10,311 | 8,354 |
+| Apollo | 8,084 | 8,064 | 8,064 | 20 | 4,357 | 4,357 | 0 | 0 | 7,884 | 3,388 |
+| HPS | 8,442 | 8,161 | 8,161 | 281 | 8,158 | 1,566 | 3,802 | 2,790 | 7,101 | 4,195 |
+
+- Printed: the heading at the fund's industry level, through its rule. Filled: printed, or the same issuer's printed industry in the
+  same filing (Blue Owl 2,237) or the nearest other filing (Ares 10, BCRED 123, Blue Owl 13); no fill from production (owner,
+  2026-12-07). Empty: not-industry sections (cash, joint ventures, structured finance, commitments) and Apollo's 20 cash rows, where no
+  issuer step finds an industry.
+- Checked: in a tied industry block whose label or member names the same industry. Only `member_string` tests the name independently
+  of the heading read (section 10); Apollo's checked positions all rest on the label route, which agrees by construction.
+- Text sector: an unreviewed draft rule maps the filled text. Company sector: production's company cache by exact issuer key.
+
+Against production (`cmp_industry`, compared positions only; agreement is consistency, not correctness):
+
+| Fund | industry_text compared | agree | sector compared | agree | not_yet_explained (all six fields) |
+|---|---:|---:|---:|---:|---:|
+| Ares | 19,779 | 19,761 | 19,779 | 17,307 | 0 |
+| BCRED | 15,499 | 15,237 | 15,499 | 14,969 | 0 |
+| Blue Owl | 9,719 | 7,739 | 9,719 | 8,546 | 1 (company_sector) |
+| Apollo | 7,298 | 7,280 | 7,298 | 7,107 | 0 |
+| HPS | 8,442 | 8,161 | 8,442 | 6,456 | 113 (sector 29, industry_group 29, company_sector 55) |
+
+No industry_text differs where both sides hold one; every industry_text difference is one-sided (section 15). Sector agreement is
+largely by construction: the rules were drafted from production's label cache (section 15, "Agreement and how it was made").
+
+**Tests the slice added** (sweep of task I9; error on any row unless "warn" or a ceiling is named; the column tests in the yml
+files, not_null, unique and accepted values on the new models and seeds, are not listed one by one):
+
+| Test | Kind | What it protects |
+|---|---|---|
+| `industry_heading_rule_overlap`, `industry_member_rule_overlap`, `industry_gics_rule_overlap` | data | Two rules of one fund (and member, or text key) never in force at once |
+| `industry_rule_key_matches_printed` | data | Each rule's key is the page key of its printed spelling (all three kinds) |
+| `industry_member_rule_redundant` | data | No member rule for a member that already names the heading by string |
+| `industry_member_rule_dead`, `industry_heading_not_industry_dead` | data | No member rule whose (member, industry) pair is never seen in its dates; no not-industry entry that matches no heading |
+| `industry_text_macro_cases` | data | The cleaning and key macros, with false positives ("(Passenger Airlines)", "(REITs)", a leading "Continued") |
+| `industry_heading_unmatched_fund_ceiling` | ceiling | Every published position matches exactly one `industry_heading` rule (0) |
+| `int_industry_heading_match_one_row`, `int_industry_read_one_row`, `int_industry_gics_one_row`, `int_industry_corrected_one_row`, `int_industry_freshness_one_row` | data | One row per position (or per listed item) |
+| `int_industry_read_text_from_page` | data | `industry_text` comes only from the page, rule and label models, never production (condition of the naming ruling) |
+| `industry_text_missing_fund_ceiling`, `industry_filled_missing_fund_ceiling` | ceiling | Positions with no printed or no filled industry do not rise |
+| `int_industry_held_finding_complete`, `int_industry_finding_ids_stable` | data | Every held row has a finding; finding ids are a function of fund, constraint and rule keys |
+| `industry_freshness_moved_fund_ceiling` | ceiling, warn | issuer_moved rows per fund (a listing, so a warning, as `int_text_class_freshness`'s) |
+| `industry_gics_unmapped_fund_ceiling` | ceiling | Positions with a filled industry and no GICS rule do not rise |
+| `industry_gics_rule_names_valid`, `gics_hierarchy_one_parent` | data | GICS names exist in the seed and sit under each other; the seed has one parent per child |
+| `company_gics_no_cache_entry_fund_ceiling` | ceiling | Positions whose issuer key the company cache does not hold do not rise |
+| `company_name_key_cases` | data | The SQL copy of production's company-name normaliser, with false positives (runs in CI) |
+| `int_correction_industry_not_deferred`, `int_industry_corrected_equals_read` | data | No industry correction stays deferred; none changes an industry (owner answer 5) |
+| `baseline_int_correction_industry_outcomes` | ceiling, warn | Correction outcomes per store and fund (warns at its ceiling like the other correction counts) |
+| `cmp_industry_key_and_cause`, `baseline_cmp_industry_above`, `baseline_cmp_industry_moved` (generic) | data; ceiling; warn | One row per position and field, one cause per difference; cause counts do not rise (error) or move (warn) |
+| `int_industry_fund_period_share_reconciles`, `fact_fund_period_industry_shares_reconcile` | data | Shares recount to `int_row_coverage`; the mart carries the model's shares; checked share not above the tied-block share; (I9) coverage and printed shares present together |
+| `fact_observation_wh_join_one_match` | data | The `wh_*` join keeps production's row count and matches at most one warehouse row |
+| `baseline_fact_fund_period_industry_shares_outside` | ceiling, warn | Fund-dates with shares outside the mart's grain (a property of the grain, the same dates as the blocks test; own var since I9) |
+| `ci_fixture_expected_company_gics`, `ci_fixture_expected_industry_shares`, `ci_fixture_expected_industry` (I9) | CI fixture | The fixture's company statuses, shares, and the six industry cases of the plan |
+| `int_industry_heading_match_cases`, `int_industry_read_cases`, `int_industry_corrected_page_cases`, `int_industry_block_cases`, `int_industry_read_grade_cases`, `int_industry_held_block_cases`, `int_industry_finding_cases`, `int_industry_freshness_cases`, `int_industry_gics_cases`, `int_industry_company_gics_cases`, `int_industry_gics_differ_cases`, `int_correction_industry_decisions`, `int_industry_corrected_cases`, `int_industry_fund_period_share_cases`, `cmp_industry_causes` | unit (15) | The rules of each model on hand-made rows, each with false-positive cases |
+| `pytests/test_industry_rules.py` (12), `test_industry_gics.py` (16), `test_cmp_industry.py` (6); 6 added to `test_text_models_no_production.py` | pytest | Loader shapes and refusals, generator `--check`, rule file against wrappers, the drafting gate, no text model reading production or the company models, no write path, cmp ceilings complete |
+
+Severity: the four warn tests are counts or listings whose siblings also warn (`industry_freshness_moved`, the correction outcome
+count, `baseline_cmp_industry_moved`) or a property of the mart's grain (shares outside); each file says why. Every other test of
+the slice is an error.
+
+**Ceilings against the final build** (`scripts/text/q_i9_3_ceilings.sql`; an error-above test does not fail when a count falls, so
+each was compared by eye). Every var the slice added or moved equals its measured count; none drifted:
+`industry_heading_unmatched_max` 0 everywhere; `industry_text_missing_max` 10, 194, 2,298, 20, 281 (Ares, BCRED, Blue Owl, Apollo,
+HPS); `industry_filled_missing_max` 0, 71, 48, 20, 281; `industry_gics_unmapped_max` 2,538, 244, 168, 180, 1,060;
+`company_gics_no_cache_entry_max` 14,193, 932, 660, 1,873, 1,392; `industry_freshness_moved_max` 21, 48, 15, 127, 289;
+`industry_correction_outcome_max` Apollo reproduced 101, HPS held 227 (and `correction_outcome_max` `no_op|held_for_owner` 227);
+`fact_fund_period_industry_shares_outside_max` Ares, Blue Owl, Apollo 1 each; `block_no_membership_max` HPS 11 and
+`block_layout_findings_max` HPS 1 (the other funds unchanged by the slice); `cmp_industry_max` by `baseline_cmp_industry_moved`,
+which warns on any change and did not warn. Each var's comment is dated and says why.
+
+**Limits, stated once.**
+- A checked industry is not a correct industry. A tie shows that the rows under a heading add up to the filer's own subtotal; the
+  name test on the label and member_rule routes agrees with the heading by construction. Offsetting errors inside a block, a member
+  worth 0, and a heading misnamed the same way as its member all pass.
+- The heading level, the not-industry lists and the member synonyms are judgements from query output. The vehicle texts are kept as
+  industries, and HPS "Structured Finance" is read as a section, both pending the owner (sheets I1, I3).
+- Every GICS rule is a draft copied from production's label cache (58 rules, 17,062 positions on a case-folded match; 3,772 positions
+  on a case-folded llm or fuzzy row). No row is accepted by the owner. The repository's GICS list is older than current GICS.
+- The company sector is production's label, by an exact key; it misses companies the cache holds under another spelling (class 4 of
+  section 13, 15,076 positions) and inherits production's classifier, which is an LLM or a search for most rows.
+- A filled industry assumes one industry per company across its positions and filings; it is not tested.
+- `cmp_industry`'s production path is inferred from a pattern, not reproduced.
+- The CI fixture shows the rules run as stated on invented rows; it says nothing about the five funds' data.
+- No page was read by a person.

@@ -2162,3 +2162,123 @@ build (`PASS=1904 WARN=146 ERROR=0 TOTAL=2050`): rows_not_in_block findings Ares
 (was 2: the 2024-12-31 and 2025-03-31 commitment rows now sit in the fund total's block), Apollo 6 (was 15; 10 rows, one or
 two a date from 2025-06-30). `row_coverage_findings_max` lowered to those counts. The "Row coverage" section of
 `baseline_totals_2026-11-30.md` keeps the 2026-12-01 counts.
+
+## State after text slice I (industry), 2026-12-07 - READ THIS FOR THE INDUSTRY WORK
+
+Branch `warehouse-slice-i`, local commits `a4364e76` (I0) to the task I9 commit, on top of `c1933a13` (plan and hand-off), which
+sits on `warehouse-row-coverage` (PR 34, open; `dev` d5462c2f after PRs 27, 24 and 33). Nothing is pushed. Owner go 2026-12-07.
+Account of each task with every count and its query: `baseline_text_industry_2026-12-02.md` (sections 1 to 16; section 17
+"Summary and limits"). How it works: README section "Industry". Departures from the plan: the plan's section "As built".
+This supersedes "Slice I (industry), 2026-12-02: planned, not built" above.
+
+Final results (task I9): full build `Done. PASS=2103 WARN=147 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (log `logs/slice_i_I9_build.log`); `warehouse/pytests` 677 passed; CI fixture build
+`PASS=1598 WARN=6 ERROR=0 TOTAL=1604`, step 7 `PASS=159`, step 8 `PASS=126`, finding ids identical across two builds (names 2, class
+2, class constraints 2, total rows 4, blocks 3, row coverage 2, industry 1); the three rule generators' `--check` clean. For
+"finding ids identical across two builds" the CI fixture's comparison is the evidence, as slices L and C recorded it
+(`ci/README.md`, step 8); no second full build of the five funds was run. Start of the
+slice (base 1de8eeee): `PASS=1904 WARN=146 ERROR=0 TOTAL=2050`, 569 pytests. WARN rose by one over the slice: the
+`no_op|held_for_owner` correction count, which warns at its ceiling like its siblings (task I6).
+
+**What this slice does not show.** A position graded `checked` sits in an industry block that ties to the filer's printed subtotal
+and whose label or tagged member names the same industry. That shows the rows add up; it does not show the industry is right. Only
+the `member_string` route tests the name independently of the heading read; the label and member_rule routes agree by construction.
+Every GICS mapping is an unreviewed draft copied from production's label cache; the company sector is production's label. Agreement
+with production is consistency, not correctness. No page was read by a person.
+
+### What is built
+
+| Task | What | Models |
+|---|---|---|
+| I0 | Measurements, no model (baseline sections 1 to 7) | queries `q_i0_*` |
+| I1 | Rule kinds `industry_heading` (level, not-industry texts) and `industry_member`; owner sheet I1 | `int_industry_heading_rule`, `_heading_not_industry`, `_member_rule`, `_heading_match` |
+| I2 | The read and the issuer fill; corrected-page read | `int_industry_read_ungraded`, `int_industry_corrected_page`, `int_industry_held`, `int_industry_finding` |
+| I3 | The industry block check as grade; HPS unlabelled subtotals; member rule dates; owner sheet I3 | `int_industry_block`, `int_industry_read` |
+| I4 | Freshness listing | `int_industry_freshness` |
+| I5 | Rule kind `industry_gics` (266 drafts), seed `gics_hierarchy`; owner sheet I5 | `int_industry_gics_rule`, `int_industry_gics` |
+| I5b | Company path from production's company cache | `stg_company_gics`, `int_industry_company_gics`, `int_industry_gics_differ` |
+| I6 | The 328 industry corrections as a test set; owner list I6 | `int_correction_industry`, `int_industry_corrected` |
+| I7 | Against production, one cause per difference | `cmp_industry` |
+| I8 | Marts: `wh_*` columns on `fact_observation`, eight shares on `fact_fund_period` | `int_industry_fund_period_share` |
+| I9 | CI fixture cases, test sweep, hardening of four tests, records | tests, docs |
+
+Commits: `a4364e76` I0; `138ef8f2` I1; `54217e1d`, `cbf821f2` I2; `64cfac7b`, `9d870167` I3; `8ed325f8`, `28bee32d` I4; `af3077a1` I5;
+`a308e6e4`, `ea3c498a` I5b; `24410329` I6; `6b9ddeea`, `95ac6000` I7; `f73099be` I8; then I9.
+
+### Counts (section 17 of the baseline, `q_i9_1_summary.sql`, `q_i9_2_cmp_summary.sql`)
+
+| Fund | Published | Printed | Filled | Empty | Checked (label / member_rule / member_string) | Text sector | Company sector | not_yet_explained |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Ares | 21,201 | 21,191 | 21,201 | 0 | 21,022 (0 / 3,222 / 17,800) | 18,663 | 3,974 | 0 |
+| BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 (0 / 753 / 12,763) | 15,215 | 9,864 | 0 |
+| Blue Owl | 10,527 | 8,229 | 10,479 | 48 | 8,223 (0 / 749 / 7,474) | 10,311 | 8,354 | 1 |
+| Apollo | 8,084 | 8,064 | 8,064 | 20 | 4,357 (4,357 / 0 / 0) | 7,884 | 3,388 | 0 |
+| HPS | 8,442 | 8,161 | 8,161 | 281 | 8,158 (1,566 / 3,802 / 2,790) | 7,101 | 4,195 | 113 |
+
+Industry findings 9 (55 held rows; baseline section 10). Corrections: 101 reproduced, 227 held for the owner, 0 applied. Every
+ceiling var the slice added or moved equals its count on the final build (`q_i9_3_ceilings.sql`, baseline section 17); none drifted.
+Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,456 (99.11 pct; 99.2 pct as accepted 2026-12-01).
+
+### Decisions made during the build
+
+- Owner, 2026-12-07: no fill from production; rows the two issuer steps cannot fill stay empty (replaces step 3 of owner answer 4).
+- Controller rulings; the owner has NOT confirmed these:
+  - the models are named `int_industry_*`, not `int_text_industry_*` (guard pytest `test_no_text_model_reads_production`; slice C
+    ruling 17 precedent). Cost if wrong: a rename;
+  - owner answer 5 governs task I6: corrections that differ from the printed industry are listed, none applied. Cost: corrections
+    stay unapplied until the owner reads the list;
+  - slice I is based on the row-coverage branch (PR 34, open), because the marts reconcile to `int_row_coverage`. Cost: a rebase if
+    PR 34 changes before it merges;
+  - the freshness comparison key is `page_heading_key`, so "&" against "and" is a visible rename. Cost: extra rename rows where a fund
+    flips the two;
+  - HPS unlabelled subtotals open at the nearest level-0 heading (the existing layout), not at the heading the tagged member names;
+    fitted from two filings, 545 of 545 holdout blocks tie. Cost if the owner meant the member to choose: a new layout;
+  - GICS rule rows are drafted only from production's label cache through a gate; case-folded cache matches are accepted and marked
+    `_casefold` (the implementer's choice, kept). Cost: 17,062 positions rest on a case-folded match;
+  - task I8: `fact_observation` keeps production's rows, warehouse columns joined as `wh_*`; shares on `int_row_coverage`'s basis.
+    Cost: the fact shows only positions production also holds.
+
+### Open for the owner, in order
+
+1. Sheet `docs/i1_industry_headings.csv` (319 rows): each text at the industry level and the rule's decision. Seven vehicle or
+   financing texts are kept as industries (Ares "Investment Funds and Vehicles" 228, Blue Owl 2 texts 111, Apollo 3 texts 24, HPS 30).
+2. Is HPS "Structured Finance" an industry? One rule change (the HPS `industry_heading` not_industry entries). It also decides the
+   227 held corrections of sheet `docs/i6_industry_corrections.csv` and about 270 positions now with no industry.
+3. Sheet `docs/i3_industry_members.csv` (58 member rules): 29 carry a string-test question (synonyms such as the three Ares renamed
+   members, generic sector members mapped to one of several sibling industries, Blue Owl Automotive over two texts).
+4. Sheet `docs/i5_industry_gics.csv` (297 rows): accept, change or map each draft. 29 texts are unmapped; 7 drafts differ from
+   production's commonest sector; HPS "Alternative Energy" (exact draft Utilities, production Materials) is 87 of the 114
+   not_yet_explained rows of `cmp_industry` (sector 29, industry group 29, company sector 29; `docs/i7_not_yet_explained.csv`).
+5. 3,772 positions (28 texts) whose sector draft rests on a case-folded `llm` or `fuzzy` cache row, which production's own label path
+   does not reach for a printed heading.
+6. The repository's GICS list (`data/reference/gics_hierarchy.json`, seed `gics_hierarchy`) is older than current GICS; the gate
+   refused Ares "Consumer Staples Distribution and Retail" for that reason.
+7. Should the warehouse reproduce production's company-name fallbacks (filed name, short name)? They would reach most of the 15,076
+   positions where production holds a label the exact key misses; a rule for choosing between differing filed forms comes first.
+8. Apollo: 51 issuer moves at 2025-03-31 in the freshness listing; no cause established.
+9. Ares 2026-06-30: 9 positions lose "Technology Hardware and Equipment" because a company subtotal tagged on the industry axis
+   (`arcc:A365RMHoldcoLLCMember`) is read as a section close (slice T4 rule). A totals-layer defect; not fixed.
+10. Is a "list re-mapping" change kind wanted for HPS's 2025-12-31 switch to GICS (269 issuer rows, not renames)?
+11. Not-industry lists are dated by era: a new commitments or joint-venture wording printed inside an open rule is read as an
+    industry until a rule lists it; no check catches a missing entry.
+12. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
+
+### Deferred (minor, from the controller's ledger)
+
+- I0: the sum check can only fail on duplicated rows, not a misclassified kind; section 1 counts exclude the borderline vehicle texts.
+- I1: Blue Owl AutomotiveSectorMember over two texts not recorded as a decision in the rule note; stale test name in two comments.
+- I2: an empty-string issuer falls to `no_issuer_under_an_industry`; unit case c3 of `int_industry_corrected_page_cases` cannot
+  fail; no case with one issuer key in two funds.
+- I3: `int_industry_block` re-implements the name-key regex inline; five tied blocks where label and member disagree raise nothing;
+  no ceiling test on industry findings (a rise shows only in the ledger).
+- I4: two accessions on one date would be merged (none today); `label_changed` on rename rows is bool_or over issuers.
+- I5b: the "bites" pytest tests the ancestor walk on a toy graph; no guard against a future held or finding model reading the
+  company models; one mojibake issuer key in the no-cache CSV; 48 same-string rows between two counts unexplained.
+- I6: the printed read is computed twice per build; the page key ignores spacing ("Health Care" = "Healthcare").
+- I7: `non_industry_section` comes before the production-path causes on the text GICS fields (overlaps listed in baseline 15);
+  `q_i5b_11` and `q_i5b_15` duplicate class logic.
+- Unresolved: plan-against-today drifts (Ares 391 vs 390 tied blocks; BCRED 15,530 vs 15,531 published); slice C's 5,719 against
+  5,530 HPS positions under the printed labels.
+
+### Next
+
+Slice F (footnotes), then slice 6.

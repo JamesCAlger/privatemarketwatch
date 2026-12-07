@@ -305,7 +305,7 @@ models:
       - name: industry_share_filled
         description: Share with an industry_filled; the filled part may come from another filing of the same issuer.
       - name: industry_share_checked
-        description: Share graded checked; its rows tie to the filer's industry subtotal, which is not proof their industry is right.
+        description: Share graded checked; its rows tie to the filer's industry subtotal, which is not proof their industry is right. Only the member_string part (industry_share_checked_member_string) is an independent name test; the label and member_rule parts rest on the tie alone.
       - name: industry_share_checked_label
         description: Checked share by the label route (printed total label); the label agrees with the heading by construction, so it rests on the tie alone.
       - name: industry_share_checked_member_string

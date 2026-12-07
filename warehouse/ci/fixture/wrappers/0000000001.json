@@ -161,9 +161,9 @@
     },
     {
       "target": "industry_heading", "action": "industry_heading",
-      "parameter": {"level": 0, "not_industry": [], "note": "Fixture only."},
+      "parameter": {"level": 0, "not_industry": [{"key": "cashandcashequivalents", "kind": "cash", "text_printed": "Cash and cash equivalents"}], "note": "Fixture only."},
       "valid_from": "2025-12-31",
-      "evidence": "Fixture (text slice I task I1): an industry_heading rule, so that every published position of the fund matches one rule (test industry_heading_unmatched_fund_ceiling). Invented; not accepted by a check."
+      "evidence": "Fixture (text slice I task I1): an industry_heading rule, so that every published position of the fund matches one rule (test industry_heading_unmatched_fund_ceiling). Task I9: the cash heading is a not-industry entry, so the three positions under it take no industry (ci_fixture_expected_industry.sql). Invented; not accepted by a check."
     },
     {
       "target": "industry_gics", "action": "industry_gics",

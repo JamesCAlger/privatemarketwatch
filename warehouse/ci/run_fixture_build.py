@@ -222,12 +222,15 @@ def main(argv=None):
         # text slice I task I2: published positions with no industry_text / no industry_filled (tests/industry_text_missing_fund_ceiling.sql,
         # tests/industry_filled_missing_fund_ceiling.sql). Fund 1: 5 positions with no heading at level 0 (c-3, c-4, c-40, c-41, c-42)
         # and no issuer under an industry elsewhere; fund 2: its one position (no rule). The fixture has no production rows.
-        "industry_text_missing_max": {"0000000001": 5, "0000000002": 1},
-        "industry_filled_missing_max": {"0000000001": 5, "0000000002": 1},
+        # Task I9: fund 1 also 3 positions under "Cash and cash equivalents", a not_industry entry of its rule (c-10, c-12, c-13; no
+        # issuer of theirs sits under an industry, so the fill leaves them empty): 5 -> 8.
+        "industry_text_missing_max": {"0000000001": 8, "0000000002": 1},
+        "industry_filled_missing_max": {"0000000001": 8, "0000000002": 1},
         # text slice I task I5: positions with an industry_filled and no industry_gics rule (tests/industry_gics_unmapped_fund_ceiling.sql).
         # Fund 1 maps Technology (5 positions, its one rule); its other 16 (Healthcare 3, Gamma Holdings 6, Cash and cash
         # equivalents 3, Theta Group 4) have no rule. Fund 3: Zephyr, 3 positions, no rule.
-        "industry_gics_unmapped_max": {"0000000001": 16, "0000000003": 3},
+        # Task I9: the 3 cash positions now have no industry_filled, so they are no_industry, not unmapped: fund 1 16 -> 13.
+        "industry_gics_unmapped_max": {"0000000001": 13, "0000000003": 3},
         # text slice I task I5b: positions whose issuer key the fixture's company cache does not hold
         # (tests/company_gics_no_cache_entry_fund_ceiling.sql). The fixture cache holds four of fund 1's issuers (Pavo, Quill with 2
         # positions, Rowan, Sable Health: 5 positions), so fund 1's other 21 positions, fund 2's one and fund 3's three miss.
@@ -279,9 +282,12 @@ def main(argv=None):
     block_first = _finding_ids(work / "ci.duckdb", "int_block_finding")
     # row coverage (2026-12-01): and the row coverage finding ids (the fixture has three: funds 1, 2 and 3 at 2026-03-31)
     coverage_first = _finding_ids(work / "ci.duckdb", "int_row_coverage_finding")
+    # text slice I task I9: and the industry finding ids (the fixture has one: fund 3's tied "Total Software" block names another
+    # industry than the level-0 headings its positions read)
+    industry_first = _finding_ids(work / "ci.duckdb", "int_industry_finding")
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
-          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "--exclude",
+          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding", "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -313,6 +319,11 @@ def main(argv=None):
         print(f"== row coverage finding ids differ across two builds: first {coverage_first}, second {coverage_second}", flush=True)
         sys.exit(1)
     print(f"== row coverage finding ids identical across two builds: {len(coverage_first)} ids", flush=True)
+    industry_second = _finding_ids(second / "ci.duckdb", "int_industry_finding")
+    if not industry_first or industry_first != industry_second:
+        print(f"== industry finding ids differ across two builds: first {industry_first}, second {industry_second}", flush=True)
+        sys.exit(1)
+    print(f"== industry finding ids identical across two builds: {len(industry_first)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

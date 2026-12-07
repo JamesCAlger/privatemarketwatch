@@ -760,6 +760,114 @@ that name (dbt does not drop a renamed model's table). Nothing reads it; `script
 the rename) is the only query that does and stops working once it is gone. To drop it, with no dbt process running, run one statement in
 DuckDB on `target/warehouse.duckdb`: `drop table if exists main.int_text_class_position;`. A new database never has it.
 
+## Industry (text slice I)
+
+Text slice I (2026-12-07; plan `docs/2026-12-02-text-slice-i-plan.md`, its section "As built" lists the departures). It reads the
+fund's own industry for each published position from the printed schedule, checks it against the filer's industry subtotals, maps
+it to GICS, and lays production's company classification beside it. It changes no amount, rate, name or class. Counts and every
+query: `docs/baseline_text_industry_2026-12-02.md` (last section "Summary and limits"). State and open questions: `docs/HANDOFF.md`,
+section "State after text slice I".
+
+**What it reads, and from where.**
+- The industry text: the heading at the fund's industry level above the position (level 0 for Ares, BCRED, Blue Owl and HPS;
+  level 1 for Apollo, whose level 0 is the company group), from `int_position_heading`. Printed as the fund prints it, with
+  " (continued)" and footnote marks removed and white space collapsed, case kept (macro `industry_text`).
+- The check: the filer's industry subtotals (`int_block_check` blocks whose innermost kind is industry) and, for Apollo, the
+  label's industry part (not independent: slice L cuts Apollo's label at the printed headings).
+- The text sector: a rule per fund and text, drafted from production's label cache by a script, never in a build.
+- The company sector: production's `data/output/company_gics_cache.csv`, read only, by the exact normalised issuer name.
+- Production's holdings only in `cmp_industry` (comparison) and in the marts.
+
+**Why the names are `int_industry_*`.** The plan wrote `int_text_industry_*`. Those names broke the guard pytest
+`test_no_text_model_reads_production`: these models sit on the corrected side (the population is `int_row_corrected`, which
+reaches production through the correction keys). Controller ruling of 2026-12-07, after the slice C ruling 17 precedent; the owner
+has not confirmed it. Condition: `industry_text` comes only from the page and rule models and the label part (test
+`int_industry_read_text_from_page`).
+
+**Models, in build order.**
+
+| Model | Grain | What it decides |
+|---|---|---|
+| `int_industry_heading_rule`, `int_industry_heading_not_industry`, `int_industry_member_rule` | per rule; per not-industry entry; per member rule | The rules as typed columns |
+| `int_industry_heading_match` | per published position | The rule in force, the heading at its level, and `heading_reading`: industry, not_industry, no_heading_at_level, no_rule, several_rules |
+| `int_industry_corrected_page` | per position a correction made published | The same read on the printed row the correction placed it on |
+| `int_industry_read_ungraded` | per published position | `industry_text` and its source; `industry_filled` and `industry_fill_source` (printed, same issuer in the same filing, same issuer in the nearest other filing, else empty with `fill_empty_reason`) |
+| `int_industry_block` | per industry block | The block check: tie, what names the block (label, member by string, member by rule), `check_status` (not_tied, no_industry_text, several_industries, no_name, named_same, names_another) |
+| `int_industry_read` | per published position | The ungraded read plus `grade` (checked or untested), `checked_by` (route), `industry_block_status` |
+| `int_industry_held`, `int_industry_finding` | per held value; per finding id | A block that ties but names another industry, or holds two; label against heading; corrected page against page. Finding id: md5 of fund, constraint and the two rule keys (in the ledger) |
+| `int_industry_freshness` | per fund, quarter, issuer or rename | A listing of issuers whose printed industry changed between consecutive quarters; never a value change |
+| `int_industry_gics_rule`, `int_industry_gics` | per rule; per published position | `text_gics_sector`, `_industry_group`, `_sub_industry` through the fund's rule; `gics_status` mapped, unmapped, several_rules, no_industry |
+| `stg_company_gics`, `int_industry_company_gics`, `int_industry_gics_differ` | per cache key; per position; per differing position | `company_gics_*` from production's company cache (macro `company_name_key`, a SQL copy of production's normaliser); where the two sectors differ (a listing, not a finding) |
+| `int_correction_industry`, `int_industry_corrected` | per correction target; per position | The 328 industry corrections decided against the read: reproduced, or held for the owner (owner answer 5: none applied) |
+| `int_industry_fund_period_share` | per fund and date | Shares of absolute fair value: printed, filled, checked (by route), text sector, company sector, on `int_row_coverage`'s basis |
+| `cmp_industry` | per position and field | This layer against production, one cause per difference (not built in CI) |
+| `fact_observation` (`wh_*` columns), `fact_fund_period` (`industry_share_*`) | marts | The warehouse industry beside production's; the shares |
+
+**Rule kinds, files, generator.** All three live in the wrapper copies' `reading_rules` (loader version 17) and are written by
+ONE generator, `scripts/text/industry_rules_to_wrappers.py` (`--check` writes nothing; LF bytes; both rule files are `-text` in
+`warehouse/.gitattributes`).
+- `industry_heading` (file `scripts/text/industry_rules.json`): per fund and dates, the heading level that carries the industry and
+  the texts at that level that are not industries, each with its kind (cash, commitments, joint_venture, section,
+  structured_finance). Any other heading at the level is read as printed; no text is guessed.
+- `industry_member` (same file): a tagged industry member and the printed industry it names, written only where the member does not
+  name the heading by string.
+- `industry_gics` (file `scripts/text/industry_gics_rules.json`): per fund and text key, GICS sector, industry group and, only where
+  the text names one, sub-industry, with `draft_source`. Drafted by `scripts/text/i5_draft_gics_rules.py` from production's label
+  cache through a gate (names in the seed `gics_hierarchy`, parents consistent, a GICS name the text names not contradicted);
+  `_casefold` marks a case-folded cache match. `scripts/text/i5_redraft_check.py` checks that the stored rows would be drafted
+  again unchanged.
+
+**How to add or change a rule** (from `warehouse/`, no dbt running):
+1. Edit `scripts/text/industry_rules.json` (heading or member rule) or `scripts/text/industry_gics_rules.json` (a GICS row). Never edit
+   the wrapper copies by hand: they are hash-bound. A new layout era gets a new dated rule; two rules of one fund may not overlap.
+2. `.venv\Scripts\python.exe scripts\text\industry_rules_to_wrappers.py --check`, then the same without `--check`.
+3. `.\load_readings.ps1`, then a full build (`.\dbt.ps1 build --threads 2`). A changed rule changes its key, so finding ids that
+   use it change once.
+4. Regenerate the owner sheet the rule appears on (scripts below) and re-run the measurement queries.
+
+**Owner sheets** (in `docs/`; each is a list to read, not a statement that a value is wrong):
+- `i1_industry_headings.csv` (319 rows, `scripts/text/i1_export_sheet.py`): each text at the industry level with its decision
+  (industry or not) and production's industry beside it. Asks: are the vehicle texts industries ("Investment Funds and Vehicles"
+  and six more), and is HPS "Structured Finance" an industry.
+- `i3_industry_members.csv` (58 rows, `i3_export_sheet.py`): each member rule and what it checks. Asks: is each synonym right (29
+  rules carry a string-test question).
+- `i5_industry_gics.csv` (297 rows, `i5_export_sheet.py`): each text's proposed GICS row, production's sector split, the draft
+  source. Asks: accept, change or map each row, including the unmapped texts and the 28 drafted from a case-folded llm or fuzzy
+  cache row.
+- `i6_industry_corrections.csv` (328 rows, `i6_export_list.py`): the corrections with both values. Asks: release the 227 HPS
+  "Structured Finance" corrections, which is the same question as the HPS rule above.
+No row is graded `owner` yet: the build proceeds with `untested`.
+
+**Ceilings** (`dbt_project.yml`, each keyed by cik, dated comment, measured on the final build of the slice; error above unless
+said): `industry_heading_unmatched_max` (0), `industry_text_missing_max`, `industry_filled_missing_max`, `industry_gics_unmapped_max`,
+`company_gics_no_cache_entry_max` (a measurement of the exact-key join, not a count of new companies),
+`industry_freshness_moved_max` (warn), `industry_correction_outcome_max` (warn) and the pair `no_op|held_for_owner` of
+`correction_outcome_max`, `cmp_industry_max` (every fund, field and cause; error above, warn on any change),
+`fact_fund_period_industry_shares_outside_max` (warn). Task I3 moved HPS's `block_no_membership_max` (677 to 11) and
+`block_layout_findings_max` (3 to 1). Never raise one to make a build pass.
+
+**How to run the measurement queries.** From `warehouse/`:
+`.venv/Scripts/python.exe scripts/slice5/run_sql_db.py target/warehouse.duckdb scripts/text/<query>.sql <max rows>`. The summary
+per fund is `q_i9_1_summary.sql`, the comparison per fund and field `q_i9_2_cmp_summary.sql`; each baseline section names its own
+`q_i<task>_*` queries. `q_i5b_15` and `q_i5b_11` call macros and are compiled with dbt first (headers say how).
+
+**The CI fixture** exercises an industry heading, a "(continued)" repeat, a not-industry section, a tied block named the same, a
+tied block that names another industry (a held row and a finding whose id is compared across two builds) and unmapped texts
+(`tests/ci_fixture_expected_industry.sql`, `ci/README.md`). It does not build `cmp_industry` or the marts.
+
+**What this slice does not show.**
+- That an industry is right. A position is `checked` when its rows tie to the filer's industry subtotal and the subtotal's label or
+  member names the same industry. A tie shows the rows add up to the filer's own subtotal, not that the heading names the
+  company's industry. Only the `member_string` route tests the name independently of the heading read; the label route agrees by
+  construction (the block opens at the heading equal to the label), and the member_rule route too (the rules were written from the
+  same headings). Apollo and HPS's latest quarters rest on the label route alone.
+- Offsetting errors inside one block, a member worth 0, a misnamed heading whose member is misnamed the same way.
+- That a GICS mapping is right: every rule is an unreviewed draft copied from production's label cache, so agreeing with
+  production's label path is by construction. The repository's GICS list is older than current GICS.
+- That production's company label is right; the exact-key join also misses companies the cache holds under another spelling.
+- That a filled industry is right: a fill assumes a company has one industry across its positions and filings.
+Agreement of two readings, or with production, is consistency, not correctness. No page was read by a person.
+
 ## Where this work lives (since 2026-11-23)
 
 The warehouse work moved from branch `ensemble-fp-experiment` in the main checkout to branch
@@ -864,6 +972,11 @@ view, before the acceptance run, so for blocks a general step decides the holdou
 the recorded `membership_source` (`scripts/totals/q_tf_5_holdout_split.sql`): blocks decided by a layout rule tie 7,177
 of 7,223 (99.36 pct); blocks decided by a general step tie 917 of 939 (97.66 pct). A rule-decided block can still depend
 on T4's section closing, which the split cannot see. A tie is consistency, not correctness.
+Those figures are as accepted 2026-12-01. Re-measured 2026-12-07 with the same query on the full build of text slice I task I9:
+holdout determined blocks tie 8,381 of 8,456 (99.11 pct); layout rule 7,478 of 7,527 (99.35 pct), general step 903 of 929
+(97.20 pct). Since 2026-12-01 filings moved from holdout to fitted (Blue Owl four in PR 33 on 2026-12-07, HPS two in slice I
+task I3), and the holdout gained blocks the read-layer defects (PR 27) and the HPS unlabelled-subtotal rule made determined. The
+HPS rule's own holdout result is 545 of 545 (baseline_text_industry, section 10).
 
 Task T6 sums the blocks. `int_block_check` has one row per `int_block` row: the printed total (`filed_value`), the members'
 fair value after corrections (`our_sum`, on the PRINTED basis: unpublished printed positions count, shown in

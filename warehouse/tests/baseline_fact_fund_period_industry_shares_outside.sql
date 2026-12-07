@@ -2,13 +2,14 @@
 -- Text slice I task I8: fund-dates whose industry shares (int_industry_fund_period_share, a non-zero denominator) have no row in
 -- fact_fund_period, so the mart cannot carry them. The mart's grain comes from production's positions and the filed financials
 -- (tests/fact_fund_period_grain_unchanged.sql); a quarter production has not built and the financials file does not hold is not
--- in it. Same cause and same fund-dates as tests/baseline_fact_fund_period_blocks_outside.sql, so the same ceiling var
--- fact_fund_period_blocks_outside_max (keyed by cik; a missing key is 0). Measured on the 2026-12-07 build: 2026-09-30 of three
--- funds (scripts/text/q_i8_4_shares_outside.sql). A row only ABOVE the ceiling, so a WARN means a rise.
+-- in it. Same cause and same fund-dates as tests/baseline_fact_fund_period_blocks_outside.sql, but its own ceiling var
+-- fact_fund_period_industry_shares_outside_max (task I9, 2026-12-07; keyed by cik; a missing key is 0), so a later change to the
+-- blocks ceiling cannot move this one. Measured on the 2026-12-07 build: 2026-09-30 of three funds
+-- (scripts/text/q_i8_4_shares_outside.sql). A row only ABOVE the ceiling, so a WARN means a rise.
 {{ config(severity='warn', warn_if='>0') }}
 with ceiling as (
     select * from (values ('-', 0)
-    {% for k, v in var('fact_fund_period_blocks_outside_max', {}).items() %}, ('{{ k }}', {{ v }}){% endfor %}
+    {% for k, v in var('fact_fund_period_industry_shares_outside_max', {}).items() %}, ('{{ k }}', {{ v }}){% endfor %}
     ) t(cik, ceiling)
 )
 

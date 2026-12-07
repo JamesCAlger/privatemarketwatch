@@ -451,3 +451,24 @@ Text slice I task I8 (2026-12-07, new empty folder): the marts are still not bui
 three funds (fund 1: 3,270 absolute fair value, printed 1,430, checked 360 all by label, text sector 300, company sector 210; fund 2:
 300, nothing; fund 3: 450, printed 450, none checked) and `int_industry_fund_period_share_reconciles` recounts them; unit test
 `int_industry_fund_period_share_cases`. Build `PASS=1597 WARN=6 ERROR=0 TOTAL=1603`, step 7 `PASS=159`, step 8 `PASS=119`, finding ids identical (2, 2, 2, 4, 3, 3).
+
+Text slice I task I9 (2026-12-07, new empty folder): the industry cases of the plan, each checked by `tests/ci_fixture_expected_industry.sql`
+(one expectation per published position, per industry block, per held row and finding; a row with no expectation fails it too).
+
+| Case | Where | Expected |
+|---|---|---|
+| An industry heading read as the industry | fund 1 c-31 to c-35 under Technology, c-36 and c-37 under Healthcare | industry_text as printed, source heading, fill `printed` |
+| A "(continued)" repeat | fund 1 c-38: a new heading row "Healthcare (continued)" printed inside the Healthcare section, same table (not a page break) | `int_position_heading` gives the repeat row; industry_text Healthcare; Total Healthcare still ties over c-36 to c-38 |
+| A non-industry section | fund 1 c-10, c-12, c-13 under "Cash and cash equivalents": a new not_industry entry (kind cash) in fund 1's `industry_heading` rule | no industry_text, status not_industry; no issuer of theirs sits under an industry, so industry_filled stays empty, reason no_issuer_under_an_industry |
+| A tied block named the same | fund 1 "Total Healthcare" (c-46), "Total Technology" (c-47) | named_same by label; the 8 positions graded checked, route label |
+| A tied block that names another industry | fund 3: a new context c-48 "Total Software" (member us-gaap:SoftwareSectorMember, 450 = 200 + 100 + 150) | it ties, but the fund's rule reads level 0, the brand "Zephyr": names_another, 3 held rows (tied_block_names_another_industry), one finding |
+| An unmapped industry text | fund 1 Gamma Holdings, Theta Group, Healthcare (13 positions); fund 3 Zephyr (3) | gics_status unmapped; the count equals the fixture ceiling `industry_gics_unmapped_max` |
+
+What moved: fund 1's fixture ceilings `industry_text_missing_max` and `industry_filled_missing_max` 5 -> 8 and `industry_gics_unmapped_max`
+16 -> 13 (the three cash positions); `ci_fixture_expected_industry_shares` fund 1 printed and filled 1,430 -> 1,340; fund 3's row coverage
+finding (a04a094a73634351) is no longer produced, because Total Software ties over all its positions, and the industry finding
+2103e0bd151aab7f is new (`ci_fixture_expected_ledger`). Step 8 also builds `+int_industry_finding` and compares its ids. Shown to
+bite: with c-38's expected grade, c-48's expected check status and fund 1's unmapped count each changed, the compiled test returns
+three rows on the fixture database (2026-12-07). Run: build `PASS=1598 WARN=6 ERROR=0 TOTAL=1604` (the six expected warnings), step 7
+`PASS=159`, step 8 `PASS=126`, finding ids identical across two builds (names 2, class 2, class constraints 2, total rows 4, blocks 3,
+row coverage 2, industry 1). Since task I7's fix round the step 7 count is 159 (the line for I7 above gives the first run's 158).

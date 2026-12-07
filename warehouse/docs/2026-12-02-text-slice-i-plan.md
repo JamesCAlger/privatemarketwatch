@@ -144,3 +144,27 @@ structured finance); `correction`; `this_layer_unmapped`; `not_yet_explained`.
    2026-12-07, owner: step 3 (production) removed; rows the issuer steps cannot fill stay empty.
 5. **Corrections that disagree with the printed heading: yes.** List both values; apply none until the owner reads the
    list.
+
+## As built (2026-12-07)
+
+Built 2026-12-07, commits `a4364e76` (I0) to the task I9 commit on `warehouse-slice-i`. The text above is the plan as the owner
+read it and is not edited. Each departure, with its authority. "Controller" rulings were made during the build and are not
+confirmed by the owner.
+
+| # | Plan | As built | Authority |
+|---|---|---|---|
+| 1 | Branch off `dev` 3d3078dd, build after PR 27 is merged and the branch rebased | Based on the row-coverage branch (`warehouse-row-coverage`, PR 34, open), itself on `dev` d5462c2f after PRs 27, 24 and 33, because the marts reconcile to `int_row_coverage`. A rebase is due if PR 34 changes before merge | Controller |
+| 2 | Models `int_text_industry_read`, `_held`, `_finding`, `_block`, `_freshness` | `int_industry_*` (and `int_industry_read_ungraded`, the read before grading, needed because the block check reads the read and the read takes its grade from the check). The `int_text_` names broke the guard pytest `test_no_text_model_reads_production` (the population reaches production through the correction keys); `industry_text` comes from the page only (test `int_industry_read_text_from_page`) | Controller, after slice C ruling 17 |
+| 3 | Owner answer 4, step 3: fill from production's industry | Removed: rows the two issuer steps cannot fill stay empty with a reason | Owner, 2026-12-07 |
+| 4 | I6: corrections "then applied" | Owner answer 5 governs: a correction that differs from the printed industry is listed with both values (`no_op held_for_owner`, a new outcome) and applied to nothing; one that agrees is reproduced. 101 reproduced, 227 held, 0 applied | Controller |
+| 5 | I3: HPS unlabelled subtotals, membership by the tagged member | The existing `unlabelled_open` layout opening at the nearest level-0 heading; fitted from two HPS filings (moved to fitted), 545 of 545 holdout blocks tie. The member does not choose the heading | Controller (implementer's design, accepted) |
+| 6 | I4: compare on "the key macro of industry_text.sql" | `page_heading_key`, so "&" against "and" stays visible as a rename | Controller |
+| 7 | I5: rule rows from production's label path | Drafted only from production's label cache through a deterministic gate; case-folded cache matches accepted and marked `_casefold` (58 rules). Rules in a sibling file `scripts/text/industry_gics_rules.json`, same generator; new seed `gics_hierarchy` from `data/reference/gics_hierarchy.json` | Implementer's choice, kept by the controller |
+| 8 | I7: the expected causes list | Eight causes added where the data showed a class the list did not cover (`production_value_not_a_fund_industry`, `this_layer_no_heading`, `production_no_industry`, `rule_names_no_sub_industry`, `production_no_sector`, `draft_from_casefold_cache_row`, `company_cache_other`, `production_company_value_not_reproduced`); `production_gics_path` is inferred, not reproduced; the ceiling records every cause, not only not_yet_explained | Implementer, reviewed; fix round 1 on review |
+| 9 | I8: `fact_observation` gains `industry_as_read` and the rest | The fact keeps production's rows; warehouse columns joined on with the prefix `wh_` (`wh_industry_text` for `industry_as_read`); fund-period shares computed in a new `int_industry_fund_period_share` on `int_row_coverage`'s basis. Three 2026-09-30 fund-dates outside the mart's grain are listed by a warn test with its own ceiling (task I9) | Controller |
+| 10 | "One review of the whole branch at the end, one fix wave" | Not done by task I9: scheduled after it | - |
+| 11 | I0: "each task ends with a build" | I0 added no model and ran no full build | Controller |
+
+Task I9 added to the CI fixture: a not-industry entry (fund 1 cash heading), a "(continued)" repeat of an industry heading, and a
+tied "Total Software" block in fund 3 that names another industry than the level-0 headings its positions read (a held row per
+position and one finding, compared across two builds). The fixture's row coverage finding for fund 3 is gone as a result.
