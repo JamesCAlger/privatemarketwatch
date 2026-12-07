@@ -329,6 +329,9 @@ seeds:
       index_classification, asset_class, exposure_type; layer_field is production's field name, or issuer_kind for issuer_category;
       decided against the roll-up of the class read in int_correction_class and held in int_class_corrected, no field row of
       int_field_corrected),
+      industry (text slice I task I6: extracted_industry; layer_field industry; decided against the printed industry of the read in
+      int_correction_industry and carried beside the read in int_industry_corrected; owner answer 5: a correction the read does not
+      reproduce is held for the owner, applied to nothing),
       deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
@@ -342,7 +345,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'industry', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -352,7 +355,7 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class', 'industry')"
   - name: class_issuer_category
     description: >
       Text slice C task C10 (2026-11-29): production's issuer category (CORPORATE, FUND, GOVERNMENT, OTHER; pipeline/classification.py

@@ -21,9 +21,11 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # ruling 17: renamed from int_text_class_position so that no int_text_ model sits on the corrected side) are on the corrected side too.
 # Text slice C task C10: the class correction models (int_correction_class, int_class_corrected), the position model before any class correction
 # (int_class_position_read) and the basis class corrections are tested against (int_class_read_basis) are on the corrected side too.
+# Text slice I task I6: the industry correction models (int_correction_industry, int_industry_corrected) are on the corrected side too.
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell"
                        r"|int_class_corrected_page|int_class_position|int_class_value_candidate|int_field_classed"
-                       r"|int_correction_class|int_class_corrected|int_class_position_read|int_class_read_basis)$")
+                       r"|int_correction_class|int_class_corrected|int_class_position_read|int_class_read_basis"
+                       r"|int_correction_industry|int_industry_corrected)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",

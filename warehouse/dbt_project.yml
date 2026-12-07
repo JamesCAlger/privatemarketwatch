@@ -1326,6 +1326,10 @@ vars:
   # applied|class_basis_label_only 0 -> 1, no_op|target_not_published 0 -> 6 (a position that is not published: JV schedule rows; fix round 1, ruling 35: no_op, not rejected).
   # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
   # applied|class_basis_unsure_rule.
+  # Text slice I task I6 (2026-12-07): the 328 industry corrections (seed correction_field step industry) are decided against the printed
+  # industry of the read (int_correction_industry; scripts/text/q_i6_2_all_outcomes.sql, baseline_text_industry_2026-12-02.md section 14):
+  # deferred|field_not_held 1,478 -> 1,150 (-328, a fall as expected), no_op|reproduced_by_read 772 -> 873 (+101, Apollo), new pair
+  # no_op|held_for_owner 0 -> 227 (HPS, owner answer 5: listed, applied to nothing). 101 + 227 = 328.
   correction_outcome_max:
     "applied|": 1765
     "applied|instrument_withheld": 0
@@ -1334,6 +1338,8 @@ vars:
     "applied|class_basis_label_only": 1
     "applied|class_basis_unsure_rule": 0
     "no_op|target_not_published": 6
+    # text slice I task I6 (2026-12-07): industry corrections held for the owner (owner answer 5; listed, applied to nothing)
+    "no_op|held_for_owner": 227
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -1342,7 +1348,7 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 772
+    "no_op|reproduced_by_read": 873
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
@@ -1359,7 +1365,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 1478
+    "deferred|field_not_held": 1150
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -1471,6 +1477,14 @@ vars:
   # corrections say CORPORATE and agree with the read's company. A rise is a first applied issuer-kind correction to look at (it moves the
   # exposure, asset class and index classification of the position).
   class_issuer_kind_applied_max: 0
+  # Text slice I task I6 (2026-12-07): the outcomes of the 328 industry corrections (extracted_industry) by store, fund and outcome|reason
+  # (tests/baseline_int_correction_industry_outcomes.sql; query scripts/text/q_i6_1_outcomes.sql, baseline section 14). A combination with
+  # no entry has ceiling 0. held_for_owner: owner answer 5, listed in docs/i6_industry_corrections.csv and applied to nothing.
+  industry_correction_outcome_max:
+    row_corrections:
+      '0001837532': {"no_op|reproduced_by_read": 101}
+    row_corrections_by_context:
+      '0001838126': {"no_op|held_for_owner": 227}
   label_relabels_applied: 202
   label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67

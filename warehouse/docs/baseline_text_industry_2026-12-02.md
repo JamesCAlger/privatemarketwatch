@@ -1145,3 +1145,61 @@ read by a model; neither is checked against the company's own business here. Agr
 was copied from the printed industry (extracted_industry) is not evidence: it compares fund text with fund text. Agreement or
 difference elsewhere is consistency between two readings, not correctness of either. The exact-key join leaves out companies the
 cache holds under another spelling, so a no_cache_entry position is not proof the company was never classified.
+
+## 14. I6 corrections
+
+Task I6 (2026-12-07). The 328 industry corrections (`extracted_industry`) are a test set for the read (spec 19-T11), in the pattern
+of the class corrections (task C10). Seed `correction_field` step `industry` (was `deferred`); `int_correction_screen` passes them
+on (two corrections of one position conflict when their page keys differ); `int_correction_industry` compares each with the
+printed industry of the read (`industry_text` of macro `industry_printed_read`, the definition `int_industry_read` uses: the
+printed part of `int_industry_read_ungraded` moved into a macro unchanged, because the read's fill reads `int_name_corrected`,
+which reads `int_correction_application`, a cycle). The key is `page_heading_key`: case, "(continued)", bracketed marks and
+spacing are not differences. `int_correction_application` takes the outcome. Owner answer 5: a correction the read does not
+reproduce is `no_op` `held_for_owner`, listed with both values in `docs/i6_industry_corrections.csv`
+(`scripts/text/i6_export_list.py`, query `q_i6_5_owner_list.sql`) and applied to nothing. `int_industry_corrected` (one row per
+published position) carries the industry after corrections, equal to the read on every row, with the correction beside it.
+
+Outcomes per fund and store (`q_i6_1_outcomes.sql`):
+
+| Fund | Store | Key | Outcome | Corrections |
+|---|---|---|---|---:|
+| Apollo | row_corrections | identifier_native | no_op reproduced_by_read | 100 |
+| Apollo | row_corrections | production_bridge | no_op reproduced_by_read | 1 |
+| HPS | row_corrections_by_context | context | no_op held_for_owner | 227 |
+
+The Apollo bridge row is the position placed after corrections (2025-03-31): its industry_text comes from the corrected page read
+("Entertainment") and equals the value. None is rejected, not published or a withdrawal.
+
+Held rows by value (`q_i6_3_held_by_value.sql`), all HPS, value "Structured Finance":
+
+| Printed heading | Rule reads it as | Value vs heading (page key) | industry_text | Corrections | Quarters |
+|---|---|---|---|---:|---|
+| Structured Finance Investments | not_industry (structured_finance) | differs | (none) | 190 | 2023-03-31 to 2025-12-31 |
+| Structured Finance | not_industry (structured_finance) | equal | (none) | 37 | 2026-03-31 to 2026-06-30 |
+
+The 37 equal the printed heading but are still held: the HPS `industry_heading` rule lists "Structured Finance" as a not_industry
+entry, so the read gives no industry for those positions, and the correction names one. Section 6 (task I0) counted them as
+"equal to the printed heading"; under the I6 rule (reproduced only where the correction equals the read's `industry_text`) they
+are held. The owner question on all 227 rows is the same: is "Structured Finance" to be an industry for these positions? Yes would
+be a change to the HPS `industry_heading` rule (its not_industry entries), not 227 row corrections.
+
+Reproduced rows: 24 Apollo values, each equal to the printed heading and to `industry_text` (`q_i6_3`), largest Health Care
+Providers & Services 23, Electrical Equipment 22, Asset Backed Securities 10.
+
+Deferred counts (`q_i6_2_all_outcomes.sql`, var `correction_outcome_max`): `deferred|field_not_held` 1,478 -> 1,150 (-328, a fall
+as expected), `no_op|reproduced_by_read` 772 -> 873 (+101), new pair `no_op|held_for_owner` 0 -> 227. 101 + 227 = 328. No other
+pair moved. Per-fund ceilings: var `industry_correction_outcome_max` (test `baseline_int_correction_industry_outcomes`, warn).
+`int_industry_corrected` (`q_i6_4_corrected_check.sql`): no position's industry_text or industry_filled differs from the read.
+
+Tests: `int_correction_industry_not_deferred` (0), `int_industry_corrected_equals_read` (0; to be relaxed when the owner releases
+corrections), `int_industry_corrected_one_row`, `int_correction_outcome_listed` (held_for_owner added); unit tests
+`int_correction_industry_decisions` (reproduced, held, held under a not_industry heading whether the value equals it or not,
+target not a position, not published, withdrawals, no heading; FALSE POSITIVES: '(Continued)', case and spacing reproduced; a
+screen-rejected correction and a correction of another field give no row), `int_industry_corrected_cases` (the read stands on
+reproduced and held; an applied outcome, none today, would set the value: releasing is a status change), and three industry
+cases in `int_correction_application_outcomes`. CI fixture: one agreeing ('technology (Continued)' under Technology: reproduced)
+and one differing ('Health Care Services' under Healthcare: held) correction.
+
+What this cannot show: whether a typed correction was right. `reproduced` means the correction and the page agree, which is
+consistency: both can be wrong the same way. Production's value equals every correction (section 6), so production cannot test
+them; only the page can. Whether "Structured Finance" is an industry is the owner's question; nothing here answers it.

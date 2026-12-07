@@ -345,10 +345,19 @@ field to this value. The list of stores is in `docs/baseline_corrections_2026-11
 | `no_op` | Nothing to change: the row already holds the value, or the correction is a note | `equal_to_normalised` |
 | `rejected` | It cannot be applied as written | `target_not_found`: no such row |
 | `failed` | It was tried and could not be executed | `no_fx_rate`: a foreign amount with no exchange rate |
-| `deferred` | It sets a field this layer does not hold yet (industry, the agent position metadata; names since task L8 and classes since task C10 are held) | `field_not_held` |
+| `deferred` | It sets a field this layer does not hold yet (coupon and reference-rate text, maturity precision, the agent position metadata; names since task L8, classes since task C10 and the industry since task I6 are held) | `field_not_held` |
 
 Nothing is dropped. A test fails the build if a loaded correction has no outcome, and each outcome and
 reason has a ceiling (the build fails if its count grows).
+
+**Industry corrections are a test set, held for the owner (text slice I task I6).** An industry correction
+(`extracted_industry`) is compared with the industry the page prints above the position (`int_correction_industry`,
+by page key: case, "(continued)" and spacing are not differences). One that agrees is `no_op`
+`reproduced_by_read`. One that differs, or that names an industry where the fund's rule reads the heading as not an
+industry, is `no_op` `held_for_owner`: by owner answer 5 it is listed with both values
+(`docs/i6_industry_corrections.csv`, written by `scripts/text/i6_export_list.py`) and applied to nothing until the owner
+reads the list. `int_industry_corrected` carries the industry after corrections (equal to the read today) with the
+correction beside it; releasing a correction later is a change of its outcome, not a rewrite.
 
 **A correction never erases a filed value.** The corrected value is a new column beside the old ones.
 `int_field_corrected` holds, for each field, the filed value, the converted value before corrections

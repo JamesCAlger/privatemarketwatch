@@ -436,3 +436,9 @@ industry), and 'quill, the other' (a longer key matched by nothing). `stg_compan
 build selection; `tests/ci_fixture_expected_company_gics.sql` checks the statuses and the differ listing; fixture var
 `company_gics_no_cache_entry_max` {fund 1: 21, fund 2: 1, fund 3: 3}. Build `PASS=1574 WARN=6 ERROR=0 TOTAL=1580`, step 7 `PASS=155`,
 step 8 `PASS=114`, finding ids identical (2, 2, 2, 4, 3, 3).
+
+Text slice I task I6 (2026-12-07, new empty folder): the fixture's row store by context gains two industry corrections
+(`extracted_industry`): c-31 'technology (Continued)' under the printed Technology (page key equal: `no_op reproduced_by_read`)
+and c-36 'Health Care Services' under the printed Healthcare (`no_op held_for_owner`, owner answer 5: listed, not applied).
+`tests/ci_fixture_expected_corrections.sql` states both; `int_industry_corrected_equals_read` checks that neither changes the
+industry. Build `PASS=1591 WARN=6 ERROR=0 TOTAL=1597`, step 7 `PASS=157`, step 8 `PASS=119`, finding ids identical (2, 2, 2, 4, 3, 3).
