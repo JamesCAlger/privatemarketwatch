@@ -6,6 +6,12 @@
 -- where it has no row). Reads production (stg_holdings, data/output/gics_label_cache.csv): a script query, never a model.
 -- owner_question, computed, never a decision ('; ' between two):
 --   production_several_sectors        production's positions under the text carry more than one sector (it follows the company)
+--   draft_from_llm_or_fuzzy_casefold  draft_source label_cache_llm_casefold or label_cache_fuzzy_casefold: production's own
+--                                     label path never applies such a row to a printed heading (it looks the exact text up)
+--   production_has_no_sector          no position under the text has a production sector (production_majority_sector empty)
+--   sub_industry_narrows              the rule carries a sub-industry whose GICS industry has more than one sub-industry in
+--                                     the seed (gics_hierarchy), so the rule picks one of several
+--   (I5 review B1, task I5b)
 --   differs_from_production_majority  the drafted sector is not production's commonest sector on the text's positions
 --   unmapped: <why>                   no rule: not_in_cache (the cache has no row for the text, case-folded), cache_other (a
 --                                     row says Other or aggregate), gate_failed (the cache's GICS name contradicts the text's
@@ -83,6 +89,11 @@ with g as (
     group by t.cik, t.industry_filled
 )
 
+, narrows as (
+    select h.sub_industry, count(*) over (partition by h.industry) as subs_in_industry
+    from gics_hierarchy h
+)
+
 select t.cik
     , case t.cik when '0001287750' then 'Ares' when '0001803498' then 'BCRED' when '0001812554' then 'Blue Owl'
                  when '0001837532' then 'Apollo' when '0001838126' then 'HPS' else t.cik end as fund
@@ -93,6 +104,10 @@ select t.cik
     , t.production_sectors, s.production_sector_split, s.production_majority_sector
     , nullif(concat_ws('; '
         , case when t.production_sectors > 1 then 'production_several_sectors' end
+        , case when t.draft_source in ('label_cache_llm_casefold', 'label_cache_fuzzy_casefold')
+               then 'draft_from_llm_or_fuzzy_casefold' end
+        , case when s.production_majority_sector is null then 'production_has_no_sector' end
+        , case when n.subs_in_industry > 1 then 'sub_industry_narrows' end
         , case when t.any_mapped and s.production_majority_sector is not null
                 and s.production_majority_sector <> t.proposed_sector then 'differs_from_production_majority' end
         , case when not t.any_mapped then 'unmapped: ' || u.why || coalesce(' (' || u.cache_subs || ')', '') end
@@ -100,4 +115,5 @@ select t.cik
 from per_text t
 left join split s on s.cik = t.cik and s.industry_filled = t.industry_filled
 left join unmapped_why u on u.cik = t.cik and u.industry_filled = t.industry_filled
+left join narrows n on n.sub_industry = t.proposed_sub_industry
 order by t.cik, t.positions desc, t.industry_filled

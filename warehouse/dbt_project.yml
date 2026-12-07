@@ -315,6 +315,19 @@ vars:
     '0001812554': 168
     '0001837532': 180
     '0001838126': 1060
+  # Text slice I task I5b (2026-12-07; error above, tests/company_gics_no_cache_entry_fund_ceiling.sql): published positions (all
+  # quarters) whose issuer key (macro company_name_key) production's company cache does not hold, keyed by cik; a fund with no key
+  # has ceiling 0. Measured with scripts/text/q_i5b_3_status_counts.sql. Most misses are a name production never classified in
+  # this form: production's cache keys come from production's issuer names, which often carry a row number or an instrument
+  # ('turing holdco, inc. 1'), while the warehouse reads the issuer alone (scripts/text/q_i5b_4_miss_examples.sql). Ares 14,193
+  # (561 keys; its issuers join several companies, 'X LLC and X Holdco LLC'), BCRED 932 (85), Blue Owl 660 (109), Apollo 1,873
+  # (185), HPS 1,392 (85).
+  company_gics_no_cache_entry_max:
+    '0001287750': 14193
+    '0001803498': 932
+    '0001812554': 660
+    '0001837532': 1873
+    '0001838126': 1392
   # Text slice I task I4 (2026-12-07; warn, tests/industry_freshness_moved_fund_ceiling.sql): issuer_moved rows per fund, all
   # quarters, keyed by cik; a fund with no key has ceiling 0. Measured on the I4 build with scripts/text/q_i4_1_counts.sql.
   # A listing, not a pass mark. HPS 289: 269 of them at 2025-12-31, the change from the fund's own list to GICS, where one old

@@ -50,7 +50,7 @@ EVIDENCE = {
     "industry_member": EVIDENCE_I1,
     "industry_gics": ("Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by "
                       "scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, "
-                      "the exact text; draft_source names the cache row's source) through a deterministic gate against the "
+                      "the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the "
                       "GICS list (seed gics_hierarchy); no mapping was written by hand. Untested: agreement with production's "
                       "label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."),
 }

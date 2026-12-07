@@ -46,8 +46,10 @@ models:
     description: >
       Text slice I task I5 (2026-12-07). One row per position of int_industry_read (published after corrections, all quarters):
       the GICS roll-up of its industry_filled through the fund's industry_gics rule in force at the report date with the same
-      text key (macro page_heading_key of macro industry_text). The text path only: production is not read here or upstream,
-      and the company path (task I5b) is a separate set of columns. A text with no rule is unmapped, listed, under a ceiling
+      text key (macro page_heading_key of macro industry_text). The text path only: no production GICS value, label cache or
+      company cache is on its path; stg_holdings is upstream only through the correction target bridge (int_correction_target),
+      which uses production to locate the row a correction targets. The company path (task I5b, int_industry_company_gics) is a
+      separate set of columns. A text with no rule is unmapped, listed, under a ceiling
       per fund (test industry_gics_unmapped_fund_ceiling); it is never guessed. Every row is graded untested. What this cannot
       show: that a fund's industry word means one GICS sector for every company under it.
     columns:

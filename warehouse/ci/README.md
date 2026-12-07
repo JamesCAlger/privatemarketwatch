@@ -428,3 +428,11 @@ Read-layer defects (2026-12-01, new empty folder): build `PASS=1408 WARN=6 ERROR
 `int_role_scope_by_label`, `int_role_fund_aggregate_selectors`, and test `fund_rule_aggregate_one_match`), step 7 `PASS=142`,
 step 8 `PASS=112`, finding ids identical (2, 2, 2, 4, 3). The fixture wrappers carry no `set_scope_by_label` or
 `aggregate_without_term_fact` rule, so both run on unit tests only here.
+
+Text slice I task I5b (2026-12-07, new empty folder): the fixture gains a small company cache (`fixture/output/company_gics_cache.csv`,
+copied into the work folder's `output/` like `fund_financials.csv`): Pavo (hit, same sector as its text), Quill (hit, 2 positions,
+a sector that differs from its text: the one differing pair), Rowan ('Other': not_gics), Sable Health (a row copied from a printed
+industry), and 'quill, the other' (a longer key matched by nothing). `stg_company_gics` and test `company_name_key_cases` are in the
+build selection; `tests/ci_fixture_expected_company_gics.sql` checks the statuses and the differ listing; fixture var
+`company_gics_no_cache_entry_max` {fund 1: 21, fund 2: 1, fund 3: 3}. Build `PASS=1574 WARN=6 ERROR=0 TOTAL=1580`, step 7 `PASS=155`,
+step 8 `PASS=114`, finding ids identical (2, 2, 2, 4, 3, 3).

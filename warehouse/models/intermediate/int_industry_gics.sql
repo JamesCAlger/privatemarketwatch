@@ -5,8 +5,11 @@
 -- production value) is mapped through the fund's industry_gics rule in force at the report date whose industry_key equals the
 -- text's key (macro page_heading_key of macro industry_text: case, white space, " (continued)" and footnote marks do not
 -- count; any other difference does: "Software & Services" is not "Software"). Nothing else maps: a text with no rule is not
--- guessed. Production is not read here or upstream (the rules were drafted from production's label cache by a script, outside
--- the build). The company path (production's company cache, task I5b) is a separate set of columns, never merged here.
+-- guessed. No production GICS value, label cache or company cache is on this model's path (the rules were drafted from
+-- production's label cache by a script, outside the build). Production's holdings (stg_holdings) are upstream only through the
+-- correction target bridge (int_correction_target, under int_row_corrected), which uses production to locate the row a
+-- correction targets. The company path (production's company cache, task I5b, int_industry_company_gics) is a separate set of
+-- columns, never merged here.
 --   gics_status   mapped (exactly one rule in force), unmapped (industry_filled and no rule: listed per fund under a ceiling,
 --                 test industry_gics_unmapped_fund_ceiling), several_rules (more than one rule in force: the loader refuses it,
 --                 so 0 is expected; counted with unmapped by the ceiling test), no_industry (no industry_filled)

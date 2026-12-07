@@ -32,7 +32,8 @@ count), drafted only when the gate passes for the cache row of a printed spellin
      industry group or sector must sit under the drafted industry group and sector (for a sector: be the drafted sector).
      "Media" names the industry Media (group Media & Entertainment); a cache row in Movies & Entertainment (industry
      Entertainment, same group) passes, with no sub-industry;
-  5. the spellings of one key that the cache holds give one result (else no row).
+  5. every spelling of one key that the cache holds passes the gate, and they give one result (else no row); a spelling the
+     cache does not hold is left out, and industry_printed is the drafted spelling.
 A text that fails is NOT drafted: it stays unmapped for the owner (docs/i5_industry_gics.csv). No mapping is written from
 anyone's knowledge of GICS. The fund's other texts are unchanged: a fund and key that already has a row in the rule file
 (drafted earlier, or changed by the owner) keeps its row byte for byte; only keys with no row are drafted. valid_from is the
@@ -147,20 +148,27 @@ def gate_row(text, sub, source, by_sub, names):
 
 
 def draft_key(spellings, cache, by_sub, names):
-    """(proposal, reason) for one fund and text key. spellings: [(text, positions)], most positions first."""
+    """(proposal, reason) for one fund and text key. spellings: [(text, positions)], most positions first. Rule 5: every
+    spelling the cache holds must pass the gate and all must give one result; a spelling the cache does not hold is left out.
+    One failing spelling refuses the key (I5 review B3: it was dropped silently before). proposal['printed'] is the spelling
+    the row was drafted from (the one with most positions among those that passed), so industry_printed is a spelling the
+    cache holds."""
     results = [(text, *gate(text, cache, by_sub, names)) for text, _ in spellings]
+    failed = [reason for _, p, reason in results if p is None and reason != "not_in_cache"]
+    if failed:
+        return None, failed[0]
     drafted = [(text, p) for text, p, _ in results if p is not None]
     if not drafted:
-        held = [reason for _, _, reason in results if reason != "not_in_cache"]
-        return None, held[0] if held else "not_in_cache"
+        return None, "not_in_cache"
     chains = {(p["gics_sector"], p["gics_industry_group"], p["gics_sub_industry"]) for _, p in drafted}
     if len(chains) > 1:
         return None, "spellings_disagree"
-    return drafted[0][1], "drafted"
+    text, proposal = drafted[0]
+    return dict(proposal, printed=text), "drafted"
 
 
-def rule_row(cik, spellings, first_report_date, proposal):
-    printed = spellings[0][0]
+def rule_row(cik, first_report_date, proposal):
+    printed = proposal["printed"]
     kept = "kept: the text names it" if proposal["gics_sub_industry"] else "not kept: the text does not name it"
     note = f"Cache: {proposal['cached']}; sub-industry {kept}."
     return {"cik": cik, "kind": "industry_gics", "valid_from": first_report_date, "valid_to": "", "parameter": {
@@ -205,7 +213,7 @@ def main():
         else:
             proposal, outcome = draft_key(spellings, cache, by_sub, names)
             if proposal is not None:
-                rules.append(rule_row(cik, spellings, g["first"], proposal))
+                rules.append(rule_row(cik, g["first"], proposal))
         counts.setdefault(cik, {}).setdefault(outcome, [0, 0])
         counts[cik][outcome][0] += 1
         counts[cik][outcome][1] += sum(n for _, n in spellings)

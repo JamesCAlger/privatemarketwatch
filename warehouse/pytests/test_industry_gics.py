@@ -232,6 +232,26 @@ def test_spellings_of_one_key_must_agree(gics):
     assert reason == "drafted" and proposal["gics_sector"] == "Consumer Staples"
 
 
+def test_one_failing_spelling_refuses_the_key(gics):
+    # I5 review B3: 'Retail' passes, 'RETAIL' is held as Other: the key is refused (it was drafted from 'Retail' before)
+    cache = {"Retail": ("Food Retail", "alias"), "RETAIL": ("Other", "llm")}
+    assert draft.draft_key([("Retail", 5), ("RETAIL", 2)], cache, *gics) == (None, "cache_other")
+    # the failing spelling first or last makes no difference
+    assert draft.draft_key([("RETAIL", 9), ("Retail", 5)], cache, *gics) == (None, "cache_other")
+    # false positive guard: a spelling the cache does not hold is not a failure
+    proposal, reason = draft.draft_key([("Retail", 5), ("Retail (continued)", 3)], {"Retail": ("Food Retail", "alias")}, *gics)
+    assert reason == "drafted"
+
+
+def test_industry_printed_is_the_drafted_spelling(gics):
+    # I5 review B3: the spelling with most positions ("Retail (continued)", 9) is not in the cache, not even case-folded; the row
+    # is drafted from "Retail" and names it as industry_printed (the two spellings share the page key retail)
+    proposal, reason = draft.draft_key([("Retail (continued)", 9), ("Retail", 5)], {"Retail": ("Food Retail", "alias")}, *gics)
+    assert reason == "drafted" and proposal["printed"] == "Retail"
+    row = draft.rule_row(CIK, "2023-03-31", proposal)
+    assert row["parameter"]["industry_printed"] == "Retail" and row["parameter"]["industry_key"] == "retail"
+
+
 @pytest.mark.parametrize("text, key", [
     ("Software", "software"), ("Software (continued)", "software"), ("SOFTWARE  (Continued)", "software"),
     ("Health Care (a)", "healthcare"), ("Software & Services", "software&services"),

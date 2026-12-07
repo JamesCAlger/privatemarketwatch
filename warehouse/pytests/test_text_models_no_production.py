@@ -556,3 +556,94 @@ def test_the_cmp_block_check_bites():
     toy = {"cmp_block": {"cmp_row_set"}, "x": {"cmp_block"}, "fact_fund_period": {"x"}, "cmp_other": {"cmp_block"},
            "int_block_check": {"int_block"}}
     assert _readers_outside_cmp(toy, "cmp_block") == ["fact_fund_period", "x"]
+
+
+# Text slice I task I5b: production's company sector cache (data/output/company_gics_cache.csv, source pipeline.company_gics_cache) is
+# read by stg_company_gics alone, and only the company path (int_industry_company_gics, int_industry_gics_differ) reads that. The industry
+# read and the text path (int_industry_read, int_industry_gics) and every covered text model stay free of it. And nothing in the warehouse
+# writes to production: no SQL write statement in any model, macro or data test, no external materialization, no database file under data/,
+# and the only Python under warehouse/ that names the cache file is the CI fixture runner, which copies the fixture's own small cache into
+# its work folder (refused inside data/).
+COMPANY_CACHE_SOURCE = re.compile(r"""source\(\s*['"]pipeline['"]\s*,\s*['"]company_gics_cache['"]\s*\)""")
+COMPANY_SIDE = {"stg_company_gics", "int_industry_company_gics"}
+FREE_OF_COMPANY_PATH = {"int_industry_read", "int_industry_read_ungraded", "int_industry_gics", "int_industry_gics_rule"}
+# DuckDB statements that write a file or another database, and dbt configs that write outside the warehouse's own database file.
+WRITE_STATEMENT = re.compile(r"\bcopy\b[^;]*\bto\b|\bexport\s+database\b|\battach\b|\bdetach\b|materialized\s*[=:]\s*['\"]?external"
+                             r"|\blocation\s*=", re.I)
+SQL_COMMENT = re.compile(r"--[^\n]*|\{#.*?#\}|/\*.*?\*/", re.S)
+
+
+def _company_cache_readers():
+    macros = _macros()
+    return sorted(p.stem for p in (WAREHOUSE / "models").rglob("*.sql")
+                  if any(COMPANY_CACHE_SOURCE.search(t) for t in _macro_texts(p.read_text(encoding="utf-8"), macros)))
+
+
+def _write_hits(text):
+    return [m.group(0) for m in WRITE_STATEMENT.finditer(SQL_COMMENT.sub("", text))]
+
+
+def test_the_company_cache_is_read_by_its_staging_view_alone():
+    assert _company_cache_readers() == ["stg_company_gics"]
+    assert "company_gics_cache" in (WAREHOUSE / "models" / "staging" / "_sources.yml").read_text(encoding="utf-8")
+
+
+def test_the_text_path_does_not_read_the_company_path():
+    graph = _graph()
+    assert FREE_OF_COMPANY_PATH <= set(graph) and COMPANY_SIDE <= set(graph)
+    assert "stg_company_gics" in _ancestors(graph, "int_industry_company_gics")
+    assert {"int_industry_gics", "int_industry_company_gics"} <= graph["int_industry_gics_differ"]
+    bad = {}
+    for name in sorted(graph):
+        if name in FREE_OF_COMPANY_PATH or _covered(name):
+            hits = sorted(_ancestors(graph, name) & COMPANY_SIDE)
+            if hits:
+                bad[name] = hits
+    assert bad == {}, "text path models reading the company cache: %r" % bad
+    assert not any(n.startswith("int_text_") for n in COMPANY_SIDE | {"int_industry_gics_differ"})
+
+
+def test_the_company_path_check_bites():
+    # false-positive guards: a read that gained the company model above it is caught; the company model reading the read is not a hit
+    toy = {"int_industry_gics": {"x"}, "x": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics",
+           "int_industry_read"}}
+    assert _ancestors(toy, "int_industry_gics") & COMPANY_SIDE == {"int_industry_company_gics", "stg_company_gics"}
+    assert _ancestors(toy, "int_industry_read") & COMPANY_SIDE == set()
+    assert COMPANY_CACHE_SOURCE.search("from {{ source('pipeline', 'company_gics_cache') }}")
+    assert not COMPANY_CACHE_SOURCE.search("from {{ source('pipeline', 'private_markets_holdings') }}")
+
+
+def test_no_sql_writes_outside_the_warehouse_database():
+    bad = {}
+    for folder in ("models", "macros", "tests", "analyses", "snapshots"):
+        for path in (WAREHOUSE / folder).rglob("*.sql") if (WAREHOUSE / folder).exists() else ():
+            hits = _write_hits(path.read_text(encoding="utf-8"))
+            if hits:
+                bad[str(path.relative_to(WAREHOUSE))] = hits
+    for name in ("dbt_project.yml", "profiles.yml"):
+        hits = _write_hits((WAREHOUSE / name).read_text(encoding="utf-8").replace("#", "--"))
+        if hits:
+            bad[name] = hits
+    assert bad == {}, "write statements or external materializations: %r" % bad
+    profiles = (WAREHOUSE / "profiles.yml").read_text(encoding="utf-8")
+    assert "data/" not in profiles.replace("\\", "/")
+
+
+def test_the_write_detector_bites():
+    assert _write_hits("copy (select 1) to '../data/output/company_gics_cache.csv' (header)")
+    assert _write_hits("{{ config(materialized='external', location='../data/output/x.parquet') }}")
+    assert _write_hits("attach '../data/output/x.duckdb' as p")
+    # false positives: words in comments, a column named copy_count, a select of a 'to' column
+    assert _write_hits("-- copy of the wrapper to the readings\nselect 1") == []
+    assert _write_hits("select copy_count, valid_to from x") == []
+    assert _write_hits("{# a wrapper copy, written to wrappers/ #} select 1") == []
+
+
+def test_only_the_fixture_runner_names_the_company_cache_in_python():
+    skip = {".venv", "target", "pytests", "__pycache__", "data"}
+    found = sorted(str(p.relative_to(WAREHOUSE)).replace("\\", "/") for p in WAREHOUSE.rglob("*.py")
+                   if not (set(p.relative_to(WAREHOUSE).parts) & skip)
+                   and "company_gics_cache" in p.read_text(encoding="utf-8", errors="replace"))
+    assert found == ["ci/run_fixture_build.py"]
+    runner = (WAREHOUSE / "ci" / "run_fixture_build.py").read_text(encoding="utf-8")
+    assert 'REPO / "data"' in runner and "output / \"company_gics_cache.csv\"" in runner

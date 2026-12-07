@@ -44,6 +44,9 @@ BUILD_SELECT = [
     "path:models/staging/stg_totals_holdout.sql",
     # totals slice T7: the seeded errors and their expectations, from the fixture's own two files (var below)
     "path:models/staging/stg_totals_seeded_error.sql", "path:models/staging/stg_totals_seeded_error_expected.sql",
+    # text slice I task I5b: production's company cache, here the fixture's own small file copied into the work folder's output (step
+    # (b) below), and the macro cases of the company key (a hand-written test that reads no model)
+    "path:models/staging/stg_company_gics.sql", "path:tests/company_name_key_cases.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
@@ -154,6 +157,9 @@ def main(argv=None):
     output.mkdir()
     _empty_holdings(FIXTURE / "output" / "private_markets_holdings.columns.csv", output / "private_markets_holdings.parquet")
     shutil.copyfile(FIXTURE / "output" / "fund_financials.csv", output / "fund_financials.csv")
+    # text slice I task I5b: a small company cache (same columns as production's data/output/company_gics_cache.csv) for
+    # stg_company_gics: one hit, one 'Other' entry, one entry copied from a printed industry; the fixture's other issuers miss
+    shutil.copyfile(FIXTURE / "output" / "company_gics_cache.csv", output / "company_gics_cache.csv")
 
     # (c) dbt, on its own target and database file, with every path from --vars
     dbt_vars = json.dumps({
@@ -222,6 +228,10 @@ def main(argv=None):
         # Fund 1 maps Technology (5 positions, its one rule); its other 16 (Healthcare 3, Gamma Holdings 6, Cash and cash
         # equivalents 3, Theta Group 4) have no rule. Fund 3: Zephyr, 3 positions, no rule.
         "industry_gics_unmapped_max": {"0000000001": 16, "0000000003": 3},
+        # text slice I task I5b: positions whose issuer key the fixture's company cache does not hold
+        # (tests/company_gics_no_cache_entry_fund_ceiling.sql). The fixture cache holds four of fund 1's issuers (Pavo, Quill with 2
+        # positions, Rowan, Sable Health: 5 positions), so fund 1's other 21 positions, fund 2's one and fund 3's three miss.
+        "company_gics_no_cache_entry_max": {"0000000001": 21, "0000000002": 1, "0000000003": 3},
         "class_no_value_max": {"category": {"0000000001": 10, "0000000002": 1},
                                "lien": {"0000000001": 7},
                                "instrument_type": {"0000000001": 14, "0000000002": 1}},
