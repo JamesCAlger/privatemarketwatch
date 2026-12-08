@@ -2235,7 +2235,11 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
   - GICS rule rows are drafted only from production's label cache through a gate; case-folded cache matches are accepted and marked
     `_casefold` (the implementer's choice, kept). Cost: 17,062 positions rest on a case-folded match;
   - task I8: `fact_observation` keeps production's rows, warehouse columns joined as `wh_*`; shares on `int_row_coverage`'s basis.
-    Cost: the fact shows only positions production also holds.
+    Cost: the fact shows only positions production also holds;
+  - task I0 ran no full build: it added only queries and documents, and the database was current at the base (1de8eeee). Cost:
+    none unless I0 had edited a model;
+  - pre-flight: task I0 must list every Blue Owl commitment form, including the delayed draw and revolving forms of 2024-12-31 and
+    2025-03-31 (PR 33), not only "debt commitments" as the plan's row 2 named. Cost: none found; all 10 forms are in the rule.
 
 ### Open for the owner, in order
 
@@ -2248,6 +2252,9 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
 4. Sheet `docs/i5_industry_gics.csv` (297 rows): accept, change or map each draft. 29 texts are unmapped; 7 drafts differ from
    production's commonest sector; HPS "Alternative Energy" (exact draft Utilities, production Materials) is 87 of the 114
    not_yet_explained rows of `cmp_industry` (sector 29, industry group 29, company sector 29; `docs/i7_not_yet_explained.csv`).
+   The other 27 not_yet_explained rows are all company_sector (`q_i9_4_nye_split.sql`): HPS "Electronic and Electrical Equipment"
+   12 and "Real Estate and Investment Services" 2 (the only label evidence is a case-folded draft, which is never a label signal),
+   HPS "Household Durables" 12 and Blue Owl "Investment funds & vehicles" 1 (the text is unmapped, so no rule); basis none_holds.
 5. 3,772 positions (28 texts) whose sector draft rests on a case-folded `llm` or `fuzzy` cache row, which production's own label path
    does not reach for a printed heading.
 6. The repository's GICS list (`data/reference/gics_hierarchy.json`, seed `gics_hierarchy`) is older than current GICS; the gate
@@ -2260,14 +2267,22 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
 10. Is a "list re-mapping" change kind wanted for HPS's 2025-12-31 switch to GICS (269 issuer rows, not renames)?
 11. Not-industry lists are dated by era: a new commitments or joint-venture wording printed inside an open rule is read as an
     industry until a rule lists it; no check catches a missing entry.
-12. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
+12. The fact table cannot show every warehouse position: `fact_observation`'s rows are production's, so published positions with no
+    production row have no `wh_*` columns: Ares 1,424, Blue Owl 808, Apollo 786, BCRED 31, HPS 0 (baseline section 16, `q_i8_1`;
+    94,367.8 million of absolute fair value over all quarters, most of it 2026-09-30). Is a fact on the warehouse's own rows wanted?
+13. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
 
 ### Deferred (minor, from the controller's ledger)
 
 - I0: the sum check can only fail on duplicated rows, not a misclassified kind; section 1 counts exclude the borderline vehicle texts.
 - I1: Blue Owl AutomotiveSectorMember over two texts not recorded as a decision in the rule note; stale test name in two comments.
+- I1, FIXED in I3: about 50 member rules ran open past their last evidence, and the dead test checked the member only. In I3, 39 of
+  58 rules got a closed `valid_to` (12 stay open, seen in the latest filing) and `industry_member_rule_dead` checks the (member,
+  industry) pair (0 rows).
 - I2: an empty-string issuer falls to `no_issuer_under_an_industry`; unit case c3 of `int_industry_corrected_page_cases` cannot
   fail; no case with one issuer key in two funds.
+- I2, FIXED in I3: `concat_ws` dropped a null `valid_from` from the finding key; I3 coalesces it (no id changed: no rule has a null
+  `valid_from`).
 - I3: `int_industry_block` re-implements the name-key regex inline; five tied blocks where label and member disagree raise nothing;
   no ceiling test on industry findings (a rise shows only in the ledger).
 - I4: two accessions on one date would be merged (none today); `label_changed` on rename rows is bool_or over issuers.
@@ -2276,6 +2291,9 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
 - I6: the printed read is computed twice per build; the page key ignores spacing ("Health Care" = "Healthcare").
 - I7: `non_industry_section` comes before the production-path causes on the text GICS fields (overlaps listed in baseline 15);
   `q_i5b_11` and `q_i5b_15` duplicate class logic.
+- I7 fix round: the expected rows of unit test `cmp_industry_causes` do not list `cause_detail` or `production_gics_path_basis`
+  (the data test checks `cause_detail`); the baseline does not give the 657 and 182 row figures the I7 re-review cites behind the
+  signal order (several_sub_industries before gics_name and exact_draft_rule). Not re-measured in I9.
 - Unresolved: plan-against-today drifts (Ares 391 vs 390 tied blocks; BCRED 15,530 vs 15,531 published); slice C's 5,719 against
   5,530 HPS positions under the printed labels.
 
