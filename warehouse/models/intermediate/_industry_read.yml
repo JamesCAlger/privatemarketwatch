@@ -47,7 +47,7 @@ models:
       Text slice I task I3. The industry block check: one row per industry block (an int_block_check block whose innermost kind
       is industry). The block's tie status (block_status), what names its industry (the printed total label without "Total",
       and the tagged industry member, by string or through an industry_member rule in force; both kept, named_by says which
-      matched, label first), the distinct industry_text values of its published member positions, position counts, and
+      matched, the independent member_string first: order changed 2026-12-08 after the whole-branch review, grade unchanged), the distinct industry_text values of its published member positions, position counts, and
       check_status (not_tied, no_industry_text, several_industries, no_name, named_same, names_another; see the model header).
       The check is against the filer's own subtotal: it tests which rows sit under a heading, not that the heading names the
       right industry. A block of another kind (issuer, class, affiliation, fund total) is not here and never grades an industry.
@@ -70,7 +70,7 @@ models:
         description: The block's one industry (where industries is 1).
       - name: named_by
         description: >
-          label (the printed total label names the industry; label key and industry reduced by the same string test, macro industry_heading_name_key), member_string (macro industry_member_name_key equals it), member_rule (an industry_member rule in force maps the member to its page key). Null where none does or the block has not one industry. Only member_string tests the name against the heading read: label blocks are opened by general:label_match at the heading equal to the label, and the member rules were written from the nearest heading above the total (q_i1_2), so those two agree with the heading by construction.
+          The first that holds, strongest independent evidence first (order changed 2026-12-08 after the whole-branch review; before, label came first and hid member_string where both held; the grade did not change): member_string (macro industry_member_name_key equals the industry's key), label (the printed total label names the industry; label key and industry reduced by the same string test, macro industry_heading_name_key), member_rule (an industry_member rule in force maps the member to its page key). Null where none does or the block has not one industry. Only member_string tests the name against the heading read: label blocks are opened by general:label_match at the heading equal to the label, and the member rules were written from the nearest heading above the total (q_i1_2), so those two agree with the heading by construction. member_string is still a string test between two things the same filer wrote: a filer who mislabels both the same way passes.
         data_tests:
           - accepted_values:
               arguments:
@@ -79,6 +79,12 @@ models:
         description: The label test on its own (null where there is no label or not one industry).
       - name: member_names_industry
         description: The member test on its own, string or rule (null where there is no member or not one industry).
+      - name: label_member_differ
+        description: >
+          Final fix wave (2026-12-08). true where the block has both a label and a member, one industry, and exactly one of the two
+          names it (label_names_industry differs from member_names_industry); false where both or neither do; null where the block
+          lacks either or has not one industry. Not a finding (the I3 brief allowed "label or member"); counted in baseline section 10
+          and listed for the owner as a question.
       - name: check_status
         description: >
           not_tied (block_status is not ties); no_industry_text (ties, no published position with an industry_text); several_industries
@@ -133,8 +139,8 @@ models:
           no tied industry block of check_status names_another or several_industries), owner (the owner accepted the row; never
           written by this model), untested (everything else). Which block decides when several nested industry blocks hold the
           position: any tied block that names another industry or holds several industries keeps it untested; otherwise the
-          deciding block is, among its named_same blocks, the one with the strongest evidence (label, then member_string, then
-          member_rule), then the innermost (fewest published positions), then the lowest total row, then block_id. A block that
+          deciding block is, among its named_same blocks, the one with the strongest independent evidence (member_string, then
+          label, then member_rule; label came first before 2026-12-08), then the innermost (fewest published positions), then the lowest total row, then block_id. A block that
           does not tie neither checks nor blocks. Only checked_by member_string tests the name independently of the heading read; on
           label and member_rule rows checked rests on the tie alone (the name agrees with the heading by construction).
         data_tests:
@@ -154,7 +160,7 @@ models:
                 values: ['names_another', 'several_industries', 'named_same', 'no_name', 'no_industry_text', 'not_tied', 'no_industry_block']
       - name: checked_by
         description: >
-          For checked rows, the deciding block's named_by (label, member_string, member_rule); null otherwise. Rows checked by member_rule rest on an industry_member rule (checked_member_rule_id); docs/i3_industry_members.csv marks the rules with an owner_question. Only member_string is a name test independent of the heading read; label and member_rule agree with the heading by construction, so those rows rest on the tie alone.
+          For checked rows, the deciding block's named_by (member_string, label, member_rule, in that order of preference since 2026-12-08); null otherwise. Rows checked by member_rule rest on an industry_member rule (checked_member_rule_id); docs/i3_industry_members.csv marks the rules with an owner_question. Only member_string is a name test independent of the heading read; label and member_rule agree with the heading by construction, so those rows rest on the tie alone.
         data_tests:
           - accepted_values:
               arguments:
@@ -458,14 +464,20 @@ unit_tests:
   - name: int_industry_block_cases
     description: >
       Text slice I task I3. Fund 1, filing A (2024-03-31). k10 ties, label "Total Software" over Software (p1, p2; p12 is an
-      unpublished member and has no read): named_same by label. k20 ties, no label, member x:HealthcareSectorMember over "Health
+      unpublished member and has no read), and its member x:SoftwareSectorMember names Software too: named_same by member_string
+      (final fix wave 2026-12-08: the independent route first), label_member_differ false. k20 ties, no label, member x:HealthcareSectorMember over "Health
       Care": named_same by member_string. k30 ties, member us-gaap:InsuranceSectorMember, rule m1 in force maps it to Life Insurance:
       named_same by member_rule. FALSE POSITIVE k40: member us-gaap:EnergySectorMember over Electricity, rule m2 maps it to
       Electricity but ends 2023-12-31, outside the report date: names_another. k50 ties, member x:RetailSectorMember over
       Telecommunications: names_another. k60 does not tie (label names Media): not_tied. k70 ties, positions under Media and
       Aerospace: several_industries. k80 ties, its one position has no industry_text: no_industry_text. k90 ties, no label, and its
       context's only member is on a class axis (FALSE POSITIVE: not taken as the industry member): no_name. FALSE POSITIVE k100: a
-      tied block of kind issuer whose label names Software has no row (a block of another kind never grades an industry).
+      tied block of kind issuer whose label names Software has no row (a block of another kind never grades an industry). Final fix
+      wave (2026-12-08): k60's member names Media too, so its route is member_string. k110 ties, label "Total Retail" over Retail, no
+      member: named_same by label (only the label names it). k120 ties, label "Total Retail" over Retail, member
+      x:ConsumerSectorMember (names another): named_same by label, label_member_differ true (listed, not a finding; the grade is
+      the same). k130 ties, label_key null and no member: no_name (FALSE POSITIVE of the old test label_name_key = '', which a null
+      key missed and sent to names_another).
     model: int_industry_block
     given:
       - input: ref('int_block_check')
@@ -479,7 +491,8 @@ unit_tests:
             (30, 'ties', null, '', 'industry'), (40, 'ties', null, '', 'industry'), (50, 'ties', null, '', 'industry'),
             (60, 'not_tied', 'Total Media', 'media', 'industry'), (70, 'ties', null, '', 'industry'),
             (80, 'ties', null, '', 'industry'), (90, 'ties', null, '', 'industry'),
-            (100, 'ties', 'Total Software', 'software', 'issuer')
+            (100, 'ties', 'Total Software', 'software', 'issuer'), (110, 'ties', 'Total Retail', 'retail', 'industry'),
+            (120, 'ties', 'Total Retail', 'retail', 'industry'), (130, 'ties', null, null, 'industry')
           ) t(ri, st, lbl, lk, kind)
       - input: ref('aggregate_axis')
         format: sql
@@ -494,7 +507,8 @@ unit_tests:
             ('c30', 'us-gaap:IndAxis', 'us-gaap:InsuranceSectorMember'), ('c40', 'us-gaap:IndAxis', 'us-gaap:EnergySectorMember'),
             ('c50', 'us-gaap:IndAxis', 'x:RetailSectorMember'), ('c60', 'us-gaap:IndAxis', 'x:MediaSectorMember'),
             ('c70', 'us-gaap:IndAxis', 'x:MediaSectorMember'), ('c80', 'us-gaap:IndAxis', 'x:JointVenturesMember'),
-            ('c90', 'us-gaap:TypeAxis', 'x:ChemicalsSectorMember'), ('c100', 'us-gaap:IndAxis', 'x:SoftwareSectorMember')
+            ('c90', 'us-gaap:TypeAxis', 'x:ChemicalsSectorMember'), ('c100', 'us-gaap:IndAxis', 'x:SoftwareSectorMember'),
+            ('c120', 'us-gaap:IndAxis', 'x:ConsumerSectorMember')
           ) t(ctx, ax, mem)
       - input: ref('int_industry_member_rule')
         format: sql
@@ -512,7 +526,7 @@ unit_tests:
           from (values
             (10, 'p1', true), (10, 'p2', true), (10, 'p12', false), (20, 'p3', true), (30, 'p4', true), (40, 'p5', true),
             (50, 'p6', true), (60, 'p7', true), (70, 'p8', true), (70, 'p9', true), (80, 'p10', true), (90, 'p11', true),
-            (100, 'p1', true)
+            (100, 'p1', true), (110, 'p13', true), (120, 'p14', true), (130, 'p15', true)
           ) t(ri, ctx, pub)
       - input: ref('int_industry_read_ungraded')
         format: sql
@@ -521,19 +535,22 @@ unit_tests:
           from (values
             ('p1', 'Software'), ('p2', 'Software'), ('p3', 'Health Care'), ('p4', 'Life Insurance'), ('p5', 'Electricity'),
             ('p6', 'Telecommunications'), ('p7', 'Media'), ('p8', 'Media'), ('p9', 'Aerospace'), ('p10', null),
-            ('p11', 'Chemicals')
+            ('p11', 'Chemicals'), ('p13', 'Retail'), ('p14', 'Retail'), ('p15', 'Chemicals')
           ) t(ctx, txt)
     expect:
       rows:
-        - {block_id: k10, check_status: named_same, named_by: label, positions: 3, positions_published: 2, industries: 1, industry_text: Software, member_rule_id: null}
-        - {block_id: k20, check_status: named_same, named_by: member_string, positions: 1, positions_published: 1, industries: 1, industry_text: Health Care, member_rule_id: null}
-        - {block_id: k30, check_status: named_same, named_by: member_rule, positions: 1, positions_published: 1, industries: 1, industry_text: Life Insurance, member_rule_id: m1}
-        - {block_id: k40, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Electricity, member_rule_id: null}
-        - {block_id: k50, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Telecommunications, member_rule_id: null}
-        - {block_id: k60, check_status: not_tied, named_by: label, positions: 1, positions_published: 1, industries: 1, industry_text: Media, member_rule_id: null}
-        - {block_id: k70, check_status: several_industries, named_by: null, positions: 2, positions_published: 2, industries: 2, industry_text: null, member_rule_id: null}
-        - {block_id: k80, check_status: no_industry_text, named_by: null, positions: 1, positions_published: 1, industries: 0, industry_text: null, member_rule_id: null}
-        - {block_id: k90, check_status: no_name, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Chemicals, member_rule_id: null}
+        - {block_id: k10, check_status: named_same, named_by: member_string, positions: 3, positions_published: 2, industries: 1, industry_text: Software, member_rule_id: null, label_member_differ: false}
+        - {block_id: k20, check_status: named_same, named_by: member_string, positions: 1, positions_published: 1, industries: 1, industry_text: Health Care, member_rule_id: null, label_member_differ: null}
+        - {block_id: k30, check_status: named_same, named_by: member_rule, positions: 1, positions_published: 1, industries: 1, industry_text: Life Insurance, member_rule_id: m1, label_member_differ: null}
+        - {block_id: k40, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Electricity, member_rule_id: null, label_member_differ: null}
+        - {block_id: k50, check_status: names_another, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Telecommunications, member_rule_id: null, label_member_differ: null}
+        - {block_id: k60, check_status: not_tied, named_by: member_string, positions: 1, positions_published: 1, industries: 1, industry_text: Media, member_rule_id: null, label_member_differ: false}
+        - {block_id: k70, check_status: several_industries, named_by: null, positions: 2, positions_published: 2, industries: 2, industry_text: null, member_rule_id: null, label_member_differ: null}
+        - {block_id: k80, check_status: no_industry_text, named_by: null, positions: 1, positions_published: 1, industries: 0, industry_text: null, member_rule_id: null, label_member_differ: null}
+        - {block_id: k90, check_status: no_name, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Chemicals, member_rule_id: null, label_member_differ: null}
+        - {block_id: k110, check_status: named_same, named_by: label, positions: 1, positions_published: 1, industries: 1, industry_text: Retail, member_rule_id: null, label_member_differ: null}
+        - {block_id: k120, check_status: named_same, named_by: label, positions: 1, positions_published: 1, industries: 1, industry_text: Retail, member_rule_id: null, label_member_differ: true}
+        - {block_id: k130, check_status: no_name, named_by: null, positions: 1, positions_published: 1, industries: 1, industry_text: Chemicals, member_rule_id: null, label_member_differ: null}
 
   - name: int_industry_read_grade_cases
     description: >
@@ -544,7 +561,9 @@ unit_tests:
       positions) and one by member_string (20): checked by member_string (stronger evidence before innermost). g8 in two label
       blocks, 10 and 3 positions: the innermost (B7) decides. g9 in no industry block: untested (no_industry_block). g10 in a
       named_same block with no industry_text: untested. g11 in a not-tied block and a named_same block: checked (a block that does
-      not tie neither checks nor blocks).
+      not tie neither checks nor blocks). Final fix wave (2026-12-08): g12 in a label block (B7, 3 positions) and a member_string
+      block (B8, 30): checked by member_string, B8 (the independent route before label, and before innermost); the grade is the
+      same either way.
     model: int_industry_read
     given:
       - input: ref('int_industry_read_ungraded')
@@ -553,7 +572,8 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '1' as cik, '2024-03-31'::date as report_date, txt as industry_text
           from (values
             ('g1', 'Software'), ('g2', 'Life Insurance'), ('g3', 'Software'), ('g4', 'Software'), ('g5', 'Software'),
-            ('g6', 'Software'), ('g7', 'Health Care'), ('g8', 'Software'), ('g9', 'Software'), ('g10', null), ('g11', 'Software')
+            ('g6', 'Software'), ('g7', 'Health Care'), ('g8', 'Software'), ('g9', 'Software'), ('g10', null), ('g11', 'Software'),
+            ('g12', 'Software')
           ) t(ctx, txt)
       - input: ref('int_block_member')
         format: sql
@@ -561,7 +581,7 @@ unit_tests:
           select 'A' as accession, ri as row_index, ctx as member_context_id, 'position' as member_kind, true as is_published
           from (values
             (10, 'g1'), (20, 'g2'), (30, 'g3'), (40, 'g4'), (50, 'g5'), (10, 'g6'), (30, 'g6'), (20, 'g7'), (60, 'g7'),
-            (10, 'g8'), (70, 'g8'), (10, 'g10'), (40, 'g11'), (10, 'g11')
+            (10, 'g8'), (70, 'g8'), (10, 'g10'), (40, 'g11'), (10, 'g11'), (70, 'g12'), (80, 'g12')
           ) t(ri, ctx)
       - input: ref('int_industry_block')
         format: sql
@@ -572,7 +592,7 @@ unit_tests:
             (10, 'B1', 'named_same', 'label', null, 10), (20, 'B2', 'named_same', 'member_rule', 'm1', 5),
             (30, 'B3', 'names_another', null, null, 4), (40, 'B4', 'not_tied', 'label', null, 30),
             (50, 'B5', 'several_industries', null, null, 2), (60, 'B6', 'named_same', 'member_string', null, 20),
-            (70, 'B7', 'named_same', 'label', null, 3)
+            (70, 'B7', 'named_same', 'label', null, 3), (80, 'B8', 'named_same', 'member_string', null, 30)
           ) t(ri, bid, cs, nb, mr, pp)
     expect:
       rows:
@@ -587,6 +607,7 @@ unit_tests:
         - {context_id: g9, grade: untested, industry_block_status: no_industry_block, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
         - {context_id: g10, grade: untested, industry_block_status: named_same, checked_by: null, checked_block_id: null, checked_member_rule_id: null}
         - {context_id: g11, grade: checked, industry_block_status: named_same, checked_by: label, checked_block_id: B1, checked_member_rule_id: null}
+        - {context_id: g12, grade: checked, industry_block_status: named_same, checked_by: member_string, checked_block_id: B8, checked_member_rule_id: null}
 
   - name: int_industry_held_block_cases
     description: >

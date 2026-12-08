@@ -460,7 +460,7 @@ Text slice I task I9 (2026-12-07, new empty folder): the industry cases of the p
 | An industry heading read as the industry | fund 1 c-31 to c-35 under Technology, c-36 and c-37 under Healthcare | industry_text as printed, source heading, fill `printed` |
 | A "(continued)" repeat | fund 1 c-38: a new heading row "Healthcare (continued)" printed inside the Healthcare section, same table (not a page break) | `int_position_heading` gives the repeat row; industry_text Healthcare; Total Healthcare still ties over c-36 to c-38 |
 | A non-industry section | fund 1 c-10, c-12, c-13 under "Cash and cash equivalents": a new not_industry entry (kind cash) in fund 1's `industry_heading` rule | no industry_text, status not_industry; no issuer of theirs sits under an industry, so industry_filled stays empty, reason no_issuer_under_an_industry |
-| A tied block named the same | fund 1 "Total Healthcare" (c-46), "Total Technology" (c-47) | named_same by label; the 8 positions graded checked, route label |
+| A tied block named the same | fund 1 "Total Healthcare" (c-46), "Total Technology" (c-47) | named_same by member_string (the members name the industry too; route order since 2026-12-08, label before); the 8 positions graded checked, route member_string |
 | A tied block that names another industry | fund 3: a new context c-48 "Total Software" (member us-gaap:SoftwareSectorMember, 450 = 200 + 100 + 150) | it ties, but the fund's rule reads level 0, the brand "Zephyr": names_another, 3 held rows (tied_block_names_another_industry), one finding |
 | An unmapped industry text | fund 1 Gamma Holdings, Theta Group, Healthcare (13 positions); fund 3 Zephyr (3) | gics_status unmapped; the count equals the fixture ceiling `industry_gics_unmapped_max` |
 

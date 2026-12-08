@@ -16,8 +16,9 @@
 --              several_industries (a tied block that holds it disagrees: never checked), named_same, no_name, no_industry_text,
 --              not_tied (it sits only in industry blocks that do not tie), no_industry_block (it sits in none)
 --   checked_by, checked_block_id, checked_member_rule_id  for checked rows: the evidence of the deciding block. The deciding
---              block is, among the position's named_same blocks, the one with the strongest evidence (label, then member_string,
---              then member_rule), then the innermost (fewest published positions), then the lowest total row, then block_id.
+--              block is, among the position's named_same blocks, the one with the strongest independent evidence (member_string, then label,
+--              then member_rule; order changed 2026-12-08 from label first, final fix wave), then the innermost (fewest published
+--              positions), then the lowest total row, then block_id.
 --              checked_member_rule_id is the industry_member rule where checked_by is member_rule, so rows checked only through a
 --              rule (docs/i3_industry_members.csv, owner_question) can be counted.
 -- A check is against the filer's own subtotal: it says the rows under the heading sum to what the filer printed, not that the
@@ -50,7 +51,7 @@ with block_position as (
     where check_status = 'named_same'
     qualify row_number() over (
         partition by accession, context_id
-        order by case named_by when 'label' then 1 when 'member_string' then 2 else 3 end, positions_published, row_index, block_id
+        order by case named_by when 'member_string' then 1 when 'label' then 2 else 3 end, positions_published, row_index, block_id
     ) = 1
 )
 

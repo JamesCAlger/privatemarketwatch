@@ -2185,6 +2185,19 @@ the `member_string` route tests the name independently of the heading read; the 
 Every GICS mapping is an unreviewed draft copied from production's label cache; the company sector is production's label. Agreement
 with production is consistency, not correctness. No page was read by a person.
 
+**Final fix wave, 2026-12-08 (after the whole-branch review).** The route order was changed on 2026-12-08: `member_string` is now
+recorded before label, then member_rule (label came first before and hid `member_string` where both held). The grade did not
+change (checked per fund as in the table below); the share checked by an independent name test rose for the funds whose blocks
+carry both a label and a naming member: Apollo checked by `member_string` 4,356 of 4,357 (was 0), latest-date share 96.43 pct (was
+0); HPS 4,280 of 8,158 (was 2,790), latest-date share 91.56 pct (was 0; label 6.39). Earlier statements that Apollo's and HPS's
+latest quarters rest on the label route alone were wrong. Even `member_string` is a string test between two things the same filer
+wrote. Also: new column `label_member_differ` (5 blocks); a structural pytest guard on the printed-industry path (5 tests;
+accepted routes to production: `int_row_corrected`, `int_field_corrected`, `int_name_corrected`); the `wh_position_matched` limit
+(2 rows bridged to another context id); HPS layout rule note reworded (rule id `6d79d4238aa03c81` to `ac09cdbb818233e0`, nothing
+pins it); `no_name` for a null label key; sheet tag `text_is_a_gics_name_unmapped` (10 texts). Build
+`Done. PASS=2103 WARN=147 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (log `logs/slice_i_final_fix_build.log`); pytests 682 passed.
+Queries `scripts/text/q_fin_*.sql`; baseline sections 10, 16 and 17 carry the corrections.
+
 ### What is built
 
 | Task | What | Models |
@@ -2206,13 +2219,13 @@ Commits: `a4364e76` I0; `138ef8f2` I1; `54217e1d`, `cbf821f2` I2; `64cfac7b`, `9
 
 ### Counts (section 17 of the baseline, `q_i9_1_summary.sql`, `q_i9_2_cmp_summary.sql`)
 
-| Fund | Published | Printed | Filled | Empty | Checked (label / member_rule / member_string) | Text sector | Company sector | not_yet_explained |
+| Fund | Published | Printed | Filled | Empty | Checked (label / member_rule / member_string; route order since 2026-12-08) | Text sector | Company sector | not_yet_explained |
 |---|---:|---:|---:|---:|---|---:|---:|---:|
 | Ares | 21,201 | 21,191 | 21,201 | 0 | 21,022 (0 / 3,222 / 17,800) | 18,663 | 3,974 | 0 |
 | BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 (0 / 753 / 12,763) | 15,215 | 9,864 | 0 |
 | Blue Owl | 10,527 | 8,229 | 10,479 | 48 | 8,223 (0 / 749 / 7,474) | 10,311 | 8,354 | 1 |
-| Apollo | 8,084 | 8,064 | 8,064 | 20 | 4,357 (4,357 / 0 / 0) | 7,884 | 3,388 | 0 |
-| HPS | 8,442 | 8,161 | 8,161 | 281 | 8,158 (1,566 / 3,802 / 2,790) | 7,101 | 4,195 | 113 |
+| Apollo | 8,084 | 8,064 | 8,064 | 20 | 4,357 (1 / 0 / 4,356; was 4,357 / 0 / 0) | 7,884 | 3,388 | 0 |
+| HPS | 8,442 | 8,161 | 8,161 | 281 | 8,158 (76 / 3,802 / 4,280; was 1,566 / 3,802 / 2,790) | 7,101 | 4,195 | 113 |
 
 Industry findings 9 (55 held rows; baseline section 10). Corrections: 101 reproduced, 227 held for the owner, 0 applied. Every
 ceiling var the slice added or moved equals its count on the final build (`q_i9_3_ceilings.sql`, baseline section 17); none drifted.
@@ -2270,7 +2283,13 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
 12. The fact table cannot show every warehouse position: `fact_observation`'s rows are production's, so published positions with no
     production row have no `wh_*` columns: Ares 1,424, Blue Owl 808, Apollo 786, BCRED 31, HPS 0 (baseline section 16, `q_i8_1`;
     94,367.8 million of absolute fair value over all quarters, most of it 2026-09-30). Is a fact on the warehouse's own rows wanted?
-13. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
+13. Five tied blocks have a label and a member that name different things (`int_industry_block.label_member_differ`,
+    `q_fin_2_label_member_differ.sql`): Apollo 1 ("Total Special Purpose Entity" over SpecializedREITsMember, route label), Blue Owl
+    1 (member Education, label a debt-class total, route member_string), HPS 3 (member CommercialAndIndustrialSector by rule, label a
+    second-lien total, route member_rule). Not findings; should either kind of disagreement keep a position from `checked`?
+14. Sheet `docs/i5_industry_gics.csv`: 10 unmapped texts carry `text_is_a_gics_name_unmapped` (the text is itself a GICS name in
+    the seed, e.g. "Real Estate Management & Development", "Household Durables"). Map them or not; no rule was added.
+15. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
 
 ### Deferred (minor, from the controller's ledger)
 

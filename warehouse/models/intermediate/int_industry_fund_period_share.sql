@@ -18,8 +18,8 @@
 --   industry_share_text_sector            share with a text sector (int_industry_gics.text_gics_sector; every rule is a draft)
 --   industry_share_company_sector         share with a company sector (int_industry_company_gics.company_gics_sector,
 --                                         production's label)
--- Each industry input is reduced to one row per position first (flags OR-ed, one route per position: label, then member_string,
--- then member_rule, the order of the deciding block), so a position with two readings is counted once.
+-- Each industry input is reduced to one row per position first (flags OR-ed, one route per position: member_string, then label,
+-- then member_rule, the order of the deciding block since 2026-12-08), so a position with two readings is counted once.
 with cov as (
     select cik, report_date, accession, context_id, abs(fair_value) as fair_value_abs
     from {{ ref('int_row_coverage') }}
@@ -36,8 +36,8 @@ with cov as (
 
 , route as (
     select accession, context_id
-        , case min(case checked_by when 'label' then 1 when 'member_string' then 2 when 'member_rule' then 3 end)
-            when 1 then 'label' when 2 then 'member_string' when 3 then 'member_rule' end as checked_by
+        , case min(case checked_by when 'member_string' then 1 when 'label' then 2 when 'member_rule' then 3 end)
+            when 1 then 'member_string' when 2 then 'label' when 3 then 'member_rule' end as checked_by
     from {{ ref('int_industry_read') }}
     where grade = 'checked'
     group by 1, 2

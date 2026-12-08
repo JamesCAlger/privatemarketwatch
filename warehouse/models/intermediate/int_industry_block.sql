@@ -16,6 +16,14 @@
 --           is kept if a context ever carried two.
 -- label_names_industry / member_names_industry: each test on its own (null where the block has no label / no member, or not
 -- one industry), so a block whose label names the industry and whose member names another can be counted.
+-- label_member_differ (final fix wave, 2026-12-08): true where the block has both a label and a member, one industry, and exactly
+-- one of the two names it (the label and the member name different things); false where both or neither name it; null where
+-- the block lacks either or has not one industry. Not a finding (the I3 brief allowed "label or member"); listed for the owner.
+-- Route order (final fix wave, 2026-12-08, controller ruling after the whole-branch review): named_by reports the strongest
+-- INDEPENDENT evidence first: member_string (the tagged member names the industry by its own text, a test independent of the
+-- heading read), then label (the block is opened at the heading equal to the label, so the label agrees by construction), then
+-- member_rule (the rules were written from the nearest heading). Before 2026-12-08 label came first and hid member_string where
+-- both held. The order changes the route recorded, never check_status nor the grade.
 -- The block's positions: its published position members (int_block_member is_published), with the industry_text task I2 read
 -- for them (int_industry_read_ungraded). An industry is its page key (macro page_heading_key of industry_text).
 --
@@ -25,9 +33,9 @@
 --   no_industry_text    it ties, and none of its published positions has an industry_text (a not-industry section, a joint
 --                       venture's own schedule, no published member)
 --   several_industries  it ties, and its published positions carry two or more industries (a finding)
---   no_name             it ties with one industry, and it has neither a label nor an industry member
---   named_same          it ties with one industry, and the label or the member names that industry (named_by: label, else
---                       member_string, else member_rule)
+--   no_name             it ties with one industry, and it has neither a label (label_key empty or null) nor an industry member
+--   named_same          it ties with one industry, and the label or the member names that industry (named_by: member_string,
+--                       else label, else member_rule)
 --   names_another       it ties with one industry, and neither the label nor the member names it (a finding: the member names
 --                       another industry or a company, or by a word no rule reads)
 -- A position that sits in a tied block also holding positions with no industry_text is counted in positions_without_industry;
@@ -111,8 +119,8 @@ with blk as (
     select j.*
         , case
             when j.industry_name_key is null then null
-            when j.label_name_key <> '' and j.label_name_key = j.industry_name_key then 'label'
             when j.member_name_key = j.industry_name_key then 'member_string'
+            when j.label_name_key <> '' and j.label_name_key = j.industry_name_key then 'label'
             when j.member_rule_industry_key = j.industry_key then 'member_rule'
           end as named_by
         , case when j.industry_name_key is not null and j.label_name_key <> ''
@@ -154,11 +162,13 @@ select
     , named_by
     , label_names_industry
     , member_names_industry
+    , case when label_names_industry is not null and member_names_industry is not null
+           then label_names_industry <> member_names_industry end as label_member_differ
     , case
         when block_status <> 'ties' then 'not_tied'
         when industries = 0 then 'no_industry_text'
         when industries > 1 then 'several_industries'
-        when label_name_key = '' and member is null then 'no_name'
+        when coalesce(label_name_key, '') = '' and member is null then 'no_name'
         when named_by is not null then 'named_same'
         else 'names_another'
       end as check_status

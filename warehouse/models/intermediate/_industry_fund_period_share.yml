@@ -9,7 +9,8 @@ models:
     description: >
       One row per fund and report date of int_row_coverage: the denominator (sum of absolute fair value of the published
       positions after corrections; null fair values count nowhere) and the shares of it with a printed industry, a filled industry,
-      a checked grade (and the checked share by route: label, member_string, member_rule), a text sector and a company sector.
+      a checked grade (and the checked share by route: member_string, label, member_rule; one route per position in that order since
+      2026-12-08, label came first before), a text sector and a company sector.
       Shares are null when the denominator is 0. Tests: tests/int_industry_fund_period_share_reconciles.sql (error, a row-by-row
       recount), tests/fact_fund_period_industry_shares_reconcile.sql (error, the mart carries these), tests/ci_fixture_expected_industry_shares.sql (CI).
     columns:
@@ -25,7 +26,8 @@ unit_tests:
     description: >
       Fund 1 at 2026-03-31. p1 (10) printed, checked by label, text and company sector. p2 (-20, counted as 20) filled from the
       issuer, no printed industry, untested, text sector. p3 (fair value null) printed and checked: counted nowhere. p4 (30) printed,
-      checked by member_string, with two rows in the read, two text readings (one sector, one null) and two company readings: counted
+      checked, with two rows in the read (routes member_string and label: member_string is taken, the route order since 2026-12-08),
+      two text readings (one sector, one null) and two company readings: counted
       once. p5 (40) printed, checked by member_rule, unmapped, no company sector. Denominator 100: printed 0.8, filled 1.0, checked
       0.8 (label 0.1, member_string 0.3, member_rule 0.4), text sector 0.6, company sector 0.4. FALSE POSITIVES: p2's read carries a
       stray checked_by label with grade untested: no route; p6 (an industry row with no published position in int_row_coverage):
@@ -51,7 +53,7 @@ unit_tests:
         rows: |
           select acc as accession, c as context_id, g as grade, cb as checked_by
           from (values ('A', 'p1', 'checked', 'label'), ('A', 'p2', 'untested', 'label'), ('A', 'p3', 'checked', 'member_string'),
-                       ('A', 'p4', 'checked', 'member_string'), ('A', 'p4', 'checked', 'member_string'),
+                       ('A', 'p4', 'checked', 'member_string'), ('A', 'p4', 'checked', 'label'),
                        ('A', 'p5', 'checked', 'member_rule'), ('A', 'p6', 'checked', 'label'),
                        ('B', 'q1', 'checked', 'label')) t(acc, c, g, cb)
       - input: ref('int_industry_gics')

@@ -776,7 +776,12 @@ section "State after text slice I".
   label's industry part (not independent: slice L cuts Apollo's label at the printed headings).
 - The text sector: a rule per fund and text, drafted from production's label cache by a script, never in a build.
 - The company sector: production's `data/output/company_gics_cache.csv`, read only, by the exact normalised issuer name.
-- Production's holdings only in `cmp_industry` (comparison) and in the marts.
+- Production's holdings: the industry models reach `stg_holdings` only through the correction bridge (`int_correction_target`, by
+  way of `int_row_corrected`, `int_field_corrected` and `int_name_corrected`): which positions are published, the corrected fair
+  values the block tie sums, and the corrected issuer names the fill matches on. No production industry, sector or GICS value
+  reaches them (guard pytest `test_printed_industry_path_reads_production_only_through_the_corrections`, final fix wave
+  2026-12-08). Production's industry is read only in `cmp_industry` (comparison), the company path (production's company cache)
+  and the marts.
 
 **Why the names are `int_industry_*`.** The plan wrote `int_text_industry_*`. Those names broke the guard pytest
 `test_no_text_model_reads_production`: these models sit on the corrected side (the population is `int_row_corrected`, which
@@ -792,7 +797,7 @@ has not confirmed it. Condition: `industry_text` comes only from the page and ru
 | `int_industry_heading_match` | per published position | The rule in force, the heading at its level, and `heading_reading`: industry, not_industry, no_heading_at_level, no_rule, several_rules |
 | `int_industry_corrected_page` | per position a correction made published | The same read on the printed row the correction placed it on |
 | `int_industry_read_ungraded` | per published position | `industry_text` and its source; `industry_filled` and `industry_fill_source` (printed, same issuer in the same filing, same issuer in the nearest other filing, else empty with `fill_empty_reason`) |
-| `int_industry_block` | per industry block | The block check: tie, what names the block (label, member by string, member by rule), `check_status` (not_tied, no_industry_text, several_industries, no_name, named_same, names_another) |
+| `int_industry_block` | per industry block | The block check: tie, what names the block (`named_by`: member by string, else label, else member by rule; order since 2026-12-08), `label_member_differ`, `check_status` (not_tied, no_industry_text, several_industries, no_name, named_same, names_another) |
 | `int_industry_read` | per published position | The ungraded read plus `grade` (checked or untested), `checked_by` (route), `industry_block_status` |
 | `int_industry_held`, `int_industry_finding` | per held value; per finding id | A block that ties but names another industry, or holds two; label against heading; corrected page against page. Finding id: md5 of fund, constraint and the two rule keys (in the ledger) |
 | `int_industry_freshness` | per fund, quarter, issuer or rename | A listing of issuers whose printed industry changed between consecutive quarters; never a value change |
@@ -833,7 +838,8 @@ ONE generator, `scripts/text/industry_rules_to_wrappers.py` (`--check` writes no
   rules carry a string-test question).
 - `i5_industry_gics.csv` (297 rows, `i5_export_sheet.py`): each text's proposed GICS row, production's sector split, the draft
   source. Asks: accept, change or map each row, including the unmapped texts and the 28 drafted from a case-folded llm or fuzzy
-  cache row.
+  cache row. Since 2026-12-08, 10 unmapped texts whose key equals a GICS name in the seed carry `text_is_a_gics_name_unmapped`
+  (no mapping is written for them; the owner decides).
 - `i6_industry_corrections.csv` (328 rows, `i6_export_list.py`): the corrections with both values. Asks: release the 227 HPS
   "Structured Finance" corrections, which is the same question as the HPS rule above.
 No row is graded `owner` yet: the build proceeds with `untested`.
@@ -860,7 +866,15 @@ tied block that names another industry (a held row and a finding whose id is com
   member names the same industry. A tie shows the rows add up to the filer's own subtotal, not that the heading names the
   company's industry. Only the `member_string` route tests the name independently of the heading read; the label route agrees by
   construction (the block opens at the heading equal to the label), and the member_rule route too (the rules were written from the
-  same headings). Apollo and HPS's latest quarters rest on the label route alone.
+  same headings). The route order was changed on 2026-12-08 after the whole-branch review: `member_string` is now recorded first,
+  then label, then member_rule (label came first before and hid `member_string` where both held). The grade did not change; the
+  share checked by an independent name test rose for the funds whose blocks carry both a label and a naming member. Checked
+  positions by `member_string` / label / member_rule (`q_fin_1_route_by_fund.sql`): Apollo 4,356 / 1 / 0 (was 0 / 4,357 / 0), HPS
+  4,280 / 76 / 3,802 (was 2,790 / 1,566 / 3,802); Ares, BCRED and Blue Owl unchanged (no label route). Latest-date checked share
+  by `member_string` (`q_fin_5_shares_by_route.sql`): Apollo 96.43 pct (was 0), HPS 91.56 pct (was 0; label 6.39). Even on
+  `member_string` the test is a string test between two things the same filer wrote: a filer who mislabels both the same way passes.
+  Five tied blocks carry a label and a member that name different things (`label_member_differ`; Apollo 1, Blue Owl 1, HPS 3,
+  `q_fin_2_label_member_differ.sql`): a question for the owner, not a finding.
 - Offsetting errors inside one block, a member worth 0, a misnamed heading whose member is misnamed the same way.
 - That a GICS mapping is right: every rule is an unreviewed draft copied from production's label cache, so agreeing with
   production's label path is by construction. The repository's GICS list is older than current GICS.

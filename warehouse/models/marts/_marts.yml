@@ -148,7 +148,7 @@ models:
       # columns are joined on with the prefix wh_). They sit beside production's industry_as_filed, gics_sector_as_read and
       # gics_sub_industry_as_read. Null where wh_position_matched is false. Test tests/fact_observation_wh_join_one_match.sql.
       - name: wh_position_matched
-        description: The production row has a warehouse published position on the same accession and context id.
+        description: The production row has a warehouse published position on the same accession and context id (production's src_context_id). Limit (final fix wave, 2026-12-08) - cmp_row_set bridges an adopted rate-only pair from production's giver context id to the warehouse's taker; the fact does not (it may not read a cmp_ model, and no non-cmp model carries that bridge), so a production row kept at the giver shows wh_position_matched false although the warehouse holds the position at the taker. 2 rows on the 2026-12-08 build, one fund (scripts/text/q_fin_3_fact_bridge_unmatched.sql lists them); cmp_industry compares them.
         data_tests:
           - not_null
       - name: wh_industry_text
@@ -168,7 +168,7 @@ models:
               arguments:
                 values: [checked, untested]
       - name: wh_industry_checked_by
-        description: Route of a checked grade; only member_string tests the block's name independently of the heading read, label and member_rule rest on the tie alone.
+        description: Route of a checked grade, one per position, strongest independent evidence first (member_string, then label, then member_rule). The order was changed on 2026-12-08 after the whole-branch review (label came first before); the grade did not change; the share checked by an independent name test rose for the funds whose blocks carry both a label and a naming member. Only member_string tests the block's name independently of the heading read, and it is still a string test between two things the same filer wrote (a filer who mislabels both the same way passes); label and member_rule rest on the tie alone.
         data_tests:
           - accepted_values:
               arguments:
@@ -307,7 +307,7 @@ models:
       - name: industry_share_checked
         description: Share graded checked; its rows tie to the filer's industry subtotal, which is not proof their industry is right. Only the member_string part (industry_share_checked_member_string) is an independent name test; the label and member_rule parts rest on the tie alone.
       - name: industry_share_checked_label
-        description: Checked share by the label route (printed total label); the label agrees with the heading by construction, so it rests on the tie alone.
+        description: Checked share by the label route (printed total label, where the member does not name the industry by string; route order since 2026-12-08); the label agrees with the heading by construction, so it rests on the tie alone.
       - name: industry_share_checked_member_string
         description: Checked share by the member_string route, the only route where the block's name is a test independent of the heading read.
       - name: industry_share_checked_member_rule

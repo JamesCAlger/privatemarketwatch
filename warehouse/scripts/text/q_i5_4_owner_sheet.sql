@@ -16,6 +16,12 @@
 --   unmapped: <why>                   no rule: not_in_cache (the cache has no row for the text, case-folded), cache_other (a
 --                                     row says Other or aggregate), gate_failed (the cache's GICS name contradicts the text's
 --                                     own words, or its rows disagree); the cache's sub-industries follow in brackets
+--   (slice I final fix wave, 2026-12-08)
+--   text_is_a_gics_name_unmapped      unmapped, and the text's key equals the key of a GICS sector, industry group, industry or
+--                                     sub-industry name in the seed gics_hierarchy (key: lower case, letters and digits, the letters
+--                                     "and" removed, as macro industry_heading_name_key; "&" and "and" agree). A question, not a rule:
+--                                     no mapping is written for these; the owner decides. "Paper & Forest Products" does not qualify:
+--                                     the seed has no such name.
 -- Read only.
 with g as (
     select accession, context_id, cik, report_date, industry_filled, gics_status, rule_id, text_gics_sector
@@ -89,6 +95,12 @@ with g as (
     group by t.cik, t.industry_filled
 )
 
+, gics_name as (
+    select distinct regexp_replace(lower(name), '[^a-z0-9]|and', '', 'g') as name_key
+    from (select sector as name from gics_hierarchy union select industry_group from gics_hierarchy
+          union select industry from gics_hierarchy union select sub_industry from gics_hierarchy)
+)
+
 , narrows as (
     select h.sub_industry, count(*) over (partition by h.industry) as subs_in_industry
     from gics_hierarchy h
@@ -111,6 +123,9 @@ select t.cik
         , case when t.any_mapped and s.production_majority_sector is not null
                 and s.production_majority_sector <> t.proposed_sector then 'differs_from_production_majority' end
         , case when not t.any_mapped then 'unmapped: ' || u.why || coalesce(' (' || u.cache_subs || ')', '') end
+        , case when not t.any_mapped and exists (select 1 from gics_name gn
+               where gn.name_key = regexp_replace(lower(t.industry_filled), '[^a-z0-9]|and', '', 'g'))
+               then 'text_is_a_gics_name_unmapped' end
         ), '') as owner_question
 from per_text t
 left join split s on s.cik = t.cik and s.industry_filled = t.industry_filled

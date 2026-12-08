@@ -577,7 +577,8 @@ paragraph "How independent the name test is, per route" below: only `member_stri
 
 **Models.** `int_industry_block`: one row per `int_block_check` block whose innermost kind is industry; block status, the printed
 label (without "Total") and the tagged industry member (string test, macros `industry_member_name_key` and
-`industry_heading_name_key`, or an `industry_member` rule in force), `named_by` (label, else member_string, else member_rule),
+`industry_heading_name_key`, or an `industry_member` rule in force), `named_by` (member_string, else label, else member_rule since
+2026-12-08; label first before, see the correction below),
 the industries of its published positions, and `check_status`: not_tied, no_industry_text, several_industries, no_name,
 named_same, names_another. `int_industry_read` now takes the read from `int_industry_read_ungraded` (task I2's body, unchanged
 except that the grade column is gone; one model could not both feed the check and take the grade from it) and adds `grade`,
@@ -586,7 +587,8 @@ industry_text, sits in a named_same block and in no tied block that names anothe
 findings: `tied_block_names_another_industry` and `tied_block_holds_several_industries` in `int_industry_held` /
 `int_industry_finding`.
 
-**Industry blocks by check status** (`q_i3_2`; blocks, published positions in them):
+**Industry blocks by check status** (`q_i3_2`; blocks, published positions in them; route order before 2026-12-08, see the
+correction below):
 
 | Fund | named_same: label | member_string | member_rule | names_another | several_industries | no_industry_text | not_tied |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -599,9 +601,10 @@ findings: `tied_block_names_another_industry` and `tied_block_holds_several_indu
 no_name: 0 blocks. no_industry_text: Blue Owl's joint venture member blocks (27 positions) and HPS's structured finance blocks
 (270), whose headings are not-industry entries of the rule. Label and member disagree on 5 tied blocks (label names it, member
 does not: Apollo 1, "Total Special Purpose Entity" over SpecializedREITsMember, 2025-09-30; member names it, label does not:
-Blue Owl 1, HPS 3, labels that name a class or affiliation total on an industry-tagged context); the label is used first.
+Blue Owl 1, HPS 3, labels that name a class or affiliation total on an industry-tagged context); the label was used first until
+2026-12-08 (correction below).
 
-**Published positions by grade** (`q_i3_3`):
+**Published positions by grade** (`q_i3_3`; the by-route columns use the order before 2026-12-08, see the correction below):
 
 | Fund | Published | checked | by label | by member_string | by member_rule | untested: names_another | several | no_industry_text | named_same, no text | not_tied only | no industry block |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -637,6 +640,37 @@ On the label and member_rule routes `checked` rests on the tie alone.
 | Blue Owl | 0 | 749 | 7,474 | member_string only |
 | Apollo | 4,357 | 0 | 0 | member_string only (none here) |
 | HPS | 1,566 | 3,802 | 2,790 | member_string only |
+
+**Correction, 2026-12-08 (final fix wave, after the whole-branch review): the route order.** The tables above were measured with
+the route order label, member_string, member_rule. That order put the label first, so a block whose label AND tagged member both
+name the industry was recorded as `label`, which hid the independent evidence. The route order was changed on 2026-12-08: the route
+now reports the strongest independent evidence first, `member_string`, then `label`, then `member_rule` (`int_industry_block.named_by`,
+the deciding block of `int_industry_read`, the route of `int_industry_fund_period_share`). The grade did not change: checked per fund
+is still Ares 21,022, BCRED 13,516, Blue Owl 8,223, Apollo 4,357, HPS 8,158 (`q_fin_1_route_by_fund.sql`, part checked_total). The
+share checked by an independent name test rose for the funds whose blocks carry both a label and a naming member: Apollo 325 of its
+326 named_same blocks (4,368 positions) and HPS 177 blocks (1,490 positions) have a label and a member that both name the industry
+by string (part both_name). Re-measured on the build `logs/slice_i_final_fix_build.log` (`PASS=2103 WARN=147 ERROR=0 TOTAL=2250`):
+
+| Fund | named_same blocks: member_string | label | member_rule | checked by member_string | by label | by member_rule | (before: label / member_string) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Ares | 355 (17,815) | 0 | 32 (3,222) | 17,800 | 0 | 3,222 | 0 / 17,800, unchanged |
+| BCRED | 991 (12,765) | 0 | 78 (753) | 12,763 | 0 | 753 | 0 / 12,763, unchanged |
+| Blue Owl | 660 (7,474) | 0 | 117 (749) | 7,474 | 0 | 749 | 0 / 7,474, unchanged |
+| Apollo | 325 (4,368) | 1 (1) | 0 | 4,356 | 1 | 0 | 4,357 / 0 |
+| HPS | 543 (4,280) | 4 (76) | 325 (3,802) | 4,280 | 76 | 3,802 | 1,566 / 2,790 |
+
+The remaining label blocks: Apollo's one is "Total Special Purpose Entity" over SpecializedREITsMember (the member names another
+thing); HPS's four have a label naming the industry and a member that names it only through a rule (label comes before
+member_rule). Even on `member_string` the name is independent of the heading read but it is a string test between two things the
+same filer wrote: a filer who mislabels both the same way passes.
+
+**Label and member name different things** (new column `label_member_differ`, `q_fin_2_label_member_differ.sql`): 5 tied
+named_same blocks, the five the I3 review counted. Apollo 1 (2025-09-30, label "Total Special Purpose Entity" names the industry,
+member SpecializedREITsMember does not; route label); Blue Owl 1 (2025-03-31, member orcic:EducationMember names Education, label
+"Total non-controlled/affiliated portfolio company debt investments" does not; route member_string); HPS 3 (2023-09-30, 2023-12-31,
+2024-03-31, member us-gaap:CommercialAndIndustrialSectorMember names Industrial Support Services through a rule, label "Total Second
+Lien Debt - Non-Controlled/Affiliated" does not; route member_rule). Not findings (the I3 brief allowed "label or member"); listed
+for the owner as a question. `no_name` now also covers a null label key with no member (0 blocks today, unit case k130).
 
 **Findings** (`q_i3_7`; one per fund, constraint, heading rule and block member, over all quarters; 9 findings, 55 held rows):
 
@@ -1581,8 +1615,32 @@ All dates pooled (`q_i8_3`, pooled numerator over pooled denominator, from the m
 | Apollo | 15 | 98.27 | 98.27 | 59.39 | 59.39 | 0.00 | 0.00 | 96.75 | 49.82 |
 | HPS | 14 | 98.08 | 98.08 | 98.00 | 22.07 | 31.33 | 44.60 | 88.31 | 58.71 |
 
-Apollo's and HPS's latest checked shares rest on the label route alone (a tie, no independent name test). Section 13 gives why company lookups miss
-(the cache's keys against the warehouse's issuer).
+Correction, 2026-12-08: the two tables above use the route order before the whole-branch review (label first), and the sentence
+written here then, that Apollo's and HPS's latest checked shares rest on the label route alone, was wrong: most of those blocks'
+tagged members also name the industry by string. The route order was changed on 2026-12-08 (`member_string`, then label, then
+member_rule; section 10, correction); the grade did not change and the checked shares are unchanged; the share checked by an
+independent name test rose for the funds whose blocks carry both a label and a naming member. Re-measured
+(`q_fin_5_shares_by_route.sql`, build `logs/slice_i_final_fix_build.log`; pct of published absolute fair value):
+
+| Fund | Latest date | Checked | by member_string | by label | by member_rule | Pooled: checked | by member_string | by label | by member_rule |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ares | 2026-06-30 | 99.51 | 89.65 | 0.00 | 9.86 | 99.38 | 83.49 | 0.00 | 15.89 |
+| BCRED | 2026-06-30 | 95.39 | 92.37 | 0.00 | 3.02 | 90.03 | 86.45 | 0.00 | 3.58 |
+| Blue Owl | 2026-06-30 | 98.95 | 91.15 | 0.00 | 7.79 | 98.76 | 90.95 | 0.00 | 7.81 |
+| Apollo | 2026-06-30 | 96.43 | 96.43 (was 0.00) | 0.00 (was 96.43) | 0.00 | 59.39 | 59.38 (was 0.00) | 0.00 (was 59.39) | 0.00 |
+| HPS | 2026-06-30 | 97.95 | 91.56 (was 0.00) | 6.39 (was 97.95) | 0.00 | 98.00 | 51.97 (was 31.33) | 1.43 (was 22.07) | 44.60 |
+
+Apollo's pooled label share is above zero (one position) but rounds to 0.00. The member_string share is a string test between the
+member and the heading, two things the same filer wrote; a filer who mislabels both the same way passes. Section 13 gives why
+company lookups miss (the cache's keys against the warehouse's issuer).
+
+**Limit of the wh_ join** (final fix wave, 2026-12-08, `q_fin_3_fact_bridge_unmatched.sql`): `fact_observation` joins the `wh_*`
+columns on production's own context id (`src_context_id`). `cmp_row_set` (and through it `cmp_industry`) bridges an adopted
+rate-only pair from production's giver context id to the warehouse's taker. The fact does not: it may not read a `cmp_` model, and
+no non-`cmp_` model carries that bridge (`int_rate_adjacent` holds the pairs but not the production-side condition, which lives in
+`cmp_row_set`). So 2 production rows show `wh_position_matched` false although the warehouse holds the position at the taker: Ares
+2025-03-31 c-1727 (warehouse c-1728) and 2025-06-30 c-1775 (warehouse c-1776). `cmp_industry` compares them. The limit is stated in
+`_marts.yml` (`wh_position_matched`).
 
 **Fund-dates outside the mart** (`q_i8_4`): 2026-09-30 of Ares (1,422 positions, 29,212.6), Blue Owl (807, 35,147.2) and Apollo (786,
 26,105.7) have shares in the model and no row in `fact_fund_period`, whose grain is production's positions and the filed financials
@@ -1625,7 +1683,14 @@ task reports (I2 fix round, I3, I5, I5b, I7 fix round); none differed.
   2026-12-07). Empty: not-industry sections (cash, joint ventures, structured finance, commitments) and Apollo's 20 cash rows, where no
   issuer step finds an industry.
 - Checked: in a tied industry block whose label or member names the same industry. Only `member_string` tests the name independently
-  of the heading read (section 10); Apollo's checked positions all rest on the label route, which agrees by construction.
+  of the heading read (section 10). Correction, 2026-12-08: the by-route columns of the table above use the route order before the
+  whole-branch review (label first), and the sentence here then, that Apollo's checked positions all rest on the label route, was
+  wrong. The route order was changed on 2026-12-08 (`member_string`, then label, then member_rule); the grade did not change (the
+  Checked column stands); the share checked by an independent name test rose for the funds whose blocks carry both a label and a
+  naming member. Checked by label / member_rule / member_string now (`q_fin_1_route_by_fund.sql`): Ares 0 / 3,222 / 17,800, BCRED
+  0 / 753 / 12,763, Blue Owl 0 / 749 / 7,474 (unchanged), Apollo 1 / 0 / 4,356 (was 4,357 / 0 / 0), HPS 76 / 3,802 / 4,280 (was
+  1,566 / 3,802 / 2,790). Five tied blocks have a label and a member naming different things (`label_member_differ`, section 10):
+  a question for the owner, not a finding.
 - Text sector: an unreviewed draft rule maps the filled text. Company sector: production's company cache by exact issuer key.
 
 Against production (`cmp_industry`, compared positions only; agreement is consistency, not correctness):
@@ -1699,3 +1764,26 @@ which warns on any change and did not warn. Each var's comment is dated and says
 - `cmp_industry`'s production path is inferred from a pattern, not reproduced.
 - The CI fixture shows the rules run as stated on invented rows; it says nothing about the five funds' data.
 - No page was read by a person.
+
+**Final fix wave (2026-12-08, after the whole-branch review).** Build `logs/slice_i_final_fix_build.log`: `Done. PASS=2103 WARN=147
+ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (the same counts as the I9 build); `warehouse/pytests` 682 passed (I9: 677).
+- Route order: the route order was changed on 2026-12-08: `member_string`, then label, then member_rule (section 10, correction;
+  section 16 for the shares). The grade did not change; the share checked by an independent name test rose for the funds whose
+  blocks carry both a label and a naming member (Apollo, HPS). New column `int_industry_block.label_member_differ`: 5 blocks, listed
+  for the owner.
+- Structural guard on the printed-industry path (pytest `test_text_models_no_production.py`, 5 tests): the ten models
+  `int_industry_read_ungraded`, `_read`, `_block`, `_gics`, `_gics_rule`, `_freshness`, `_heading_match`, `_corrected_page`, `_held`,
+  `_finding` reach `stg_holdings` only through `int_row_corrected` (population), `int_field_corrected` (corrected fair values the
+  block tie sums) and `int_name_corrected` (corrected issuer names), and have no `cmp_` model, `stg_company_gics`,
+  `int_industry_company_gics` or `int_industry_gics_differ` above them; no held, finding or ledger model reads the company path. Each
+  check is shown to bite on a planted toy graph through the same helper. An industry correction cannot change the fill's issuer key:
+  `int_correction_industry` reads the printed read macro only, and `int_name_corrected` takes only step 'text' outcomes.
+- `wh_position_matched` limit: 2 rows (section 16).
+- HPS layout rule note reworded to what was tested; its rule id changed from `6d79d4238aa03c81` to `ac09cdbb818233e0`
+  (`q_fin_4_hps_layout_rule_id.sql`). Nothing pins the old id: no test, ledger file or document under the worktree names it, and
+  block finding ids do not use rule ids.
+- Owner sheet `docs/i5_industry_gics.csv`: tag `text_is_a_gics_name_unmapped` on 10 unmapped texts whose key equals a GICS name in
+  the seed (Ares 3 texts, 953 positions; BCRED 2, 199; Apollo 2, 144; HPS 3, 97). "Paper & Forest Products" (BCRED 37, Apollo 22) is
+  not in the seed and is not tagged. No mapping rule was added. Regenerating the sheet also changed the `rule_ids` column on 278
+  rows: the committed sheet (task I5b) carried rule ids that differ from the ones the current build loads; no rule, wrapper or loader
+  file changed since that commit, so the sheet's ids were stale from then. Cause not established.

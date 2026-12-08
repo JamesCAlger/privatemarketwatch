@@ -6,7 +6,8 @@
 --   a non-industry section: fund 1 c-10, c-12, c-13 under "Cash and cash equivalents", a not_industry entry (kind cash) of the
 --     fund's rule: no industry_text; no issuer of theirs sits under an industry, so industry_filled stays empty with its reason;
 --   a tied block named the same: "Total Healthcare" (c-46) and "Total Technology" (c-47) tie and their labels name the
---     heading: the 8 positions are graded checked, route label;
+--     heading, and their members ffx:HealthcareMember and ffx:TechnologyMember name it too: the 8 positions are graded checked,
+--     route member_string (final fix wave 2026-12-08: the independent route before label; route label before, grade unchanged);
 --   a tied block that names another industry: fund 3 "Total Software" (c-48, member us-gaap:SoftwareSectorMember) ties over
 --     c-2, c-3, c-4, but the fund's rule reads level 0, the brand heading "Zephyr": names_another, three held rows, one finding
 --     (its id is compared across two builds by run_fixture_build.py);
@@ -16,14 +17,14 @@
 {{ config(enabled=var('ci_fixture', false)) }}
 with expected_read as (
     select * from (values
-          ('0000000001', 'c-31', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'label', 'mapped')
-        , ('0000000001', 'c-32', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'label', 'mapped')
-        , ('0000000001', 'c-33', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'label', 'mapped')
-        , ('0000000001', 'c-34', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'label', 'mapped')
-        , ('0000000001', 'c-35', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'label', 'mapped')
-        , ('0000000001', 'c-36', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'label', 'unmapped')
-        , ('0000000001', 'c-37', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'label', 'unmapped')
-        , ('0000000001', 'c-38', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'label', 'unmapped')
+          ('0000000001', 'c-31', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'member_string', 'mapped')
+        , ('0000000001', 'c-32', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'member_string', 'mapped')
+        , ('0000000001', 'c-33', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'member_string', 'mapped')
+        , ('0000000001', 'c-34', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'member_string', 'mapped')
+        , ('0000000001', 'c-35', 'Technology', 'read', 'Technology', 'printed', null, 'checked', 'member_string', 'mapped')
+        , ('0000000001', 'c-36', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'member_string', 'unmapped')
+        , ('0000000001', 'c-37', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'member_string', 'unmapped')
+        , ('0000000001', 'c-38', 'Healthcare', 'read', 'Healthcare', 'printed', null, 'checked', 'member_string', 'unmapped')
         , ('0000000001', 'c-10', null, 'not_industry', null, null, 'no_issuer_under_an_industry', 'untested', null, 'no_industry')
         , ('0000000001', 'c-12', null, 'not_industry', null, null, 'no_issuer_under_an_industry', 'untested', null, 'no_industry')
         , ('0000000001', 'c-13', null, 'not_industry', null, null, 'no_issuer_under_an_industry', 'untested', null, 'no_industry')
@@ -59,8 +60,8 @@ with expected_read as (
 
 , expected_block as (
     select * from (values
-          ('0000000001', 'c-46', 'ties', 'named_same', 'label', 'Healthcare', 3)
-        , ('0000000001', 'c-47', 'ties', 'named_same', 'label', 'Technology', 5)
+          ('0000000001', 'c-46', 'ties', 'named_same', 'member_string', 'Healthcare', 3)
+        , ('0000000001', 'c-47', 'ties', 'named_same', 'member_string', 'Technology', 5)
         , ('0000000003', 'c-48', 'ties', 'names_another', null, 'Zephyr', 3)
     ) t(cik, context_id, block_status, check_status, named_by, industry_text, positions_published)
 )

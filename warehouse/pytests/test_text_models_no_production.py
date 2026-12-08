@@ -649,3 +649,116 @@ def test_only_the_fixture_runner_names_the_company_cache_in_python():
     assert found == ["ci/run_fixture_build.py"]
     runner = (WAREHOUSE / "ci" / "run_fixture_build.py").read_text(encoding="utf-8")
     assert 'REPO / "data"' in runner and "output / \"company_gics_cache.csv\"" in runner
+
+
+# Final fix wave of text slice I (F2, 2026-12-08): a structural guard on the printed-industry path. The rename to int_industry_* took these
+# models out of test_no_text_model_reads_production (their names do not start int_text_); the owner's decision of 2026-12-07 (nothing in
+# the industry read is filled from production) needs a guard on the graph, not only on the data.
+#
+# Accepted routes to production's holdings (stg_holdings), found by the whole-branch review:
+#   int_row_corrected    the population: which positions are published after corrections, their fund and date
+#                        (int_industry_heading_match, int_industry_corrected_page)
+#   int_field_corrected  the corrected fair values the industry block tie sums (int_industry_block through int_block_check). The
+#                        brief names the corrected fair values as an accepted route; the model that carries them is this one, not
+#                        int_row_corrected (found when the guard was first run: six of the ten models reach stg_holdings only by it)
+#   int_name_corrected   the corrected issuer names, the key of industry_filled's issuer fill (int_industry_read_ungraded)
+# All three reach stg_holdings only because the correction stores are keyed on production rows (int_correction_target). No production
+# industry, sector or GICS value travels on them.
+#
+# No cycle or hidden path through the industry corrections: int_name_corrected reads int_correction_application, which reads
+# int_correction_industry; but int_correction_industry compares a correction with the PRINTED industry (macro industry_printed_read, which
+# reads no name correction and no fill), and int_name_corrected takes only outcomes of step 'text' from the application, so a held (or any)
+# industry correction cannot change the issuer key industry_filled is matched on. Asserted below
+# (test_industry_corrections_cannot_change_the_fill_issuer_key).
+PRINTED_INDUSTRY_PATH = ("int_industry_read_ungraded", "int_industry_read", "int_industry_block", "int_industry_gics",
+                         "int_industry_gics_rule", "int_industry_freshness", "int_industry_heading_match",
+                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding")
+ACCEPTED_PRODUCTION_ROUTES = ("int_row_corrected", "int_field_corrected", "int_name_corrected")
+COMPANY_LISTING = ("stg_company_gics", "int_industry_company_gics", "int_industry_gics_differ")
+
+
+def _printed_industry_problems(graph, models=PRINTED_INDUSTRY_PATH):
+    """(model, ancestor) pairs: stg_holdings reachable with the accepted routes cut out of the graph; any cmp_ model, the company sector
+    cache or the company path among all ancestors."""
+    pruned = {k: (set() if k in ACCEPTED_PRODUCTION_ROUTES else v) for k, v in graph.items()}
+    problems = []
+    for model in models:
+        if "stg_holdings" in _ancestors(pruned, model):
+            problems.append((model, "stg_holdings"))
+        for a in sorted(_ancestors(graph, model)):
+            if a.startswith("cmp_") or a in COMPANY_LISTING:
+                problems.append((model, a))
+    return problems
+
+
+def _is_finding_model(name):
+    return "_held" in name or "_finding" in name or name.startswith("ledger_")
+
+
+def _company_path_in_findings(graph):
+    """(model, ancestor) pairs: a held, finding or ledger model with the company path above it (the company path is a listing)."""
+    return [(name, a) for name in sorted(graph) if _is_finding_model(name)
+            for a in sorted(_ancestors(graph, name) & {"int_industry_company_gics", "int_industry_gics_differ"})]
+
+
+def test_printed_industry_path_reads_production_only_through_the_corrections():
+    graph = _graph()
+    assert set(PRINTED_INDUSTRY_PATH) <= set(graph)
+    assert _printed_industry_problems(graph) == []
+    # the detector sees the accepted routes: with them in place, stg_holdings IS an ancestor of the read
+    assert "stg_holdings" in _ancestors(graph, "int_industry_read")
+    assert set(ACCEPTED_PRODUCTION_ROUTES) <= _ancestors(graph, "int_industry_read")
+
+
+def test_no_finding_model_reads_the_company_path():
+    graph = _graph()
+    assert {"int_industry_held", "int_industry_finding", "ledger_finding"} <= set(graph)
+    assert _company_path_in_findings(graph) == []
+
+
+def test_industry_corrections_cannot_change_the_fill_issuer_key():
+    graph = _graph()
+    # the correction is decided against the printed read, which has no name correction and no fill above it
+    assert "industry_printed_read(" in _code_lines("int_correction_industry")
+    for model in ("int_name_corrected", "int_industry_read_ungraded", "int_industry_read", "int_industry_corrected"):
+        assert model not in _ancestors(graph, "int_correction_industry"), model
+    assert "int_correction_industry" not in _ancestors(graph, "int_correction_industry")
+    # the name correction takes text outcomes only from the application
+    assert "a.outcome = 'applied' and a.step = 'text'" in _code_lines("int_name_corrected")
+
+
+def test_the_printed_industry_check_bites():
+    # planted toy graph, same selection and walking code. Caught: stg_holdings through a model in between, a cmp_ model, the company
+    # path, the company cache. FALSE POSITIVES: the accepted routes through int_row_corrected, int_field_corrected and int_name_corrected
+    # (each reaching stg_holdings) pass.
+    toy = {
+        "int_industry_read_ungraded": {"int_name_corrected"}, "int_name_corrected": {"int_row_corrected"},
+        "int_row_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"},
+        "int_industry_read": {"int_industry_read_ungraded", "int_industry_block"}, "int_industry_block": {"int_block_check"},
+        "int_block_check": {"int_row_corrected", "int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+        "int_industry_heading_match": {"x"}, "x": {"stg_holdings"},
+        "int_industry_gics": {"cmp_industry"},
+        "int_industry_freshness": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics"},
+        "int_industry_held": {"stg_company_gics"},
+    }
+    models = ("int_industry_read", "int_industry_read_ungraded", "int_industry_block", "int_industry_heading_match",
+              "int_industry_gics", "int_industry_freshness", "int_industry_held")
+    found = _printed_industry_problems(toy, models)
+    assert ("int_industry_heading_match", "stg_holdings") in found
+    assert ("int_industry_gics", "cmp_industry") in found
+    assert ("int_industry_freshness", "int_industry_company_gics") in found
+    assert ("int_industry_freshness", "stg_company_gics") in found
+    assert ("int_industry_held", "stg_company_gics") in found
+    assert not any(m in ("int_industry_read", "int_industry_read_ungraded", "int_industry_block") for m, _ in found)
+    # a cmp_ model behind an accepted route is still caught (the route is accepted for stg_holdings only)
+    toy2 = {"int_industry_read": {"int_row_corrected"}, "int_row_corrected": {"cmp_row_set"}}
+    assert _printed_industry_problems(toy2, ("int_industry_read",)) == [("int_industry_read", "cmp_row_set")]
+
+
+def test_the_finding_company_path_check_bites():
+    # caught: a finding model reading the company model through a model in between, a ledger model reading the differ listing.
+    # FALSE POSITIVES: a non-finding model (the mart) reading the company model, a finding model reading the text sector path.
+    toy = {"int_industry_finding": {"y"}, "y": {"int_industry_company_gics"}, "ledger_state": {"int_industry_gics_differ"},
+           "fact_observation": {"int_industry_company_gics"}, "int_text_name_held": {"int_industry_gics"}}
+    assert _company_path_in_findings(toy) == [("int_industry_finding", "int_industry_company_gics"),
+                                              ("ledger_state", "int_industry_gics_differ")]
