@@ -2270,8 +2270,10 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
    HPS "Household Durables" 12 and Blue Owl "Investment funds & vehicles" 1 (the text is unmapped, so no rule); basis none_holds.
 5. 3,772 positions (28 texts) whose sector draft rests on a case-folded `llm` or `fuzzy` cache row, which production's own label path
    does not reach for a printed heading.
-6. The repository's GICS list (`data/reference/gics_hierarchy.json`, seed `gics_hierarchy`) is older than current GICS; the gate
-   refused Ares "Consumer Staples Distribution and Retail" for that reason.
+6. The repository's GICS list (`data/reference/gics_hierarchy.json`, seed `gics_hierarchy`) may be older than current GICS (not checked
+   against a current list). Ares "Consumer Staples Distribution and Retail" IS a group name in the seed; the gate refused its draft
+   because one of its two cache rows, Food Distributors, sits in the seed under another group (Food, Beverage & Tobacco). Corrected
+   2026-12-08 after the re-review of the final fix wave.
 7. Should the warehouse reproduce production's company-name fallbacks (filed name, short name)? They would reach most of the 15,076
    positions where production holds a label the exact key misses; a rule for choosing between differing filed forms comes first.
 8. Apollo: 51 issuer moves at 2025-03-31 in the freshness listing; no cause established.

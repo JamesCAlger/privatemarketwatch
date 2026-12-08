@@ -1786,4 +1786,4 @@ ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (the same counts as the I9 build); `
   the seed (Ares 3 texts, 953 positions; BCRED 2, 199; Apollo 2, 144; HPS 3, 97). "Paper & Forest Products" (BCRED 37, Apollo 22) is
   not in the seed and is not tagged. No mapping rule was added. Regenerating the sheet also changed the `rule_ids` column on 278
   rows: the committed sheet (task I5b) carried rule ids that differ from the ones the current build loads; no rule, wrapper or loader
-  file changed since that commit, so the sheet's ids were stale from then. Cause not established.
+  file changed since that commit, so the sheet's ids were stale from then. Cause (found by the re-review of this fix wave, 2026-12-08): the rule id hashes every rule column, the evidence text included; task I5b changed that evidence text and regenerated the wrappers, but its sheet was exported from a database loaded before the new wrappers. Nothing reads the sheet's ids. Also noted by that re-review: the tag's key drops the letters "and", so HPS "Construction and Materials" (an ICB name) matches GICS "Construction Materials", which is narrower; the tag overstates that one row.
