@@ -138,3 +138,18 @@ cheaper (2026-11-26). Jev was never tested as a yes/no check, the role where its
 - Where a fund states no total, only a hand-read sample tests its statuses.
 - `accruing` is an inference from the absence of a non-accrual footnote.
 - All clear is not all correct: a filer who marks the wrong position is read faithfully.
+
+## After the pilot (2026-12-09)
+
+Account: `baseline_text_footnote_model_pilot_2026-12-09.md`. Owner in the session: the seven disagreements ruled
+(`fm_pilot_rulings.csv`); 61 unanimous answers read, none changed; non-qualifying is "somewhat useless for analysis" but stays as
+a status (a large share of footnotes; it is the extensibility test of F6, low priority otherwise).
+
+Changes to this plan that follow, for the owner to confirm:
+- The classification asks two things of a footnote: the status (Q1, per status) and what the footnote applies to (Q2: marked
+  investments, whole schedule with exceptions, a table, an explanation, the fund itself). The status list's "scope" attribute
+  becomes a property of the FOOTNOTE, read by Q2, not of the status.
+- Layer 3 applies a status by scope: to the marked positions; to every position of the schedule or class except the named ones;
+  from the table's rows. The second and third need their own tasks after F3 (not planned in detail yet).
+- Candidate sixth status: non-income-producing.
+- Full test: about 200 items, Q1 and Q2, the drafts in the baseline. Calls and caps are shown to the owner first.

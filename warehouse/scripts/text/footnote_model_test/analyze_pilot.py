@@ -31,6 +31,27 @@ band = lambda p: "0-0.1" if p <= 0.1 else "0.9-1" if p >= 0.9 else "between"
 ps = [float(r[c]) for r in rows for c in ("jev_fwd_p_yes", "jev_rev_p_yes") if r[c] != ""]
 print("Jev p(yes) bands:", {b: sum(band(p) == b for p in ps) for b in ("0-0.1", "between", "0.9-1")})
 
+if len(sys.argv) > 3:
+    # scores against a key: the owner's ruling where one exists (docs/fm_pilot_rulings.csv), else the unanimous answer.
+    # A unanimous answer is only assumed right; the owner read 61 of them on 2026-12-09 and changed none.
+    with open(sys.argv[3], encoding="utf-8", newline="") as f:
+        ruled = {r["request_id"]: r["owner_answer"] for r in csv.DictReader(f)}
+    missing = [r["request_id"] for r in rows if r["distinct_answers"] != "1" and r["request_id"] not in ruled]
+    print("key: %d rulings, %d not unanimous and not ruled" % (len(ruled), len(missing)))
+    for a in ARMS:
+        right = wrong = abstain = 0
+        for r in rows:
+            k = ruled.get(r["request_id"], r["claude_sonnet_fwd"] if r["distinct_answers"] == "1" else None)
+            if k is None:
+                continue
+            if r[a] == k:
+                right += 1
+            elif r[a] in ("cannot_tell", "unparsed", ""):
+                abstain += 1
+            else:
+                wrong += 1
+        print("  %-18s right %d wrong %d abstained %d" % (a, right, wrong, abstain))
+
 flagged = [r for r in rows if r["distinct_answers"] != "1" or r["jevcheck"] in ("incorrect", "cannot_tell")]
 unanimous = [r for r in rows if r not in flagged]
 random.Random(20261209).shuffle(unanimous)
