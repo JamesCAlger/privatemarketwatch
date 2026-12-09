@@ -655,7 +655,9 @@ def _block_layout(cik, key, entry, e):
 #                     Two industry_member rules of one fund and member may not be in force at the same time.
 _INDUSTRY_HEADING_KEYS = {"level", "not_industry", "note"}
 _NOT_INDUSTRY_ENTRY_KEYS = {"key", "kind", "text_printed"}
-_NOT_INDUSTRY_KINDS = ("cash", "commitments", "joint_venture", "section", "structured_finance")
+# vehicle_or_financing (owner ruling 2026-12-09): a text the filer prints at the industry level that names a fund, vehicle or
+# financing form, not the industry of a company ("Investment Funds and Vehicles", "Asset Backed Securities")
+_NOT_INDUSTRY_KINDS = ("cash", "commitments", "joint_venture", "section", "structured_finance", "vehicle_or_financing")
 _INDUSTRY_MEMBER_KEYS = {"member", "industry_key", "industry_printed", "note"}
 _MEMBER_QNAME = re.compile(r"[A-Za-z][A-Za-z0-9-]*:[A-Za-z_][A-Za-z0-9_.-]*")
 
@@ -749,7 +751,12 @@ _INDUSTRY_GICS_KEYS = {"industry_key", "industry_printed", "gics_sector", "gics_
                        "draft_source", "note"}
 _GICS_DRAFT_SOURCES = ("label_cache_alias", "label_cache_exact", "label_cache_fuzzy", "label_cache_llm",
                        "label_cache_alias_casefold", "label_cache_exact_casefold", "label_cache_fuzzy_casefold",
-                       "label_cache_llm_casefold")
+                       "label_cache_llm_casefold",
+                       # the text is itself a GICS name of the seed; sector and group are that name's own (owner 2026-12-09)
+                       "gics_name",
+                       # proposed by an agent from its own knowledge of GICS and accepted by the owner in a live session (the
+                       # note says when); not from the cache and not checked by anything but the GICS-list test
+                       "owner_accepted")
 
 
 def _industry_gics(cik, key, entry, e):

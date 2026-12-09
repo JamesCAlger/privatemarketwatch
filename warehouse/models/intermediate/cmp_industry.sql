@@ -182,7 +182,7 @@ with base as (
             when p.industry is null then 'no_text'
             when {{ page_heading_key('p.industry') }} = {{ page_heading_key('p.gics_sub_industry') }} and ph.sub_industry is not null
               then 'gics_name'
-            when g.gics_status = 'mapped' and g.draft_source not like '%\_casefold' escape '\'
+            when g.gics_status = 'mapped' and g.draft_source not like '%\_casefold' escape '\' and g.draft_source not in ('gics_name', 'owner_accepted')
                  and {{ page_heading_key('b.industry_filled') }} = {{ page_heading_key('p.industry') }}
                  and ((g.text_gics_sub_industry is not null and g.text_gics_sub_industry = p.gics_sub_industry)
                       or (g.text_gics_sub_industry is null and g.text_gics_sector = p.gics_sector

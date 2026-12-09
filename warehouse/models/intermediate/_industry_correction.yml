@@ -28,7 +28,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['no_op|reproduced_by_read', 'no_op|held_for_owner', 'no_op|already_absent', 'rejected|target_not_position',
+                values: ['no_op|reproduced_by_read', 'no_op|held_for_owner', 'no_op|value_not_an_industry', 'no_op|already_absent', 'rejected|target_not_position',
                          'no_op|target_not_published']
       - name: value_vs_heading
         data_tests:
@@ -56,7 +56,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [reproduced, held, absent, applied]
+                values: [reproduced, held, not_an_industry, absent, applied]
       - name: differs_from_read
         data_tests: [not_null]
 
@@ -65,8 +65,10 @@ unit_tests:
     description: >
       Text slice I task I6. Filing A, fund 1. i1 'Software' under the printed industry Software (no_op reproduced_by_read). i2 'Health Care
       Services' under Healthcare (no_op held_for_owner; value_before the read's Healthcare). i3 'Structured Finance' under 'Structured Finance
-      Investments', a not_industry heading (held; the read has no industry_text; value_vs_heading differs). i4 'Structured Finance' under the
-      not_industry heading 'Structured Finance' (held: the read has no industry, though value_vs_heading is equal). i7 a target that is not a
+      Investments', a not_industry heading, where the fund's rules list 'Structured Finance' as not an industry (no_op value_not_an_industry,
+      owner rulings 2026-12-09; the read has no industry_text; value_vs_heading differs). i4 'Structured Finance' under the
+      not_industry heading 'Structured Finance' (value_not_an_industry too; value_vs_heading equal). FALSE POSITIVE: i15 'Software' under
+      the not_industry heading 'Structured Finance' gives a real industry, so it is still held. i7 a target that is not a
       position after corrections (rejected target_not_position). i8 a position that is not published (no_op target_not_published). i9 a
       withdrawal where the read has no industry (no_op already_absent); i10 a withdrawal of a printed industry (held). i13 'Software' where no
       heading is printed at the level (held, value_vs_heading no_heading). FALSE POSITIVES: i5 'software (Continued)' and i6 'SOFTWARE'
@@ -97,14 +99,15 @@ unit_tests:
             ('i11', 'p1', 'extracted_industry', 'industry', false, 'Energy', 'industry', 'rejected'),
             ('i12', 'p1', 'asset_category', 'asset_category', false, 'Software', 'class', null),
             ('i13', 'p13', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
-            ('i14', 'p14', 'extracted_industry', 'industry', false, 'Health Care', 'industry', null)
+            ('i14', 'p14', 'extracted_industry', 'industry', false, 'Health Care', 'industry', null),
+            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null)
           ) t(id, ctx, f, fr, w, val, step, so)
       - input: ref('int_row_corrected')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
           from (values ('p1', true), ('p2', true), ('p3', true), ('p4', true), ('p5', true), ('p6', true), ('p8', false), ('p9', true),
-                       ('p10', true), ('p13', true), ('p14', true)) t(ctx, pub)
+                       ('p10', true), ('p13', true), ('p14', true), ('p15', true)) t(ctx, pub)
       - input: ref('int_industry_heading_match')
         format: sql
         rows: |
@@ -117,7 +120,8 @@ unit_tests:
             ('p4', 'not_industry', 'structured_finance', 'Structured Finance'),
             ('p5', 'industry', null, 'Software'), ('p6', 'industry', null, 'Software'), ('p8', 'industry', null, 'Software'),
             ('p9', 'no_heading_at_level', null, null), ('p10', 'industry', null, 'Software'),
-            ('p13', 'no_heading_at_level', null, null), ('p14', 'industry', null, 'Healthcare')
+            ('p13', 'no_heading_at_level', null, null), ('p14', 'industry', null, 'Healthcare'),
+            ('p15', 'not_industry', 'structured_finance', 'Structured Finance')
           ) t(ctx, rd, nk, txt)
       - input: ref('int_industry_corrected_page')
         format: sql
@@ -134,13 +138,13 @@ unit_tests:
       - input: ref('int_industry_heading_not_industry')
         format: sql
         rows: |
-          select 'r1' as rule_id, 'structuredfinance' as heading_key, 'structured_finance' as kind
+          select 'r1' as rule_id, '1' as cik, 'structuredfinance' as heading_key, 'structured_finance' as kind
     expect:
       rows:
         - {correction_id: i1, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: Software, value_vs_heading: equal, heading_reading: industry}
         - {correction_id: i2, outcome_key: "no_op|held_for_owner", value_before: Healthcare, value_after: Health Care Services, value_vs_heading: differs, heading_reading: industry}
-        - {correction_id: i3, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Structured Finance, value_vs_heading: differs, heading_reading: not_industry}
-        - {correction_id: i4, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Structured Finance, value_vs_heading: equal, heading_reading: not_industry}
+        - {correction_id: i3, outcome_key: "no_op|value_not_an_industry", value_before: null, value_after: Structured Finance, value_vs_heading: differs, heading_reading: not_industry}
+        - {correction_id: i4, outcome_key: "no_op|value_not_an_industry", value_before: null, value_after: Structured Finance, value_vs_heading: equal, heading_reading: not_industry}
         - {correction_id: i5, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: software (Continued), value_vs_heading: equal, heading_reading: industry}
         - {correction_id: i6, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: SOFTWARE, value_vs_heading: equal, heading_reading: industry}
         - {correction_id: i7, outcome_key: "rejected|target_not_position", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: null}
@@ -149,6 +153,7 @@ unit_tests:
         - {correction_id: i10, outcome_key: "no_op|held_for_owner", value_before: Software, value_after: null, value_vs_heading: null, heading_reading: industry}
         - {correction_id: i13, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: no_heading_at_level}
         - {correction_id: i14, outcome_key: "no_op|reproduced_by_read", value_before: Healthcare, value_after: Health Care, value_vs_heading: equal, heading_reading: industry}
+        - {correction_id: i15, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: differs, heading_reading: not_industry}
 
   - name: int_industry_corrected_cases
     description: >

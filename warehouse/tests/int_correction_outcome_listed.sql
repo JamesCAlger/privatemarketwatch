@@ -26,7 +26,9 @@ with listed as (
         ('applied', 'rollup_undecided'), ('applied', 'read_has_no_value'), ('applied', 'class_basis_label_only'),
         ('applied', 'class_basis_unsure_rule'), ('no_op', 'target_not_published'),
         -- text slice I task I6: an industry correction the printed industry does not reproduce, held for the owner (owner answer 5)
-        ('no_op', 'held_for_owner')
+        ('no_op', 'held_for_owner'),
+        -- owner rulings 2026-12-09: an industry correction whose value is a text the fund's rules list as not an industry
+        ('no_op', 'value_not_an_industry')
     ) t(outcome, reason)
 )
 

@@ -169,3 +169,10 @@ confirmed by the owner.
 Task I9 added to the CI fixture: a not-industry entry (fund 1 cash heading), a "(continued)" repeat of an industry heading, and a
 tied "Total Software" block in fund 3 that names another industry than the level-0 headings its positions read (a held row per
 position and one finding, compared across two builds). The fixture's row coverage finding for fund 3 is gone as a result.
+
+## Owner rulings (2026-12-09)
+
+Made in the live session after the build; account in `HANDOFF.md`, "Slice I owner rulings, 2026-12-09". In short: structured finance
+stays blank (ruling 1); a text that is a GICS name maps to that name (`gics_name`, 9 rows); seven fund, vehicle and financing texts are
+not industries (`vehicle_or_financing`); all 58 member rules accepted; 17 sector mappings accepted from the agent's proposal
+(`owner_accepted`); the 227 HPS and 24 Apollo corrections typing a not-industry text are `no_op value_not_an_industry`, none held.

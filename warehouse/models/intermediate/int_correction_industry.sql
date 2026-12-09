@@ -25,6 +25,12 @@
 --   no_op     already_absent        a withdrawal where the read has no industry_text
 --   no_op     reproduced_by_read    the correction's key equals the key of the read's industry_text. Consistency between the page and a typed
 --                                   correction, not evidence that the correction is right. Nothing is retired: production still applies it.
+--   no_op     value_not_an_industry the position sits under a heading the fund's industry_heading rule reads as not an industry, and the
+--                                   correction's key is the key of a text the fund's rules list as not an industry (any rule of the fund,
+--                                   any date: "Structured Finance" typed under "Structured Finance Investments"). Owner rulings 2026-12-09:
+--                                   structured finance, and fund, vehicle or financing texts, are not industries; such a position has no
+--                                   industry unless the underlying company's is known. Applied to nothing; not held: the owner has ruled.
+--                                   A correction that gives a real industry to a position under such a heading is still held.
 --   no_op     held_for_owner        any other: the correction differs from the printed industry, or the read has none (the heading is a
 --                                   not_industry entry, or no heading is printed), or it withdraws a printed industry. Owner answer 5
 --                                   (2026-12-02): listed with both values (docs/i6_industry_corrections.csv) and applied to nothing until
@@ -69,6 +75,10 @@ with target as (
         , {{ page_heading_key('t.value_typed') }} as value_key
         , case when p.industry_text is not null then {{ page_heading_key('p.industry_text') }} end as industry_key
         , case when p.heading_text_printed is not null then {{ page_heading_key('p.heading_text_printed') }} end as printed_heading_key
+        , exists (
+            select 1 from {{ ref('int_industry_heading_not_industry') }} n
+            where n.cik = t.cik and n.heading_key = {{ page_heading_key('t.value_typed') }}
+          ) as value_names_not_industry
     from target t
     left join {{ ref('int_row_corrected') }} r on r.accession = t.accession and r.context_id = t.context_id
     left join printed p on p.accession = t.accession and p.context_id = t.context_id
@@ -104,6 +114,7 @@ select
         when not is_published then 'no_op|target_not_published'
         when is_withdrawal and industry_text is null then 'no_op|already_absent'
         when not is_withdrawal and value_key = industry_key then 'no_op|reproduced_by_read'
+        when not is_withdrawal and heading_reading = 'not_industry' and value_names_not_industry then 'no_op|value_not_an_industry'
         else 'no_op|held_for_owner'
       end as outcome_key
 from joined

@@ -59,6 +59,7 @@ with rd as (
             when split_part(c.outcome_key, '|', 1) = 'applied' then 'applied'
             when c.outcome_key = 'no_op|reproduced_by_read' then 'reproduced'
             when c.outcome_key = 'no_op|held_for_owner' then 'held'
+            when c.outcome_key = 'no_op|value_not_an_industry' then 'not_an_industry'
             when c.outcome_key = 'no_op|already_absent' then 'absent'
           end as correction_outcome
     from rd r

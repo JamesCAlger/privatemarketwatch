@@ -29,14 +29,15 @@ models:
         description: Null where the text names no sub-industry.
       - name: draft_source
         description: label_cache_<source> (production's gics_label_cache.csv held the exact text; the cache row's source), with
-          _casefold appended where it held the text only case-folded.
+          _casefold appended where it held the text only case-folded. gics_name (owner ruling 2026-12-09) where the text is
+          itself a GICS name of the seed at any level and the row is that name's own sector and group, the cache not read.
         data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['label_cache_alias', 'label_cache_exact', 'label_cache_fuzzy', 'label_cache_llm',
                          'label_cache_alias_casefold', 'label_cache_exact_casefold', 'label_cache_fuzzy_casefold',
-                         'label_cache_llm_casefold']
+                         'label_cache_llm_casefold', 'gics_name', 'owner_accepted']
       - name: valid_from
         data_tests: [not_null]
       - name: valid_to

@@ -813,13 +813,16 @@ ONE generator, `scripts/text/industry_rules_to_wrappers.py` (`--check` writes no
 `warehouse/.gitattributes`).
 - `industry_heading` (file `scripts/text/industry_rules.json`): per fund and dates, the heading level that carries the industry and
   the texts at that level that are not industries, each with its kind (cash, commitments, joint_venture, section,
-  structured_finance). Any other heading at the level is read as printed; no text is guessed.
+  structured_finance, vehicle_or_financing: owner ruling 2026-12-09, a fund, vehicle or financing text such as "Investment Funds and
+  Vehicles" or "Asset Backed Securities" gives no industry; the issuer fill may still give the company's). Any other heading at the level is read as printed; no text is guessed.
 - `industry_member` (same file): a tagged industry member and the printed industry it names, written only where the member does not
   name the heading by string.
 - `industry_gics` (file `scripts/text/industry_gics_rules.json`): per fund and text key, GICS sector, industry group and, only where
   the text names one, sub-industry, with `draft_source`. Drafted by `scripts/text/i5_draft_gics_rules.py` from production's label
   cache through a gate (names in the seed `gics_hierarchy`, parents consistent, a GICS name the text names not contradicted);
-  `_casefold` marks a case-folded cache match. `scripts/text/i5_redraft_check.py` checks that the stored rows would be drafted
+  `_casefold` marks a case-folded cache match. Since 2026-12-09 two more sources: `gics_name` (the text is itself a GICS name of
+  the seed at any level: the row is that name's own sector and group, the cache not read; 9 rows) and `owner_accepted` (proposed by an
+  agent from its own knowledge, accepted by the owner in a live session; 17 rows; untested). `scripts/text/i5_redraft_check.py` checks that the stored rows would be drafted
   again unchanged.
 
 **How to add or change a rule** (from `warehouse/`, no dbt running):

@@ -288,12 +288,16 @@ vars:
   #   production step). Ares 0. BCRED 71: cash 30, joint ventures 31, structured finance 10. Blue Owl 48: joint ventures 27,
   #   commitments 21. Apollo 20: cash and money market rows after the last industry block. HPS 281: structured finance 270,
   #   joint ventures 11. In every case the issuer sits under no printed industry in any filing of the fund.
+  # Owner ruling 2026-12-09 (fund, vehicle and financing texts are not industries, kind vehicle_or_financing; no industry unless the
+  #   underlying company's is known): no industry_text for Ares +228 (Investment Funds and Vehicles), Blue Owl +111, Apollo +24, HPS +30;
+  #   no industry_filled for Ares +228, Blue Owl +118 (111, and 7 commitment rows whose issuer sits only under such a text), Apollo +10
+  #   (14 of the 24 take the issuer's industry from another filing), HPS +30.
   industry_text_missing_max:
-    '0001287750': 10
+    '0001287750': 238
     '0001803498': 194
-    '0001812554': 2298
-    '0001837532': 20
-    '0001838126': 281
+    '0001812554': 2409
+    '0001837532': 44
+    '0001838126': 311
   # Text slice I task I4 (2026-12-07): freshness (int_industry_freshness). A before industry A became the after industry B by a
   # fund rename when, in one pair of consecutive quarters, at least industry_rename_min_issuers issuers AND at least
   # industry_rename_min_share of the issuers that carried A (compared in both quarters) moved from A to B. Below either bar each
@@ -309,12 +313,14 @@ vars:
   # production's label cache (scripts/text/i5_draft_gics_rules.py); a text the cache does not hold, holds as 'Other', or holds
   # with a GICS name the text's own words contradict, has no rule and stays unmapped for the owner (docs/i5_industry_gics.csv,
   # owner_question unmapped). Ares 2,538 (6 texts), BCRED 244 (4), Blue Owl 168 (2), Apollo 180 (5), HPS 1,060 (12).
+  # Owner rulings 2026-12-09: every industry text of the five funds maps now (GICS name rule 9 texts, 17 owner-accepted rows; the
+  # vehicle and financing texts are no longer industries). Was Ares 2,538, BCRED 244, Blue Owl 168, Apollo 180, HPS 1,060.
   industry_gics_unmapped_max:
-    '0001287750': 2538
-    '0001803498': 244
-    '0001812554': 168
-    '0001837532': 180
-    '0001838126': 1060
+    '0001287750': 0
+    '0001803498': 0
+    '0001812554': 0
+    '0001837532': 0
+    '0001838126': 0
   # Text slice I task I5b (2026-12-07; error above, tests/company_gics_no_cache_entry_fund_ceiling.sql): published positions (all
   # quarters) whose issuer key (macro company_name_key) production's company cache does not hold, keyed by cik; a fund with no key
   # has ceiling 0. Measured with scripts/text/q_i5b_3_status_counts.sql. A measurement of the join, not a count of new
@@ -339,13 +345,14 @@ vars:
     '0001287750': 21
     '0001803498': 48
     '0001812554': 15
-    '0001837532': 127
+    '0001837532': 122
     '0001838126': 289
   industry_filled_missing_max:
+    '0001287750': 228
     '0001803498': 71
-    '0001812554': 48
-    '0001837532': 20
-    '0001838126': 281
+    '0001812554': 166
+    '0001837532': 30
+    '0001838126': 311
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
   # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate
@@ -730,41 +737,44 @@ vars:
   # exact draft maps to Utilities, production holds Materials). The 56 company_sector rows left have a case-folded draft (not a label
   # signal), an unmapped text, or that disagreeing draft. company_sector production_company_path Blue Owl 42 -> 10, HPS 1,406 -> 0; the
   # rest is production_company_value_not_reproduced (Blue Owl 32, HPS 1,406).
+  # Owner rulings 2026-12-09 (GICS name rule 9 texts, 17 owner-accepted mappings, vehicle and financing texts not industries, 251 corrections
+  # value_not_an_industry): 34 numbers rose, all under an explained cause (non_industry_section, correction, production_no_sector,
+  # production_company_path, rule_names_no_sub_industry: texts mapped now are compared now); this_layer_unmapped fell; not_yet_explained 114, unchanged.
   cmp_industry_max:
     '0001287750':
-      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 10, this_layer_unmapped: 0}
-      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 118, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 1331}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 118, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 1331}
-      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 16108, this_layer_no_heading: 10, this_layer_unmapped: 1331}
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 10, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 214, not_yet_explained: 0, production_company_path: 68, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 1136, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 214, not_yet_explained: 0, production_company_path: 68, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 1136, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 17225, this_layer_no_heading: 10, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 16118, production_no_industry: 0, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001803498':
       industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 98, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
       industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 98, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 82, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 242}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 26, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 82, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 242}
-      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 11523, this_layer_no_heading: 0, this_layer_unmapped: 242}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 84, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 26, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 84, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 11765, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 22, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 8584, production_no_industry: 0, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001812554':
-      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 17, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1935, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 796, not_yet_explained: 0, production_company_path: 155, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 134}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 963, not_yet_explained: 0, production_company_path: 200, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 134}
-      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1707, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 6724, this_layer_no_heading: 0, this_layer_unmapped: 134}
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 118, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 2031, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 897, not_yet_explained: 0, production_company_path: 155, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1069, not_yet_explained: 0, production_company_path: 200, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1808, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 6757, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 12, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 1, production_company_path: 10, production_company_value_not_reproduced: 32, production_label_path: 3429, production_no_industry: 0, production_no_row: 808, production_no_sector: 3, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001837532':
-      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 10, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 163}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 10, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 163}
-      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 5634, this_layer_no_heading: 0, this_layer_unmapped: 163}
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 9, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 5783, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 4894, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001838126':
-      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 45, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 45, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 128, not_yet_explained: 29, production_company_path: 410, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 206, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 992}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 128, not_yet_explained: 29, production_company_path: 675, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 206, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 992}
-      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 128, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 6336, this_layer_no_heading: 0, this_layer_unmapped: 992}
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 75, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 75, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 29, production_company_path: 633, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 274, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 29, production_company_path: 1000, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 274, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 7298, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 1663, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 55, production_company_path: 0, production_company_value_not_reproduced: 1406, production_label_path: 1689, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
   baseline_max:
     one_sector_per_borrower: 132
@@ -1395,7 +1405,9 @@ vars:
     "applied|class_basis_unsure_rule": 0
     "no_op|target_not_published": 6
     # text slice I task I6 (2026-12-07): industry corrections held for the owner (owner answer 5; listed, applied to nothing)
-    "no_op|held_for_owner": 227
+    "no_op|held_for_owner": 0
+    # owner rulings 2026-12-09: industry corrections whose value is a text the fund's rules list as not an industry (HPS 227, Apollo 24)
+    "no_op|value_not_an_industry": 251
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -1404,7 +1416,7 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 873
+    "no_op|reproduced_by_read": 849
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
@@ -1536,11 +1548,13 @@ vars:
   # Text slice I task I6 (2026-12-07): the outcomes of the 328 industry corrections (extracted_industry) by store, fund and outcome|reason
   # (tests/baseline_int_correction_industry_outcomes.sql; query scripts/text/q_i6_1_outcomes.sql, baseline section 14). A combination with
   # no entry has ceiling 0. held_for_owner: owner answer 5, listed in docs/i6_industry_corrections.csv and applied to nothing.
+  # Owner rulings 2026-12-09 (structured finance, and fund, vehicle or financing texts, are not industries): the 227 HPS corrections and 24 of
+  # the Apollo ones (Asset Backed Securities 10, Special Purpose Entity 9, Financing 5) are no_op value_not_an_industry; nothing is held.
   industry_correction_outcome_max:
     row_corrections:
-      '0001837532': {"no_op|reproduced_by_read": 101}
+      '0001837532': {"no_op|reproduced_by_read": 77, "no_op|value_not_an_industry": 24}
     row_corrections_by_context:
-      '0001838126': {"no_op|held_for_owner": 227}
+      '0001838126': {"no_op|value_not_an_industry": 227}
   label_relabels_applied: 202
   label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67

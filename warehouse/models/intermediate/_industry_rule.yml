@@ -51,7 +51,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['cash', 'commitments', 'joint_venture', 'section', 'structured_finance']
+                values: ['cash', 'commitments', 'joint_venture', 'section', 'structured_finance', 'vehicle_or_financing']
       - name: text_printed
         description: One verbatim spelling of the text.
         data_tests: [not_null]

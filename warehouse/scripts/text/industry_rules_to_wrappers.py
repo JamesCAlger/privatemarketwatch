@@ -51,9 +51,16 @@ EVIDENCE = {
     "industry_gics": ("Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by "
                       "scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, "
                       "the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the "
-                      "GICS list (seed gics_hierarchy); no mapping was written by hand. Untested: agreement with production's "
+                      "GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list "
+                      "alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's "
                       "label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."),
 }
+
+
+EVIDENCE_OWNER_GICS = ("Text slice I sector mapping (warehouse/scripts/text/industry_gics_rules.json), draft_source owner_accepted: "
+                       "proposed by an agent from its own knowledge of GICS (and of ICB for HPS's list to 2025-09-30), not from "
+                       "production's label cache, and accepted by the owner in a live session (the rule's note gives the date). "
+                       "Untested: only that the sector and industry group exist in the GICS list is checked.")
 
 
 def canonical(value):
@@ -95,7 +102,7 @@ def entry(r):
         out["valid_from"] = r["valid_from"]
     if r["valid_to"]:
         out["valid_to"] = r["valid_to"]
-    out["evidence"] = EVIDENCE[r["kind"]]
+    out["evidence"] = EVIDENCE_OWNER_GICS if r["parameter"].get("draft_source") == "owner_accepted" else EVIDENCE[r["kind"]]
     return out
 
 

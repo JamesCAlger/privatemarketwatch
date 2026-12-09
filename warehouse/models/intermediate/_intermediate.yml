@@ -1133,6 +1133,7 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|label_text_over_page", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_label_text_over_page}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|value_is_only_a_mark", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_value_is_only_a_mark}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|held_for_owner", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_held_for_owner}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|value_not_an_industry", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_value_not_an_industry}
 
   # Slice 5 Task 4: corrections on rates, and the adjacent rate-only context rule.
   - name: int_rate_adjacent

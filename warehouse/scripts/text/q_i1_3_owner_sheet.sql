@@ -59,7 +59,7 @@ select g.cik
         when g.rule_decision = 'industry'
          and regexp_matches(lower(g.industry_level_text), 'asset backed|asset based|special purpose|fund finance|investment fund|^financing$')
             then 'vehicle_or_financing_text'
-        when g.rule_decision in ('cash', 'commitments', 'joint_venture', 'section', 'structured_finance')
+        when g.rule_decision in ('cash', 'commitments', 'joint_venture', 'section', 'structured_finance', 'vehicle_or_financing')
          and (contains(lower(g.industry_level_text), lower(t.ind)) or contains(lower(t.ind), lower(g.industry_level_text)))
             then 'production_reads_section_as_industry'
         else ''

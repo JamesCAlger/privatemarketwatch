@@ -2321,3 +2321,54 @@ Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,
 ### Next
 
 Slice F (footnotes), then slice 6.
+
+## Slice I owner rulings, 2026-12-09 - READ AFTER "State after text slice I"
+
+Branch `warehouse-slice-i`, on top of a merge of `warehouse-row-coverage` 6c772b1a (PR 34; a merge, not a rebase: the worktree's
+line-ending-only change on `data/overrides/bdc_xbrl_wrappers/0001287750.json` blocks a rebase and was left alone). Not pushed.
+Final build `Done. PASS=2104 WARN=147 ERROR=0 SKIP=0 TOTAL=2251` (log `logs/slice_i_owner_rulings_1209_build3.log`);
+`warehouse/pytests` 698 passed; the three rule generators' `--check` clean; `i5_redraft_check.py`: 53 identical, 218 same mapping by
+the GICS name rule, 17 owner-accepted, 0 differ. NOT run: the CI fixture build (`ci/`), production's test suite.
+
+Owner rulings in the live session of 2026-12-09, and what was built for each:
+
+1. **Structured finance is not an industry; leave blank.** No rule change (already `not_industry`). The 227 HPS corrections that
+   type "Structured Finance" get the new outcome `no_op|value_not_an_industry` (int_correction_industry: the position sits under a
+   not_industry heading and the typed value is a text the fund's rules list as not an industry). `held_for_owner` is 0.
+2. **A text that is itself a GICS name maps to that name** (new `draft_source` `gics_name`, function `named_gics` in
+   `i5_draft_gics_rules.py`, tried before the cache; not for a sector name, which sits over several groups). 9 rows. HPS "Construction
+   and Materials" is NOT one (an ICB name; the sheet tag `text_is_a_gics_name_unmapped` had counted it by a looser key).
+3. **Fund, vehicle and financing texts are blank unless the underlying company's industry is known.** New not_industry kind
+   `vehicle_or_financing` on seven texts: Ares "Investment Funds and Vehicles"; Blue Owl "Asset based lending and fund finance" and
+   "Investment funds & vehicles"; Apollo "Asset Backed Securities", "Special Purpose Entity", "Financing"; HPS "Asset Based Lending and
+   Fund Finance". Their four `industry_gics` rules were deleted. The issuer fill still runs: 14 of Apollo's 24 rows take the issuer's
+   industry from another filing. Side effect: 7 Blue Owl commitment rows lose their fill (their issuer sits only under such a text).
+   24 Apollo corrections typing these texts are `value_not_an_industry` too (reproduced 101 -> 77). Not asked again: "Asset based
+   lending and fund finance" borrowers are finance companies, so Financials was arguable; the owner was told and did not change the ruling.
+4. **All 58 member rules accepted** (the 29 with a string-test question were shown as 20 questions; `docs/i3_industry_members.csv`).
+   Recorded here only: no rule or evidence text was changed. Blue Owl `AutomotiveSector` sits on two headings ("Automotive" by its own
+   word, "Automotive services" by the rule); the owner accepted it knowing that.
+5. **17 sector mappings accepted** (new `draft_source` `owner_accepted`; proposed by the agent from its own knowledge of GICS and ICB,
+   NOT from the cache; evidence text says so). Two were flagged low confidence and accepted as proposed: Ares "Consumer Distribution
+   and Retail" -> Consumer Discretionary (the heading merges a discretionary and a staples heading) and HPS "General Industrials" ->
+   Industrials (an ICB mixed bucket). HPS "Gas, Water and Multi-utilities" -> Utilities disagrees with production (Energy).
+
+Counts after the rulings (`q_i9_1_summary.sql`): every filled industry text maps (unmapped 4,190 rows -> 0).
+
+| Fund | Published | Printed | Filled | Empty | Checked | Text sector |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 20,963 | 20,973 | 228 | 20,794 | 20,973 |
+| BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 | 15,459 |
+| Blue Owl | 10,527 | 8,118 | 10,361 | 166 | 8,112 | 10,361 |
+| Apollo | 8,084 | 8,040 | 8,054 | 30 | 4,356 | 8,054 |
+| HPS | 8,442 | 8,131 | 8,131 | 311 | 8,131 | 8,131 |
+
+Ceilings moved to the measured counts, each with its reason in `dbt_project.yml`: industry_text_missing_max, industry_filled_missing_max,
+industry_gics_unmapped_max (all 0), industry_freshness_moved_max (Apollo 127 -> 122), correction_outcome_max and
+industry_correction_outcome_max, cmp_industry_max (34 numbers rose, all under an explained cause; not_yet_explained 114, unchanged).
+
+Still open for the owner (from the list above, renumbered): 5 (3,772 positions on a case-folded llm or fuzzy cache row), 6 (the GICS seed
+is incomplete: "Paper & Forest Products", a GICS industry, is missing from `data/reference/gics_hierarchy.json`; not compared with a
+current list), 7 to 13 unchanged, the controller rulings (not confirmed), and: no accuracy figure exists for the industry read or the
+sector mapping; a hand-read sample (about 200 rows by fund) was recommended before anything of this slice is published. Agreement
+with production is consistency, not correctness, and 17 mappings now rest on an agent's proposal the owner accepted without a source.

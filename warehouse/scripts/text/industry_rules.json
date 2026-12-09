@@ -4,8 +4,14 @@
     "kind": "industry_heading",
     "parameter": {
       "level": 0,
-      "not_industry": [],
-      "note": "Level 0 is the industry in every quarter (q_i0_10: 100.0 pct equal to production). No non-industry text at the level (q_i1_1)."
+      "not_industry": [
+        {
+          "key": "investmentfundsandvehicles",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Investment Funds and Vehicles"
+        }
+      ],
+      "note": "Level 0 is the industry in every quarter (q_i0_10: 100.0 pct equal to production). Owner ruling 2026-12-09: Investment Funds and Vehicles is not an industry (no industry unless the underlying company's is known)."
     },
     "valid_from": "2022-09-30",
     "valid_to": ""
@@ -280,6 +286,16 @@
       "level": 0,
       "not_industry": [
         {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset based lending and fund finance"
+        },
+        {
+          "key": "investmentfunds&vehicles",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Investment funds & vehicles"
+        },
+        {
           "key": "jointventures",
           "kind": "joint_venture",
           "text_printed": "Joint ventures"
@@ -296,6 +312,11 @@
     "parameter": {
       "level": 0,
       "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset based lending and fund finance"
+        },
         {
           "key": "controlled/affiliated-debtcommitments",
           "kind": "commitments",
@@ -470,7 +491,23 @@
     "kind": "industry_heading",
     "parameter": {
       "level": 1,
-      "not_industry": [],
+      "not_industry": [
+        {
+          "key": "assetbackedsecurities",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Backed Securities"
+        },
+        {
+          "key": "financing",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Financing"
+        },
+        {
+          "key": "specialpurposeentity",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Special Purpose Entity"
+        }
+      ],
       "note": "Level 1 is the industry in every quarter (q_i0_10: 100.0 pct equal to production); level 0 is the company group (brand) and gives no industry. No non-industry text at level 1 (q_i1_1)."
     },
     "valid_from": "2023-03-31",
@@ -482,6 +519,11 @@
     "parameter": {
       "level": 0,
       "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Based Lending and Fund Finance"
+        },
         {
           "key": "investmentsinjointventures",
           "kind": "joint_venture",
@@ -509,6 +551,11 @@
     "parameter": {
       "level": 0,
       "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Based Lending and Fund Finance"
+        },
         {
           "key": "investmentsinjointventures",
           "kind": "joint_venture",

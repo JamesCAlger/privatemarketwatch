@@ -139,7 +139,10 @@ def test_the_drafted_rule_file_and_the_wrappers_agree():
     for path in sorted((WAREHOUSE / "wrappers").glob("[0-9]*.json")):
         for e in json.loads(path.read_text(encoding="utf-8")).get("reading_rules", []):
             if e.get("target") == "industry_gics":
-                assert "Drafted by scripts/text/i5_draft_gics_rules.py" in e["evidence"]
+                # an owner-accepted row says so in its evidence; every other row was drafted by the script
+                owner = e["parameter"]["draft_source"] == "owner_accepted"
+                assert ("accepted by the owner" if owner else "Drafted by scripts/text/i5_draft_gics_rules.py") in e["evidence"]
+                assert owner == ("Drafted by" not in e["evidence"])
                 from_wrappers.append((path.stem, json.dumps(e["parameter"], sort_keys=True), e.get("valid_from", ""),
                                       e.get("valid_to", "")))
     assert from_file == sorted(from_wrappers)
@@ -154,7 +157,18 @@ def test_every_drafted_row_passes_the_gate_again():
     cache = draft.read_cache()
     for r in json.loads((WAREHOUSE / "scripts" / "text" / "industry_gics_rules.json").read_text(encoding="utf-8")):
         p = r["parameter"]
-        proposal, reason = draft.gate(p["industry_printed"], cache, by_sub, names)
+        assert p["industry_key"] == draft.page_key(p["industry_printed"])
+        if p["draft_source"] == "owner_accepted":
+            # not drafted: proposed by an agent and accepted by the owner. Only the GICS list is checked here: the pair exists, the
+            # text names no sub-industry, the note says who accepted it, and the script would not have drafted the row itself
+            assert (p["gics_sector"], p["gics_industry_group"]) in {(r["sector"], r["industry_group"]) for r in by_sub.values()}
+            assert p["gics_sub_industry"] == "" and "accepted by the owner" in p["note"]
+            assert draft.named_gics(p["industry_printed"], by_sub, names)[0] is None
+            continue
+        if p["draft_source"] == "gics_name":   # the GICS name rule reads the list only, never the cache
+            proposal, reason = draft.named_gics(p["industry_printed"], by_sub, names)
+        else:
+            proposal, reason = draft.gate(p["industry_printed"], cache, by_sub, names)
         assert reason == "drafted", (r["cik"], p["industry_printed"], reason)
         assert {k: proposal[k] for k in ("gics_sector", "gics_industry_group", "gics_sub_industry", "draft_source")} == \
             {k: p[k] for k in ("gics_sector", "gics_industry_group", "gics_sub_industry", "draft_source")}
@@ -223,6 +237,44 @@ def test_the_exact_row_wins_over_case_folded_rows(gics):
     # 'Health Care' has its own row (fuzzy); the lower case row is not consulted
     proposal, reason = draft.gate("Health Care", CACHE, *gics)
     assert reason == "drafted" and proposal["draft_source"] == "label_cache_fuzzy"
+
+
+@pytest.mark.parametrize("text, expected", [
+    # an industry name the cache holds with a contradicting row ("Household Durables" -> Food Retail): the name wins
+    ("Household Durables", ("Consumer Discretionary", "Consumer Durables & Apparel", "")),
+    # an industry group name spelled with "and"
+    ("Consumer Durables and Apparel", ("Consumer Discretionary", "Consumer Durables & Apparel", "")),
+    # a sub-industry name keeps the sub-industry
+    ("Application Software", ("Information Technology", "Software & Services", "Application Software")),
+])
+def test_the_gics_name_rule_drafts(gics, text, expected):
+    proposal, reason = draft.named_gics(text, *gics)
+    assert reason == "drafted" and proposal["draft_source"] == "gics_name"
+    assert (proposal["gics_sector"], proposal["gics_industry_group"], proposal["gics_sub_industry"]) == expected
+    # draft_key takes the name rule before the cache, whatever the cache holds
+    drafted, _ = draft.draft_key([(text, 3)], CACHE, *gics)
+    assert drafted["draft_source"] == "gics_name" and drafted["printed"] == text
+
+
+@pytest.mark.parametrize("text, reason", [
+    # false positive guards: a near-name is not a name. The ICB sector "Construction and Materials" is not the GICS industry
+    # "Construction Materials"; "Insurance Services" is not "Insurance"
+    ("Construction and Materials", "not_a_gics_name"),
+    ("Insurance Services", "not_a_gics_name"),
+    ("Widgets", "not_a_gics_name"),
+    # a sector name sits over several industry groups: the text names no group, so no row
+    ("Financials", "gics_name_several_groups"),
+])
+def test_the_gics_name_rule_refuses(gics, text, reason):
+    assert draft.named_gics(text, *gics) == (None, reason)
+
+
+def test_a_text_that_is_no_gics_name_still_goes_through_the_cache(gics):
+    proposal, reason = draft.draft_key([("Software and Services", 4)], CACHE, *gics)
+    # "Software and Services" IS the group name Software & Services ('&' read as 'and'): the name rule takes it
+    assert reason == "drafted" and proposal["draft_source"] == "gics_name"
+    proposal, reason = draft.draft_key([("Gizmos", 4)], CACHE, *gics)
+    assert (proposal, reason) == (None, "cache_source_unknown")
 
 
 def test_spellings_of_one_key_must_agree(gics):

@@ -34,6 +34,9 @@ count), drafted only when the gate passes for the cache row of a printed spellin
      Entertainment, same group) passes, with no sub-industry;
   5. every spelling of one key that the cache holds passes the gate, and they give one result (else no row); a spelling the
      cache does not hold is left out, and industry_printed is the drafted spelling.
+Before the cache, the GICS name rule (owner ruling 2026-12-09, function named_gics): a text that is itself a GICS name of the
+list at any level (name key equal) is drafted as that name's own sector and industry group, draft_source gics_name, whatever
+the cache holds for it. Not where the names with that key sit under several industry groups (a sector name).
 A text that fails is NOT drafted: it stays unmapped for the owner (docs/i5_industry_gics.csv). No mapping is written from
 anyone's knowledge of GICS. The fund's other texts are unchanged: a fund and key that already has a row in the rule file
 (drafted earlier, or changed by the owner) keeps its row byte for byte; only keys with no row are drafted. valid_from is the
@@ -147,12 +150,41 @@ def gate_row(text, sub, source, by_sub, names):
     }, "drafted"
 
 
+def named_gics(text, by_sub, names):
+    """(proposal, reason) where the text is itself a GICS name of the seed at any level (owner ruling 2026-12-09): the text's
+    name key equals the key of a sub-industry, industry, industry group or sector name. The proposal is that name's own sector
+    and industry group, read from the GICS list, with the sub-industry only where the text names one; draft_source gics_name.
+    The cache is not read: production's label path asks for a SUB-industry name, so a text that is an industry or group name
+    ("Household Durables") is often cached as Other. (None, 'not_a_gics_name') where no name has the key;
+    (None, 'gics_name_several_groups') where the names with that key sit under more than one industry group (a sector name
+    such as "Financials": a rule always stores a group, and the text names none)."""
+    key = name_key(text)
+    rows = [r for r in by_sub.values() if any(name_key(r[level]) == key for level in LEVELS)]
+    if not rows:
+        return None, "not_a_gics_name"
+    chains = {(r["sector"], r["industry_group"]) for r in rows}
+    if len(chains) > 1:
+        return None, "gics_name_several_groups"
+    sector, group = chains.pop()
+    level = next(lv for lv in LEVELS if key in names[lv])
+    return {"gics_sector": sector, "gics_industry_group": group, "gics_sub_industry": names["sub_industry"].get(key, ""),
+            "draft_source": "gics_name", "cached": f"the text is the GICS {level.replace('_', ' ')} name '{names[level][key]}'"}, "drafted"
+
+
 def draft_key(spellings, cache, by_sub, names):
-    """(proposal, reason) for one fund and text key. spellings: [(text, positions)], most positions first. Rule 5: every
+    """(proposal, reason) for one fund and text key. spellings: [(text, positions)], most positions first. First the GICS name
+    rule (named_gics): where a spelling is itself a GICS name, the row is that name's sector and group, whatever the cache holds
+    (every spelling that is a GICS name must give one result, else no row). Otherwise the cache, rule 5: every
     spelling the cache holds must pass the gate and all must give one result; a spelling the cache does not hold is left out.
     One failing spelling refuses the key (I5 review B3: it was dropped silently before). proposal['printed'] is the spelling
     the row was drafted from (the one with most positions among those that passed), so industry_printed is a spelling the
-    cache holds."""
+    cache holds (or, for the GICS name rule, the spelling that is the name)."""
+    named = [(text, *named_gics(text, by_sub, names)) for text, _ in spellings]
+    named = [(text, p) for text, p, _ in named if p is not None]
+    if named:
+        if len({(p["gics_sector"], p["gics_industry_group"], p["gics_sub_industry"]) for _, p in named}) > 1:
+            return None, "spellings_disagree"
+        return dict(named[0][1], printed=named[0][0]), "drafted"
     results = [(text, *gate(text, cache, by_sub, names)) for text, _ in spellings]
     failed = [reason for _, p, reason in results if p is None and reason != "not_in_cache"]
     if failed:
@@ -170,7 +202,10 @@ def draft_key(spellings, cache, by_sub, names):
 def rule_row(cik, first_report_date, proposal):
     printed = proposal["printed"]
     kept = "kept: the text names it" if proposal["gics_sub_industry"] else "not kept: the text does not name it"
-    note = f"Cache: {proposal['cached']}; sub-industry {kept}."
+    if proposal["draft_source"] == "gics_name":
+        note = f"GICS name rule: {proposal['cached']}; sub-industry {kept}."
+    else:
+        note = f"Cache: {proposal['cached']}; sub-industry {kept}."
     return {"cik": cik, "kind": "industry_gics", "valid_from": first_report_date, "valid_to": "", "parameter": {
         "industry_key": page_key(printed), "industry_printed": printed,
         "gics_sector": proposal["gics_sector"], "gics_industry_group": proposal["gics_industry_group"],

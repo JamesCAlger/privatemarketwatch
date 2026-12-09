@@ -16180,3 +16180,13 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - CI fixture completed: main build PASS=1423 WARN=6 ERROR=0 TOTAL=1429; unit/drift stage 144 passed; second build 114 passed; all finding id sets identical across builds, including three coverage ids. Logs: %TEMP%/pr34-fix-safety-20261208/.
 - Semantic backstop: stopped the broad diff_outputs.py --semantic byte scan, then called its existing semantic_diff function directly with the production Python environment (the warehouse venv lacks numpy). Comparison completed: baseline delta rows holdings 14, matches 13, position returns 12, index returns 9, fund financials 1. These five files have November 15-16 modification dates, before this task; this is not a clean-baseline claim. Only the semantic report was regenerated.
 - Not run: full production pytest suite, production/real-data warehouse rebuild, re-attestation, SEC downloads. No holdings, public JSON, rules or decision stores changed by this fix.
+
+## 2026-12-09 - Warehouse slice I: owner rulings on industry and sector
+
+- Branch `warehouse-slice-i` (local, not pushed), after a merge of `warehouse-row-coverage` 6c772b1a. Account: `warehouse/docs/HANDOFF.md`, "Slice I owner rulings, 2026-12-09".
+- New sector rule sources: `gics_name` (a text that is itself a GICS name maps to that name's sector and group; 9 rows) and `owner_accepted` (17 mappings proposed by the agent and accepted by the owner in the session; untested). The four sector rules of vehicle texts deleted. 288 `industry_gics` rules; every filled industry text of the five funds maps (unmapped 4,190 rows -> 0).
+- New not-industry kind `vehicle_or_financing` on seven texts (Ares, Blue Owl, Apollo, HPS): no industry unless the issuer fill finds the company's. Positions with no industry after the fill: Ares 0 -> 228, Blue Owl 48 -> 166, Apollo 20 -> 30, HPS 281 -> 311, BCRED 71.
+- New correction outcome `no_op|value_not_an_industry` (HPS 227, Apollo 24); `held_for_owner` 227 -> 0, industry `reproduced_by_read` 101 -> 77. All 58 member rules accepted by the owner (recorded in the hand-off only).
+- Results: full build `PASS=2104 WARN=147 ERROR=0 TOTAL=2251`; `warehouse/pytests` 698 passed; rule generators `--check` clean. Ceilings moved to measured counts with reasons in `warehouse/dbt_project.yml`; `cmp_industry` not_yet_explained 114, unchanged.
+- Not run: the CI fixture build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output/` changed).
+- Limits: no accuracy figure exists for the industry read or the sector mapping; no page was read by a person. The GICS seed is incomplete ("Paper & Forest Products" missing). Agreement with production is consistency, not correctness.

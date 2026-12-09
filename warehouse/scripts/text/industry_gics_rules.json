@@ -78,6 +78,51 @@
     "cik": "0001287750",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "consumerdistributionandretail",
+      "industry_printed": "Consumer Distribution and Retail",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "consumerdurables&apparel",
+      "industry_printed": "Consumer Durables & Apparel",
+      "note": "GICS name rule: the text is the GICS industry group name 'Consumer Durables & Apparel'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "consumerdurablesandapparel",
+      "industry_printed": "Consumer Durables and Apparel",
+      "note": "GICS name rule: the text is the GICS industry group name 'Consumer Durables & Apparel'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Consumer Services",
       "gics_sector": "Consumer Discretionary",
@@ -87,6 +132,21 @@
       "note": "Cache: 'Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
     },
     "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "consumerstaplesdistributionandretail",
+      "industry_printed": "Consumer Staples Distribution and Retail",
+      "note": "GICS name rule: the text is the GICS industry name 'Consumer Staples Distribution & Retail'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
@@ -318,13 +378,13 @@
     "cik": "0001287750",
     "kind": "industry_gics",
     "parameter": {
-      "draft_source": "label_cache_alias_casefold",
-      "gics_industry_group": "Financial Services",
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Insurance",
       "gics_sector": "Financials",
       "gics_sub_industry": "",
-      "industry_key": "investmentfundsandvehicles",
-      "industry_printed": "Investment Funds and Vehicles",
-      "note": "Cache: 'investment funds and vehicles' -> 'Asset Management & Custody Banks' (alias); sub-industry not kept: the text does not name it."
+      "industry_key": "insuranceservices",
+      "industry_printed": "Insurance Services",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
     },
     "valid_from": "2022-09-30",
     "valid_to": ""
@@ -483,6 +543,21 @@
     "cik": "0001287750",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Media & Entertainment",
+      "gics_sector": "Communication Services",
+      "gics_sub_industry": "",
+      "industry_key": "sports,mediaandentertainment",
+      "industry_printed": "Sports, Media and Entertainment",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_llm",
       "gics_industry_group": "Technology Hardware & Equipment",
       "gics_sector": "Information Technology",
@@ -582,6 +657,21 @@
       "note": "Cache: 'Airlines' -> 'Passenger Airlines' (llm); sub-industry not kept: the text does not name it."
     },
     "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "airlines(passengerairlines)",
+      "industry_printed": "Airlines (Passenger Airlines)",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2026-03-31",
     "valid_to": ""
   },
   {
@@ -1068,6 +1158,21 @@
     "cik": "0001803498",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "householddurables",
+      "industry_printed": "Household Durables",
+      "note": "GICS name rule: the text is the GICS industry name 'Household Durables'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_llm",
       "gics_industry_group": "Utilities",
       "gics_sector": "Utilities",
@@ -1278,6 +1383,21 @@
     "cik": "0001803498",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "paper&forestproducts",
+      "industry_printed": "Paper & Forest Products",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_fuzzy",
       "gics_industry_group": "Household & Personal Products",
       "gics_sector": "Consumer Staples",
@@ -1315,6 +1435,21 @@
       "industry_key": "professionalservices",
       "industry_printed": "Professional Services",
       "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestatemanagement&development",
+      "industry_printed": "Real Estate Management & Development",
+      "note": "GICS name rule: the text is the GICS industry name 'Real Estate Management & Development'; sub-industry not kept: the text does not name it."
     },
     "valid_from": "2022-09-30",
     "valid_to": ""
@@ -1488,21 +1623,6 @@
     "cik": "0001812554",
     "kind": "industry_gics",
     "parameter": {
-      "draft_source": "label_cache_alias_casefold",
-      "gics_industry_group": "Financial Services",
-      "gics_sector": "Financials",
-      "gics_sub_industry": "",
-      "industry_key": "assetbasedlendingandfundfinance",
-      "industry_printed": "Asset based lending and fund finance",
-      "note": "Cache: 'asset based lending and fund finance' -> 'Specialized Finance' (alias); sub-industry not kept: the text does not name it."
-    },
-    "valid_from": "2023-03-31",
-    "valid_to": ""
-  },
-  {
-    "cik": "0001812554",
-    "kind": "industry_gics",
-    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Automobiles & Components",
       "gics_sector": "Consumer Discretionary",
@@ -1585,6 +1705,21 @@
       "industry_key": "chemicals",
       "industry_printed": "Chemicals",
       "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Household & Personal Products",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "consumerproducts",
+      "industry_printed": "Consumer products",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
     },
     "valid_from": "2023-03-31",
     "valid_to": ""
@@ -1932,21 +2067,6 @@
       "note": "Cache: 'Air Freight & Logistics' -> 'Air Freight & Logistics' (exact); sub-industry kept: the text names it."
     },
     "valid_from": "2023-12-31",
-    "valid_to": ""
-  },
-  {
-    "cik": "0001837532",
-    "kind": "industry_gics",
-    "parameter": {
-      "draft_source": "label_cache_llm_casefold",
-      "gics_industry_group": "Financial Services",
-      "gics_sector": "Financials",
-      "gics_sub_industry": "",
-      "industry_key": "assetbackedsecurities",
-      "industry_printed": "Asset Backed Securities",
-      "note": "Cache: 'asset backed securities' -> 'Diversified Financial Services' (llm); sub-industry not kept: the text does not name it."
-    },
-    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
@@ -2478,6 +2598,21 @@
     "cik": "0001837532",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "householddurables",
+      "industry_printed": "Household Durables",
+      "note": "GICS name rule: the text is the GICS industry name 'Household Durables'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Household & Personal Products",
       "gics_sector": "Consumer Staples",
@@ -2688,6 +2823,21 @@
     "cik": "0001837532",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Materials",
+      "gics_sector": "Materials",
+      "gics_sub_industry": "",
+      "industry_key": "paper&forestproducts",
+      "industry_printed": "Paper & Forest Products",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Household & Personal Products",
       "gics_sector": "Consumer Staples",
@@ -2740,6 +2890,21 @@
       "industry_key": "professionalservices",
       "industry_printed": "Professional Services",
       "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestatemanagement&development",
+      "industry_printed": "Real Estate Management & Development",
+      "note": "GICS name rule: the text is the GICS industry name 'Real Estate Management & Development'; sub-industry not kept: the text does not name it."
     },
     "valid_from": "2023-03-31",
     "valid_to": ""
@@ -2943,21 +3108,6 @@
     "cik": "0001838126",
     "kind": "industry_gics",
     "parameter": {
-      "draft_source": "label_cache_alias_casefold",
-      "gics_industry_group": "Financial Services",
-      "gics_sector": "Financials",
-      "gics_sub_industry": "",
-      "industry_key": "assetbasedlendingandfundfinance",
-      "industry_printed": "Asset Based Lending and Fund Finance",
-      "note": "Cache: 'asset based lending and fund finance' -> 'Specialized Finance' (alias); sub-industry not kept: the text does not name it."
-    },
-    "valid_from": "2023-12-31",
-    "valid_to": ""
-  },
-  {
-    "cik": "0001838126",
-    "kind": "industry_gics",
-    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Automobiles & Components",
       "gics_sector": "Consumer Discretionary",
@@ -3102,6 +3252,21 @@
       "note": "Cache: 'Construction & Engineering' -> 'Construction & Engineering' (exact); sub-industry kept: the text names it."
     },
     "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "constructionandmaterials",
+      "industry_printed": "Construction and Materials",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
@@ -3318,6 +3483,21 @@
     "cik": "0001838126",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Financial Services",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "financeandcreditservices",
+      "industry_printed": "Finance and Credit Services",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_alias",
       "gics_industry_group": "Financial Services",
       "gics_sector": "Financials",
@@ -3363,6 +3543,21 @@
     "cik": "0001838126",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Utilities",
+      "gics_sector": "Utilities",
+      "gics_sub_industry": "",
+      "industry_key": "gas,waterandmulti-utilities",
+      "industry_printed": "Gas, Water and Multi-utilities",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_exact_casefold",
       "gics_industry_group": "Utilities",
       "gics_sector": "Utilities",
@@ -3372,6 +3567,21 @@
       "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
     },
     "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Capital Goods",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "generalindustrials",
+      "industry_printed": "General Industrials",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
@@ -3453,6 +3663,21 @@
     "cik": "0001838126",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Consumer Durables & Apparel",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "householddurables",
+      "industry_printed": "Household Durables",
+      "note": "GICS name rule: the text is the GICS industry name 'Household Durables'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_llm_casefold",
       "gics_industry_group": "Consumer Durables & Apparel",
       "gics_sector": "Consumer Discretionary",
@@ -3520,6 +3745,21 @@
       "industry_key": "industrialsupportservices",
       "industry_printed": "Industrial Support Services",
       "note": "Cache: 'industrial support services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Transportation",
+      "gics_sector": "Industrials",
+      "gics_sub_industry": "",
+      "industry_key": "industrialtransportation",
+      "industry_printed": "Industrial Transportation",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
     },
     "valid_from": "2023-03-31",
     "valid_to": ""
@@ -3708,6 +3948,21 @@
     "cik": "0001838126",
     "kind": "industry_gics",
     "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Insurance",
+      "gics_sector": "Financials",
+      "gics_sub_industry": "",
+      "industry_key": "non-lifeinsurance",
+      "industry_printed": "Non-life Insurance",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
       "draft_source": "label_cache_fuzzy",
       "gics_industry_group": "Energy",
       "gics_sector": "Energy",
@@ -3717,6 +3972,36 @@
       "note": "Cache: 'Oil, Gas & Consumable Fuels' -> 'Coal & Consumable Fuels' (fuzzy); sub-industry not kept: the text does not name it."
     },
     "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Energy",
+      "gics_sector": "Energy",
+      "gics_sub_industry": "",
+      "industry_key": "oil,gasandcoal",
+      "industry_printed": "Oil, Gas and Coal",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Consumer Staples Distribution & Retail",
+      "gics_sector": "Consumer Staples",
+      "gics_sub_industry": "",
+      "industry_key": "personalcare,drugandgrocerystores",
+      "industry_printed": "Personal Care, Drug and Grocery Stores",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
@@ -3807,6 +4092,51 @@
       "note": "Cache: 'real estate and investment services' -> 'Real Estate Services' (llm); sub-industry not kept: the text does not name it."
     },
     "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestateinvestmentandservices",
+      "industry_printed": "Real Estate Investment and Services",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "gics_name",
+      "gics_industry_group": "Real Estate Management & Development",
+      "gics_sector": "Real Estate",
+      "gics_sub_industry": "",
+      "industry_key": "realestatemanagement&development",
+      "industry_printed": "Real Estate Management & Development",
+      "note": "GICS name rule: the text is the GICS industry name 'Real Estate Management & Development'; sub-industry not kept: the text does not name it."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_gics",
+    "parameter": {
+      "draft_source": "owner_accepted",
+      "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+      "gics_sector": "Consumer Discretionary",
+      "gics_sub_industry": "",
+      "industry_key": "retailers",
+      "industry_printed": "Retailers",
+      "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+    },
+    "valid_from": "2023-03-31",
     "valid_to": ""
   },
   {
