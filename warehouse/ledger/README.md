@@ -44,6 +44,14 @@ What `seen` holds per check (macro `ledger_finding_sources`):
 | `int_block_finding`, layout not described | `blocks`, `first_report_date`, `last_report_date` (empty sums) |
 | `int_page_total_row_finding` | `printed_fair_value`, `printed_rows` |
 | the five text finding models | `positions` and `example` (the values that disagree on the group's first position) |
+| `int_row_coverage_finding` | `rows`, `fair_value`, `rows_without_value`, `rows_not_placed`, `report_date` |
+
+Coverage dispositions reopen when a counted zero becomes missing or a position loses its printed placement, even if
+row count and net fair value stay unchanged. The period in `seen` also prevents the orphan matcher from treating a
+different quarter with equal numbers as the missing finding under a changed id. Since 2026-12-08, coverage decisions
+stored with the older two-field `seen` require review again; their records are not rewritten. Finding ids are unchanged.
+This remains an aggregate comparison: offsetting changes or different uncovered positions with the same period and
+all four measures do not reopen a disposition.
 
 A text finding is a group of positions under one fund, constraint and rule pair. Its `seen` changes when a position joins
 or leaves the group, so a disposition on it reopens when a new quarter adds a position. That is deliberate: a decision

@@ -15,7 +15,7 @@ select a.correction_id, a.accession, a.context_id, a.field_row, a.value_column, 
 from {{ ref('int_correction_application') }} a
 left join {{ ref('int_field_corrected') }} f
     on f.accession = a.accession and f.context_id = a.context_id and f.field = a.field_row
-where a.outcome = 'applied' and a.step not in ('label', 'text', 'class')
+where a.outcome = 'applied' and a.step not in ('label', 'text', 'class', 'industry')
   and (
     f.field is null
     or f.status not in ('corrected', 'withdrawn')

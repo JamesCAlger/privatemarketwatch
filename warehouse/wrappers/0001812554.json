@@ -1527,6 +1527,668 @@
       "evidence": "As above with Par and Units as two columns (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2026-03-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "advertisingandmedia",
+        "industry_printed": "Advertising and media",
+        "note": "Cache: 'advertising and media' -> 'Advertising' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Aerospace & Defense",
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "note": "Cache: 'Aerospace and Defense' -> 'Aerospace & Defense' (alias); 'aerospace and defense' -> 'Aerospace & Defense' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotive",
+        "industry_printed": "Automotive",
+        "note": "Cache: 'Automotive' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotiveaftermarket",
+        "industry_printed": "Automotive aftermarket",
+        "note": "Cache: 'automotive aftermarket' -> 'Automobile Parts & Equipment' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotiveservices",
+        "industry_printed": "Automotive services",
+        "note": "Cache: 'automotive services' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Real Estate Management & Development",
+        "gics_sector": "Real Estate",
+        "gics_sub_industry": "",
+        "industry_key": "buildingsandrealestate",
+        "industry_printed": "Buildings and real estate",
+        "note": "Cache: 'buildings and real estate' -> 'Real Estate Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "businessservices",
+        "industry_printed": "Business services",
+        "note": "Cache: 'Business services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "chemicals",
+        "industry_printed": "Chemicals",
+        "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "owner_accepted",
+        "gics_industry_group": "Household & Personal Products",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I sector mapping (warehouse/scripts/text/industry_gics_rules.json), draft_source owner_accepted: proposed by an agent from its own knowledge of GICS (and of ICB for HPS's list to 2025-09-30), not from production's label cache, and accepted by the owner in a live session (the rule's note gives the date). Untested: only that the sector and industry group exist in the GICS list is checked."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "note": "Cache: 'Containers and Packaging' -> 'Metal, Glass & Plastic Containers' (alias); 'containers and packaging' -> 'Metal, Glass & Plastic Containers' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "distribution",
+        "industry_printed": "Distribution",
+        "note": "Cache: 'Distribution' -> 'Distributors' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Services",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "education",
+        "industry_printed": "Education",
+        "note": "Cache: 'Education' -> 'Education Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Energy",
+        "gics_sector": "Energy",
+        "gics_sub_industry": "",
+        "industry_key": "energyequipmentandservices",
+        "industry_printed": "Energy equipment and services",
+        "note": "Cache: 'energy equipment and services' -> 'Oil & Gas Equipment & Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Financial Services",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "financialservices",
+        "industry_printed": "Financial services",
+        "note": "Cache: 'Financial services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Food, Beverage & Tobacco",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "foodandbeverage",
+        "industry_printed": "Food and beverage",
+        "note": "Cache: 'Food and Beverage' -> 'Packaged Foods & Meats' (alias); 'food and beverage' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareequipmentandservices",
+        "industry_printed": "Healthcare equipment and services",
+        "note": "Cache: 'healthcare equipment and services' -> 'Health Care Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareprovidersandservices",
+        "industry_printed": "Healthcare providers and services",
+        "note": "Cache: 'Healthcare Providers and Services' -> 'Health Care Services' (alias); 'healthcare providers and services' -> 'Health Care Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Health Care Technology",
+        "industry_key": "healthcaretechnology",
+        "industry_printed": "Healthcare technology",
+        "note": "Cache: 'Healthcare Technology' -> 'Health Care Technology' (alias); 'healthcare technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Household & Personal Products",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "Household Products",
+        "industry_key": "householdproducts",
+        "industry_printed": "Household products",
+        "note": "Cache: 'Household products' -> 'Household Products' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "humanresourcesupportservices",
+        "industry_printed": "Human resource support services",
+        "note": "Cache: 'human resource support services' -> 'Human Resource & Employment Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "infrastructureandenvironmentalservices",
+        "industry_printed": "Infrastructure and environmental services",
+        "note": "Cache: 'infrastructure and environmental services' -> 'Environmental & Facilities Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Insurance",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "insurance",
+        "industry_printed": "Insurance",
+        "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Software & Services",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "internetsoftwareandservices",
+        "industry_printed": "Internet software and services",
+        "note": "Cache: 'Internet Software and Services' -> 'Application Software' (alias); 'internet software and services' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy_casefold",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "leisureandentertainment",
+        "industry_printed": "Leisure and entertainment",
+        "note": "Cache: 'leisure and entertainment' -> 'Movies & Entertainment' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "manufacturing",
+        "industry_printed": "Manufacturing",
+        "note": "Cache: 'Manufacturing' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Pharmaceuticals",
+        "industry_key": "pharmaceuticals",
+        "industry_printed": "Pharmaceuticals",
+        "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "professionalservices",
+        "industry_printed": "Professional services",
+        "note": "Cache: 'Professional services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "note": "Cache: 'Specialty retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Telecommunication Services",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "telecommunications",
+        "industry_printed": "Telecommunications",
+        "note": "Cache: 'Telecommunications' -> 'Integrated Telecommunication Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "transportation",
+        "industry_printed": "Transportation",
+        "note": "Cache: 'Transportation' -> 'Cargo Ground Transportation' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "assetbasedlendingandfundfinance",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Asset based lending and fund finance"
+          },
+          {
+            "key": "investmentfunds&vehicles",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Investment funds & vehicles"
+          },
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          }
+        ],
+        "note": "One schedule table; joint ventures from 2023-06-30 (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2024-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "assetbasedlendingandfundfinance",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Asset based lending and fund finance"
+          },
+          {
+            "key": "controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          },
+          {
+            "key": "non-controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - revolving debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - revolving debt commitments"
+          }
+        ],
+        "note": "From 2024-12-31 a second table (commitments) whose level 0 is affiliation and commitment kind: 10 forms (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap-supplement:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap-supplement:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap-supplement:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "automotiveservices",
+        "industry_printed": "Automotive services",
+        "member": "us-gaap:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word; the same member also sits over Automotive (equal by string) in 2023-06-30 to 2025-06-30 (q_i1_2)."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
       "target": "class_text",
       "action": "class_text",
       "parameter": {

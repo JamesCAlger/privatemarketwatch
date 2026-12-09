@@ -616,5 +616,23 @@
     },
     "valid_from": "",
     "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "parameter": {
+      "fitted_from": [
+        "0001628280-26-020206",
+        "0001838126-25-000073"
+      ],
+      "kinds": [
+        "industry"
+      ],
+      "layout": "unlabelled_open",
+      "level": 0,
+      "note": "Slice I task I3 (2026-12-07, owner answer 3): to 2025-12-31 industry subtotals are printed unlabelled below their level-0 industry heading; the block opens at the nearest level-0 industry heading above the subtotal (the tagged member is not used to open it). Tested by the tie only: fitted 155 of 155 blocks tie, holdout 545 of 545. From 2026-03-31 they carry a label. Note reworded 2026-12-08 (slice I final fix wave).",
+      "opens_at": "nearest_heading"
+    },
+    "valid_from": "",
+    "valid_to": "2025-12-31"
   }
 ]

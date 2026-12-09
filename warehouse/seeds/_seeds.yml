@@ -329,6 +329,9 @@ seeds:
       index_classification, asset_class, exposure_type; layer_field is production's field name, or issuer_kind for issuer_category;
       decided against the roll-up of the class read in int_correction_class and held in int_class_corrected, no field row of
       int_field_corrected),
+      industry (text slice I task I6: extracted_industry; layer_field industry; decided against the printed industry of the read in
+      int_correction_industry and carried beside the read in int_industry_corrected; owner answer 5: a correction the read does not
+      reproduce is held for the owner, applied to nothing),
       deferred (this layer does not hold the field; the correction waits for the text spec, slice 5
       decision 3). layer_field: the int_field_normalised field, or the column for a companion and for rate_kind; empty
       when the layer holds nothing. note: where production applies it.
@@ -342,7 +345,7 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'deferred']
+                values: ['filed', 'converted', 'reading_input', 'companion', 'label', 'text', 'class', 'industry', 'deferred']
       - name: companion_of
         data_tests:
           - not_null:
@@ -352,7 +355,7 @@ seeds:
         data_tests:
           - not_null:
               config:
-                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class')"
+                where: "step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class', 'industry')"
   - name: class_issuer_category
     description: >
       Text slice C task C10 (2026-11-29): production's issuer category (CORPORATE, FUND, GOVERNMENT, OTHER; pipeline/classification.py
@@ -1057,3 +1060,25 @@ seeds:
     columns:
       - name: class
         data_tests: [unique, not_null]
+  - name: gics_hierarchy
+    description: >
+      Text slice I task I5 (2026-12-07): the GICS list the warehouse checks names against. One row per GICS sub-industry with
+      its industry, industry group and sector. Generated from data/reference/gics_hierarchy.json (the file production's
+      pipeline/gics_mapping.py reads) by scripts/text/make_gics_seed.py (--check in pytests/test_industry_gics.py); never
+      edited by hand. Each child has one parent (tests/gics_hierarchy_one_parent.sql). Read by tests/industry_gics_rule_names_valid.sql
+      and by the drafting script scripts/text/i5_draft_gics_rules.py.
+    config:
+      column_types:
+        sub_industry: varchar
+        industry: varchar
+        industry_group: varchar
+        sector: varchar
+    columns:
+      - name: sub_industry
+        data_tests: [unique, not_null]
+      - name: industry
+        data_tests: [not_null]
+      - name: industry_group
+        data_tests: [not_null]
+      - name: sector
+        data_tests: [not_null]

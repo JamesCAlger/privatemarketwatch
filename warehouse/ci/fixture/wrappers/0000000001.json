@@ -160,6 +160,18 @@
       "evidence": "Fixture (text slice L task L10): the second schedule (another table signature) prints the instrument in its own Type column; a carry does not cross from the first schedule into it. Invented; not accepted by a check."
     },
     {
+      "target": "industry_heading", "action": "industry_heading",
+      "parameter": {"level": 0, "not_industry": [{"key": "cashandcashequivalents", "kind": "cash", "text_printed": "Cash and cash equivalents"}], "note": "Fixture only."},
+      "valid_from": "2025-12-31",
+      "evidence": "Fixture (text slice I task I1): an industry_heading rule, so that every published position of the fund matches one rule (test industry_heading_unmatched_fund_ceiling). Task I9: the cash heading is a not-industry entry, so the three positions under it take no industry (ci_fixture_expected_industry.sql). Invented; not accepted by a check."
+    },
+    {
+      "target": "industry_gics", "action": "industry_gics",
+      "parameter": {"industry_key": "technology", "industry_printed": "Technology", "gics_sector": "Information Technology", "gics_industry_group": "Software & Services", "gics_sub_industry": "", "draft_source": "label_cache_alias", "note": "Fixture only."},
+      "valid_from": "2025-12-31",
+      "evidence": "Fixture (text slice I task I5): one industry_gics rule, so that the fixture maps one text (the 5 Technology positions) and the rule passes test industry_gics_rule_names_valid against the seed. Invented, not drafted from a cache; not accepted by a check."
+    },
+    {
       "target": "class_text", "action": "class_text",
       "parameter": {"source": "heading", "text": "cashandcashequivalents", "text_printed": "Cash and cash equivalents", "category": "", "lien": "", "instrument_type": "", "under_category": [], "states_no_class": true, "unsure_other": "", "note": "The cash bucket's label row, a heading since totals T4 (it carries the bucket's total and opens the cash block). States no class: the cash positions take category cash from the cash flag."},
       "evidence": "Fixture (totals slice T4): a heading rule, states_no_class, for the label row with an aggregate fact that now opens a block. Invented; not accepted by a check."

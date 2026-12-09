@@ -1,0 +1,436 @@
+cik,status,member,heading,heading_source,names_heading,blocks,first_quarter,last_quarter,other_axes,printed_label,open_row_heading_differs,open_row_heading_example
+0001287750,not_tied,arcc:ConsumerServicesMember,Consumer Services,at_or_above_open_row,equal,1,2023-03-31,2023-03-31,,,0,Consumer Services
+0001287750,not_tied,arcc:VPROPOperatingLLCAndVSandCoLLCMember,Energy,at_or_above_open_row,differs,2,2025-03-31,2025-06-30,,,0,Energy
+0001287750,not_tied,arcc:WRESportsInvestmentsLLCMember,"Sports, Media and Entertainment",at_or_above_open_row,differs,1,2025-03-31,2025-03-31,,,0,"Sports, Media and Entertainment"
+0001287750,ties,arcc:A365RMHoldcoLLCMember,Technology Hardware and Equipment,at_or_above_open_row,differs,1,2026-06-30,2026-06-30,,,0,Technology Hardware and Equipment
+0001287750,ties,arcc:A760203N.B.LTD.Member,Consumer Durables and Apparel,at_or_above_open_row,differs,1,2025-06-30,2025-06-30,,,0,Consumer Durables and Apparel
+0001287750,ties,arcc:AutomobilesAndComponentsSectorMember,Automobiles & Components,at_or_above_open_row,equal,3,2022-09-30,2025-09-30,,,0,Automobiles & Components
+0001287750,ties,arcc:AutomobilesAndComponentsSectorMember,Automobiles and Components,at_or_above_open_row,equal,14,2023-03-31,2026-09-30,,,0,Automobiles and Components
+0001287750,ties,arcc:CapitalGoodsMember,Capital Goods,at_or_above_open_row,equal,16,2022-09-30,2026-09-30,,,0,Capital Goods
+0001287750,ties,arcc:CommercialAndProfessionalServicesMember,Commercial & Professional Services,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Commercial & Professional Services
+0001287750,ties,arcc:CommercialAndProfessionalServicesMember,Commercial and Professional Services,at_or_above_open_row,equal,15,2023-03-31,2026-09-30,,,0,Commercial and Professional Services
+0001287750,ties,arcc:ConsumerDistributionAndRetailMember,Consumer Distribution and Retail,at_or_above_open_row,equal,3,2026-03-31,2026-09-30,,,0,Consumer Distribution and Retail
+0001287750,ties,arcc:ConsumerDurablesAndApparelMember,Consumer Durables & Apparel,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Consumer Durables & Apparel
+0001287750,ties,arcc:ConsumerDurablesAndApparelMember,Consumer Durables and Apparel,at_or_above_open_row,equal,7,2023-03-31,2024-09-30,,,0,Consumer Durables and Apparel
+0001287750,ties,arcc:ConsumerDurablesAndApparelSectorMember,Consumer Durables & Apparel,at_or_above_open_row,equal,1,2025-09-30,2025-09-30,,,0,Consumer Durables & Apparel
+0001287750,ties,arcc:ConsumerDurablesAndApparelSectorMember,Consumer Durables and Apparel,at_or_above_open_row,equal,7,2024-12-31,2026-09-30,,,0,Consumer Durables and Apparel
+0001287750,ties,arcc:ConsumerServicesMember,Consumer Services,at_or_above_open_row,equal,16,2022-09-30,2026-09-30,,,0,Consumer Services
+0001287750,ties,arcc:ConsumerStaplesDistributionAndRetailMember,Consumer Distribution and Retail,at_or_above_open_row,differs,1,2024-12-31,2024-12-31,,,0,Consumer Distribution and Retail
+0001287750,ties,arcc:ConsumerStaplesDistributionAndRetailMember,Consumer Staples Distribution and Retail,at_or_above_open_row,equal,7,2023-03-31,2024-09-30,,,0,Consumer Staples Distribution and Retail
+0001287750,ties,arcc:DataCentersMember,Data Centers,at_or_above_open_row,equal,3,2025-12-31,2026-06-30,,,0,Data Centers
+0001287750,ties,arcc:DataCentersSectorMember,Data Centers,at_or_above_open_row,equal,1,2026-09-30,2026-09-30,,,0,Data Centers
+0001287750,ties,arcc:DiversifiedFinancialsMember,Diversified Financials,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Diversified Financials
+0001287750,ties,arcc:EducationMember,Education,at_or_above_open_row,equal,9,2022-09-30,2024-09-30,,,0,Education
+0001287750,ties,arcc:FoodAndStaplesRetailingMember,Food & Staples Retailing,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Food & Staples Retailing
+0001287750,ties,arcc:GasUtilitiesMember,Gas Utilities,at_or_above_open_row,equal,6,2024-12-31,2026-09-30,,,0,Gas Utilities
+0001287750,ties,arcc:HouseholdAndPersonalProductsMember,Household & Personal Products,at_or_above_open_row,equal,3,2022-09-30,2025-09-30,,,0,Household & Personal Products
+0001287750,ties,arcc:HouseholdAndPersonalProductsMember,Household and Personal Products,at_or_above_open_row,equal,14,2023-03-31,2026-09-30,,,0,Household and Personal Products
+0001287750,ties,arcc:IndependentPowerAndRenewableElectricityProducersMember,Independent Power and Renewable Electricity Producers,at_or_above_open_row,equal,7,2025-03-31,2026-09-30,,,0,Independent Power and Renewable Electricity Producers
+0001287750,ties,arcc:InvestmentFundsAndVehiclesMember,Investment Funds and Vehicles,at_or_above_open_row,equal,17,2022-09-30,2026-09-30,,,0,Investment Funds and Vehicles
+0001287750,ties,arcc:MaterialsSectorMember,Materials,at_or_above_open_row,equal,17,2022-09-30,2026-09-30,,,0,Materials
+0001287750,ties,arcc:MediaAndEntertainmentMember,Media & Entertainment,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Media & Entertainment
+0001287750,ties,arcc:MediaAndEntertainmentMember,Media and Entertainment,at_or_above_open_row,equal,8,2023-03-31,2024-12-31,,,0,Media and Entertainment
+0001287750,ties,arcc:OpalFuelsIntermediateHoldCoLLCAndOpalFuelsInc.Member,Gas Utilities,at_or_above_open_row,differs,2,2025-03-31,2025-06-30,,,0,Gas Utilities
+0001287750,ties,arcc:PharmaceuticalsBiotechnologyAndLifeSciencesMember,"Pharmaceuticals, Biotechnology & Life Sciences",at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,"Pharmaceuticals, Biotechnology & Life Sciences"
+0001287750,ties,arcc:PharmaceuticalsBiotechnologyAndLifeSciencesMember,"Pharmaceuticals, Biotechnology and Life Sciences",at_or_above_open_row,equal,15,2023-03-31,2026-09-30,,,0,"Pharmaceuticals, Biotechnology and Life Sciences"
+0001287750,ties,arcc:PowerGenerationMember,Independent Power and Renewable Electricity Producers,at_or_above_open_row,differs,1,2024-12-31,2024-12-31,,,0,Independent Power and Renewable Electricity Producers
+0001287750,ties,arcc:PowerGenerationMember,Power Generation,at_or_above_open_row,equal,9,2022-09-30,2024-09-30,,,0,Power Generation
+0001287750,ties,arcc:RealEstateManagementAndDevelopment.Member,Real Estate Management and Development,at_or_above_open_row,equal,3,2026-03-31,2026-09-30,,,0,Real Estate Management and Development
+0001287750,ties,arcc:RealEstateManagementAndDevelopmentMember,Real Estate Management and Development,at_or_above_open_row,equal,2,2024-06-30,2024-09-30,,,0,Real Estate Management and Development
+0001287750,ties,arcc:RetailingAndDistributionMember,Consumer Distribution and Retail,at_or_above_open_row,differs,4,2025-03-31,2025-12-31,,,0,Consumer Distribution and Retail
+0001287750,ties,arcc:RetailingAndDistributionMember,Retailing and Distribution,at_or_above_open_row,equal,9,2022-09-30,2024-09-30,,,0,Retailing and Distribution
+0001287750,ties,arcc:SoftwareAndServicesMember,Software & Services,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Software & Services
+0001287750,ties,arcc:SoftwareAndServicesMember,Software and Services,at_or_above_open_row,equal,15,2023-03-31,2026-09-30,,,0,Software and Services
+0001287750,ties,arcc:SportsMediaAndEntertainmentMember,"Sports, Media and Entertainment",at_or_above_open_row,equal,7,2025-03-31,2026-09-30,,,0,"Sports, Media and Entertainment"
+0001287750,ties,arcc:TechnologyHardwareAndEquipmentMember,Technology Hardware & Equipment,at_or_above_open_row,equal,4,2022-09-30,2025-12-31,,,0,Technology Hardware & Equipment
+0001287750,ties,arcc:TechnologyHardwareAndEquipmentMember,Technology Hardware and Equipment,at_or_above_open_row,equal,13,2023-03-31,2026-09-30,,,0,Technology Hardware and Equipment
+0001287750,ties,arcc:TelecommunicationServicesMember,Telecommunication Services,at_or_above_open_row,equal,16,2022-09-30,2026-09-30,,,0,Telecommunication Services
+0001287750,ties,arcc:TransportationMember,Transportation,at_or_above_open_row,equal,17,2022-09-30,2026-09-30,,,0,Transportation
+0001287750,ties,us-gaap-supplement:EnergySectorMember,Energy,at_or_above_open_row,equal,3,2022-09-30,2023-03-31,,,0,Energy
+0001287750,ties,us-gaap-supplement:FoodAndBeverageSectorMember,Food & Beverage,at_or_above_open_row,equal,2,2022-09-30,2022-12-31,,,0,Food & Beverage
+0001287750,ties,us-gaap-supplement:FoodAndBeverageSectorMember,Food and Beverage,at_or_above_open_row,equal,1,2023-03-31,2023-03-31,,,0,Food and Beverage
+0001287750,ties,us-gaap-supplement:InsuranceSectorMember,Insurance Services,at_or_above_open_row,contains,3,2022-09-30,2023-03-31,,,0,Insurance Services
+0001287750,ties,us-gaap:EnergySectorMember,Energy,at_or_above_open_row,equal,14,2023-06-30,2026-09-30,,,0,Energy
+0001287750,ties,us-gaap:FinancialServicesSectorMember,Financial Services,at_or_above_open_row,equal,15,2023-03-31,2026-09-30,,,0,Financial Services
+0001287750,ties,us-gaap:FoodAndBeverageMember,Food and Beverage,at_or_above_open_row,equal,2,2024-09-30,2024-12-31,,,0,Food and Beverage
+0001287750,ties,us-gaap:FoodAndBeverageSectorMember,Food and Beverage,at_or_above_open_row,equal,12,2023-06-30,2026-09-30,,,0,Food and Beverage
+0001287750,ties,us-gaap:HealthcareSectorMember,Health Care Equipment and Services,at_or_above_open_row,contains,8,2024-12-31,2026-09-30,,,0,Health Care Equipment and Services
+0001287750,ties,us-gaap:HealthcareSectorMember,Health Care Services,at_or_above_open_row,contains,9,2022-09-30,2024-09-30,,,0,Health Care Services
+0001287750,ties,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,8,2024-12-31,2026-09-30,,,0,Insurance
+0001287750,ties,us-gaap:InsuranceSectorMember,Insurance Services,at_or_above_open_row,contains,6,2023-06-30,2024-09-30,,,0,Insurance Services
+0001803498,not_tied,bcred:AerospaceAndDefenseSectorMember,Aerospace & Defense,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Aerospace & Defense
+0001803498,not_tied,bcred:AirFreightLogisticsSectorMember,Air Freight & Logistics,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Air Freight & Logistics
+0001803498,not_tied,bcred:BuildingProductsSectorMember,Building Products,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Building Products
+0001803498,not_tied,bcred:CommercialServicesSuppliesSectorMember,Commercial Services & Supplies,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Commercial Services & Supplies
+0001803498,not_tied,bcred:ConstructionEngineeringSectorMember,Construction & Engineering,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Construction & Engineering
+0001803498,not_tied,bcred:DistributorsSectorMember,Distributors,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Distributors
+0001803498,not_tied,bcred:DiversifiedTelecommunicationServicesSectorMember,Diversified Telecommunication Services,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Diversified Telecommunication Services
+0001803498,not_tied,bcred:FoodProductsSectorMember,Food Products,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Food Products
+0001803498,not_tied,bcred:HealthCareProvidersServicesSectorMember,Health Care Providers & Services,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Health Care Providers & Services
+0001803498,not_tied,bcred:ITServicesSectorMember,IT Services,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,IT Services
+0001803498,not_tied,bcred:IndustrialConglomeratesSectorMember,Industrial Conglomerates,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Industrial Conglomerates
+0001803498,not_tied,bcred:MachinerySectorMember,Machinery,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Machinery
+0001803498,not_tied,bcred:MediaSectorMember,Media,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Media
+0001803498,not_tied,bcred:OilGasConsumableFuelsSectorMember,"Oil, Gas & Consumable Fuels",at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,"Oil, Gas & Consumable Fuels"
+0001803498,not_tied,bcred:ProfessionalServicesSectorMember,Professional Services,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Professional Services
+0001803498,not_tied,bcred:RealEstateManagementDevelopmentSectorMember,Real Estate Management & Development,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Real Estate Management & Development
+0001803498,not_tied,bcred:SoftwareSectorMember,Software,at_or_above_open_row,equal,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Software
+0001803498,not_tied,bcred:SpecialtyRetailSectorMember,Specialty Retail,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Specialty Retail
+0001803498,not_tied,us-gaap-supplement:ChemicalsSectorMember,Chemicals,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Chemicals
+0001803498,not_tied,us-gaap-supplement:ConsumerSectorMember,Diversified Consumer Services,at_or_above_open_row,contains,2,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Diversified Consumer Services
+0001803498,not_tied,us-gaap-supplement:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Insurance
+0001803498,ties,bcred:AerospaceAndDefenseSectorMember,Aerospace & Defense,at_or_above_open_row,equal,45,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Aerospace & Defense
+0001803498,ties,bcred:AirFreightLogisticsSectorMember,Air Freight & Logistics,at_or_above_open_row,equal,33,2022-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Air Freight & Logistics
+0001803498,ties,bcred:AirlinesPassengerAirlinesSectorMember,Airlines (Passenger Airlines),at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Airlines (Passenger Airlines)
+0001803498,ties,bcred:AirlinesSectorMember,Airlines,at_or_above_open_row,equal,11,2022-09-30,2025-12-31,us-gaap:InvestmentTypeAxis,,0,Airlines
+0001803498,ties,bcred:AirlinesSectorMember,Auto Components,at_or_above_open_row,differs,1,2025-03-31,2025-03-31,us-gaap:InvestmentTypeAxis,,0,Auto Components
+0001803498,ties,bcred:AutoComponentsMember,Auto Components,at_or_above_open_row,equal,2,2023-03-31,2023-06-30,us-gaap:InvestmentTypeAxis,,0,Auto Components
+0001803498,ties,bcred:BeveragesSectorMember,Beverages,at_or_above_open_row,equal,3,2022-09-30,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Beverages
+0001803498,ties,bcred:BiotechnologySectorMember,Biotechnology,at_or_above_open_row,equal,17,2024-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Biotechnology
+0001803498,ties,bcred:BroadlineRetailSectorMember,Broadline Retail,at_or_above_open_row,equal,1,2026-06-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Broadline Retail
+0001803498,ties,bcred:BroadlineRetailSectorMember,Building Products,at_or_above_open_row,differs,1,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Building Products
+0001803498,ties,bcred:BuildingProductsSectorMember,Building Products,at_or_above_open_row,equal,14,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Building Products
+0001803498,ties,bcred:CapitalMarketsSectorMember,Capital Markets,at_or_above_open_row,equal,19,2022-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Capital Markets
+0001803498,ties,bcred:CommercialServicesSuppliesSectorMember,Commercial Services & Supplies,at_or_above_open_row,equal,37,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Commercial Services & Supplies
+0001803498,ties,bcred:ConstructionEngineeringSectorMember,Construction & Engineering,at_or_above_open_row,equal,18,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Construction & Engineering
+0001803498,ties,bcred:ConstructionMaterialsMember,Construction Materials,at_or_above_open_row,equal,1,2025-03-31,2025-03-31,us-gaap:InvestmentTypeAxis,,0,Construction Materials
+0001803498,ties,bcred:ConstructionMaterialsSectorMember,Construction Materials,at_or_above_open_row,equal,5,2025-06-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Construction Materials
+0001803498,ties,bcred:ConsumerStaplesDistributionAndRetailSectorMember,Consumer Staples Distribution & Retail,at_or_above_open_row,equal,2,2025-06-30,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Consumer Staples Distribution & Retail
+0001803498,ties,bcred:DistributorsSectorMember,Distributors,at_or_above_open_row,equal,27,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Distributors
+0001803498,ties,bcred:DiversifiedConsumerServicesMember,Diversified Consumer Services,at_or_above_open_row,equal,1,2026-03-31,2026-03-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Diversified Consumer Services
+0001803498,ties,bcred:DiversifiedTelecommunicationServicesSectorMember,Diversified Telecommunication Services,at_or_above_open_row,equal,29,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Diversified Telecommunication Services
+0001803498,ties,bcred:ElectricUtilitiesMember,Electric Utilities,at_or_above_open_row,equal,9,2023-09-30,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Electric Utilities
+0001803498,ties,bcred:ElectricUtilitiesSectorMember,Electric Utilities,at_or_above_open_row,equal,3,2025-12-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Electric Utilities
+0001803498,ties,bcred:ElectricalEquipmentSectorMember,Electrical Equipment,at_or_above_open_row,equal,16,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Electrical Equipment
+0001803498,ties,bcred:ElectronicEquipmentInstrumentsComponentsSectorMember,"Electronic Equipment, Instruments & Components",at_or_above_open_row,equal,22,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,"Electronic Equipment, Instruments & Components"
+0001803498,ties,bcred:EnergyEquipmentServicesSectorMember,Energy Equipment & Services,at_or_above_open_row,equal,1,2026-06-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Energy Equipment & Services
+0001803498,ties,bcred:FinancialServicesMember,Financial Services,at_or_above_open_row,equal,7,2024-09-30,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Financial Services
+0001803498,ties,bcred:FoodProductsSectorMember,Food Products,at_or_above_open_row,equal,11,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Food Products
+0001803498,ties,bcred:GroundTransportationMember,Ground Transportation,at_or_above_open_row,equal,5,2023-06-30,2024-09-30,us-gaap:InvestmentTypeAxis,,0,Ground Transportation
+0001803498,ties,bcred:GroundTransportationSectorMember,Ground Transportation,at_or_above_open_row,equal,1,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Ground Transportation
+0001803498,ties,bcred:HealthCareEquipmentSuppliesSectorMember,Health Care Equipment & Supplies,at_or_above_open_row,equal,24,2022-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Health Care Equipment & Supplies
+0001803498,ties,bcred:HealthCareProvidersServicesSectorMember,Health Care Providers & Services,at_or_above_open_row,equal,47,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Health Care Providers & Services
+0001803498,ties,bcred:HealthCareTechnologySectorMember,Health Care Technology,at_or_above_open_row,equal,31,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Health Care Technology
+0001803498,ties,bcred:HotelsRestaurantsLeisureSectorMember,"Hotels, Restaurants & Leisure",at_or_above_open_row,equal,16,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,"Hotels, Restaurants & Leisure"
+0001803498,ties,bcred:HouseholdDurablesSectorMember,Household Durables,at_or_above_open_row,equal,10,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Household Durables
+0001803498,ties,bcred:ITServicesSectorMember,IT Services,at_or_above_open_row,equal,34,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,IT Services
+0001803498,ties,bcred:ITServicesSectorMember,Professional Services,at_or_above_open_row,differs,1,2024-12-31,2024-12-31,us-gaap:InvestmentTypeAxis,,0,Professional Services
+0001803498,ties,bcred:IndependentPowerAndRenewableElectricityProducersSectorMember,Independent Power and Renewable Electricity Producers,at_or_above_open_row,equal,3,2025-06-30,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Independent Power and Renewable Electricity Producers
+0001803498,ties,bcred:IndustrialConglomeratesSectorMember,Industrial Conglomerates,at_or_above_open_row,equal,15,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Industrial Conglomerates
+0001803498,ties,bcred:InteractiveMediaServicesSectorMember,Interactive Media & Services,at_or_above_open_row,equal,19,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Interactive Media & Services
+0001803498,ties,bcred:InternetDirectMarketingRetailSectorMember,Internet & Direct Marketing Retail,at_or_above_open_row,equal,10,2022-09-30,2024-12-31,us-gaap:InvestmentTypeAxis,,0,Internet & Direct Marketing Retail
+0001803498,ties,bcred:LeisureProductsSectorMember,Leisure Products,at_or_above_open_row,equal,4,2022-09-30,2023-06-30,us-gaap:InvestmentTypeAxis,,0,Leisure Products
+0001803498,ties,bcred:LifeSciencesToolsServicesSectorMember,Life Sciences Tools & Services,at_or_above_open_row,equal,26,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Life Sciences Tools & Services
+0001803498,ties,bcred:MachinerySectorMember,Machinery,at_or_above_open_row,equal,15,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Machinery
+0001803498,ties,bcred:MarineMember,Marine,at_or_above_open_row,equal,3,2023-09-30,2024-09-30,us-gaap:InvestmentTypeAxis,,0,Marine
+0001803498,ties,bcred:MarineSectorMember,Marine,at_or_above_open_row,equal,5,2024-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,Marine
+0001803498,ties,bcred:MarineTransportationSectorMember,Marine Transportation,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Marine Transportation
+0001803498,ties,bcred:MediaSectorMember,Media,at_or_above_open_row,equal,17,2022-12-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Media
+0001803498,ties,bcred:MediaSectorMember,Wireless Telecommunication Services,at_or_above_open_row,differs,1,2026-06-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total First Lien Debt - non-controlled/affiliated,1,First Lien Debt - non-controlled/affiliated
+0001803498,ties,bcred:MetalsMiningSectorMember,Metals & Mining,at_or_above_open_row,equal,12,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Metals & Mining
+0001803498,ties,bcred:OilGasConsumableFuelsSectorMember,"Oil, Gas & Consumable Fuels",at_or_above_open_row,equal,15,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,"Oil, Gas & Consumable Fuels"
+0001803498,ties,bcred:PaperAndForestProductsSectorMember,Paper & Forest Products,at_or_above_open_row,equal,1,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Paper & Forest Products
+0001803498,ties,bcred:PaperForestProductsMember,Paper & Forest Products,at_or_above_open_row,equal,12,2022-12-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,Paper & Forest Products
+0001803498,ties,bcred:PaperForestProductsSectorMember,Paper & Forest Products,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Paper & Forest Products
+0001803498,ties,bcred:PharmaceuticalsSectorMember,Pharmaceuticals,at_or_above_open_row,equal,24,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Pharmaceuticals
+0001803498,ties,bcred:ProfessionalServicesSectorMember,Professional Services,at_or_above_open_row,equal,56,2022-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Professional Services
+0001803498,ties,bcred:RealEstateManagementDevelopmentSectorMember,Real Estate Management & Development,at_or_above_open_row,equal,15,2022-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Real Estate Management & Development
+0001803498,ties,bcred:SoftwareSectorMember,Software,at_or_above_open_row,equal,46,2022-09-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Software
+0001803498,ties,bcred:SpecialtyRetailSectorMember,Specialty Retail,at_or_above_open_row,equal,15,2022-12-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Specialty Retail
+0001803498,ties,bcred:TextilesApparelLuxuryGoodsSectorMember,"Textiles, Apparel & Luxury Goods",at_or_above_open_row,equal,4,2022-09-30,2023-06-30,us-gaap:InvestmentTypeAxis,,0,"Textiles, Apparel & Luxury Goods"
+0001803498,ties,bcred:TradingCompaniesDistributorsSectorMember,Trading Companies & Distributors,at_or_above_open_row,equal,19,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Trading Companies & Distributors
+0001803498,ties,bcred:TransportationInfrastructureSectorMember,Transportation Infrastructure,at_or_above_open_row,equal,32,2022-09-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Transportation Infrastructure
+0001803498,ties,bcred:WirelessTelecommunicationServicesMember,Wireless Telecommunication Services,at_or_above_open_row,equal,1,2024-09-30,2024-09-30,us-gaap:InvestmentTypeAxis,,0,Wireless Telecommunication Services
+0001803498,ties,bcred:WirelessTelecommunicationServicesSectorMember,Wireless Telecommunication Services,at_or_above_open_row,equal,7,2024-12-31,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Wireless Telecommunication Services
+0001803498,ties,us-gaap-supplement:AutomotiveSectorMember,Auto Components,at_or_above_open_row,differs,1,2022-09-30,2022-09-30,us-gaap:InvestmentTypeAxis,,0,Auto Components
+0001803498,ties,us-gaap-supplement:ChemicalsSectorMember,Chemicals,at_or_above_open_row,equal,5,2022-09-30,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Chemicals
+0001803498,ties,us-gaap-supplement:ConsumerSectorMember,Diversified Consumer Services,at_or_above_open_row,contains,4,2022-12-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Diversified Consumer Services
+0001803498,ties,us-gaap-supplement:ContainerAndPackagingSectorMember,Containers & Packaging,at_or_above_open_row,differs,3,2022-09-30,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Containers & Packaging
+0001803498,ties,us-gaap-supplement:EnergySectorMember,Energy Equipment & Services,at_or_above_open_row,contains,3,2022-09-30,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Energy Equipment & Services
+0001803498,ties,us-gaap-supplement:EntertainmentSectorMember,Entertainment,at_or_above_open_row,equal,3,2022-09-30,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Entertainment
+0001803498,ties,us-gaap-supplement:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,2,2022-12-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,Insurance
+0001803498,ties,us-gaap:AutomotiveSectorMember,Auto Components,at_or_above_open_row,differs,9,2023-09-30,2025-12-31,us-gaap:InvestmentTypeAxis,,0,Auto Components
+0001803498,ties,us-gaap:AutomotiveSectorMember,Automobile Components,at_or_above_open_row,differs,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Automobile Components
+0001803498,ties,us-gaap:ChemicalsSectorMember,Chemicals,at_or_above_open_row,equal,26,2023-06-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Chemicals
+0001803498,ties,us-gaap:ConsumerSectorMember,Diversified Consumer Services,at_or_above_open_row,contains,24,2023-06-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Diversified Consumer Services
+0001803498,ties,us-gaap:ContainerAndPackagingSectorMember,Containers & Packaging,at_or_above_open_row,differs,13,2023-06-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Containers & Packaging
+0001803498,ties,us-gaap:EnergySectorMember,Energy Equipment & Services,at_or_above_open_row,contains,10,2023-06-30,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Energy Equipment & Services
+0001803498,ties,us-gaap:EntertainmentSectorMember,Entertainment,at_or_above_open_row,equal,11,2023-06-30,2026-06-30,us-gaap:InvestmentTypeAxis,,0,Entertainment
+0001803498,ties,us-gaap:FinancialServicesSectorMember,Diversified Financial Services,at_or_above_open_row,contains,9,2022-09-30,2024-06-30,us-gaap:InvestmentTypeAxis,,0,Diversified Financial Services
+0001803498,ties,us-gaap:FinancialServicesSectorMember,Financial Services,at_or_above_open_row,equal,19,2024-12-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Financial Services
+0001803498,ties,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,41,2023-06-30,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Insurance
+0001812554,ties,orcic:AdvertisingAndMediaMember,Advertising and media,at_or_above_open_row,equal,15,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Advertising and media
+0001812554,ties,orcic:AssetBasedLendingAndFundFinanceMember,Asset based lending and fund finance,at_or_above_open_row,equal,60,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Asset based lending and fund finance
+0001812554,ties,orcic:AutomotiveAftermarketMember,Automotive aftermarket,at_or_above_open_row,equal,11,2024-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Automotive aftermarket
+0001812554,ties,orcic:AutomotiveMember,Automotive,at_or_above_open_row,equal,5,2023-03-31,2023-12-31,us-gaap:InvestmentIssuerAffiliationAxis,,0,Automotive
+0001812554,ties,orcic:BuildingsAndRealEstateMember,Buildings and real estate,at_or_above_open_row,equal,31,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Buildings and real estate
+0001812554,ties,orcic:BusinessServicesMember,Business services,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Business services
+0001812554,ties,orcic:ChemicalsMember,Chemicals,at_or_above_open_row,equal,17,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Chemicals
+0001812554,ties,orcic:DistributionSectorMember,Distribution,at_or_above_open_row,equal,16,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Distribution
+0001812554,ties,orcic:EducationMember,Education,at_or_above_open_row,equal,32,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Education
+0001812554,ties,orcic:EducationMember,Specialty retail,at_or_above_open_row,differs,1,2025-03-31,2025-03-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total non-controlled/affiliated portfolio company debt investments,1,Debt Investments(5)
+0001812554,ties,orcic:EnergyEquipmentAndServicesMember,Energy equipment and services,at_or_above_open_row,equal,14,2023-03-31,2026-06-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Energy equipment and services
+0001812554,ties,orcic:HealthcareEquipmentAndServicesMember,Healthcare equipment and services,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Healthcare equipment and services
+0001812554,ties,orcic:HealthcareProvidersAndServicesMember,Healthcare providers and services,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Healthcare providers and services
+0001812554,ties,orcic:HealthcareTechnologySectorMember,Healthcare technology,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Healthcare technology
+0001812554,ties,orcic:HouseholdProductsMember,Household products,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Household products
+0001812554,ties,orcic:HumanResourceSupportServicesMember,Human resource support services,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Human resource support services
+0001812554,ties,orcic:InfrastructureAndEnvironmentalServicesMember,Infrastructure and environmental services,at_or_above_open_row,equal,19,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Infrastructure and environmental services
+0001812554,ties,orcic:InternetSoftwareAndServicesMember,Internet software and services,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Internet software and services
+0001812554,ties,orcic:InvestmentFundsAndVehiclesMember,Investment funds & vehicles,at_or_above_open_row,equal,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Investment funds & vehicles
+0001812554,ties,orcic:JointVenturesMember,Joint Ventures,at_or_above_open_row,equal,1,2023-09-30,2023-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Joint Ventures
+0001812554,ties,orcic:JointVenturesMember,Joint ventures,at_or_above_open_row,equal,13,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Joint ventures
+0001812554,ties,orcic:LeisureAndEntertainmentMember,Leisure and entertainment,at_or_above_open_row,equal,16,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Leisure and entertainment
+0001812554,ties,orcic:ManufacturingMember,Manufacturing,at_or_above_open_row,equal,29,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Manufacturing
+0001812554,ties,orcic:PharmaceuticalsMember,Pharmaceuticals,at_or_above_open_row,equal,30,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Pharmaceuticals
+0001812554,ties,orcic:ProfessionalServicesMember,Professional Services,at_or_above_open_row,equal,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Professional Services
+0001812554,ties,orcic:ProfessionalServicesMember,Professional services,at_or_above_open_row,equal,14,2023-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Professional services
+0001812554,ties,orcic:TelecommunicationsMember,Telecommunications,at_or_above_open_row,equal,15,2023-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Telecommunications
+0001812554,ties,orcic:TransportationMember,Transportation,at_or_above_open_row,equal,7,2025-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Transportation
+0001812554,ties,us-gaap-supplement:AerospaceSectorMember,Aerospace and defense,at_or_above_open_row,contains,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Aerospace and defense
+0001812554,ties,us-gaap-supplement:ConsumerSectorMember,Consumer products,at_or_above_open_row,contains,2,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Consumer products
+0001812554,ties,us-gaap-supplement:ContainerAndPackagingSectorMember,Containers and packaging,at_or_above_open_row,differs,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Containers and packaging
+0001812554,ties,us-gaap-supplement:FoodAndBeverageSectorMember,Food and beverage,at_or_above_open_row,equal,2,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Food and beverage
+0001812554,ties,us-gaap-supplement:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,3,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Insurance
+0001812554,ties,us-gaap-supplement:RetailSectorMember,Specialty retail,at_or_above_open_row,contains,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Specialty retail
+0001812554,ties,us-gaap-supplement:TransportationSectorMember,Transportation,at_or_above_open_row,equal,1,2023-03-31,2023-03-31,"us-gaap-supplement:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Transportation
+0001812554,ties,us-gaap:AerospaceSectorMember,Aerospace and defense,at_or_above_open_row,contains,14,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Aerospace and defense
+0001812554,ties,us-gaap:AutomotiveSectorMember,Automotive,at_or_above_open_row,equal,6,2023-06-30,2025-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Automotive
+0001812554,ties,us-gaap:AutomotiveSectorMember,Automotive services,at_or_above_open_row,contains,19,2024-03-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Automotive services
+0001812554,ties,us-gaap:ConsumerSectorMember,Consumer products,at_or_above_open_row,contains,28,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Consumer products
+0001812554,ties,us-gaap:ContainerAndPackagingSectorMember,Containers and packaging,at_or_above_open_row,differs,21,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Containers and packaging
+0001812554,ties,us-gaap:FinancialServicesSectorMember,Financial services,at_or_above_open_row,equal,27,2023-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Financial services
+0001812554,ties,us-gaap:FoodAndBeverageSectorMember,Food and beverage,at_or_above_open_row,equal,28,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Food and beverage
+0001812554,ties,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,42,2023-06-30,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Insurance
+0001812554,ties,us-gaap:RetailSectorMember,Specialty Retail,at_or_above_open_row,contains,3,2025-12-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Specialty Retail
+0001812554,ties,us-gaap:RetailSectorMember,Specialty retail,at_or_above_open_row,contains,27,2023-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,,0,Specialty retail
+0001812554,ties,us-gaap:RetailSectorMember,Telecommunications,at_or_above_open_row,differs,3,2026-03-31,2026-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Telecommunications
+0001812554,ties,us-gaap:TransportationSectorMember,Transportation,at_or_above_open_row,equal,7,2023-06-30,2024-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Transportation
+0001837532,not_tied,ck0001837532:SoftwareMember,Software,at_or_above_open_row,equal,1,2025-09-30,2025-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Software,0,Software
+0001837532,not_tied,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,1,2025-09-30,2025-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Insurance,0,Insurance
+0001837532,ties,ck0001837532:AerospaceDefenseMember,Aerospace & Defense,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Aerospace & Defense,0,Aerospace & Defense
+0001837532,ties,ck0001837532:AirFreightLogisticsMember,Air Freight & Logistics,at_or_above_open_row,equal,4,2025-09-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Air Freight & Logistics,0,Air Freight & Logistics
+0001837532,ties,ck0001837532:AutomobileComponentsMember,Automobile Components,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Automobile Components,0,Automobile Components
+0001837532,ties,ck0001837532:BanksMember,Banks,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Banks,0,Banks
+0001837532,ties,ck0001837532:BeveragesMember,Beverages,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Beverages,0,Beverages
+0001837532,ties,ck0001837532:BuildingProductsMember,Building Products,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Building Products,0,Building Products
+0001837532,ties,ck0001837532:CapitalMarketsMember,Capital Markets,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Capital Markets,0,Capital Markets
+0001837532,ties,ck0001837532:ChemicalsMember,Chemicals,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Chemicals,0,Chemicals
+0001837532,ties,ck0001837532:CommercialServicesSuppliesMember,Commercial Services & Supplies,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Commercial Services & Supplies,0,Commercial Services & Supplies
+0001837532,ties,ck0001837532:CommunicationsEquipmentMember,Communications Equipment,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Communications Equipment,0,Communications Equipment
+0001837532,ties,ck0001837532:ConstructionEngineeringMember,Construction & Engineering,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Construction & Engineering,0,Construction & Engineering
+0001837532,ties,ck0001837532:ConstructionMaterialsMember,Construction Materials,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Construction Materials,0,Construction Materials
+0001837532,ties,ck0001837532:ConsumerFinanceMember,Consumer Finance,at_or_above_open_row,equal,1,2025-06-30,2025-06-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Consumer Finance,0,Consumer Finance
+0001837532,ties,ck0001837532:ConsumerStaplesDistributionAndRetailMember,Consumer Staples Distribution & Retail,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Consumer Staples Distribution & Retail,0,Consumer Staples Distribution & Retail
+0001837532,ties,ck0001837532:ContainersAndPackagingMember,Containers & Packaging,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Containers & Packaging,0,Containers & Packaging
+0001837532,ties,ck0001837532:DistributorsMember,Distributors,at_or_above_open_row,equal,4,2025-12-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Distributors,0,Distributors
+0001837532,ties,ck0001837532:DiversifiedConsumerServicesMember,Diversified Consumer Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Diversified Consumer Services,0,Diversified Consumer Services
+0001837532,ties,ck0001837532:DiversifiedREITsMember,Diversified REITs,at_or_above_open_row,equal,5,2025-09-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Diversified REITs,0,Diversified REITs
+0001837532,ties,ck0001837532:DiversifiedTelecommunicationServicesMember,Diversified Telecommunication Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Diversified Telecommunication Services,0,Diversified Telecommunication Services
+0001837532,ties,ck0001837532:ElectricUtilitiesMember,Electric Utilities,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Electric Utilities,0,Electric Utilities
+0001837532,ties,ck0001837532:ElectricalEquipmentMember,Electrical Equipment,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Electrical Equipment,0,Electrical Equipment
+0001837532,ties,ck0001837532:ElectronicEquipmentInstrumentsAndComponentsMember,"Electronic Equipment, Instruments & Components",at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,"Total Electronic Equipment, Instruments & Components",0,"Electronic Equipment, Instruments & Components"
+0001837532,ties,ck0001837532:EnergyEquipmentServicesMember,Energy Equipment & Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Energy Equipment & Services,0,Energy Equipment & Services
+0001837532,ties,ck0001837532:FinancialServicesMember,Financial Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Financial Services,0,Financial Services
+0001837532,ties,ck0001837532:FoodProductsMember,Food Products,at_or_above_open_row,equal,5,2025-06-30,2026-06-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Food Products,0,Food Products
+0001837532,ties,ck0001837532:GasUtilitiesMember,Gas Utilities,at_or_above_open_row,equal,2,2025-09-30,2025-12-31,us-gaap:InvestmentIssuerAffiliationAxis,Total Gas Utilities,0,Gas Utilities
+0001837532,ties,ck0001837532:GroundTransportationMember,Ground Transportation,at_or_above_open_row,equal,5,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Ground Transportation,0,Ground Transportation
+0001837532,ties,ck0001837532:HealthCareEquipmentSuppliesMember,Health Care Equipment & Supplies,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Health Care Equipment & Supplies,0,Health Care Equipment & Supplies
+0001837532,ties,ck0001837532:HealthCareProvidersServicesMember,Health Care Providers & Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Health Care Providers & Services,0,Health Care Providers & Services
+0001837532,ties,ck0001837532:HealthCareTechnologyMember,Health Care Technology,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Health Care Technology,0,Health Care Technology
+0001837532,ties,ck0001837532:HotelsRestaurantsLeisureMember,"Hotels, Restaurants & Leisure",at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,"Total Hotels, Restaurants & Leisure",0,"Hotels, Restaurants & Leisure"
+0001837532,ties,ck0001837532:HouseholdDurablesMember,Household Durables,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Household Durables,0,Household Durables
+0001837532,ties,ck0001837532:HouseholdProductsMember,Household Products,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Household Products,0,Household Products
+0001837532,ties,ck0001837532:IndependentPowerAndRenewableElectricityProducersMember,Independent Power & Renewable Electricity Producers,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Independent Power & Renewable Electricity Producers,0,Independent Power & Renewable Electricity Producers
+0001837532,ties,ck0001837532:IndustrialConglomeratesMember,Industrial Conglomerates,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Industrial Conglomerates,0,Industrial Conglomerates
+0001837532,ties,ck0001837532:InteractiveMediaServicesMember,Interactive Media & Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Interactive Media & Services,0,Interactive Media & Services
+0001837532,ties,ck0001837532:ItServicesMember,IT Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total IT Services,0,IT Services
+0001837532,ties,ck0001837532:LeisureProductsMember,Leisure Products,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Leisure Products,0,Leisure Products
+0001837532,ties,ck0001837532:LifeSciencesToolsAndServicesMember,Life Sciences Tools & Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Life Sciences Tools & Services,0,Life Sciences Tools & Services
+0001837532,ties,ck0001837532:MachineryMember,Machinery,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Machinery,0,Machinery
+0001837532,ties,ck0001837532:MediaMember,Media,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Media,0,Media
+0001837532,ties,ck0001837532:MetalsMiningMember,Metals & Mining,at_or_above_open_row,equal,2,2026-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Metals & Mining,0,Metals & Mining
+0001837532,ties,ck0001837532:MultiUtilitiesMember,Multi-Utilities,at_or_above_open_row,equal,4,2025-09-30,2026-06-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Multi-Utilities,0,Multi-Utilities
+0001837532,ties,ck0001837532:NARSMember,Transportation Infrastructure,at_or_above_open_row,differs,2,2025-09-30,2025-12-31,us-gaap:InvestmentIssuerAffiliationAxis,,2,NARS
+0001837532,ties,ck0001837532:OilGasAndConsumableFuelsMember,"Oil, Gas & Consumable Fuels",at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,"Total Oil, Gas & Consumable Fuels",0,"Oil, Gas & Consumable Fuels"
+0001837532,ties,ck0001837532:PaperAndForestProductsMember,Paper & Forest Products,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Paper & Forest Products,0,Paper & Forest Products
+0001837532,ties,ck0001837532:PersonalCareProductsMember,Personal Care Products,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Personal Care Products,0,Personal Care Products
+0001837532,ties,ck0001837532:PharmaceuticalsMember,Pharmaceuticals,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Pharmaceuticals,0,Pharmaceuticals
+0001837532,ties,ck0001837532:ProfessionalServicesMember,Professional Services,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Professional Services,0,Professional Services
+0001837532,ties,ck0001837532:RealEstateManagementAndDevelopmentMember,Real Estate Management & Development,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Real Estate Management & Development,0,Real Estate Management & Development
+0001837532,ties,ck0001837532:SemiconductorsSemiconductorEquipmentMember,Semiconductors & Semiconductor Equipment,at_or_above_open_row,equal,3,2025-12-31,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Semiconductors & Semiconductor Equipment,0,Semiconductors & Semiconductor Equipment
+0001837532,ties,ck0001837532:SoftwareMember,Software,at_or_above_open_row,equal,5,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Software,0,Software
+0001837532,ties,ck0001837532:SpecializedREITsMember,Special Purpose Entity,at_or_above_open_row,differs,1,2025-09-30,2025-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Special Purpose Entity,0,Special Purpose Entity
+0001837532,ties,ck0001837532:SpecializedREITsMember,Specialized REITs,at_or_above_open_row,equal,1,2025-06-30,2025-06-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Specialized REITs,0,Specialized REITs
+0001837532,ties,ck0001837532:SpecialtyRetailMember,Specialty Retail,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Specialty Retail,0,Specialty Retail
+0001837532,ties,ck0001837532:TechnologyHardwareStoragePeripheralsMember,"Technology Hardware, Storage & Peripherals",at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,"Total Technology Hardware, Storage & Peripherals",0,"Technology Hardware, Storage & Peripherals"
+0001837532,ties,ck0001837532:TextilesApparelLuxuryGoodsMember,"Textiles, Apparel & Luxury Goods",at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,"Total Textiles, Apparel & Luxury Goods",0,"Textiles, Apparel & Luxury Goods"
+0001837532,ties,ck0001837532:TradingCompaniesDistributorsMember,Trading Companies & Distributors,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Trading Companies & Distributors,0,Trading Companies & Distributors
+0001837532,ties,ck0001837532:TransportationInfrastructureMember,Transportation Infrastructure,at_or_above_open_row,equal,4,2025-06-30,2026-03-31,us-gaap:InvestmentIssuerAffiliationAxis,Total Transportation Infrastructure,0,Transportation Infrastructure
+0001837532,ties,ck0001837532:WirelessTelecommunicationServicesMember,Wireless Telecommunication Services,at_or_above_open_row,equal,5,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Wireless Telecommunication Services,0,Wireless Telecommunication Services
+0001837532,ties,us-gaap:EntertainmentMember,Entertainment,at_or_above_open_row,equal,6,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Entertainment,0,Entertainment
+0001837532,ties,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,5,2025-06-30,2026-09-30,us-gaap:InvestmentIssuerAffiliationAxis,Total Insurance,0,Insurance
+0001838126,no_membership,hps:AirFreightLogisticsSectorMember,Air Freight & Logistics,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:AlternativeEnergySectorMember,Alternative Energy,above_total_row,equal,8,2023-12-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:AssetBasedLendingAndFundFinanceSectorMember,Asset Based Lending and Fund Finance,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:AutomobileComponentsSectorMember,Automobile Components,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:BeveragesSectorMember,Beverages,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:BroadlineRetailSectorMember,Broadline Retail,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:BuildingProductsSectorMember,Building Products,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:CapitalMarketsSectorMember,Capital Markets,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:CommercialServicesSuppliesSectorMember,Commercial Services & Supplies,above_total_row,equal,3,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:CommunicationsEquipmentSectorMember,Communications Equipment,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ConstructionEngineeringSectorMember,Construction & Engineering,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ConsumerFinanceSectorMember,Consumer Finance,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ConsumerStaplesDistributionRetailSectorMember,Consumer Staples Distribution & Retail,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ContainersPackagingSectorMember,Containers & Packaging,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:DistributorsSectorMember,Distributors,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:DiversifiedConsumerServicesSectorMember,Diversified Consumer Services,above_total_row,equal,6,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,
+0001838126,no_membership,hps:DiversifiedTelecommunicationServicesSectorMember,Diversified Telecommunication Services,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectricUtilitiesSectorMember,Electric Utilities,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectricalEquipmentSectorMember,Electrical Equipment,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectricityProductionMember,Electricity,above_total_row,contains,11,2023-12-31,2025-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectricitySectorMember,Electricity,above_total_row,equal,2,2025-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectronicAndElectricalEquipmentSectorMember,Electronic and Electrical Equipment,above_total_row,equal,10,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ElectronicEquipmentInstrumentsComponentsSectorMember,"Electronic Equipment, Instruments & Components",above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:EnergyEquipmentServicesSectorMember,Energy Equipment & Services,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:FoodProductsSectorMember,Food Products,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:GasUtilitiesSectorMember,Gas Utilities,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:GeneralIndustrialSectorMember,General Industrials,above_total_row,contains,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HealthCareEquipmentSuppliesSectorMember,Health Care Equipment & Supplies,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HealthCareProvidersServicesSectorMember,Health Care Providers & Services,above_total_row,equal,3,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HealthCareTechnologySectorMember,Health Care Technology,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HotelsRestaurantsLeisureSectorMember,"Hotels, Restaurants & Leisure",above_total_row,equal,4,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HouseholdDurablesSectorMember,Household Durables,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:HouseholdGoodsAndHomeConstructionSectorMember,Household Goods and Home Construction,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ITServicesSectorMember,IT Services,above_total_row,equal,3,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,
+0001838126,no_membership,hps:IndependentPowerAndRenewableElectricityProducersSectorMember,Independent Power and Renewable Electricity Producers,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:IndustrialEngineeringSectorMember,Industrial Engineering,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:IndustrialMetalsAndMiningSectorMember,Industrial Metals and Mining,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:IndustrialSupportMember,Industrial Support Services,above_total_row,contains,1,2023-06-30,2023-06-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:IndustrialSupportServicesSectorMember,Industrial Support Services,above_total_row,equal,6,2025-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:InteractiveMediaServicesSectorMember,Interactive Media & Services,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:InvestmentBankingAndBrokerageServicesSectorMember,Investment Banking and Brokerage Services,above_total_row,equal,12,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:LeisureGoodsSectorMember,Leisure Goods,above_total_row,equal,10,2023-03-31,2025-06-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:LifeSciencesToolsServicesSectorMember,Life Sciences Tools & Services,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:MachinerySectorMember,Machinery,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:MediaSectorMember,Media,above_total_row,equal,27,2023-03-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:MedicalEquipmentAndServicesSectorMember,Medical Equipment and Services,above_total_row,equal,22,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:MetalsMiningSectorMember,Metals & Mining,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:MultiUtilitiesSectorMember,Multi-Utilities,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:NonLifeInsuranceSectorMember,Non-life Insurance,above_total_row,equal,22,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:OilGasConsumableFuelsSectorMember,"Oil, Gas & Consumable Fuels",above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:PersonalCareDrugAndGroceryStoreSectorMember,"Personal Care, Drug and Grocery Stores",above_total_row,contains,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:PersonalCareProductsSectorMember,Personal Care Products,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:PersonalGoodsSectorMember,Personal Goods,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:PharmaceuticalAndBiotechnologySectorMember,Pharmaceuticals and Biotechnology,above_total_row,differs,15,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:PharmaceuticalsSectorMember,Pharmaceuticals,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:ProfessionalServicesSectorMember,Professional Services,above_total_row,equal,3,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:RealEstateAndInvestmentServicesMember,Real Estate Investment and Services,above_total_row,equal,1,2025-03-31,2025-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:RealEstateManagementDevelopmentSectorMember,Real Estate Management & Development,above_total_row,equal,4,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:SemiconductorsSemiconductorEquipmentSectorMember,Semiconductors & Semiconductor Equipment,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:SoftwareAndComputerSectorMember,Software and Computer Services,above_total_row,contains,23,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:SoftwareSectorMember,Software,above_total_row,equal,4,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:SpecialtyRetailSectorMember,Specialty Retail,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:StructuredFinanceInvestmentsSectorMember,Structured Finance Investments,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:StructuredFinanceSectorMember,Structured Finance Investments,above_total_row,contains,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TechnologyHardwareAndEquipmentSectorMember,Technology Hardware and Equipment,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TelecommunicationsEquipmentSectorMember,Telecommunications Equipment,above_total_row,equal,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TelecommunicationsServiceProvidersSectorMember,Telecommunications Service Providers,above_total_row,equal,24,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TextilesApparelLuxuryGoodsSectorMember,"Textiles, Apparel & Luxury Goods",above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TradingCompaniesDistributorsSectorMember,Trading Companies & Distributors,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TransportationInfrastructureSectorMember,Transportation Infrastructure,above_total_row,equal,1,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:TravelAndLeisureSectorMember,Travel and Leisure,above_total_row,equal,29,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:UtilitiesMember,"Gas, Water and Multi-utilities",above_total_row,contains,7,2023-06-30,2024-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:UtilitySectorMember,"Gas, Water and Multi-utilities",above_total_row,differs,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,hps:WirelessTelecommunicationServicesSectorMember,Wireless Telecommunication Services,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:AerospaceSectorMember,Aerospace and Defense,above_total_row,contains,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:AutomotiveSectorMember,Automobiles and Parts,above_total_row,differs,2,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:ChemicalsSectorMember,Chemicals,above_total_row,equal,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:ConstructionSectorMember,Construction and Materials,above_total_row,contains,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:ConsumerSectorMember,Consumer Services,above_total_row,contains,2,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:EnergySectorMember,Electricity,above_total_row,differs,2,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:FoodAndBeverageSectorMember,Food Producers,above_total_row,differs,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:InsuranceSectorMember,Life Insurance,above_total_row,contains,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:RetailSectorMember,Retailers,above_total_row,contains,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap-supplement:TransportationSectorMember,Industrial Transportation,above_total_row,contains,1,2023-03-31,2023-03-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:AerospaceSectorMember,Aerospace and Defense,above_total_row,contains,11,2023-06-30,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:AutomotiveSectorMember,Automobiles and Parts,above_total_row,differs,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:ChemicalsSectorMember,Chemicals,above_total_row,equal,11,2023-06-30,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:CommercialAndIndustrialSectorMember,Commercial Services & Supplies,above_total_row,differs,1,2025-12-31,2025-12-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,
+0001838126,no_membership,us-gaap:CommercialAndIndustrialSectorMember,Industrial Support Services,above_total_row,differs,48,2023-03-31,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,
+0001838126,no_membership,us-gaap:ConstructionSectorMember,Construction and Materials,above_total_row,contains,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:ConsumerSectorMember,Consumer Services,above_total_row,contains,38,2023-06-30,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,
+0001838126,no_membership,us-gaap:EnergySectorMember,Electricity,above_total_row,differs,4,2023-06-30,2023-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:EntertainmentSectorMember,Entertainment,above_total_row,equal,3,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:FinancialServicesSectorMember,Finance and Credit Services,above_total_row,differs,11,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:FinancialServicesSectorMember,Financial Services,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:FoodAndBeverageSectorMember,Food Producers,above_total_row,differs,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:HealthcareSectorMember,Health Care Providers,above_total_row,contains,30,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:InsuranceSectorMember,Insurance,above_total_row,equal,2,2025-12-31,2025-12-31,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:InsuranceSectorMember,Life Insurance,above_total_row,contains,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:RealEstateSectorMember,Real Estate Investment and Services,above_total_row,contains,17,2023-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:RetailSectorMember,Retailers,above_total_row,contains,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,no_membership,us-gaap:TransportationSectorMember,Industrial Transportation,above_total_row,contains,10,2023-06-30,2025-09-30,us-gaap:InvestmentTypeAxis,,0,
+0001838126,ties,hps:AirFreightLogisticsSectorMember,Air Freight & Logistics,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Air Freight & Logistics,0,Air Freight & Logistics
+0001838126,ties,hps:AssetBasedLendingAndFundFinanceMember,Asset Based Lending and Fund Finance,at_or_above_open_row,equal,11,2023-12-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,Asset Based Lending and Fund Finance
+0001838126,ties,hps:AssetBasedLendingAndFundFinanceSectorMember,Asset Based Lending and Fund Finance,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Asset Based Lending and Fund Finance,0,Asset Based Lending and Fund Finance
+0001838126,ties,hps:AutomobileComponentsSectorMember,Automobile Components,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Automobile Components,0,Automobile Components
+0001838126,ties,hps:BeveragesSectorMember,Beverages,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Beverages,0,Beverages
+0001838126,ties,hps:BroadlineRetailSectorMember,Broadline Retail,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Broadline Retail,0,Broadline Retail
+0001838126,ties,hps:BuildingProductsSectorMember,Building Products,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Building Products,0,Building Products
+0001838126,ties,hps:CapitalMarketsSectorMember,Capital Markets,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Capital Markets,0,Capital Markets
+0001838126,ties,hps:CommercialServicesSuppliesSectorMember,Commercial Services & Supplies,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Commercial Services & Supplies,0,Commercial Services & Supplies
+0001838126,ties,hps:CommunicationsEquipmentSectorMember,Communications Equipment,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Communications Equipment,0,Communications Equipment
+0001838126,ties,hps:ConstructionEngineeringSectorMember,Construction & Engineering,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Construction & Engineering,0,Construction & Engineering
+0001838126,ties,hps:ConsumerFinanceSectorMember,Consumer Finance,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Consumer Finance,0,Consumer Finance
+0001838126,ties,hps:ConsumerStaplesDistributionRetailSectorMember,Consumer Staples Distribution & Retail,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Consumer Staples Distribution & Retail,0,Consumer Staples Distribution & Retail
+0001838126,ties,hps:ContainersPackagingSectorMember,Containers & Packaging,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Containers & Packaging,0,Containers & Packaging
+0001838126,ties,hps:DistributorsSectorMember,Distributors,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Distributors,0,Distributors
+0001838126,ties,hps:DiversifiedConsumerServicesSectorMember,Diversified Consumer Services,at_or_above_open_row,equal,12,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Diversified Consumer Services,0,Diversified Consumer Services
+0001838126,ties,hps:DiversifiedTelecommunicationServicesSectorMember,Diversified Telecommunication Services,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Diversified Telecommunication Services,0,Diversified Telecommunication Services
+0001838126,ties,hps:ElectricUtilitiesSectorMember,Electric Utilities,at_or_above_open_row,equal,3,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Electric Utilities,0,Electric Utilities
+0001838126,ties,hps:ElectricalEquipmentSectorMember,Electrical Equipment,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Electrical Equipment,0,Electrical Equipment
+0001838126,ties,hps:ElectronicEquipmentInstrumentsComponentsSectorMember,"Electronic Equipment, Instruments & Components",at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis","Total Electronic Equipment, Instruments & Components",0,"Electronic Equipment, Instruments & Components"
+0001838126,ties,hps:EnergyEquipmentServicesSectorMember,Energy Equipment & Services,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Energy Equipment & Services,0,Energy Equipment & Services
+0001838126,ties,hps:FoodProductsSectorMember,Food Products,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Food Products,0,Food Products
+0001838126,ties,hps:GasUtilitiesSectorMember,Gas Utilities,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Gas Utilities,0,Gas Utilities
+0001838126,ties,hps:GasWaterAndMultiUtilitiesMember,"Gas, Water and Multi-utilities",at_or_above_open_row,equal,3,2025-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,"Gas, Water and Multi-utilities"
+0001838126,ties,hps:HealthCareEquipmentSuppliesSectorMember,Health Care Equipment & Supplies,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Health Care Equipment & Supplies,0,Health Care Equipment & Supplies
+0001838126,ties,hps:HealthCareProvidersMember,Health Care Providers,at_or_above_open_row,equal,3,2025-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,Health Care Providers
+0001838126,ties,hps:HealthCareProvidersServicesSectorMember,Health Care Providers & Services,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Health Care Providers & Services,0,Health Care Providers & Services
+0001838126,ties,hps:HealthCareTechnologySectorMember,Health Care Technology,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Health Care Technology,0,Health Care Technology
+0001838126,ties,hps:HotelsRestaurantsLeisureSectorMember,"Hotels, Restaurants & Leisure",at_or_above_open_row,equal,10,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis","Total Hotels, Restaurants & Leisure",0,"Hotels, Restaurants & Leisure"
+0001838126,ties,hps:HouseholdDurablesSectorMember,Household Durables,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Household Durables,0,Household Durables
+0001838126,ties,hps:ITServicesSectorMember,IT Services,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total IT Services,0,IT Services
+0001838126,ties,hps:IndependentPowerAndRenewableElectricityProducersSectorMember,Independent Power and Renewable Electricity Producers,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Independent Power and Renewable Electricity Producers,0,Independent Power and Renewable Electricity Producers
+0001838126,ties,hps:InteractiveMediaServicesSectorMember,Interactive Media & Services,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Interactive Media & Services,0,Interactive Media & Services
+0001838126,ties,hps:LifeSciencesToolsServicesSectorMember,Life Sciences Tools & Services,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Life Sciences Tools & Services,0,Life Sciences Tools & Services
+0001838126,ties,hps:MachinerySectorMember,Machinery,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Machinery,0,Machinery
+0001838126,ties,hps:MediaSectorMember,Media,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Media,0,Media
+0001838126,ties,hps:MetalsMiningSectorMember,Metals & Mining,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Metals & Mining,0,Metals & Mining
+0001838126,ties,hps:MultiUtilitiesSectorMember,Multi-Utilities,at_or_above_open_row,equal,1,2026-03-31,2026-03-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Multi-Utilities,0,Multi-Utilities
+0001838126,ties,hps:OilGasAndCoalMember,"Oil, Gas and Coal",at_or_above_open_row,equal,8,2023-12-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,"Oil, Gas and Coal"
+0001838126,ties,hps:OilGasConsumableFuelsSectorMember,"Oil, Gas & Consumable Fuels",at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis","Total Oil, Gas & Consumable Fuels",0,"Oil, Gas & Consumable Fuels"
+0001838126,ties,hps:PersonalCareProductsSectorMember,Personal Care Products,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Personal Care Products,0,Personal Care Products
+0001838126,ties,hps:PharmaceuticalsSectorMember,Pharmaceuticals,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Pharmaceuticals,0,Pharmaceuticals
+0001838126,ties,hps:ProfessionalServicesSectorMember,Professional Services,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Professional Services,0,Professional Services
+0001838126,ties,hps:RealEstateAndInvestmentServicesMember,Real Estate and Investment Services,at_or_above_open_row,equal,1,2024-12-31,2024-12-31,us-gaap:InvestmentTypeAxis,,0,Real Estate and Investment Services
+0001838126,ties,hps:RealEstateInvestmentAndServicesMember,Real Estate Investment and Services,at_or_above_open_row,equal,3,2025-03-31,2025-09-30,us-gaap:InvestmentTypeAxis,,0,Real Estate Investment and Services
+0001838126,ties,hps:RealEstateManagementDevelopmentSectorMember,Real Estate Management & Development,at_or_above_open_row,equal,8,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Real Estate Management & Development,0,Real Estate Management & Development
+0001838126,ties,hps:SemiconductorsSemiconductorEquipmentSectorMember,Semiconductors & Semiconductor Equipment,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Semiconductors & Semiconductor Equipment,0,Semiconductors & Semiconductor Equipment
+0001838126,ties,hps:SoftwareAndComputerServicesMember,Software and Computer Services,at_or_above_open_row,equal,5,2025-03-31,2025-09-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",,0,Software and Computer Services
+0001838126,ties,hps:SoftwareSectorMember,Software,at_or_above_open_row,equal,7,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Software,0,Software
+0001838126,ties,hps:SpecialtyRetailSectorMember,Specialty Retail,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Specialty Retail,0,Specialty Retail
+0001838126,ties,hps:StructuredFinanceInvestmentsSectorMember,Structured Finance,at_or_above_open_row,contains,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Structured Finance,0,Structured Finance
+0001838126,ties,hps:TextilesApparelLuxuryGoodsSectorMember,"Textiles, Apparel & Luxury Goods",at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis","Total Textiles, Apparel & Luxury Goods",0,"Textiles, Apparel & Luxury Goods"
+0001838126,ties,hps:TradingCompaniesDistributorsSectorMember,Trading Companies & Distributors,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Trading Companies & Distributors,0,Trading Companies & Distributors
+0001838126,ties,hps:TransportationInfrastructureSectorMember,Transportation Infrastructure,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Transportation Infrastructure,0,Transportation Infrastructure
+0001838126,ties,hps:WirelessTelecommunicationServicesSectorMember,Wireless Telecommunication Services,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Wireless Telecommunication Services,0,Wireless Telecommunication Services
+0001838126,ties,us-gaap:AerospaceSectorMember,Aerospace & Defense,at_or_above_open_row,contains,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Aerospace & Defense,0,Aerospace & Defense
+0001838126,ties,us-gaap:ChemicalsSectorMember,Chemicals,at_or_above_open_row,equal,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Chemicals,0,Chemicals
+0001838126,ties,us-gaap:CommercialAndIndustrialSectorMember,Commercial Services & Supplies,at_or_above_open_row,differs,2,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Commercial Services & Supplies,0,Commercial Services & Supplies
+0001838126,ties,us-gaap:CommercialAndIndustrialSectorMember,Software and Computer Services,at_or_above_open_row,differs,3,2023-09-30,2024-03-31,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Second Lien Debt - Non-Controlled/Affiliated,3,Second Lien Debt - Non-Controlled/Affiliated
+0001838126,ties,us-gaap:EntertainmentSectorMember,Entertainment,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Entertainment,0,Entertainment
+0001838126,ties,us-gaap:FinancialServicesSectorMember,Financial Services,at_or_above_open_row,equal,4,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Financial Services,0,Financial Services
+0001838126,ties,us-gaap:InsuranceSectorMember,Insurance,at_or_above_open_row,equal,6,2026-03-31,2026-06-30,"us-gaap:InvestmentIssuerAffiliationAxis,us-gaap:InvestmentTypeAxis",Total Insurance,0,Insurance

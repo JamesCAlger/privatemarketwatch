@@ -2477,3 +2477,37 @@ fixture `PASS=1408 WARN=6 ERROR=0 TOTAL=1414`, step 7 `PASS=142`, step 8 `PASS=1
 
 What this cannot show: a tie is consistency, not correctness. The Apollo rule rests on Apollo's wording in a closed window;
 it was measured on every filing in it. The trailing-table rule is measured on today's 77 filings only.
+
+## Row coverage (2026-12-01, branch `warehouse-row-coverage`, off `dev` before the read-layer defects branch)
+
+New: `int_row_coverage` (one row per published position after corrections: below_total, total_only or no_block, by the
+determined blocks that hold it) and `int_row_coverage_finding` (one finding `rows_not_in_block` per fund and report date
+with a published position in no determined block; in the ledger). `fact_fund_period` gains four columns:
+`coverage_share_in_tied_block`, `coverage_share_total_only`, `coverage_share_no_block` (shares of absolute fair value) and
+`coverage_rows_no_block`. Total-only rows are a number, not a finding (ruling: a filing that prints only a fund total is
+its form, not a defect).
+
+### Findings (`scripts/totals/q_rc_1_findings.sql`, on dev)
+
+| Fund | Findings (dates) | Rows | Fair value | Cause |
+|---|---|---|---|---|
+| Apollo | 15 | 904 | $25.9bn | 2023-03-31 to 2025-03-31 subtotals with no term fact (cleared by the read-layer defects branch's dated rule, which leaves 10 rows on 6 dates); one or two rows a date after |
+| Blue Owl | 2 | 462 | -$21.8m | unfunded commitments printed after the swaps table, 2024-12-31 and 2025-03-31; production publishes them; the filed total includes them |
+| Ares | 2 | 7 | $47.2m | 2023-03-31: one position of 1 unit printed below the total; 2023-09-30: six rows (cleared by the read-layer defects branch) |
+| BCRED | 1 | 1 | $3.3m | 2025-09-30 money-market row of a JV schedule (cleared by the read-layer defects branch's scope rule) |
+| HPS | 0 | 0 | | |
+
+Total-only rows: Ares 15 ($543.8m, one date), HPS 2 ($287.3m, two dates). Ceiling `row_coverage_findings_max` is set to
+these counts; lower it when the read-layer defects branch is merged and this one rebased.
+
+### Tests
+
+`int_row_coverage_grades` and `int_row_coverage_finding_cases` (unit tests, with false positives: an unpublished row, a
+no_membership block, a fund with total-only rows); `int_row_coverage_matches_corrected` (error: each published position
+once); `baseline_int_row_coverage_finding` (warn above the ceiling). CI fixture: three findings (fund 1's rows printed
+after its total; funds 2 and 3 print no total), pinned in `ci_fixture_expected_ledger` and compared across two builds.
+
+### What this cannot show
+
+A row in a tied block is consistency, not correctness. A row in a block that does not tie is covered here; the block is
+its own finding. Coverage is judged on the printed basis of the blocks: a published row in a JV schedule's block counts.

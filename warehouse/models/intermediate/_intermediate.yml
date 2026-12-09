@@ -1132,6 +1132,8 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|page_rule_gives_no_instrument", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_page_rule_gives_no_instrument}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "applied|label_text_over_page", ceiling_var: correction_outcome_max}, name: baseline_int_correction_applied_label_text_over_page}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|value_is_only_a_mark", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_value_is_only_a_mark}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|held_for_owner", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_held_for_owner}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|value_not_an_industry", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_value_not_an_industry}
 
   # Slice 5 Task 4: corrections on rates, and the adjacent rate-only context rule.
   - name: int_rate_adjacent
@@ -5489,7 +5491,10 @@ unit_tests:
       Text slice C task C10, step class (the decision is int_correction_class's): c1 applied with a reason class (value_before the roll-up
       value, value_after the correction's, applied_at_step class); c2 no_op reproduced_by_read; c3 a class correction on a context that is not
       a position after corrections (rejected target_not_position, the class model's applied row is not used); c4 an issuer-category correction
-      (field_row issuer_kind; applied, the issuer kinds as values).
+      (field_row issuer_kind; applied, the issuer kinds as values). Text slice I task I6, step industry (the decision is int_correction_industry's):
+      i1 no_op reproduced_by_read (value_before the read's industry_text, value_after the typed value); i2 no_op held_for_owner (owner answer 5:
+      never applied, applied_at_step null); i3 an industry correction on a context that is not a position after corrections (rejected
+      target_not_position: the industry model's row is not used).
     model: int_correction_application
     given:
       - input: ref('int_correction_screen')
@@ -5527,7 +5532,10 @@ unit_tests:
             ('c1', 'k1', 'asset_category', 'class', 'value', false, null, null, null, null),
             ('c2', 'k2', 'instrument_type', 'class', 'value', false, null, null, null, null),
             ('c3', 'z6', 'asset_category', 'class', 'value', false, null, null, null, null),
-            ('c4', 'k3', 'issuer_kind', 'class', 'value', false, null, null, null, null)
+            ('c4', 'k3', 'issuer_kind', 'class', 'value', false, null, null, null, null),
+            ('i1', 'k1', 'industry', 'industry', 'value', false, null, null, null, null),
+            ('i2', 'k2', 'industry', 'industry', 'value', false, null, null, null, null),
+            ('i3', 'z5', 'industry', 'industry', 'value', false, null, null, null, null)
           ) t(id, ctx, fr, step, vc, w, num, txt, so, sr)
       - input: ref('int_correction_name')
         format: sql
@@ -5549,6 +5557,15 @@ unit_tests:
             ('c2', 'k2', 'no_op|reproduced_by_read', 'Revolver', 'Revolver'),
             ('c3', 'z6', 'applied|read_has_no_value', null::varchar, 'LOAN'),
             ('c4', 'k3', 'applied|', 'company', 'fund_vehicle')
+          ) t(id, ctx, oc, vb, va)
+      - input: ref('int_correction_industry')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, oc as outcome_key, vb as value_before, va as value_after
+          from (values
+            ('i1', 'k1', 'no_op|reproduced_by_read', 'Software', 'Software'),
+            ('i2', 'k2', 'no_op|held_for_owner', 'Healthcare', 'Health Care Services'),
+            ('i3', 'z5', 'no_op|held_for_owner', null::varchar, 'Software')
           ) t(id, ctx, oc, vb, va)
       - input: ref('int_row_corrected')
         format: sql
@@ -5622,6 +5639,9 @@ unit_tests:
         - {correction_id: c2, outcome: no_op, reason: reproduced_by_read, value_before: Revolver, value_after: Revolver, applied_at_step: null}
         - {correction_id: c3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
         - {correction_id: c4, outcome: applied, reason: null, value_before: company, value_after: fund_vehicle, applied_at_step: class}
+        - {correction_id: i1, outcome: no_op, reason: reproduced_by_read, value_before: Software, value_after: Software, applied_at_step: null}
+        - {correction_id: i2, outcome: no_op, reason: held_for_owner, value_before: Healthcare, value_after: Health Care Services, applied_at_step: null}
+        - {correction_id: i3, outcome: rejected, reason: target_not_position, value_before: null, value_after: null, applied_at_step: null}
 
   - name: int_field_corrected_applies_values
     description: >

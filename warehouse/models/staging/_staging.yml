@@ -74,6 +74,22 @@ models:
         data_tests:
           - not_null
 
+  - name: stg_company_gics
+    description: >
+      Text slice I task I5b (2026-12-07). Production's company sector cache (source pipeline.company_gics_cache,
+      data/output/company_gics_cache.csv, read only), typed: one row per company_name_norm (a key held twice keeps its latest
+      row by timestamp; none was, scripts/text/q_i5b_1_cache_profile.sql). gics_sub_industry is a GICS sub-industry or a
+      non-GICS bucket such as 'Other', as the cache holds it. source says how production filled the row (llm, keyword,
+      extracted_industry, web_search, cc_skill, cc_review, ...); extracted_industry rows were copied from a fund's printed
+      industry, not read from the company. Read by int_industry_company_gics only.
+    columns:
+      - name: company_name_norm
+        data_tests: [unique, not_null]
+      - name: gics_sub_industry
+        data_tests: [not_null]
+      - name: source
+        data_tests: [not_null]
+
   - name: stg_fund_financials
     columns:
       - name: cik

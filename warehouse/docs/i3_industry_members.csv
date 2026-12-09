@@ -1,0 +1,59 @@
+cik,member,industry_printed,industry_key,valid_from,valid_to,rule_id,blocks_named,blocks_named_tied,positions_checked_through_rule,owner_question
+0001287750,arcc:ConsumerStaplesDistributionAndRetailMember,Consumer Distribution and Retail,consumerdistributionandretail,2024-12-31,2024-12-31,fa2cf9da06caa7e3,1,1,77,member_word_not_in_target
+0001287750,arcc:PowerGenerationMember,Independent Power and Renewable Electricity Producers,independentpowerandrenewableelectricityproducers,2024-12-31,2024-12-31,54252abc17a48a64,1,1,10,member_word_not_in_target
+0001287750,arcc:RetailingAndDistributionMember,Consumer Distribution and Retail,consumerdistributionandretail,2025-03-31,2025-12-31,c5119cd098ce8b4c,4,4,303,member_word_not_in_target
+0001287750,us-gaap-supplement:InsuranceSectorMember,Insurance Services,insuranceservices,2022-09-30,2023-03-31,c809325d13ae3806,3,3,160,
+0001287750,us-gaap:HealthcareSectorMember,Health Care Services,healthcareservices,2022-09-30,2024-09-30,833adaa7f623c662,9,9,1166,
+0001287750,us-gaap:HealthcareSectorMember,Health Care Equipment and Services,healthcareequipmentandservices,2024-12-31,,affc1f07c835d60e,8,8,1134,
+0001287750,us-gaap:InsuranceSectorMember,Insurance Services,insuranceservices,2023-06-30,2024-09-30,81a742e8f8a00407,6,6,372,
+0001803498,us-gaap-supplement:AutomotiveSectorMember,Auto Components,autocomponents,2022-09-30,2022-09-30,39e5caf6f636b70a,1,1,3,member_word_not_in_target
+0001803498,us-gaap-supplement:ConsumerSectorMember,Diversified Consumer Services,diversifiedconsumerservices,2022-09-30,2023-03-31,6696d35f0b0ab122,6,4,36,
+0001803498,us-gaap-supplement:ContainerAndPackagingSectorMember,Containers & Packaging,containers&packaging,2022-09-30,2023-03-31,f99816159426787f,3,3,37,member_word_not_in_target
+0001803498,us-gaap-supplement:EnergySectorMember,Energy Equipment & Services,energyequipment&services,2022-09-30,2023-03-31,339bd8050930a211,3,3,14,
+0001803498,us-gaap:AutomotiveSectorMember,Auto Components,autocomponents,2023-09-30,2025-12-31,cf10a6b604c6e7a3,9,9,28,member_word_not_in_target
+0001803498,us-gaap:AutomotiveSectorMember,Automobile Components,automobilecomponents,2026-03-31,,b6e5c0d2113f68c6,2,2,4,member_word_not_in_target
+0001803498,us-gaap:ConsumerSectorMember,Diversified Consumer Services,diversifiedconsumerservices,2023-06-30,,dfd10c52fdd3975d,24,24,377,member_word_in_other_industry (Consumer Staples Distribution & Retail)
+0001803498,us-gaap:ContainerAndPackagingSectorMember,Containers & Packaging,containers&packaging,2023-06-30,,89da87c460d06673,13,13,150,member_word_not_in_target
+0001803498,us-gaap:EnergySectorMember,Energy Equipment & Services,energyequipment&services,2023-06-30,2025-09-30,74c2d2fa93c12721,10,10,33,
+0001803498,us-gaap:FinancialServicesSectorMember,Diversified Financial Services,diversifiedfinancialservices,2022-09-30,2024-06-30,21b5092d5ba9d126,9,9,71,
+0001812554,us-gaap-supplement:AerospaceSectorMember,Aerospace and defense,aerospaceanddefense,2023-03-31,2023-03-31,8523d9a49e4f3102,1,1,6,
+0001812554,us-gaap-supplement:ConsumerSectorMember,Consumer products,consumerproducts,2023-03-31,2023-03-31,4fd69f860fa70afe,2,2,10,
+0001812554,us-gaap-supplement:ContainerAndPackagingSectorMember,Containers and packaging,containersandpackaging,2023-03-31,2023-03-31,72dae9c235f1d285,1,1,17,member_word_not_in_target
+0001812554,us-gaap-supplement:RetailSectorMember,Specialty retail,specialtyretail,2023-03-31,2023-03-31,6ffa2b2546d3dd45,1,1,12,
+0001812554,us-gaap:AerospaceSectorMember,Aerospace and defense,aerospaceanddefense,2023-06-30,,31fa46a0601739a6,14,14,97,
+0001812554,us-gaap:AutomotiveSectorMember,Automotive services,automotiveservices,2024-03-31,,8efaa57e47541bc8,19,19,76,member_word_in_other_industry (Automotive | Automotive aftermarket); member_over_several_industries (3 quarters from 2024-03-31: automotive | automotiveservices)
+0001812554,us-gaap:ConsumerSectorMember,Consumer products,consumerproducts,2023-06-30,,cfdf97dd180daf79,28,28,129,
+0001812554,us-gaap:ContainerAndPackagingSectorMember,Containers and packaging,containersandpackaging,2023-06-30,,97baf9664e4dfe0e,21,21,249,member_word_not_in_target
+0001812554,us-gaap:RetailSectorMember,Specialty retail,specialtyretail,2023-06-30,,7419f3fcfe5d1311,30,30,153,member_over_several_industries (3 quarters from 2026-03-31: specialtyretail | telecommunications)
+0001838126,hps:ElectricityProductionMember,Electricity,electricity,2023-12-31,2025-03-31,9ba70859f3e18aa8,11,11,33,member_word_not_in_target
+0001838126,hps:GeneralIndustrialSectorMember,General Industrials,generalindustrials,2023-03-31,2025-09-30,e66f5cad77b1078d,11,11,146,
+0001838126,hps:IndustrialSupportMember,Industrial Support Services,industrialsupportservices,2023-06-30,2023-06-30,cf9382e29d5b816c,1,1,1,
+0001838126,hps:PersonalCareDrugAndGroceryStoreSectorMember,"Personal Care, Drug and Grocery Stores","personalcare,drugandgrocerystores",2023-03-31,2025-09-30,cc639d34a267ac4d,11,11,69,
+0001838126,hps:PharmaceuticalAndBiotechnologySectorMember,Pharmaceuticals and Biotechnology,pharmaceuticalsandbiotechnology,2023-03-31,2025-09-30,7204393d21547dfb,15,15,152,member_word_not_in_target
+0001838126,hps:SoftwareAndComputerSectorMember,Software and Computer Services,softwareandcomputerservices,2023-03-31,2025-09-30,9f1926b63a356122,23,23,1088,
+0001838126,hps:UtilitiesMember,"Gas, Water and Multi-utilities","gas,waterandmulti-utilities",2023-06-30,2024-12-31,4e28e6c2c22c9f27,7,7,10,
+0001838126,hps:UtilitySectorMember,"Gas, Water and Multi-utilities","gas,waterandmulti-utilities",2023-03-31,2025-09-30,35ceb40f364d48d7,11,11,26,member_word_not_in_target
+0001838126,us-gaap-supplement:AerospaceSectorMember,Aerospace and Defense,aerospaceanddefense,2023-03-31,2023-03-31,a5611ff1e244fe5c,1,1,9,
+0001838126,us-gaap-supplement:AutomotiveSectorMember,Automobiles and Parts,automobilesandparts,2023-03-31,2023-03-31,7e2f86d9135a78f2,2,2,6,member_word_not_in_target
+0001838126,us-gaap-supplement:ConstructionSectorMember,Construction and Materials,constructionandmaterials,2023-03-31,2023-03-31,0ab26138eb791111,1,1,2,member_word_in_other_industry (Household Goods and Home Construction)
+0001838126,us-gaap-supplement:ConsumerSectorMember,Consumer Services,consumerservices,2023-03-31,2023-03-31,4892a7d70399cb71,2,2,21,
+0001838126,us-gaap-supplement:EnergySectorMember,Electricity,electricity,2023-03-31,2023-03-31,509a8d5453ccaaf2,2,2,2,member_word_not_in_target
+0001838126,us-gaap-supplement:FoodAndBeverageSectorMember,Food Producers,foodproducers,2023-03-31,2023-03-31,cb6896724ef9ae0d,1,1,2,member_word_not_in_target
+0001838126,us-gaap-supplement:InsuranceSectorMember,Life Insurance,lifeinsurance,2023-03-31,2023-03-31,5a9480024684d337,1,1,1,member_word_in_other_industry (Non-life Insurance)
+0001838126,us-gaap-supplement:RetailSectorMember,Retailers,retailers,2023-03-31,2023-03-31,2ea235d69d9b8442,1,1,2,
+0001838126,us-gaap-supplement:TransportationSectorMember,Industrial Transportation,industrialtransportation,2023-03-31,2023-03-31,35869b394b5772df,1,1,5,
+0001838126,us-gaap:AerospaceSectorMember,Aerospace and Defense,aerospaceanddefense,2023-06-30,2025-12-31,d4676025cf637268,11,11,221,
+0001838126,us-gaap:AerospaceSectorMember,Aerospace & Defense,aerospace&defense,2026-03-31,,75fa74110b4bf623,0,0,0,
+0001838126,us-gaap:AutomotiveSectorMember,Automobiles and Parts,automobilesandparts,2023-06-30,2025-09-30,90dc0192e8eb52d2,10,10,75,member_word_not_in_target
+0001838126,us-gaap:CommercialAndIndustrialSectorMember,Industrial Support Services,industrialsupportservices,2023-03-31,2025-09-30,753b64b96f1eca04,51,51,662,member_word_not_in_target
+0001838126,us-gaap:CommercialAndIndustrialSectorMember,Commercial Services & Supplies,commercialservices&supplies,2025-12-31,,d12579c0e9eeb78c,1,1,2,member_word_not_in_target
+0001838126,us-gaap:ConstructionSectorMember,Construction and Materials,constructionandmaterials,2023-06-30,2025-09-30,49f41819cb5c0756,10,10,59,member_word_in_other_industry (Household Goods and Home Construction)
+0001838126,us-gaap:ConsumerSectorMember,Consumer Services,consumerservices,2023-06-30,2025-09-30,14ec42b8a51f4980,38,38,370,
+0001838126,us-gaap:EnergySectorMember,Electricity,electricity,2023-06-30,2023-09-30,d44be02ca334080b,4,4,6,member_word_not_in_target
+0001838126,us-gaap:FinancialServicesSectorMember,Finance and Credit Services,financeandcreditservices,2023-03-31,2025-09-30,e2ae329f9d80c1ac,11,11,52,member_word_not_in_target
+0001838126,us-gaap:FoodAndBeverageSectorMember,Food Producers,foodproducers,2023-06-30,2025-09-30,3567a74765b41e6a,10,10,51,member_word_not_in_target
+0001838126,us-gaap:HealthcareSectorMember,Health Care Providers,healthcareproviders,2023-03-31,2025-09-30,067264309e219f07,30,30,525,
+0001838126,us-gaap:InsuranceSectorMember,Life Insurance,lifeinsurance,2023-06-30,2025-09-30,0efd96c3b95ec477,10,10,10,member_word_in_other_industry (Non-life Insurance)
+0001838126,us-gaap:RealEstateSectorMember,Real Estate Investment and Services,realestateinvestmentandservices,2023-03-31,2025-09-30,04158f146bf9fba2,17,17,35,
+0001838126,us-gaap:RetailSectorMember,Retailers,retailers,2023-06-30,2025-09-30,6ff67aee9e5b108d,10,10,95,
+0001838126,us-gaap:TransportationSectorMember,Industrial Transportation,industrialtransportation,2023-06-30,2025-09-30,5cc262ac15eba427,10,10,64,
