@@ -5,8 +5,9 @@
 --
 -- finding_id   first 16 hex characters of md5('row_coverage' | cik | report_date): stable parts only, no accession, row
 --              or count, so a re-filed quarter is the same finding.
--- rows, fair_value, rows_without_value, rows_not_placed: the numbers the finding saw (the ledger compares rows and
---              fair_value). fair_value sums the rows that carry a counted value.
+-- rows, fair_value, rows_without_value, rows_not_placed: the numbers the finding saw (the ledger compares all four,
+--              plus report_date so another quarter cannot resolve an orphan by equal numbers).
+--              fair_value sums the rows that carry a counted value.
 -- example_rows up to five 'accession|context_id', largest absolute fair value first.
 with uncovered as (
     select * from {{ ref('int_row_coverage') }} where coverage = 'no_block'
