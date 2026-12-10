@@ -153,3 +153,33 @@ Changes to this plan that follow, for the owner to confirm:
   from the table's rows. The second and third need their own tasks after F3 (not planned in detail yet).
 - Candidate sixth status: non-income-producing.
 - Full test: about 200 items, Q1 and Q2, the drafts in the baseline. Calls and caps are shown to the owner first.
+
+## After the full test (2026-12-10); write-up to follow in a baseline
+
+Owner rulings in the session:
+- The six status questions the runs did not agree on: `fm_full_rulings.csv`.
+- A contractual lock-up ("subject to contractual restrictions on sales") is NOT a restricted security, across the board. One
+  unanimous yes is therefore a shared error of both models (`G12554-edbb063b`); a lock-up is a candidate status of its own.
+- Partial non-accrual is ignored: a position any part of which is on non-accrual is on non-accrual (the company is likely in
+  trouble as a whole). No amount is carried.
+- Question 2 (what a footnote applies to) is not asked of a model: the four runs agreed on 112 of 186. Scope comes from where
+  the marker is printed (position row, schedule title, column header, section heading, total row, not in the schedule), by a
+  global default with dated per-filer rules where the default fails; the first per-filer rule is the marker location. Named
+  exceptions and a footnote's own table stay with the text.
+
+Measured 2026-12-10: of 4,479 footnotes in the five funds' filings, 1,672 (37 pct) are linked by tag to a published position
+(Ares 173 of 392, BCRED 293 of 582, Blue Owl 393 of 1,175, Apollo 474 of 1,690, HPS 339 of 640). The model test sampled from all
+footnotes. The slice classifies only footnotes that reach a position by either route; the rest are listed as not in the
+schedule and no model is called on them.
+
+Design points settled before any build, so that a rule made in one quarter is checked in the next without new logic:
+- A rule is keyed on something that survives a quarter: the wording family of the footnote text, never the footnote's number
+  (numbers are reassigned every filing) and never a row.
+- The family key is a frozen, tested function. It must err toward splitting: two families with one answer cost a duplicate
+  rule; two meanings merged into one family would be a silent error.
+- Every rule is dated (valid_from, valid_to) and records the filings it was written from and its holdout.
+- Every rule kind has a check that runs on every build, of two sorts: it stopped applying (visible: a marker that resolves to
+  no footnote, a wording family with no rule, a rule that matched nothing) and it applies but is wrong (needs second
+  evidence: page route against tag route, reach on the page against reach by tag, a total the filer states, a change in the
+  count of flagged positions against the prior quarter).
+- A status's grade is the weaker of its link's grade and its classification's grade.
