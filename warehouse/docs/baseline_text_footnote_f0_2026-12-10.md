@@ -125,10 +125,10 @@ What the parser now stores (spec: `filed_layer.md`, table `text_block` and decis
 Checks: the nine earlier tables have the same content hash on all 86 filings (only the version stamp differs); 704 pytests pass
 (6 new); the CI fixture build passes; the dbt staging views and their 16 tests pass on the version 4 files.
 
-Where it is: `warehouse/data/filed_v4` in the worktree (192 MB, parse log `scratch/2026-12-10_f0b/`). The shared filed layer
-(`warehouse/data/filed`, used by every checkout) is still version 3 and was NOT touched. Until it is re-parsed, this branch's
-dbt build needs `--vars "{filed_dir: data/filed_v4}"`. Re-parsing the shared folder takes about 6 minutes and leaves other
-branches working (they read the nine tables by name); it waits for the owner's go.
+Where it is: the shared filed layer (`warehouse/data/filed`, used by every checkout) was re-parsed to version 4 on the
+owner's go, 2026-12-10 (86 filings, 311 s, no failure; every table's content hash equals the copy the measurements below
+were made on; the 58 filed staging tests pass, one standing baseline warning). Log: `scratch/2026-12-10_f0b/`. Other
+branches read the nine earlier tables by name; that they still build was reasoned from the code, not run.
 
 ### Does every tagged footnote get its printed number? (`q_f0b_1_printed_label.sql`, all filings)
 

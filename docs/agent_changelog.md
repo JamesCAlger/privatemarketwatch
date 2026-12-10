@@ -16204,3 +16204,7 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   `warehouse/data/filed_v4` (git-ignored). This branch's dbt build needs `--vars "{filed_dir: data/filed_v4}"` until the
   shared folder is re-parsed (`parse.ps1 --reparse`, about 6 minutes), which waits for the owner.
 - Measurements: `warehouse/docs/baseline_text_footnote_f0_2026-12-10.md` sections 4 and 5.
+- **Later the same day, on the owner's go:** the shared `warehouse/data/filed` was re-parsed to version 4 (86 filings, no
+  failure, hashes equal to the verified copy; 58 filed staging tests pass). The `filed_v4` copy is removed and no `--vars`
+  is needed. Any checkout whose parser is still version 3 will report `skipped_version` on `parse.ps1` and a mismatch on
+  `--verify` until it has this change.

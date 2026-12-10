@@ -8,12 +8,12 @@
 -- themselves a bare label, counted only where a tagged footnote's block is within 3 blocks (so prose elsewhere is not counted).
 create or replace temp view fn as
 select f.cik, n.accession, n.footnote_id, n.footnote_index, n.prev_table_index, n.prefix_text, n.text
-from read_parquet('data/filed_v4/*/*/footnote.parquet', hive_partitioning = false, union_by_name = true) n
-join read_parquet('data/filed_v4/*/*/filing.parquet', hive_partitioning = false, union_by_name = true) f using (accession)
+from read_parquet('data/filed/*/*/footnote.parquet', hive_partitioning = false, union_by_name = true) n
+join read_parquet('data/filed/*/*/filing.parquet', hive_partitioning = false, union_by_name = true) f using (accession)
 ;
 create or replace temp view tb as
 select accession, block_index, prev_table_index, text, footnote_ids, has_inner_blocks
-from read_parquet('data/filed_v4/*/*/text_block.parquet', hive_partitioning = false, union_by_name = true)
+from read_parquet('data/filed/*/*/text_block.parquet', hive_partitioning = false, union_by_name = true)
 ;
 create or replace temp view fn_block as
 select accession, u.footnote_id, min(block_index) as block_index
@@ -46,7 +46,7 @@ group by 1, 2 order by 1, 3 desc
 ;
 select f.cik, count(*) as untagged_label_blocks, count(distinct t.accession) as filings, min(substr(t.text, 1, 90)) as example
 from tb t
-join read_parquet('data/filed_v4/*/*/filing.parquet', hive_partitioning = false, union_by_name = true) f using (accession)
+join read_parquet('data/filed/*/*/filing.parquet', hive_partitioning = false, union_by_name = true) f using (accession)
 where len(t.footnote_ids) = 0
   and regexp_matches(t.text, '^\(\s*([0-9]{1,3}|[a-z]{1,2})\s*\)\s*\S')
   and exists (select 1 from fn_block fb where fb.accession = t.accession and abs(fb.block_index - t.block_index) <= 3)

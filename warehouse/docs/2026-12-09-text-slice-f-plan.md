@@ -211,6 +211,5 @@ sections 4 and 5. The printed number is found for 4,454 of 4,479 tagged footnote
 route agrees in all but 46 of 12,640 pairs (latest filings). Stated totals: non-accrual for Ares, Apollo, HPS; non-qualifying
 for all but Apollo.
 
-Open: re-parse of the shared filed layer to version 4 (owner's go); until then this branch builds with
-`--vars "{filed_dir: data/filed_v4}"`. F1 then reads the footnote number and the schedule in dbt, with a per-filer rule for
-where the number sits.
+Done 2026-12-10 on the owner's go: the shared filed layer is version 4. F1 reads the footnote number and the schedule in
+dbt, with a per-filer rule for where the number sits.

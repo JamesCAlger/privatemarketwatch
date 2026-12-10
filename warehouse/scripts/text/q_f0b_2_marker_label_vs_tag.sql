@@ -34,7 +34,7 @@ with a as (
 
 , tb as (
     select accession, block_index, text, footnote_ids
-    from read_parquet('data/filed_v4/*/*/text_block.parquet', hive_partitioning = false, union_by_name = true)
+    from read_parquet('data/filed/*/*/text_block.parquet', hive_partitioning = false, union_by_name = true)
     where accession in (select accession from a)
 )
 
@@ -48,7 +48,7 @@ with a as (
         , coalesce(nullif(regexp_extract(n.prefix_text, '^\(?\s*([0-9]{1,3})\s*\)?\.?$', 1), '')
                  , nullif(regexp_extract(coalesce(b.text, ''), '^\(?\s*([0-9]{1,3})\s*\)?\.?$', 1), '')
                  , nullif(regexp_extract(n.text, '^\(\s*([0-9]{1,3})\s*\)', 1), '')) as label
-    from read_parquet('data/filed_v4/*/*/footnote.parquet', hive_partitioning = false, union_by_name = true) n
+    from read_parquet('data/filed/*/*/footnote.parquet', hive_partitioning = false, union_by_name = true) n
     left join fn_block fb on fb.accession = n.accession and fb.footnote_id = n.footnote_id
     left join tb b on b.accession = n.accession and b.block_index = fb.block_index - 1
     where n.accession in (select accession from a)
