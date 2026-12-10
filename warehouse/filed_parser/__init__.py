@@ -4,7 +4,7 @@ See warehouse/docs/filed_layer.md. Every table row starts with the dashed access
 """
 import re
 
-PARSER_VERSION = "3"
+PARSER_VERSION = "4"
 
 
 def dashed_accession(stem):

@@ -109,3 +109,85 @@ What this says:
 
 No accuracy figure for the link exists yet: that is F1 with its Sonnet reference set. Nothing here was checked against a
 filing by eye beyond the sampled rows quoted above.
+
+## 4. Task F0b: printed page capture (parser version 4), built 2026-12-10
+
+Owner decision 2026-12-10: printed page capture is required. Built on `warehouse-slice-f`.
+
+What the parser now stores (spec: `filed_layer.md`, table `text_block` and decision 14):
+
+- `text_block`: the prose outside tables, one row per paragraph, in document order, with the table it follows. The printed
+  footnote lists are in it, tagged or not. 151,447 rows over 86 filings.
+- On `footnote`: the text printed just before it in its block (`prefix_text`, usually the number), its order in the document,
+  the table it follows.
+- No interpretation in the parser. Which block is a footnote and what its number is are read in dbt (F1).
+
+Checks: the nine earlier tables have the same content hash on all 86 filings (only the version stamp differs); 704 pytests pass
+(6 new); the CI fixture build passes; the dbt staging views and their 16 tests pass on the version 4 files.
+
+Where it is: `warehouse/data/filed_v4` in the worktree (192 MB, parse log `scratch/2026-12-10_f0b/`). The shared filed layer
+(`warehouse/data/filed`, used by every checkout) is still version 3 and was NOT touched. Until it is re-parsed, this branch's
+dbt build needs `--vars "{filed_dir: data/filed_v4}"`. Re-parsing the shared folder takes about 6 minutes and leaves other
+branches working (they read the nine tables by name); it waits for the owner's go.
+
+### Does every tagged footnote get its printed number? (`q_f0b_1_printed_label.sql`, all filings)
+
+| Fund | Tagged footnotes | Number just before it | Number in the block before | No number found |
+|---|---:|---:|---:|---:|
+| Ares | 392 | 387 | 0 | 5 |
+| BCRED | 582 | 582 | 0 | 0 |
+| Blue Owl | 1,175 | 1,169 | 0 | 6 |
+| Apollo | 1,690 | 302 | 1,375 | 13 |
+| HPS | 640 | 639 | 0 | 1 |
+| All | 4,479 | 3,079 | 1,375 | 25 |
+
+Of the 25: 12 have the number inside the tagged text itself (`(32)Investment was on non-accrual ...`), 9 are Apollo notes
+under distribution tables (not the schedule), 4 sit mid-paragraph. So the location of the number is a per-filer rule with two
+values so far (same block; block before), as the marker location is.
+
+Printed footnotes with no tag (a paragraph starting with a number, next to tagged ones): Ares 216, Blue Owl 107, BCRED 39,
+HPS 35, Apollo 5. Version 3 did not store these at all. Example: Ares footnote (1) on control and affiliate status.
+
+### Do the two routes agree, now that the number is known? (`q_f0b_2_marker_label_vs_tag.sql`, latest filing, current period)
+
+Unit: one (position row, footnote) pair.
+
+| Fund | Both routes | Marker only | Tag only | of which footnotes never marked on a row | of which marked footnotes tagged more widely |
+|---|---:|---:|---:|---:|---:|
+| Ares | 2,579 | 1 | 1,042 | 1,040 (1 footnote) | 2 |
+| BCRED | 3,235 | 20 | 5,998 | 5,989 (5) | 9 |
+| Blue Owl | 1,722 | 2 | 1,350 | 1,347 (4) | 3 |
+| Apollo | 2,702 | 21 | 4,528 | 3,922 (5) | 606 |
+| HPS | 2,356 | 2 | 1,629 | 1,489 (5) | 140 |
+
+- Where a marker is printed on a row, the tags say the same in all but 46 of 12,640 pairs. The earlier 77-of-136 figure was
+  the crude measure, not a real disagreement.
+- Almost all "tag only" pairs are footnotes marked on a column header or not on rows at all, which the filer tags to every
+  position (cost basis, valuation level, "unless otherwise indicated"). That is the scope-from-placement rule working: a header
+  footnote is not a position status. One of them matters: BCRED (19) "All securities are exempt from registration ...", a
+  schedule-wide restricted status with named exceptions.
+- To explain in F1: Apollo (3) currency note (554 rows tagged, 111 marked); HPS (4), (5), (7) tagged 25 to 46 rows more than
+  marked (HPS prints some markers inside the name, not at its end); HPS (22) restricted, tagged to 41 rows, marker not found on
+  any row.
+- Ares: 452 markers on position rows (5 numbers) resolve to no tagged footnote. They are the untagged printed footnotes; the
+  page route is the only route for them.
+- Draft measure: issuer-row marks are not carried down, and for a number printed in both schedules the footnote is picked with
+  help from the tags. F1 replaces both.
+
+## 5. Totals the funds state (latest filing, period 2026-06-30)
+
+Searched: prose outside tables and rows of tables that hold tagged values. Not searched: tables with no tagged value.
+
+| Fund | Non-accrual | Non-qualifying | Unfunded commitments |
+|---|---|---|---|
+| Ares | 2.4 pct of total investments at cost, 1.4 pct at fair value | 24 pct of total assets | commitments table with totals; no single sentence |
+| BCRED | not found | 25.8 pct of total assets | 9.6 bn USD, and a table total |
+| Blue Owl | not found | 14.3 pct of total assets | table total (4.74 bn USD) |
+| Apollo | 0.8 pct at cost, 0.4 pct at fair value | not stated (only the 70 pct rule) | 4.9 bn USD, and a table |
+| HPS | 0.70 pct at fair value, 1.27 pct at cost, of debt and income-producing investments excluding joint ventures | 22.1 pct of total assets | 2,823.4 m USD |
+
+- F4 (non-accrual against the fund's own total) is possible for Ares, Apollo and HPS. BCRED and Blue Owl rest on the route
+  agreement and the reference set. HPS uses its own denominator.
+- F6 (non-qualifying) has a stated figure for four funds, to one decimal or less, on total assets "as calculated in accordance
+  with regulatory requirements": the tie will be approximate.
+- One filing per fund was read. Whether the sentence is there every quarter is not checked.

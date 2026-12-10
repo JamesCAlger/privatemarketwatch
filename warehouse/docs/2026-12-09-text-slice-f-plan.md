@@ -203,3 +203,14 @@ Write-ups: `baseline_text_footnote_model_full_2026-12-10.md` (full model test, s
 - Printed page capture is required. New task F0b, before F1: the filed parser captures the printed footnote list (printed
   number, text, the schedule it belongs to) so that a marker on a row resolves to a footnote without the tags. The plan
   assumed this existed (design layer 1, link check 2) and had no task for it. Not yet sized.
+
+## After F0b (2026-12-10)
+
+Built: parser version 4 (`text_block`, five columns on `footnote`); results in `baseline_text_footnote_f0_2026-12-10.md`
+sections 4 and 5. The printed number is found for 4,454 of 4,479 tagged footnotes; where a marker is printed on a row the tag
+route agrees in all but 46 of 12,640 pairs (latest filings). Stated totals: non-accrual for Ares, Apollo, HPS; non-qualifying
+for all but Apollo.
+
+Open: re-parse of the shared filed layer to version 4 (owner's go); until then this branch builds with
+`--vars "{filed_dir: data/filed_v4}"`. F1 then reads the footnote number and the schedule in dbt, with a per-filer rule for
+where the number sits.

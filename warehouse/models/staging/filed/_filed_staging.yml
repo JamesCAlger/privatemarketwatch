@@ -86,6 +86,37 @@ models:
               arguments:
                 to: ref('stg_filed_filing')
                 field: accession
+      - name: footnote_index
+        description: Order of the footnote in the document, from 0 (parser version 4).
+      - name: prev_table_index
+        description: table_index of the last kept table that starts before the footnote; null if none.
+      - name: prefix_text
+        description: Text printed before the footnote in its nearest enclosing p, div, li, td or th (last 400 characters). Usually its printed number, '(9)'.
+      - name: prefix_length
+        description: Length of the whole text before the footnote in that block.
+      - name: in_table
+        description: The footnote sits inside a table.
+  - name: stg_filed_text_block
+    description: Thin view over the filed-layer table text_block (parser version 4). The prose outside tables, one row per p, div or li with text, in document order. The printed footnote lists are here, tagged or not. Keys tested in tests/filed_text_block_*.sql.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_filed_filing')
+                field: accession
+      - name: block_index
+        description: Order in the document, from 0.
+        data_tests: [not_null]
+      - name: prev_table_index
+        description: table_index of the last kept table that starts before the block; null if none.
+      - name: text
+        description: First 4,000 characters. For a block that holds other blocks or tables, only the text outside them.
+      - name: footnote_ids
+        description: Tagged footnotes printed in the block (the block holds the footnote, or the footnote holds the block).
+      - name: has_inner_blocks
+        description: The block holds a p, div, li or table; its text here is what is outside those.
   - name: stg_filed_fact_footnote
     description: Thin view over the filed-layer table. Composite keys are tested in tests/filed_*_key_unique.sql.
     columns:

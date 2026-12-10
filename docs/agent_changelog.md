@@ -16190,3 +16190,17 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: full build `PASS=2104 WARN=147 ERROR=0 TOTAL=2251`; `warehouse/pytests` 698 passed; rule generators `--check` clean. Ceilings moved to measured counts with reasons in `warehouse/dbt_project.yml`; `cmp_industry` not_yet_explained 114, unchanged.
 - Not run: the CI fixture build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output/` changed).
 - Limits: no accuracy figure exists for the industry read or the sector mapping; no page was read by a person. The GICS seed is incomplete ("Paper & Forest Products" missing). Agreement with production is consistency, not correctness.
+
+## 2026-12-10: warehouse filed parser version 4 (text slice F task F0b), branch `warehouse-slice-f`
+
+- **What changed:** `warehouse/filed_parser` now writes a tenth table, `text_block` (the prose outside tables, one row per
+  paragraph, in document order), and five columns on `footnote` (`footnote_index`, `prev_table_index`, `prefix_text`,
+  `prefix_length`, `in_table`). `PARSER_VERSION` is "4". dbt: `stg_filed_text_block`, two tests, `stg_filed_manifest` reads ten
+  tables. Spec: `warehouse/docs/filed_layer.md` (decision 14).
+- **Why:** the printed number of a footnote was stored nowhere, and printed footnotes with no tag were not stored at all.
+- **Validation:** the nine earlier tables have identical content hashes on all 86 filings; 704 warehouse pytests pass; CI
+  fixture build passes; staging views and 16 tests pass on the version 4 files. No full dbt build was run.
+- **Not done:** the shared `warehouse/data/filed` is still version 3. Version 4 files are in the worktree's
+  `warehouse/data/filed_v4` (git-ignored). This branch's dbt build needs `--vars "{filed_dir: data/filed_v4}"` until the
+  shared folder is re-parsed (`parse.ps1 --reparse`, about 6 minutes), which waits for the owner.
+- Measurements: `warehouse/docs/baseline_text_footnote_f0_2026-12-10.md` sections 4 and 5.
