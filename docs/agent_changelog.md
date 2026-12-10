@@ -16208,3 +16208,16 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   failure, hashes equal to the verified copy; 58 filed staging tests pass). The `filed_v4` copy is removed and no `--vars`
   is needed. Any checkout whose parser is still version 3 will report `skipped_version` on `parse.ps1` and a mismatch on
   `--verify` until it has this change.
+
+## 2026-12-10: warehouse text slice F task F1, the position-to-footnote link (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_printed` (each printed footnote, tagged or not, its printed number and its list),
+  `int_footnote_mark` (markers on published position rows, resolved in the list after the table), `int_position_footnote`
+  (one row per position and footnote: by marker, by tag, grade). No status is read yet. No mart changed.
+- **New tests and vars:** three key tests; `footnote_mark_unresolved_max` (HPS 6) and `footnote_label_missing_max` (Ares 2,
+  Blue Owl 252, Apollo 154, HPS 1) in `warehouse/dbt_project.yml`, set to measured counts.
+- **Validation:** full dbt build PASS 2,131, WARN 147, ERROR 0; 704 warehouse pytests; CI fixture build passes. Reference
+  set of 200 rows read by two Sonnet subagents: 517 marker pairs, no difference. Route agreement 98.3 pct where a marker
+  points at a tagged footnote.
+- **Limits:** the reference set tests the marker read only; about 2,100 one-route pairs are not explained; Ares issuer-level
+  markers and untagged footnotes have no second route. Account: `warehouse/docs/baseline_text_footnote_link_f1_2026-12-10.md`.

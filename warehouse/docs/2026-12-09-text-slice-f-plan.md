@@ -213,3 +213,13 @@ for all but Apollo.
 
 Done 2026-12-10 on the owner's go: the shared filed layer is version 4. F1 reads the footnote number and the schedule in
 dbt, with a per-filer rule for where the number sits.
+
+## After F1 (2026-12-10)
+
+Built: `int_footnote_printed`, `int_footnote_mark`, `int_position_footnote`; account in
+`baseline_text_footnote_link_f1_2026-12-10.md`. All but 6 of 161,503 markers resolve to one footnote; where a marker points
+at a tagged footnote the tags agree in 98.3 pct of pairs; the reference set (200 rows, two Sonnet readers) found no
+difference in 517 pairs. No per-filer rule was needed: the rules for the number, the list and the marker place are global.
+
+Carried into F2: a model of where each footnote's number is printed other than on rows (column header, title), for scope;
+the about 2,100 unexplained one-route pairs; Ares issuer-level markers, which no second route tests.
