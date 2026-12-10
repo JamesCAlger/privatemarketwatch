@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: int_footnote_printed
+    description: The printed footnotes of a filing, tagged or not, with the number printed in front of each and the list each belongs to (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_printed_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        description: The tag's id for a tagged footnote; 'block:<block_index>' for an untagged one.
+        data_tests: [not_null]
+      - name: label
+        description: The printed number.
+        data_tests: [not_null]
+      - name: label_source
+        description: Where the number was read.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['prefix', 'block_before', 'text_start', 'prefix_start', 'untagged_block', 'untagged_pair']
+      - name: list_seq
+        description: The footnote list of the filing the footnote belongs to; a list ends where the numbering restarts.
+        data_tests: [not_null]
+  - name: int_footnote_mark
+    description: The footnote markers printed on the row of each published position and how many printed footnotes each resolves to (text slice F task F1). One row per (accession, context_id, label, mark_place); key tested in tests/int_footnote_mark_key_unique.sql; unresolved markers under tests/int_footnote_mark_unresolved_fund_ceiling.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: mark_place
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['own_cell', 'end_of_cell', 'inside_cell', 'issuer_row']
+  - name: int_position_footnote
+    description: The link between a published position and a printed footnote by two routes, the printed marker and the filer's tag (text slice F task F1). One row per (accession, context_id, footnote_key); key tested in tests/int_position_footnote_key_unique.sql. Holds no status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: routes
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both', 'marker_only', 'tag_only']
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['checked', 'untested']

@@ -298,6 +298,23 @@ vars:
     '0001812554': 2409
     '0001837532': 44
     '0001838126': 311
+  # Text slice F task F1 (2026-12-10): the footnote link ceilings, keyed by cik, error above (measured with
+  # scripts/text/q_f1_1_link_counts.sql; a fund with no key has ceiling 0).
+  # footnote_mark_unresolved_max (tests/int_footnote_mark_unresolved_fund_ceiling.sql): markers on a published position's row
+  #   that do not resolve to exactly one printed footnote. HPS 6: filing 0001838126-23-000080 prints two footnotes numbered
+  #   (18) and none numbered (17) (5 markers (17) with no footnote, 1 marker (18) with two). Every other marker of the five
+  #   funds resolves to one footnote.
+  # footnote_label_missing_max (tests/int_footnote_label_missing_fund_ceiling.sql): tagged footnotes with no printed number
+  #   read. Blue Owl 252 and Apollo 154: notes lettered (a), (b) or starred under other tables (derivatives, distributions),
+  #   not the schedule's; Apollo's include 21 notes under distribution tables with no number of their own. Ares 2, HPS 1:
+  #   one lettered note, and footnotes printed mid-paragraph.
+  footnote_mark_unresolved_max:
+    '0001838126': 6
+  footnote_label_missing_max:
+    '0001287750': 2
+    '0001812554': 252
+    '0001837532': 154
+    '0001838126': 1
   # Text slice I task I4 (2026-12-07): freshness (int_industry_freshness). A before industry A became the after industry B by a
   # fund rename when, in one pair of consecutive quarters, at least industry_rename_min_issuers issuers AND at least
   # industry_rename_min_share of the issuers that carried A (compared in both quarters) moved from A to B. Below either bar each
