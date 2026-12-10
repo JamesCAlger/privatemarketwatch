@@ -313,10 +313,8 @@ vars:
   #   which the owner has not ruled (docs/f2_family_sheet.csv): Ares 34 footnotes (its schedule-wide note (1), restricted
   #   yes/no; a letters-of-credit note, unfunded cannot_tell), Blue Owl 1 (a joint-venture note), Apollo 15 (two wordings of
   #   'negative fair value is the result of the commitment being valued below par', unfunded yes/cannot_tell).
-  footnote_unclassified_max:
-    '0001287750': 34
-    '0001812554': 1
-    '0001837532': 15
+  #   Owner rulings of 2026-12-10 (docs/f2_family_rulings.csv) gave all five a rule: no footnote is unclassified, no key.
+  footnote_unclassified_max: {}
   footnote_mark_unresolved_max:
     '0001838126': 6
   # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other

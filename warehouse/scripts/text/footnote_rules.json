@@ -4,10 +4,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "03c7e706a085b8e9a0584397acdf2115",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -20,10 +20,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "045a8c6052051774b16b212a2c62d8c2",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -78,10 +78,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "As of September 30, 2026, no amounts were funded by the Company under this first lien senior secured revolving loan; however, there were letters of credit issued and outstanding through a financial in",
       "family_key": "1acb3d6dd5c0efc9ba7d984d337c85a0",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -150,10 +150,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "46261bd8dcf9766ca48023f4f3bb6cef",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -166,10 +166,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of September 30, 2026.",
       "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -181,13 +181,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(15)As of September 30, 2026, the Company had commitments to co-invest in the SDLP for its portion of the SDLP\u2019s commitment to fund delayed draw loans of up to $45. See Note 4 for more information on",
       "family_key": "4a8dabca447d758cae1e55e38bede77d",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2024-09-30",
@@ -197,13 +197,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(17)As of June 30, 2024, the Company had commitments to co-invest in the SDLP for its portion of the SDLP\u2019s commitment to fund delayed draw loans of up to $56. See Note 4 to the consolidated financial",
       "family_key": "5121919ff7b0a7a0f2af0cd4496e6d04",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2022-09-30",
@@ -214,10 +214,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "5b11e2184a1e243a5e871a08092d7d81",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -243,13 +243,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(13)As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of cred",
       "family_key": "6080b498d2096c7a49851c6f8db4cc7a",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2022-09-30",
@@ -260,10 +260,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "64d08560c84415ef33f7618cffced17d",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -276,10 +276,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "679ed3900f1c6e8ce3896cfae2438868",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -319,14 +319,42 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "(1)Other than the Company\u2019s investments listed in footnote 5 below (subject to the limitations set forth therein), the Company does not \u201cControl\u201d any of its portfolio companies, for the purposes of th",
+      "family_key": "8f5fc9d309d9b662038814869605e8e4",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
       "family_key": "91378eba9a2662e8afeea8894e3ab119",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2026, in addition to the amounts funded by the Company under this first lien senior secured revolving loan, there were also letters of credit issued and outstanding through a finan",
+      "family_key": "93133eb3bd17c49d519fcf6315063bb2",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
     },
     "valid_from": "2022-09-30",
     "valid_to": ""
@@ -350,10 +378,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and debt securitizations and, as a result, are not directly a",
       "family_key": "af0f498641fa023508cf41e09c9fe972",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-12-31",
@@ -405,13 +433,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(16)As of December 31, 2022, the Company was party to subscription agreements to fund equity investments in private equity investment partnerships as follows:",
       "family_key": "c172d34283e2a711e411068e03cee321",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2022-09-30",
@@ -477,13 +505,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(14)As of September 30, 2026, the Company was party to agreements to fund equity investment commitments as follows:",
       "family_key": "e43c2a370bbe5d19dd5a8a78a20a05de",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2023-03-31",
@@ -493,13 +521,13 @@
     "cik": "0001287750",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "issuer",
+      "draft_source": "owner_ruled",
       "example_text": "(14)As of December 31, 2025, the Company was party to agreements to fund equity investments as follows:",
       "family_key": "e84ad7b88372e982df36ca0e752819cd",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
       "statuses": [
-        "unfunded"
+        "issuer_commitment"
       ]
     },
     "valid_from": "2025-03-31",
@@ -566,10 +594,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d). The Com",
       "family_key": "0508b0a12f20861d6c27abc9b47701ae",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -609,11 +637,11 @@
     "cik": "0001803498",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of June 30, 2024. As of June 30, 2024, $54.2 million of the cost and $35.6 million of fair value of WHCG Purchaser III, Inc. is considered to be on non-accrual status",
       "family_key": "2c3d168587c9fdb84e37b9d96158ca24",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -696,10 +724,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "(19)All securities are exempt from registration under the Securities Act, and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate fair value of these securities is $6,432.0",
       "family_key": "40787d3a87774ea46ab25d405419ff42",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -726,10 +754,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of June 30, 2026.",
       "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -784,13 +812,11 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of December 31, 2025, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and",
       "family_key": "6073f880639e5ea943cf19eedc770462",
-      "note": "",
-      "statuses": [
-        "unfunded"
-      ]
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
     },
     "valid_from": "2025-12-31",
     "valid_to": ""
@@ -828,13 +854,11 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of June 30, 2026, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and rede",
       "family_key": "698b7b1807c8482e211b57c4d56786c2",
-      "note": "",
-      "statuses": [
-        "unfunded"
-      ]
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
     },
     "valid_from": "2026-03-31",
     "valid_to": ""
@@ -858,10 +882,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures, and may be deemed to be \u201crestricted securities",
       "family_key": "6f39200f833a2f164532dd918f409f9e",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -888,10 +912,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The investment is not a qualifying asset under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying assets represent at le",
       "family_key": "746b5ec7cc9baaaefdf3f8045f929096",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -904,10 +928,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
       "family_key": "814107038065b1a6364dfcd3766b703a",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -934,10 +958,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the",
       "family_key": "8eaad4765c4eccd697c04eb35b74ef1c",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -950,10 +974,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
       "family_key": "9d83db634e6d67ed0f981b852b7ee059",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -966,10 +990,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is an unfunded commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and fair",
       "family_key": "a2eca42501f57cacf39cbfea84e42cf3",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -1010,10 +1034,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
       "family_key": "b447b0479cd825b9519e17f5b276d009",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -1096,10 +1120,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
       "family_key": "caa7be16b881575a5080bc73e7583311",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -1140,10 +1164,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
       "family_key": "dcf978388da3ec95a988e10b60f28173",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2022-09-30",
@@ -1168,10 +1192,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Axsome Therapeutics, Inc. - Commo",
       "family_key": "eb5aef182a8f7987204d64c9386982af",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -1212,10 +1236,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "(19)All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate",
       "family_key": "fbc05b963ae86f689b8afd40bf73b559",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
       "statuses": [
         "restricted"
       ]
@@ -1228,10 +1252,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See \u201cNote 8 \u2014 Commitments and Contingencies.\u201d",
       "family_key": "0004024f4883171913eada878715f7aa",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -1314,10 +1338,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
       "family_key": "0631a44175c25ef23b15a50302bfd937",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -1372,10 +1396,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these investments is subject to 3 month BBSY, which as of September 30, 2026 was 4.77%.",
       "family_key": "2218ccb20f8573a737bc10264c6bcbf8",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2024-09-30",
@@ -1526,10 +1550,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The date disclosed represents the commitment period of the unfunded term loan. Upon expiration of the commitment period, the funded portion of the term loan may be subject to a longer maturity date.",
       "family_key": "4959d6baf5a209824d9c7818b772f62c",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -1626,10 +1650,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2023 was 5.19%.",
       "family_key": "6644feaac147cc30e365863f33eb471b",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-03-31",
@@ -1710,10 +1734,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales. Refer to footnote 30 for additional information on our restricted securities.",
       "family_key": "70d16a0e0146f8c560cca23a31f22962",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-09-30",
@@ -1850,10 +1874,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Reserved.",
       "family_key": "829f54632d913ea578b64fc3446d7c14",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-12-31",
@@ -1906,10 +1930,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Investment was on non-accrual status as of September 30, 2026.",
       "family_key": "90eec17439bd7f9e63e1352ba9a69e83",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -1978,10 +2002,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See Note 7 \u201cCommitments and Contingencies\u201d.",
       "family_key": "9d70384e9cd8b629e1b93b157eed460f",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -2064,10 +2088,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "issuer",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
       "family_key": "b75817161cda24859f2de0513d6ab9cd",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
       "statuses": [
         "non_qualifying"
       ]
@@ -2094,10 +2118,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is an unfunded loan or equity commitment. See Note 7 \u201cCommitments and Contingencies\u201d.",
       "family_key": "bd1de37f3b625eb848d88dbf32e584a8",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -2117,6 +2141,20 @@
       "statuses": []
     },
     "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (\u201cBOCSO 2025\u201d) and Blue Owl Cross-Strategy Opportunities 2026-1 LLC (\u201cBOCSO 2026\u201d and, together with BO",
+      "family_key": "bf33ac2bc77a8a73283a5576be9999ac",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
     "valid_to": ""
   },
   {
@@ -2180,10 +2218,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these investments is subject to 3 month CDOR, which as of March 31, 2024 was 5.30%.",
       "family_key": "c7c7c28f67f5883495b283c67c1ecd95",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-12-31",
@@ -2222,10 +2260,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "As defined in the Investment Company Act of 1940, as amended (the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of the portfolio company\u2019s votin",
       "family_key": "cb5822b691c8e8db7438115603d38235",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-12-31",
@@ -2263,11 +2301,11 @@
     "cik": "0001812554",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of September 30, 2026, the aggreg",
       "family_key": "d249b1ee9aea7d72ac7187dab28739fc",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]
@@ -2280,10 +2318,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these investments is subject to Prime, which as of June 30, 2026 was 6.75%.",
       "family_key": "d6601c9ef57ee2ee7a8a4300248b7994",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-12-31",
@@ -2322,10 +2360,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See \u201cNote 8 \u2014 Commitments and Contingencies\u201d.",
       "family_key": "d844a22b848164685f8cfcbf305487dd",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -2436,10 +2474,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales.",
       "family_key": "f1b36afddaae3e00806ad13ef843a285",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-03-31",
@@ -2450,10 +2488,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Unless otherwise indicated, represents a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchan",
       "family_key": "f43a12273c28195257f690ea03a6d249",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-12-31",
@@ -2520,10 +2558,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of September 30, 2026 was 2.31%.",
       "family_key": "150659d59a0ccfe47a291494f7600a3c",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-06-30",
@@ -2589,11 +2627,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940, as amended (the \"1940 Act\"). Under the 1940 Act, we may not acquire a",
       "family_key": "1a237f4cdac0594802f6a913d8298eb5",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -2662,10 +2700,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments have a variable interest rate of SOFR + variable spread based on the terms of respective credit agreements.",
       "family_key": "25b3589a1829031750851ae2f56bcddc",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-03-31",
@@ -2746,10 +2784,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of September 30, 2024 was 0.95%",
       "family_key": "35df1394c5d5a596e84eba68cc5504d9",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-03-31",
@@ -2760,10 +2798,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
       "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-03-31",
@@ -2774,10 +2812,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 3 month CORRA, which as of September 30, 2026 was 2.43%.",
       "family_key": "3c9dbbe3cdde4167769f5b001cdb8be4",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-09-30",
@@ -2802,10 +2840,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of September 30, 2026.",
       "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -2817,11 +2855,25 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The negative fair value is the result of the commitment being valued below par.",
+      "family_key": "4d65c3f9e48487dfb713b8a39a5ad2cd",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 4 to",
       "family_key": "4ef6821555a4a94b68a1f18a0dd03e04",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2024-12-31",
@@ -2873,11 +2925,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
       "family_key": "58a2dc55d64fbcfca4492d5dcef0d4ee",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -2960,10 +3012,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of December 31, 2025. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency in certain j",
       "family_key": "690b5cef0f1a2bdf624e93c54bbd0b8d",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -2976,10 +3028,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 3 months EURIBOR (\"E\"), which as of September 30, 2026 was 2.62%.",
       "family_key": "6c20d1c08d7dfd3f0f804648a2da6884",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-06-30",
@@ -3017,11 +3069,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit t",
       "family_key": "72f4c7fc02371b201ae28372f885020b",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -3090,10 +3142,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of March 31, 2026. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency and resolution",
       "family_key": "7ed4442f0a11c38b80b5e007745fb42f",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -3203,11 +3255,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \"Securities Act\"), and may be deemed to be \"restricted securities\" under the Securities Act. As of September 30, 2026",
       "family_key": "9b8b0788a1f438594c509b8fd81778c4",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]
@@ -3241,6 +3293,20 @@
       "statuses": []
     },
     "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The negative fair value is the result of the commitment being valued below par. Negative cost is the result of unamortized fees or amounts received at settlement in excess of capital invested.",
+      "family_key": "a86e0cfcff5e96d46d94d63386c93da5",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
     "valid_to": ""
   },
   {
@@ -3290,10 +3356,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\" or \"T\"), which as of June 30, 2026 was 0.98%.",
       "family_key": "ab0fb05307f8c87b4a5989b9cb514834",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-06-30",
@@ -3317,11 +3383,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "As of December 31, 2025, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit th",
       "family_key": "b2bce11f1df47901f07764b095eb296f",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -3361,11 +3427,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities\u201d under the Securities Act. As of September 30, 2025",
       "family_key": "c0f18c120fc53c1c7572f0be53cc8f0f",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]
@@ -3420,10 +3486,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined by the Adviser, subject to the oversight of the Board (see Note 2 and Note 4 t",
       "family_key": "c764545ba78dd2359b7f8354a78da6c3",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2026-06-30",
@@ -3476,10 +3542,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2026 was 4.27%.",
       "family_key": "d1d4e9d9bff9a1a505218aaf6b3d055c",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2024-12-31",
@@ -3489,11 +3555,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the 1940 Act. Under the 1940 Act, we may not acquire any non-qualifying asset unless, at the time such ac",
       "family_key": "d28c79196feb6ef9babbe88eaba597a6",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -3520,10 +3586,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The undrawn portion of these committed revolvers and delayed draw term loans includes a commitment and unused fee rate.",
       "family_key": "d621ffd01c2911da3c8fccc62065041a",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -3606,10 +3672,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\"), which as of March 31, 2025 was 2.72%.",
       "family_key": "e770dbc838db9ffe1f10dfec38a6a003",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2025-03-31",
@@ -3689,11 +3755,11 @@
     "cik": "0001837532",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
       "family_key": "f4e23b0eafded5c56e67c2a56d4cf50f",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -3748,10 +3814,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
       "family_key": "098b23785e959e3a519146a7406a85ad",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
       "statuses": [
         "unfunded"
       ]
@@ -3848,10 +3914,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The investment is not a qualifying asset, in whole or in part, under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying",
       "family_key": "30dbf18e13ba75a02a66a647559d98eb",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -3920,10 +3986,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "Loan was on non-accrual status as of June 30, 2026.",
       "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
       "statuses": [
         "nonaccrual"
       ]
@@ -3978,10 +4044,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by the Adviser as the Company\u2019s valuation designee, subject to t",
       "family_key": "5aa485783da2395b54085c388cf592ef",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
       "statuses": []
     },
     "valid_from": "2023-03-31",
@@ -4089,11 +4155,11 @@
     "cik": "0001838126",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Security acquired in transaction exempt from registration under the Securities Act, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of June 30, 2026, the aggregate fair valu",
       "family_key": "7869a8b74ba125ca39fb8e81336c5ede",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]
@@ -4371,11 +4437,11 @@
     "cik": "0001838126",
     "kind": "footnote_status",
     "parameter": {
-      "about": "general",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of December 31, 2024, the aggrega",
       "family_key": "e8404f3cdea2d3152087002de66146c1",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]
@@ -4402,10 +4468,10 @@
     "kind": "footnote_status",
     "parameter": {
       "about": "position",
-      "draft_source": "sonnet_two_runs_agree",
+      "draft_source": "owner_ruled",
       "example_text": "The investment is not a qualifying asset, in whole or in part, under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, th",
       "family_key": "ea6a7c2bf8e0f61e87c6d0f2fdfc2a20",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
       "statuses": [
         "non_qualifying"
       ]
@@ -4459,11 +4525,11 @@
     "cik": "0001838126",
     "kind": "footnote_status",
     "parameter": {
-      "about": "undecided",
-      "draft_source": "sonnet_two_runs_agree",
+      "about": "position",
+      "draft_source": "owner_ruled",
       "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted security\u201d under the Securities Act. A",
       "family_key": "fa293919de222321b7f024f034cb30f3",
-      "note": "",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
       "statuses": [
         "restricted"
       ]

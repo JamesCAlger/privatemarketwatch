@@ -16240,3 +16240,7 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - **Validation:** full dbt build PASS 2,169, WARN 147, ERROR 0; 724 warehouse pytests; CI fixture build passes.
 - **Limits:** no rule has been read by a person; no status is applied to a position; no mart changed. Account:
   `warehouse/docs/baseline_text_footnote_rules_f2_2026-12-10.md`.
+- **F2 owner rulings, same day:** the owner accepted the agent's grouped recommendation for all 87 sheet rows to read
+  (`warehouse/docs/f2_family_rulings.csv`). 316 `footnote_status` rules now, 87 `owner_ruled`; new seed row
+  `issuer_commitment` in `footnote_status`; `footnote_unclassified_max` is empty (nothing unclassified). Models downstream of
+  the rules rebuilt with 0 errors; 725 pytests; CI fixture passes.

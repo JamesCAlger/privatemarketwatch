@@ -118,7 +118,19 @@ def test_no_rule_is_drafted_where_the_two_runs_disagree_on_a_status():
         codes = [r["status_code"] for r in csv.DictReader(f)]
     with open(WAREHOUSE / "docs" / "f2_family_sheet.csv", encoding="utf-8", newline="") as f:
         sheet = list(csv.DictReader(f))
-    open_rows = [r for r in sheet if not r["owner_ruling"].strip() and any(r[c + "_proposed"] not in ("yes", "no") for c in codes)]
-    assert open_rows, "the sheet has rows the two runs disagree on"
+    open_rows = [r for r in sheet if not r["owner_ruling"].strip()
+                 and any(r[c + "_proposed"] not in ("yes", "no", "") for c in codes)]
     assert not any((r["cik"], r["family_key"]) in ruled for r in open_rows)
     assert len(ruled) == len(rules) == len(sheet) - len(open_rows)
+    # a row the two runs disagreed on has a rule only by an owner ruling
+    by_key = {(r["cik"], r["parameter"]["family_key"]): r["parameter"]["draft_source"] for r in rules}
+    split = [r for r in sheet if any(r[c + "_proposed"] not in ("yes", "no", "") for c in codes)]
+    assert split and all(by_key.get((r["cik"], r["family_key"]), "owner_ruled") == "owner_ruled" for r in split)
+
+
+def test_every_ruling_names_a_sheet_row_and_is_on_the_sheet():
+    with open(WAREHOUSE / "docs" / "f2_family_sheet.csv", encoding="utf-8", newline="") as f:
+        sheet = {r["item_id"]: r["owner_ruling"] for r in csv.DictReader(f)}
+    with open(WAREHOUSE / "docs" / "f2_family_rulings.csv", encoding="utf-8", newline="") as f:
+        rulings = list(csv.DictReader(f))
+    assert rulings and all(sheet.get(r["item_id"]) == r["owner_ruling"] for r in rulings)

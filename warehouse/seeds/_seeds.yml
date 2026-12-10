@@ -1088,7 +1088,10 @@ seeds:
       by a row here and rules for it, with no change to the link (int_position_footnote) or to the model that applies a status.
       question_phrase completes "Does the footnote assert that the investments it applies to ...?", the question the owner
       approved on 2026-12-09 and the model test measured (docs/baseline_text_footnote_model_full_2026-12-10.md); the restricted
-      phrase carries the owner's ruling of 2026-12-10 that a contractual lock-up is not a restricted security. is_published:
+      phrase carries the owner's ruling of 2026-12-10 that a contractual lock-up is not a restricted security.
+      issuer_commitment (owner 2026-12-10): a commitments table marked beside the company name says the company has an unfunded
+      commitment, not that each of its positions is unfunded, so it is a status of its own and is not mixed with unfunded;
+      it exists by owner ruling only and was not part of the drafting run. is_published:
       whether the marts show the status (none yet). built_in: the slice F task that builds it; empty for a status that is
       listed and classified but not yet applied to positions.
     config:

@@ -10,6 +10,9 @@ the seed's phrase), and one new question, who the footnote is about (the company
 twice, options forward and reversed. Sonnet (claude-sonnet-5-5, effort low), the owner's decision of 2026-12-10. Resumable;
 hard cap on calls counted in <out_dir>/claude_calls.jsonl over all runs: 4,000. Three consecutive errors stop a run.
 Nothing here is a ruling: the sheet is read by the owner. The 'about' question was not part of the model test.
+The sheet's owner_ruling column is filled from <sheet folder>/f2_family_rulings.csv (item_id, owner_ruling, basis) where that
+file exists, so writing the sheet again never loses a ruling. A status that exists by owner ruling only (no question was
+asked for it in the run on disk) shows empty answers.
 """
 import csv
 import sys
@@ -61,6 +64,12 @@ def main():
         cols = ["item_id", "cik", "family_key", "filings", "first_report_date", "last_report_date", "scopes",
                 "tagged_in_some_filing", "marker_links", "tag_links", "name_cell_links", "marker_column_links"]
         missing = 0
+        rulings_path = Path(sys.argv[4]).parent / "f2_family_rulings.csv"
+        rulings = {}
+        if rulings_path.exists():
+            with open(rulings_path, encoding="utf-8", newline="") as f:
+                rulings = {r["item_id"]: r["owner_ruling"] for r in csv.DictReader(f)}
+        asked = {q for q in qs if any(rid.endswith("__" + q) for rid in data[arms[0]])}
         with open(sys.argv[4], "w", encoding="utf-8", newline="") as f:
             w = csv.writer(f, lineterminator="\n")
             w.writerow(cols + [x for q in qs for x in (q + "_proposed", q + "_fwd", q + "_rev")] + ["to_read", "owner_ruling", "text"])
@@ -68,11 +77,14 @@ def main():
                 row, read = [m[c] for c in cols], []
                 for q in qs:
                     a, b = (data[arm].get("%s__%s" % (m["item_id"], q), {}).get("answer", "") for arm in arms)
+                    if q not in asked:
+                        row += ["", "", ""]
+                        continue
                     missing += (a == "") + (b == "")
                     row += [a if a == b else "differs", a, b]
                     if a != b or (q != "about" and a != "no") or (q == "about" and a == "cannot_tell"):
                         read.append(q)
-                w.writerow(row + ["; ".join(read), "", m["text"]])
+                w.writerow(row + ["; ".join(read), rulings.get(m["item_id"], ""), m["text"]])
         for a in arms:
             d = data[a]
             print("%s: %d answers, unparsed %d, input tokens %d output %d" % (

@@ -121,3 +121,32 @@ list with their number found on no row, header or heading; not explained.
 5. The family function splits on amounts written in words and on company names inside a note, so one meaning can be several
    families (Ares's affiliated-person note is four). That costs duplicate rules, by design.
 6. All clear is not all correct.
+
+## Owner rulings, 2026-12-10 (later the same day)
+
+The owner read the 87 sheet rows marked `to_read` in eight groups in the live session and accepted the agent's recommendation
+for every group. Recorded per row in `docs/f2_family_rulings.csv` (written by `scripts/text/f2_write_rulings.py`); the sheet's
+`owner_ruling` column is filled from it. This supersedes the counts above where they differ.
+
+| Group | Families | Ruling |
+|---|---:|---|
+| A. Non-accrual, plain sentence (a partial non-accrual counts) | 8 | `nonaccrual`, about the position |
+| B. Not a qualifying asset | 18 | `non_qualifying`; about the issuer where the note says "this portfolio company" (Ares, Blue Owl), else the position |
+| C. Restricted, marked on individual positions | 6 | `restricted`, about the position |
+| D. Unfunded, stated of the position | 10 | `unfunded`, about the position |
+| E. No status; only "about" was undecided (rate, Level 3, collateral, lock-up, ...) | 23 | no status |
+| F. Unfunded by a commitments table | 10 | Ares (6, marked beside the company): new status `issuer_commitment`, about the issuer. Apollo (2, marked on rows): `unfunded`. BCRED Investee Funds (2): no status |
+| G. BCRED's schedule-wide restricted note | 7 | `restricted`, schedule-wide; applied to no position until that task is built |
+| H. The five families the two runs left open | 5 | no status |
+
+- New status `issuer_commitment` (seed row, by owner ruling only; no model was asked about it): a commitments table marked
+  beside the company says the company has an unfunded commitment, not that each of its positions is unfunded. Added with a
+  seed row and rules, and no change to a model of the link: the extensibility the plan asked for, shown early.
+- After the rulings: 316 rules, 87 `owner_ruled`, 229 still `sonnet_two_runs_agree` (all of them "no status", read by nobody).
+  Every family that gives a status is owner-ruled. Footnotes that need a rule: classified 363 (grade owner), no status 184
+  (owner) and 1,213 (untested), unclassified 0.
+- What the owner accepted is the agent's grouping and reading, and the agent is a Claude model; six of the eight groups
+  follow Sonnet's draft. Nothing independent of a Claude model stands behind a rule. The fund's own stated total (F4) is the
+  first check that does.
+- Checks after the rulings: every model downstream of the rules rebuilt, PASS 1,692, WARN 143, ERROR 0 (two selective runs;
+  the full build earlier the same day covered the rest); 725 pytests; CI fixture build passes.

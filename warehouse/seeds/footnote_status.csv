@@ -4,3 +4,4 @@ non_qualifying,Not a qualifying asset,flag,"are not qualifying assets under Sect
 restricted,Restricted security,flag,"are, or may be deemed, restricted securities under the Securities Act of 1933 (a contractual lock-up or other contractual restriction on sales is not this)",false,
 pik,Pays in kind,flag,pay or may pay some or all of their interest or dividends in kind (PIK) under their terms,false,
 unfunded,Unfunded commitment,flag,have an unfunded or undrawn commitment,false,
+issuer_commitment,Issuer has an unfunded commitment,flag,"are investments in a company that the footnote lists in a table of the fund's unfunded commitments to companies",false,

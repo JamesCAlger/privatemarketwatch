@@ -2371,14 +2371,14 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of September 30, 2026 was 2.31%.",
         "family_key": "150659d59a0ccfe47a291494f7600a3c",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-06-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2440,17 +2440,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940, as amended (the \"1940 Act\"). Under the 1940 Act, we may not acquire a",
         "family_key": "1a237f4cdac0594802f6a913d8298eb5",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
         "statuses": [
           "non_qualifying"
         ]
       },
       "valid_from": "2026-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2513,14 +2513,14 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "These investments have a variable interest rate of SOFR + variable spread based on the terms of respective credit agreements.",
         "family_key": "25b3589a1829031750851ae2f56bcddc",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2597,42 +2597,42 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of September 30, 2024 was 0.95%",
         "family_key": "35df1394c5d5a596e84eba68cc5504d9",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2023-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
         "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2023-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 3 month CORRA, which as of September 30, 2026 was 2.43%.",
         "family_key": "3c9dbbe3cdde4167769f5b001cdb8be4",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-09-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2653,30 +2653,44 @@
       "action": "footnote_status",
       "parameter": {
         "about": "position",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "Loan was on non-accrual status as of September 30, 2026.",
         "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
         "statuses": [
           "nonaccrual"
         ]
       },
       "valid_from": "2023-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The negative fair value is the result of the commitment being valued below par.",
+        "family_key": "4d65c3f9e48487dfb713b8a39a5ad2cd",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 4 to",
         "family_key": "4ef6821555a4a94b68a1f18a0dd03e04",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2024-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2724,17 +2738,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
         "family_key": "58a2dc55d64fbcfca4492d5dcef0d4ee",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
         "statuses": [
           "non_qualifying"
         ]
       },
       "valid_from": "2025-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2811,30 +2825,30 @@
       "action": "footnote_status",
       "parameter": {
         "about": "position",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "Loan was on non-accrual status as of December 31, 2025. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency in certain j",
         "family_key": "690b5cef0f1a2bdf624e93c54bbd0b8d",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
         "statuses": [
           "nonaccrual"
         ]
       },
       "valid_from": "2024-06-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 3 months EURIBOR (\"E\"), which as of September 30, 2026 was 2.62%.",
         "family_key": "6c20d1c08d7dfd3f0f804648a2da6884",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-06-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2868,17 +2882,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "general",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit t",
         "family_key": "72f4c7fc02371b201ae28372f885020b",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
         "statuses": [
           "unfunded"
         ]
       },
       "valid_from": "2023-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -2941,16 +2955,16 @@
       "action": "footnote_status",
       "parameter": {
         "about": "position",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "Loan was on non-accrual status as of March 31, 2026. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency and resolution",
         "family_key": "7ed4442f0a11c38b80b5e007745fb42f",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
         "statuses": [
           "nonaccrual"
         ]
       },
       "valid_from": "2026-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3054,17 +3068,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \"Securities Act\"), and may be deemed to be \"restricted securities\" under the Securities Act. As of September 30, 2026",
         "family_key": "9b8b0788a1f438594c509b8fd81778c4",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
         "statuses": [
           "restricted"
         ]
       },
       "valid_from": "2025-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3093,6 +3107,20 @@
       },
       "valid_from": "2026-06-30",
       "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "The negative fair value is the result of the commitment being valued below par. Negative cost is the result of unamortized fees or amounts received at settlement in excess of capital invested.",
+        "family_key": "a86e0cfcff5e96d46d94d63386c93da5",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3141,14 +3169,14 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\" or \"T\"), which as of June 30, 2026 was 0.98%.",
         "family_key": "ab0fb05307f8c87b4a5989b9cb514834",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-06-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3168,17 +3196,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "general",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "As of December 31, 2025, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit th",
         "family_key": "b2bce11f1df47901f07764b095eb296f",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
         "statuses": [
           "unfunded"
         ]
       },
       "valid_from": "2025-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3212,17 +3240,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "general",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities\u201d under the Securities Act. As of September 30, 2025",
         "family_key": "c0f18c120fc53c1c7572f0be53cc8f0f",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
         "statuses": [
           "restricted"
         ]
       },
       "valid_from": "2024-09-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3271,14 +3299,14 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined by the Adviser, subject to the oversight of the Board (see Note 2 and Note 4 t",
         "family_key": "c764545ba78dd2359b7f8354a78da6c3",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2026-06-30",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3327,30 +3355,30 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2026 was 4.27%.",
         "family_key": "d1d4e9d9bff9a1a505218aaf6b3d055c",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2024-12-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the 1940 Act. Under the 1940 Act, we may not acquire any non-qualifying asset unless, at the time such ac",
         "family_key": "d28c79196feb6ef9babbe88eaba597a6",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
         "statuses": [
           "non_qualifying"
         ]
       },
       "valid_from": "2023-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3371,16 +3399,16 @@
       "action": "footnote_status",
       "parameter": {
         "about": "position",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The undrawn portion of these committed revolvers and delayed draw term loans includes a commitment and unused fee rate.",
         "family_key": "d621ffd01c2911da3c8fccc62065041a",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
         "statuses": [
           "unfunded"
         ]
       },
       "valid_from": "2023-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3457,14 +3485,14 @@
       "action": "footnote_status",
       "parameter": {
         "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "draft_source": "owner_ruled",
         "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\"), which as of March 31, 2025 was 2.72%.",
         "family_key": "e770dbc838db9ffe1f10dfec38a6a003",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
         "statuses": []
       },
       "valid_from": "2025-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",
@@ -3540,17 +3568,17 @@
       "target": "footnote_status",
       "action": "footnote_status",
       "parameter": {
-        "about": "undecided",
-        "draft_source": "sonnet_two_runs_agree",
+        "about": "position",
+        "draft_source": "owner_ruled",
         "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
         "family_key": "f4e23b0eafded5c56e67c2a56d4cf50f",
-        "note": "",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
         "statuses": [
           "non_qualifying"
         ]
       },
       "valid_from": "2025-03-31",
-      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
     },
     {
       "target": "footnote_status",

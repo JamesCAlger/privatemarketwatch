@@ -52,12 +52,13 @@ def main():
         rows = list(csv.DictReader(f))
     rules, skipped = [], 0
     for r in rows:
-        answers = [r[c + "_proposed"] for c in codes]
+        # a status with no drafted answer (it exists by owner ruling only) is not a disagreement
+        answers = [r[c + "_proposed"] for c in codes if r.get(c + "_proposed", "") != ""]
         ruled_statuses, ruled_about = owner(r["owner_ruling"], codes) if r["owner_ruling"].strip() else (None, None)
         if ruled_statuses is None and any(a not in ("yes", "no") for a in answers):
             skipped += 1
             continue
-        drafted = sorted(c for c, a in zip(codes, answers) if a == "yes")
+        drafted = sorted(c for c in codes if r.get(c + "_proposed", "") == "yes")
         about = r["about_proposed"] if r["about_proposed"] in ABOUT[:3] else "undecided"
         is_owner = ruled_statuses is not None or ruled_about is not None
         rules.append({
