@@ -17,7 +17,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['prefix', 'block_before', 'text_start', 'prefix_start', 'untagged_block', 'untagged_pair']
+                values: ['prefix', 'block_before', 'text_start', 'prefix_start', 'block_start', 'untagged_block', 'untagged_pair']
       - name: list_seq
         description: The footnote list of the filing the footnote belongs to; a list ends where the numbering restarts.
         data_tests: [not_null]

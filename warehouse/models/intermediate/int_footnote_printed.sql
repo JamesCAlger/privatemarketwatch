@@ -12,6 +12,8 @@
 --   text_start      the tagged text itself starts with a bracketed number ('(32)Investment was on ...')
 --   prefix_start    the text before the footnote in its block starts with a bracketed number and goes on (the tag starts
 --                   inside the footnote's first word or sentence)
+--   block_start     the footnote's own text block starts with a bracketed number (the tag starts so far into the
+--                   paragraph that the stored prefix, its last 400 characters, no longer holds the number)
 --                and for an untagged one:
 --   untagged_block  a text block with no tagged footnote that starts with a bracketed number followed by text
 --   untagged_pair   a text block that is exactly a number, followed by a text block with no tagged footnote (its text)
@@ -67,17 +69,20 @@ with filing as (
         , b.bare_label as from_block_before
         , nullif(regexp_extract(n.text, '^\(\s*([0-9]{1,3})\s*\)', 1), '') as from_text
         , nullif(regexp_extract(n.prefix_text, '^\(\s*([0-9]{1,3})\s*\)', 1), '') as from_prefix_start
+        , case when n.prefix_length > 0 then own.lead_label end as from_block_start
     from {{ ref('stg_filed_footnote') }} n
     left join footnote_block fb on fb.accession = n.accession and fb.footnote_id = n.footnote_id
     left join block b on b.accession = n.accession and b.block_index = fb.block_index - 1
+    left join block own on own.accession = n.accession and own.block_index = fb.block_index
 )
 
 , entry as (
     select
         accession, footnote_key, footnote_id, text, prev_table_index, footnote_index
-        , cast(coalesce(from_prefix, from_block_before, from_text, from_prefix_start) as integer) as label
+        , cast(coalesce(from_prefix, from_block_before, from_text, from_prefix_start, from_block_start) as integer) as label
         , case when from_prefix is not null then 'prefix' when from_block_before is not null then 'block_before'
-               when from_text is not null then 'text_start' when from_prefix_start is not null then 'prefix_start' end
+               when from_text is not null then 'text_start' when from_prefix_start is not null then 'prefix_start'
+               when from_block_start is not null then 'block_start' end
             as label_source
         , coalesce(block_index, last_value(block_index ignore nulls) over (
             partition by accession order by footnote_index rows between unbounded preceding and current row)) as order_block

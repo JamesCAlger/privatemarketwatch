@@ -125,3 +125,18 @@ Full dbt build PASS 2,209, WARN 147, ERROR 0; 725 pytests; CI fixture build pass
 4. Schedule-wide and section notes are classified and applied to nothing.
 5. A fund that rewords its sentence stops matching the pattern and silently loses its check for that filing; nothing fails.
 6. All clear is not all correct.
+
+## Later the same day: the agent's reading of the open items
+
+At the owner's request the agent read the evidence for each item of `slice_f_owner_review.md` (its Part 3). Two things
+changed in the build:
+
+- The number of a footnote is now also read from the start of its text block (`label_source` `block_start`), for a tag that
+  starts more than 400 characters into its paragraph; and a number counts as resolved when the footnotes that carry it are one
+  wording (a footnote tagged twice). Markers that resolve to one footnote: 161,670 of 161,671 (was 161,665). The "misprint"
+  in HPS's 2023-09-30 filing was this defect in the read.
+- The footnote found that way, HPS (17) of that filing, has no rule and is listed as unclassified under a ceiling of 1,
+  waiting for the owner. Non-accrual three ways: nonaccrual 894, accruing 62,888, unknown 2.
+
+And one finding that is a decision, not a fix: the statuses found by the filer's tag alone look wrong in the rows read
+(Part 3, H7). They are still given, graded `untested`, until the owner rules.

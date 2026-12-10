@@ -14,8 +14,9 @@
 -- A bracketed number that is part of a name ('Fund (3) LP') reads as a marker; inside_cell is where that can happen.
 -- list_seq       the footnote list the marker is resolved in: the list of the position's table
 --                (int_footnote_table_list). Null where the table has none.
--- footnotes      how many printed footnotes of that list carry the number: 1 is the normal case, 0 an unresolved
---                marker (tests/int_footnote_mark_unresolved_fund_ceiling), 2 or more a number printed twice in one list.
+-- footnotes      how many printed footnotes of that list carry the number, counted by wording: 1 is the normal case
+--                (one footnote, or one footnote the filer tagged twice with the same text), 0 an unresolved marker
+--                (tests/int_footnote_mark_unresolved_fund_ceiling), 2 or more a number printed on two different notes.
 -- Positions are those of int_footnote_position; one with no single printed row (placement_status not one_row) has no row here.
 with pos as (
     select accession, context_id, cik, report_date, row_index, table_index
@@ -71,7 +72,7 @@ with pos as (
 )
 
 , label_count as (
-    select accession, list_seq, label, count(*) as footnotes
+    select accession, list_seq, label, count(distinct family_key) as footnotes
     from {{ ref('int_footnote_printed') }}
     group by 1, 2, 3
 )
