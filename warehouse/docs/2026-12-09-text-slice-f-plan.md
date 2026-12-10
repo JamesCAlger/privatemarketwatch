@@ -183,3 +183,16 @@ Design points settled before any build, so that a rule made in one quarter is ch
   evidence: page route against tag route, reach on the page against reach by tag, a total the filer states, a change in the
   count of flagged positions against the prior quarter).
 - A status's grade is the weaker of its link's grade and its classification's grade.
+
+## After F0 (2026-12-10)
+
+Write-ups: `baseline_text_footnote_model_full_2026-12-10.md` (full model test, scored against the rulings) and
+`baseline_text_footnote_f0_2026-12-10.md` (marker locations, wording families). What changes in the plan:
+
+- Blue Owl and HPS print markers at the end of the company cell; Ares, BCRED and Apollo in a column of their own. Ares also
+  marks the issuer in the company cell. Column headers carry markers in every fund.
+- New task before F1: the printed number of a footnote is not stored anywhere. Recommended: capture it in the filed parser
+  (a parser change and a filed-layer reload), not infer it from the tags. Owner to decide.
+- 536 wording families, 298 linked to a position, zero to five new linked families per fund per quarter. Classification is per
+  family; the owner can read every yes.
+- F2: strip a leading printed marker before freezing the family function.

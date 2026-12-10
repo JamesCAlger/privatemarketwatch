@@ -6,6 +6,7 @@ Usage (from the warehouse folder, when no dbt process runs):
 Writes, inside warehouse/docs only (any other path is refused before anything is read):
   docs/fm_pilot_items.csv   from scripts/text/q_f0_1_pilot_items.sql (the 50 footnote texts of the model-test pilot)
   docs/fm_full_items.csv    from scripts/text/q_f0_2_full_items.sql (the full test: one text per wording family, none the pilot held)
+  docs/f0_wording_families.csv from scripts/text/q_f0_5_wording_families.sql (one row per fund and wording family)
 
 The database is opened read-only; a 120-second timeout per query interrupts it; at most 5000 rows are written per file.
 A copy of i0_export_lists.py with other jobs.
@@ -23,6 +24,7 @@ DOCS = os.path.realpath(os.path.join(HERE, "..", "..", "docs"))
 JOBS = [
     ("q_f0_1_pilot_items.sql", "fm_pilot_items.csv"),
     ("q_f0_2_full_items.sql", "fm_full_items.csv"),
+    ("q_f0_5_wording_families.sql", "f0_wording_families.csv"),
 ]
 
 if len(sys.argv) != 2:
