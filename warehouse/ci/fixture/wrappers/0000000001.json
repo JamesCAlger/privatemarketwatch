@@ -160,6 +160,18 @@
       "evidence": "Fixture (text slice L task L10): the second schedule (another table signature) prints the instrument in its own Type column; a carry does not cross from the first schedule into it. Invented; not accepted by a check."
     },
     {
+      "target": "footnote_status", "action": "footnote_status",
+      "parameter": {"family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf", "example_text": "Loan was on non-accrual status as of March 31, 2026.", "statuses": ["nonaccrual"], "about": "position", "draft_source": "owner_ruled", "note": "Fixture only."},
+      "valid_from": "2025-12-31",
+      "evidence": "Fixture (text slice F task F7): a footnote_status rule for an invented footnote, so that the footnote models have a classified footnote to apply (tests/ci_fixture_expected_footnotes.sql). Invented; not accepted by a check."
+    },
+    {
+      "target": "footnote_status", "action": "footnote_status",
+      "parameter": {"family_key": "8674fc0e6003c80f52d76f0d924782f5", "example_text": "Position is an unfunded commitment.", "statuses": ["unfunded"], "about": "position", "draft_source": "owner_ruled", "note": "Fixture only."},
+      "valid_from": "2025-12-31",
+      "evidence": "Fixture (text slice F task F7): a footnote_status rule for an invented footnote, so that the footnote models have a classified footnote to apply (tests/ci_fixture_expected_footnotes.sql). Invented; not accepted by a check."
+    },
+    {
       "target": "industry_heading", "action": "industry_heading",
       "parameter": {"level": 0, "not_industry": [{"key": "cashandcashequivalents", "kind": "cash", "text_printed": "Cash and cash equivalents"}], "note": "Fixture only."},
       "valid_from": "2025-12-31",

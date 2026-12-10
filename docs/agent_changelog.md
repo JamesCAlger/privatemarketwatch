@@ -16244,3 +16244,23 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   (`warehouse/docs/f2_family_rulings.csv`). 316 `footnote_status` rules now, 87 `owner_ruled`; new seed row
   `issuer_commitment` in `footnote_status`; `footnote_unclassified_max` is empty (nothing unclassified). Models downstream of
   the rules rebuilt with 0 errors; 725 pytests; CI fixture passes.
+
+## 2026-12-10: warehouse text slice F tasks F3 to F7, slice F finished (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_position` (published positions read by the footnote models, including the 60 a correction
+  makes published), `int_position_status` (every status a position gets from its footnotes), `int_position_nonaccrual`
+  (nonaccrual, accruing as an inference, unknown), `int_fund_stated_share` and `int_position_status_check` (the statuses
+  against the share the fund states in prose), `cmp_nonaccrual` (against production).
+- **Mart:** `fact_observation` gains `wh_nonaccrual_status`, `wh_nonaccrual_grade`, `wh_nonaccrual_accruing_basis`,
+  `wh_non_qualifying`, `wh_non_qualifying_grade`, beside production's `nonaccrual_status`, never in its place.
+- **Seeds and vars:** seed `stated_share_pattern`; `footnote_status` marks nonaccrual and non_qualifying published; vars
+  `status_check_not_tied_max` (Apollo 2) and `cmp_nonaccrual_max` (24 positions in all), Apollo's two route-difference
+  ceilings re-measured (310, 4,912).
+- **CI fixture:** fund 1's second schedule prints footnote markers and a footnote list; two fixture rules;
+  `tests/ci_fixture_expected_footnotes.sql`.
+- **Results:** 894 non-accrual position rows; the fund's own stated non-accrual share ties in 69 of 73 comparisons (Ares,
+  Apollo, HPS; the other four within 0.1 points); all 812 of production's non-accrual positions are reproduced, plus 24 the
+  filer marked and did not tag.
+- **Validation:** full dbt build PASS 2,209, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- **Limits and open items:** `warehouse/docs/slice_f_owner_review.md` (15 judgment calls, 16 items needing a person). No
+  status was compared with a page read by a person. Account: `warehouse/docs/baseline_text_footnote_status_f3_f7_2026-12-10.md`.

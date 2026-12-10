@@ -38,8 +38,7 @@
 -- does not show.
 with pos as (
     select accession, context_id, cik, report_date
-    from {{ ref('int_page_position') }}
-    where is_published
+    from {{ ref('int_footnote_position') }}
 )
 
 , by_marker as (
@@ -77,7 +76,7 @@ with pos as (
 , placed as (
     select j.*, pp.row_index, tl.list_seq as position_list_seq
     from joined j
-    left join {{ ref('int_page_position') }} pp on pp.accession = j.accession and pp.context_id = j.context_id
+    left join {{ ref('int_footnote_position') }} pp on pp.accession = j.accession and pp.context_id = j.context_id
     left join {{ ref('int_footnote_table_list') }} tl on tl.accession = pp.accession and tl.table_index = pp.table_index
 )
 

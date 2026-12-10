@@ -225,6 +225,14 @@ def main(argv=None):
         # Task I9: fund 1 also 3 positions under "Cash and cash equivalents", a not_industry entry of its rule (c-10, c-12, c-13; no
         # issuer of theirs sits under an industry, so the fill leaves them empty): 5 -> 8.
         "industry_text_missing_max": {"0000000001": 8, "0000000002": 1},
+        # text slice F task F7: the fixture's two footnote links found by one route for a cause that is under a ceiling
+        # (tests/int_position_footnote_difference_fund_ceiling.sql): c-40 is tagged to footnote (1) and prints no marker;
+        # footnote (2) is tagged to no position, so c-41 has it by its marker only. tests/ci_fixture_expected_footnotes.sql
+        # states every case.
+        "footnote_route_difference_max": {"0000000001": {"tag_without_marker": 1, "footnote_tags_reach_no_position": 1}},
+        # the project's ceilings for the five real funds do not apply to the fixture: none of these may occur in it
+        "footnote_mark_unresolved_max": {}, "footnote_label_missing_max": {}, "footnote_unclassified_max": {},
+        "status_check_not_tied_max": {},
         "industry_filled_missing_max": {"0000000001": 8, "0000000002": 1},
         # text slice I task I5: positions with an industry_filled and no industry_gics rule (tests/industry_gics_unmapped_fund_ceiling.sql).
         # Fund 1 maps Technology (5 positions, its one rule); its other 16 (Healthcare 3, Gamma Holdings 6, Cash and cash

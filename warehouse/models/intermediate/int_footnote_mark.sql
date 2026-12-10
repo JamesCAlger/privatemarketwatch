@@ -16,16 +16,16 @@
 --                (int_footnote_table_list). Null where the table has none.
 -- footnotes      how many printed footnotes of that list carry the number: 1 is the normal case, 0 an unresolved
 --                marker (tests/int_footnote_mark_unresolved_fund_ceiling), 2 or more a number printed twice in one list.
--- Positions with no single printed row (int_page_position.placement_status not one_row) have no row here.
+-- Positions are those of int_footnote_position; one with no single printed row (placement_status not one_row) has no row here.
 with pos as (
     select accession, context_id, cik, report_date, row_index, table_index
-    from {{ ref('int_page_position') }}
-    where is_published and placement_status = 'one_row'
+    from {{ ref('int_footnote_position') }}
+    where placement_status = 'one_row'
 )
 
 , issuer as (
-    select accession, context_id, issuer_row, rule_id
-    from {{ ref('int_page_name_cell') }}
+    select accession, context_id, issuer_row, name_rule_id as rule_id
+    from {{ ref('int_footnote_position') }}
     where issuer_origin = 'carried' and issuer_row is not null
 )
 

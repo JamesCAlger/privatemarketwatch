@@ -73,9 +73,8 @@ with fn as (
 
 , pos as (
     select p.accession, p.context_id, tl.list_seq
-    from {{ ref('int_page_position') }} p
+    from {{ ref('int_footnote_position') }} p
     left join {{ ref('int_footnote_table_list') }} tl on tl.accession = p.accession and tl.table_index = p.table_index
-    where p.is_published
 )
 
 , list_size as (

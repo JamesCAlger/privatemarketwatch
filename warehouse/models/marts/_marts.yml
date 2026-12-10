@@ -173,6 +173,20 @@ models:
           - accepted_values:
               arguments:
                 values: [label, member_string, member_rule]
+      - name: wh_nonaccrual_status
+        description: The warehouse's reading of the position's footnotes (text slice F) - nonaccrual, accruing (an INFERENCE - every footnote of the position was read and none says non-accrual) or unknown. Beside production's nonaccrual_status, not in its place. Null where wh_position_matched is false.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [nonaccrual, accruing, unknown]
+      - name: wh_nonaccrual_grade
+        description: For nonaccrual only - checked where the footnote was found by the printed marker and by the filer's tag and its rule was ruled by the owner; else untested. Ties to the fund's stated total are in int_position_status_check, per filing, not here.
+      - name: wh_nonaccrual_accruing_basis
+        description: For accruing only - list_has_nonaccrual_note (the schedule's footnotes include a non-accrual note this position does not carry) or list_has_none (no footnote of the schedule says non-accrual).
+      - name: wh_non_qualifying
+        description: True where a footnote of the position says it is not a qualifying asset under Section 55(a) (text slice F); false where none does. Null where wh_position_matched is false. Supported, not tied, by the fund's stated share of total assets.
+      - name: wh_non_qualifying_grade
+        description: checked or untested, as wh_nonaccrual_grade; null where wh_non_qualifying is not true.
       - name: wh_text_gics_sector
         description: GICS sector of wh_industry_filled through the fund's industry_gics rule; every rule is an unreviewed draft (untested).
       - name: wh_text_gics_industry_group

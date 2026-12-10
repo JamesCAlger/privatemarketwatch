@@ -1112,3 +1112,31 @@ seeds:
                 values: ['flag', 'amount', 'rate']
       - name: question_phrase
         data_tests: [not_null]
+  - name: stated_share_pattern
+    description: >
+      Text slice F tasks F4 and F6 (2026-12-10): the wordings by which a fund states, in the prose of a filing, the share of
+      its investments on non-accrual or the share of its total assets that is not qualifying. One row per wording: measure
+      (what is stated), denominator (what the fund says it is a share of), pattern (a regular expression whose first group
+      is the current period's figure). No fund is named; a wording is used by whichever fund prints it. Read by
+      int_fund_stated_share. A fund that changes its sentence stops matching and loses its check (int_position_status_check
+      has no row), which shows as a fall in the number of checked filings, not as an error.
+    config:
+      column_types:
+        pattern_id: varchar
+        measure: varchar
+        denominator: varchar
+        pattern: varchar
+        note: varchar
+    columns:
+      - name: pattern_id
+        data_tests: [unique, not_null]
+      - name: measure
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['nonaccrual_share_cost', 'nonaccrual_share_fair_value', 'non_qualifying_share_total_assets']
+      - name: denominator
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['total_investments', 'debt_and_income_producing_ex_joint_ventures', 'total_assets']

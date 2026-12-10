@@ -315,6 +315,23 @@ vars:
   #   'negative fair value is the result of the commitment being valued below par', unfunded yes/cannot_tell).
   #   Owner rulings of 2026-12-10 (docs/f2_family_rulings.csv) gave all five a rule: no footnote is unclassified, no key.
   footnote_unclassified_max: {}
+  # Text slice F tasks F4 and F5 (2026-12-10).
+  # status_check_not_tied_max (tests/int_position_status_check_not_tied_ceiling.sql): filings whose footnote statuses do not
+  #   tie to the share the fund states, on the fund's own denominator. Apollo, non-accrual share at cost, 2 filings
+  #   (2024-12-31: 0.08 points over the stated figure; 2026-09-30: 0.10 under), where the tolerance is 0.07; the same
+  #   filings tie at fair value. Cause not established. (It was 4 until the positions a correction makes published were
+  #   read too, int_footnote_position: two of the four were those positions.)
+  # cmp_nonaccrual_max (tests/cmp_nonaccrual_not_explained_ceiling.sql): positions on which the warehouse and production
+  #   differ on non-accrual. All are marker_without_tag: the row prints the non-accrual footnote's number and the filer did
+  #   not tag it; production reads tags only. No production_only position: every one of production's 812 is reproduced.
+  status_check_not_tied_max:
+    '0001837532': {nonaccrual_share_cost: 2}
+  cmp_nonaccrual_max:
+    '0001287750': {marker_without_tag: 15}
+    '0001803498': {marker_without_tag: 1}
+    '0001812554': {marker_without_tag: 1}
+    '0001837532': {marker_without_tag: 2}
+    '0001838126': {marker_without_tag: 5}
   footnote_mark_unresolved_max:
     '0001838126': 6
   # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other
@@ -328,7 +345,7 @@ vars:
     '0001287750': {marker_without_tag: 261, tag_without_marker: 127, neighbour_row: 21, footnote_tags_reach_no_position: 547}
     '0001803498': {marker_without_tag: 254, tag_without_marker: 319, neighbour_row: 57}
     '0001812554': {marker_without_tag: 48, tag_without_marker: 35}
-    '0001837532': {marker_without_tag: 308, tag_without_marker: 4883, neighbour_row: 43}
+    '0001837532': {marker_without_tag: 310, tag_without_marker: 4912, neighbour_row: 43}
     '0001838126': {marker_without_tag: 87, tag_without_marker: 61, neighbour_row: 10}
   footnote_label_missing_max:
     '0001287750': 2

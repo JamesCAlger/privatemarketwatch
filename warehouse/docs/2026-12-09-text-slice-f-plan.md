@@ -250,3 +250,18 @@ families open for the owner, sheet `docs/f2_family_sheet.csv`. Before F3 the own
 (87 of 316: every family with a yes, a disagreement or an undecided "about"), at least the eight non-accrual families.
 F3 conditions carried from F2: use `about` before an issuer-row marker gives a status; leave out links whose cause is
 `footnote_of_another_list`; whole-schedule and section statuses are separate tasks.
+
+## Slice F finished (2026-12-10)
+
+F3 to F7 built; account `baseline_text_footnote_status_f3_f7_2026-12-10.md`; open items for a person in
+`slice_f_owner_review.md`; state and the new-quarter procedure in `HANDOFF.md`. Against the plan's "Success":
+
+- Every footnote that needs a rule is classified or ruled no status; none unclassified. No marker is dropped silently
+  (6 unresolved, one filing, under a ceiling). MET.
+- Non-accrual ties to the fund's own total for the funds that state one in prose: Ares 34 of 34 comparisons, HPS 13 of 15
+  with the other two within 0.03 points, Apollo 22 of 24. MET for three funds; BCRED and Blue Owl state none in prose.
+- F6 added a status with no change to a link or status model. MET (and again with `issuer_commitment`).
+- A wording not seen before shows as unclassified, not misread. MET by test (`int_footnote_unclassified_fund_ceiling`).
+
+Not done from the plan: restricted, PIK and unfunded "follow F7 as separate additions". Restricted and unfunded are computed
+by the same model without a check of their own; PIK has no footnote. Schedule-wide and section scope are not applied.

@@ -2372,3 +2372,42 @@ is incomplete: "Paper & Forest Products", a GICS industry, is missing from `data
 current list), 7 to 13 unchanged, the controller rulings (not confirmed), and: no accuracy figure exists for the industry read or the
 sector mapping; a hand-read sample (about 200 rows by fund) was recommended before anything of this slice is published. Agreement
 with production is consistency, not correctness, and 17 mappings now rest on an agent's proposal the owner accepted without a source.
+
+## State after text slice F (footnotes), 2026-12-10 - READ THIS FOR THE FOOTNOTE WORK
+
+Branch `warehouse-slice-f`. Plan and its dated addenda: `docs/2026-12-09-text-slice-f-plan.md`. Accounts, in order:
+`baseline_text_footnote_model_pilot_2026-12-09.md`, `..._model_full_2026-12-10.md`, `..._f0_2026-12-10.md` (marker
+locations, wording families, parser version 4), `..._link_f1_...`, `..._rules_f2_...`, `..._status_f3_f7_...`.
+**What a person still has to look at: `docs/slice_f_owner_review.md`.**
+
+What exists:
+
+- Filed parser version 4: table `text_block` (the prose outside tables) and the text printed before each footnote. The
+  shared `warehouse/data/filed` is version 4.
+- The link: `int_footnote_printed` (each printed footnote, its number, its list) -> `int_footnote_table_list` ->
+  `int_footnote_mark` (markers on position rows) -> `int_position_footnote` (marker route and tag route, grade, the cause
+  where only one route has the link). `int_footnote_placement` and `int_footnote_scope` say where a footnote's number is
+  printed and so what it applies to. Positions come from `int_footnote_position` (read, and published by a correction).
+- The meaning: seed `footnote_status`; rule kind `footnote_status` in the wrapper copies (readings loader version 18), keyed
+  on the fund and the wording family (macro `footnote_family`, FROZEN); `int_footnote_rule`, `int_footnote_class`.
+- The result: `int_position_status` (every status), `int_position_nonaccrual` (nonaccrual, accruing, unknown),
+  `int_position_status_check` (against the share the fund states), `cmp_nonaccrual` (against production),
+  `fact_observation.wh_nonaccrual_*` and `wh_non_qualifying*`.
+
+How to take a new quarter:
+
+1. `.\warehouse\parse.ps1` (new filings only), `.\warehouse\load_readings.ps1`, `.\warehouse\dbt.ps1 build`.
+2. If `int_footnote_unclassified_fund_ceiling` fails: a wording not seen before. From `warehouse/`:
+   `scripts\text\f2_export_family_items.py target\warehouse.duckdb`, then the drafting run
+   (`scripts\text\footnote_model_test\run_rules.py claude ...`: PAID, needs the owner's go and a cap), `... sheet ...`, the
+   owner's rulings into `docs/f2_family_rulings.csv`, `f2_draft_footnote_rules.py`, `footnote_rules_to_wrappers.py`, load,
+   build.
+3. If a marker, label, difference or not-tied ceiling fails: the test's own comment says what it counts; the rows are in the
+   model it names. A ceiling is never raised without a cause written beside it in `dbt_project.yml`.
+
+Adding a status: one row in seed `footnote_status`, the drafting run (it asks one question per seed row), rulings, rules.
+No model changes; `issuer_commitment` and `non_qualifying` were added that way.
+
+Not built: schedule-wide and section notes applied to positions (BCRED's restricted note); a check for unfunded against the
+funds' stated commitments; a non-accrual check for funds that state the figure only in a table; PIK from footnotes (no
+footnote of these funds gives it).

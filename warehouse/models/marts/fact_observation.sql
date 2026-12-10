@@ -82,7 +82,14 @@ select
     wc.company_gics_industry_group                     as wh_company_gics_industry_group,
     wc.company_gics_sub_industry                       as wh_company_gics_sub_industry,
     wc.company_status                                  as wh_company_gics_status,
-    wc.company_gics_source                             as wh_company_gics_source
+    wc.company_gics_source                             as wh_company_gics_source,
+    -- text slice F task F7 (2026-12-10): the warehouse's reading of the position's footnotes. Beside production's
+    -- nonaccrual_status, never in its place.
+    wn.nonaccrual_status                               as wh_nonaccrual_status,
+    wn.grade                                           as wh_nonaccrual_grade,
+    wn.accruing_basis                                  as wh_nonaccrual_accruing_basis,
+    case when wn.accession is not null then wq.accession is not null end as wh_non_qualifying,
+    wq.grade                                           as wh_non_qualifying_grade
 from {{ ref('stg_holdings') }} h
 left join {{ ref('stg_position_pik_status') }} p
        on p.cik = h.cik and p.report_date = h.report_date and p.position_id = h.position_id
@@ -96,3 +103,7 @@ left join {{ ref('int_industry_gics') }} wg
        on wg.accession = h.accession_number and wg.context_id = h.src_context_id
 left join {{ ref('int_industry_company_gics') }} wc
        on wc.accession = h.accession_number and wc.context_id = h.src_context_id
+left join {{ ref('int_position_nonaccrual') }} wn
+       on wn.accession = h.accession_number and wn.context_id = h.src_context_id
+left join {{ ref('int_position_status') }} wq
+       on wq.accession = h.accession_number and wq.context_id = h.src_context_id and wq.status_code = 'non_qualifying'

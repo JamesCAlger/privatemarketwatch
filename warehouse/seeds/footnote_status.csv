@@ -1,6 +1,6 @@
 status_code,label,value_type,question_phrase,is_published,built_in
-nonaccrual,Non-accrual,flag,are on non-accrual status,false,F3
-non_qualifying,Not a qualifying asset,flag,"are not qualifying assets under Section 55(a) of the Investment Company Act of 1940",false,F6
+nonaccrual,Non-accrual,flag,are on non-accrual status,true,F3
+non_qualifying,Not a qualifying asset,flag,"are not qualifying assets under Section 55(a) of the Investment Company Act of 1940",true,F6
 restricted,Restricted security,flag,"are, or may be deemed, restricted securities under the Securities Act of 1933 (a contractual lock-up or other contractual restriction on sales is not this)",false,
 pik,Pays in kind,flag,pay or may pay some or all of their interest or dividends in kind (PIK) under their terms,false,
 unfunded,Unfunded commitment,flag,have an unfunded or undrawn commitment,false,

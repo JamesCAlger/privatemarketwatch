@@ -122,3 +122,81 @@ models:
           - accepted_values:
               arguments:
                 values: ['classified', 'no_status', 'unclassified']
+  - name: int_position_status
+    description: The statuses a published position gets from its footnotes, one row per (accession, context_id, status_code) (text slice F task F3; layer 3). Key tested in tests/int_position_status_key_unique.sql; codes against seed footnote_status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]
+      - name: routes
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both', 'marker_only', 'tag_only']
+      - name: grade
+        description: checked where a link was found by both routes and the rule was ruled by the owner; else untested.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['checked', 'untested']
+  - name: int_position_nonaccrual
+    description: Whether each published position is on non-accrual, from its footnotes - nonaccrual, accruing (an inference) or unknown (text slice F task F3). One row per (accession, context_id); key tested in tests/int_position_nonaccrual_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: nonaccrual_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['nonaccrual', 'accruing', 'unknown']
+      - name: unknown_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['no_printed_row', 'no_footnote_list', 'unresolved_marker', 'unclassified_footnote']
+      - name: accruing_basis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['list_has_nonaccrual_note', 'list_has_none']
+  - name: int_fund_stated_share
+    description: Shares a fund states in the prose of a filing (non-accrual share of investments, non-qualifying share of total assets), found by the patterns of seed stated_share_pattern (text slice F tasks F4 and F6). One row per (accession, measure).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: stated_pct
+        data_tests: [not_null]
+  - name: int_position_status_check
+    description: The footnote statuses against the share the fund itself states (text slice F tasks F4 and F6). One row per (accession, measure); filings that do not tie under tests/int_position_status_check_not_tied_ceiling.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: check_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['tied', 'not_tied', 'other_denominator', 'no_denominator']
+  - name: cmp_nonaccrual
+    description: The warehouse's non-accrual read against production's, one row per published warehouse position (text slice F task F5). Differences under tests/cmp_nonaccrual_not_explained_ceiling.sql. Consistency, not correctness.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: agreement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both_nonaccrual', 'neither', 'warehouse_only', 'production_only', 'not_in_production']
+  - name: int_footnote_position
+    description: The published positions the footnote models read, with their printed row - those published as read and those a correction made published (text slice F). One row per (accession, context_id); key tested in tests/int_footnote_position_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['read', 'correction']
