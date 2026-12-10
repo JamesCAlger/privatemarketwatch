@@ -196,3 +196,10 @@ Write-ups: `baseline_text_footnote_model_full_2026-12-10.md` (full model test, s
 - 536 wording families, 298 linked to a position, zero to five new linked families per fund per quarter. Classification is per
   family; the owner can read every yes.
 - F2: strip a leading printed marker before freezing the family function.
+
+## Owner decisions, 2026-12-10 (after F0)
+
+- Classifier: Sonnet for status, run twice with the options reversed; Jev as an optional second opinion.
+- Printed page capture is required. New task F0b, before F1: the filed parser captures the printed footnote list (printed
+  number, text, the schedule it belongs to) so that a marker on a row resolves to a footnote without the tags. The plan
+  assumed this existed (design layer 1, link check 2) and had no task for it. Not yet sized.
