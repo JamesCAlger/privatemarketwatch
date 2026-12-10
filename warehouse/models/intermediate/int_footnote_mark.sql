@@ -12,9 +12,8 @@
 --                 issuer (so about this position) or only about the first position under it differs by filer; it is
 --                 kept apart so int_position_footnote can count it against the tags.
 -- A bracketed number that is part of a name ('Fund (3) LP') reads as a marker; inside_cell is where that can happen.
--- list_seq       the footnote list the marker is resolved in: the first list (int_footnote_printed.list_seq) whose last
---                footnote is printed after the position's table (the list follows the table, or the table sits inside
---                the list). Null where there is none.
+-- list_seq       the footnote list the marker is resolved in: the list of the position's table
+--                (int_footnote_table_list). Null where the table has none.
 -- footnotes      how many printed footnotes of that list carry the number: 1 is the normal case, 0 an unresolved
 --                marker (tests/int_footnote_mark_unresolved_fund_ceiling), 2 or more a number printed twice in one list.
 -- Positions with no single printed row (int_page_position.placement_status not one_row) have no row here.
@@ -71,13 +70,6 @@ with pos as (
     select * from carried
 )
 
-, list as (
-    select accession, list_seq, max(position_table_before) as last_position_table_before
-    from {{ ref('int_footnote_printed') }}
-    where position_table_before is not null
-    group by 1, 2
-)
-
 , label_count as (
     select accession, list_seq, label, count(*) as footnotes
     from {{ ref('int_footnote_printed') }}
@@ -85,10 +77,9 @@ with pos as (
 )
 
 , pos_list as (
-    select p.accession, p.context_id, min(l.list_seq) as list_seq
+    select p.accession, p.context_id, l.list_seq
     from pos p
-    join list l on l.accession = p.accession and l.last_position_table_before >= p.table_index
-    group by 1, 2
+    join {{ ref('int_footnote_table_list') }} l on l.accession = p.accession and l.table_index = p.table_index
 )
 
 select

@@ -223,3 +223,22 @@ difference in 517 pairs. No per-filer rule was needed: the rules for the number,
 
 Carried into F2: a model of where each footnote's number is printed other than on rows (column header, title), for scope;
 the about 2,100 unexplained one-route pairs; Ares issuer-level markers, which no second route tests.
+
+## F1 closed; F2 as it now stands (2026-12-10)
+
+F1's three open items are done (baseline, "Closing work"): every one-route link has a cause under a ceiling;
+`int_footnote_placement` says where each footnote's number is printed; Ares prints issuer notes and position notes in
+separate places.
+
+F2 tasks, each with its output:
+
+| # | Task | Output |
+|---|---|---|
+| F2a | Freeze the wording-family function (strip a leading printed number; amounts in words and percentages still split) with tests that it errs toward splitting | Function, tests, family count per fund before and after |
+| F2b | The status list as a seed | Seed and its tests |
+| F2c | Per wording family, drafted by Sonnet twice (options reversed): the status (non-accrual first), and whether the note is about the issuer or about one position | Owner sheet: family, example, proposed status, proposed issuer/position, the two answers where they differ |
+| F2d | Scope per footnote from `int_footnote_placement`: position rows, section under a heading, whole schedule (name-column header), explanation (other column header). Named exceptions in a schedule-wide note stay with the text | Model, and the list of schedule-wide and section notes for the owner |
+| F2e | The rule kind in the wrappers (family to status, dated), loader and generator, as `industry_heading` is done | Rules loaded; unclassified families under a ceiling |
+| F2f | The 53 footnotes tagged to a position and printed nowhere in the schedule | One cause per group |
+
+An issuer-row marker is carried to the positions under the issuer only where F2c rules the family "about the issuer".

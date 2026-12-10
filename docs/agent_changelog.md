@@ -16221,3 +16221,7 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   points at a tagged footnote.
 - **Limits:** the reference set tests the marker read only; about 2,100 one-route pairs are not explained; Ares issuer-level
   markers and untagged footnotes have no second route. Account: `warehouse/docs/baseline_text_footnote_link_f1_2026-12-10.md`.
+- **F1 closing work, same day:** new models `int_footnote_table_list` and `int_footnote_placement` (where each footnote's
+  number is printed: position rows, headings, total rows, column headers, none; tag reach). `int_position_footnote` gains
+  `difference_cause` (closed list) for links one route found. New var `footnote_route_difference_max` (per fund and cause).
+  Footnote models and their 32 tests pass on a selective build; 704 pytests; CI fixture passes. No full build after this step.

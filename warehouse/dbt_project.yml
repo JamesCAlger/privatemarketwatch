@@ -310,6 +310,19 @@ vars:
   #   one lettered note, and footnotes printed mid-paragraph.
   footnote_mark_unresolved_max:
     '0001838126': 6
+  # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other
+  #   did not, for the causes that are a difference inside the filing (keyed by cik, then int_position_footnote.difference_cause).
+  #   marker_without_tag / tag_without_marker: the row prints the number and no tagged value of the position is linked to the
+  #   footnote, or the reverse; both reads checked at the cell and at the tag link. Apollo tag_without_marker 4,883: its
+  #   currency note ('Par amount is denominated in USD unless otherwise noted'), tagged to most positions and marked on the
+  #   foreign ones, in the filings where the tags reach under 90 pct of positions. neighbour_row: the two routes one to three
+  #   rows apart. footnote_tags_reach_no_position: Ares, one commitments footnote in two filings whose tag links no position.
+  footnote_route_difference_max:
+    '0001287750': {marker_without_tag: 261, tag_without_marker: 127, neighbour_row: 21, footnote_tags_reach_no_position: 547}
+    '0001803498': {marker_without_tag: 254, tag_without_marker: 319, neighbour_row: 57}
+    '0001812554': {marker_without_tag: 48, tag_without_marker: 35}
+    '0001837532': {marker_without_tag: 308, tag_without_marker: 4883, neighbour_row: 43}
+    '0001838126': {marker_without_tag: 87, tag_without_marker: 61, neighbour_row: 10}
   footnote_label_missing_max:
     '0001287750': 2
     '0001812554': 252
