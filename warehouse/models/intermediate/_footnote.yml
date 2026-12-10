@@ -21,6 +21,9 @@ models:
       - name: list_seq
         description: The footnote list of the filing the footnote belongs to; a list ends where the numbering restarts.
         data_tests: [not_null]
+      - name: family_key
+        description: md5 of the wording family of the text (macro footnote_family; cases in tests/footnote_family_cases.sql).
+        data_tests: [not_null]
   - name: int_footnote_mark
     description: The footnote markers printed on the row of each published position and how many printed footnotes each resolves to (text slice F task F1). One row per (accession, context_id, label, mark_place); key tested in tests/int_footnote_mark_key_unique.sql; unresolved markers under tests/int_footnote_mark_unresolved_fund_ceiling.sql.
     columns:
@@ -57,7 +60,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: ['footnote_not_marked_on_rows', 'tagged_to_whole_schedule', 'neighbour_row', 'tag_without_marker', 'untagged_footnote', 'issuer_row_marker', 'footnote_tags_reach_no_position', 'marker_without_tag']
+                values: ['footnote_of_another_list', 'footnote_not_marked_on_rows', 'tagged_to_whole_schedule', 'neighbour_row', 'tag_without_marker', 'untagged_footnote', 'issuer_row_marker', 'footnote_tags_reach_no_position', 'marker_without_tag']
   - name: int_footnote_table_list
     description: The footnote list a schedule table's markers are resolved in (text slice F task F1). One row per (accession, table_index); key tested in tests/int_footnote_table_list_key_unique.sql.
     columns:
@@ -77,3 +80,45 @@ models:
           - accepted_values:
               arguments:
                 values: ['position_rows', 'headings', 'total_rows', 'column_headers', 'none']
+  - name: int_footnote_scope
+    description: What each printed footnote applies to, from where its number is printed (text slice F task F2d). One row per (accession, footnote_key), the rows of int_footnote_placement; key tested in tests/int_footnote_scope_key_unique.sql. Reads no footnote text.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: scope
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['marked_positions', 'section', 'whole_schedule', 'explanation', 'not_in_schedule']
+  - name: int_footnote_rule
+    description: The footnote_status rules of the wrapper copies as typed columns (text slice F task F2e). One row per rule; key tested in tests/int_footnote_rule_key_unique.sql; statuses checked against seed footnote_status (tests/footnote_rule_statuses_valid.sql); a rule that matches no footnote fails tests/footnote_rule_matches_a_footnote.sql.
+    columns:
+      - name: rule_id
+        data_tests: [not_null]
+      - name: family_key
+        data_tests: [not_null]
+      - name: about
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['issuer', 'position', 'general', 'undecided']
+      - name: draft_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sonnet_two_runs_agree', 'owner_ruled']
+  - name: int_footnote_class
+    description: What each printed footnote that needs a rule says, by the rule of its wording family (text slice F task F2). One row per (accession, footnote_key); key tested in tests/int_footnote_class_key_unique.sql; unclassified footnotes under tests/int_footnote_unclassified_fund_ceiling.sql. Applies nothing to positions.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: class_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['classified', 'no_status', 'unclassified']

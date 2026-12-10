@@ -2325,6 +2325,1262 @@
       "evidence": "As above with Par / Shares / Units (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2025-12-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (STIBOR), which as of September 30, 2024 was 2.83%",
+        "family_key": "09ab96d1f97af886c35fe6f7d8b6c6b8",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to the 6 month BBSW, which as of September 30, 2026 was 5.12%.",
+        "family_key": "116903a60e4c2159a6c3637fff6298b7",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months EURIBOR, which as of September 30, 2024 was 3.28%",
+        "family_key": "13e4f6bfa66439537d900a2112b31c3c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of September 30, 2026 was 2.31%.",
+        "family_key": "150659d59a0ccfe47a291494f7600a3c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Japanese Yen (\u201c\u00a5\u201d), South Korean Won (\"\u20a9\"), Swedish",
+        "family_key": "1566ecb8509ce138838b29f53b31106b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+        "family_key": "16d6bb2e0f4e347ba0dd38159ff3ba8a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Prime, which as of September 30, 2024 was 8.0%",
+        "family_key": "1739a2d6a880fb836b66d4d4bda0ace4",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+        "family_key": "18df2d1774f5a4487a836eeb31238d77",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940, as amended (the \"1940 Act\"). Under the 1940 Act, we may not acquire a",
+        "family_key": "1a237f4cdac0594802f6a913d8298eb5",
+        "note": "",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Treace Medical Concepts, Inc. is subject to an interest rate cap. The investment is capped at the lesser of stated interest rate and 3.00% plus the applicable margin.",
+        "family_key": "1d6ae9322e6474192d72b1c27b20689b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month LIBOR, which as of September 30, 2023 was 5.66%",
+        "family_key": "1da34abd8a1cbf06ad380216881859e2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of December 31, 2025 was -0.08%.",
+        "family_key": "218bb32e5367d13096e537224e080133",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The following shows the composition of the Company\u2019s portfolio at fair value by investment type, industry and region as of December 31, 2022:",
+        "family_key": "219c96fde76bc308a0305c8dd656f75e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments have a variable interest rate of SOFR + variable spread based on the terms of respective credit agreements.",
+        "family_key": "25b3589a1829031750851ae2f56bcddc",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Japanese Yen (\u201c\u00a5\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona",
+        "family_key": "278ab9a92e3de91054ea27d3e5e6dd99",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to Swiss Average Rate Overnight (\"SARON\"), which as of September 30, 2026 was -0.07%.",
+        "family_key": "2863237deb9a37b380811ba24595f039",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6). For other debt investments that are pledged to the Company's credit facilities, a single",
+        "family_key": "29b3a4ca7cfe828753e95da19744f077",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \u201cSEC\u201d) permitting",
+        "family_key": "2e95393da1abdaf3797bab438230287b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "All debt investments are income producing unless otherwise indicated. All equity investments are non-income producing unless otherwise noted.",
+        "family_key": "2fbe33f3f162317dfc21d0afa566e1ce",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of September 30, 2024 was 0.95%",
+        "family_key": "35df1394c5d5a596e84eba68cc5504d9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+        "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month CORRA, which as of September 30, 2026 was 2.43%.",
+        "family_key": "3c9dbbe3cdde4167769f5b001cdb8be4",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+        "family_key": "437b5f956ba1eea1e9d87b7fe2d3f559",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Loan was on non-accrual status as of September 30, 2026.",
+        "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+        "note": "",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 4 to",
+        "family_key": "4ef6821555a4a94b68a1f18a0dd03e04",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Prime, which as of December 31, 2024 was 7.50%.",
+        "family_key": "50ea2bf656a75ca5f4d05321b1700a32",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona (\u201ckr\u201d) and Swiss Fr",
+        "family_key": "51fefa80f2a550e432f97d5b97c359ea",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6 to the consolidated financial statements). For other debt investments that are pledged to",
+        "family_key": "552e1ac00518523f3bbb61e12994dc4e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
+        "family_key": "58a2dc55d64fbcfca4492d5dcef0d4ee",
+        "note": "",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \"SEC\") permitting",
+        "family_key": "5a69347bd4e243a745ca87d31882d62a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+        "family_key": "5a879ee98150ef55a44dc98566c3305b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), European Euro (\"\u20ac\"), Swedish Krona (\"kr\") and Swiss Franc (\"\u20a3\").",
+        "family_key": "5d22b7ca746d1e19a697b534d76ff64d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2026 was 3.73%.",
+        "family_key": "6644feaac147cc30e365863f33eb471b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month Norwegian Overnight Weighted Average Rate (\"NIBOR\" or \"NOK\"), which as of June 30, 2026 was 4.57%.",
+        "family_key": "67e0e037d45d8fd021314e72e2bdf11a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Loan was on non-accrual status as of December 31, 2025. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency in certain j",
+        "family_key": "690b5cef0f1a2bdf624e93c54bbd0b8d",
+        "note": "",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months EURIBOR (\"E\"), which as of September 30, 2026 was 2.62%.",
+        "family_key": "6c20d1c08d7dfd3f0f804648a2da6884",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to SOFR, which as of September 30, 2024 was 4.96%",
+        "family_key": "71daf4e64d7b4b06d0aa44c103449819",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (\"STIBOR\"), which as of September 30, 2026 was 2.36%.",
+        "family_key": "728f90239290a0f8db2e78cb32a1243e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit t",
+        "family_key": "72f4c7fc02371b201ae28372f885020b",
+        "note": "",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of March 31, 2025 was 4.32%.",
+        "family_key": "74891ba7f89107211c18b4d35af23908",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month Norwegian Interbank Offered Rate (\"NIBOR\" or \"NOK\"), which as of September 30, 2026 was 4.80%.",
+        "family_key": "7a014a6d64cd6b4b30cc421e9e7c55f1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to the Japan Unsecured Overnight Call Rate Expected (\"MUTKCALM\" or \"T\"), which as of September 30, 2026 was 1.23%.",
+        "family_key": "7d6438b39ecf8d3f704a1dac3090c8ce",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to th",
+        "family_key": "7dfc8334ece81bfbb309357afce31ee0",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Loan was on non-accrual status as of March 31, 2026. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency and resolution",
+        "family_key": "7ed4442f0a11c38b80b5e007745fb42f",
+        "note": "",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months KORIBOR, which as of March 31, 2025 was 2.85%.",
+        "family_key": "82f1b4b8226f534683f4697964fe456a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to the Australia 3 month Bank Bill Swap Rate, which as of December 31, 2024, was 4.42%.",
+        "family_key": "8400724d75e3b839c6744ac49af8fef7",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The following shows the composition of the Company\u2019s portfolio at cost by investment type and industry as of December 31, 2023:",
+        "family_key": "8641c0df7ec46d3a4911898d63cef84b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Prime Rate, which as of March 31, 2025 was 7.50%.",
+        "family_key": "87e076ceff9c27868a809059011cef82",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months KORIBOR (\"K\"), which as of September 30, 2026 was 3.41%.",
+        "family_key": "8946ed91919f08bedb2a9a2fbe8be12f",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As of September 30, 2026, there were letters of credit issued and outstanding through the Company under this senior secured facility.",
+        "family_key": "902ec823f8b7fbbc0d38db1ef822cc64",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months LIBOR, which as of September 30, 2023 was 5.90%",
+        "family_key": "958f0607aba25557e66e25fd966b8378",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \"Securities Act\"), and may be deemed to be \"restricted securities\" under the Securities Act. As of September 30, 2026",
+        "family_key": "9b8b0788a1f438594c509b8fd81778c4",
+        "note": "",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to SOFR, which as of September 30, 2026 was 3.90%.",
+        "family_key": "9bda1ad9c47651053c6168e661089be6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to the 6 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of June 30, 2026 was 4.80% .",
+        "family_key": "a82dc3fb77c0b2dfc0062a1dfb61b974",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of March 31, 2025 was 0.21%.",
+        "family_key": "a8ac968c5f63f64f0714485b9000feeb",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+        "family_key": "a93da867335e236cf026247bdfab496e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2024 was 4.95%",
+        "family_key": "a9fefa740c5860193d2aa150759f69d8",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\" or \"T\"), which as of June 30, 2026 was 0.98%.",
+        "family_key": "ab0fb05307f8c87b4a5989b9cb514834",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months SOFR, which as of September 30, 2024 was 4.59%",
+        "family_key": "ad72cf6786607158e1530c166ff9dc9f",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As of December 31, 2025, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit th",
+        "family_key": "b2bce11f1df47901f07764b095eb296f",
+        "note": "",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\"), which as of March 31, 2025 was 0.53%.",
+        "family_key": "b450e346ef8fe178d3cb893def7578c3",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Income producing security for the period ended September 30, 2026.",
+        "family_key": "b480878157851f8800f9bae26f924d0a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities\u201d under the Securities Act. As of September 30, 2025",
+        "family_key": "c0f18c120fc53c1c7572f0be53cc8f0f",
+        "note": "",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "All or a portion of these debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6 to the consolidated financial statements). For other debt investments",
+        "family_key": "c35887c66c40001db405552a326fd7b5",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \u201cSEC\u201d) permitting",
+        "family_key": "c5a17f94b0c51021d38704a01e76f163",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to the 6 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of March 31, 2026 was 4.78%.",
+        "family_key": "c7102fc07de4730cfacc5df48eb22e51",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined by the Adviser, subject to the oversight of the Board (see Note 2 and Note 4 t",
+        "family_key": "c764545ba78dd2359b7f8354a78da6c3",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of December 31, 2024 was 0.45%.",
+        "family_key": "ce9cc89fe5a7ef446197579a2943dc6d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on this loan is subject to the 3 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of September 30, 2026 was 4.77%",
+        "family_key": "d0f10d3c8a39e1dc08b3cf1695dc7eb1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months EURIBOR, which as of September 30, 2026 was 3.07%.",
+        "family_key": "d117dde63ce7811c88a00b68b7fe3e14",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2026 was 4.27%.",
+        "family_key": "d1d4e9d9bff9a1a505218aaf6b3d055c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the 1940 Act. Under the 1940 Act, we may not acquire any non-qualifying asset unless, at the time such ac",
+        "family_key": "d28c79196feb6ef9babbe88eaba597a6",
+        "note": "",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of March 31, 2026 was (0.07)%.",
+        "family_key": "d29f0f30453166277bd8cff7535ad4ec",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The undrawn portion of these committed revolvers and delayed draw term loans includes a commitment and unused fee rate.",
+        "family_key": "d621ffd01c2911da3c8fccc62065041a",
+        "note": "",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month EURIBOR, which as of March 31, 2024 was 3.86%",
+        "family_key": "d663411a286a23bbe70286421866d8c9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of September 30, 2026 was 3.91%",
+        "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (STIBOR), which as of December 31, 2024 was 2.53%.",
+        "family_key": "db10d1cd2ff341c4e58366744382420a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Aggregate gross unrealized gain and loss for federal income tax purposes are $110,788 and $87,269, respectively. Net unrealized loss is $23,520 based on a tax cost of $12,455,640.",
+        "family_key": "df44d58e828c26afaddb6f6495ba77b6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Prime Rate (\"P\"), which as of September 30, 2026 was 7.00%.",
+        "family_key": "e52fea589972e9405da3d21555c21122",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\"), which as of March 31, 2025 was 2.72%.",
+        "family_key": "e770dbc838db9ffe1f10dfec38a6a003",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months BBSW, which as of March 31, 2024 was 4.34%",
+        "family_key": "e77f801d0da823559a8a078e0293cd42",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+        "family_key": "e9d90ed59575e0d18f0ed1950ba193db",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), European Euro (\u201c\u20ac\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona (\u201ckr\u201d) and Swiss Franc (\u201c\u20a3\u201d). Par amount re",
+        "family_key": "eaa029dbeb086284c8078f99012e7c3a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 months KORIBOR, which as of September 30, 2024 was 3.48%",
+        "family_key": "ef6c7f43b6d645886e5cb54193611ec6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "This security is included in Cash and Cash Equivalents on the Consolidated Statements of Assets and Liabilities.",
+        "family_key": "f3b5e557041657759f4fe9ed76fdd810",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
+        "family_key": "f4e23b0eafded5c56e67c2a56d4cf50f",
+        "note": "",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of June 30, 2026 was 2.28%",
+        "family_key": "fed545beca9ef0f633fe2d43baa2f88f",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+        "family_key": "ffa367ecfe0473145c81ee4224e7a0e9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
       "target": "industry_gics",
       "action": "industry_gics",
       "parameter": {

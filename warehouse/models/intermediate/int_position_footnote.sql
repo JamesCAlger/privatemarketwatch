@@ -11,6 +11,9 @@
 --            untested   one route does
 -- difference_cause  for a link only one route found, why, a closed list (null where routes is both). Tried in this order.
 --   tag_only:
+--     footnote_of_another_list        the footnote belongs to another footnote list than the one of the position's table: a
+--                                     comparative-period schedule's note whose tag also reaches a current position (task
+--                                     F2f). Not a link to rely on: the note is about another period.
 --     footnote_not_marked_on_rows     the footnote's number is printed on no position row of the filing: on a column header,
 --                                     a heading, a total row, or nowhere in the schedule (int_footnote_placement.placement)
 --     tagged_to_whole_schedule        the filer tags the footnote to 90 pct or more of the list's positions and prints its
@@ -72,9 +75,10 @@ with pos as (
 )
 
 , placed as (
-    select j.*, pp.row_index
+    select j.*, pp.row_index, tl.list_seq as position_list_seq
     from joined j
     left join {{ ref('int_page_position') }} pp on pp.accession = j.accession and pp.context_id = j.context_id
+    left join {{ ref('int_footnote_table_list') }} tl on tl.accession = pp.accession and tl.table_index = pp.table_index
 )
 
 , neighbour as (
@@ -103,6 +107,8 @@ select
     , case when j.by_marker and j.by_tag then 'checked' else 'untested' end as grade
     , case
         when j.by_marker and j.by_tag then null
+        when j.by_tag and f.list_seq is distinct from j.position_list_seq and j.position_list_seq is not null
+            then 'footnote_of_another_list'
         when j.by_tag and pl.placement is distinct from 'position_rows' then 'footnote_not_marked_on_rows'
         when j.by_tag and pl.tag_share >= 0.9 then 'tagged_to_whole_schedule'
         when j.by_tag and nb.footnote_key is not null then 'neighbour_row'
@@ -113,7 +119,7 @@ select
         when nb.footnote_key is not null then 'neighbour_row'
         else 'marker_without_tag'
     end as difference_cause
-from joined j
+from placed j
 join pos p on p.accession = j.accession and p.context_id = j.context_id
 left join {{ ref('int_footnote_printed') }} f on f.accession = j.accession and f.footnote_key = j.footnote_key
 left join {{ ref('int_footnote_placement') }} pl on pl.accession = j.accession and pl.footnote_key = j.footnote_key

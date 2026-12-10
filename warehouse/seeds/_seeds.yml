@@ -1082,3 +1082,30 @@ seeds:
         data_tests: [not_null]
       - name: sector
         data_tests: [not_null]
+  - name: footnote_status
+    description: >
+      Text slice F task F2b (2026-12-10): the statuses a footnote can give a position, held as data so that a status is added
+      by a row here and rules for it, with no change to the link (int_position_footnote) or to the model that applies a status.
+      question_phrase completes "Does the footnote assert that the investments it applies to ...?", the question the owner
+      approved on 2026-12-09 and the model test measured (docs/baseline_text_footnote_model_full_2026-12-10.md); the restricted
+      phrase carries the owner's ruling of 2026-12-10 that a contractual lock-up is not a restricted security. is_published:
+      whether the marts show the status (none yet). built_in: the slice F task that builds it; empty for a status that is
+      listed and classified but not yet applied to positions.
+    config:
+      column_types:
+        status_code: varchar
+        label: varchar
+        value_type: varchar
+        question_phrase: varchar
+        is_published: boolean
+        built_in: varchar
+    columns:
+      - name: status_code
+        data_tests: [unique, not_null]
+      - name: value_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['flag', 'amount', 'rate']
+      - name: question_phrase
+        data_tests: [not_null]

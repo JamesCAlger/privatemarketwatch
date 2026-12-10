@@ -308,6 +308,15 @@ vars:
   #   read. Blue Owl 252 and Apollo 154: notes lettered (a), (b) or starred under other tables (derivatives, distributions),
   #   not the schedule's; Apollo's include 21 notes under distribution tables with no number of their own. Ares 2, HPS 1:
   #   one lettered note, and footnotes printed mid-paragraph.
+  # footnote_unclassified_max (tests/int_footnote_unclassified_fund_ceiling.sql, task F2e): footnotes that need a rule and
+  #   have none in force. They are the five wording families on which the two drafting runs disagreed or could not tell, and
+  #   which the owner has not ruled (docs/f2_family_sheet.csv): Ares 34 footnotes (its schedule-wide note (1), restricted
+  #   yes/no; a letters-of-credit note, unfunded cannot_tell), Blue Owl 1 (a joint-venture note), Apollo 15 (two wordings of
+  #   'negative fair value is the result of the commitment being valued below par', unfunded yes/cannot_tell).
+  footnote_unclassified_max:
+    '0001287750': 34
+    '0001812554': 1
+    '0001837532': 15
   footnote_mark_unresolved_max:
     '0001838126': 6
   # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other

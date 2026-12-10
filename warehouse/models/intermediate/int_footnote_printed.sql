@@ -15,6 +15,8 @@
 --                and for an untagged one:
 --   untagged_block  a text block with no tagged footnote that starts with a bracketed number followed by text
 --   untagged_pair   a text block that is exactly a number, followed by a text block with no tagged footnote (its text)
+-- family, family_key  the wording family of the text (macro footnote_family, frozen in task F2a) and its md5: what a footnote
+--                rule is keyed on.
 -- order_key      position in the document (the text block index; a tagged footnote in no text block takes the block of the
 --                tagged footnote before it), with footnote_index as tie-break. Used only to order footnotes.
 -- position_table_before  table_index of the last table holding a position row (int_page_position) that starts before the
@@ -138,6 +140,8 @@ select
     , o.label
     , o.label_source
     , o.text
+    , {{ footnote_family('o.text') }} as family
+    , md5({{ footnote_family('o.text') }}) as family_key
     , o.order_block as order_key
     , o.footnote_index
     , o.position_table_before

@@ -777,6 +777,50 @@ def _industry_gics(cik, key, entry, e):
     return (param["industry_key"],) + dates
 
 
+# Rule kind footnote_status (loader version 18, text slice F task F2e). valid_from required, valid_to may be open, no selector.
+#   footnote_status  what one wording family of a fund's footnotes says. The parameter is an object with exactly:
+#                      family_key    md5 of the wording family (dbt macro footnote_family, frozen), 32 hex characters
+#                      example_text  the start of one footnote of the family as printed (so a person can read the rule;
+#                                    the key, not this text, is what matches)
+#                      statuses      a list (may be empty: the family gives no status), sorted, distinct, of status codes
+#                                    (seed footnote_status; dbt test footnote_rule_statuses_valid checks them)
+#                      about         whom the footnote is about: issuer (it holds for every investment in the company),
+#                                    position (one investment), general (neither), undecided (not settled)
+#                      draft_source  how the row was drafted: one of _FOOTNOTE_DRAFT_SOURCES
+#                      note          why, short ("" allowed)
+#                    Two footnote_status rules of one fund and family may not be in force at the same time.
+_FOOTNOTE_STATUS_KEYS = {"family_key", "example_text", "statuses", "about", "draft_source", "note"}
+_FOOTNOTE_ABOUT = ("issuer", "position", "general", "undecided")
+_FOOTNOTE_DRAFT_SOURCES = (
+    # Sonnet answered each status question twice (options forward and reversed) with the same answer; read by nobody yet
+    "sonnet_two_runs_agree",
+    # ruled by the owner on the sheet or in a live session (the note says when)
+    "owner_ruled")
+_FAMILY_KEY = re.compile(r"[0-9a-f]{32}")
+_STATUS_CODE = re.compile(r"[a-z][a-z0-9_]*")
+
+
+def _footnote_status(cik, key, entry, e):
+    """Check one footnote_status entry (e: its stripped fields). Returns (family_key, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "footnote_status", param, _FOOTNOTE_STATUS_KEYS)
+    if not isinstance(param["family_key"], str) or not _FAMILY_KEY.fullmatch(param["family_key"]):
+        raise LoadError(f"{cik} {key}: footnote_status family_key must be 32 hex characters in {entry!r}")
+    _printed(cik, key, entry, "footnote_status", "example_text", param["example_text"])
+    statuses = param["statuses"]
+    if not isinstance(statuses, list) or any(not isinstance(s, str) or not _STATUS_CODE.fullmatch(s) for s in statuses)             or statuses != sorted(set(statuses)):
+        raise LoadError(f"{cik} {key}: footnote_status statuses must be a sorted list of distinct status codes in {entry!r}")
+    if param["about"] not in _FOOTNOTE_ABOUT:
+        raise LoadError(f"{cik} {key}: footnote_status about must be one of {', '.join(_FOOTNOTE_ABOUT)} in {entry!r}")
+    if param["draft_source"] not in _FOOTNOTE_DRAFT_SOURCES:
+        raise LoadError(f"{cik} {key}: footnote_status draft_source must be one of {', '.join(_FOOTNOTE_DRAFT_SOURCES)} "
+                        f"in {entry!r}")
+    return (param["family_key"],) + dates
+
+
 def _overlap(vf, vt, vf2, vt2):
     """Two date ranges share a day (an open start or end is unbounded)."""
     return (vf or "0000-01-01") <= (vt2 or "9999-12-31") and (vf2 or "0000-01-01") <= (vt or "9999-12-31")
@@ -791,7 +835,7 @@ def _reading_rules(cik, entries):
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
     rules, examples, splits, sources, classes, blocks = [], [], [], [], [], []
-    headings, members, gics = [], [], []
+    headings, members, gics, footnotes = [], [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -840,6 +884,8 @@ def _reading_rules(cik, entries):
             members.append(_industry_member(cik, key, entry, e))
         if e["action"] == "industry_gics" or e["target"] == "industry_gics":
             gics.append(_industry_gics(cik, key, entry, e))
+        if e["action"] == "footnote_status" or e["target"] == "footnote_status":
+            footnotes.append(_footnote_status(cik, key, entry, e))
         cols ={col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
@@ -892,6 +938,12 @@ def _reading_rules(cik, entries):
         for text_key2, vf2, vt2 in gics[i + 1:]:
             if text_key == text_key2 and _overlap(vf, vt, vf2, vt2):
                 raise LoadError(f"{cik} {key}: two industry_gics rules of {text_key} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two footnote_status rules of one fund and family in force at the same time would both say what the family means
+    for i, (family, vf, vt) in enumerate(footnotes):
+        for family2, vf2, vt2 in footnotes[i + 1:]:
+            if family == family2 and _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two footnote_status rules of family {family} overlap in time "
                                 f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
     return rules, examples
 

@@ -16225,3 +16225,18 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   number is printed: position rows, headings, total rows, column headers, none; tag reach). `int_position_footnote` gains
   `difference_cause` (closed list) for links one route found. New var `footnote_route_difference_max` (per fund and cause).
   Footnote models and their 32 tests pass on a selective build; 704 pytests; CI fixture passes. No full build after this step.
+
+## 2026-12-10: warehouse text slice F task F2, footnote rules (branch `warehouse-slice-f`)
+
+- **Readings loader version 18:** new rule kind `footnote_status` in `reading_rules` (what one wording family of a fund's
+  footnotes says: statuses, whom it is about). 311 draft rules written into the five wrapper copies under `warehouse/wrappers`
+  by `scripts/text/footnote_rules_to_wrappers.py` from `scripts/text/footnote_rules.json`; drafted by
+  `scripts/text/f2_draft_footnote_rules.py` from `warehouse/docs/f2_family_sheet.csv`. Existing rules and their ids unchanged;
+  the other generators' `--check` still pass. Production wrappers under `data/overrides` were not touched.
+- **New:** macro `footnote_family` (frozen) and its case test; seed `footnote_status`; seed `reading_action` row; models
+  `int_footnote_scope`, `int_footnote_rule`, `int_footnote_class`; `int_position_footnote.difference_cause` gains
+  `footnote_of_another_list`; var `footnote_unclassified_max`; `pytests/test_footnote_rules.py`.
+- **Paid calls:** 3,792 to claude-sonnet-5-5, about 4.5 USD, on the owner's go for F2.
+- **Validation:** full dbt build PASS 2,169, WARN 147, ERROR 0; 724 warehouse pytests; CI fixture build passes.
+- **Limits:** no rule has been read by a person; no status is applied to a position; no mart changed. Account:
+  `warehouse/docs/baseline_text_footnote_rules_f2_2026-12-10.md`.

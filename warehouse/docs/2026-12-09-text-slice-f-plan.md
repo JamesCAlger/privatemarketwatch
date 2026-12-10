@@ -242,3 +242,11 @@ F2 tasks, each with its output:
 | F2f | The 53 footnotes tagged to a position and printed nowhere in the schedule | One cause per group |
 
 An issuer-row marker is carried to the positions under the issuer only where F2c rules the family "about the issuer".
+
+## After F2 (2026-12-10)
+
+Built: F2a to F2f; account in `baseline_text_footnote_rules_f2_2026-12-10.md`. 311 draft rules (none read by a person), five
+families open for the owner, sheet `docs/f2_family_sheet.csv`. Before F3 the owner reads the sheet rows marked `to_read`
+(87 of 316: every family with a yes, a disagreement or an undecided "about"), at least the eight non-accrual families.
+F3 conditions carried from F2: use `about` before an issuer-row marker gives a status; leave out links whose cause is
+`footnote_of_another_list`; whole-schedule and section statuses are separate tasks.
