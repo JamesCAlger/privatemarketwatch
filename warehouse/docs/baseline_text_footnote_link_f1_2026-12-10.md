@@ -98,12 +98,13 @@ fixture build pass; the reference score is unchanged. A full build was run befor
 | marker only | neighbour_row | 11 | 28 | 0 | 23 | 5 |
 
 - The earlier "about 2,100 unexplained" pairs are `marker_without_tag` (958), `tag_without_marker` outside Apollo's currency
-  note (542) and `neighbour_row` (131). What was checked: for every `tag_without_marker` pair the number is printed in no
+  note (about 1,040: 542 in the other four funds, about 500 in Apollo) and `neighbour_row` (131). What was checked: for every `tag_without_marker` pair the number is printed in no
   cell of the position's row (5 exceptions, Apollo); for every `marker_without_tag` pair no tagged value on the position's row
   is linked to the footnote; the footnote is never one of another list; the position always has a single printed row. So both
   reads are faithful and the difference is in the filing: the filer printed a marker it did not tag, or tagged without
-  printing. Which one the filer meant is NOT known, and a rate of about 1 pct of marker links stays `untested`.
-- Apollo 4,883 `tag_without_marker`: its currency note, tagged to most positions and marked on the foreign ones.
+  printing. Which one the filer meant is NOT known, and about 1.3 pct of marker links stay `untested`.
+- Apollo 4,883 `tag_without_marker`: about 4,400 are its currency note, tagged to most positions and marked on the foreign
+  ones (the split inside Apollo is from the earlier count by wording, not a column of the model).
 - These causes are under a per-fund ceiling (`footnote_route_difference_max`), so a filing with more of them fails the build.
 
 ### 2. Where each footnote's number is printed (`int_footnote_placement`)
@@ -139,7 +140,7 @@ position") is an F2 task, on the owner's sheet.
 
 ## Open after the closing work
 
-1. About 1,600 links (1 pct of marker links) where the filing's markers and tags differ: `untested`, cause named, under a
+1. About 2,100 links (1.3 pct of marker links) where the filing's markers and tags differ: `untested`, cause named, under a
    ceiling. Not resolvable from the filing alone.
 2. Positions with no single printed row have no marker route (counted in `int_page_position`).
 3. Five funds only. A sixth filer may print numbers another way; the ceilings and the unresolved-marker test would show it.
