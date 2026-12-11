@@ -5,7 +5,7 @@
 -- about the CHECK: the expectation is not changed to pass (task T7 brief).
 select case_id, block_context_id, 'not as expected' as problem
 from {{ ref('int_block_seeded_trial') }}
-where not as_expected
+where as_expected is distinct from true
 union all
 select s.case_id, s.block_context_id, 'case has no trial row'
 from {{ ref('stg_totals_seeded_error') }} s

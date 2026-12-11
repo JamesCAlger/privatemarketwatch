@@ -102,7 +102,8 @@ def test_other_quarter_cannot_resolve_missing_finding(ledger, kind):
 def test_same_period_equal_evidence_still_matches_changed_id(ledger):
     position(ledger, value=100)
     decide(ledger)
-    # Control for the generic orphan matcher: a changed ID within the same period can still match.
+    # Control for the generic orphan matcher: a changed ID within the same period can still match. Since the PR 26
+    # review fix the match is a candidate only (equal numbers cannot prove identity): not_produced, not closed.
     ledger.execute("update stg_ledger_decision set finding_id = 'int_row_coverage_finding:old-id'")
     assert ledger.execute("""select state, resolved_reason, closed
-        from ledger_state where not produced""").fetchone() == ("resolved", "id_changed", True)
+        from ledger_state where not produced""").fetchone() == ("not_produced", "id_changed", False)

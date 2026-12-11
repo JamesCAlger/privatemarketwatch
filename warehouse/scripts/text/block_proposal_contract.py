@@ -126,6 +126,7 @@ def _no_duplicate_keys(pairs):
 
 
 DECODER = json.JSONDecoder(object_pairs_hook=_no_duplicate_keys)
+SCAN_DECODER = json.JSONDecoder()
 
 
 def parse_block_reply(text):
@@ -146,18 +147,30 @@ def parse_block_reply(text):
     except ValueError:
         pass
     # Pilot of 2026-12-01: the model writes its working first and the object last. Accepted only when the text ENDS with one
-    # object that starts with the key "cause" and nothing follows it; the working before it is kept in the raw reply, not used.
-    starts = [m.start() for m in re.finditer(r'\{\s*"cause"', s)]
-    if not starts:
+    # object. Scan complete objects in order, skipping their contents so a nested brace does not count as another reply.
+    objects = []
+    end = 0
+    for match in re.finditer(r'\{', s):
+        start = match.start()
+        if start < end:
+            continue
+        try:
+            _, length = SCAN_DECODER.raw_decode(s[start:])
+        except ValueError:
+            continue
+        end = start + length
+        objects.append((start, end))
+    if not objects:
         return None, "not JSON"
-    if len(starts) > 1:
+    if len(objects) > 1:
         return None, "two objects"
+    start, end = objects[0]
     try:
-        obj, end = DECODER.raw_decode(s[starts[-1]:])
+        obj, _ = DECODER.raw_decode(s[start:end])
     except DuplicateKey:
         return None, "duplicate key"
     except ValueError:
         return None, "not JSON"
-    if s[starts[-1] + end:].strip().strip("`").strip():
+    if s[end:].strip().strip("`").strip():
         return None, "text after the last object"
     return obj, None

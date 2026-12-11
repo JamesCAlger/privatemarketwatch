@@ -900,7 +900,11 @@ vars:
     # 2026-12-01 (read-layer defects 1b): 8,778, Apollo 959. The fund rule aggregate_without_term_fact makes 155 of
     # Apollo's 2023-03-31 to 2025-03-31 total rows aggregates: 17 close as fund totals, 54 labelled industry subtotals
     # match their heading, 84 unlabelled issuer subtotals close no heading (as Apollo's other unlabelled ones there).
-    int_page_heading_close_unmatched: 8778
+    # 2026-12-11 (PR 26 review fix merged with dev): 8,779, BCRED 1 more. A heading no longer matches a total once another
+    # heading of the same level has replaced it. BCRED 0001803498-23-000012 row 1285 "Total Equity" used to match the
+    # "Equity" heading of row 1275, which belongs to the section before (closed by the total of row 1278); the section
+    # heading of row 1280 between them is read at level 1 and prints no "Equity" heading of its own.
+    int_page_heading_close_unmatched: 8779
     # Heading rows that carry facts (defect 2): 5, one fund, one filing (2025-03-31), all with nil facts only.
     int_page_heading_with_facts: 5
     # cmp_row_set one-sided rows, one ceiling per basis and cause (tests/generic/baseline_cmp_cause.sql), measured

@@ -417,7 +417,8 @@ fixture's own decisions store (vars `ledger_decisions_dir`, `ledger_hashes_file`
 `fixture/ledger/decision_hashes.txt`), 7 decisions written by `fixture/ledger/make_fixture_store.py` through the record
 script's validation and append (one of each kind, a reopened disposition and two orphans, which the record script's
 command line refuses by design). `tests/ci_fixture_expected_ledger.sql` states the state of all 15 fixture finding ids (1
-proposed, 1 disposed, 1 reopened, 1 check_repair_requested, 1 fix_recorded, 2 resolved: fixed and id_changed, 8 open).
+proposed, 1 disposed, 1 reopened, 1 check_repair_requested, 1 fix_recorded, 1 resolved: fixed, 1 not_produced:
+id_changed candidate, 8 open).
 Run in a new empty folder (2026-11-30): build `PASS=1396 WARN=6 ERROR=0 TOTAL=1402`, step 7 `PASS=138`, step 8 `PASS=110`,
 finding ids identical (2, 2, 2, 4, 3).
 

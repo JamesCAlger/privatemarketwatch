@@ -99,7 +99,10 @@ unit_tests:
       nothing): rule, no opening row. t30 "Total Investments before Cash" (fund 1 rule label_heading schedule_start, in
       force from 2025-01-01): -1. FALSE POSITIVES: filing B of fund 2 (t40, an unlabelled issuer subtotal): fund 1's
       issuer rule does not apply, none. Filing C of fund 1 dated 2023-12-31 (t50 "Total Investments before Cash"): the
-      rule dated from 2025-01-01 does not apply, none.
+      rule dated from 2025-01-01 does not apply, none. Filing D of fund 1 has a First Lien Debt heading at 10, a lower
+      Aerospace heading at 12, and a different same-level Equity heading at 20. The keyed rule opens t15 at 10 and
+      leaves t25 without an opening because the Equity heading replaced First Lien Debt. The First Lien Debt
+      continuation at 30 opens t35 there because the intervening Equity heading cut its chain.
     model: int_block_open
     given:
       - input: ref('int_page_total_row')
@@ -119,7 +122,10 @@ unit_tests:
             ('A', '1', '2026-03-31', 29, 'Total Commitments', 'total', 10, null),
             ('A', '1', '2026-03-31', 30, 'Total Investments before Cash', 'total', 10, null),
             ('B', '2', '2026-03-31', 40, null, 'none', 10, null),
-            ('C', '1', '2023-12-31', 50, 'Total Investments before Cash', 'total', 10, null)
+            ('C', '1', '2023-12-31', 50, 'Total Investments before Cash', 'total', 10, null),
+            ('D', '1', '2026-03-31', 15, 'Total First Lien Investments', 'total', 10, null),
+            ('D', '1', '2026-03-31', 25, 'Total First Lien Investments', 'total', 10, null),
+            ('D', '1', '2026-03-31', 35, 'Total First Lien Investments', 'total', 10, null)
           ) t(acc, cik, d, ri, lbl, lk, rr, tw)
       - input: ref('int_page_heading_total')
         format: sql
@@ -143,16 +149,17 @@ unit_tests:
         format: sql
         rows: |
           select rid as rule_id, cik, lay as layout, ks::varchar[] as kinds, oa as opens_at, lv as level,
-                 lks::varchar[] as label_keys, null::varchar as heading_key, null::integer as heading_level,
+                 lks::varchar[] as label_keys, hk::varchar as heading_key, null::integer as heading_level,
                  null::varchar[] as affiliation_keys, null::varchar[] as heading_keys, null::varchar as line_label_key,
                  ['A']::varchar[] as fitted_from, null::varchar as note, vf::date as valid_from, null::date as valid_to,
                  'x' as evidence
           from (values
-            ('r1', '1', 'unlabelled_open', ['issuer'], 'first_column_row', null, null, null),
-            ('r2', '1', 'unlabelled_open', ['industry'], 'nearest_heading', 0, null, null),
-            ('r3', '1', 'label_heading', null, 'nothing', null, ['commitments'], null),
-            ('r4', '1', 'label_heading', null, 'schedule_start', null, ['investmentsbeforecash'], '2025-01-01')
-          ) t(rid, cik, lay, ks, oa, lv, lks, vf)
+            ('r1', '1', 'unlabelled_open', ['issuer'], 'first_column_row', null, null, null, null),
+            ('r2', '1', 'unlabelled_open', ['industry'], 'nearest_heading', 0, null, null, null),
+            ('r3', '1', 'label_heading', null, 'nothing', null, ['commitments'], null, null),
+            ('r4', '1', 'label_heading', null, 'schedule_start', null, ['investmentsbeforecash'], '2025-01-01', null),
+            ('r5', '1', 'label_heading', null, 'heading', null, ['firstlieninvestments'], null, 'firstliendebt')
+          ) t(rid, cik, lay, ks, oa, lv, lks, vf, hk)
       - input: ref('int_page_heading')
         format: sql
         rows: |
@@ -160,6 +167,10 @@ unit_tests:
                  cont as is_continuation
           from (values (10, 1, 'firstliendebt', false), (11, 0, 'aerospace', false), (20, 1, 'firstliendebt', true),
                        (21, 0, 'aerospace', true)) t(ri, lvl, nt, cont)
+          union all
+          select 'D', 1, ri, lvl, nt, cont
+          from (values (10, 1, 'firstliendebt', false), (12, 0, 'aerospace', false), (20, 1, 'equity', false),
+                       (30, 1, 'firstliendebt', true)) t(ri, lvl, nt, cont)
       - input: ref('int_page_position')
         format: sql
         rows: |
@@ -193,6 +204,9 @@ unit_tests:
         - {accession: A, row_index: 30, open_by: "rule:label_heading", open_row: -1, is_line_item: false}
         - {accession: B, row_index: 40, open_by: none, open_row: null, is_line_item: false}
         - {accession: C, row_index: 50, open_by: none, open_row: null, is_line_item: false}
+        - {accession: D, row_index: 15, open_by: 'rule:label_heading', open_row: 10, is_line_item: false}
+        - {accession: D, row_index: 25, open_by: 'rule:label_heading', open_row: null, is_line_item: false}
+        - {accession: D, row_index: 35, open_by: 'rule:label_heading', open_row: 30, is_line_item: false}
 
   - name: int_block_member_cases
     description: >
