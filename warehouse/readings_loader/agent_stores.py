@@ -8,8 +8,9 @@ are loaded into the table correction_rule for the record and applied by no model
   resolved in Task 3). What production's applier (pipeline/agent_b2_appliers.py apply_all_pik_normalization) sets on
   the selected row: pik_rate = template pik_rate (when given); and, when set_interest_to_cash is true and cash_rate is
   given, interest_rate = cash_rate with interest_rate_kind = 'cash' (a cash-leg observation; production's financial
-  step later derives the all-in rate from cash plus PIK). In this layer's names that is pik_rate, interest_rate_cash
-  and interest_rate_kind. fix_class comparative_period_filter becomes a correction_rule row (it removes rows).
+  step later derives the all-in rate from cash plus PIK). Load the replacement as interest_rate so it replaces the
+  original rate input instead of introducing an independent cash-pay tag. fix_class comparative_period_filter becomes
+  a correction_rule row (it removes rows).
 - agent_investigate_rules/<cik>/<rule_id>.json (production: load_promoted_rules). rule_type row_add becomes kind
   add_row corrections: one row per field of each listed position, keyed by the position's accession_number and
   src_context_id, the position's fields sharing one add_group_id. rule_type row_exclusion becomes a correction_rule row.
@@ -131,7 +132,7 @@ def _b2_leaf(leaf, cik, source_file):
     if pik is not None:
         fields.append(("pik_rate", _text(pik, source_file)))
     if set_cash and cash is not None:
-        fields += [("interest_rate_cash", _text(cash, source_file)), ("interest_rate_kind", "cash")]
+        fields += [("interest_rate", _text(cash, source_file)), ("interest_rate_kind", "cash")]
     if not fields:
         raise LoadError(f"{source_file}: template sets neither pik_rate nor the cash leg")
     out = [_correction(cik=cik, report_date=quarters[0], field=f, value=v, kind="value", store=B2_STORE,

@@ -68,7 +68,9 @@ import hashlib
 # valid_from required): what one wording family of a fund's footnotes says (the statuses it gives, whom it is about), keyed
 # on the family's md5, with how the row was drafted. Overlap refused: two footnote_status rules of one fund and family in
 # force at once. The parameter is an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
-LOADER_VERSION = "18"
+# 19: PR #22 review fix. B2 cash replacement is an interest_rate input correction with kind cash, not an independent
+# interest_rate_cash observation. Reload readings: the affected correction's field and content-derived id change.
+LOADER_VERSION = "19"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

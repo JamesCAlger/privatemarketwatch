@@ -10,8 +10,8 @@
 -- pipeline/financial_conventions.py prepare, line 63, whose tables conventions (rate_kind) and calculated (all_in,
 -- cash) read the corrected interest_rate, pik_rate and interest_rate_kind). So a corrected rate here is an input:
 --   positions   every position after corrections (int_row_corrected) that is the target of a correction at step
---               reading_input (seeds/correction_field.csv: interest_rate, pik_rate, interest_rate_kind,
---               interest_rate_cash) that passes int_correction_screen. Two corrections of one input with the same value
+--               reading_input (seeds/correction_field.csv: interest_rate, pik_rate, interest_rate_kind)
+--               that passes int_correction_screen. Two corrections of one input with the same value
 --               (a different value is a conflict, refused by the screen): the one production reads last
 --               (row_corrections_by_context, then the lowest correction_id)
 --   reads       the position's filed reads (macro field_read), with int_rate_adjacent applied as in int_rate_normalised
@@ -20,8 +20,8 @@
 --               rate_scale, rate_tag_cell, rate_reading_input). int_rate_corrected's run before must equal
 --               int_field_normalised (tests/int_rate_corrected_before_equals_normalised.sql)
 --   run corrected  the same after each correction replaces the read of its input: interest_rate the interest-rate tag,
---               interest_rate_cash the cash-pay tag, pik_rate the PIK rate (no row of the five funds reads a cash-pay
---               tag, so the two tags never compete). The replaced read: status read, reason set_by_correction, the
+--               and pik_rate the PIK rate. B2 cash replacement also replaces the interest-rate tag, with explicit
+--               kind cash. The replaced read: status read, reason set_by_correction, the
 --               number over 100 in unit pure, no fact, read_rule_id the correction_id; a withdrawal: status absent,
 --               reason correction_withdrawn. The rules are chosen again on these reads (field_rule), so a correction
 --               that supplies a rate on a PIK-only row makes it a row with a rate tag, and one that supplies a PIK rate

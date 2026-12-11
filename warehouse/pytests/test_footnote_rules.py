@@ -42,8 +42,8 @@ def _load(*rules):
     return flatten(CIK, {"reading_rules": list(rules)})[0]
 
 
-def test_the_loader_version_is_18():
-    assert LOADER_VERSION == "18"
+def test_the_loader_version_is_18_or_later():
+    assert int(LOADER_VERSION) >= 18
 
 
 def test_a_rule_loads_as_one_row_with_a_canonical_parameter():

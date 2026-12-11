@@ -29,7 +29,8 @@
 --                         corrected, reason correction_converted
 --   step filed            on a row with an applied correction at step filed, every amount field takes the value of
 --                         int_field_reread run filed_corrected (the corrected read, converted by the rules), except a
---                         field whose own correction at step filed did not apply (it keeps its value): status
+--                         field whose own correction did not apply or whose reading uses a non-applied principal
+--                         input (it keeps its value): status
 --                         corrected where the value, status, currency or FX rate differ from before, reason
 --                         correction_filed on the corrected field, derived_from_corrected_principal on the dollar
 --                         principal of a corrected principal, rule_rerun_after_filed_correction on any other field the
@@ -138,9 +139,20 @@ with position as (
 , filed_not_applied as (
     -- a field whose own correction at step filed did not apply (failed, rejected, no_op) keeps its value from before:
     -- the run filed_corrected read every correction at step filed that passed the screen, this one included
-    select distinct accession, context_id, field_row as field
+    select accession, context_id, field_row, outcome, is_withdrawal
     from {{ ref('int_correction_application') }}
     where step = 'filed' and value_column = 'value' and outcome <> 'applied'
+)
+
+, excluded_filed_fields as (
+    select accession, context_id, field_row as field from filed_not_applied
+    union all
+    -- A screened-in principal can change the dollar conversion and the shares/par reading. If it fails or is a
+    -- no-op, neither can take values from that trial run. Screen rejections and withdrawals never entered the run.
+    select n.accession, n.context_id, d.field
+    from filed_not_applied n
+    cross join (values ('principal_amount_usd'), ('shares')) d(field)
+    where n.field_row = 'principal_amount' and n.outcome in ('failed', 'no_op') and not n.is_withdrawal
 )
 
 , filed_row as (
@@ -153,7 +165,7 @@ with position as (
     select rr.*
     from (select * from {{ ref('int_field_reread') }} where run = 'filed_corrected') rr
     semi join filed_row f on f.accession = rr.accession and f.context_id = rr.context_id
-    anti join filed_not_applied x on x.accession = rr.accession and x.context_id = rr.context_id and x.field = rr.field
+    anti join excluded_filed_fields x on x.accession = rr.accession and x.context_id = rr.context_id and x.field = rr.field
 )
 
 , companion_currency as (

@@ -5323,12 +5323,30 @@ unit_tests:
             ('z3', 'row_corrections', 'value', 'k17', 'lien_position', 'lien_position', 'class', 'context', 'position'),
             ('z4', 'row_corrections', 'value', 'k18', 'lien_position', 'lien_position', 'class', 'context', 'position'),
             ('z5', 'row_corrections_by_context', 'value', 'k18', 'lien_position', 'lien_position', 'class', 'context', 'position'),
-            ('z6', 'row_corrections', 'value', 'k19', 'instrument_type', 'instrument_type', 'class', 'context', 'position')
+            ('z6', 'row_corrections', 'value', 'k19', 'instrument_type', 'instrument_type', 'class', 'context', 'position'),
+            ('br', 'agent_b2_corrections', 'value', 'b20', 'interest_rate', 'interest_rate', 'reading_input', 'context', 'position'),
+            ('bk', 'agent_b2_corrections', 'value', 'b20', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position'),
+            ('bp', 'agent_b2_corrections', 'value', 'b20', 'pik_rate', 'pik_rate', 'reading_input', 'context', 'position'),
+            ('mr', 'row_corrections_by_context', 'value', 'b20', 'interest_rate', 'interest_rate', 'reading_input', 'context', 'position'),
+            ('sp', 'agent_b2_corrections', 'value', 'b20', 'pik_rate', 'pik_rate', 'reading_input', 'context', 'position'),
+            ('ir', 'agent_b2_corrections', 'value', 'b21', 'interest_rate', 'interest_rate', 'reading_input', 'context', 'position'),
+            ('ik', 'agent_b2_corrections', 'value', 'b21', 'interest_rate_kind', 'rate_kind', 'reading_input', 'context', 'position'),
+            ('ip', 'agent_b2_corrections', 'value', 'b21', 'pik_rate', 'pik_rate', 'reading_input', 'context', 'position')
           ) t(id, store, kind, ctx, field, lf, step, kr, role)
       - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, val as value, unit as value_unit, expv as expected_value
+          select id as correction_id, val as value, unit as value_unit, expv as expected_value,
+                 case id
+                   when 'br' then 'replace.json'
+                   when 'bk' then 'replace.json'
+                   when 'bp' then 'replace.json'
+                   when 'mr' then 'manual.json'
+                   when 'sp' then 'pik_only.json'
+                   when 'ir' then 'invalid.json'
+                   when 'ik' then 'invalid.json'
+                   when 'ip' then 'invalid.json'
+                 end as source_file
           from (values
             ('e1', '', null::varchar, null::varchar), ('x1', 'not A c', null, null), ('n1', '5', null, null), ('b1', '5', null, null),
             ('r1', 'New label', null, 'Old label'), ('r2', 'New label', null, 'Label k2'), ('r3', 'Name one', null, 'Label k9'),
@@ -5342,7 +5360,15 @@ unit_tests:
             ('y6', '', null, null), ('y7', 'Acme Corp', null, null), ('y8', 'First lien term loan', null, null),
             ('y9', 'Acme X', null, null), ('y10', 'Acme X (1)', null, null),
             ('z1', 'LOAN', null, null), ('z2', 'OTHER', null, null), ('z3', 'First Lien', null, null),
-            ('z4', 'First  Lien', null, null), ('z5', 'First Lien', null, null), ('z6', '', null, null)
+            ('z4', 'First  Lien', null, null), ('z5', 'First Lien', null, null), ('z6', '', null, null),
+            ('br', '8', null, null),
+            ('bk', 'cash', null, null),
+            ('bp', '2', null, null),
+            ('mr', '9', null, null),
+            ('sp', '2', null, null),
+            ('ir', '8', null, null),
+            ('ik', 'cash', null, null),
+            ('ip', 'bad', null, null)
           ) t(id, val, unit, expv)
       - input: ref('correction_field')
         rows:
@@ -5408,6 +5434,14 @@ unit_tests:
         - {correction_id: z4, screen_outcome: null, screen_reason: null}
         - {correction_id: z5, screen_outcome: null, screen_reason: null}
         - {correction_id: z6, screen_outcome: null, screen_reason: null}
+        - {correction_id: br, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: bk, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
+        - {correction_id: bp, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
+        - {correction_id: mr, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: sp, screen_outcome: null, screen_reason: null}
+        - {correction_id: ir, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
+        - {correction_id: ik, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
+        - {correction_id: ip, screen_outcome: failed, screen_reason: value_not_numeric}
 
   - name: int_row_corrected_row_rules
     description: >
