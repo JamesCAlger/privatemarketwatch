@@ -1399,7 +1399,7 @@ vars:
   concept_rule_release_pinned:
     - "0001812554-26-000027|c-1013"
   # The (field, reason) pairs of unresolved amount fields that have their own baseline test (one generic test
-  # baseline_normalised_unresolved each, in models/intermediate/_intermediate.yml). Any other pair is counted by
+  # baseline_normalised_unresolved each, in models/intermediate/read/_read.yml). Any other pair is counted by
   # tests/baseline_int_field_normalised_unresolved_other.sql, ceiling 0.
   normalised_unresolved_declared:
     - "principal_amount|values_differ"

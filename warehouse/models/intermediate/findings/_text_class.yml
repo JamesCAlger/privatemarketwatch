@@ -1,0 +1,38 @@
+version: 2
+
+models:
+
+  - name: int_text_class_held
+    description: >
+      Text slice C task C4. One row per held class value (read side, published positions): constraint_name cell_differs_from_heading,
+      heading_conflict, lien_without_debt, label_differs or cash_text_differs, the held value, its source and rule, and the published
+      value it stands against. A held value is never written into the field. Every held row is in exactly one finding.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['cell_differs_from_heading', 'heading_conflict', 'superseded_section_heading', 'lien_without_debt', 'label_differs', 'label_contradicts_page', 'cash_text_differs']
+      - name: held_rule_key
+        data_tests: [not_null]
+      - name: against_rule_key
+        data_tests: [not_null]
+
+  - name: int_text_class_finding
+    description: >
+      Text slice C task C4. One finding per (fund, constraint, rule pair) over int_text_class_held, with a stable id: the first 16 hex
+      characters of md5(cik | constraint | against_rule_key | held_rule_key), built the way int_text_name_finding builds its id. A rule
+      key hashes the rule's fund, source, text key and dates, not its evidence or id. Positions, fields, an example.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_text_class_constraint_finding
+    description: >
+      Text slice C task C8. One finding per (fund, constraint, category rule) over the failed rows of int_text_class_constraint, with a
+      stable id: the first 16 hex characters of md5(cik | constraint | category_rule_key). Does not change the ids of the class findings
+      of int_text_class_finding. Positions, categories, reasons, an example. Flags for the owner; no value is changed.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]

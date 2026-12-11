@@ -16,7 +16,7 @@ from test_text_models_no_production import _ancestors, _graph
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 PROJECT = WAREHOUSE / "dbt_project.yml"
-MODEL_YML = WAREHOUSE / "models" / "intermediate" / "_cmp_class.yml"
+MODEL_YML = WAREHOUSE / "models" / "intermediate" / "compare" / "_cmp_class.yml"
 NYE_CSV = WAREHOUSE / "docs" / "c11_not_yet_explained.csv"
 FIELDS = {"asset_category", "lien_position", "instrument_type", "asset_class", "exposure_type", "index_classification"}
 

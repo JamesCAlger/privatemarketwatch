@@ -5,7 +5,7 @@
 -- error above var name_hard_max.N2_issuer_present = 0 (owner 2026-11-28, item 5), measured 0 of 63,785 (scripts/text/q_lf_basis.sql,
 -- scripts/text/q_c1_counts.sql). A pass says an issuer is there, not that it is right: 50 of the 63,785 were whole labels (an owner
 -- question, int_name_corrected_finding). The constraint row's logic is shown to fail in the unit test
--- int_name_corrected_constraint_cases (models/intermediate/_name_correction.yml).
+-- int_name_corrected_constraint_cases (models/intermediate/checks/_name_correction.yml).
 {{ config(severity='error', error_if='>' ~ var('name_hard_max')['N2_issuer_present']) }}
 select accession, context_id, cik, report_date, reason
 from {{ ref('int_name_corrected_constraint') }}

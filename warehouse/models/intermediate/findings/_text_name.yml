@@ -1,0 +1,128 @@
+version: 2
+
+# Text slice L task L5 (2026-11-27): the name read, the page leading and the label checking. Counts and what they cannot
+# show: docs/baseline_text_label_2026-11-27.md section 5.
+
+models:
+
+  - name: int_text_name_held
+    description: >
+      The values a name constraint failed on, held beside the field, one row per (position, constraint). N4 and N5: the label's value
+      where it differs from the published page value, with both rule ids and the kind of difference. Task L7: the failures of N1, N2,
+      N3 (hard) and N6, N7, N9, N10 (flags), with the tested value, the rule that gave it (page_rule_id where the page gave it,
+      rule_id where the label did), the reason and a detail. N8 has no row: its failures are N4 rows.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N1_label_rebuild, N2_issuer_present, N3_page_part_source, N4_issuer_page_label, N5_instrument_page_label,
+                         N6_debt_instrument_facts, N7_equity_instrument_no_spread, N9_head_is_headings, N10_issuer_text_clean]
+      - name: difference_kind
+        description: Set for N4 and N5 only (the kind of difference); null for the other constraints, which have a reason.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [case_only, punctuation_only, label_longer, page_longer, different]
+
+  - name: int_text_name_finding
+    description: >
+      One finding per fund, constraint, page rule and label rule over the held values, with a stable id, the number of
+      positions and three example keys.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+unit_tests:
+
+  - name: int_text_name_finding_groups_by_rule_key
+    description: >
+      One finding per fund, constraint, page rule key and label rule key. h1 and h2 are issuer disagreements of fund 1 read by
+      page rule pr_a and label rule lr_a; h3 is read by pr_a2, a second rule row with the same table signature, columns, carry
+      and separator as pr_a (only its dates or evidence would differ): the same key, so the same finding (3 positions).
+      h4 is an issuer disagreement of fund 1 under a different label rule (lr_b, another pattern): a second finding. h5 is an
+      instrument disagreement (N5) under the first pair: a third finding, so the constraint separates findings. h6 is of fund 2
+      under rules with the same columns and pattern text as fund 1: a fourth finding (the fund is in the key). The example keys
+      are the smallest accession|context_id values.
+    model: int_text_name_finding
+    given:
+      - input: ref('int_text_name_held')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, ck as cik, date '2026-03-31' as report_date, part, cn as constraint_name,
+                 'L' as value, pr as page_rule_id, lr as rule_id, 'P' as page_value, 'different' as difference_kind
+                 , null::varchar as reason, null::varchar as detail, null::boolean as fair_value_not_positive
+          from (values
+            ('A', 'h2', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_a'),
+            ('A', 'h1', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_a'),
+            ('B', 'h3', '1', 'issuer', 'N4_issuer_page_label', 'pr_a2', 'lr_a'),
+            ('A', 'h4', '1', 'issuer', 'N4_issuer_page_label', 'pr_a', 'lr_b'),
+            ('A', 'h5', '1', 'instrument_text', 'N5_instrument_page_label', 'pr_a', 'lr_a'),
+            ('A', 'h6', '2', 'issuer', 'N4_issuer_page_label', 'pr_c', 'lr_c')
+          ) t(acc, ctx, ck, part, cn, pr, lr)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, ck as cik, 'sig' as table_signature, 'co' as issuer_column, null::varchar as instrument_column,
+                 'none' as carry, null::varchar as cut_separator
+          from (values ('pr_a', '1'), ('pr_a2', '1'), ('pr_c', '2')) t(rid, ck)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, ck as cik, 'label_split' as action, pat as parameter
+          from (values
+            ('lr_a', '1', '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}'),
+            ('lr_b', '1', '{"pattern":"(?P<issuer>.+), (?P<instrument_text>.+)","parts":["issuer","instrument_text"]}'),
+            ('lr_c', '2', '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}')) t(rid, ck, pat)
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id
+    expect:
+      rows:
+        - {cik: "1", constraint_name: N4_issuer_page_label, label_rule_id: lr_a, positions: 3, example_keys: ["A|h1", "A|h2", "B|h3"]}
+        - {cik: "1", constraint_name: N4_issuer_page_label, label_rule_id: lr_b, positions: 1, example_keys: ["A|h4"]}
+        - {cik: "1", constraint_name: N5_instrument_page_label, label_rule_id: lr_a, positions: 1, example_keys: ["A|h5"]}
+        - {cik: "2", constraint_name: N4_issuer_page_label, label_rule_id: lr_c, positions: 1, example_keys: ["A|h6"]}
+
+  - name: int_text_name_finding_no_rule_constraints
+    description: >
+      Text slice L task L7: the key of a constraint with no rule of its own (N6, N7, N10) is the rule that gave the tested text, in the slot of
+      its source; the other slot is the literal none. h7 and h9 are read by the page (rules pr_a and pr_a2 with the same key): ONE finding of 2
+      positions with the label slot none, one of them with a fair value not positive. h8 is label-sourced (lr_a): its own finding, page slot
+      none. h10 has the same page rule and text as h7 but is constraint N7: a third finding, so the constraint separates findings. The
+      reasons of a group are listed once each. FALSE-POSITIVE GUARD: a position that fails N6 and N7 on different texts is two findings, not one.
+    model: int_text_name_finding
+    given:
+      - input: ref('int_text_name_held')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, 'instrument_text' as part,
+                 cn as constraint_name, 'Blocker Note' as value, pr as page_rule_id, lr as rule_id, null::varchar as page_value,
+                 null::varchar as difference_kind, 'debt words and no principal, rate or spread' as reason, 'debt:note' as detail,
+                 fv as fair_value_not_positive
+          from (values
+            ('A', 'h7', 'N6_debt_instrument_facts', 'pr_a', null::varchar, true),
+            ('A', 'h8', 'N6_debt_instrument_facts', null::varchar, 'lr_a', false),
+            ('B', 'h9', 'N6_debt_instrument_facts', 'pr_a2', null::varchar, false),
+            ('A', 'h10', 'N7_equity_instrument_no_spread', 'pr_a', null::varchar, false)
+          ) t(acc, ctx, cn, pr, lr, fv)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, '1' as cik, 'sig' as table_signature, 'co' as issuer_column, null::varchar as instrument_column,
+                 'none' as carry, null::varchar as cut_separator
+          from (values ('pr_a'), ('pr_a2')) t(rid)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select 'lr_a' as rule_id, '1' as cik, 'label_split' as action, '{"pattern":"(?P<issuer>.+)","parts":["issuer"]}' as parameter
+      - input: ref('label_split_default')
+        format: sql
+        rows: |
+          select 'gd' as rule_id
+    expect:
+      rows:
+        - {constraint_name: N6_debt_instrument_facts, page_rule_id: pr_a, label_rule_id: null, positions: 2, n_fair_value_not_positive: 1, example_keys: ["A|h7", "B|h9"]}
+        - {constraint_name: N6_debt_instrument_facts, page_rule_id: null, label_rule_id: lr_a, positions: 1, n_fair_value_not_positive: 0, example_keys: ["A|h8"]}
+        - {constraint_name: N7_equity_instrument_no_spread, page_rule_id: pr_a, label_rule_id: null, positions: 1, n_fair_value_not_positive: 0, example_keys: ["A|h10"]}

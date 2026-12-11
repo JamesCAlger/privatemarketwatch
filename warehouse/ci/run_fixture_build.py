@@ -47,7 +47,7 @@ BUILD_SELECT = [
     # text slice I task I5b: production's company cache, here the fixture's own small file copied into the work folder's output (step
     # (b) below), and the macro cases of the company key (a hand-written test that reads no model)
     "path:models/staging/stg_company_gics.sql", "path:tests/company_name_key_cases.sql",
-    "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/int_*.sql",
+    "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/*/int_*.sql",
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",

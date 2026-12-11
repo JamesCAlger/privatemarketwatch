@@ -52,23 +52,6 @@ models:
               arguments:
                 values: [ties, not_tied, partial, no_membership, empty, line_item]
 
-  - name: int_block_finding
-    description: >
-      The findings of the block reconciliation: one per not_tied block (block_not_tied), one per partial or empty block
-      (block_partial, block_empty), and ONE per fund and layout over the no_membership blocks (layout_not_described,
-      owner answer 1). The id is md5 of stable parts only (no accession, row, table ordinal or count;
-      tests/int_block_finding_ids_stable.sql); the CI fixture compares the ids of two builds. The numbers the finding saw
-      are kept for the ledger (T8).
-    columns:
-      - name: finding_id
-        data_tests: [not_null, unique]
-      - name: finding_kind
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [block_not_tied, block_partial, block_empty, layout_not_described]
-
   - name: stg_totals_holdout
     description: >
       The holdout record of task T0 (scripts/totals/holdout_2026-11-30.csv, var totals_holdout_file), one row per filing
@@ -321,66 +304,3 @@ unit_tests:
            0, 0, 0, 0, -2997, 1, -2997, 'not_tied', ['scale_slip_1000'], ['scale member h4'], ['h4'])
         ) t(acc, cik, d, sq, ident, idf, ri, bk, lvl, lk, r, ms, orow, fv, s, mc, mp, mu, ml, mw, us, ls, df, pu, du, st, h, hr,
             mids)
-
-  - name: int_block_finding_cases
-    description: >
-      Totals slice T6. A not_tied block gives one block finding whose id is its block's block_id (int_block_check: md5
-      of fund, date, schedule identity and block key, no accession, row or count), and which keeps the numbers it saw.
-      An empty block gives a block_empty finding, a partial block (fix round 1) a block_partial finding. Two
-      no_membership blocks of ONE layout (fund 1, subtotal, class, tag, label kind none) in two filings give ONE
-      layout_not_described finding with 2 blocks, 2 filings and the period range; a no_membership block of another
-      layout (label kind total) gives a second. FALSE POSITIVES: a block that ties, a line_item and a no_membership block
-      of another fund's same layout key give no finding of fund 1 (the last gives fund 2's own layout finding).
-    model: int_block_finding
-    given:
-      - input: ref('int_block_check')
-        format: sql
-        rows: |
-          select acc as accession, cik, d::date as report_date, 1::hugeint as schedule_seq, 'fund' as schedule_identity,
-                 ri as row_index, 'k' || ri as block_key, '' as label_key, null::varchar as id_label_key,
-                 'id' || ri as block_id, lvl as level, null::varchar as printed_label, lk as label_kind,
-                 'tag' as recognised_by, ['class']::varchar[] as kinds, 'holdout' as filing_role,
-                 'general:label_match' as membership_source, cast(fv as decimal(38, 10)) as filed_value,
-                 cast(s as decimal(38, 10)) as our_sum, cast(s - fv as decimal(38, 10)) as difference, 1.0::double as printing_unit,
-                 (s - fv)::double as difference_units, 2::bigint as member_count, 0::bigint as members_unpublished,
-                 hs as hints, null::varchar[] as hint_rows, ['m1', 'm2']::varchar[] as member_context_ids, st as status
-          from (values
-            ('A', '1', '2026-03-31', 3, 'subtotal', 'total', 30, 30, 'ties', null::varchar[]),
-            ('A2', '1', '2026-03-31', 7, 'subtotal', 'total', 30, 40, 'not_tied', ['none']),
-            ('A', '1', '2026-03-31', 8, 'subtotal', 'total', 5, 0, 'empty', null),
-            ('A', '1', '2026-03-31', 13, 'subtotal', 'total', 5, 5, 'partial', null),
-            ('A', '1', '2026-03-31', 9, 'unknown', 'cash', 80, null, 'line_item', null),
-            ('A', '1', '2026-03-31', 10, 'subtotal', 'none', 50, null, 'no_membership', null),
-            ('B', '1', '2025-12-31', 11, 'subtotal', 'none', 60, null, 'no_membership', null),
-            ('B', '1', '2025-12-31', 12, 'subtotal', 'total', 70, null, 'no_membership', null),
-            ('Z', '2', '2026-03-31', 10, 'subtotal', 'none', 50, null, 'no_membership', null)
-          ) t(acc, cik, d, ri, lvl, lk, fv, s, st, hs)
-    expect:
-      format: sql
-      rows: |
-        select fid as finding_id, fk as finding_kind, cik, rd::date as report_date, fd::date as first_report_date,
-               ld::date as last_report_date, sq::hugeint as schedule_seq, si as schedule_identity, bk as block_key,
-               lbk as label_key, null::varchar as id_label_key, lyk as layout_key,
-               'subtotal' as level, 'holdout' as filing_role, n::bigint as blocks, accs::varchar[] as accessions,
-               ex::varchar[] as example_rows, null::varchar as printed_label, 'general:label_match' as membership_source,
-               cast(fv as decimal(38, 10)) as filed_value, cast(s as decimal(38, 10)) as our_sum,
-               cast(df as decimal(38, 10)) as difference, pu::double as printing_unit, du::double as difference_units,
-               mc::bigint as member_count, mu::bigint as members_unpublished, h::varchar[] as hints,
-               null::varchar[] as hint_rows, mids::varchar[] as member_context_ids
-        from (values
-          ('id7', 'block_not_tied', '1', '2026-03-31', '2026-03-31', '2026-03-31', 1, 'fund', 'k7', '', null, 1, ['A2'],
-           ['A2|7'], 30, 40, 10, 1, 10, 2, 0, ['none'], ['m1', 'm2']),
-          ('id8', 'block_empty', '1', '2026-03-31', '2026-03-31', '2026-03-31', 1, 'fund', 'k8', '', null, 1, ['A'], ['A|8'],
-           5, 0, -5, 1, -5, 2, 0, null, ['m1', 'm2']),
-          ('id13', 'block_partial', '1', '2026-03-31', '2026-03-31', '2026-03-31', 1, 'fund', 'k13', '', null, 1, ['A'],
-           ['A|13'], 5, 5, 0, 1, 0, 2, 0, null, ['m1', 'm2']),
-          (left(md5('layout|1|subtotal|class|tag|none'), 16), 'layout_not_described', '1', null, '2025-12-31', '2026-03-31',
-           null, null, null, null, 'subtotal|class|tag|none', 2, ['A', 'B'], ['A|10', 'B|11'], null, null, null, null, null,
-           null, null, null, null),
-          (left(md5('layout|1|subtotal|class|tag|total'), 16), 'layout_not_described', '1', null, '2025-12-31', '2025-12-31',
-           null, null, null, null, 'subtotal|class|tag|total', 1, ['B'], ['B|12'], null, null, null, null, null, null, null,
-           null, null),
-          (left(md5('layout|2|subtotal|class|tag|none'), 16), 'layout_not_described', '2', null, '2026-03-31', '2026-03-31',
-           null, null, null, null, 'subtotal|class|tag|none', 1, ['Z'], ['Z|10'], null, null, null, null, null, null, null,
-           null, null)
-        ) t(fid, fk, cik, rd, fd, ld, sq, si, bk, lbk, lyk, n, accs, ex, fv, s, df, pu, du, mc, mu, h, mids)

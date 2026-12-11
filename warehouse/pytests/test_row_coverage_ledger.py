@@ -30,7 +30,7 @@ def ledger():
         con.execute("""create table ledger_decision_kind as
             select * from (values ('disposition', true), ('proposal', false)) t(kind, decides)""")
         for folder, name in [
-            ("intermediate", "int_row_coverage_finding"),
+            ("intermediate/findings", "int_row_coverage_finding"),
             ("ledger", "ledger_finding"),
             ("ledger", "ledger_orphan_decision"),
             ("ledger", "ledger_state"),

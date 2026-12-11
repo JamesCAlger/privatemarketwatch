@@ -1,7 +1,7 @@
 {#-
 Totals slice T7 (2026-11-30): the block reconciliation of T6, moved out of int_block_check so that the seeded trial
 (int_block_seeded_trial) runs the SAME sums, statuses and hints on a copy of the membership. The rules are documented in
-the header of models/intermediate/int_block_check.sql; this macro is that logic, unchanged, with one key added: a
+the header of models/intermediate/totals/int_block_check.sql; this macro is that logic, unchanged, with one key added: a
 scenario.
 
 Arguments (each a relation or CTE name):

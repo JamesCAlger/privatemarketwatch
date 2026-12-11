@@ -262,7 +262,7 @@ BUNDLE_MODELS = ("int_text_name_bundle", "int_text_name_unit_label", "int_text_n
 
 def _code_lines(model):
     """The SQL lines of a model that are not comments (a comment may say what the model does not hold)."""
-    text = (WAREHOUSE / "models" / "intermediate" / f"{model}.sql").read_text(encoding="utf-8")
+    text = next((WAREHOUSE / "models" / "intermediate").rglob(f"{model}.sql")).read_text(encoding="utf-8")
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("--"))
 
 

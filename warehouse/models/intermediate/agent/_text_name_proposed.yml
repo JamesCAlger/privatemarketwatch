@@ -80,36 +80,6 @@ models:
               arguments:
                 values: [rule, cannot_tell, missing]
 
-  - name: int_text_name_proposal_case
-    description: >
-      Check (a): the proposal's own cases behave as stated, one row per usable proposal that has cases.
-
-  - name: int_text_name_proposal_fit
-    description: >
-      Check (b): every distinct core of the unit under the proposed pattern: fits, rebuilds (parts and the text between them), and the parts' texts.
-
-  - name: int_text_name_proposal_page
-    description: >
-      Check (c): the proposed parts against the printed page, one row per quarter. The page text was not in the bundle.
-
-  - name: int_text_name_proposal_break
-    description: >
-      Check (e): the labels of the same fund outside the unit that the proposed rule would make ambiguous or unparsed inside its dates.
-
-  - name: int_text_name_proposal_ladder
-    description: >
-      The ladder of checks on each proposed label_split rule, one proposal at a time (invalid_reply, cannot_tell, unstable, loader_refused, rule_unusable,
-      cases_fail, rebuild_fails, page_disagrees, page_covers_too_few, would_break_other_labels, runs_differ, accepted_by_check). The final verdict adds the
-      comparison of proposals with each other.
-    columns:
-      - name: verdict
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [invalid_reply, cannot_tell, unstable, loader_refused, rule_unusable, cases_fail, rebuild_fails, page_disagrees, page_covers_too_few,
-                         would_break_other_labels, runs_differ, accepted_by_check]
-
   - name: int_text_name_proposal_verdict
     description: >
       What the checks say about each proposed label_split rule: the ladder, and conflicts_with_accepted for two proposals of one fund that both pass it, whose

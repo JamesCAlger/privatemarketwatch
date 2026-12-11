@@ -1,0 +1,55 @@
+version: 2
+
+# Row coverage (2026-12-01): which blocks hold each published position, and one finding per fund and report date where a
+# published position is in no determined block. Rules in the models' headers. Counts: docs/baseline_totals_2026-11-30.md,
+# section "Row coverage". A row in a tied block is consistency, not correctness.
+
+models:
+
+  - name: int_row_coverage_finding
+    description: >
+      One finding (rows_not_in_block) per fund and report date where a published position is in no determined block:
+      rows, fair value, rows without a counted value, rows not printed on a row, and up to five example rows. The id is
+      md5 of fund and report date only, so a re-filed quarter is the same finding. Every finding goes to the ledger
+      (macro ledger_finding_sources).
+    columns:
+      - name: finding_id
+        data_tests: [not_null, unique]
+      - name: finding_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [rows_not_in_block]
+      - name: rows
+        data_tests: [not_null]
+
+unit_tests:
+
+  - name: int_row_coverage_finding_cases
+    description: >
+      Fund 1 at 2026-03-31 has three no_block rows (30, 40, null) in two filings: one finding, rows 3, fair value 70, one
+      row without a value, one not placed, the 40 row first among the examples. Fund 1 at 2025-12-31 has a no_block row:
+      a second finding. FALSE POSITIVE: fund 2 has only below_total and total_only rows: no finding.
+    model: int_row_coverage_finding
+    given:
+      - input: ref('int_row_coverage')
+        format: sql
+        rows: |
+          select cik, d::date as report_date, acc as accession, c as context_id, cast(fv as decimal(38, 10)) as fair_value,
+                 pl as is_placed, cov as coverage
+          from (values ('1', '2026-03-31', 'A', 'p1', 10, true, 'below_total'),
+                       ('1', '2026-03-31', 'A', 'p3', 30, true, 'no_block'),
+                       ('1', '2026-03-31', 'A2', 'p4', 40, false, 'no_block'),
+                       ('1', '2026-03-31', 'A', 'p6', null, true, 'no_block'),
+                       ('1', '2025-12-31', 'C', 'c1', -5, true, 'no_block'),
+                       ('2', '2026-03-31', 'B', 'b1', 7, true, 'below_total'),
+                       ('2', '2026-03-31', 'B', 'b2', 8, true, 'total_only')) t(cik, d, acc, c, fv, pl, cov)
+    expect:
+      format: sql
+      rows: |
+        select left(md5('row_coverage|' || cik || '|' || d), 16) as finding_id, 'rows_not_in_block' as finding_kind, cik,
+               d::date as report_date, n::bigint as rows, cast(fv as decimal(38, 10)) as fair_value,
+               nv::bigint as rows_without_value, np::bigint as rows_not_placed, acc as accessions, ex as example_rows
+        from (values ('1', '2026-03-31', 3, 70, 1, 1, ['A', 'A2'], ['A2|p4', 'A|p3', 'A|p6']),
+                     ('1', '2025-12-31', 1, -5, 0, 0, ['C'], ['C|c1'])) t(cik, d, n, fv, nv, np, acc, ex)

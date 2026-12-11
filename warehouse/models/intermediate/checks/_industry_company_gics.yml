@@ -1,0 +1,68 @@
+version: 2
+
+models:
+
+  - name: int_industry_gics_differ
+    description: >
+      Text slice I task I5b (2026-12-07). Positions whose text sector (int_industry_gics.text_gics_sector) and company sector
+      (int_industry_company_gics.company_gics_sector) are both present and differ, with both readings, the industry text,
+      the issuer and company_gics_source. A listing, a measurement and not a finding: the two answer different questions.
+      Nothing here goes to a held or finding model or to the ledger. Agreement where the cache row was copied from the printed
+      industry (company_gics_source extracted_industry) is not evidence.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: text_gics_sector
+        data_tests: [not_null]
+      - name: company_gics_sector
+        data_tests: [not_null]
+
+unit_tests:
+
+  - name: int_industry_gics_differ_cases
+    description: >
+      Text slice I task I5b. Listed: d1 (text Information Technology, company Health Care) and d5 (differs, cache row copied
+      from a printed industry: source extracted_industry carried). Not listed (false positives): d2 (same sector, different
+      sub-industry), d3 (no text sector), d4 (no company sector).
+    model: int_industry_gics_differ
+    given:
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, t as industry_filled
+              , s as text_gics_sector, g as text_gics_industry_group, sub as text_gics_sub_industry
+          from (values
+            ('d1', 'Software', 'Information Technology', 'Software & Services', null),
+            ('d2', 'Software', 'Information Technology', 'Software & Services', 'Application Software'),
+            ('d3', 'Holding Companies', null, null, null),
+            ('d4', 'Software', 'Information Technology', 'Software & Services', null),
+            ('d5', 'Retail', 'Consumer Discretionary', 'Consumer Discretionary Distribution & Retail', null)
+          ) t(a, t, s, g, sub)
+      - input: ref('int_industry_company_gics')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, i as issuer, s as company_gics_sector, g as company_gics_industry_group
+              , sub as company_gics_sub_industry, src as company_gics_source, 'high' as company_gics_confidence
+          from (values
+            ('d1', 'Alpha Health', 'Health Care', 'Health Care Equipment & Services', 'Health Care Services', 'llm'),
+            ('d2', 'Beta Soft', 'Information Technology', 'Software & Services', 'Systems Software', 'llm'),
+            ('d3', 'Gamma Labs', 'Health Care', 'Pharmaceuticals, Biotechnology & Life Sciences', 'Biotechnology', 'llm'),
+            ('d4', 'Delta Newco', null, null, null, null),
+            ('d5', 'Epsilon Foods', 'Consumer Staples', 'Food, Beverage & Tobacco', 'Packaged Foods & Meats',
+             'extracted_industry')
+          ) t(a, i, s, g, sub, src)
+    expect:
+      format: sql
+      rows: |
+        select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, i as issuer, t as industry_filled
+            , s as text_gics_sector, g as text_gics_industry_group, null::varchar as text_gics_sub_industry
+            , cs as company_gics_sector, cg as company_gics_industry_group, csub as company_gics_sub_industry
+            , src as company_gics_source, 'high' as company_gics_confidence
+        from (values
+          ('d1', 'Alpha Health', 'Software', 'Information Technology', 'Software & Services', 'Health Care',
+           'Health Care Equipment & Services', 'Health Care Services', 'llm'),
+          ('d5', 'Epsilon Foods', 'Retail', 'Consumer Discretionary', 'Consumer Discretionary Distribution & Retail',
+           'Consumer Staples', 'Food, Beverage & Tobacco', 'Packaged Foods & Meats', 'extracted_industry')
+        ) t(a, i, t, s, g, cs, cg, csub, src)

@@ -1,0 +1,137 @@
+version: 2
+
+models:
+
+  - name: int_text_shape_unit
+    description: >
+      One row per (rate-candidate column unit, text shape): texts, positions, first and last report date, three
+      deterministic examples, the code, and the facts per field on the shape's rows.
+    columns:
+      - name: shape_key
+        data_tests: [unique, not_null]
+      - name: unit_key
+        data_tests: [not_null]
+      - name: shape
+        data_tests: [not_null]
+
+  - name: int_text_worklist
+    description: >
+      Per column unit and shape unit: positions in the unit; read positions by status (fix round 2: read_and_checked when
+      the position's own filing's legend agrees with the rule, read_unchecked with no legend, read_failed when it is
+      mixed or contradicts, read_unspecified for a label_is_unspecified read, which never counts); the shares; the
+      quarter lists; and the state: covered needs 95% read_and_checked, covered_unchecked 95% read, partly_covered,
+      failed_check, uncovered otherwise (rules in the model's header). changed_state is not built and always null.
+    columns:
+      - name: work_key
+        data_tests: [unique, not_null]
+      - name: unit_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [column, shape]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [covered, covered_unchecked, partly_covered, failed_check, uncovered]
+
+  - name: int_text_bundle
+    description: >
+      Per rate-candidate column unit, whatever its state: the JSON bundle an agent is given (spec 4.3), from the filed
+      layer and the tags before corrections, no production value. Not anonymous: the title, example rows and accessions
+      name the fund. Size cap inside it, bundle_chars beside it. scripts/text/export_bundles.py writes one file per row
+      (all of them by default).
+    columns:
+      - name: unit_key
+        data_tests: [unique, not_null]
+      - name: bundle_json
+        data_tests: [not_null]
+unit_tests:
+
+  - name: int_text_worklist_states
+    description: >
+      Text slice R fix round 2. Column units of 100 positions; each read position's status comes from its own filing's
+      legend. u_cov: 96 read, legend agrees: covered. u_part: 17 read and agreed: partly_covered. u_unch: 96 read, no
+      legend in their filings: covered_unchecked. u_mix: 50 agreed and 46 with no legend: 96 read, 50 checked:
+      covered_unchecked, not covered. u_fail: 95 agreed, 1 mixed in 2022-12-31: failed_check, failing_quarters
+      '2022-12-31'. u_spec: 96 read by a label_is_unspecified rule: they do not count, uncovered. u_none: no rule names
+      it: uncovered. u_zero: a rule names it, nothing read: uncovered.
+    model: int_text_worklist
+    given:
+      - input: ref('int_text_column_unit')
+        rows:
+          - {unit_key: u_cov, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_part, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_unch, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_mix, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_fail, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_spec, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+          - {unit_key: u_none, cik: "1", is_rate_candidate: false, read_rule_ids: null}
+          - {unit_key: u_zero, cik: "1", is_rate_candidate: true, read_rule_ids: r}
+      - input: ref('int_text_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as row_index, 1 as table_index, 0::hugeint as col_start, '1' as cik,
+                 date '2026-03-31' as report_date, true as is_published, 100::bigint as positions, 'T' as table_signature,
+                 'h' as header_signature, u as unit_key, 'S+' as text, 1::bigint as n_cells, 'S+' as shape,
+                 'S+' as shape_key_text, 'S' as code, true as rate_text, []::varchar[] as fact_fields, 0::bigint as fact_count
+          from (values ('u_cov'), ('u_part'), ('u_unch'), ('u_mix'), ('u_fail'), ('u_spec'), ('u_none'), ('u_zero')) t(u)
+      - input: ref('int_text_shape_unit')
+        rows: []
+      - input: ref('int_text_reference_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, rd as report_date, true as is_published,
+                 1 as table_index, 1 as row_index, 0::hugeint as col_start, u as unit_key, 'r' as column_rule_id,
+                 1::bigint as n_columns_named, 'S+' as cell_text, 'S' as code, 'SOFR' as reference_rate, 'm' as map_rule_id,
+                 1::bigint as n_map_rules, 'read' as status
+          from (
+              select u, u || '-' || v || '-' || i as ctx, date '2026-03-31' as rd
+              from (values ('u_cov', 96, 'agrees'), ('u_part', 17, 'agrees'), ('u_unch', 96, 'no_legend_in_filing'),
+                           ('u_mix', 50, 'agrees'), ('u_mix', 46, 'no_legend_in_filing'), ('u_fail', 95, 'agrees'),
+                           ('u_spec', 96, 'not_applicable')) t(u, n, v), range(n) r(i)
+              union all
+              select 'u_fail', 'u_fail-mixed-0', date '2022-12-31'
+          )
+      - input: ref('int_text_check_legend_read')
+        format: sql
+        rows: |
+          select 'A' as accession, u || '-' || v || '-' || i as context_id, v as legend_verdict
+          from (values ('u_cov', 96, 'agrees'), ('u_part', 17, 'agrees'), ('u_unch', 96, 'no_legend_in_filing'),
+                       ('u_mix', 50, 'agrees'), ('u_mix', 46, 'no_legend_in_filing'), ('u_fail', 95, 'agrees'),
+                       ('u_spec', 96, 'not_applicable'), ('u_fail', 1, 'mixed')) t(u, n, v), range(n) r(i)
+    expect:
+      rows:
+        - {work_key: u_cov, rows_in_unit: 100, rows_read: 96, rows_read_checked: 96, rows_read_unchecked: 0, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: covered}
+        - {work_key: u_part, rows_in_unit: 100, rows_read: 17, rows_read_checked: 17, rows_read_unchecked: 0, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: partly_covered}
+        - {work_key: u_unch, rows_in_unit: 100, rows_read: 96, rows_read_checked: 0, rows_read_unchecked: 96, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: covered_unchecked}
+        - {work_key: u_mix, rows_in_unit: 100, rows_read: 96, rows_read_checked: 50, rows_read_unchecked: 46, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: covered_unchecked}
+        - {work_key: u_fail, rows_in_unit: 100, rows_read: 96, rows_read_checked: 95, rows_read_unchecked: 0, rows_read_failed: 1, rows_read_unspecified: 0, failing_quarters: "2022-12-31", state: failed_check}
+        - {work_key: u_spec, rows_in_unit: 100, rows_read: 0, rows_read_checked: 0, rows_read_unchecked: 0, rows_read_failed: 0, rows_read_unspecified: 96, failing_quarters: null, state: uncovered}
+        - {work_key: u_none, rows_in_unit: 100, rows_read: 0, rows_read_checked: 0, rows_read_unchecked: 0, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: uncovered}
+        - {work_key: u_zero, rows_in_unit: 100, rows_read: 0, rows_read_checked: 0, rows_read_unchecked: 0, rows_read_failed: 0, rows_read_unspecified: 0, failing_quarters: null, state: uncovered}
+
+  - name: int_text_shape_unit_key_and_display
+    description: >
+      Text slice R fix round 1. Three spellings of one shape key ("SOFR+#%" twice, "Sofr+#%" once) form one shape unit with
+      the most frequent spelling as its display form and 3 texts; "#%" is its own shape. The column is a rate candidate.
+    model: int_text_shape_unit
+    given:
+      - input: ref('int_text_column_unit')
+        rows:
+          - {unit_key: u, cik: "1", is_rate_candidate: true}
+      - input: ref('int_text_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, 1 as table_index, 0::hugeint as col_start, '1' as cik,
+                 date '2026-03-31' as report_date, true as is_published, 1::bigint as positions, 'T' as table_signature,
+                 'h' as header_signature, 'u' as unit_key, txt as text, 1::bigint as n_cells, sh as shape, sk as shape_key_text,
+                 cd as code, true as rate_text, []::varchar[] as fact_fields, 0::bigint as fact_count
+          from (values (1, 'SOFR + 5.25%', 'SOFR+#%', 'SOFR+#%', 'SOFR'), (2, 'SOFR +5.00 %', 'SOFR+#%', 'SOFR+#%', 'SOFR'),
+                       (3, 'Sofr + 4.00%', 'Sofr+#%', 'SOFR+#%', 'Sofr'), (4, '10.00 %', '#%', '#%', null)) t(ri, txt, sh, sk, cd)
+    expect:
+      rows:
+        - {shape_key_text: "SOFR+#%", shape: "SOFR+#%", cell_count: 3, distinct_texts: 3}
+        - {shape_key_text: "#%", shape: "#%", cell_count: 1, distinct_texts: 1}

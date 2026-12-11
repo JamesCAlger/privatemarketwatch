@@ -9,7 +9,7 @@ import yaml
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 PROJECT = WAREHOUSE / "dbt_project.yml"
-MODEL_YML = WAREHOUSE / "models" / "intermediate" / "_cmp_name.yml"
+MODEL_YML = WAREHOUSE / "models" / "intermediate" / "compare" / "_cmp_name.yml"
 FIELDS = {"issuer", "instrument_text"}
 
 

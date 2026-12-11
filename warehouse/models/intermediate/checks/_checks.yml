@@ -1,0 +1,552 @@
+version: 2
+
+models:
+
+  - name: int_rate_legs_check
+    description: >
+      Slice 4 Task 3. One row per position that fails the legs check of spec section 7 (all-in, cash leg and PIK rate
+      all normalised, and cash + PIK differs from all-in by more than var rate_legs_tolerance). Empty when the check
+      holds; tests/int_field_normalised_rate_legs.sql fails the build on any row.
+
+  - name: int_repeated_commitment_value
+    description: >
+      One row per position row (int_source_row role position): whether it is a commitment line whose fair value is
+      printed again on a line of the same borrower in the same schedule (owner decision 2026-11-23: flag now, keep or
+      drop after reproduction). Decided from row features only (see the model's header). A flag: it changes no role,
+      value or published set. Flagged rows are counted by tests/baseline_int_repeated_commitment_value.sql.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: context_id
+        data_tests:
+          - not_null
+      - name: cik
+        data_tests:
+          - not_null
+      - name: is_commitment_line
+        description: >
+          A position whose only term fact is a filer concept read through a fund rule concept_is_term_fact, not an
+          ownership percent, with no cost fact. A heuristic: true on many rows that are not repeated values (2,271 rows of
+          one fund); is_repeated_commitment_value is the narrower flag.
+        data_tests:
+          - not_null
+      - name: twin_count
+        description: Non-commitment positions of the same filing and scope with the same non-zero fair value and borrower key.
+        data_tests:
+          - not_null
+      - name: twin_context_id
+        description: One such twin (the smallest context id); null when there is none.
+      - name: is_repeated_commitment_value
+        description: True on a commitment line with at least one twin. Read by slice 6.
+        data_tests:
+          - not_null
+
+  - name: int_text_reference_rate_read
+    description: >
+      One row per position with a printed row: the wrapper copies' existing reference-rate rules applied (19-T7), with
+      the cell text, code, reference rate, rule ids and a status. No vocabulary beyond the fund's rules. Published
+      positions with status column_not_found or code_not_mapped have baseline ceilings
+      (tests/baseline_int_text_reference_rate_column_not_found.sql, tests/baseline_int_text_reference_rate_code_not_mapped.sql).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [read, no_rule, column_not_found, cell_empty, no_code, code_not_mapped]
+
+  - name: int_text_check_column_tags
+    description: >
+      Per column unit: the field the filer's tags under the column say it holds (dominant field and share, the second
+      field), and how many non-empty position-row texts carry no tag. A measurement that can accept a column rule.
+    columns:
+      - name: unit_key
+        data_tests: [unique, not_null]
+
+  - name: int_text_check_legend_rule
+    description: >
+      Per existing map_code rule, judged filing by filing (fix round 1): in which filings of its dates the filer's legend
+      agrees, contradicts, is mixed, is unclear or has no such code, with the report dates listed. state summarises over
+      filings; rules contradicted or mixed in any filing have a baseline ceiling
+      (tests/baseline_int_text_legend_rule_disagrees.sql). A read row is judged by int_text_check_legend_read.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [agrees, contradicts, mixed, unclear, not_in_legend]
+
+  - name: int_text_check_legend_read
+    description: >
+      Fix round 1. Per position an existing rule reads: the legend verdict of its own filing (agrees, contradicts, mixed,
+      unclear, no_legend_in_filing; not_applicable for a label_is_unspecified read). Another quarter's legend never counts.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: legend_verdict
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [agrees, contradicts, mixed, unclear, no_legend_in_filing, not_applicable]
+
+  - name: int_text_check_legend_quarter
+    description: >
+      Fix round 1. The dated legend verdicts counted per (column unit, quarter).
+    columns:
+      - name: unit_key
+        data_tests: [not_null]
+      - name: report_date
+        data_tests: [not_null]
+
+  - name: int_text_check_legend_code
+    description: >
+      Per (cik, code) printed in rate-candidate columns: rows, whether a rule or the legend says what it means. Codes with
+      neither have a baseline ceiling (tests/baseline_int_text_code_no_rule_no_legend.sql).
+    columns:
+      - name: code_key
+        data_tests: [not_null]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [rule_and_legend, rule_only, legend_only, neither]
+
+  - name: int_text_measure_implied_base
+    description: >
+      MEASUREMENT ONLY (fix round 2: renamed from int_text_check_base_cluster; nothing reads it). Per position with a
+      printed code and basis (rule: the reference rate an existing rule reads; hypothesis: the printed code): all-in rate
+      minus spread (tags before corrections), PIK rows left out. It cannot tell a right reading from a wrong one.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [rule, hypothesis]
+      - name: state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [usable, pik_present, inputs_missing]
+
+  - name: int_text_measure_implied_base_group
+    description: >
+      MEASUREMENT ONLY (fix round 2: renamed from int_text_check_base_cluster_group; nothing reads it). The implied-base
+      clusters per (fund, quarter, basis, rate label): up to three centres, the share within 0.30, the main centre's
+      distance from the SOFR seed, and cluster_state. Wrong readings pass it; it accepts nothing.
+    columns:
+      - name: report_date
+        data_tests: [not_null]
+      - name: cluster_state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, too_few_rows]
+
+  - name: int_text_measure_sofr_level
+    description: >
+      MEASUREMENT ONLY (fix round 1: renamed from int_text_check_spread_base; nothing reads it). Per position with a code:
+      tag spread plus the SOFR 90-day average (or the printed floor when higher) against the all-in rate. It fails correct
+      readings in quarters when SOFR moved, which is why the cluster test replaced it.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: check_state
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, pik_present, inputs_missing, no_sofr_value]
+
+  - name: int_text_measure_sofr_level_unit
+    description: >
+      MEASUREMENT ONLY (fix round 1: renamed from int_text_check_spread_base_unit). The SOFR level measurement per (column
+      unit, quarter, code).
+    columns:
+      - name: unit_key
+        data_tests: [not_null]
+      - name: report_date
+        data_tests: [not_null]
+
+  - name: int_text_check_shape_legs
+    description: >
+      Per shape with a number (round 3; before, only parts-stating shapes), printed number and tag field: how often the
+      number equals the tagged rate, cash rate, PIK rate or spread on the same row (also as basis points; tags before
+      corrections), zero matches kept, with tag_in_this_cell and, per shape, shape_rows and rows_no_tags. Evidence for a
+      parse, not a verdict.
+    columns:
+      - name: shape_key
+        data_tests: [not_null]
+      - name: number_label
+        data_tests: [not_null]
+unit_tests:
+
+  - name: int_repeated_commitment_value_structure
+    description: >
+      Slice 4 Task 1. Invented rows, filing A, scope J (a JV schedule) unless named. Flagged: l1, a commitment line
+      (term fact from fund rule r1, no cost) whose fair value -740 repeats schedule row t1 of the same borrower
+      ("Acme Corp." and "Acme Corp 2" share the key "acme corp"). Not flagged: l2 (same value, another borrower), l3
+      (same borrower and value, other scope), l4 (zero fair value), l5 and l5b (two commitment lines repeat each other,
+      no schedule row), l6 (an ownership percent line, not a commitment line), l7 (carries a cost fact, not a
+      commitment line), l8 (twin in another filing), l9 (the matching row g9 is an aggregate). Aggregates get no row.
+    model: int_repeated_commitment_value
+    given:
+      - input: ref('int_source_row')
+        rows:
+          - {accession: A, context_id: l1, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t1, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l2, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t2, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l3, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t3, cik: "1", report_date: 2026-03-31, role: position, scope: fund, is_published: true}
+          - {accession: A, context_id: l4, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t4, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l5, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l5b, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l6, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t6, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l7, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: t7, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l8, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: B, context_id: t8, cik: "1", report_date: 2026-06-30, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: l9, cik: "1", report_date: 2026-03-31, role: position, scope: J, is_published: false}
+          - {accession: A, context_id: g9, cik: "1", report_date: 2026-03-31, role: aggregate, scope: J, is_published: false}
+      - input: ref('int_context_feature')
+        rows:
+          - {accession: A, context_id: l1, fair_value: -740, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Acme Corp."}
+          - {accession: A, context_id: t1, fair_value: -740, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Acme Corp 2"}
+          - {accession: A, context_id: l2, fair_value: 500, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Beta Inc"}
+          - {accession: A, context_id: t2, fair_value: 500, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Gamma LLC 1"}
+          - {accession: A, context_id: l3, fair_value: 300, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Delta Co"}
+          - {accession: A, context_id: t3, fair_value: 300, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Delta Co 1"}
+          - {accession: A, context_id: l4, fair_value: 0, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Eps Co"}
+          - {accession: A, context_id: t4, fair_value: 0, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Eps Co 1"}
+          - {accession: A, context_id: l5, fair_value: 200, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Zeta Co"}
+          - {accession: A, context_id: l5b, fair_value: 200, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Zeta Co 2"}
+          - {accession: A, context_id: l6, fair_value: 100, cost_fact_count: 0, term_fact_source: r2, has_ownership_percent: true, identifier_label: "Eta Co"}
+          - {accession: A, context_id: t6, fair_value: 100, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Eta Co 1"}
+          - {accession: A, context_id: l7, fair_value: 50, cost_fact_count: 1, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Theta Co"}
+          - {accession: A, context_id: t7, fair_value: 50, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Theta Co 1"}
+          - {accession: A, context_id: l8, fair_value: 70, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Iota Co"}
+          - {accession: B, context_id: t8, fair_value: 70, cost_fact_count: 1, term_fact_source: standard, has_ownership_percent: false, identifier_label: "Iota Co 1"}
+          - {accession: A, context_id: l9, fair_value: 90, cost_fact_count: 0, term_fact_source: r1, has_ownership_percent: false, identifier_label: "Kappa Co"}
+          - {accession: A, context_id: g9, fair_value: 90, cost_fact_count: 1, term_fact_source: null, has_ownership_percent: false, identifier_label: "Kappa Co 1"}
+    expect:
+      rows:
+        - {context_id: l1, is_commitment_line: true, twin_count: 1, twin_context_id: t1, is_repeated_commitment_value: true}
+        - {context_id: t1, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l2, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t2, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l3, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t3, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l4, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t4, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l5, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l5b, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l6, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t6, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l7, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t7, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l8, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: t8, is_commitment_line: false, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+        - {context_id: l9, is_commitment_line: true, twin_count: 0, twin_context_id: null, is_repeated_commitment_value: false}
+
+  - name: int_rate_legs_check_fails_a_row_that_does_not_add
+    description: >
+      Slice 4 Task 3. The legs check lists x1 (all-in 10, cash 7, PIK 2: 7 + 2 is not 10), a hand-made row that must
+      fail tests/int_field_normalised_rate_legs.sql. x2 adds up; x3 has no normalised cash leg, so the check does not
+      apply.
+    model: int_rate_legs_check
+    given:
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, field, '1' as cik, date '2026-03-31' as report_date, value, status
+          from (values
+            ('A', 'x1', 'interest_rate', 10.0, 'normalised'),
+            ('A', 'x1', 'interest_rate_cash', 7.0, 'normalised'),
+            ('A', 'x1', 'pik_rate', 2.0, 'normalised'),
+            ('A', 'x2', 'interest_rate', 10.0, 'normalised'),
+            ('A', 'x2', 'interest_rate_cash', 7.0, 'normalised'),
+            ('A', 'x2', 'pik_rate', 3.0, 'normalised'),
+            ('A', 'x3', 'interest_rate', 10.0, 'normalised'),
+            ('A', 'x3', 'interest_rate_cash', null, 'absent'),
+            ('A', 'x3', 'pik_rate', 3.0, 'normalised')
+          ) t(acc, ctx, field, value, status)
+    expect:
+      rows:
+        - {context_id: x1, all_in: 10.0, cash: 7.0, pik: 2.0, difference: -1.0}
+
+  - name: int_text_check_legend_rule_states
+    description: >
+      Text slice R, dated in fix round 1. The fund has three filings: X (2026-03-31) with a legend, Y (2025-12-31) and W
+      (2024-03-31) without. A=ALPHA agrees in X and has no legend in Y and W (agree_dates '2026-03-31'); B=BETA contradicts
+      in X (GAMMA); C=CORRA is mixed in X (C defined as both CDOR and CORRA); F=FEDFUNDS is unclear in X (no abbreviation
+      printed); Z=ZED has no legend in any filing; D=DELTA ends 2024-03-31, so only W is judged, and W has no legend: X's
+      entry for D (OTHER) does not count.
+    model: int_text_check_legend_rule
+    given:
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: a, cik: "1", target: reference_rate, action: map_code, parameter: A=ALPHA}
+          - {rule_id: b, cik: "1", target: reference_rate, action: map_code, parameter: B=BETA}
+          - {rule_id: c, cik: "1", target: reference_rate, action: map_code, parameter: C=CORRA}
+          - {rule_id: f, cik: "1", target: reference_rate, action: map_code, parameter: F=FEDFUNDS}
+          - {rule_id: z, cik: "1", target: reference_rate, action: map_code, parameter: Z=ZED}
+          - {rule_id: d, cik: "1", target: reference_rate, action: map_code, parameter: D=DELTA, valid_to: 2024-03-31}
+      - input: ref('int_page_table')
+        rows:
+          - {accession: X, table_index: 1, cik: "1", report_date: 2026-03-31}
+          - {accession: Y, table_index: 1, cik: "1", report_date: 2025-12-31}
+          - {accession: W, table_index: 1, cik: "1", report_date: 2024-03-31}
+      - input: ref('int_text_check_legend')
+        rows:
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: A, name: Alpha Rate, abbreviation: ALPHA, code_key: A, abbreviation_key: ALPHA}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: B, name: Gamma Rate, abbreviation: GAMMA, code_key: B, abbreviation_key: GAMMA}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: C, name: Canadian Dollar Offered Rate, abbreviation: CDOR, code_key: C, abbreviation_key: CDOR}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: C, name: Canadian Overnight Repo Rate Average, abbreviation: CORRA, code_key: C, abbreviation_key: CORRA}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: F, name: Federal Funds Rate, abbreviation: null, code_key: F, abbreviation_key: null}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: D, name: Other Rate, abbreviation: OTHER, code_key: D, abbreviation_key: OTHER}
+    expect:
+      rows:
+        - {rule_id: a, n_filings: 3, agree_filings: 1, contradict_filings: 0, mixed_filings: 0, unclear_filings: 0, no_legend_filings: 2, agree_dates: "2026-03-31", mixed_dates: null, state: agrees}
+        - {rule_id: b, n_filings: 3, agree_filings: 0, contradict_filings: 1, mixed_filings: 0, unclear_filings: 0, no_legend_filings: 2, agree_dates: null, mixed_dates: null, state: contradicts}
+        - {rule_id: c, n_filings: 3, agree_filings: 0, contradict_filings: 0, mixed_filings: 1, unclear_filings: 0, no_legend_filings: 2, agree_dates: null, mixed_dates: "2026-03-31", state: mixed}
+        - {rule_id: f, n_filings: 3, agree_filings: 0, contradict_filings: 0, mixed_filings: 0, unclear_filings: 1, no_legend_filings: 2, agree_dates: null, mixed_dates: null, state: unclear}
+        - {rule_id: z, n_filings: 3, agree_filings: 0, contradict_filings: 0, mixed_filings: 0, unclear_filings: 0, no_legend_filings: 3, agree_dates: null, mixed_dates: null, state: not_in_legend}
+        - {rule_id: d, n_filings: 1, agree_filings: 0, contradict_filings: 0, mixed_filings: 0, unclear_filings: 0, no_legend_filings: 1, agree_dates: null, mixed_dates: null, state: not_in_legend}
+
+  - name: int_text_check_legend_read_verdicts
+    description: >
+      Text slice R fix round 1. Each read row is judged on its own filing's legend. p1 (filing X) read by S=SOFR, X defines
+      S as SOFR: agrees. p2 (filing Y, same rule): Y has no legend for S: no_legend_in_filing, although X agrees. p3 (filing
+      M, rule S=SOFR): M defines S as both SONIA and SOFR: mixed. p4 (filing X, rule C=CDOR): X defines C as CORRA:
+      contradicts. p5 read by a label_is_unspecified rule: not_applicable. p6 is not read: no row.
+    model: int_text_check_legend_read
+    given:
+      - input: ref('int_text_reference_rate_read')
+        rows:
+          - {accession: X, context_id: p1, cik: "1", report_date: 2026-03-31, code: S, reference_rate: SOFR, map_rule_id: m1, status: read}
+          - {accession: Y, context_id: p2, cik: "1", report_date: 2025-12-31, code: S, reference_rate: SOFR, map_rule_id: m1, status: read}
+          - {accession: M, context_id: p3, cik: "1", report_date: 2022-12-31, code: S, reference_rate: SOFR, map_rule_id: m1, status: read}
+          - {accession: X, context_id: p4, cik: "1", report_date: 2026-03-31, code: C, reference_rate: CDOR, map_rule_id: m2, status: read}
+          - {accession: X, context_id: p5, cik: "1", report_date: 2026-03-31, code: Base Rate, reference_rate: unspecified, map_rule_id: u1, status: read}
+          - {accession: X, context_id: p6, cik: "1", report_date: 2026-03-31, code: Q, status: code_not_mapped}
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: m1, cik: "1", target: reference_rate, action: map_code, parameter: S=SOFR}
+          - {rule_id: m2, cik: "1", target: reference_rate, action: map_code, parameter: C=CDOR}
+          - {rule_id: u1, cik: "1", target: reference_rate, action: label_is_unspecified, parameter: Base Rate}
+      - input: ref('int_text_check_legend')
+        rows:
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: S, name: Secured Overnight Financing Rate, abbreviation: SOFR, code_key: S, abbreviation_key: SOFR}
+          - {cik: "1", accession: X, report_date: 2026-03-31, code: C, name: Canadian Overnight Repo Rate Average, abbreviation: CORRA, code_key: C, abbreviation_key: CORRA}
+          - {cik: "1", accession: M, report_date: 2022-12-31, code: S, name: Sterling Overnight Interbank Average Rate, abbreviation: SONIA, code_key: S, abbreviation_key: SONIA}
+          - {cik: "1", accession: M, report_date: 2022-12-31, code: S, name: Secured Overnight Financing Rate, abbreviation: SOFR, code_key: S, abbreviation_key: SOFR}
+    expect:
+      rows:
+        - {context_id: p1, legend_verdict: agrees}
+        - {context_id: p2, legend_verdict: no_legend_in_filing}
+        - {context_id: p3, legend_verdict: mixed}
+        - {context_id: p4, legend_verdict: contradicts}
+        - {context_id: p5, legend_verdict: not_applicable}
+
+  - name: int_text_measure_implied_base_group_centres
+    description: >
+      Text slice R fix round 1 (a measurement since fix round 2). Fund 1, 2026-03-31, rule basis SOFR: implied bases 4.30 (x5), 4.32, 4.10 (x3), 3.50 (x2)
+      and 9.00: centres 4.30, 4.10, 3.50 (the three most frequent rounded values); 9.00 is 4.70 from the nearest, so 12 of
+      13 rows are within 0.30 (0.923, pass at 0.90); main share 10/13 (4.30, 4.32, 4.20 and the three 4.10 rows lie within
+      0.30 of 4.30). SOFR 4.40 gives sofr_distance 0.10. A PIK row and a row with no all-in rate are not usable. Fund 2
+      has 3 usable rows: too_few_rows.
+    model: int_text_measure_implied_base_group
+    given:
+      - input: ref('int_text_measure_implied_base')
+        format: sql
+        rows: |
+          select cik, date '2026-03-31' as report_date, 'rule' as basis, 'SOFR' as rate_label, st as state, b as implied_base
+          from (values ('1', 'usable', 4.30), ('1', 'usable', 4.30), ('1', 'usable', 4.30), ('1', 'usable', 4.30),
+                       ('1', 'usable', 4.30), ('1', 'usable', 4.32), ('1', 'usable', 4.10), ('1', 'usable', 4.10),
+                       ('1', 'usable', 4.10), ('1', 'usable', 3.50), ('1', 'usable', 3.50), ('1', 'usable', 9.00),
+                       ('1', 'usable', 4.20), ('1', 'pik_present', null), ('1', 'inputs_missing', null),
+                       ('2', 'usable', 4.0), ('2', 'usable', 4.0), ('2', 'usable', 4.0)) t(cik, st, b)
+      - input: ref('int_text_check_legend')
+        rows: []
+      - input: ref('sofr_90day_avg')
+        rows:
+          - {date: 2026-03-31, sofr_90day_avg_pct: 4.40}
+    expect:
+      rows:
+        - {cik: "1", rows: 15, usable: 13, pik_present: 1, inputs_missing: 1, within: 12, centre_1: 4.30, is_sofr_like: true, sofr: 4.40, cluster_state: pass}
+        - {cik: "2", rows: 3, usable: 3, pik_present: 0, inputs_missing: 0, within: 3, centre_1: 4.0, is_sofr_like: true, sofr: 4.40, cluster_state: too_few_rows}
+  - name: int_text_check_shape_legs_plain_shape
+    description: >
+      Text slice R round 3. A plain shape "S+#, #% Floor" (no PIK, so no n1+n2). p1 "S+525, 0.50% Floor" carries the
+      spread tag 5.25 placed in this very cell and an all-in rate 9.00: n1 equals the spread as basis points, tag in this
+      cell. p2 "S+500, 0.75% Floor": its spread tag is 0.75 (the floor) and sits in another cell: n2 equals it as percent.
+      p3 "S+450, 1.00% Floor" has no tag at all: counted in rows_no_tags. Every pair of n1, n2 with the four fields is
+      listed; cash rate and PIK rate compared 0.
+    model: int_text_check_shape_legs
+    given:
+      - input: ref('int_text_shape_unit')
+        rows:
+          - {shape_key: k, unit_key: u, shape: "S+#, #% Floor", shape_key_text: "S+#, #% FLOOR"}
+      - input: ref('int_text_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, 1 as table_index, 5::hugeint as col_start, '1' as cik,
+                 date '2026-03-31' as report_date, true as is_published, 1::bigint as positions, 'T' as table_signature,
+                 'h' as header_signature, 'u' as unit_key, txt as text, 1::bigint as n_cells, 'S+#, #% Floor' as shape,
+                 'S+#, #% FLOOR' as shape_key_text, 'S' as code, true as rate_text, ff as fact_fields,
+                 len(ff)::bigint as fact_count
+          from (values (1, 'S+525, 0.50% Floor', ['spread']), (2, 'S+500, 0.75% Floor', []::varchar[]),
+                       (3, 'S+450, 1.00% Floor', []::varchar[])) t(ri, txt, ff)
+      - input: ref('int_page_position')
+        rows:
+          - {accession: A, context_id: p1, placement_status: one_row, row_index: 1}
+          - {accession: A, context_id: p2, placement_status: one_row, row_index: 2}
+          - {accession: A, context_id: p3, placement_status: one_row, row_index: 3}
+      - input: ref('int_field_normalised')
+        rows:
+          - {accession: A, context_id: p1, field: spread, value: 5.25, status: normalised}
+          - {accession: A, context_id: p1, field: interest_rate, value: 9.0, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p2, field: spread, value: 0.75, status: normalised}
+    expect:
+      rows:
+        - {number_label: n1, tag_field: interest_rate, compared: 1, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n1, tag_field: interest_rate_cash, compared: 0, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n1, tag_field: pik_rate, compared: 0, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n1, tag_field: spread, compared: 2, equal: 0, equal_bps: 1, tag_in_this_cell: 1, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n2, tag_field: interest_rate, compared: 1, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n2, tag_field: interest_rate_cash, compared: 0, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n2, tag_field: pik_rate, compared: 0, equal: 0, equal_bps: 0, tag_in_this_cell: 0, shape_rows: 3, rows_no_tags: 1}
+        - {number_label: n2, tag_field: spread, compared: 2, equal: 1, equal_bps: 0, tag_in_this_cell: 1, shape_rows: 3, rows_no_tags: 1}
+
+  - name: int_text_reference_rate_read_statuses
+    description: >
+      Text slice R phase 1. The fund's read_printed_column rule names "Ref. Rate", the sub-header of a two-line leaf under
+      "Interest" (a footnote mark in the sub-header is ignored). p1 "SR + 5.50%" reads SOFR (map_code SR=SOFR). p2 "C+" at
+      2026-03-31 reads CORRA (C=CORRA from 2024-06-30); p9 "C+" at 2024-03-31 reads CDOR (C=CDOR to 2024-03-31). p3 "XX+":
+      a code no rule maps. p4 "N/A": no code. p5: the column is empty on its row. p8 "Base rate (Q)": label_is_unspecified
+      "Base Rate" (case ignored). p6 sits in a table without the column. p7 is another fund's, which has no rule. p10 is
+      not placed: no row.
+    model: int_text_reference_rate_read
+    given:
+      - input: ref('int_page_position')
+        rows:
+          - {accession: A, context_id: p1, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 11}
+          - {accession: A, context_id: p2, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 12}
+          - {accession: A, context_id: p3, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 13}
+          - {accession: A, context_id: p4, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 14}
+          - {accession: A, context_id: p5, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 15}
+          - {accession: A, context_id: p8, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 18}
+          - {accession: A, context_id: p6, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 2, row_index: 31}
+          - {accession: E, context_id: p9, cik: "1", report_date: 2024-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 11}
+          - {accession: G, context_id: p7, cik: "2", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 11}
+          - {accession: A, context_id: p10, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: not_placed}
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: rc, cik: "1", target: reference_rate, action: read_printed_column, parameter: Ref. Rate}
+          - {rule_id: m1, cik: "1", target: reference_rate, action: map_code, parameter: SR=SOFR}
+          - {rule_id: m2, cik: "1", target: reference_rate, action: map_code, parameter: C=CDOR, valid_to: 2024-03-31}
+          - {rule_id: m3, cik: "1", target: reference_rate, action: map_code, parameter: C=CORRA, valid_from: 2024-06-30}
+          - {rule_id: u1, cik: "1", target: reference_rate, action: label_is_unspecified, parameter: Base Rate}
+          - {rule_id: x1, cik: "1", target: spread, action: printed_margin_cash_plus_pik}
+      - input: ref('int_page_column')
+        rows:
+          - {accession: A, table_index: 1, col_start: 0, column_index: 0, header_text: Company, header_signature: company}
+          - {accession: A, table_index: 1, col_start: 5, column_index: 1, header_text: Interest, sub_header_text: Ref. Rate, header_signature: interest/ref.rate}
+          - {accession: A, table_index: 2, col_start: 0, column_index: 0, header_text: Company, header_signature: company}
+          - {accession: E, table_index: 1, col_start: 5, column_index: 0, header_text: Interest, sub_header_text: Ref. Rate (1), header_signature: interest/ref.rate}
+          - {accession: G, table_index: 1, col_start: 5, column_index: 0, header_text: Ref. Rate, header_signature: ref.rate}
+      - input: ref('int_text_cell')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, 1 as table_index, 5::hugeint as col_start, '1' as cik,
+                 date '2026-03-31' as report_date, true as is_published, 1::bigint as positions, 'T' as table_signature,
+                 'interest/ref.rate' as header_signature, 'u' as unit_key, txt as text, 1::bigint as n_cells, txt as shape,
+                 null::varchar as code, false as rate_text, []::varchar[] as fact_fields, 0::bigint as fact_count
+          from (values ('A', 11, 'SR + 5.50%'), ('A', 12, 'C+'), ('A', 13, 'XX+'), ('A', 14, 'N/A'),
+                       ('A', 18, 'Base rate (Q)'), ('E', 11, 'C+'), ('G', 11, 'S+')) t(acc, ri, txt)
+    expect:
+      rows:
+        - {context_id: p1, status: read, code: SR, reference_rate: SOFR, map_rule_id: m1, column_rule_id: rc, cell_text: SR + 5.50%}
+        - {context_id: p2, status: read, code: C, reference_rate: CORRA, map_rule_id: m3, column_rule_id: rc, cell_text: C+}
+        - {context_id: p3, status: code_not_mapped, code: XX, reference_rate: null, map_rule_id: null, column_rule_id: rc, cell_text: XX+}
+        - {context_id: p4, status: no_code, code: null, reference_rate: null, map_rule_id: null, column_rule_id: rc, cell_text: N/A}
+        - {context_id: p5, status: cell_empty, code: null, reference_rate: null, map_rule_id: null, column_rule_id: rc, cell_text: null}
+        - {context_id: p8, status: read, code: Base rate, reference_rate: unspecified, map_rule_id: u1, column_rule_id: rc, cell_text: Base rate (Q)}
+        - {context_id: p6, status: column_not_found, code: null, reference_rate: null, map_rule_id: null, column_rule_id: null, cell_text: null}
+        - {context_id: p9, status: read, code: C, reference_rate: CDOR, map_rule_id: m2, column_rule_id: rc, cell_text: C+}
+        - {context_id: p7, status: no_rule, code: null, reference_rate: null, map_rule_id: null, column_rule_id: null, cell_text: null}
+
+  - name: int_text_measure_sofr_level_arithmetic
+    description: >
+      Text slice R phase 1 (a measurement since fix round 1). SOFR 3.5 on 2026-03-31. p1 spread 5.00 + 3.5 = all-in 8.50: residual 0, pass. p2 all-in 9.00:
+      residual 0.5, fail. p3 "4.00% Floor" printed: base = greatest(3.5, 4.0) = 4.0, 5 + 4 = 9.00: pass. p7 all-in 8.75:
+      residual 0.25, the tolerance itself: pass. p4 PIK 2.0: not judged. p5 no all-in rate (a cash-kind rate does not
+      count): inputs missing. p6 at 2026-09-30: the latest SOFR is 183 days old: no SOFR value. p8's code is mapped to
+      SONIA: checked the same way, is_read_sofr false. p9 has no code: no row.
+    model: int_text_measure_sofr_level
+    given:
+      - input: ref('int_text_reference_rate_read')
+        rows:
+          - {accession: A, context_id: p1, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p2, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p3, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: "S+500, 4.00% Floor", status: read}
+          - {accession: A, context_id: p4, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p5, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p6, cik: "1", report_date: 2026-09-30, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p7, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: S, reference_rate: SOFR, cell_text: S+500, status: read}
+          - {accession: A, context_id: p8, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: SN, reference_rate: SONIA, cell_text: SN+500, status: read}
+          - {accession: A, context_id: p9, cik: "1", report_date: 2026-03-31, is_published: true, unit_key: u, code: null, cell_text: N/A, status: no_code}
+      - input: ref('int_field_normalised')
+        rows:
+          - {accession: A, context_id: p1, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p1, field: interest_rate, value: 8.5, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p2, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p2, field: interest_rate, value: 9.0, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p3, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p3, field: interest_rate, value: 9.0, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p4, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p4, field: interest_rate, value: 10.5, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p4, field: pik_rate, value: 2.0, status: normalised}
+          - {accession: A, context_id: p5, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p5, field: interest_rate, value: 8.5, rate_kind: cash, status: normalised}
+          - {accession: A, context_id: p6, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p6, field: interest_rate, value: 8.5, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p7, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p7, field: interest_rate, value: 8.75, rate_kind: all_in, status: normalised}
+          - {accession: A, context_id: p8, field: spread, value: 5.0, status: normalised}
+          - {accession: A, context_id: p8, field: interest_rate, value: 8.5, rate_kind: all_in, status: normalised}
+      - input: ref('sofr_90day_avg')
+        rows:
+          - {date: 2026-03-01, sofr_90day_avg_pct: 9.9}
+          - {date: 2026-03-31, sofr_90day_avg_pct: 3.5}
+    expect:
+      rows:
+        - {context_id: p1, is_read_sofr: true, floor: null, sofr: 3.5, base: 3.5, residual: 0.0, check_state: pass}
+        - {context_id: p2, is_read_sofr: true, floor: null, sofr: 3.5, base: 3.5, residual: 0.5, check_state: fail}
+        - {context_id: p3, is_read_sofr: true, floor: 4.0, sofr: 3.5, base: 4.0, residual: 0.0, check_state: pass}
+        - {context_id: p4, is_read_sofr: true, floor: null, sofr: 3.5, base: 3.5, residual: 2.0, check_state: pik_present}
+        - {context_id: p5, is_read_sofr: true, floor: null, sofr: 3.5, base: 3.5, residual: null, check_state: inputs_missing}
+        - {context_id: p6, is_read_sofr: true, floor: null, sofr: null, base: null, residual: null, check_state: no_sofr_value}
+        - {context_id: p7, is_read_sofr: true, floor: null, sofr: 3.5, base: 3.5, residual: 0.25, check_state: pass}
+        - {context_id: p8, is_read_sofr: false, floor: null, sofr: 3.5, base: 3.5, residual: 0.0, check_state: pass}
