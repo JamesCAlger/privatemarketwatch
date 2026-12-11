@@ -17,7 +17,7 @@ from test_text_models_no_production import _ancestors, _graph, _readers_outside_
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 PROJECT = WAREHOUSE / "dbt_project.yml"
-MODEL_YML = WAREHOUSE / "models" / "intermediate" / "_cmp_industry.yml"
+MODEL_YML = WAREHOUSE / "models" / "intermediate" / "compare" / "_cmp_industry.yml"
 NYE_CSV = WAREHOUSE / "docs" / "i7_not_yet_explained.csv"
 FIELDS = {"industry_text", "industry_filled", "sector", "industry_group", "sub_industry", "company_sector"}
 

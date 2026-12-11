@@ -1,0 +1,159 @@
+version: 2
+
+# Text slice L task L5 (2026-11-27): the name read, the page leading and the label checking. Counts and what they cannot
+# show: docs/baseline_text_label_2026-11-27.md section 5.
+
+models:
+
+  - name: int_text_name_word
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice L task L7. One row per (accession, context_id, part) for the issuer and the instrument text of a published position: the
+      words of the seed name_word that the published value holds (debt, equity, affiliation), whether it has a letter, and whether it
+      holds a bracketed footnote number. A flag input of N6, N7 and N10; decides nothing.
+    columns:
+      - name: part
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [issuer, instrument_text]
+      - name: has_debt_word
+        data_tests: [not_null]
+      - name: has_equity_word
+        data_tests: [not_null]
+      - name: has_affiliation_word
+        data_tests: [not_null]
+
+  - name: int_text_name_constraint
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice L task L7. The name constraints N1 to N10, one row per (accession, context_id, constraint_name) with result pass, fail
+      or not_applicable, the reason for a fail, the tested value, the rules involved and, for N6 and N7, whether the fair value is at or
+      below zero. N1 to N3 are hard (dbt severity warn with a ceiling in this slice); N4 to N10 are flags that list and never block.
+      Consistency and a word list are proxies, not correctness.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N1_label_rebuild, N2_issuer_present, N3_page_part_source, N4_issuer_page_label, N5_instrument_page_label,
+                         N6_debt_instrument_facts, N7_equity_instrument_no_spread, N8_carried_issuer_label, N9_head_is_headings,
+                         N10_issuer_text_clean]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hard, flag]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, not_applicable]
+
+  - name: int_text_name_agreement
+    config:
+      meta:
+        kind: check
+    description: >
+      Per fund, quarter and part: how many published positions have both sources, how many agree, the disagreements by
+      kind, and the fall in the share against the previous quarter (a signal, not a gate).
+
+unit_tests:
+
+  - name: int_text_name_agreement_changed_signal
+    description: >
+      The "changed" signal (a fall of more than var name_agreement_drop_points, 2, against the PREVIOUS QUARTER of the same fund and
+      part). Fund 1: 100 of 100 agree at 2025-12-31, 98 of 100 at 2026-03-31: a fall of exactly 2.0, NOT changed. Fund 2: 1000 of 1000, then
+      979 of 1000: a fall of 2.1, changed. Fund 3: 100 of 100 at 2025-09-30, nothing at 2025-12-31, 50 of 100 at 2026-03-31: the previous
+      quarter is missing, so prev_share_agree is null and changed is false (the older quarter is not bridged to; a large fall is not
+      signalled). Fund 4 (false positive): a rise of 2.1 (97.9 to 100) is not changed.
+    model: int_text_name_agreement
+    given:
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select ck as cik, dt::date as report_date, 'issuer' as part, case when i < ag then 'agree' else 'differ' end as status,
+                 case when i < ag then null else 'page_longer' end as difference_kind, 'page' as source,
+                 case when i < ag then 'checked' else 'untested' end as grade, true as is_published
+          from (values
+            ('1', '2025-12-31', 100, 100), ('1', '2026-03-31', 100, 98), ('2', '2025-12-31', 1000, 1000),
+            ('2', '2026-03-31', 1000, 979), ('3', '2025-09-30', 100, 100), ('3', '2026-03-31', 100, 50),
+            ('4', '2025-12-31', 1000, 979), ('4', '2026-03-31', 1000, 1000)) f(ck, dt, n, ag)
+          cross join range(0, 1000) r(i)
+          where i < n
+    expect:
+      rows:
+        - {cik: "1", report_date: 2025-12-31, compared: 100, agree: 100, prev_share_agree: null, changed: false}
+        - {cik: "1", report_date: 2026-03-31, compared: 100, agree: 98, prev_share_agree: 100, changed: false}
+        - {cik: "2", report_date: 2025-12-31, compared: 1000, agree: 1000, prev_share_agree: null, changed: false}
+        - {cik: "2", report_date: 2026-03-31, compared: 1000, agree: 979, prev_share_agree: 100, changed: true}
+        - {cik: "3", report_date: 2025-09-30, compared: 100, agree: 100, prev_share_agree: null, changed: false}
+        - {cik: "3", report_date: 2026-03-31, compared: 100, agree: 50, prev_share_agree: null, changed: false}
+        - {cik: "4", report_date: 2025-12-31, compared: 1000, agree: 979, prev_share_agree: null, changed: false}
+        - {cik: "4", report_date: 2026-03-31, compared: 1000, agree: 1000, prev_share_agree: 97.9, changed: false}
+
+  - name: int_text_name_word_lists
+    description: >
+      Text slice L task L7: what the seed words say about a published text, whole word, case ignored, one row each. DEBT: i1 "Senior
+      Secured First Lien Term Loan" (lien, loan, secured), i2 "Senior subordinated loan" is debt, i5 "Loans receivable" (the plural is its own
+      word). EQUITY: i3 "Preferred equity". BOTH: i6 "Convertible Notes and Warrants" holds a debt and an equity word (the constraint N7
+      needs equity words and NO debt word, so it is not N7). FALSE-POSITIVE GUARDS, a word must not match inside another: i4 "Loanwolf
+      Notebook" holds neither "loan" nor "note"; "Uncontrolled Holdings Inc" (s2) is not the affiliation word "controlled". An ISSUER that
+      holds a list word is flagged on the issuer row (s1 "Preferred Apartment Communities": equity word true on the issuer part) and that row
+      is a different part from the instrument: the constraints read the equity and debt flags of the instrument part only, so an issuer
+      never makes a row equity (tested in int_text_name_constraint_n6_n7_n10). AFFILIATION: s3 "Acme Non-Affiliated Issuer Corp". No letters:
+      s4 "12345". Footnote mark inside the text: s5 "Fund (2) Holdings LLC"; a bracket that holds letters is not a mark: s6 "Acme (US)
+      Holdings". An unpublished row (u1) is not read.
+    model: int_text_name_word
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark' as pattern_id, '\(\s*\d{1,3}\s*\)' as pattern
+      - input: ref('name_word')
+        format: sql
+        rows: |
+          select wl as word_list, w as word from (values
+            ('debt', 'loan'), ('debt', 'loans'), ('debt', 'lien'), ('debt', 'secured'), ('debt', 'subordinated'), ('debt', 'notes'),
+            ('debt', 'note'), ('equity', 'preferred'), ('equity', 'equity'), ('equity', 'warrants'),
+            ('affiliation', 'affiliated'), ('affiliation', 'controlled')) t(wl, w)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, part, value, 'page' as source,
+                 'pr1' as rule_id, pub as is_published
+          from (values
+            ('i1', 'instrument_text', 'Senior Secured First Lien Term Loan', true),
+            ('i2', 'instrument_text', 'Senior subordinated loan', true),
+            ('i3', 'instrument_text', 'Preferred equity', true),
+            ('i4', 'instrument_text', 'Loanwolf Notebook', true),
+            ('i5', 'instrument_text', 'Loans receivable', true),
+            ('i6', 'instrument_text', 'Convertible Notes and Warrants', true),
+            ('s1', 'issuer', 'Preferred Apartment Communities', true),
+            ('s2', 'issuer', 'Uncontrolled Holdings Inc', true),
+            ('s3', 'issuer', 'Acme Non-Affiliated Issuer Corp', true),
+            ('s4', 'issuer', '12345', true),
+            ('s5', 'issuer', 'Fund (2) Holdings LLC', true),
+            ('s6', 'issuer', 'Acme (US) Holdings', true),
+            ('u1', 'issuer', 'Unpublished Loan Corp', false)) t(ctx, part, value, pub)
+    expect:
+      rows:
+        - {context_id: i1, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:lien", "debt:loan", "debt:secured"]}
+        - {context_id: i2, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:loan", "debt:subordinated"]}
+        - {context_id: i3, part: instrument_text, has_debt_word: false, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["equity:equity", "equity:preferred"]}
+        - {context_id: i4, part: instrument_text, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}
+        - {context_id: i5, part: instrument_text, has_debt_word: true, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:loans"]}
+        - {context_id: i6, part: instrument_text, has_debt_word: true, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["debt:notes", "equity:warrants"]}
+        - {context_id: s1, part: issuer, has_debt_word: false, has_equity_word: true, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: ["equity:preferred"]}
+        - {context_id: s2, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}
+        - {context_id: s3, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: true, has_letters: true, has_footnote_mark: false, words_hit: ["affiliation:affiliated"]}
+        - {context_id: s4, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: false, has_footnote_mark: false, words_hit: []}
+        - {context_id: s5, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: true, words_hit: []}
+        - {context_id: s6, part: issuer, has_debt_word: false, has_equity_word: false, has_affiliation_word: false, has_letters: true, has_footnote_mark: false, words_hit: []}

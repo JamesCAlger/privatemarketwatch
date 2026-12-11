@@ -100,6 +100,28 @@ if a SQL file writes one of those names. A filer's own concept is a fund rule in
 Nothing in this layer is applied to data yet. A passing build shows the stores were copied faithfully,
 not that any rule or fix is right. Counts: `docs/baseline_readings_2026-11-19.md`.
 
+## Where a model sits and what it is (the model map)
+
+`docs/MODEL_MAP.md` lists every model: its folder, its kind, one line on what it is, what it reads, what reads it, and
+the programs outside dbt that read it. It is generated; do not edit it.
+
+- Intermediate models sit in a folder under `models/intermediate/`: `read`, `page`, `names`, `rates_text`, `class`,
+  `industry`, `footnotes`, `totals`, `corrections` (the models published data is built from), `findings` (finding models
+  and the rows behind them), `checks` (models that exist to be tested), `agent` (worklists, bundles, proposals) and
+  `compare` (`cmp_*`, against production). A model's schema entry sits in a `.yml` in the same folder.
+- Every intermediate model states its kind in its `.yml` entry (`config: meta: kind:`), and any model read by a program
+  under `scripts/`, `ci/`, `ledger/`, `readings_loader/` or `filed_parser/` lists those programs
+  (`config: meta: outside_readers:`).
+- After adding, moving or renaming a model, or writing a script that reads one: edit the `.yml` entry, then run
+  `.venv\Scripts\python.exe scripts\model_map.py` from `warehouse/`. `pytests/test_model_map.py` fails until the map is
+  current, and also when a model has no description or kind, when the kind does not fit the folder, or when a model that
+  published data is built from reads a check, agent or comparison model.
+- Models are found by name everywhere (dbt, the ledger's stored finding ids, several pytests): moving a file is safe,
+  renaming a model is not.
+- The CI fixture build selects `path:models/intermediate/*/int_*.sql`: an intermediate model one folder down, named
+  `int_*`. A model placed deeper, or directly in `models/intermediate/`, is not built there (and the pytest above refuses
+  the second).
+
 ## The intermediate layer (row roles)
 
 The models in `models/intermediate/` read the filed layer and the readings and decide, for every context of

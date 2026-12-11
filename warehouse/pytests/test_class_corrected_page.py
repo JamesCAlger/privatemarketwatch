@@ -6,7 +6,7 @@ from jinja2 import Environment
 
 
 def test_class_reread_uses_corrected_instrument_on_newly_placed_page():
-    model = Path(__file__).resolve().parents[1] / "models/intermediate/int_class_corrected_page.sql"
+    model = Path(__file__).resolve().parents[1] / "models/intermediate/class/int_class_corrected_page.sql"
     env = Environment()
     # Expose the input to the class interpreter, which has separate rule tests.
     env.globals.update(ref=lambda name: name,

@@ -79,10 +79,10 @@ def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_ra
     for name in ("field_lists", "rate_reading", "page_text"):
         module = env.from_string(from_warehouse(f"macros/{name}.sql")).make_module()
         env.globals.update({key: getattr(module, key) for key in dir(module) if not key.startswith("_")})
-    fixtures = yaml.safe_load(from_warehouse("models/intermediate/_intermediate.yml"))["unit_tests"]
+    fixtures = yaml.safe_load(from_warehouse("models/intermediate/corrections/_corrections.yml"))["unit_tests"]
     unit = next(test for test in fixtures if test["name"] == "int_rate_corrected_reading")
-    model = env.from_string(from_warehouse("models/intermediate/int_rate_corrected.sql")).render()
-    screen = env.from_string(from_warehouse("models/intermediate/int_correction_screen.sql")).render()
+    model = env.from_string(from_warehouse("models/intermediate/corrections/int_rate_corrected.sql")).render()
+    screen = env.from_string(from_warehouse("models/intermediate/corrections/int_correction_screen.sql")).render()
     # b1 supplies the filed all-in inputs. Wire each surviving correction into the corrected reading.
     with duckdb.connect(":memory:", config={"threads": 1}) as con:
         con.execute("""

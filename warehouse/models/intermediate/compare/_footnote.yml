@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: cmp_nonaccrual
+    config:
+      meta:
+        kind: compare
+    description: The warehouse's non-accrual read against production's, one row per published warehouse position (text slice F task F5). Differences under tests/cmp_nonaccrual_not_explained_ceiling.sql. Consistency, not correctness.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: agreement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both_nonaccrual', 'neither', 'warehouse_only', 'production_only', 'not_in_production']

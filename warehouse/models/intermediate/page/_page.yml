@@ -1,0 +1,876 @@
+version: 2
+
+models:
+
+  # Text slice P (page structure), 2026-11-26. Keys of all eight models: tests/int_page_keys_unique.sql. Counts:
+  # docs/baseline_page_structure_2026-11-26.md. Nothing here says a printed value is right.
+  - name: int_page_position
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
+    description: >
+      One row per position of int_source_row (published or not): the printed row of the fair-value fact int_field_read
+      reads (visible placements only), with placement_status one_row, several_rows or not_placed. Only one_row carries
+      a row. Published positions not placed or placed in several rows have baseline ceilings
+      (tests/baseline_int_page_position_not_placed.sql, tests/baseline_int_page_position_several_rows.sql).
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: context_id
+        data_tests:
+          - not_null
+      - name: is_published
+        data_tests:
+          - not_null
+      - name: placement_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [one_row, several_rows, not_placed]
+
+  - name: int_page_table
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      One row per schedule table (a printed table holding at least one position's printed row): its rows, modal width,
+      position rows, and its header lines (header_status one_line, two_lines, none, ambiguous; header_form says which
+      two-line layout). The exact header rules are in the model's header. Tables with no header taken have a baseline
+      ceiling (tests/baseline_int_page_table_no_header.sql). table_kind trailing_totals (2026-12-01): a table with no
+      position row that directly follows a position table and prints only aggregate rows (int_page_trailing_table).
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: table_index
+        data_tests:
+          - not_null
+      - name: table_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [positions, trailing_totals]
+      - name: width
+        data_tests:
+          - not_null
+      - name: header_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [one_line, two_lines, none, ambiguous]
+      - name: header_form
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [one_line, two_candidates, line_below, group_line_above, none, ambiguous]
+
+  - name: int_page_trailing_table
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Read-layer defects 1a (2026-12-01). One row per printed table that ends a schedule with aggregate rows only: no
+      position row, directly after a position table, at least one visible non-nil fair-value fact, and every
+      fair-value context of role aggregate. Measured on 77 filings: one table (one fund, 2023-09-30, table 58, its "Total
+      Investments" row). Rules in the model's header.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: table_index
+        data_tests:
+          - not_null
+
+  - name: int_page_cell
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
+    description: >
+      One row per non-empty cell of every row of the schedule tables, with its true columns (colspans summed, row
+      spans from the row above resolved; deeper spans flagged, not resolved), its text and whether its row's width
+      equals the table's. Rows whose width differs have a baseline ceiling (tests/baseline_int_page_cell_row_width.sql);
+      rows that would need a deeper span another (tests/baseline_int_page_cell_deeper_span.sql).
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: row_index
+        data_tests:
+          - not_null
+      - name: cell_index
+        data_tests:
+          - not_null
+      - name: col_start
+        data_tests:
+          - not_null
+      - name: col_end
+        data_tests:
+          - not_null
+      - name: span_rule
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [none, span_from_row_above, deeper_span]
+      - name: row_width_ok
+        data_tests:
+          - not_null
+
+  - name: int_page_column
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+    description: >
+      One row per leaf column of each schedule table with a header: its printed columns, the zone of columns whose
+      data cells belong to it, header_text, sub_header_text and header_signature (lower case, footnote marks and white
+      space removed). Each tagged field's placed facts should fall under one signature per table; the tables where they
+      do not have a baseline ceiling (tests/baseline_int_page_field_split_columns.sql).
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: col_start
+        data_tests:
+          - not_null
+      - name: zone_end
+        data_tests:
+          - not_null
+      - name: header_text
+        data_tests:
+          - not_null
+      - name: header_signature
+        data_tests:
+          - not_null
+
+  - name: int_page_cell_column
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      One row per non-empty cell below the header of a schedule table with a header: its column and the rule that gave
+      it (column_rule: zone, prefix_of_next for a currency marker before a number, trailing_footnote for the unheaded
+      footnote-mark column, none_row_width_differs, none_left_of_first_leaf), and the cell's simple shape. Published
+      positions whose printed row has no cell under any column, and placed field facts given no column, have baseline
+      ceilings (tests/baseline_int_page_position_no_column.sql, tests/baseline_int_page_field_fact_no_column.sql).
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: column_rule
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [zone, prefix_of_next, trailing_footnote, none_row_width_differs, none_left_of_first_leaf]
+      - name: shape
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [empty_marker, footnote_mark, date, percent, number, text]
+
+  - name: int_page_column_filing
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The column unit of a filing, one row per (accession, table_signature, header_signature) since fix round 1, so the
+      fund's schedule, a joint venture's and an unfunded-commitment table are separate units: tables, data cells by
+      shape (shares leave footnote marks out; their count is separate), and the filed facts placed under it counted by
+      concept. Counts only; the next slice bundles it.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: table_signature
+        data_tests:
+          - not_null
+      - name: header_signature
+        data_tests:
+          - not_null
+      - name: data_cells
+        data_tests:
+          - not_null
+
+  - name: int_page_schedule
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+          - scripts/text/label_source_rules_to_wrappers.py
+    description: >
+      Fix round 1. One row per schedule table: its table_signature (leaf signatures in order), its normalised title and
+      schedule_seq, the schedule it belongs to within the filing. A new schedule starts at a header change, a new title,
+      or a non-schedule table in between (rules in the model's header). Headings do not carry across schedules.
+    columns:
+      - name: accession
+        data_tests:
+          - not_null
+      - name: table_index
+        data_tests:
+          - not_null
+      - name: schedule_seq
+        data_tests:
+          - not_null
+
+  - name: int_page_heading
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+    description: >
+      One row per heading row (no facts, exactly one non-empty cell, below the header of a schedule table with a
+      header), its schedule, the run of consecutive headings it belongs to (run_length, run_position,
+      depth_from_bottom; blank rows and a repeated header at a page break do not end a run), whether it is a page-top
+      continuation, its level (fix round 2: the most frequent depth of its normalised text in the schedule, over
+      occurrences that are not continuations; rules in the model's header), and plain features (is_continued,
+      next_row_kind, seen_in_prior_filing). No meaning is assigned.
+    columns:
+      - name: level
+        data_tests:
+          - not_null
+      - name: schedule_seq
+        data_tests:
+          - not_null
+      - name: depth_from_bottom
+        data_tests:
+          - not_null
+      - name: accession
+        data_tests:
+          - not_null
+      - name: row_index
+        data_tests:
+          - not_null
+      - name: text
+        data_tests:
+          - not_null
+      - name: next_row_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [heading, position, other, end_of_table]
+
+  - name: int_position_heading
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/export_class_bundles.py
+    description: >
+      For each position with a printed row and each heading level 0 to 3 (fix round 2), the nearest heading above it at
+      that level in the same schedule, dropped if a higher-level heading that is not a continuation lies between,
+      carried across the schedule's page tables, with rank by distance, distance in rows and whether the heading is in
+      the same table. Sibling sections kept as parents have a baseline ceiling
+      (tests/baseline_int_position_heading_sibling_sections.sql).
+    columns:
+      - name: context_id
+        data_tests:
+          - not_null
+      - name: heading_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3]
+                quote: false
+      - name: heading_rank
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+      - name: distance_rows
+        data_tests:
+          - not_null
+
+
+  # Text slice R phase 1 (rate text: units, existing rules, checks, bundles), 2026-11-26. Keys of all models:
+  # tests/int_text_keys_unique.sql. Counts: docs/baseline_text_rates_phase1_2026-11-26.md. Nothing here applies a new
+  # rule or says a value is right; no model reads production.
+  - name: int_text_cell
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      One row per printed position row and leaf column holding a non-footnote cell: the column's cells joined in order
+      (the "cell text" of every later rate-text model), its shape (numbers become '#'), its leading code, whether it looks
+      like rate text, and the fields of the facts placed in it. unit_key names the column unit without naming the fund.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: unit_key
+        data_tests: [not_null]
+      - name: text
+        data_tests: [not_null]
+      - name: shape
+        data_tests: [not_null]
+unit_tests:
+
+  # Text slice P (page structure), 2026-11-26.
+  - name: int_page_cell_columns_and_rowspan
+    description: >
+      Text slice P2. Table A/1, width 6. Row 10: cumulative starts ("Co" colspan 2 at 0, "Int" colspan 3 at 2; the
+      empty cell takes column 5 but is not kept). Row 11: "Co" spans two rows, so the row's cells are laid into the
+      free columns 2 to 5 (Cash 2, PIK 3, X 4-5), not at 0, 1, 2 (the two-line header case). Row 12: "$" and the number
+      after it at their own columns. Row 13: "T" spans three rows: row 14 is covered from the row above (v at 2-5),
+      row 15 from two rows above (deeper_span: naive start 0 kept and flagged). Row 16: text white space and a
+      no-break space collapse ("z z"); the no-break-space-only cell is dropped; width 4 is not the table's. Table 2 is
+      not a schedule table: no rows.
+    model: int_page_cell
+    given:
+      - input: ref('int_page_table')
+        rows:
+          - {accession: A, table_index: 1, width: 6}
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, ri as row_index, rit as row_in_table, fc as fact_count,
+                 len(cells) as cell_count, cells, cs as cell_colspans, rs as cell_rowspans
+          from (values
+            ('A', 1, 10, 0, 0, ['Co', 'Int', ''], [2, 3, 1], [2, 1, 1]),
+            ('A', 1, 11, 1, 0, ['Cash', 'PIK', 'X'], [1, 1, 2], [1, 1, 1]),
+            ('A', 1, 12, 2, 2, ['a', '$', '5', '7'], [2, 1, 1, 2], [1, 1, 1, 1]),
+            ('A', 1, 13, 3, 0, ['T', 'u'], [2, 4], [3, 1]),
+            ('A', 1, 14, 4, 0, ['v'], [4], [1]),
+            ('A', 1, 15, 5, 0, ['w'], [4], [1]),
+            ('A', 1, 16, 6, 0, [' z  z ', chr(160)], [3, 1], [1, 1]),
+            ('A', 2, 20, 0, 0, ['other'], [1], [1])
+          ) t(acc, ti, ri, rit, fc, cells, cs, rs)
+    expect:
+      rows:
+        - {row_index: 10, cell_index: 0, col_start: 0, col_end: 1, text: Co, span_rule: none, row_width_ok: true}
+        - {row_index: 10, cell_index: 1, col_start: 2, col_end: 4, text: Int, span_rule: none, row_width_ok: true}
+        - {row_index: 11, cell_index: 0, col_start: 2, col_end: 2, text: Cash, span_rule: span_from_row_above, row_width_ok: true}
+        - {row_index: 11, cell_index: 1, col_start: 3, col_end: 3, text: PIK, span_rule: span_from_row_above, row_width_ok: true}
+        - {row_index: 11, cell_index: 2, col_start: 4, col_end: 5, text: X, span_rule: span_from_row_above, row_width_ok: true}
+        - {row_index: 12, cell_index: 0, col_start: 0, col_end: 1, text: a, span_rule: none, row_width_ok: true}
+        - {row_index: 12, cell_index: 1, col_start: 2, col_end: 2, text: $, span_rule: none, row_width_ok: true}
+        - {row_index: 12, cell_index: 2, col_start: 3, col_end: 3, text: "5", span_rule: none, row_width_ok: true}
+        - {row_index: 12, cell_index: 3, col_start: 4, col_end: 5, text: "7", span_rule: none, row_width_ok: true}
+        - {row_index: 13, cell_index: 0, col_start: 0, col_end: 1, text: T, span_rule: none, row_width_ok: true}
+        - {row_index: 13, cell_index: 1, col_start: 2, col_end: 5, text: u, span_rule: none, row_width_ok: true}
+        - {row_index: 14, cell_index: 0, col_start: 2, col_end: 5, text: v, span_rule: span_from_row_above, row_width_ok: true}
+        - {row_index: 15, cell_index: 0, col_start: 0, col_end: 3, text: w, span_rule: deeper_span, row_width_ok: true}
+        - {row_index: 16, cell_index: 0, col_start: 0, col_end: 2, text: z z, span_rule: none, row_width_ok: false}
+
+  - name: int_page_table_header_forms
+    description: >
+      Text slice P3. One schedule table per header form. T1 one candidate, a heading row below (one cell) and an empty
+      row above: one_line. T2 two candidates on consecutive rows: two_candidates. T3 one candidate and a line below with
+      2 cells: line_below. T4 a group line above ("Interest" covering 3 of the 5 header cells): group_line_above. T5 a
+      title above covering every header cell: not a group line, one_line. T6 no candidate: none. T7 two candidates not
+      on consecutive rows: ambiguous. T8 holds no position: no row. Width is modal (T1 3, T4 7). title_text (fix
+      round 1): T5's title row above its header; T1's row above is empty, so null. T9 (2026-12-01) holds no position
+      but is a trailing table (int_page_trailing_table): a row of kind trailing_totals, position_rows 0, no header (its
+      fact-free row of 3 non-empty cells is not a header candidate, since there is no position row to sit above).
+    model: int_page_table
+    given:
+      - input: ref('int_page_trailing_table')
+        rows:
+          - {accession: A, table_index: 9}
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, '1' as cik, date '2026-03-31' as report_date, st as placement_status, ti as table_index,
+                 ri as row_index, rit as row_in_table
+          from (values
+            ('one_row', 1, 13, 3), ('one_row', 2, 22, 2), ('one_row', 3, 32, 2), ('one_row', 4, 42, 2),
+            ('one_row', 5, 52, 2), ('one_row', 6, 60, 0), ('one_row', 7, 73, 3),
+            ('not_placed', null::integer, null::integer, null::integer)
+          ) t(st, ti, ri, rit)
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ri as row_index, rit as row_in_table, fc as fact_count,
+                 len(cells) as cell_count, cells, cs as cell_colspans, rs as cell_rowspans
+          from (values
+            (1, 10, 0, 0, ['', '', ''], [1, 1, 1], [1, 1, 1]),
+            (1, 11, 1, 0, ['Co', 'Rate', 'FV'], [1, 1, 1], [1, 1, 1]),
+            (1, 12, 2, 0, ['Energy', '', ''], [1, 1, 1], [1, 1, 1]),
+            (1, 13, 3, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
+            (2, 20, 0, 0, ['Co', 'Int', 'FV'], [1, 1, 1], [2, 1, 2]),
+            (2, 21, 1, 0, ['Cash', 'PIK', 'Units'], [1, 1, 1], [1, 1, 1]),
+            (2, 22, 2, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
+            (3, 30, 0, 0, ['Portfolio', 'Type', 'Unfunded'], [1, 1, 1], [1, 1, 1]),
+            (3, 31, 1, 0, ['', 'Commitment', 'Fair Value'], [1, 1, 1], [1, 1, 1]),
+            (3, 32, 2, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
+            (4, 40, 0, 0, ['', 'Interest', ''], [2, 3, 2], [1, 1, 1]),
+            (4, 41, 1, 0, ['Co', '', 'Ref', 'Cash', 'PIK', 'FV'], [1, 1, 1, 1, 1, 2], [1, 1, 1, 1, 1, 1]),
+            (4, 42, 2, 4, ['x', '', '1', '2', '3', '4'], [1, 1, 1, 1, 1, 2], [1, 1, 1, 1, 1, 1]),
+            (5, 50, 0, 0, ['Schedule of investments'], [7], [1]),
+            (5, 51, 1, 0, ['Co', 'Ref', 'FV'], [3, 2, 2], [1, 1, 1]),
+            (5, 52, 2, 3, ['x', '1', '2'], [3, 2, 2], [1, 1, 1]),
+            (6, 60, 0, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
+            (7, 70, 0, 0, ['a', 'b', 'c'], [1, 1, 1], [1, 1, 1]),
+            (7, 71, 1, 0, ['', '', ''], [1, 1, 1], [1, 1, 1]),
+            (7, 72, 2, 0, ['d', 'e', 'f'], [1, 1, 1], [1, 1, 1]),
+            (7, 73, 3, 3, ['x', '1', '2'], [1, 1, 1], [1, 1, 1]),
+            (8, 80, 0, 0, ['q', 'r', 's'], [1, 1, 1], [1, 1, 1]),
+            (9, 90, 0, 0, ['Total', 'Cost', 'FV'], [1, 1, 1], [1, 1, 1]),
+            (9, 91, 1, 2, ['Total', '5', '6'], [1, 1, 1], [1, 1, 1])
+          ) t(ti, ri, rit, fc, cells, cs, rs)
+    expect:
+      rows:
+        - {table_index: 1, table_kind: positions, width: 3, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 11, sub_header_row_index: null, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 2, table_kind: positions, width: 3, position_rows: 1, header_status: two_lines, header_form: two_candidates, header_row_index: 20, sub_header_row_index: 21, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 3, table_kind: positions, width: 3, position_rows: 1, header_status: two_lines, header_form: line_below, header_row_index: 30, sub_header_row_index: 31, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 4, table_kind: positions, width: 7, position_rows: 1, header_status: two_lines, header_form: group_line_above, header_row_index: 40, sub_header_row_index: 41, header_last_row_in_table: 1, title_text: null}
+        - {table_index: 5, table_kind: positions, width: 7, position_rows: 1, header_status: one_line, header_form: one_line, header_row_index: 51, sub_header_row_index: null, header_last_row_in_table: 1, title_text: Schedule of investments}
+        - {table_index: 6, table_kind: positions, width: 3, position_rows: 1, header_status: none, header_form: none, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+        - {table_index: 7, table_kind: positions, width: 3, position_rows: 1, header_status: ambiguous, header_form: ambiguous, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+        - {table_index: 9, table_kind: trailing_totals, width: 3, position_rows: 0, header_status: none, header_form: none, header_row_index: null, sub_header_row_index: null, header_last_row_in_table: null, title_text: null}
+
+  - name: int_page_trailing_table_cases
+    description: >
+      Read-layer defects 1a. Positions sit in tables 1 and 10 of filing A and table 1 of filing B. Taken: A table 2
+      (directly after table 1, its two fair-value rows both on aggregate contexts). Not taken: A table 3 (aggregate
+      rows only, but two tables after a position table: gap 2, like one fund's 2023-03-31 table 56); A table 11 (directly
+      after table 10, but one fair-value row on a comparative context: a comparative schedule's start); A table 10 (holds
+      a position); A table 12 (directly after table 11, which is no position table); B table 2 (directly after table 1,
+      but its only fair-value fact is hidden); B table 3 (its fair-value fact is nil); A table 13 (a cost fact only, no
+      fair value).
+    model: int_page_trailing_table
+    given:
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, 'one_row' as placement_status, ti as table_index
+          from (values ('A', 1), ('A', 10), ('B', 1)) t(acc, ti)
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, ti as table_index
+          from (values ('A', 20, 2), ('A', 21, 2), ('A', 30, 3), ('A', 100, 10), ('A', 110, 11), ('A', 111, 11),
+                       ('A', 120, 12), ('A', 130, 13), ('B', 20, 2), ('B', 30, 3)) t(acc, ri, ti)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, ri as row_index, ctx as context_id, hid as in_hidden
+          from (values ('A', 20, 'g1', false), ('A', 21, 'g2', false), ('A', 30, 'g3', false), ('A', 100, 'p1', false),
+                       ('A', 110, 'g4', false), ('A', 111, 'c1', false), ('A', 120, 'g5', false),
+                       ('A', 130, 'g6', false), ('B', 20, 'g1', true), ('B', 30, 'g2', false)) t(acc, ri, ctx, hid)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select acc as accession, 'f' || ri as fact_id, cl as concept_local,
+                 'http://fasb.org/us-gaap/2025' as concept_namespace, nil as is_nil
+          from (values ('A', 20, 'InvestmentOwnedAtFairValue', false), ('A', 21, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 30, 'InvestmentOwnedAtFairValue', false), ('A', 100, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 110, 'InvestmentOwnedAtFairValue', false), ('A', 111, 'InvestmentOwnedAtFairValue', false),
+                       ('A', 120, 'InvestmentOwnedAtFairValue', false), ('A', 130, 'InvestmentOwnedAtCost', false),
+                       ('B', 20, 'InvestmentOwnedAtFairValue', false), ('B', 30, 'InvestmentOwnedAtFairValue', true)
+          ) t(acc, ri, cl, nil)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+          - {field: cost, concept_local: InvestmentOwnedAtCost, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, r as role
+          from (values ('A', 'g1', 'aggregate'), ('A', 'g2', 'aggregate'), ('A', 'g3', 'aggregate'),
+                       ('A', 'p1', 'position'), ('A', 'g4', 'aggregate'), ('A', 'c1', 'comparative'),
+                       ('A', 'g5', 'aggregate'), ('A', 'g6', 'aggregate'), ('B', 'g1', 'aggregate'),
+                       ('B', 'g2', 'aggregate')) t(acc, ctx, r)
+    expect:
+      rows:
+        - {accession: A, table_index: 2}
+
+  - name: int_page_column_leaves
+    description: >
+      Text slice P3. Table 1, a two-line header, width 24: "Company (1)" holds no sub-header (one leaf, footnote mark
+      dropped from the signature); "Interest" holds three ("interest/ref.rate", "interest/cash", "interest/pik");
+      "Units" sits under a spacer cell printing "." (spacers are ignored), so it is a leaf of its own; the rightmost
+      leaf's zone runs to the table's last column (23). Table 2, one line, width 12: "Par Amount/Units (1)" gives
+      "paramount/units". Table 3 has no header: no rows; a cell of table 2 below its header is not a header cell.
+    model: int_page_column
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, '1' as cik, date '2026-03-31' as report_date, w as width,
+                 st as header_status, h as header_row_index, s as sub_header_row_index
+          from (values
+            (1, 24, 'two_lines', 10, 11), (2, 12, 'one_line', 20, null::integer), (3, 6, 'none', null, null)
+          ) t(ti, w, st, h, s)
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ri as row_index, cs as col_start, ce as col_end, txt as text
+          from (values
+            (1, 10, 0, 2, 'Company (1)'), (1, 10, 3, 11, 'Interest'), (1, 10, 12, 14, 'Par'), (1, 10, 15, 17, '.'),
+            (1, 10, 18, 20, 'Fair Value (2)(19)'),
+            (1, 11, 3, 5, 'Ref. Rate'), (1, 11, 6, 8, 'Cash'), (1, 11, 9, 11, 'PIK'), (1, 11, 15, 17, 'Units'),
+            (2, 20, 0, 5, 'Investments (1)(19)'), (2, 20, 6, 11, 'Par Amount/Units (1)'), (2, 21, 0, 5, 'Acme'),
+            (3, 30, 0, 5, 'Company')
+          ) t(ti, ri, cs, ce, txt)
+    expect:
+      rows:
+        - {table_index: 1, column_index: 0, col_start: 0, zone_end: 2, header_text: Company (1), sub_header_text: null, header_signature: company}
+        - {table_index: 1, column_index: 1, col_start: 3, zone_end: 5, header_text: Interest, sub_header_text: Ref. Rate, header_signature: interest/ref.rate}
+        - {table_index: 1, column_index: 2, col_start: 6, zone_end: 8, header_text: Interest, sub_header_text: Cash, header_signature: interest/cash}
+        - {table_index: 1, column_index: 3, col_start: 9, zone_end: 11, header_text: Interest, sub_header_text: PIK, header_signature: interest/pik}
+        - {table_index: 1, column_index: 4, col_start: 12, zone_end: 14, header_text: Par, sub_header_text: null, header_signature: par}
+        - {table_index: 1, column_index: 5, col_start: 15, zone_end: 17, header_text: Units, sub_header_text: null, header_signature: units}
+        - {table_index: 1, column_index: 6, col_start: 18, zone_end: 23, header_text: Fair Value (2)(19), sub_header_text: null, header_signature: fairvalue}
+        - {table_index: 2, column_index: 0, col_start: 0, zone_end: 5, header_text: Investments (1)(19), sub_header_text: null, header_signature: investments}
+        - {table_index: 2, column_index: 1, col_start: 6, zone_end: 11, header_text: Par Amount/Units (1), sub_header_text: null, header_signature: paramount/units}
+
+  - name: int_page_cell_column_rules
+    description: >
+      Text slice P3, rules revised in fix rounds 1 and 2. Leaves "reference" (printed 2-3, zone 2-5) and
+      "paramount/units" (printed 6-8, zone 6-11). zone: '4.75%' at 2, '5/8/2030' at 3, 'SOFR +' at 4 (text in the gap
+      stays in the zone). prefix_of_next: '$' at 6 then '60,260' (same column); 'A$' at 4, inside the zone of
+      "reference", then '9,900' at 6: the marker takes the number's column (the case the zone rule got wrong). A marker
+      followed by text ('£' then 'N/A') stays in its zone. trailing_footnote: '(2)(11)' at 9, past the printed columns
+      of "paramount/units", goes to the unheaded '#footnote_marks' column. none_left_of_first_leaf: 'Acme' at 0.
+      none_row_width_differs: a row whose width is not the table's gives no column. Bracketed digits (fix round 2):
+      '(110)' at 2 with a fact placed is a number; '(110)' at 7 with no fact is a number because other cells of
+      "paramount/units" (inside its printed columns, same table signature) hold placed numeric facts ('60,260'); '(4)'
+      at 10, in the gap where no numeric fact is placed, is a footnote mark (trailing_footnote); '(4)(5)' at 7 is a
+      footnote mark although its column holds numbers. The header row and a table without a header give no rows.
+    model: int_page_cell_column
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, st as header_status, l as header_last_row_in_table
+          from (values (1, 'one_line', 0), (2, 'none', null::integer)) t(ti, st, l)
+      - input: ref('int_page_schedule')
+        rows:
+          - {accession: A, table_index: 1, table_signature: reference|paramount/units}
+          - {accession: A, table_index: 2, table_signature: null}
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, ri as row_index, ci as cell_index, null::integer as shown_row_index,
+                 null::integer as shown_cell_index
+          from (values (11, 3), (15, 0)) t(ri, ci)
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ri as row_index, rit as row_in_table, ci as cell_index,
+                 cs as col_start, txt as text, 0 as row_fact_count, ok as row_width_ok
+          from (values
+            (1, 10, 0, 0, 6, 'Par', true),
+            (1, 11, 1, 0, 0, 'Acme', true), (1, 11, 1, 1, 2, '4.75%', true), (1, 11, 1, 2, 6, '$', true),
+            (1, 11, 1, 3, 7, '60,260', true),
+            (1, 12, 2, 0, 3, '5/8/2030', true), (1, 12, 2, 1, 4, 'SOFR +', true), (1, 12, 2, 2, 9, '(2)(11)', true),
+            (1, 13, 3, 0, 4, 'A$', true), (1, 13, 3, 1, 6, '9,900', true), (1, 13, 3, 2, 7, '£', true),
+            (1, 13, 3, 3, 8, 'N/A', true),
+            (1, 14, 4, 0, 7, '100', false),
+            (1, 15, 5, 0, 2, '(110)', true), (1, 15, 5, 1, 7, '(110)', true), (1, 15, 5, 2, 10, '(4)', true),
+            (1, 16, 6, 0, 7, '(4)(5)', true),
+            (2, 20, 1, 0, 0, 'x', true)
+          ) t(ti, ri, rit, ci, cs, txt, ok)
+      - input: ref('int_page_column')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, cs as col_start, ce as col_end, z as zone_end, ix as column_index,
+                 sig as header_signature
+          from (values (2, 3, 5, 0, 'reference'), (6, 8, 11, 1, 'paramount/units')) t(cs, ce, z, ix, sig)
+    expect:
+      rows:
+        - {row_index: 11, cell_index: 0, column_rule: none_left_of_first_leaf, column_col_start: null, header_signature: null, shape: text}
+        - {row_index: 11, cell_index: 1, column_rule: zone, column_col_start: 2, header_signature: reference, shape: percent}
+        - {row_index: 11, cell_index: 2, column_rule: prefix_of_next, column_col_start: 6, header_signature: paramount/units, shape: empty_marker}
+        - {row_index: 11, cell_index: 3, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: number}
+        - {row_index: 12, cell_index: 0, column_rule: zone, column_col_start: 2, header_signature: reference, shape: date}
+        - {row_index: 12, cell_index: 1, column_rule: zone, column_col_start: 2, header_signature: reference, shape: text}
+        - {row_index: 12, cell_index: 2, column_rule: trailing_footnote, column_col_start: null, header_signature: "#footnote_marks", shape: footnote_mark}
+        - {row_index: 13, cell_index: 0, column_rule: prefix_of_next, column_col_start: 6, header_signature: paramount/units, shape: text}
+        - {row_index: 13, cell_index: 1, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: number}
+        - {row_index: 13, cell_index: 2, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: text}
+        - {row_index: 13, cell_index: 3, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: text}
+        - {row_index: 14, cell_index: 0, column_rule: none_row_width_differs, column_col_start: null, header_signature: null, shape: number}
+        - {row_index: 15, cell_index: 0, column_rule: zone, column_col_start: 2, header_signature: reference, shape: number}
+        - {row_index: 15, cell_index: 1, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: number}
+        - {row_index: 15, cell_index: 2, column_rule: trailing_footnote, column_col_start: null, header_signature: "#footnote_marks", shape: footnote_mark}
+        - {row_index: 16, cell_index: 0, column_rule: zone, column_col_start: 6, header_signature: paramount/units, shape: footnote_mark}
+  - name: int_page_schedule_boundaries
+    description: >
+      Text slice P, fix round 1. Filing A: t1 and t2 share a header and have no title (schedule 1). t3 has the same
+      header and the title "JV Schedule (continued)", the first title in the filing: schedule 2. t4's title "JV  schedule"
+      normalises to the same key: still 2. t5's header differs: 3. t7 has t5's header but a non-schedule table (t6) lies
+      between: 4. t8 has no header and no title: continues 4. t9 is trailing totals, so also continues 4.
+      t10 has t7's header but t9 still separates the position tables: 5. Adjacent position table t11 stays in 5.
+    model: int_page_schedule
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, '1' as cik, date '2026-03-31' as report_date, tt as title_text, tk as table_kind
+          from (values
+            (1, null::varchar, 'positions'), (2, null, 'positions'), (3, 'JV Schedule (continued)', 'positions'),
+            (4, 'JV  schedule', 'positions'), (5, null, 'positions'), (7, null, 'positions'), (8, null, null),
+            (9, null, 'trailing_totals'), (10, null, 'positions'), (11, null, 'positions')
+          ) t(ti, tt, tk)
+      - input: ref('int_page_column')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ix as column_index, sig as header_signature
+          from (values
+            (1, 0, 'a'), (1, 1, 'b'), (2, 0, 'a'), (2, 1, 'b'), (3, 0, 'a'), (3, 1, 'b'), (4, 0, 'a'), (4, 1, 'b'),
+            (5, 0, 'a'), (5, 1, 'c'), (7, 0, 'a'), (7, 1, 'c'), (10, 0, 'a'), (10, 1, 'c'), (11, 0, 'a'), (11, 1, 'c')
+          ) t(ti, ix, sig)
+    expect:
+      rows:
+        - {table_index: 1, table_signature: a|b, title_key: null, starts_schedule: true, schedule_seq: 1}
+        - {table_index: 2, table_signature: a|b, title_key: null, starts_schedule: false, schedule_seq: 1}
+        - {table_index: 3, table_signature: a|b, title_key: jvschedule, starts_schedule: true, schedule_seq: 2}
+        - {table_index: 4, table_signature: a|b, title_key: jvschedule, starts_schedule: false, schedule_seq: 2}
+        - {table_index: 5, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 3}
+        - {table_index: 7, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 4}
+        - {table_index: 8, table_signature: null, title_key: null, starts_schedule: false, schedule_seq: 4}
+        - {table_index: 9, table_signature: null, title_key: null, starts_schedule: false, schedule_seq: 4}
+        - {table_index: 10, table_signature: a|c, title_key: null, starts_schedule: true, schedule_seq: 5}
+        - {table_index: 11, table_signature: a|c, title_key: null, starts_schedule: false, schedule_seq: 5}
+
+  - name: int_page_heading_detection
+    description: >
+      Text slice P4, runs in fix round 1, levels in fix round 2. Filing A, schedule 1 (tables 1 and 2): "Biotechnology"
+      and "First Lien Debt (continued)" are consecutive headings, one run of 2; a row with one cell but a fact (a
+      subtotal) and a row with two cells and no facts are not headings and end runs. "Energy" leads a run of 1 above a
+      position; table 2 starts, under its repeated header and a blank row, with "Energy (continued)": a page-top run and
+      a continuation, the same heading at the same level 0, not a child. Table 3 is schedule 2: its heading starts a new
+      run. Filing D: a run "SFO" / "SFO - Debt" / "Ind A" (depths 2, 1, 0); the next page starts with "SFO (continued)"
+      / "SFO - Debt" (the industry dropped, depths 1 and 0): both are continuations and keep their texts' levels 2 and 1.
+      Later "Second Lien" leads a run of 3 (depth 2) and appears once alone (depth 0): the tie goes to the larger depth,
+      level 2 for both. Filing B, the next quarter: "Energy" was a heading in A (seen), "Media" was not. Filing C's
+      table has no header: no rows.
+    model: int_page_heading
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, cik, rd::date as report_date, st as header_status,
+                 l as header_last_row_in_table
+          from (values
+            ('A', 1, '1', '2026-03-31', 'one_line', 0), ('A', 2, '1', '2026-03-31', 'one_line', 0),
+            ('A', 3, '1', '2026-03-31', 'one_line', 0), ('B', 1, '1', '2026-06-30', 'one_line', 0),
+            ('C', 1, '2', '2026-03-31', 'none', null::integer),
+            ('D', 1, '3', '2026-03-31', 'one_line', 0), ('D', 2, '3', '2026-03-31', 'one_line', 0)
+          ) t(acc, ti, cik, rd, st, l)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, seq as schedule_seq
+          from (values ('A', 1, 1), ('A', 2, 1), ('A', 3, 2), ('B', 1, 1), ('C', 1, 1), ('D', 1, 1), ('D', 2, 1))
+            t(acc, ti, seq)
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, ri as row_index, rit as row_in_table, ci as cell_index,
+                 cs as col_start, txt as text, fc as row_fact_count
+          from (values
+            ('A', 1, 10, 0, 0, 0, 'Co', 0), ('A', 1, 10, 0, 1, 5, 'FV', 0),
+            ('A', 1, 11, 1, 0, 0, 'Biotechnology', 0),
+            ('A', 1, 12, 2, 0, 0, 'First Lien Debt (continued)', 0),
+            ('A', 1, 13, 3, 0, 0, 'Acme', 2), ('A', 1, 13, 3, 1, 5, '100', 2),
+            ('A', 1, 14, 4, 0, 5, '1,234', 1),
+            ('A', 1, 15, 5, 0, 0, 'Note', 0), ('A', 1, 15, 5, 1, 3, 'x', 0),
+            ('A', 1, 16, 6, 0, 0, 'Energy', 0),
+            ('A', 1, 17, 7, 0, 0, 'Gamma', 2), ('A', 1, 17, 7, 1, 5, '50', 2),
+            ('A', 2, 20, 0, 0, 0, 'Co', 0), ('A', 2, 20, 0, 1, 5, 'FV', 0),
+            ('A', 2, 22, 2, 0, 0, 'Energy (continued)', 0),
+            ('A', 2, 23, 3, 0, 0, 'Beta', 2), ('A', 2, 23, 3, 1, 5, '200', 2),
+            ('A', 3, 30, 0, 0, 0, 'Co', 0), ('A', 3, 31, 1, 0, 0, 'Other schedule', 0),
+            ('B', 1, 10, 0, 0, 0, 'Co', 0), ('B', 1, 10, 0, 1, 5, 'FV', 0),
+            ('B', 1, 11, 1, 0, 0, 'Energy', 0), ('B', 1, 12, 2, 0, 0, 'Media', 0),
+            ('C', 1, 11, 1, 0, 0, 'Lonely', 0),
+            ('D', 1, 10, 0, 0, 0, 'Co', 0), ('D', 1, 10, 0, 1, 5, 'FV', 0),
+            ('D', 1, 11, 1, 0, 0, 'SFO', 0), ('D', 1, 12, 2, 0, 0, 'SFO - Debt', 0), ('D', 1, 13, 3, 0, 0, 'Ind A', 0),
+            ('D', 1, 14, 4, 0, 0, 'Acme', 2), ('D', 1, 14, 4, 1, 5, '1', 2),
+            ('D', 2, 20, 0, 0, 0, 'Co', 0), ('D', 2, 20, 0, 1, 5, 'FV', 0),
+            ('D', 2, 21, 1, 0, 0, 'SFO (continued)', 0), ('D', 2, 22, 2, 0, 0, 'SFO - Debt', 0),
+            ('D', 2, 23, 3, 0, 0, 'Beta', 2), ('D', 2, 23, 3, 1, 5, '2', 2),
+            ('D', 2, 24, 4, 0, 0, 'Second Lien', 0), ('D', 2, 25, 5, 0, 0, 'SL - Debt', 0),
+            ('D', 2, 26, 6, 0, 0, 'Ind B', 0),
+            ('D', 2, 27, 7, 0, 0, 'Delta', 2), ('D', 2, 27, 7, 1, 5, '3', 2),
+            ('D', 2, 28, 8, 0, 0, 'Second Lien', 0),
+            ('D', 2, 29, 9, 0, 0, 'Eps', 2), ('D', 2, 29, 9, 1, 5, '4', 2)
+          ) t(acc, ti, ri, rit, ci, cs, txt, fc)
+      - input: ref('int_page_position')
+        rows:
+          - {accession: A, row_index: 13, placement_status: one_row}
+          - {accession: A, row_index: 17, placement_status: one_row}
+          - {accession: A, row_index: 23, placement_status: one_row}
+          - {accession: D, row_index: 14, placement_status: one_row}
+          - {accession: D, row_index: 23, placement_status: one_row}
+          - {accession: D, row_index: 27, placement_status: one_row}
+          - {accession: D, row_index: 29, placement_status: one_row}
+      # totals slice T4: no facts placed, no total rows (the T4 cases are int_page_heading_totals_t4)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as row_index, 'f' as fact_id, 'c' as context_id where false
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, 'f' as fact_id, false as is_nil, 1.0::decimal(38, 10) as value_numeric,
+                 '1' as value_text where false
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, 'c' as context_id, 'position' as role where false
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select 'r4_total' as pattern_id, '^(sub-?\s*)?total\b' as pattern
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, '' as label_key, false as closes_all where false
+    expect:
+      rows:
+        - {accession: A, row_index: 11, text: Biotechnology, schedule_seq: 1, run_length: 2, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: A, row_index: 12, text: First Lien Debt (continued), schedule_seq: 1, run_length: 2, depth_from_bottom: 0, is_page_top_run: false, is_continuation: true, level: 0, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: A, row_index: 16, text: Energy, schedule_seq: 1, run_length: 1, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 0, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: A, row_index: 22, text: Energy (continued), schedule_seq: 1, run_length: 1, depth_from_bottom: 0, is_page_top_run: true, is_continuation: true, level: 0, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: A, row_index: 31, text: Other schedule, schedule_seq: 2, run_length: 1, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 0, next_row_kind: end_of_table, seen_in_prior_filing: null}
+        - {accession: B, row_index: 11, text: Energy, schedule_seq: 1, run_length: 2, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: true}
+        - {accession: B, row_index: 12, text: Media, schedule_seq: 1, run_length: 2, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 0, next_row_kind: end_of_table, seen_in_prior_filing: false}
+        - {accession: D, row_index: 11, text: SFO, schedule_seq: 1, run_length: 3, depth_from_bottom: 2, is_page_top_run: false, is_continuation: false, level: 2, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: D, row_index: 12, text: SFO - Debt, schedule_seq: 1, run_length: 3, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: D, row_index: 13, text: Ind A, schedule_seq: 1, run_length: 3, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 0, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: D, row_index: 21, text: SFO (continued), schedule_seq: 1, run_length: 2, depth_from_bottom: 1, is_page_top_run: true, is_continuation: true, level: 2, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: D, row_index: 22, text: SFO - Debt, schedule_seq: 1, run_length: 2, depth_from_bottom: 0, is_page_top_run: true, is_continuation: true, level: 1, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: D, row_index: 24, text: Second Lien, schedule_seq: 1, run_length: 3, depth_from_bottom: 2, is_page_top_run: false, is_continuation: false, level: 2, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: D, row_index: 25, text: SL - Debt, schedule_seq: 1, run_length: 3, depth_from_bottom: 1, is_page_top_run: false, is_continuation: false, level: 1, next_row_kind: heading, seen_in_prior_filing: null}
+        - {accession: D, row_index: 26, text: Ind B, schedule_seq: 1, run_length: 3, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 0, next_row_kind: position, seen_in_prior_filing: null}
+        - {accession: D, row_index: 28, text: Second Lien, schedule_seq: 1, run_length: 1, depth_from_bottom: 0, is_page_top_run: false, is_continuation: false, level: 2, next_row_kind: position, seen_in_prior_filing: null}
+
+  - name: int_position_heading_by_level
+    description: >
+      Text slice P4, by level in fix round 2. Schedule 1: "Section" (level 1) and "Ind1" (level 0) at rows 5-6, a lone
+      "Ind2" (level 0) at 10, then in table 2 "Section2" over "Ind3" at 20-21. p1 (row 8) gets Ind1 and Section. p2
+      (row 12) gets Ind2 and still Section 7 rows up. p3 (row 25) gets Ind3 and Section2. The reset fires: "NewSection"
+      (level 1, not a continuation) at 50 lies between p9 (row 52) and Ind3, so p9 has no level-0 heading. p11 (56)
+      gets Ind2b (54) and NewSection. A page-top "NewSection (continued)" (level 1, a continuation) at 60 does not drop
+      Ind2b: p10 (62) gets Ind2b at level 0 and the continuation at level 1. Schedule 2 (table 3): p5 (row 40) gets only
+      its own heading at 35; p6 (row 33) gets nothing. p7 is not placed: no rows.
+    model: int_position_heading
+    given:
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, true as is_published, ri as row_index, ti as table_index,
+                 st as placement_status
+          from (values
+            ('p1', 8, 1, 'one_row'), ('p2', 12, 1, 'one_row'), ('p3', 25, 2, 'one_row'), ('p5', 40, 3, 'one_row'),
+            ('p6', 33, 3, 'one_row'), ('p7', null::integer, null::integer, 'not_placed'), ('p9', 52, 2, 'one_row'),
+            ('p11', 56, 2, 'one_row'), ('p10', 62, 2, 'one_row')
+          ) t(ctx, ri, ti, st)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, seq as schedule_seq
+          from (values (1, 1), (2, 1), (3, 2)) t(ti, seq)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, seq as schedule_seq, ri as row_index, ti as table_index, 0 as col_start, txt as text,
+                 cont as is_continuation, cont as is_continued, 1 as run_length, lvl as depth_from_bottom, lvl as level
+          from (values
+            (1, 5, 1, 'Section', 1, false), (1, 6, 1, 'Ind1', 0, false), (1, 10, 1, 'Ind2', 0, false),
+            (1, 20, 2, 'Section2', 1, false), (1, 21, 2, 'Ind3', 0, false), (2, 35, 3, 'JV Ind', 0, false),
+            (1, 50, 2, 'NewSection', 1, false), (1, 54, 2, 'Ind2b', 0, false),
+            (1, 60, 2, 'NewSection (continued)', 1, true)
+          ) t(seq, ri, ti, txt, lvl, cont)
+      # totals slice T4: no total rows (the T4 cases are int_position_heading_closed_by_totals)
+      - input: ref('int_page_heading_close')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, 0 as close_level where false
+    expect:
+      rows:
+        - {context_id: p1, heading_level: 0, heading_rank: 1, heading_row_index: 6, distance_rows: 2, same_table: true}
+        - {context_id: p1, heading_level: 1, heading_rank: 2, heading_row_index: 5, distance_rows: 3, same_table: true}
+        - {context_id: p2, heading_level: 0, heading_rank: 1, heading_row_index: 10, distance_rows: 2, same_table: true}
+        - {context_id: p2, heading_level: 1, heading_rank: 2, heading_row_index: 5, distance_rows: 7, same_table: true}
+        - {context_id: p3, heading_level: 0, heading_rank: 1, heading_row_index: 21, distance_rows: 4, same_table: true}
+        - {context_id: p3, heading_level: 1, heading_rank: 2, heading_row_index: 20, distance_rows: 5, same_table: true}
+        - {context_id: p5, heading_level: 0, heading_rank: 1, heading_row_index: 35, distance_rows: 5, same_table: true}
+        - {context_id: p9, heading_level: 1, heading_rank: 1, heading_row_index: 50, distance_rows: 2, same_table: true}
+        - {context_id: p11, heading_level: 0, heading_rank: 1, heading_row_index: 54, distance_rows: 2, same_table: true}
+        - {context_id: p11, heading_level: 1, heading_rank: 2, heading_row_index: 50, distance_rows: 6, same_table: true}
+        - {context_id: p10, heading_level: 0, heading_rank: 2, heading_row_index: 54, distance_rows: 8, same_table: true}
+        - {context_id: p10, heading_level: 1, heading_rank: 1, heading_row_index: 60, distance_rows: 2, same_table: true}
+
+  # Text slice R phase 1 (rate text: units, existing rules, checks, bundles), 2026-11-26.
+  - name: int_text_cell_shape_and_code
+    description: >
+      Text slice R phase 1. Shape masking, the code and rate text, on the column's text of a position row. Row 10: "S+525,
+      0.50% Floor" gives shape "S+#, #% Floor", code S. Row 11: "N+475" keeps the letter N apart from the number
+      placeholder ("N+#", code N). Row 12: two cells under one header ("SOFR +", "5.25%") join into "SOFR + 5.25%"; the
+      footnote mark "(2)" is left out; the spread fact placed in "5.25%" is counted. Row 13: "N/A" has no code. Row 14:
+      "Base Rate (Q)" gives the two-word code. Row 15: "1,250.5" gives "#"; a trailing footnote cell is not kept. Row 20
+      holds no position: no row. Row 14's position is not published. Fix round 1, shape spacing: "SOFR + 5.25%" gives "SOFR+#%"; row 16 joins "10.00" and "%" into "10.00 %", shape "#%"; row 17 "Sofr +5.25 %" gives display "Sofr+#%" and the same key "SOFR+#%" as row 12.
+    model: int_text_cell
+    given:
+      - input: ref('int_page_position')
+        rows:
+          - {accession: A, context_id: p1, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 10, table_index: 1}
+          - {accession: A, context_id: p2, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 11, table_index: 1}
+          - {accession: A, context_id: p3, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 12, table_index: 1}
+          - {accession: A, context_id: p4, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 13, table_index: 1}
+          - {accession: A, context_id: p5, cik: "1", report_date: 2026-03-31, is_published: false, placement_status: one_row, row_index: 14, table_index: 1}
+          - {accession: A, context_id: p6, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 15, table_index: 1}
+          - {accession: A, context_id: p7, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: not_placed}
+          - {accession: A, context_id: p8, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 16, table_index: 1}
+          - {accession: A, context_id: p9, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, row_index: 17, table_index: 1}
+      - input: ref('int_page_schedule')
+        rows:
+          - {accession: A, table_index: 1, table_signature: "co|rate"}
+      - input: ref('int_page_cell_column')
+        rows:
+          - {accession: A, row_index: 10, cell_index: 0, table_index: 1, text: Acme, shape: text, column_rule: zone, column_col_start: 0, header_signature: co}
+          - {accession: A, row_index: 10, cell_index: 1, table_index: 1, text: "S+525, 0.50% Floor", shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 11, cell_index: 1, table_index: 1, text: N+475, shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 12, cell_index: 1, table_index: 1, text: SOFR +, shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 12, cell_index: 2, table_index: 1, text: "5.25%", shape: percent, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 12, cell_index: 3, table_index: 1, text: "(2)", shape: footnote_mark, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 13, cell_index: 1, table_index: 1, text: N/A, shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 14, cell_index: 1, table_index: 1, text: Base Rate (Q), shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 15, cell_index: 1, table_index: 1, text: "1,250.5", shape: number, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 15, cell_index: 2, table_index: 1, text: "(3)", shape: footnote_mark, column_rule: trailing_footnote, header_signature: "#footnote_marks"}
+          - {accession: A, row_index: 20, cell_index: 1, table_index: 1, text: S+100, shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 16, cell_index: 1, table_index: 1, text: "10.00", shape: number, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 16, cell_index: 2, table_index: 1, text: "%", shape: empty_marker, column_rule: zone, column_col_start: 5, header_signature: rate}
+          - {accession: A, row_index: 17, cell_index: 1, table_index: 1, text: Sofr +5.25 %, shape: text, column_rule: zone, column_col_start: 5, header_signature: rate}
+      - input: ref('int_field_read')
+        rows:
+          - {accession: A, fact_id: f1, field: spread, status: read}
+      - input: ref('stg_filed_fact')
+        rows: []
+      - input: ref('concept_map')
+        rows: []
+      - input: ref('stg_filed_fact_placement')
+        rows:
+          - {accession: A, fact_id: f1, row_index: 12, cell_index: 2}
+    expect:
+      rows:
+        - {row_index: 10, col_start: 0, text: Acme, shape: Acme, shape_key_text: ACME, code: Acme, rate_text: false, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 10, col_start: 5, text: "S+525, 0.50% Floor", shape: "S+#, #% Floor", shape_key_text: "S+#, #% FLOOR", code: S, rate_text: true, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 11, col_start: 5, text: N+475, shape: "N+#", shape_key_text: "N+#", code: N, rate_text: true, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 12, col_start: 5, text: SOFR + 5.25%, shape: "SOFR+#%", shape_key_text: "SOFR+#%", code: SOFR, rate_text: true, fact_count: 1, positions: 1, is_published: true}
+        - {row_index: 16, col_start: 5, text: 10.00 %, shape: "#%", shape_key_text: "#%", code: null, rate_text: true, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 17, col_start: 5, text: Sofr +5.25 %, shape: "Sofr+#%", shape_key_text: "SOFR+#%", code: Sofr, rate_text: true, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 13, col_start: 5, text: N/A, shape: N/A, shape_key_text: N/A, code: null, rate_text: false, fact_count: 0, positions: 1, is_published: true}
+        - {row_index: 14, col_start: 5, text: Base Rate (Q), shape: Base Rate (Q), shape_key_text: BASE RATE (Q), code: Base Rate, rate_text: false, fact_count: 0, positions: 1, is_published: false}
+        - {row_index: 15, col_start: 5, text: "1,250.5", shape: "#", shape_key_text: "#", code: null, rate_text: false, fact_count: 0, positions: 1, is_published: true}

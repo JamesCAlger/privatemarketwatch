@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: int_class_text_rule
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C3 (2026-11-29). The class vocabulary: one row per class_text rule of a wrapper copy (loader version 14),
+      as typed columns. A rule maps one printed text of one fund (source instrument_text or heading, exact match on text_key) to
+      category, lien and instrument_type (values of seeds class_category, class_lien, class_type, or null: not stated), with an
+      optional condition under_category (the heading categories under which the rule fires), states_no_class, unsure_other (the
+      owner's unsure list) and dates. Written by scripts/text/class_rules_to_wrappers.py from scripts/text/class_vocabulary.csv.
+      The class read (task C4, macro class_text_read) reads positions through these rules. Owner sheet: docs/c3_class_vocabulary.csv.
+      Tests: class_text_rule_values, class_text_rule_overlap, class_text_rule_key_matches_printed (ceiling 0, error). Task C12: the
+      column tests that checked category, lien and instrument_type against their seeds and issuer_kind against fund_vehicle were
+      removed; class_text_rule_values checks the same four (and more), so they were duplicates.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['instrument_text', 'heading']
+      - name: text_key
+        data_tests: [not_null]
+      - name: text_printed
+        data_tests: [not_null]
+      - name: states_no_class
+        data_tests: [not_null]
+      - name: category
+      - name: lien
+      - name: instrument_type
+      - name: issuer_kind
+        description: >
+          Fix round 1 (controller ruling 11): null, or fund_vehicle where the text names a fund, joint venture or vehicle as
+          the issuer (an industry heading "Investment Funds and Vehicles" states it with no category). company is never stated
+          by a text; it is the default applied later. Task C4 reads it. Checked by class_text_rule_values.

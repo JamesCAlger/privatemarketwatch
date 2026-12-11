@@ -1,0 +1,98 @@
+version: 2
+
+# Text slice R phase 3 (2026-11-26): the accepted rate-text rules applied (docs/baseline_text_rates_phase3_2026-11-26.md).
+# Nothing here is published outside the warehouse. Keys: tests/int_text_rate_read_keys_unique.sql.
+
+models:
+
+  - name: int_text_rate_held
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Plan K3: readings blocked by constraints 1 to 3, kept as held values (position, field, value, rule, constraint),
+      not in the shared field.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [A1_spread_needs_reference_rate, A2_floor_needs_reference_rate, A3_fixed_with_floating_terms, A4_cash_margin_not_negative]
+      - name: rule_id
+        data_tests: [not_null]
+
+  - name: int_text_rate_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Plan K4: one finding per (fund, constraint, rule) over held values and constraint failures; finding_id is a hash of
+      those three only, so it is the same in every build.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: positions
+        data_tests: [not_null]
+unit_tests:
+
+  - name: int_text_rate_finding_stable_id
+    description: >
+      Fix round 2. Two rate_role rules ra1 and ra2 read the same column, shape, number and role and differ only in their
+      evidence text and counts (so their rule_ids differ): their held values make ONE finding (one id, 2 positions). Two
+      rate_code rules for code S = SOFR that differ only in their filing dates (rc1, rc2) make one finding of constraint
+      5. A rule with another role (rb) is a separate finding.
+    model: int_text_rate_finding
+    given:
+      - input: ref('int_text_rate_rule')
+        rows:
+          - {rule_id: ra1, rule_key: k_spread, cik: "1", action: rate_role, evidence: "check number_tag: 10 of 10"}
+          - {rule_id: ra2, rule_key: k_spread, cik: "1", action: rate_role, evidence: "check number_tag: 12 of 12, new wording"}
+          - {rule_id: rb, rule_key: k_floor, cik: "1", action: rate_role, evidence: "owner item 5"}
+          - {rule_id: rc1, rule_key: k_code_s, cik: "1", action: rate_code, first_filing_date: 2025-03-31, last_filing_date: 2025-12-31}
+          - {rule_id: rc2, rule_key: k_code_s, cik: "1", action: rate_code, first_filing_date: 2025-03-31, last_filing_date: 2026-06-30}
+      - input: ref('int_text_rate_held')
+        rows:
+          - {accession: A, context_id: p1, cik: "1", report_date: 2026-03-31, field: spread, constraint_name: A1_spread_needs_reference_rate, rule_id: ra1, value: 5.0, cell_text: "5.00%"}
+          - {accession: A, context_id: p2, cik: "1", report_date: 2026-06-30, field: spread, constraint_name: A1_spread_needs_reference_rate, rule_id: ra2, value: 5.0, cell_text: "5.00%"}
+          - {accession: A, context_id: p3, cik: "1", report_date: 2026-06-30, field: floor, constraint_name: A2_floor_needs_reference_rate, rule_id: rb, value: 1.0, cell_text: "1.00% Floor"}
+      - input: ref('int_text_rate_constraint')
+        rows:
+          - {accession: A, context_id: p4, cik: "1", report_date: 2025-06-30, constraint_name: c5_base_level, verdict: fail, rule_ids: [rc1]}
+          - {accession: A, context_id: p5, cik: "1", report_date: 2026-06-30, constraint_name: c5_base_level, verdict: fail, rule_ids: [rc2]}
+    expect:
+      rows:
+        - {cik: "1", constraint_name: A1_spread_needs_reference_rate, rule_key: k_spread, positions: 2}
+        - {cik: "1", constraint_name: A2_floor_needs_reference_rate, rule_key: k_floor, positions: 1}
+        - {cik: "1", constraint_name: c5_base_level, rule_key: k_code_s, positions: 2}
+
+  - name: int_text_rate_held_derived_pik_margin
+    description: >
+      Task L0 fix round 2: the held model finds the pik_rate cell of a derived PIK margin. h1 a cash margin and a
+      pik_margin PIK number 2.00 on a row with NO reference rate: pik_spread is held under A1 (value 2.00, from the pik_rate
+      cell, rule rp) and so is spread_cash (5.00). h2 FALSE POSITIVE: a blocked pik_spread whose only pik_rate cell has no
+      pik_margin: no held row (nothing was derived from it). h3 ruling 9: a printed margin 4.75 that includes a PIK part
+      5.00: spread_cash is held with value 4.75 and pik_part 5.00, and pik_spread is held too (value 5.00), both under
+      A4_cash_margin_not_negative; other constraints carry no pik_part.
+    model: int_text_rate_held
+    given:
+      - input: ref('int_text_rate_read')
+        rows:
+          - {accession: A, context_id: h1, cik: "1", spread_cash_status: constraint_spread_needs_reference_rate, pik_spread_status: constraint_spread_needs_reference_rate}
+          - {accession: A, context_id: h2, cik: "1", pik_spread_status: constraint_spread_needs_reference_rate}
+          - {accession: A, context_id: h3, cik: "1", spread_cash_status: constraint_cash_margin_negative, pik_spread_status: constraint_pik_part_not_margin}
+      - input: ref('int_text_rate_read_cell')
+        rows:
+          - {accession: A, context_id: h1, field: spread_cash, value: 5.0, status: read, rule_id: rs, source_grade: checked, cell_text: "5.00%"}
+          - {accession: A, context_id: h1, field: pik_rate, value: 2.0, status: read, rule_id: rp, source_grade: checked, cell_text: "2.00%", pik_margin: also}
+          - {accession: A, context_id: h2, field: pik_rate, value: 2.0, status: read, rule_id: rp, source_grade: checked, cell_text: "2.00%"}
+          - {accession: A, context_id: h3, field: spread_cash, value: 4.75, status: read, rule_id: rs, source_grade: checked, cell_text: "E+475 (Includes 5.00% PIK)"}
+          - {accession: A, context_id: h3, field: pik_rate, value: 5.0, status: read, rule_id: rp, source_grade: matches_few_rows, cell_text: "E+475 (Includes 5.00% PIK)", pik_margin: included}
+    expect:
+      rows:
+        - {context_id: h1, field: spread_cash, constraint_name: A1_spread_needs_reference_rate, rule_id: rs, value: 5.0, pik_part: null}
+        - {context_id: h1, field: pik_spread, constraint_name: A1_spread_needs_reference_rate, rule_id: rp, value: 2.0, pik_part: null}
+        - {context_id: h3, field: spread_cash, constraint_name: A4_cash_margin_not_negative, rule_id: rs, value: 4.75, pik_part: 5.0}
+        - {context_id: h3, field: pik_spread, constraint_name: A4_cash_margin_not_negative, rule_id: rp, value: 5.0, pik_part: 5.0}

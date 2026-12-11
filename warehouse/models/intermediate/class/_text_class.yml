@@ -1,0 +1,561 @@
+version: 2
+
+models:
+  - name: int_text_class_source
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C4 (2026-11-29). What each source states about the class of each published position (read side: published
+      before corrections), read apart: cell (the page instrument text through the fund's instrument_text rules), heading (the NEAREST
+      heading above the position that states the field, fields one by one) and label (the label's instrument part through the same
+      instrument_text rules: a check only). One row per (accession, context_id, source, field) stated. Macro class_text_sources.
+      Agreement between sources is consistency between texts the same filer typed, not correctness.
+    columns:
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['cell', 'heading', 'label']
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['category', 'lien', 'instrument_type', 'issuer_kind']
+      - name: rule_id
+        data_tests: [not_null]
+
+  - name: int_text_class_read
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C4 (2026-11-29, controller ruling 15). One value per published position and field (category, lien,
+      instrument_type, issuer_kind), from the page, with the label as a check (macro class_text_read). The heading leads category and
+      lien (owner answer 1), with refinement where the heading gives a parent and the cell its child (ruling 8); the cell leads
+      instrument_type; issuer_kind fund_vehicle where any page source states it (ruling 11); category cash from the row's cash flag
+      where no text gives one (ruling 14). Grades: checked only where cell and heading state the same value (status agree);
+      refined and one_source are untested (the child of a refined value rests on one source; a one_source value has no second page
+      source). Every value carries the rule_id that gave it, or source role. Held values: column held, unnested in
+      int_text_class_held. Agreement is consistency between texts the same filer typed, not correctness. No page was read by a person.
+    columns:
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['category', 'lien', 'instrument_type', 'issuer_kind']
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['agree', 'refined', 'differ', 'one_source', 'label_only', 'no_value', 'not_compared']
+      - name: source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['cell', 'heading', 'role', 'label']
+      - name: fund_vehicle_step_from
+        description: >
+          Owner ruling of 2026-11-30 (HANDOFF ruling 56): on a category row where the fund-vehicle step published fund_interest, the
+          ownership category the page sources gave (equity_unspecified, common_equity, preferred_equity); null elsewhere.
+      - name: grade
+        description: >
+          checked (status agree and no fund-vehicle step), untested (refined, one_source, differ, role, and a category the fund-vehicle
+          step set); null where there is no value.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['checked', 'untested']
+      - name: label_check
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['agree', 'refines', 'agrees_with_other_source', 'differ']
+
+  - name: int_class_corrected_page
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C4. The class read (macro class_text_read, the same definition) of the positions a correction made published
+      that the read side has no row for (int_name_corrected_page_cell: 60 on 2026-11-29). Sits after the corrections; the read has no
+      path to it. No heading is read for these positions (int_position_heading covers the read's positions only): cell, label and cash
+      flag only. Their held values stay in the held column.
+    columns:
+      - name: status
+        data_tests:
+          - not_null
+
+  - name: int_class_position
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C4. One row per position published after corrections (int_row_corrected is_published): category, lien,
+      instrument_type, issuer_kind, issuer_kind_from (page, label, default company or correction), the entry point that read it
+      (read_by: read, corrected_page, corrected_text) and production's six schema fields from int_class_rollup_resolved with rollup_status.
+      Task C10: int_class_position_read (the read, formerly this model) plus the issuer kind an applied issuer-category correction sets
+      (int_correction_class; issuer_kind_from correction, issuer_kind_correction_id), the roll-up looked up again with it. A consumer on
+      the corrected side; no read model reads it. The roll-up is a mapping of the read, as good as the read and the mapping rows;
+      comparison with production is task C11. The class corrected by the other six fields' corrections is int_class_corrected.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: read_by
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['read', 'corrected_page', 'corrected_text']
+      - name: category
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('class_category')
+                field: value
+      - name: lien
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('class_lien')
+                field: value
+      - name: instrument_type
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('class_type')
+                field: value
+      - name: issuer_kind_from
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['page', 'label', 'default', 'correction']
+
+  - name: int_class_position_read
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C4, renamed in task C10 (it was int_class_position): the class of every position published after corrections as the
+      READ gives it (read side plus the after-corrections entry point int_class_corrected_page), with the roll-up to production's six
+      fields. It takes no class correction; int_class_position adds the issuer-kind correction and int_class_corrected the rest. It cannot
+      be read by int_correction_class (a cycle through int_name_corrected and int_correction_application): that reads int_class_read_basis.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: read_by
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['read', 'corrected_page', 'corrected_text']
+      - name: issuer_kind_from
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['page', 'label', 'default']
+
+  - name: int_class_value_candidate
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C9. The class-dependent value changes as CANDIDATES: one row per published position, field and change (rules R1a to
+      R1d no principal on equity or fund, R2a and R2b the PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no
+      principal on structured equity; seed class_value_rule). value_before is the corrected value, value_after what the rule would publish.
+      class_basis page, label_only or unsure_rule. Corrected side (reads int_field_corrected and int_class_position); no read model reads
+      it. Nothing is applied here (int_field_classed applies a signed rule only). Tests: int_class_value_candidate_unique (error),
+      int_class_value_candidate_fund_ceiling (warn, var class_value_candidate_max), the unit test int_class_value_candidate_cases.
+    columns:
+      - name: rule
+        description: >
+          The rule key (seed class_value_rule). Task C12: its relationships test was removed as a duplicate;
+          int_class_value_candidate_unique checks that every (rule key, field) of a candidate is a row of the seed.
+        data_tests:
+          - not_null
+      - name: field
+        data_tests: [not_null]
+      - name: class_basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'label_only', 'unsure_rule']
+
+  - name: int_field_classed
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Text slice C task C9. The corrected value of every field of every position (one row per row of int_field_corrected), with a candidate
+      of int_class_value_candidate applied only where its rule key is in seed class_value_rule_signed. The seed is empty on 2026-11-29, so
+      applied is false everywhere and value equals the corrected value (tests int_field_classed_nothing_applied_unsigned and
+      int_field_classed_equals_corrected, error, ceiling 0). Nothing reads it yet: when a rule is signed, the readers of
+      int_field_corrected (cmp_amount, cmp_rate, cmp_row_set; no mart reads this layer's values yet) would have to read it instead.
+    columns:
+      - name: applied
+        data_tests: [not_null]
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['candidate_signed', 'candidate_not_signed']
+
+unit_tests:
+
+  - name: int_text_class_read_cases
+    description: >
+      Text slice C task C4 (ruling 15; fix round 1, rulings 16, 18, 19). One position per case. p1 refinement: heading First Lien Debt
+      (debt_unspecified, first_lien), cell Term Loan (loan): loan, refined, from the cell; lien from the heading. p2 a cell outside the
+      family: heading Equity (equity_unspecified), cell Term Loan: the heading's value, differ, the cell's loan held; no lien on equity,
+      nothing held. p3 two headings, the nearer (Second Lien) states only a lien: lien from the nearer, category from the farther
+      (Debt). p4 a conditional cell rule (Class E: clo_tranche under a structured category) fires under Structured Finance; p5 the same
+      text under Equity fires nothing (type no_value). p6 a cash row with no text: category cash, source role. p7 issuer kind from an
+      industry-level heading (Investment Funds: fund_vehicle only) leaves the cell's category alone. p8 the label (Common Stock) differs
+      from the page (Term Loan) on category and type: both held, the page stands. p9 a superseded section heading (ruling 18): nearer
+      heading Equity, farther First Lien Debt: the category is equity, the farther heading gives no field (not its first_lien) and is
+      listed as superseded_section_heading. p13 heading and cell state the same category: agree, checked. Fix round 1: p12 the page
+      states no type and the label (Term Loan) does, its category loan refines the page's debt_unspecified: the label's term_loan is
+      published, label_only (ruling 16). p15 the guard: cell Equity Interest (equity_unspecified, no type), label Term Loan: the label's
+      type is NOT published and is held (label_contradicts_page). p16 a compatible farther heading (First Lien Debt under Debt) still
+      gives its lien. p17 ruling 19: heading Equity, cell Term Loan, label Term Loan: the label equals the held cell, so it is not held
+      again (agrees_with_other_source). p18 reverse refinement: heading Loans (loan), cell Senior Debt (debt_unspecified): loan, refined,
+      from the heading. p19 a type from the heading where the cell is silent (Revolvers: revolver). p20 a cash row whose cell gives loan:
+      loan published, cash held (cash_text_differs). p21 no page source at all, label First Lien Loan: category and lien label_only.
+      FALSE POSITIVES: p10 an issuer name holding a class word (Preferred Apartment Communities, a rule keyed on that text exists)
+      changes nothing: the instrument text decides; p11 a heading with no rule (Capital Markets, an industry) gives nothing; p12 a label
+      that refines the page value (page debt_unspecified, label loan) is not a label_differs; p15 a label that contradicts the page is
+      not published; p16 a compatible farther heading is not superseded; p17 a label equal to a held cell is not held twice. p14 an
+      unpublished position has no rows. Owner ruling of 2026-11-30 (HANDOFF ruling 56), the fund-vehicle step: p22 an industry heading
+      states fund_vehicle, the cell equity_unspecified: fund_interest (fund_vehicle_step_from equity_unspecified), and the label's
+      common_equity is compared through the same step (agree); p23 heading Equity, cell Common Stock (refined) under a farther fund
+      heading: fund_interest from common_equity; p24 heading and cell agree on equity under a fund heading: fund_interest, grade untested
+      (not checked: no page source states fund_interest). FALSE POSITIVES: p7 a debt claim (Term Loan) under a fund heading stays loan;
+      p25 a fund vehicle stated by the LABEL only (Vehicle Units) does not fire the step: the category stays equity_unspecified.
+      Ruling 57 (owner 2026-11-30): p26 a certificate (debt_security, subordinated) under a fund heading is fund_interest
+      (fund_vehicle_step_from debt_security), its lien not published and held (lien_without_debt), its type kept. FALSE POSITIVE: p27
+      a debt_unspecified cell under a fund heading keeps its category (the controller's loan boundary; p7 shows the same for a loan).
+    model: int_text_class_read
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, p as parent, t as takes_lien, fv as fund_vehicle_category
+          from (values ('loan', 'debt_unspecified', true, null), ('debt_unspecified', null, true, null),
+                       ('debt_security', 'debt_unspecified', true, 'fund_interest'),
+                       ('structured_unspecified', null, false, null), ('equity_unspecified', null, false, 'fund_interest'),
+                       ('common_equity', 'equity_unspecified', false, 'fund_interest'),
+                       ('preferred_equity', 'equity_unspecified', false, 'fund_interest'), ('fund_interest', null, false, null),
+                       ('cash', null, false, null)) t(v, p, t, fv)
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2025-03-31' as report_date, pub as is_published, cash as is_cash
+          from (values ('p1', true, false), ('p2', true, false), ('p3', true, false), ('p4', true, false), ('p5', true, false),
+                       ('p6', true, true), ('p7', true, false), ('p8', true, false), ('p9', true, false), ('p10', true, false),
+                       ('p11', true, false), ('p12', true, false), ('p13', true, false), ('p14', false, false), ('p15', true, false),
+                       ('p16', true, false), ('p17', true, false), ('p18', true, false), ('p19', true, false), ('p20', true, true),
+                       ('p21', true, false), ('p22', true, false), ('p23', true, false), ('p24', true, false),
+                       ('p25', true, false), ('p26', true, false), ('p27', true, false)) t(ctx, pub, cash)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, part, 'page' as source, true as is_published, v as value
+          from (values ('p1', 'instrument_text', 'Term Loan'), ('p2', 'instrument_text', 'Term Loan'), ('p4', 'instrument_text', 'Class E'),
+                       ('p5', 'instrument_text', 'Class E'), ('p7', 'instrument_text', 'Term Loan'), ('p8', 'instrument_text', 'Term Loan'),
+                       ('p10', 'issuer', 'Preferred Apartment Communities'), ('p10', 'instrument_text', 'Term Loan (1)'),
+                       ('p11', 'instrument_text', 'Term Loan'), ('p13', 'instrument_text', 'Senior Debt'),
+                       ('p14', 'instrument_text', 'Term Loan'), ('p15', 'instrument_text', 'Equity Interest'),
+                       ('p17', 'instrument_text', 'Term Loan'), ('p18', 'instrument_text', 'Senior Debt'),
+                       ('p20', 'instrument_text', 'Term Loan'), ('p22', 'instrument_text', 'Equity Interest'),
+                       ('p23', 'instrument_text', 'Common Stock'), ('p24', 'instrument_text', 'Equity Interest'),
+                       ('p25', 'instrument_text', 'Equity Interest'), ('p26', 'instrument_text', 'Subordinated Certificates'),
+                       ('p27', 'instrument_text', 'Senior Debt')) t(ctx, part, v)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, rk::bigint as heading_rank, d as distance_rows, txt as text, true as is_published
+          from (values ('p1', 1, 3, 'First Lien Debt (continued)'), ('p2', 1, 2, 'Equity'), ('p3', 1, 2, 'Second Lien'),
+                       ('p3', 2, 9, 'Debt'), ('p4', 1, 1, 'Structured Finance'), ('p5', 1, 1, 'Equity'), ('p7', 1, 1, 'Investment Funds'),
+                       ('p9', 1, 2, 'Equity'), ('p9', 2, 40, 'First Lien Debt'), ('p11', 1, 1, 'Capital Markets'),
+                       ('p12', 1, 1, 'First Lien Debt'), ('p13', 1, 1, 'Debt'), ('p14', 1, 1, 'Equity'),
+                       ('p16', 1, 2, 'Debt'), ('p16', 2, 30, 'First Lien Debt'), ('p17', 1, 1, 'Equity'), ('p18', 1, 1, 'Loans'),
+                       ('p19', 1, 1, 'Revolvers'), ('p22', 1, 1, 'Investment Funds'), ('p23', 1, 1, 'Equity'),
+                       ('p23', 2, 5, 'Investment Funds'), ('p24', 1, 1, 'Equity'), ('p24', 2, 5, 'Investment Funds'),
+                       ('p26', 1, 1, 'Investment Funds'), ('p27', 1, 1, 'Investment Funds')) t(ctx, rk, d, txt)
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'instrument_text' as part, txt as text
+          from (values ('p1', 'Term Loan'), ('p8', 'Common Stock'), ('p12', 'Term Loan'), ('p15', 'Term Loan'), ('p17', 'Term Loan'),
+                       ('p21', 'First Lien Loan'), ('p22', 'Common Stock'), ('p25', 'Vehicle Units')) t(ctx, txt)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, '1' as cik, src as source, k as text_key, cat as category, li as lien, ty as instrument_type,
+                 ik as issuer_kind, cond as under_category, null::date as valid_from, null::date as valid_to
+          from (values
+            ('h1', 'heading', 'firstliendebt', 'debt_unspecified', 'first_lien', null, null, null::varchar[]),
+            ('h2', 'heading', 'equity', 'equity_unspecified', null, null, null, null::varchar[]),
+            ('h3', 'heading', 'secondlien', null, 'second_lien', null, null, null::varchar[]),
+            ('h4', 'heading', 'debt', 'debt_unspecified', null, null, null, null::varchar[]),
+            ('h5', 'heading', 'structuredfinance', 'structured_unspecified', null, null, null, null::varchar[]),
+            ('h6', 'heading', 'investmentfunds', null, null, null, 'fund_vehicle', null::varchar[]),
+            ('h7', 'heading', 'loans', 'loan', null, null, null, null::varchar[]),
+            ('h8', 'heading', 'revolvers', 'debt_unspecified', null, 'revolver', null, null::varchar[]),
+            ('c1', 'instrument_text', 'term loan', 'loan', null, 'term_loan', null, null::varchar[]),
+            ('c2', 'instrument_text', 'class e', null, null, 'clo_tranche', null, ['structured_debt', 'structured_equity', 'structured_unspecified']::varchar[]),
+            ('c3', 'instrument_text', 'common stock', 'common_equity', null, 'shares', null, null::varchar[]),
+            ('c4', 'instrument_text', 'senior debt', 'debt_unspecified', null, null, null, null::varchar[]),
+            ('c5', 'instrument_text', 'preferred apartment communities', 'preferred_equity', null, 'shares', null, null::varchar[]),
+            ('c6', 'instrument_text', 'equity interest', 'equity_unspecified', null, null, null, null::varchar[]),
+            ('c7', 'instrument_text', 'first lien loan', 'loan', 'first_lien', null, null, null::varchar[]),
+            ('c8', 'instrument_text', 'vehicle units', 'equity_unspecified', null, 'units', 'fund_vehicle', null::varchar[]),
+            ('c9', 'instrument_text', 'subordinated certificates', 'debt_security', 'subordinated', 'certificate', null, null::varchar[])
+          ) t(rid, src, k, cat, li, ty, ik, cond)
+    expect:
+      rows:
+        - {context_id: p1, field: category, value: loan, status: refined, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p1, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: null, held_summary: 'cell_differs_from_heading:loan', fund_vehicle_step_from: null}
+        - {context_id: p2, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p2, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: lien, value: second_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p3, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: category, value: structured_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: instrument_type, value: clo_tranche, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p4, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p5, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: category, value: cash, status: one_source, source: role, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p6, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p7, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p8, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:common_equity', fund_vehicle_step_from: null}
+        - {context_id: p8, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p8, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:shares', fund_vehicle_step_from: null}
+        - {context_id: p8, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: category, value: equity_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: 'superseded_section_heading:debt_unspecified', fund_vehicle_step_from: null}
+        - {context_id: p9, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p9, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p10, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p11, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: refines, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: instrument_type, value: term_loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p12, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: category, value: debt_unspecified, status: agree, source: heading, grade: checked, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p13, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p15, field: category, value: equity_unspecified, status: one_source, source: cell, grade: untested, label_check: differ, held_summary: 'label_differs:loan', fund_vehicle_step_from: null}
+        - {context_id: p15, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p15, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: 'label_contradicts_page:term_loan', fund_vehicle_step_from: null}
+        - {context_id: p15, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: lien, value: first_lien, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p16, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: category, value: equity_unspecified, status: differ, source: heading, grade: untested, label_check: agrees_with_other_source, held_summary: 'cell_differs_from_heading:loan', fund_vehicle_step_from: null}
+        - {context_id: p17, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p17, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: category, value: loan, status: refined, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p18, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: category, value: debt_unspecified, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: instrument_type, value: revolver, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p19, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: category, value: loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: 'cash_text_differs:cash', fund_vehicle_step_from: null}
+        - {context_id: p20, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: instrument_type, value: term_loan, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p20, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: category, value: loan, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: lien, value: first_lien, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p21, field: issuer_kind, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: category, value: fund_interest, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: equity_unspecified}
+        - {context_id: p22, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: instrument_type, value: shares, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p22, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: category, value: fund_interest, status: refined, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: common_equity}
+        - {context_id: p23, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: instrument_type, value: shares, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p23, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: category, value: fund_interest, status: agree, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: equity_unspecified}
+        - {context_id: p24, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p24, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: category, value: equity_unspecified, status: one_source, source: cell, grade: untested, label_check: agree, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: instrument_type, value: units, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p25, field: issuer_kind, value: fund_vehicle, status: label_only, source: label, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p26, field: category, value: fund_interest, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: debt_security}
+        - {context_id: p26, field: lien, value: null, status: not_compared, source: null, grade: null, label_check: null, held_summary: 'lien_without_debt:subordinated', fund_vehicle_step_from: null}
+        - {context_id: p26, field: instrument_type, value: certificate, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p26, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: category, value: debt_unspecified, status: one_source, source: cell, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: lien, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: instrument_type, value: null, status: no_value, source: null, grade: null, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+        - {context_id: p27, field: issuer_kind, value: fund_vehicle, status: one_source, source: heading, grade: untested, label_check: null, held_summary: null, fund_vehicle_step_from: null}
+
+  - name: int_class_value_candidate_cases
+    description: >
+      Text slice C task C9. The candidate rules on invented categories and families (no class word: families fd debt-like, fe equity-like,
+      ff fund-like) and a seven-row rule table. p3 a position of category c_pref with a principal and a spread: Xb (with a
+      rate), NOT Xd, although Xd also matches (precedence). p4 principal equal to the share count, category from the label (label_only):
+      Xa_unsure_basis, not Xa (fix round 1, ruling 32). p5 a fund-like position with a principal and a different share count, category
+      rule on the unsure list (unsure_rule): Xd_unsure_basis, not Xd. p6 a debt-like PIK-only row with no printed reference rate in a fund declaring the coupon reading: Ya sets the all-in
+      rate to the PIK rate and the cash leg to 0. p7 the same with a printed reference rate, the fund also declaring the margin reading: Yb
+      sets the spread to the PIK rate. p8 a preferred-like PIK-only row: Za. FALSE POSITIVES: p1 a debt-like position with a principal is no
+      X candidate; p2 an equity-like position with a tagged zero principal is no candidate; p9 a debt-like PIK-only row in a fund that
+      declares no PIK-only reading is no candidate; p10 a debt-like row with a rate tag (not withheld) is no Y candidate.
+      p11, p12 and p13 otherwise qualify for Ya but have no text read, an undecided printed code and a conflicting read,
+      respectively. None is a coupon or margin candidate.
+    model: int_class_value_candidate
+    given:
+      - input: ref('class_value_rule')
+        format: sql
+        rows: |
+          select * from (values
+            ('Xa', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1, 'page'),
+            ('Xb', 'x', 'principal_amount', 'empty', null::varchar, 'c_pref', null::varchar, 'principal_with_rate', 2, 'page'),
+            ('Xd', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4, 'page'),
+            ('Xa_unsure_basis', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_equals_shares', 1, 'unsure'),
+            ('Xd_unsure_basis', 'x', 'principal_amount', 'empty', 'fe;ff', null::varchar, null::varchar, 'principal_nonzero', 4, 'unsure'),
+            ('Ya', 'y', 'interest_rate', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5, 'page'),
+            ('Ya', 'y', 'interest_rate_cash', 'set_zero', 'fd', null::varchar, null::varchar, 'pik_only_coupon', 5, 'page'),
+            ('Yb', 'y', 'spread', 'set_from_pik_rate', 'fd', null::varchar, null::varchar, 'pik_only_margin', 6, 'page'),
+            ('Za', 'z', 'interest_rate', 'set_from_pik_rate', null::varchar, 'c_pref', null::varchar, 'pik_only_coupon', 7, 'page'))
+            t(rule_key, rule, field, effect, applies_family, applies_category, except_category, condition, precedence, basis)
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, f as family from (values ('c_debt', 'fd'), ('c_pref', 'fe'), ('c_com', 'fe'), ('c_fund', 'ff')) t(v, f)
+      - input: ref('int_class_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, cik, date '2026-03-31' as report_date, cat as category, rid as category_rule_id,
+                 src as category_source
+          from (values ('p1', '1', 'c_debt', 'r1', 'cell'), ('p2', '1', 'c_com', 'r2', 'cell'), ('p3', '1', 'c_pref', 'r3', 'cell'),
+                       ('p4', '1', 'c_com', 'r4', 'label'), ('p5', '1', 'c_fund', 'r_unsure', 'heading'), ('p6', '1', 'c_debt', 'r1', 'cell'),
+                       ('p7', '1', 'c_debt', 'r1', 'cell'), ('p8', '1', 'c_pref', 'r3', 'cell'), ('p9', '2', 'c_debt', 'r1', 'cell'),
+                       ('p10', '1', 'c_debt', 'r1', 'cell'), ('p11', '1', 'c_debt', 'r1', 'cell'),
+                       ('p12', '1', 'c_debt', 'r1', 'cell'), ('p13', '1', 'c_debt', 'r1', 'cell')) t(ctx, cik, cat, rid, src)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select 'r_unsure' as rule_id, 'c_com' as unsure_other
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, v as value, act as action, st as status, rs as reason
+          from (values
+            ('p1', 'principal_amount', 100.0, 'as_filed', 'normalised', 'applied'),
+            ('p2', 'principal_amount', 0.0, 'as_filed', 'normalised', 'applied'),
+            ('p3', 'principal_amount', 50.0, 'as_filed', 'normalised', 'applied'), ('p3', 'spread', 5.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p4', 'principal_amount', 7.0, 'as_filed', 'normalised', 'applied'), ('p4', 'shares', 7.0, 'as_filed', 'normalised', 'applied'),
+            ('p5', 'principal_amount', 9.0, 'as_filed', 'normalised', 'applied'), ('p5', 'shares', 3.0, 'as_filed', 'normalised', 'applied'),
+            ('p6', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p6', 'interest_rate_cash', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p6', 'pik_rate', 12.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p7', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p7', 'spread', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p7', 'pik_rate', 8.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p8', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p8', 'pik_rate', 11.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p9', 'interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('p9', 'pik_rate', 6.0, 'fraction_to_percent', 'normalised', 'applied'),
+            ('p10', 'interest_rate', 9.0, 'rate_is_all_in', 'normalised', 'applied'),
+            ('p10', 'pik_rate', 2.0, 'fraction_to_percent', 'normalised', 'applied')) t(ctx, field, v, act, st, rs)
+          union all
+          select 'A', ctx, field, v, act, st, rs
+          from (values ('p11'), ('p12'), ('p13')) p(ctx)
+          cross join (values
+            ('interest_rate', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('interest_rate_cash', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('spread', null::double, null::varchar, 'unresolved', 'text_not_read'),
+            ('pik_rate', 12.0, 'fraction_to_percent', 'normalised', 'applied')
+          ) t(field, v, act, st, rs)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select '1' as cik, a as action, null::date as valid_from, null::date as valid_to
+          from (values ('pik_only_is_coupon'), ('pik_only_is_margin'), ('rate_is_all_in')) t(a)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, rr as reference_rate,
+                 rs as reference_rate_status
+          from (values ('p6', null, 'not_printed'), ('p7', 'SOFR', 'read_no_tag'), ('p8', null, 'not_printed'),
+                       ('p9', null, 'not_printed'), ('p12', null, 'code_undecided'), ('p13', null, 'conflict')) t(ctx, rr, rs)
+    expect:
+      rows:
+        - {context_id: p3, rule: Xb, field: principal_amount, value_before: 50.0, value_after: null, class_basis: page}
+        - {context_id: p4, rule: Xa_unsure_basis, field: principal_amount, value_before: 7.0, value_after: null, class_basis: label_only}
+        - {context_id: p5, rule: Xd_unsure_basis, field: principal_amount, value_before: 9.0, value_after: null, class_basis: unsure_rule}
+        - {context_id: p6, rule: Ya, field: interest_rate, value_before: null, value_after: 12.0, class_basis: page}
+        - {context_id: p6, rule: Ya, field: interest_rate_cash, value_before: null, value_after: 0.0, class_basis: page}
+        - {context_id: p7, rule: Yb, field: spread, value_before: null, value_after: 8.0, class_basis: page}
+        - {context_id: p8, rule: Za, field: interest_rate, value_before: null, value_after: 11.0, class_basis: page}
+
+  - name: int_field_classed_one_rule_signed
+    description: >
+      Text slice C task C9. With one rule key (Xa) signed in the test's own seed input, exactly that rule's candidate is applied: q1 (Xa)
+      takes value_after (empty), applied true, reason candidate_signed. q2 (candidate of Xd, not signed) keeps the corrected value, applied
+      false, reason candidate_not_signed. q3 (no candidate) keeps the corrected value with no rule and no reason. FALSE POSITIVE: q1's interest
+      rate, a candidate of Ya on another field of the same position as the signed Xa row, is not applied; q4, a candidate of
+      Xa_unsure_basis (fix round 1), is not applied although Xa is signed.
+    model: int_field_classed
+    given:
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, r as rule, va as value_after
+          from (values ('q1', 'principal_amount', 'Xa', null::double), ('q2', 'principal_amount', 'Xd', null::double),
+                       ('q1', 'interest_rate', 'Ya', 12.0), ('q4', 'principal_amount', 'Xa_unsure_basis', null::double)) t(ctx, field, r, va)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '1' as cik, date '2026-03-31' as report_date, v as value
+          from (values ('q1', 'principal_amount', 7.0), ('q2', 'principal_amount', 9.0), ('q3', 'fair_value', 100.0),
+                       ('q1', 'interest_rate', null::double), ('q4', 'principal_amount', 5.0)) t(ctx, field, v)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'Xa' as rule_key, 'owner' as signed_by, date '2026-11-29' as signed_on, 'test' as note
+    expect:
+      rows:
+        - {context_id: q1, field: principal_amount, value: null, value_before: 7.0, rule: Xa, reason: candidate_signed, applied: true}
+        - {context_id: q2, field: principal_amount, value: 9.0, value_before: 9.0, rule: Xd, reason: candidate_not_signed, applied: false}
+        - {context_id: q3, field: fair_value, value: 100.0, value_before: 100.0, rule: null, reason: null, applied: false}
+        - {context_id: q1, field: interest_rate, value: null, value_before: null, rule: Ya, reason: candidate_not_signed, applied: false}
+        - {context_id: q4, field: principal_amount, value: 5.0, value_before: 5.0, rule: Xa_unsure_basis, reason: candidate_not_signed, applied: false}

@@ -1,0 +1,202 @@
+version: 2
+
+# Text slice I task I6 (2026-12-07): the industry corrections as a test set for the industry read (spec 19-T11). Owner answer 5: a correction
+# the printed industry does not reproduce is listed with both values (docs/i6_industry_corrections.csv) and applied to nothing until the
+# owner reads the list. Counts: docs/baseline_text_industry_2026-12-02.md section 14. Agreement with the page is consistency, not correctness.
+models:
+  - name: int_correction_industry
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The decision of each industry correction (seed correction_field step industry: extracted_industry) that passes int_correction_screen,
+      against the PRINTED industry of the read (industry_text of macro industry_printed_read, the definition int_industry_read uses; nothing
+      filled), compared by page key (case, '(continued)', bracketed marks and spacing are not differences). One row per correction target.
+      outcome_key: no_op|reproduced_by_read (the read prints the same industry; consistency, not a reason to retire the correction),
+      no_op|held_for_owner (it differs from the printed industry, or the read has none, or it withdraws one: listed, applied to nothing),
+      no_op|already_absent, rejected|target_not_position, no_op|target_not_published. value_vs_heading says whether the typed value equals
+      the printed heading at the rule's level even where the rule reads that heading as not an industry (shown, not decided on).
+      int_correction_application takes its outcomes from here. industry_filled is not compared here (it needs the corrected names, which
+      read int_correction_application); int_industry_corrected shows it.
+    columns:
+      - name: correction_id
+        data_tests: [not_null]
+      - name: field
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [extracted_industry]
+      - name: outcome_key
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['no_op|reproduced_by_read', 'no_op|held_for_owner', 'no_op|value_not_an_industry', 'no_op|already_absent', 'rejected|target_not_position',
+                         'no_op|target_not_published']
+      - name: value_vs_heading
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [equal, differs, no_heading]
+
+  - name: int_industry_corrected
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i6_export_list.py
+    description: >
+      The industry of every published position after the industry corrections: one row per position of int_industry_read. Owner answer
+      5: NOTHING IS APPLIED until the owner reads the list (docs/i6_industry_corrections.csv), so industry_text and industry_filled equal
+      the read's on every row today (test int_industry_corrected_equals_read). The correction stands beside the read: correction_id,
+      correction_count, correction_value, correction_outcome (reproduced, held, absent; applied only once a correction is released).
+      Releasing a correction later is a change of its outcome in int_correction_industry to applied (this model then takes its value) or a
+      change of the fund's industry_heading rule, not a rewrite. Corrected side; the read (int_industry_read and its inputs) has no path
+      to it.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: correction_count
+        data_tests: [not_null]
+      - name: correction_outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [reproduced, held, not_an_industry, absent, applied]
+      - name: differs_from_read
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_correction_industry_decisions
+    description: >
+      Text slice I task I6. Filing A, fund 1. i1 'Software' under the printed industry Software (no_op reproduced_by_read). i2 'Health Care
+      Services' under Healthcare (no_op held_for_owner; value_before the read's Healthcare). i3 'Structured Finance' under 'Structured Finance
+      Investments', a not_industry heading, where the fund's rules list 'Structured Finance' as not an industry (no_op value_not_an_industry,
+      owner rulings 2026-12-09; the read has no industry_text; value_vs_heading differs). i4 'Structured Finance' under the
+      not_industry heading 'Structured Finance' (value_not_an_industry too; value_vs_heading equal). FALSE POSITIVE: i15 'Software' under
+      the not_industry heading 'Structured Finance' gives a real industry, so it is still held. i7 a target that is not a
+      position after corrections (rejected target_not_position). i8 a position that is not published (no_op target_not_published). i9 a
+      withdrawal where the read has no industry (no_op already_absent); i10 a withdrawal of a printed industry (held). i13 'Software' where no
+      heading is printed at the level (held, value_vs_heading no_heading). FALSE POSITIVES: i5 'software (Continued)' and i6 'SOFTWARE'
+      under Software, and i14 'Health Care' under Healthcare, are reproduced, not held (case, '(continued)' and spacing are not differences); i11 a correction the screen rejected and i12 a
+      correction of another field (step class) on the same position have no row: they do not touch the industry.
+    model: int_correction_industry
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_correction_screen')
+        format: sql
+        rows: |
+          select id as correction_id, 'row_corrections' as store, '1' as cik, 'A' as accession, ctx as context_id,
+                 date '2026-03-31' as report_date, f as field, fr as field_row, w as is_withdrawal, val as value, step, so as screen_outcome
+          from (values
+            ('i1', 'p1', 'extracted_industry', 'industry', false, 'Software', 'industry', null::varchar),
+            ('i2', 'p2', 'extracted_industry', 'industry', false, 'Health Care Services', 'industry', null),
+            ('i3', 'p3', 'extracted_industry', 'industry', false, 'Structured Finance', 'industry', null),
+            ('i4', 'p4', 'extracted_industry', 'industry', false, 'Structured Finance', 'industry', null),
+            ('i5', 'p5', 'extracted_industry', 'industry', false, 'software (Continued)', 'industry', null),
+            ('i6', 'p6', 'extracted_industry', 'industry', false, 'SOFTWARE', 'industry', null),
+            ('i7', 'z1', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
+            ('i8', 'p8', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
+            ('i9', 'p9', 'extracted_industry', 'industry', true, '', 'industry', null),
+            ('i10', 'p10', 'extracted_industry', 'industry', true, '', 'industry', null),
+            ('i11', 'p1', 'extracted_industry', 'industry', false, 'Energy', 'industry', 'rejected'),
+            ('i12', 'p1', 'asset_category', 'asset_category', false, 'Software', 'class', null),
+            ('i13', 'p13', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
+            ('i14', 'p14', 'extracted_industry', 'industry', false, 'Health Care', 'industry', null),
+            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null)
+          ) t(id, ctx, f, fr, w, val, step, so)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+          from (values ('p1', true), ('p2', true), ('p3', true), ('p4', true), ('p5', true), ('p6', true), ('p8', false), ('p9', true),
+                       ('p10', true), ('p13', true), ('p14', true), ('p15', true)) t(ctx, pub)
+      - input: ref('int_industry_heading_match')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'r1' as rule_id, 0 as heading_level, rd as heading_reading, nk as not_industry_kind
+              , txt as heading_text_printed, txt as heading_text, lower(replace(txt, ' ', '')) as heading_key
+              , case when rd = 'industry' then txt end as industry_text
+          from (values
+            ('p1', 'industry', null::varchar, 'Software'), ('p2', 'industry', null, 'Healthcare'),
+            ('p3', 'not_industry', 'structured_finance', 'Structured Finance Investments'),
+            ('p4', 'not_industry', 'structured_finance', 'Structured Finance'),
+            ('p5', 'industry', null, 'Software'), ('p6', 'industry', null, 'Software'), ('p8', 'industry', null, 'Software'),
+            ('p9', 'no_heading_at_level', null, null), ('p10', 'industry', null, 'Software'),
+            ('p13', 'no_heading_at_level', null, null), ('p14', 'industry', null, 'Healthcare'),
+            ('p15', 'not_industry', 'structured_finance', 'Structured Finance')
+          ) t(ctx, rd, nk, txt)
+      - input: ref('int_industry_corrected_page')
+        format: sql
+        rows: |
+          select 'A' as accession, 'none' as context_id, 'r1' as rule_id, 0 as heading_level, 'industry' as heading_reading
+              , null::varchar as not_industry_kind, null::varchar as heading_text_printed, null::varchar as heading_text
+              , null::varchar as heading_key, null::varchar as industry_text
+          where false
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, 'none' as context_id, 'heading_text' as part, 0 as level, 'x' as text, 'L1' as rule_id
+          where false
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, '1' as cik, 'structuredfinance' as heading_key, 'structured_finance' as kind
+    expect:
+      rows:
+        - {correction_id: i1, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: Software, value_vs_heading: equal, heading_reading: industry}
+        - {correction_id: i2, outcome_key: "no_op|held_for_owner", value_before: Healthcare, value_after: Health Care Services, value_vs_heading: differs, heading_reading: industry}
+        - {correction_id: i3, outcome_key: "no_op|value_not_an_industry", value_before: null, value_after: Structured Finance, value_vs_heading: differs, heading_reading: not_industry}
+        - {correction_id: i4, outcome_key: "no_op|value_not_an_industry", value_before: null, value_after: Structured Finance, value_vs_heading: equal, heading_reading: not_industry}
+        - {correction_id: i5, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: software (Continued), value_vs_heading: equal, heading_reading: industry}
+        - {correction_id: i6, outcome_key: "no_op|reproduced_by_read", value_before: Software, value_after: SOFTWARE, value_vs_heading: equal, heading_reading: industry}
+        - {correction_id: i7, outcome_key: "rejected|target_not_position", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: null}
+        - {correction_id: i8, outcome_key: "no_op|target_not_published", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: null}
+        - {correction_id: i9, outcome_key: "no_op|already_absent", value_before: null, value_after: null, value_vs_heading: null, heading_reading: no_heading_at_level}
+        - {correction_id: i10, outcome_key: "no_op|held_for_owner", value_before: Software, value_after: null, value_vs_heading: null, heading_reading: industry}
+        - {correction_id: i13, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: no_heading_at_level}
+        - {correction_id: i14, outcome_key: "no_op|reproduced_by_read", value_before: Healthcare, value_after: Health Care, value_vs_heading: equal, heading_reading: industry}
+        - {correction_id: i15, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: differs, heading_reading: not_industry}
+
+  - name: int_industry_corrected_cases
+    description: >
+      Text slice I task I6. p1 a reproduced correction: the read stands (Software), correction_outcome reproduced. p2 a held correction
+      (owner answer 5): the read stands (Healthcare), correction_value 'Health Care Services' beside it, outcome held, differs_from_read false. p3 no
+      correction: outcome null, count 0. p5 two corrections with one key: the lowest id, count 2. p6 a held correction where the read has no
+      industry_text and industry_filled comes from the issuer: both kept as read. p4 shows that releasing a correction is a change of its
+      outcome only: an outcome applied (none exists today) sets industry_text and industry_filled to the correction's value, differs_from_read
+      true. FALSE POSITIVE: a correction on z9, which is not a published position, has no row.
+    model: int_industry_corrected
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, it as industry_text, f as industry_filled
+              , 'untested' as grade, st as status, null::varchar as not_industry_kind, it as heading_text_printed
+          from (values
+            ('p1', 'Software', 'Software', 'read'), ('p2', 'Healthcare', 'Healthcare', 'read'), ('p3', 'Media', 'Media', 'read'),
+            ('p4', 'Power', 'Power', 'read'), ('p5', 'Software', 'Software', 'read'), ('p6', null, 'Software', 'not_industry')
+          ) t(ctx, it, f, st)
+      - input: ref('int_correction_industry')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, va as value_after, ok as outcome_key
+          from (values
+            ('k1', 'p1', 'Software', 'no_op|reproduced_by_read'), ('k2', 'p2', 'Health Care Services', 'no_op|held_for_owner'),
+            ('k4', 'p4', 'Energy', 'applied|'), ('k5b', 'p5', 'software', 'no_op|reproduced_by_read'),
+            ('k5a', 'p5', 'Software', 'no_op|reproduced_by_read'), ('k6', 'p6', 'Structured Finance', 'no_op|held_for_owner'),
+            ('k9', 'z9', 'Software', 'no_op|target_not_published')
+          ) t(id, ctx, va, ok)
+    expect:
+      rows:
+        - {context_id: p1, industry_text: Software, industry_filled: Software, correction_id: k1, correction_count: 1, correction_value: Software, correction_outcome: reproduced, differs_from_read: false}
+        - {context_id: p2, industry_text: Healthcare, industry_filled: Healthcare, correction_id: k2, correction_count: 1, correction_value: Health Care Services, correction_outcome: held, differs_from_read: false}
+        - {context_id: p3, industry_text: Media, industry_filled: Media, correction_id: null, correction_count: 0, correction_value: null, correction_outcome: null, differs_from_read: false}
+        - {context_id: p4, industry_text: Energy, industry_filled: Energy, correction_id: k4, correction_count: 1, correction_value: Energy, correction_outcome: applied, differs_from_read: true}
+        - {context_id: p5, industry_text: Software, industry_filled: Software, correction_id: k5a, correction_count: 2, correction_value: Software, correction_outcome: reproduced, differs_from_read: false}
+        - {context_id: p6, industry_text: null, industry_filled: Software, correction_id: k6, correction_count: 1, correction_value: Structured Finance, correction_outcome: held, differs_from_read: false}

@@ -185,7 +185,7 @@ def test_the_rule_file_and_the_wrappers_agree():
 # int_industry_heading_match). Neither model holds the heading or rule logic itself. And the industry read models carry no
 # int_text_ prefix: they sit on the corrected side (controller ruling 2026-12-07, slice C ruling 17 precedent).
 def _code(model):
-    text = (WAREHOUSE / "models" / "intermediate" / f"{model}.sql").read_text(encoding="utf-8")
+    text = next((WAREHOUSE / "models" / "intermediate").rglob(f"{model}.sql")).read_text(encoding="utf-8")
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("--"))
 
 

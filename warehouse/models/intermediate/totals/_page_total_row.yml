@@ -1,0 +1,209 @@
+version: 2
+
+# Totals slice T3 (2026-11-30): printed total rows joined to their aggregates, and the findings among them. Counts and
+# what they cannot show: docs/baseline_totals_2026-11-30.md section "T3: printed total rows". Controller rulings R11 to
+# R13 (.superpowers ledger): position and comparative rows are not candidates; four statuses besides aggregate; the rows
+# of every position, published or not, are excluded.
+
+models:
+  - name: int_page_total_row
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
+    description: >
+      One row per printed row of a schedule table that carries a visible investment fair-value fact and is not a
+      position's row: the printed totals and subtotals, labelled or not, with the aggregate their context is. Decides no
+      role, changes no amount, sums nothing. Tests: tests/int_page_total_row_one_row.sql (error), the five
+      tests/baseline_int_page_total_row_<status>.sql ceilings, tests/int_page_total_row_finding_not_published.sql (error).
+      A total tagged on a position context is not here (ruling R11). No page was read by a person.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: row_index
+        data_tests: [not_null]
+      - name: schedule_seq
+        description: The schedule of the filing the row is in (int_page_schedule; 1 is the filing's first).
+        data_tests: [not_null]
+      - name: context_id
+        description: The row's fair-value context; with several, the first placed (status several_contexts).
+        data_tests: [not_null]
+      - name: contexts_on_row
+        description: Distinct contexts with a visible fair-value fact on the row.
+      - name: also_contexts
+        description: The other fair-value contexts on the row (empty unless status several_contexts).
+      - name: printed_label
+        description: The first non-empty cell, or null when it is a number, a percent or an empty marker ('$' alone).
+      - name: label_kind
+        description: none (no label), total (seed role_pattern r4_total), cash (r5_cash_bucket), other.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [total, cash, other, none]
+      - name: printed_fair_value
+        description: The value of the context's first placed fair-value fact on the row, as filed.
+      - name: status
+        description: >
+          aggregate, context_unresolved (finding), not_period_end (count), entity_schedule_total (count, ruling R7),
+          context_not_aggregate (finding), several_contexts. Each but aggregate has a ceiling in dbt_project.yml.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [aggregate, context_unresolved, not_period_end, entity_schedule_total, context_not_aggregate, several_contexts]
+      - name: block_key
+        description: From int_aggregate (status aggregate only). T4 closes sections on these rows, T6 sums blocks.
+unit_tests:
+  - name: int_page_total_row_cases
+    description: >
+      Totals slice T3. Rows of one filing (schedule 1 is table 1, schedule 2 table 2). r10 a labelled class total
+      (aggregate, total); r11 an unlabelled issuer subtotal, first cell a number (none); r12 a first cell that is '$'
+      alone (none); r13 the fund total (total); r14 a printed row carrying two aggregate contexts (several_contexts, the
+      first placed named); r15 a total whose context is unresolved (context_unresolved, a finding); r16 the cash bucket
+      label (cash); r17 a label that is neither (other); r18 a total on an entity axis in schedule 2
+      (entity_schedule_total); r19 FALSE POSITIVE for that rule: the same kind of context in schedule 1
+      (context_not_aggregate); r20 a not_schedule context dated before the report date (not_period_end). FALSE POSITIVES
+      that are not total rows: r1 a position's own row; r2 a row with only a cost fact; r3 a row whose fair-value fact is
+      hidden; r4 a comparative context's row (ruling R11); r5 a second row of a position's own context (R11); r6 a row
+      int_name_corrected_page_cell places. Fix round 1 (controller ruling 14): r21 FALSE POSITIVE for the entity rule, an
+      entity-axis total in schedule 3, a later schedule that holds a published position's row (p2, row 30): a finding
+      (context_not_aggregate), not a JV schedule total; r22 a first cell of punctuation only ('.'): no label (none).
+    model: int_page_total_row
+    given:
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, fid as fact_id, r as row_index, c as cell_index, pi as placement_index, ctx as context_id, h as in_hidden
+          from (values
+            ('f1', 1, 4, 1, 'p1', false), ('f2', 2, 3, 2, 'g7', false), ('f3', 3, 4, 3, 'g8', true),
+            ('f4', 4, 4, 4, 'c1', false), ('f5', 5, 4, 5, 'p1', false), ('f6', 6, 4, 6, 'x1', false),
+            ('f10', 10, 4, 10, 'g1', false), ('f11', 11, 4, 11, 'g2', false), ('f12', 12, 4, 12, 'g3', false),
+            ('f13', 13, 4, 13, 'g4', false), ('f14b', 14, 4, 15, 'g6', false), ('f14a', 14, 3, 14, 'g5', false),
+            ('f15', 15, 4, 16, 'u1', false), ('f16', 16, 4, 17, 'k1', false), ('f17', 17, 4, 18, 's1', false),
+            ('f18', 18, 4, 19, 'e1', false), ('f19', 19, 4, 20, 'e2', false), ('f20', 20, 4, 21, 'n1', false),
+            ('f21', 21, 4, 22, 'e3', false), ('f22', 22, 4, 23, 'g9', false), ('f30', 30, 4, 30, 'p2', false)
+          ) t(fid, r, c, pi, ctx, h)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, fid as fact_id, cl as concept_local, 'http://fasb.org/us-gaap/2025' as concept_namespace,
+                 cast(v as decimal(38, 10)) as value_numeric, false as is_nil
+          from (values
+            ('f1', 'InvestmentOwnedAtFairValue', 5), ('f2', 'InvestmentOwnedAtCost', 7), ('f3', 'InvestmentOwnedAtFairValue', 8),
+            ('f4', 'InvestmentOwnedAtFairValue', 9), ('f5', 'InvestmentOwnedAtFairValue', 5), ('f6', 'InvestmentOwnedAtFairValue', 6),
+            ('f10', 'InvestmentOwnedAtFairValue', 100), ('f11', 'InvestmentOwnedAtFairValue', 110), ('f12', 'InvestmentOwnedAtFairValue', 120),
+            ('f13', 'InvestmentOwnedAtFairValue', 1000), ('f14a', 'InvestmentOwnedAtFairValue', 140), ('f14b', 'InvestmentOwnedAtFairValue', 140),
+            ('f15', 'InvestmentOwnedAtFairValue', 150), ('f16', 'InvestmentOwnedAtFairValue', 160), ('f17', 'InvestmentOwnedAtFairValue', 170),
+            ('f18', 'InvestmentOwnedAtFairValue', 180), ('f19', 'InvestmentOwnedAtFairValue', 190), ('f20', 'InvestmentOwnedAtFairValue', 200),
+            ('f21', 'InvestmentOwnedAtFairValue', 210), ('f22', 'InvestmentOwnedAtFairValue', 220), ('f30', 'InvestmentOwnedAtFairValue', 30)
+          ) t(fid, cl, v)
+      - input: ref('concept_map')
+        rows:
+          - {field: fair_value, concept_local: InvestmentOwnedAtFairValue, namespace_pattern: "http://fasb.org/us-gaap/*"}
+          - {field: cost, concept_local: InvestmentOwnedAtCost, namespace_pattern: "http://fasb.org/us-gaap/*"}
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, tb as table_index, r as row_index, r as row_in_table, cast(c as bigint) as cell_index, txt as text
+          from (values
+            (1, 1, 0, 'Acme Corp'), (1, 1, 4, '5'), (1, 2, 0, 'Beta'), (1, 2, 3, '7'), (1, 3, 0, 'Gamma'), (1, 3, 4, '8'),
+            (1, 4, 0, 'Delta (December 31)'), (1, 4, 4, '9'), (1, 5, 0, 'Acme Corp'), (1, 5, 4, '5'), (1, 6, 0, 'Sigma'), (1, 6, 4, '6'),
+            (1, 10, 0, 'Total First Lien Debt'), (1, 10, 4, '100'),
+            (1, 11, 0, '1,234'), (1, 11, 4, '110'),
+            (1, 12, 0, '$'), (1, 12, 1, '1,000'), (1, 12, 4, '120'),
+            (1, 13, 0, 'Total Investments'), (1, 13, 4, '1,000'),
+            (1, 14, 0, 'Total Software'), (1, 14, 3, '140'), (1, 14, 4, '140'),
+            (1, 15, 0, 'Total Media'), (1, 15, 4, '150'),
+            (1, 16, 0, 'Other Cash and Cash Equivalents'), (1, 16, 4, '160'),
+            (1, 17, 0, 'Gamma Holdings'), (1, 17, 4, '170'),
+            (2, 18, 0, 'Total Investment Portfolio'), (2, 18, 4, '180'),
+            (1, 19, 0, '29.9'), (1, 19, 4, '190'),
+            (1, 20, 0, '28.4'), (1, 20, 4, '200'),
+            (3, 21, 0, 'Total investments in Fixture JV'), (3, 21, 4, '210'),
+            (1, 22, 0, '.'), (1, 22, 4, '220'),
+            (3, 30, 0, 'Zeta Corp'), (3, 30, 4, '30')
+          ) t(tb, r, c, txt)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, tb as table_index, '1' as cik, date '2026-03-31' as report_date, cast(sq as hugeint) as schedule_seq
+          from (values (1, 1), (2, 2), (3, 3)) t(tb, sq)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, r as row_index, tb as table_index, 'one_row' as placement_status, true as is_published
+          from (values ('p1', 1, 1), ('p2', 30, 3)) t(ctx, r, tb)
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'x1' as context_id, 6 as row_index
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, rl as role, rr as role_rule, false as is_published
+          from (values
+            ('p1', 'position', 9), ('g7', 'aggregate', 10), ('g8', 'aggregate', 10), ('c1', 'comparative', 2), ('x1', 'not_schedule', 1),
+            ('g1', 'aggregate', 10), ('g2', 'aggregate', 10), ('g3', 'aggregate', 10), ('g4', 'aggregate', 10), ('g5', 'aggregate', 10),
+            ('g6', 'aggregate', 4), ('u1', 'unresolved', 9), ('k1', 'aggregate', 5), ('s1', 'aggregate', 6),
+            ('e1', 'not_schedule', 1), ('e2', 'not_schedule', 1), ('n1', 'not_schedule', 1),
+            ('e3', 'not_schedule', 1), ('g9', 'aggregate', 10), ('p2', 'position', 9)
+          ) t(ctx, rl, rr)
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select * from (values
+            ('r4_total', '^(sub-?\s*)?total\b'),
+            ('r5_cash_bucket', '(^|,\s*)(other\s+)?cash and cash equivalents\b')
+          ) t(pattern_id, pattern)
+      - input: ref('stg_filed_context_member')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ax as axis, mem as member
+          from (values
+            ('e1', 'dei:LegalEntityAxis', 'x:JvOneMember'), ('e1', 'us-gaap:InvestmentTypeAxis', 'x:FirstLienMember'),
+            ('e2', 'us-gaap:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis', 'x:ProgramMember'),
+            ('n1', 'us-gaap:InvestmentIssuerNameAxis', 'x:AcmeMember'), ('e3', 'dei:LegalEntityAxis', 'x:JvOneMember')
+          ) t(ctx, ax, mem)
+      - input: ref('aggregate_axis')
+        rows:
+          - {axis: InvestmentTypeAxis, kind: class, entity_axis: false, reason: r}
+          - {axis: InvestmentIssuerNameAxis, kind: issuer, entity_axis: false, reason: r}
+          - {axis: LegalEntityAxis, kind: excluded, entity_axis: true, reason: r}
+          - {axis: ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis, kind: excluded, entity_axis: true, reason: r}
+      - input: ref('stg_filed_context')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, cast(d as date) as instant_date
+          from (values
+            ('g1', '2026-03-31'), ('g2', '2026-03-31'), ('g3', '2026-03-31'), ('g4', '2026-03-31'), ('g5', '2026-03-31'),
+            ('g6', '2026-03-31'), ('u1', '2026-03-31'), ('k1', '2026-03-31'), ('s1', '2026-03-31'), ('e1', '2026-03-31'),
+            ('e2', '2026-03-31'), ('n1', '2025-12-31'), ('e3', '2026-03-31'), ('g9', '2026-03-31')
+          ) t(ctx, d)
+      - input: ref('int_aggregate')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, rb as recognised_by, lv as level, null::varchar[] as kinds,
+                 null::varchar[] as members, null::varchar as twin_of, bk as block_key
+          from (values
+            ('g1', 'tag', 'subtotal', 'k1'), ('g2', 'tag', 'subtotal', 'k2'), ('g3', 'tag', 'subtotal', 'k3'),
+            ('g4', 'tag', 'total', 'k4'), ('g5', 'tag', 'subtotal', 'k5'), ('g6', 'label', 'subtotal', 'k6'),
+            ('k1', 'label', 'unknown', 'k7'), ('s1', 'sum', 'subtotal', 'k8'),
+            ('g7', 'tag', 'subtotal', 'k9'), ('g8', 'tag', 'subtotal', 'k10'), ('g9', 'tag', 'subtotal', 'k11')
+          ) t(ctx, rb, lv, bk)
+    expect:
+      rows:
+        - {row_index: 10, context_id: g1, contexts_on_row: 1, printed_label: Total First Lien Debt, label_kind: total, printed_fair_value: 100, status: aggregate, level: subtotal}
+        - {row_index: 11, context_id: g2, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 110, status: aggregate, level: subtotal}
+        - {row_index: 12, context_id: g3, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 120, status: aggregate, level: subtotal}
+        - {row_index: 13, context_id: g4, contexts_on_row: 1, printed_label: Total Investments, label_kind: total, printed_fair_value: 1000, status: aggregate, level: total}
+        - {row_index: 14, context_id: g5, contexts_on_row: 2, printed_label: Total Software, label_kind: total, printed_fair_value: 140, status: several_contexts, level: subtotal}
+        - {row_index: 15, context_id: u1, contexts_on_row: 1, printed_label: Total Media, label_kind: total, printed_fair_value: 150, status: context_unresolved, level: null}
+        - {row_index: 16, context_id: k1, contexts_on_row: 1, printed_label: Other Cash and Cash Equivalents, label_kind: cash, printed_fair_value: 160, status: aggregate, level: unknown}
+        - {row_index: 17, context_id: s1, contexts_on_row: 1, printed_label: Gamma Holdings, label_kind: other, printed_fair_value: 170, status: aggregate, level: subtotal}
+        - {row_index: 18, context_id: e1, contexts_on_row: 1, printed_label: Total Investment Portfolio, label_kind: total, printed_fair_value: 180, status: entity_schedule_total, level: null}
+        - {row_index: 19, context_id: e2, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 190, status: context_not_aggregate, level: null}
+        - {row_index: 20, context_id: n1, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 200, status: not_period_end, level: null}
+        - {row_index: 21, context_id: e3, contexts_on_row: 1, printed_label: Total investments in Fixture JV, label_kind: total, printed_fair_value: 210, status: context_not_aggregate, level: null}
+        - {row_index: 22, context_id: g9, contexts_on_row: 1, printed_label: null, label_kind: none, printed_fair_value: 220, status: aggregate, level: subtotal}

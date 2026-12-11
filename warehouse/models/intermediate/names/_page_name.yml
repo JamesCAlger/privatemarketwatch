@@ -1,0 +1,286 @@
+version: 2
+
+# Text slice L task L4 (2026-11-27; fix round 1 2026-11-28): the page reading of issuer and instrument. Counts and what they cannot show:
+# docs/baseline_text_label_2026-11-27.md section 4.
+
+models:
+  - name: int_page_name_rule
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The label_source rules of the wrapper copies as typed columns: for one fund, one table signature and a span of
+      report dates, which printed column holds the issuer, which the instrument (or none, with an optional cut of the
+      issuer cell at a separator: which occurrence, the instrument words, and a pattern for a tail that is a company name), and
+      whether an empty issuer cell takes the issuer of the row above. Agreement with the page is consistency, not correctness;
+      no page was read by a person.
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: table_signature
+        data_tests: [not_null]
+      - name: issuer_column
+        data_tests: [not_null]
+      - name: carry
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [nearest_issuer_row, none]
+      - name: cut_occurrence
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [first, last]
+      - name: source_grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+
+  - name: int_page_name_cell
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+    description: >
+      One row per published position: the issuer and the instrument as the printed page shows them (footnote marks at the end
+      of a cell removed, nothing else changed), the printed row each was read from, whether the issuer is the position's own cell
+      or carried from the row above in the same schedule, the heading texts by level, and the rule and grade. Where the page
+      has no reading, issuer_text is null with a reason from a closed list. Where a rule cuts the issuer cell at a separator, the
+      cut reads the cell alone (controller ruling 18); a refused cut keeps the text after the separator in cell_instrument_tail
+      with the reason cut_refusal. The label is the check, not this model: the model does not read it. Agreement with the page is
+      consistency, not correctness; no page was read by a person.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: issuer_origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [own, carried]
+      - name: issuer_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [no_printed_row, no_header, no_rule, no_issuer_cell, carry_from_heading]
+      - name: instrument_origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [column, cut]
+      - name: instrument_cut
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [cut, refused, no_separator]
+      - name: cut_refusal
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [empty_part, no_instrument_word, tail_is_name]
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, matches_few_rows, untested, owner]
+      - name: rule_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('int_page_name_rule')
+                field: rule_id
+
+unit_tests:
+  - name: int_page_name_cell_reads_the_printed_cells
+    description: >
+      Fund 1, table signature "co|ins" (rule r1: issuer column co, instrument column ins, carry nearest_issuer_row), report
+      date 2026-03-31. Table 1 (schedule 1): row 5 a heading (cell "Software", no facts); row 6 position p_own, issuer cell
+      "Acme Corp (1)(2)" (marks at the end removed: "Acme Corp"), instrument "First lien (3)" (marks removed); row 7 position
+      p_carry, empty issuer cell, carried from row 6 (it has facts) while row 5 is further up; row 9 position p_head, empty issuer cell,
+      the nearest issuer cell above is the heading "Healthcare" (row 8, no facts): no issuer, reason carry_from_heading, the heading
+      kept as the refused text (a heading never becomes an issuer); row 10 position p_dba, "Hercules Borrower, LLC (dba The
+      Vincit Group) (3)": only the end mark goes, the (dba ...) stays. Row 11 p_us "Activate Holdings (US) Corp." keeps its letter
+      bracket. FALSE POSITIVES of the mark rule: p_mid "Fund (2) Holdings LLC" keeps the digit bracket inside the name (only a
+      mark that ends the text goes), and p_glued "Acme LP(8)(23)" loses its glued marks and leaves no space. Table 2 (schedule 2,
+      same signature): row 20 position p_cross, empty issuer cell: nothing above it in ITS schedule, so no issuer, reason
+      no_issuer_cell; it does not take row 10 of schedule 1 (a carry never crosses a schedule). p_unplaced has no printed row:
+      reason no_printed_row. Table 3 (signature "x|y", no rule) p_norule: no_rule. Table 4 (no signature) p_nohdr: no_header.
+      Accession B has the signature "co|ins" at 2026-06-30, after rule r1 ended (valid to 2026-03-31): p_late has no rule.
+      A cell holding only a footnote mark is not an issuer (row 10 holds one more cell "(4)").
+    model: int_page_name_cell
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*\(\s*\d{1,3}\s*\))+\s*$' as pattern
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, '1' as cik, dt as report_date, true as is_published, ps as placement_status,
+                 ri as row_index, ti as table_index
+          from (values
+            ('A', 'p_own', date '2026-03-31', 'one_row', 6, 1), ('A', 'p_carry', date '2026-03-31', 'one_row', 7, 1),
+            ('A', 'p_head', date '2026-03-31', 'one_row', 9, 1), ('A', 'p_dba', date '2026-03-31', 'one_row', 10, 1),
+            ('A', 'p_us', date '2026-03-31', 'one_row', 11, 1), ('A', 'p_mid', date '2026-03-31', 'one_row', 12, 1),
+            ('A', 'p_glued', date '2026-03-31', 'one_row', 13, 1), ('A', 'p_cross', date '2026-03-31', 'one_row', 20, 2),
+            ('A', 'p_unplaced', date '2026-03-31', 'not_placed', null, null),
+            ('A', 'p_norule', date '2026-03-31', 'one_row', 30, 3), ('A', 'p_nohdr', date '2026-03-31', 'one_row', 40, 4),
+            ('B', 'p_late', date '2026-06-30', 'one_row', 6, 1)
+          ) t(acc, ctx, dt, ps, ri, ti)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, '1' as cik, dt as report_date, sq as schedule_seq, sig as table_signature
+          from (values
+            ('A', 1, date '2026-03-31', 1, 'co|ins'), ('A', 2, date '2026-03-31', 2, 'co|ins'),
+            ('A', 3, date '2026-03-31', 3, 'x|y'), ('A', 4, date '2026-03-31', 4, null),
+            ('B', 1, date '2026-06-30', 1, 'co|ins')
+          ) t(acc, ti, dt, sq, sig)
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, '1' as cik, date '2023-03-31' as valid_from, date '2026-03-31' as valid_to,
+                 'co|ins' as table_signature, 'co' as issuer_column, 'ins' as instrument_column,
+                 'nearest_issuer_row' as carry, null::varchar as cut_separator, null::varchar as cut_occurrence,
+                 null::varchar as cut_words, null::varchar as cut_tail_is_name, 'untested' as source_grade
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select acc as accession, ti as table_index, ri as row_index, cs as col_start, fc as row_fact_count, shp as shape,
+                 hs as header_signature, txt as text
+          from (values
+            ('A', 1, 5, 0, 0, 'text', 'co', 'Software'),
+            ('A', 1, 6, 0, 1, 'text', 'co', 'Acme Corp (1)(2)'), ('A', 1, 6, 5, 1, 'text', 'ins', 'First lien (3)'),
+            ('A', 1, 7, 5, 1, 'text', 'ins', 'Second lien'),
+            ('A', 1, 8, 0, 0, 'text', 'co', 'Healthcare'),
+            ('A', 1, 9, 5, 1, 'text', 'ins', 'Third lien'),
+            ('A', 1, 10, 0, 1, 'text', 'co', 'Hercules Borrower, LLC (dba The Vincit Group) (3)'),
+            ('A', 1, 10, 9, 1, 'footnote_mark', 'co', '(4)'),
+            ('A', 1, 11, 0, 1, 'text', 'co', 'Activate Holdings (US) Corp.'),
+            ('A', 1, 12, 0, 1, 'text', 'co', 'Fund (2) Holdings LLC'),
+            ('A', 1, 13, 0, 1, 'text', 'co', 'Acme LP(8)(23)'),
+            ('A', 2, 20, 5, 1, 'text', 'ins', 'Fourth lien'),
+            ('B', 1, 6, 0, 1, 'text', 'co', 'Late Co')
+          ) t(acc, ti, ri, cs, fc, shp, hs, txt)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, 'p_own' as context_id, true as is_published, hl as heading_level, tx as text
+          from (values (0, 'Software'), (1, 'First Lien Debt')) t(hl, tx)
+    expect:
+      rows:
+        - {context_id: p_own, issuer_text: "Acme Corp", issuer_row: 6, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: "First lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_carry, issuer_text: "Acme Corp", issuer_row: 6, issuer_origin: carried, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: "Second lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_head, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: carry_from_heading, refused_carry_row: 8, refused_carry_text: "Healthcare", instrument_text: "Third lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_dba, issuer_text: "Hercules Borrower, LLC (dba The Vincit Group)", issuer_row: 10, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_us, issuer_text: "Activate Holdings (US) Corp.", issuer_row: 11, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_mid, issuer_text: "Fund (2) Holdings LLC", issuer_row: 12, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_glued, issuer_text: "Acme LP", issuer_row: 13, issuer_origin: own, issuer_reason: null, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: r1, grade: untested}
+        - {context_id: p_cross, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_issuer_cell, refused_carry_row: null, refused_carry_text: null, instrument_text: "Fourth lien", instrument_origin: column, rule_id: r1, grade: untested}
+        - {context_id: p_unplaced, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_printed_row, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_norule, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_rule, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_nohdr, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_header, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+        - {context_id: p_late, issuer_text: null, issuer_row: null, issuer_origin: null, issuer_reason: no_rule, refused_carry_row: null, refused_carry_text: null, instrument_text: null, instrument_origin: null, rule_id: null, grade: null}
+
+  - name: int_page_name_cell_cuts_the_cell_alone
+    description: >
+      Fund 2, table signature "inv" (rule r2: issuer column inv, no instrument column, no carry; cut at the LAST " - ", the
+      instrument words units, preferred, class and common, and a tail pattern for a name: a legal-form ending or a closing bracket
+      with no opening one). Controller ruling 18: the model does not read the label, and none is given here. q1 "Azalea Parent
+      Corp - Series A Preferred Shares": cut, issuer "Azalea Parent Corp", instrument "Series A Preferred Shares". q3 "Foo -
+      Class A Units": cut (a cell the label rule may spell otherwise: not a condition). q8 "Box, LLC - (BP Alpha, L.P.) - Class A
+      Units" has two separators: the last is the cut, the head keeps "Box, LLC - (BP Alpha, L.P.)". q9 "720 East CLO V Ltd (5)(7) - Class
+      E (3)": the marks that end the head and the tail go. FALSE POSITIVES and refusals, each keeping the whole cell as the issuer
+      and the text after the separator held in cell_instrument_tail: q2 "Cadence - Southwick, Inc." (no instrument word:
+      no_instrument_word); q5 "Foo - Common Cause Inc." (a list word, but the tail ends in a legal form: tail_is_name); q6 "Foo (Bar
+      - Class A Units)" (L11 A1, the bracket guard: the separator sits inside a bracket the head opened and the tail's one bracket is
+      its last character: cut, issuer "Foo (Bar)", instrument "Class A Units", bracket_moved true); FALSE POSITIVES of the guard, all
+      refused: q11 "Foo (Bar - Class A) Units" (the bracket is not the tail's last character), q12 "Foo - Class A Units)" (not opened in
+      the head), q13 "Foo (Bar - Common Cause Inc.)" (the tail ends in a legal form), q14 "Foo (Bar - Mezzanine Tranche)" (no instrument
+      word), q15 "AGI Group Holdings LP - A2 Units Emerald JV LP" (a known wrong non-cut: a real instrument ending in a legal form); q16
+      "Foo (Bar) - Class A Units" has a balanced head and is cut as before (bracket_moved false);
+      L11 fix round 1 (review M2), the narrower guard: q21 "Foo (Bar - Series A (Voting) Units)", a tail with a balanced inner bracket plus
+      the closing one: the bracket guard does NOT move the bracket (the tail without it still holds a bracket), and tail_is_name does not
+      refuse it either (its unmatched-bracket test needs a tail with no opening bracket), so the plain cut is made: issuer "Foo (Bar",
+      instrument "Series A (Voting) Units)". A KNOWN WRONG CUT (a limit, not a pass): measured 0 page cuts of this shape in the five funds
+      (scripts/text/q_l11f_unbalanced_cut.sql);
+      L11 A3, the asterisk mark (seed page_name_mark_pattern, row footnote_digit_mark_trailing): q17 "Foo (fka Bar Inc.)*" loses the asterisk that
+      ends the text; q19 "Foo - Class A Units*" loses it from the tail; q20 "Foo (2)**" loses a bracketed number and two asterisks; FALSE
+      POSITIVE q18 "A*B Holdings - Class A Units" keeps the asterisk inside the name; q7 "Foo - Mezzanine
+      Tranche" (an instrument with none of the list words: stays in the issuer, tail held). q4 "Kaseya,   Inc." has no separator
+      (white space collapsed). q10 "Foo - Common Cause" is a KNOWN WRONG CUT: a company name with a list word and no legal form
+      is cut (issuer "Foo", instrument "Common Cause"); the test states the limit, it does not excuse it.
+    model: int_page_name_cell
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '2' as cik, date '2026-03-31' as report_date, true as is_published,
+                 'one_row' as placement_status, ri as row_index, 1 as table_index
+          from (values ('q1', 5), ('q2', 6), ('q3', 7), ('q4', 8), ('q5', 9), ('q6', 10), ('q7', 11), ('q8', 12), ('q9', 13),
+                       ('q10', 14), ('q11', 15), ('q12', 16), ('q13', 17), ('q14', 18), ('q15', 19), ('q16', 20), ('q17', 21), ('q18', 22), ('q19', 23), ('q20', 24), ('q21', 25)) t(ctx, ri)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, '2' as cik, date '2026-03-31' as report_date, 1 as schedule_seq,
+                 'inv' as table_signature
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select 'r2' as rule_id, '2' as cik, date '2023-03-31' as valid_from, null::date as valid_to,
+                 'inv' as table_signature, 'inv' as issuer_column, null::varchar as instrument_column, 'none' as carry,
+                 ' - ' as cut_separator, 'last' as cut_occurrence, '(?i)\b(?:units?|preferred|class|common)\b' as cut_words,
+                 '(?i)(?:\b(?:inc|llc|ltd|limited|corp|corporation|company|plc|l\.?p)\.?$|^[^(]*\))' as cut_tail_is_name,
+                 'untested' as source_grade
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, ri as row_index, 0 as col_start, 1 as row_fact_count, 'text' as shape,
+                 'inv' as header_signature, txt as text
+          from (values
+            (5, 'Azalea Parent Corp - Series A Preferred Shares'), (6, 'Cadence - Southwick, Inc.'),
+            (7, 'Foo - Class A Units'), (8, 'Kaseya,   Inc.'), (9, 'Foo - Common Cause Inc.'),
+            (10, 'Foo (Bar - Class A Units)'), (11, 'Foo - Mezzanine Tranche'),
+            (12, 'Box, LLC - (BP Alpha, L.P.) - Class A Units'), (13, '720 East CLO V Ltd (5)(7) - Class E (3)'),
+            (14, 'Foo - Common Cause'),
+            (15, 'Foo (Bar - Class A) Units'), (16, 'Foo - Class A Units)'), (17, 'Foo (Bar - Common Cause Inc.)'),
+            (18, 'Foo (Bar - Mezzanine Tranche)'), (19, 'AGI Group Holdings LP - A2 Units Emerald JV LP'),
+            (20, 'Foo (Bar) - Class A Units'),
+            (21, 'Foo (fka Bar Inc.)*'), (22, 'A*B Holdings - Class A Units'), (23, 'Foo - Class A Units*'), (24, 'Foo (2)**'),
+            (25, 'Foo (Bar - Series A (Voting) Units)')
+          ) t(ri, txt)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'Z' as accession, 'z' as context_id, true as is_published, 0 as heading_level, 'z' as text where false
+    expect:
+      rows:
+        - {context_id: q1, issuer_text: "Azalea Parent Corp", instrument_text: "Series A Preferred Shares", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q2, issuer_text: "Cadence - Southwick, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Southwick, Inc.", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q3, issuer_text: "Foo", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q4, issuer_text: "Kaseya, Inc.", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2, bracket_moved: false}
+        - {context_id: q5, issuer_text: "Foo - Common Cause Inc.", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Common Cause Inc.", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q6, issuer_text: "Foo (Bar)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: true}
+        - {context_id: q11, issuer_text: "Foo (Bar - Class A) Units", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Class A) Units", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q12, issuer_text: "Foo - Class A Units)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Class A Units)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q13, issuer_text: "Foo (Bar - Common Cause Inc.)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "Common Cause Inc.)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q14, issuer_text: "Foo (Bar - Mezzanine Tranche)", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche)", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q15, issuer_text: "AGI Group Holdings LP - A2 Units Emerald JV LP", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: tail_is_name, cell_instrument_tail: "A2 Units Emerald JV LP", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q16, issuer_text: "Foo (Bar)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q17, issuer_text: "Foo (fka Bar Inc.)", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2, bracket_moved: false}
+        - {context_id: q18, issuer_text: "A*B Holdings", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q19, issuer_text: "Foo", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q20, issuer_text: "Foo", instrument_text: null, instrument_origin: null, instrument_cut: no_separator, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: false, rule_id: r2, bracket_moved: false}
+        - {context_id: q21, issuer_text: "Foo (Bar", instrument_text: "Series A (Voting) Units)", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q7, issuer_text: "Foo - Mezzanine Tranche", instrument_text: null, instrument_origin: null, instrument_cut: refused, cut_refusal: no_instrument_word, cell_instrument_tail: "Mezzanine Tranche", cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q8, issuer_text: "Box, LLC - (BP Alpha, L.P.)", instrument_text: "Class A Units", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q9, issuer_text: "720 East CLO V Ltd", instrument_text: "Class E", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}
+        - {context_id: q10, issuer_text: "Foo", instrument_text: "Common Cause", instrument_origin: cut, instrument_cut: cut, cut_refusal: null, cell_instrument_tail: null, cell_has_separator: true, rule_id: r2, bracket_moved: false}

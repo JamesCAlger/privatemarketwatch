@@ -1,0 +1,145 @@
+version: 2
+
+# Text slice L task L8 (2026-11-28): the name corrections as a test set for the name read, then applied downstream of the read.
+# Counts and the lists: docs/baseline_text_label_2026-11-27.md section 8. Agreement with the read is consistency, not correctness.
+models:
+
+  - name: int_name_corrected_constraint
+    config:
+      meta:
+        kind: check
+    description: >
+      Final fix wave (controller ruling 34): the name checks on the published basis after corrections, one row per published position and
+      check. N2_issuer_present_corrected (hard; tested by tests/int_name_corrected_n2.sql, error above ceiling 0) and whole_label_no_page_row
+      (flag: no printed row and the issuer is the whole label). L11 part B: N4_issuer_page_label_corrected and
+      N5_instrument_page_label_corrected (flag: page against label on a row found after corrections, compared as the read compares).
+      Downstream of the corrections; the read does not read it.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [N2_issuer_present_corrected, whole_label_no_page_row, N4_issuer_page_label_corrected,
+                         N5_instrument_page_label_corrected]
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [pass, fail, not_applicable]
+unit_tests:
+
+  - name: int_name_corrected_constraint_cases
+    description: >
+      Final fix wave (rulings 34 and 35): the checks on the published basis after corrections. q1 a printed position with an issuer: N2
+      passes, whole_label_no_page_row not applicable. q2 a published position with no issuer row at all: N2 FAILS (the check can fail).
+      q3 no printed row and no value (no_page_row_no_value): N2 FAILS with that reason; the whole-label flag passes. q4 no printed row and
+      the whole label as issuer: N2 passes (an issuer is there), the whole-label flag FAILS. q5 FALSE POSITIVE: no printed row and a label
+      read by a rule: the flag passes. q6 an unpublished position has no row.
+      L11 part B, N4 and N5 _corrected (page against label on a row found after corrections): q7 page issuer equals the label's (pass);
+      q8 they differ (fail; the label value held in detail); q9 the label has no instrument (not applicable).
+      FALSE POSITIVE q1: a position the read has (page_row_found_by read) with page and label differing is not applicable here (the
+      read lists it).
+      L11 fix round 1 (ruling 38): q10 a row found after corrections whose label is the whole-label fallback (label_unparsed_reason set):
+      N4 _corrected not applicable (reason label_unparsed_listed). q8 (a label read by a rule that differs) still fails.
+    model: int_name_corrected_constraint
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+          from (values ('q1', true), ('q2', true), ('q3', true), ('q4', true), ('q5', true), ('q6', false), ('q7', true), ('q8', true),
+                       ('q9', true), ('q10', true)) t(ctx, pub)
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, fld as field, v as value, rs as reason, hp as has_page_row,
+                 null::varchar as correction_id, 'label' as source_read, 'r1' as rule_id_read, lur as label_unparsed_reason,
+                 fb as page_row_found_by, pv as page_value, lv as label_value, 'p1' as page_rule_id, 'r1' as label_rule_id
+          from (values ('q1', 'issuer', 'One Co', null::varchar, true, null::varchar, 'read', 'One Co', 'Other Label Co'),
+                       ('q3', 'issuer', null, 'no_page_row_no_value', false, null, null, null, null),
+                       ('q4', 'issuer', 'Whole Label Four', 'no_page_row_whole_label', false, 'head_not_cut', null, null, 'Whole Label Four'),
+                       ('q5', 'issuer', 'Five Co', 'no_page_row_label_read', false, null, null, null, 'Five Co'),
+                       ('q6', 'issuer', 'Six Co', null, true, null, 'read', 'Six Co', null),
+                       ('q7', 'issuer', 'Seven Co', 'after_corrections_page', true, null, 'after_corrections', 'Seven Co', 'Seven Co'),
+                       ('q8', 'issuer', 'Eight Co', 'after_corrections_page', true, null, 'after_corrections', 'Eight Co', 'Eight Co Term Loan'),
+                       ('q9', 'issuer', 'Nine Co', 'after_corrections_page', true, null, 'after_corrections', 'Nine Co', 'Nine Co'),
+                       ('q9', 'instrument_text', 'Term loan', 'after_corrections_page', true, null, 'after_corrections', 'Term loan', null),
+                       ('q10', 'issuer', 'Ten Co', 'after_corrections_page', true, 'head_not_cut', 'after_corrections', 'Ten Co', 'Software Ten Co Term Loan')
+                ) t(ctx, fld, v, rs, hp, lur, fb, pv, lv)
+      - input: ref('int_label_outcome')
+        format: sql
+        rows: |
+          select 'A' as accession, 'q4' as context_id, 'cov1' as covering_rule_id
+    expect:
+      rows:
+        - {context_id: q1, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q2, constraint_name: N2_issuer_present_corrected, result: fail}
+        - {context_id: q3, constraint_name: N2_issuer_present_corrected, result: fail}
+        - {context_id: q4, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q5, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q1, constraint_name: whole_label_no_page_row, result: not_applicable}
+        - {context_id: q2, constraint_name: whole_label_no_page_row, result: not_applicable}
+        - {context_id: q3, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q4, constraint_name: whole_label_no_page_row, result: fail}
+        - {context_id: q5, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q7, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q8, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q9, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q7, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q8, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q9, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q1, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q2, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q3, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q4, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q5, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q7, constraint_name: N4_issuer_page_label_corrected, result: pass}
+        - {context_id: q8, constraint_name: N4_issuer_page_label_corrected, result: fail}
+        - {context_id: q9, constraint_name: N4_issuer_page_label_corrected, result: pass}
+        - {context_id: q1, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q2, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q3, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q4, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q5, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q7, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q8, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q9, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+        - {context_id: q10, constraint_name: N2_issuer_present_corrected, result: pass}
+        - {context_id: q10, constraint_name: whole_label_no_page_row, result: pass}
+        - {context_id: q10, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
+        - {context_id: q10, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+
+  - name: int_name_corrected_constraint_final_issuer_source
+    description: >
+      N2 cites the rule that supplied the final issuer: a newly placed page takes precedence over the old label,
+      and a typed correction carries its correction ID instead of a reading rule.
+    model: int_name_corrected_constraint
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('late_page'), ('typed')) t(ctx)
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, rs as reason, true as has_page_row,
+                 id as correction_id, 'label' as source_read, 'label_rule' as rule_id_read, null::varchar as label_unparsed_reason,
+                 'after_corrections' as page_row_found_by, 'Page Co' as page_value, 'Label Co' as label_value,
+                 'page_rule' as page_rule_id, 'label_rule' as label_rule_id
+          from (values ('late_page', 'Page Co', 'after_corrections_page', null::varchar),
+                       ('typed', 'Typed Co', 'correction_applied', 'typed_correction')) t(ctx, v, rs, id)
+      - input: ref('int_label_outcome')
+        rows: []
+    expect:
+      rows:
+        - {context_id: late_page, constraint_name: N2_issuer_present_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: whole_label_no_page_row, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: N4_issuer_page_label_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: N5_instrument_page_label_corrected, value_source: null, value_rule_id: null}
+        - {context_id: typed, constraint_name: N2_issuer_present_corrected, value_source: correction, value_rule_id: null}
+        - {context_id: typed, constraint_name: whole_label_no_page_row, value_source: correction, value_rule_id: null}
+        - {context_id: typed, constraint_name: N4_issuer_page_label_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: typed, constraint_name: N5_instrument_page_label_corrected, value_source: null, value_rule_id: null}

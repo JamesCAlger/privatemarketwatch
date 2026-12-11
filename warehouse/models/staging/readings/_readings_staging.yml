@@ -96,6 +96,12 @@ models:
               arguments:
                 values: [sql, template]
   - name: stg_agent_store_drift
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
+          - readings_loader/cli.py
+          - readings_loader/store.py
     description: >
       One row per file of a scope fund in the two agent stores (var agent_store_dirs), hashed when the view is read,
       against the text hash the readings loader recorded (manifest agent_store_sha256). changed: the loaded agent
@@ -107,9 +113,18 @@ models:
         data_tests: [not_null]
   - name: stg_reading_not_loaded
     description: Wrapper declarations that need a procedure and are not loaded as rules.
+  - name: stg_rule_label_example
+    description: The label examples of the wrappers' fund rules, one row per rule and label, saying whether the rule's pattern must match it (tests/fund_rule_label_examples.sql applies them).
+
   - name: stg_readings_manifest
     description: Row counts the loader recorded, for the count test.
   - name: stg_wrapper_drift
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
+          - readings_loader/cli.py
+          - readings_loader/store.py
     description: >
       One row per fund in scope, with the wrapper files hashed when the view is read (build or test time). (a) The
       production wrapper (var production_wrappers_dir) against its SHA-256 when the new pipeline's copy was taken
@@ -128,6 +143,10 @@ models:
         data_tests: [not_null]
 
   - name: stg_row_store_drift
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       One row per row-correction store the readings loader reads (var row_store_files), with the store file hashed
       when the view is read (build or test time), against the SHA-256 the loader recorded in its manifest. changed:

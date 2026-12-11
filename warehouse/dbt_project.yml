@@ -62,7 +62,7 @@ vars:
   # abs(spread + base - all-in) is at most the tolerance in percentage points (spine section 10).
   text_sofr_max_age_days: 7
   text_spread_base_tolerance: 0.25
-  # Fix round 1. The cluster test (int_text_check_base_cluster_group): implied bases rounded to the step give up to
+  # Fix round 1. The cluster test (int_text_measure_implied_base_group, named int_text_check_base_cluster_group until fix round 1): implied bases rounded to the step give up to
   # max_centres centres; a row is in a cluster within radius (percentage points) of the nearest centre. A group with at
   # least min_rows usable rows passes when its within share is at least min_share (bar set from the measured
   # distribution, docs/baseline_text_rates_phase1_2026-11-26.md section 5). sofr_bound: measurement only.
@@ -1399,7 +1399,7 @@ vars:
   concept_rule_release_pinned:
     - "0001812554-26-000027|c-1013"
   # The (field, reason) pairs of unresolved amount fields that have their own baseline test (one generic test
-  # baseline_normalised_unresolved each, in models/intermediate/_intermediate.yml). Any other pair is counted by
+  # baseline_normalised_unresolved each, in models/intermediate/read/_read.yml). Any other pair is counted by
   # tests/baseline_int_field_normalised_unresolved_other.sql, ceiling 0.
   normalised_unresolved_declared:
     - "principal_amount|values_differ"

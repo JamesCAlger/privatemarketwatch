@@ -1,0 +1,119 @@
+version: 2
+
+models:
+
+  - name: int_text_column_unit
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
+    description: >
+      One row per (cik, table signature, column signature) across the fund's filings: header text and group header,
+      first and last report date, filings and tables, shape counts and shares, position-row cells, the tag profile, the
+      read_printed_column rules naming it, and whether it is a rate-candidate column (rule in the model's header).
+    columns:
+      - name: unit_key
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: is_rate_candidate
+        data_tests: [not_null]
+
+  - name: int_text_check_legend
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The filer's own definitions of rate codes, read from footnote text with one general pattern (a capitalised name,
+      then one or two quoted codes in brackets): one row per (cik, accession, code, name, abbreviation).
+    columns:
+      - name: code
+        data_tests: [not_null]
+      - name: name
+        data_tests: [not_null]
+unit_tests:
+
+  - name: int_text_column_unit_rate_candidate
+    description: >
+      Text slice R phase 1. The rate-candidate rule. "spr": a spread fact on a position row, no rate text (rule a).
+      "interest/ref.rate": a two-line leaf whose sub-header "Ref. Rate" an existing read_printed_column rule names
+      (rule b; header_text is the leaf's own text, group_header_text the upper line). "t20": 1 of 5 texts is rate text,
+      20% (rule c, the boundary). "t16": 1 of 6, below 20%: not a candidate. "co": none (another fund's rule naming
+      "Company" does not count). Two filings of "spr" sum.
+    model: int_text_column_unit
+    given:
+      - input: ref('int_page_column_filing')
+        rows:
+          - {accession: A, table_signature: T, header_signature: spr, cik: "1", report_date: 2025-12-31, n_tables: 1, data_cells: 2, n_number: 0, n_percent: 2, n_date: 0, n_text: 0, n_empty_marker: 0, n_footnote_mark: 0}
+          - {accession: B, table_signature: T, header_signature: spr, cik: "1", report_date: 2026-03-31, n_tables: 2, data_cells: 1, n_number: 0, n_percent: 1, n_date: 0, n_text: 0, n_empty_marker: 0, n_footnote_mark: 0}
+          - {accession: B, table_signature: T, header_signature: interest/ref.rate, cik: "1", report_date: 2026-03-31, n_tables: 2, data_cells: 1, n_number: 0, n_percent: 0, n_date: 0, n_text: 1, n_empty_marker: 0, n_footnote_mark: 0}
+          - {accession: B, table_signature: T, header_signature: t20, cik: "1", report_date: 2026-03-31, n_tables: 2, data_cells: 5, n_number: 4, n_percent: 1, n_date: 0, n_text: 0, n_empty_marker: 0, n_footnote_mark: 0}
+          - {accession: B, table_signature: T, header_signature: t16, cik: "1", report_date: 2026-03-31, n_tables: 2, data_cells: 6, n_number: 5, n_percent: 1, n_date: 0, n_text: 0, n_empty_marker: 0, n_footnote_mark: 0}
+          - {accession: B, table_signature: T, header_signature: co, cik: "1", report_date: 2026-03-31, n_tables: 2, data_cells: 1, n_number: 0, n_percent: 0, n_date: 0, n_text: 1, n_empty_marker: 0, n_footnote_mark: 0}
+      - input: ref('int_page_column')
+        rows:
+          - {accession: B, table_index: 1, header_text: Spread, header_signature: spr}
+          - {accession: B, table_index: 1, header_text: Interest, sub_header_text: Ref. Rate, header_signature: interest/ref.rate}
+          - {accession: B, table_index: 1, header_text: T20, header_signature: t20}
+          - {accession: B, table_index: 1, header_text: T16, header_signature: t16}
+          - {accession: B, table_index: 1, header_text: Company, header_signature: co}
+      - input: ref('int_page_schedule')
+        rows:
+          - {accession: B, table_index: 1, cik: "1", table_signature: T}
+      - input: ref('int_text_cell')
+        format: sql
+        rows: |
+          select acc as accession, ri as row_index, 1 as table_index, 0::hugeint as col_start, '1' as cik,
+                 date '2026-03-31' as report_date, true as is_published, 1::bigint as positions, 'T' as table_signature,
+                 hs as header_signature, 'k' as unit_key, txt as text, 1::bigint as n_cells, txt as shape,
+                 null::varchar as code, rt as rate_text, ff as fact_fields, len(ff)::bigint as fact_count
+          from (values
+            ('B', 1, 'spr', '5.00', false, ['spread']),
+            ('B', 2, 'interest/ref.rate', 'S', false, []::varchar[]),
+            ('B', 3, 't20', '1.0%', true, []::varchar[]), ('B', 4, 't20', '1', false, []::varchar[]),
+            ('B', 5, 't20', '2', false, []::varchar[]), ('B', 6, 't20', '3', false, []::varchar[]),
+            ('B', 7, 't20', '4', false, []::varchar[]),
+            ('B', 8, 't16', '1.0%', true, []::varchar[]), ('B', 9, 't16', '1', false, []::varchar[]),
+            ('B', 10, 't16', '2', false, []::varchar[]), ('B', 11, 't16', '3', false, []::varchar[]),
+            ('B', 12, 't16', '4', false, []::varchar[]), ('B', 13, 't16', '5', false, []::varchar[]),
+            ('B', 14, 'co', 'Acme', false, []::varchar[])
+          ) t(acc, ri, hs, txt, rt, ff)
+      - input: ref('stg_reading_rule')
+        rows:
+          - {rule_id: r1, cik: "1", target: reference_rate, action: read_printed_column, parameter: Ref. Rate}
+          - {rule_id: r2, cik: "2", target: reference_rate, action: read_printed_column, parameter: Company}
+    expect:
+      rows:
+        - {header_signature: spr, header_text: Spread, group_header_text: null, n_filings: 2, n_tables: 3, position_cells: 1, n_tag_spread: 1, has_rate_tags: true, has_rate_text: false, read_rule_ids: null, is_rate_candidate: true}
+        - {header_signature: interest/ref.rate, header_text: Ref. Rate, group_header_text: Interest, n_filings: 1, n_tables: 2, position_cells: 1, n_tag_spread: 0, has_rate_tags: false, has_rate_text: false, read_rule_ids: r1, is_rate_candidate: true}
+        - {header_signature: t20, header_text: T20, group_header_text: null, n_filings: 1, n_tables: 2, position_cells: 5, n_tag_spread: 0, has_rate_tags: false, has_rate_text: true, read_rule_ids: null, is_rate_candidate: true}
+        - {header_signature: t16, header_text: T16, group_header_text: null, n_filings: 1, n_tables: 2, position_cells: 6, n_tag_spread: 0, has_rate_tags: false, has_rate_text: false, read_rule_ids: null, is_rate_candidate: false}
+        - {header_signature: co, header_text: Company, group_header_text: null, n_filings: 1, n_tables: 2, position_cells: 1, n_tag_spread: 0, has_rate_tags: false, has_rate_text: false, read_rule_ids: null, is_rate_candidate: false}
+
+  - name: int_text_check_legend_forms
+    description: >
+      Text slice R phase 1. Three legend forms seen in the filings: 'Secured Overnight Financing Rate ("SOFR" or "S")'
+      (two codes, both rows take abbreviation SOFR), 'subject to 3 months KORIBOR ("K")' (one code; the name is one
+      capitals word, so it is the abbreviation), and, with curly quotes, 'Canadian Overnight Repo Rate Average ("CORRA" or
+      "C")'. 'Federal Funds Rate ("F")': one short code and a name in words, no abbreviation. '("GAAP")' is not a rate's
+      name and is left out. Filing B holds no schedule table: its footnote is not read.
+    model: int_text_check_legend
+    given:
+      - input: ref('int_page_table')
+        rows:
+          - {accession: A, table_index: 1, cik: "1", report_date: 2026-03-31}
+      - input: ref('stg_filed_footnote')
+        rows:
+          - {accession: A, footnote_id: f1, text: 'Loans may be determined by reference to the Secured Overnight Financing Rate ("SOFR" or "S"), in accordance with accounting principles generally accepted in the United States of America ("GAAP").'}
+          - {accession: A, footnote_id: f2, text: 'The interest rate on these loans is subject to 3 months KORIBOR ("K").'}
+          - {accession: A, footnote_id: f3, text: 'Canadian Overnight Repo Rate Average (“CORRA” or “C”), or an alternate base rate (commonly based on the Federal Funds Rate (“F”).'}
+          - {accession: B, footnote_id: f9, text: 'Prime Rate ("P")'}
+    expect:
+      rows:
+        - {accession: A, code: SOFR, name: Secured Overnight Financing Rate, abbreviation: SOFR, code_key: SOFR, abbreviation_key: SOFR, n_footnotes: 1}
+        - {accession: A, code: S, name: Secured Overnight Financing Rate, abbreviation: SOFR, code_key: S, abbreviation_key: SOFR, n_footnotes: 1}
+        - {accession: A, code: K, name: KORIBOR, abbreviation: KORIBOR, code_key: K, abbreviation_key: KORIBOR, n_footnotes: 1}
+        - {accession: A, code: CORRA, name: Canadian Overnight Repo Rate Average, abbreviation: CORRA, code_key: CORRA, abbreviation_key: CORRA, n_footnotes: 1}
+        - {accession: A, code: C, name: Canadian Overnight Repo Rate Average, abbreviation: CORRA, code_key: C, abbreviation_key: CORRA, n_footnotes: 1}
+        - {accession: A, code: F, name: Federal Funds Rate, abbreviation: null, code_key: F, abbreviation_key: null, n_footnotes: 1}

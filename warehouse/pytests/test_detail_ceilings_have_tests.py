@@ -2,7 +2,7 @@
 
 dbt_project.yml vars cmp_amount_detail_max and cmp_rate_detail_max give a ceiling per basis, field and 'cause|detail'.
 The generic tests baseline_cmp_amount_cause / baseline_cmp_rate_cause (tests/generic) leave such a detail out of its
-cause's count and count it only in a test entry of its own in models/intermediate/_intermediate.yml, with the same
+cause's count and count it only in a test entry of its own in models/intermediate/compare/_compare.yml, with the same
 basis, field, cause and detail. A key with no such entry is counted nowhere: its rows could grow without any test
 seeing them. This check fails on such a key. (A test entry with no key fails in dbt itself: the generic test reads its
 ceiling from the var.)
@@ -13,7 +13,7 @@ import yaml
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 PROJECT = WAREHOUSE / "dbt_project.yml"
-MODELS_YML = WAREHOUSE / "models" / "intermediate" / "_intermediate.yml"
+MODELS_YML = WAREHOUSE / "models" / "intermediate" / "compare" / "_compare.yml"
 # ceiling var -> the generic test that counts one of its details
 PAIRS = {"cmp_amount_detail_max": "baseline_cmp_amount_cause", "cmp_rate_detail_max": "baseline_cmp_rate_cause"}
 

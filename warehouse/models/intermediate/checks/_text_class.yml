@@ -1,0 +1,244 @@
+version: 2
+
+models:
+
+  - name: int_text_class_constraint
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice C task C8 (2026-11-29). The constraints K1 to K10 between the class of a position and the numbers on its row (seed
+      class_constraint, macro class_constraint_eval): one row per published position of the class read (int_text_class_read) and
+      constraint. result pass, fail or not_applicable; reason the failing check or the information (what is on the row; label_only where
+      the category came from the label fallback; no_category). FLAGS ONLY: nothing changes a value or blocks a build. Facts on the row:
+      macro name_row_facts, the same definition as constraints N6 and N7. A constraint is as good as the class read: a consistent wrong
+      class passes. Agreement is consistency, not correctness. No page was read by a person.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('class_constraint')
+                field: constraint_id
+      - name: result
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pass', 'fail', 'not_applicable']
+      - name: family
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
+
+  - name: int_text_class_agreement
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice C task C4. Per fund, quarter and field: agree, refined, differ, one_source, no_value, not_compared; share_agree =
+      (agree + refined) / compared, where refined is agreement at the parent level only; share_agree_exact = agree / compared; the label
+      check (agree, refines, differ). Reported, not gated. Agreement is consistency between texts the same filer typed, not correctness.
+
+  - name: int_text_class_freshness
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice C task C5. The freshness listing: where the printed page and the XBRL label drift apart between a fund's consecutive
+      quarters. One row per fund, quarter, kind, field and key text. Kinds: page_class_changed_label_same (same filed label text in q-1
+      and q, the class the page gives differs; field category, lien or instrument_type; page sources only, never the label fallback),
+      label_class_changed_page_same (same printed issuer and instrument text, the class the label gives differs),
+      page_text_changed_label_same (same label text, the printed instrument text differs; field text), label_text_changed_page_same (same
+      printed issuer and instrument text, the label's instrument part differs). Keyed on text, not on a position: the set of values under
+      the key in q-1 is compared with the set in q and a row is written only when they differ and both are non-empty.
+      Fix round 1 (rulings 23 to 25): kinds 2 to 4 compare text on the normalised form of macro text_alnum_key (lower case, a-z and 0-9
+      only; raw text kept for display); kind 1 is evaluated for a field only where the label states the class in both quarters; text
+      rows carry difference_kind, prefix_only (one normalised value ends with the other: the text only gained or lost words at the front)
+      or other. positions_before and positions_after count the positions that gave a value on the compared side.
+      key_is_unique is true where one position sits under the key in both quarters: those rows are the clean evidence; the others can be
+      a position added or removed under the same text. A gap of more than one quarter in a fund's report dates is not compared. A listing
+      only: it changes no value and does not say which side is stale (the filer may have carried the label over, or typed the page
+      fresh). Read side: no path to corrections or production.
+
+  - name: int_class_corrected_heading_rule
+    config:
+      meta:
+        kind: check
+    description: >
+      Text slice C task C4 fix round 1 (ruling 22). Positions published only after corrections (read without headings) that belong to a
+      filing whose headings carry a class_text heading rule stating a category or a lien: the case where their missing headings could
+      matter. A listing; test int_class_corrected_page_heading_rules warns above 0 (measured 0). Corrected side.
+unit_tests:
+  - name: int_text_class_freshness_cases
+    description: >
+      Text slice C task C5. Each kind fires once: k1 the page category changes under the same label (page_class_changed_label_same, unique);
+      f the same with two positions before and one after (not unique, 2 and 1); k2 the label category changes under the same printed
+      pair; k3 the printed instrument text changes under the same label; k4 the label's instrument part changes under the same printed
+      pair. FALSE POSITIVES, no row: a page and label that change together (a real reclassification: the label text changes, so the
+      key is new); a key present only in q; two positions with the same value set in both quarters (swapped); a gap of more than one
+      quarter (fund 2); a class that differs only because the label fallback filled it in q (source label is not a page value).
+      Fix round 1: ruling 24, na the page class changes but the label states no class: no row (a label that states the class, k1 and f,
+      still fires); u the key has two positions before but only one gave a value: unique, 1 and 1. Ruling 23, n the printed instrument
+      differs only in punctuation and spacing (Term Loan - A against Term Loan A): no row; a real wording change (k3, Term Loan against
+      Term Loan B) still fires. Ruling 25, p the text only lost words at the front: prefix_only; m the text changed in the middle and k3,
+      k4: other. g kind 2 false positive: the printed pair and the label class change together: the pair is new, no row.
+    model: int_text_class_freshness
+    given:
+      - input: ref('int_text_class_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, c as cik, rd::date as report_date, true as is_published, 'category' as field,
+                 v as value, s as source
+          from (values
+            ('A0', 'k1_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'k1_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'k2_0', '1', '2025-03-31', null, null), ('A1', 'k2_1', '1', '2025-06-30', null, null),
+            ('A0', 'k3_0', '1', '2025-03-31', null, null), ('A1', 'k3_1', '1', '2025-06-30', null, null),
+            ('A0', 'k4_0', '1', '2025-03-31', null, null), ('A1', 'k4_1', '1', '2025-06-30', null, null),
+            ('A0', 'a_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'a_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A1', 'b_1', '1', '2025-06-30', 'loan', 'cell'),
+            ('A0', 'c_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'c_0b', '1', '2025-03-31', 'preferred_equity', 'cell'),
+            ('A1', 'c_1a', '1', '2025-06-30', 'preferred_equity', 'cell'), ('A1', 'c_1b', '1', '2025-06-30', 'loan', 'cell'),
+            ('B0', 'd_0', '2', '2025-03-31', 'loan', 'cell'), ('B1', 'd_1', '2', '2025-12-31', 'preferred_equity', 'cell'),
+            ('A0', 'e_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'e_1', '1', '2025-06-30', 'preferred_equity', 'label'),
+            ('A0', 'f_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'f_0b', '1', '2025-03-31', 'loan', 'cell'),
+            ('A1', 'f_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'u_0a', '1', '2025-03-31', 'loan', 'cell'), ('A0', 'u_0b', '1', '2025-03-31', null, null),
+            ('A1', 'u_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'na_0', '1', '2025-03-31', 'loan', 'cell'), ('A1', 'na_1', '1', '2025-06-30', 'preferred_equity', 'cell'),
+            ('A0', 'p_0', '1', '2025-03-31', null, null), ('A1', 'p_1', '1', '2025-06-30', null, null),
+            ('A0', 'm_0', '1', '2025-03-31', null, null), ('A1', 'm_1', '1', '2025-06-30', null, null),
+            ('A0', 'n_0', '1', '2025-03-31', null, null), ('A1', 'n_1', '1', '2025-06-30', null, null),
+            ('A0', 'g_0', '1', '2025-03-31', null, null), ('A1', 'g_1', '1', '2025-06-30', null, null)) t(acc, ctx, c, rd, v, s)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, l as label_filed
+          from (values
+            ('A0', 'k1_0', 'L1'), ('A1', 'k1_1', 'L1'), ('A0', 'k3_0', 'L3'), ('A1', 'k3_1', 'L3'),
+            ('A0', 'a_0', 'Old Loan'), ('A1', 'a_1', 'New Equity'), ('A1', 'b_1', 'Lb'),
+            ('A0', 'c_0a', 'Lc'), ('A0', 'c_0b', 'Lc'), ('A1', 'c_1a', 'Lc'), ('A1', 'c_1b', 'Lc'),
+            ('B0', 'd_0', 'Ld'), ('B1', 'd_1', 'Ld'), ('A0', 'e_0', 'Le'), ('A1', 'e_1', 'Le'),
+            ('A0', 'f_0a', 'Lf'), ('A0', 'f_0b', 'Lf'), ('A1', 'f_1', 'Lf'),
+            ('A0', 'u_0a', 'Lu'), ('A0', 'u_0b', 'Lu'), ('A1', 'u_1', 'Lu'), ('A0', 'na_0', 'Lna'), ('A1', 'na_1', 'Lna'),
+            ('A0', 'p_0', 'Lp'), ('A1', 'p_1', 'Lp'), ('A0', 'm_0', 'Lm'), ('A1', 'm_1', 'Lm'), ('A0', 'n_0', 'Ln1'),
+            ('A1', 'n_1', 'Ln1')) t(acc, ctx, l)
+      - input: ref('int_text_name_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, part, src as source, true as is_published, v as value, o as other_value
+          from (values
+            ('A0', 'k2_0', 'issuer', 'page', 'Acme', null), ('A0', 'k2_0', 'instrument_text', 'page', 'Term Loan', null),
+            ('A1', 'k2_1', 'issuer', 'page', 'Acme', null), ('A1', 'k2_1', 'instrument_text', 'page', 'Term Loan', null),
+            ('A0', 'k3_0', 'instrument_text', 'page', 'Term Loan', null), ('A1', 'k3_1', 'instrument_text', 'page', 'Term Loan B', null),
+            ('A0', 'k4_0', 'issuer', 'page', 'Beta', null), ('A0', 'k4_0', 'instrument_text', 'page', 'Note', 'Note A'),
+            ('A1', 'k4_1', 'issuer', 'page', 'Beta', null), ('A1', 'k4_1', 'instrument_text', 'page', 'Note', 'Note B'),
+            ('A0', 'p_0', 'instrument_text', 'page', 'Acme LLC Revolver', null), ('A1', 'p_1', 'instrument_text', 'page', 'Revolver', null),
+            ('A0', 'm_0', 'instrument_text', 'page', 'Senior Secured Term Loan', null),
+            ('A1', 'm_1', 'instrument_text', 'page', 'Senior Term Loan', null),
+            ('A0', 'n_0', 'instrument_text', 'page', 'Term Loan - A', null), ('A1', 'n_1', 'instrument_text', 'page', 'Term Loan A', null),
+            ('A0', 'g_0', 'issuer', 'page', 'G0 Co', null), ('A0', 'g_0', 'instrument_text', 'page', 'Note', null),
+            ('A1', 'g_1', 'issuer', 'page', 'G1 Co', null), ('A1', 'g_1', 'instrument_text', 'page', 'Equity', null)) t(acc, ctx, part, src, v, o)
+      - input: ref('int_text_class_source')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'label' as source, 'category' as field, v as value
+          from (values ('A0', 'k2_0', 'loan'), ('A1', 'k2_1', 'preferred_equity'), ('A0', 'k1_0', 'loan'), ('A1', 'k1_1', 'loan'),
+                       ('A0', 'f_0a', 'loan'), ('A0', 'f_0b', 'loan'), ('A1', 'f_1', 'loan'), ('A0', 'u_0a', 'loan'), ('A1', 'u_1', 'loan'),
+                       ('A0', 'g_0', 'loan'), ('A1', 'g_1', 'preferred_equity')) t(acc, ctx, v)
+    expect:
+      rows:
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: L1, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lf, values_before: loan, values_after: preferred_equity, positions_before: 2, positions_after: 1, key_is_unique: false, difference_kind: null}
+        - {cik: '1', kind: label_class_changed_page_same, field: category, key_text: Acme | Term Loan, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_class_changed_label_same, field: category, key_text: Lu, values_before: loan, values_after: preferred_equity, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: null}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: L3, values_before: Term Loan, values_after: Term Loan B, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: Lp, values_before: Acme LLC Revolver, values_after: Revolver, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: prefix_only}
+        - {cik: '1', kind: page_text_changed_label_same, field: text, key_text: Lm, values_before: Senior Secured Term Loan, values_after: Senior Term Loan, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
+        - {cik: '1', kind: label_text_changed_page_same, field: text, key_text: Beta | Note, values_before: Note A, values_after: Note B, positions_before: 1, positions_after: 1, key_is_unique: true, difference_kind: other}
+
+  - name: int_class_corrected_heading_rule_cases
+    description: >
+      Fix round 1 (ruling 22). A position published only after corrections in a filing whose headings carry a heading rule that states
+      a category (q1, fund 1) is listed. FALSE POSITIVES: one in a filing of a fund whose heading rules state only an issuer kind (q2,
+      fund 2) is not; a position read from a corrected instrument text (q3, read_by corrected_text) is not (its headings are read).
+    model: int_class_corrected_heading_rule
+    given:
+      - input: ref('int_class_corrected_page')
+        format: sql
+        rows: |
+          select a as accession, ctx as context_id, c as cik, date '2025-03-31' as report_date, rb as read_by
+          from (values ('A1', 'q1', '1', 'corrected_page'), ('A2', 'q2', '2', 'corrected_page'), ('A1', 'q3', '1', 'corrected_text')) t(a, ctx, c, rb)
+      - input: ref('int_page_heading')
+        format: sql
+        rows: |
+          select a as accession, n as norm_text
+          from (values ('A1', 'firstliendebt'), ('A1', 'software'), ('A2', 'investmentfunds')) t(a, n)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, c as cik, 'heading' as source, k as text_key, tp as text_printed, cat as category, li as lien,
+                 ik as issuer_kind, null::date as valid_from, null::date as valid_to
+          from (values ('h1', '1', 'firstliendebt', 'First Lien Debt', 'debt_unspecified', 'first_lien', null),
+                       ('h2', '2', 'investmentfunds', 'Investment Funds', null, null, 'fund_vehicle')) t(rid, c, k, tp, cat, li, ik)
+    expect:
+      rows:
+        - {cik: '1', accession: A1, context_id: q1, class_headings_in_filing: First Lien Debt}
+
+  - name: int_text_class_constraint_model_cases
+    description: >
+      Text slice C task C8. The model wiring on three positions and a two-row constraint table (the constraints themselves are tested on
+      invented rows in tests/int_text_class_constraint_cases.sql). p1 a loan with a principal and a stated lien: K1 pass, K4 not_applicable
+      (family from the seed, lien joined from the lien row, the rule key of the cell rule). p2 a preferred position with only a share
+      count: K1 not_applicable, K4 pass. p3 a
+      position with no category: every constraint not_applicable with reason no_category, rule key none. An unpublished position
+      (p4) has no row. FALSE POSITIVE: a tagged principal that is not normalised (p5, status unresolved) is not a fact, so K1 fails for p5.
+    model: int_text_class_constraint
+    given:
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, f as family from (values ('loan', 'debt'), ('preferred_equity', 'equity')) t(v, f)
+      - input: ref('class_constraint')
+        format: sql
+        rows: |
+          select * from (values
+            ('K1', 'debt carries debt terms', 'require', 'debt', null::varchar, null::varchar, 'principal;rate;spread', null::varchar, null::varchar, true, null::varchar, null::varchar, null::varchar),
+            ('K4', 'equity carries no principal', 'forbid', 'equity', null::varchar, null::varchar, 'principal_nonzero', null::varchar, 'principal', false, 'principal', 'zero_principal', null::varchar))
+            t(constraint_id, in_words, kind, applies_family, applies_category, except_category, facts, unless_facts, info_reason, zero_rule, pass_note_facts, pass_note, split_facts)
+      - input: ref('int_text_class_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published, field, value,
+                 source, rid as rule_id, rk as rule_key, null::varchar as label_rule_key
+          from (values
+            ('p1', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p1', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'),
+            ('p2', true, 'category', 'preferred_equity', 'cell', 'r3', 'k3'), ('p2', true, 'lien', null, null, null, null),
+            ('p3', true, 'category', null, null, null, null), ('p3', true, 'lien', null, null, null, null),
+            ('p4', false, 'category', 'loan', 'cell', 'r1', 'k1'),
+            ('p5', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p5', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'))
+            t(ctx, pub, field, value, source, rid, rk)
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, status, v as value
+          from (values ('p1', 'principal_amount', 'normalised', 100.0), ('p1', 'fair_value', 'normalised', 90.0),
+                       ('p2', 'shares', 'normalised', 5.0), ('p2', 'fair_value', 'normalised', 7.0),
+                       ('p5', 'principal_amount', 'unresolved', 100.0), ('p5', 'fair_value', 'normalised', 50.0)) t(ctx, field, status, v)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'x' as context_id, null::double as all_in_rate, null::double as cash_rate, null::double as pik_rate,
+                 null::double as spread, null::double as spread_cash, null::double as pik_spread, null::varchar as reference_rate where false
+    expect:
+      rows:
+        - {context_id: p1, constraint_name: K1, result: pass, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p1, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p2, constraint_name: K1, result: not_applicable, reason: null, category: preferred_equity, family: equity, lien: null, category_rule_key: k3}
+        - {context_id: p2, constraint_name: K4, result: pass, reason: null, category: preferred_equity, family: equity, lien: null, category_rule_key: k3}
+        - {context_id: p3, constraint_name: K1, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
+        - {context_id: p3, constraint_name: K4, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
+        - {context_id: p5, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p5, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}

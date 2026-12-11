@@ -1,0 +1,24 @@
+version: 2
+
+# Text slice L task L8 (2026-11-28): the name corrections as a test set for the name read, then applied downstream of the read.
+# Counts and the lists: docs/baseline_text_label_2026-11-27.md section 8. Agreement with the read is consistency, not correctness.
+models:
+
+  - name: int_name_corrected_listing
+    config:
+      meta:
+        kind: agent
+    description: >
+      Final fix wave: the residue units only the corrected basis can see (label_unparsed_no_page_row), in the columns and key form of
+      int_text_name_worklist; listings, never proposals.
+    columns:
+      - name: unit_key
+        data_tests:
+          - not_null
+          - unique
+      - name: proposable
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [false]
+                quote: false
