@@ -14,8 +14,8 @@
 --   deferred    field_not_held: the add_row metadata fields.
 --   text        (text slice L task L8) the name corrections are decided against the name read, at step text. They were deferred
 --               field_not_held before. Since text slice L task L10 the fixture's fund has page and label rules, so c-4 'Beta LLC' is
---               reproduced by the read (no_op, reproduced_by_read); the agent rule's c-91 issuer 'Gamma Inc' (the read has none) is
---               applied; c-32 issuer 'Pavo Corporation' (the read gives 'Pavo Corp') is applied; c-36 instrument (the label has
+--               reproduced by the read (no_op, reproduced_by_read); the agent rule's c-91 issuer 'Gamma Inc' is reproduced by the
+--               page found after row corrections; c-32 issuer 'Pavo Corporation' (the read gives 'Pavo Corp') is applied; c-36 instrument (the label has
 --               one, the page rule has no instrument column: the read withholds it) is applied, reason instrument_withheld; c-35
 --               instrument (no label instrument either) is applied, reason page_rule_gives_no_instrument.
 --   rejected    also: the c-19 relabel (text slice L task L1: it acts at step label now; c-19 is not a position, so it is
@@ -63,7 +63,7 @@ with expected_outcome as (
         , ('agent_investigate_rules', 'c-91', 'cost', 'no_op', 'equal_to_normalised', null, '100.0')
         , ('agent_investigate_rules', 'c-91', 'bdc_dimensions_raw', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'bdc_investment_identifier', 'deferred', 'field_not_held', null, null)
-        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'applied', null, 'text', 'Gamma Inc')
+        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'no_op', 'reproduced_by_read', null, 'Gamma Inc')
         , ('agent_investigate_rules', 'c-91', 'source', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'source_row_id', 'deferred', 'field_not_held', null, null)
         -- text slice C task C12: two class corrections, decided at step class against the rolled-up class read

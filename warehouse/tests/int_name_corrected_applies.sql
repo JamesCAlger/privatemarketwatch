@@ -1,9 +1,9 @@
 -- Text slice L task L8: how name corrections land in int_name_corrected, never erasing. Ceiling 0 problems.
 --   (1) every applied name correction (step text) names a row of int_name_corrected with status corrected, or withdrawn for a
---       withdrawal, whose value is the correction's text (value_after; null for a withdrawal) and whose value_read is the value
---       the correction saw (value_before: the read's);
---   (2) a correction the read reproduces (no_op reproduced_by_read) changes nothing: where no applied correction sets the same name,
---       the row has status read and the value of the read;
+--       withdrawal, whose value is the correction's text (value_after; null for a withdrawal) and whose value_before is the value
+--       the correction saw;
+--   (2) a name correction is a no-op only if the value the correction requests is already the baseline. Where no applied
+--       correction sets that name, the final value also equals that baseline, including after page placement;
 --   (3) every row has the read's value beside the value (value_read) as the read gives it: a row with status read has value = value_read;
 --   (4) differs_from_page is set exactly on an applied row, true where the page has a value that differs from the corrected one.
 --   (5) final fix wave: status no_page_row as defined (int_name_corrected header); a row with status no_page_row counts as read in (2) to (4).
@@ -23,20 +23,22 @@ where n.field is null
    or n.status not in ('corrected', 'withdrawn')
    or n.status is distinct from case when a.is_withdrawal then 'withdrawn' else 'corrected' end
    or n.value is distinct from a.value_after
-   or n.value_read is distinct from a.value_before
+   or n.value_before is distinct from a.value_before
    -- fix round 1: the row carries the reason class of the applied outcome (it changes no value)
    or n.reason is distinct from case when a.is_withdrawal then 'correction_withdrawn'
                                      when a.reason is null then 'correction_applied'
                                      else 'correction_applied_' || a.reason end
 union all
-select 'reproduced correction changed the published value', r.correction_id, r.accession, r.context_id, r.field_row
+select 'no-op name correction differs from the baseline', r.correction_id, r.accession, r.context_id, r.field_row
 from {{ ref('int_correction_application') }} r
-join {{ ref('int_name_corrected') }} n on n.accession = r.accession and n.context_id = r.context_id and n.field = r.field_row
-where r.step = 'text' and r.outcome = 'no_op' and r.reason = 'reproduced_by_read'
+left join {{ ref('int_name_corrected') }} n on n.accession = r.accession and n.context_id = r.context_id and n.field = r.field_row
+where r.step = 'text' and r.outcome = 'no_op' and r.reason in ('reproduced_by_read', 'already_absent')
   and not exists (
       select 1 from applied a where a.accession = r.accession and a.context_id = r.context_id and a.field = r.field_row)
-  and (n.status not in ('read', 'no_page_row', 'page_row_after_corrections')
-       or (n.status <> 'page_row_after_corrections' and n.value is distinct from n.value_read))
+  and ((n.field is null and r.reason = 'reproduced_by_read')
+       or n.status not in ('read', 'no_page_row', 'page_row_after_corrections')
+       or n.value is distinct from r.value_after
+       or n.value_before is distinct from r.value_before)
 union all
 select 'status read but value is not the read value', null, accession, context_id, field
 from {{ ref('int_name_corrected') }}

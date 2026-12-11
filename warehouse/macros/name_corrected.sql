@@ -39,6 +39,27 @@ case
 end
 {% endmacro %}
 
+{# The page of a newly placed position, read before applying corrections to its names. #}
+{% macro name_after_page() %}
+select n.accession, n.context_id, f.field
+    , nullif({{ name_norm("case f.field when 'issuer' then n.issuer_text else n.instrument_text end", name_mark_pattern()) }}, '') as page_value
+    , n.rule_id as page_rule_id
+    , f.field = 'instrument_text' and r.rule_id is not null and r.instrument_column is null as page_withholds
+    , f.field = 'issuer' and coalesce(n.bracket_moved, false) as page_bracket_moved
+from {{ ref('int_name_corrected_page_cell') }} n
+cross join (values ('issuer'), ('instrument_text')) f(field)
+left join {{ ref('int_page_name_rule') }} r on r.rule_id = n.rule_id
+where n.placement_status = 'one_row'
+{% endmacro %}
+
+{% macro name_value_before(read_value, page_value, page_withholds) %}
+case
+    when {{ page_value }} is not null then {{ page_value }}
+    when {{ page_withholds }} then null
+    else {{ read_value }}
+end
+{% endmacro %}
+
 {% macro name_corrected_read_reason(is_published, has_page_row, value_read, source_read, label_outcome, page_row_found_by, page_value,
     page_withholds) %}
 case

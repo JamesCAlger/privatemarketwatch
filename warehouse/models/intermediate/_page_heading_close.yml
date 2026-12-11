@@ -169,8 +169,8 @@ unit_tests:
       row (fix round 1), never a heading. Row 17
       "Energy" is a heading; "Total Energy" at 19 closes it (int_page_heading_total label_key energy); table 2 starts
       with "Energy" at a page top: its section was closed, so a new heading (page_top_repeat_closed), not a
-      continuation. Row 23 "Media" is a heading; table 3 starts with "Media" at a page top with no total between: the
-      section is still open, a continuation.
+      continuation. Row 23 "Media" is a heading; table 3 starts with "Media" at a page top with no total between.
+      The same-level "Commitments - delayed draw" heading at row 26 displaced it, so the repeat starts a new section.
     model: int_page_heading
     given:
       - input: ref('int_page_table')
@@ -259,4 +259,4 @@ unit_tests:
         - {row_index: 21, text: Energy, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: true}
         - {row_index: 23, text: Media, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: false}
         - {row_index: 26, text: Commitments - delayed draw, heading_with_facts: true, is_continuation: false, page_top_repeat_closed: false}
-        - {row_index: 31, text: Media, heading_with_facts: false, is_continuation: true, page_top_repeat_closed: false}
+        - {row_index: 31, text: Media, heading_with_facts: false, is_continuation: false, page_top_repeat_closed: false}
