@@ -127,13 +127,38 @@ def problems(models: dict[str, dict]) -> list[str]:
         if m["outside_declared"] != m["outside_found"]:
             out.append("%s: config.meta.outside_readers is %s but these programs name it: %s"
                        % (name, m["outside_declared"], m["outside_found"]))
-        for read in m["reads"]:
-            source = models.get(read)
-            if source and source["kind"] in DEAD_END_KINDS and m["kind"] not in DEAD_END_KINDS | {"finding", "finding_detail"} \
-                    and m["layer"] != "ledger":
-                out.append("%s (%s) reads %s, a %s model: published data must not be built from it"
-                           % (name, m["kind"] or m["layer"], read, source["kind"]))
+        if is_published(m):
+            for path in dead_end_paths(models, name):
+                source = models[path[-1]]
+                via = " through %s" % ", ".join(path[:-1]) if len(path) > 1 else ""
+                out.append("%s (%s) reads %s%s, a %s model: published data must not be built from it"
+                           % (name, m["kind"] or m["layer"], path[-1], via, source["kind"]))
     return out
+
+
+def is_published(model: dict) -> bool:
+    """A model published data is built from: a pipeline model, or any model outside the intermediate layer and the
+    ledger. Finding, finding_detail, check, agent, compare and ledger models are diagnostics: they may read a check."""
+    if model["layer"] == "intermediate":
+        return model["kind"] == "pipeline"
+    return model["layer"] != "ledger"
+
+
+def dead_end_paths(models: dict[str, dict], name: str) -> list[list[str]]:
+    """Every check, agent or compare model a published model reaches, directly or through diagnostics only. The walk
+    stops at another published model (it is judged on its own), so one fault is reported once, where it enters."""
+    found, seen, stack = [], set(), [[read] for read in models[name]["reads"]]
+    while stack:
+        path = stack.pop()
+        source = models.get(path[-1])
+        if source is None or path[-1] in seen:
+            continue
+        seen.add(path[-1])
+        if source["kind"] in DEAD_END_KINDS:
+            found.append(path)
+        elif not is_published(source):
+            stack += [path + [read] for read in source["reads"]]
+    return sorted(found)
 
 
 def render(models: dict[str, dict]) -> str:
