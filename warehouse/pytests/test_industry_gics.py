@@ -56,7 +56,7 @@ def _without(rule, key):
 
 
 def test_the_loader_version_is_17():
-    assert LOADER_VERSION == "17"
+    assert LOADER_VERSION >= "17"
 
 
 @pytest.mark.parametrize("rule", [

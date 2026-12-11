@@ -3060,6 +3060,678 @@
       "evidence": "The 2024-09-30 signature with the last column headed as a percentage of partners' capital: one table, one position, 2025-09-30 (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+        "family_key": "02c098b8d49e7eb7ce18e074c676f7ef",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d). The Com",
+        "family_key": "0508b0a12f20861d6c27abc9b47701ae",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "092d6c96710618445374ba6eb4d50aee",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "1ab82c0dde801e769aaf292cdbbb4712",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Loan was on non-accrual status as of June 30, 2024. As of June 30, 2024, $54.2 million of the cost and $35.6 million of fair value of WHCG Purchaser III, Inc. is considered to be on non-accrual status",
+        "family_key": "2c3d168587c9fdb84e37b9d96158ca24",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company\u2019s loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+        "family_key": "2d193147a3688ca45409c61cceedc1b3",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the",
+        "family_key": "2fbee1bdb9a154a1d7731d315bcd8171",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "391f58a1fcecc286a95a196e584d9955",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+        "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidate",
+        "family_key": "3f612db51db8aa2416663a8371de0c84",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "(19)All securities are exempt from registration under the Securities Act, and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate fair value of these securities is $6,432.0",
+        "family_key": "40787d3a87774ea46ab25d405419ff42",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
+        "family_key": "4191fc5e697032d7e488628cb9c44327",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Loan was on non-accrual status as of June 30, 2026.",
+        "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+        "family_key": "58a4ec57f1040062e29ffd593edce7ce",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "5a5d4f53e331d3150af841767be5a59b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+        "family_key": "5e4e0aed200c686a36798a144e88e69d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of December 31, 2025, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and",
+        "family_key": "6073f880639e5ea943cf19eedc770462",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 5),",
+        "family_key": "61372e552549682c3ca3781d9ab2f959",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+        "family_key": "616d246651de1d09d8c71f4fbee62b26",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of June 30, 2026, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and rede",
+        "family_key": "698b7b1807c8482e211b57c4d56786c2",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "6df3723af2064b27c9e215e75d43c17d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures, and may be deemed to be \u201crestricted securities",
+        "family_key": "6f39200f833a2f164532dd918f409f9e",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "72b93ab2c8f6f2157b1508f60a5b9ad1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying assets represent at le",
+        "family_key": "746b5ec7cc9baaaefdf3f8045f929096",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
+        "family_key": "814107038065b1a6364dfcd3766b703a",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "8cb79b969612c32b6c0863b47b30be10",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the",
+        "family_key": "8eaad4765c4eccd697c04eb35b74ef1c",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "9d83db634e6d67ed0f981b852b7ee059",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is an unfunded commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and fair",
+        "family_key": "a2eca42501f57cacf39cbfea84e42cf3",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) All debt investments are income producing unless otherwise indicated. All equity investments are non-income producing unless otherwise noted. Certain portfolio company investments are subject to c",
+        "family_key": "a37419b7850d8168d76f81ee3bee1430",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sched",
+        "family_key": "a9781100cb35ba14af2d6332b603edbe",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "b447b0479cd825b9519e17f5b276d009",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "There are no interest rate floors on these investments.",
+        "family_key": "b8b8e6db14e834ec62c002b6568c2f2c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "bb2ea17f309fe967c4ed6c37c64d69f1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (see Note 2 a",
+        "family_key": "bdd4755e7df531e5007e78fc9d0a4f6c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "be4eb5a0b46d6a187b7d787a814eddec",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "c1c7755405c7460d7701d45ba87a87e2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "caa7be16b881575a5080bc73e7583311",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "d27aaef731538f315d7057670120ce23",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company's loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+        "family_key": "d3c8e1d43e956645be41e481cd03d409",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "dcf978388da3ec95a988e10b60f28173",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "e16ec2055b6c4488498c83fa014f555a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Axsome Therapeutics, Inc. - Commo",
+        "family_key": "eb5aef182a8f7987204d64c9386982af",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "ed180989598624d9039b65ebaf3364fb",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate floor on these investments as of December 31, 2024 was 1.25%",
+        "family_key": "f06f813f8d01f909a295dd0b39dcb5e6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "(19)All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate",
+        "family_key": "fbc05b963ae86f689b8afd40bf73b559",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
       "target": "industry_gics",
       "action": "industry_gics",
       "parameter": {

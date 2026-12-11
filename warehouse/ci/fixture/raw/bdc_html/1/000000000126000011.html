@@ -58,9 +58,18 @@
 <table id="schedule_b">
 <tr><th>Investment</th><th>Type</th><th>Principal</th><th>Fair value</th></tr>
 <tr><td></td><td>Bridge loan</td><td><ix:nonFraction id="f-76" name="us-gaap:InvestmentOwnedBalancePrincipalAmount" contextRef="c-40" unitRef="usd" decimals="0">91</ix:nonFraction></td><td><ix:nonFraction id="f-77" name="us-gaap:InvestmentOwnedAtFairValue" contextRef="c-40" unitRef="usd" decimals="0">90</ix:nonFraction></td></tr>
-<tr><td>Upsilon Corp</td><td>Term loan</td><td><ix:nonFraction id="f-78" name="us-gaap:InvestmentOwnedBalancePrincipalAmount" contextRef="c-41" unitRef="usd" decimals="0">121</ix:nonFraction></td><td><ix:nonFraction id="f-79" name="us-gaap:InvestmentOwnedAtFairValue" contextRef="c-41" unitRef="usd" decimals="0">120</ix:nonFraction></td></tr>
+<tr><td>Upsilon Corp (1)(2)</td><td>Term loan</td><td><ix:nonFraction id="f-78" name="us-gaap:InvestmentOwnedBalancePrincipalAmount" contextRef="c-41" unitRef="usd" decimals="0">121</ix:nonFraction></td><td><ix:nonFraction id="f-79" name="us-gaap:InvestmentOwnedAtFairValue" contextRef="c-41" unitRef="usd" decimals="0">120</ix:nonFraction></td></tr>
 <tr><td></td><td>Revolver</td><td><ix:nonFraction id="f-80" name="us-gaap:InvestmentOwnedBalancePrincipalAmount" contextRef="c-42" unitRef="usd" decimals="0">131</ix:nonFraction></td><td><ix:nonFraction id="f-81" name="us-gaap:InvestmentOwnedAtFairValue" contextRef="c-42" unitRef="usd" decimals="0">130</ix:nonFraction></td></tr>
 </table>
+<!-- text slice F task F7: the footnote list of the two schedules above. (1) is tagged to the row that prints its marker
+     (f-79, c-41: both routes), to the row under the same issuer (f-81, c-42: tag, and the issuer's marker carried) and to a
+     row that prints no marker (f-77, c-40: tag only). (2) is tagged to nothing: the marker is its only route, and the
+     issuer's marker must NOT give c-42 its status, because the fixture's rule says the note is about one position.
+     (3) is printed without a tag. -->
+<div>(1)<ix:footnote id="fn-1" xml:lang="en-US">Loan was on non-accrual status as of March 31, 2026.</ix:footnote></div>
+<div>(2)<ix:footnote id="fn-2" xml:lang="en-US">Position is an unfunded commitment.</ix:footnote></div>
+<div>(3)Reserved.</div>
+<ix:relationship fromRefs="f-79 f-81 f-77" toRefs="fn-1" arcrole="http://www.xbrl.org/2003/arcrole/fact-footnote"/>
 <table id="prior">
 <tr><td>Acme Corp (December 31, 2025)</td><td><ix:nonFraction id="f-17" name="us-gaap:InvestmentOwnedAtFairValue" contextRef="c-9" unitRef="usd" decimals="0">950</ix:nonFraction></td></tr>
 </table>

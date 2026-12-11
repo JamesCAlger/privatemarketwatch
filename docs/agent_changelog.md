@@ -16190,3 +16190,90 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: full build `PASS=2104 WARN=147 ERROR=0 TOTAL=2251`; `warehouse/pytests` 698 passed; rule generators `--check` clean. Ceilings moved to measured counts with reasons in `warehouse/dbt_project.yml`; `cmp_industry` not_yet_explained 114, unchanged.
 - Not run: the CI fixture build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output/` changed).
 - Limits: no accuracy figure exists for the industry read or the sector mapping; no page was read by a person. The GICS seed is incomplete ("Paper & Forest Products" missing). Agreement with production is consistency, not correctness.
+
+## 2026-12-10: warehouse filed parser version 4 (text slice F task F0b), branch `warehouse-slice-f`
+
+- **What changed:** `warehouse/filed_parser` now writes a tenth table, `text_block` (the prose outside tables, one row per
+  paragraph, in document order), and five columns on `footnote` (`footnote_index`, `prev_table_index`, `prefix_text`,
+  `prefix_length`, `in_table`). `PARSER_VERSION` is "4". dbt: `stg_filed_text_block`, two tests, `stg_filed_manifest` reads ten
+  tables. Spec: `warehouse/docs/filed_layer.md` (decision 14).
+- **Why:** the printed number of a footnote was stored nowhere, and printed footnotes with no tag were not stored at all.
+- **Validation:** the nine earlier tables have identical content hashes on all 86 filings; 704 warehouse pytests pass; CI
+  fixture build passes; staging views and 16 tests pass on the version 4 files. No full dbt build was run.
+- **Not done:** the shared `warehouse/data/filed` is still version 3. Version 4 files are in the worktree's
+  `warehouse/data/filed_v4` (git-ignored). This branch's dbt build needs `--vars "{filed_dir: data/filed_v4}"` until the
+  shared folder is re-parsed (`parse.ps1 --reparse`, about 6 minutes), which waits for the owner.
+- Measurements: `warehouse/docs/baseline_text_footnote_f0_2026-12-10.md` sections 4 and 5.
+- **Later the same day, on the owner's go:** the shared `warehouse/data/filed` was re-parsed to version 4 (86 filings, no
+  failure, hashes equal to the verified copy; 58 filed staging tests pass). The `filed_v4` copy is removed and no `--vars`
+  is needed. Any checkout whose parser is still version 3 will report `skipped_version` on `parse.ps1` and a mismatch on
+  `--verify` until it has this change.
+
+## 2026-12-10: warehouse text slice F task F1, the position-to-footnote link (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_printed` (each printed footnote, tagged or not, its printed number and its list),
+  `int_footnote_mark` (markers on published position rows, resolved in the list after the table), `int_position_footnote`
+  (one row per position and footnote: by marker, by tag, grade). No status is read yet. No mart changed.
+- **New tests and vars:** three key tests; `footnote_mark_unresolved_max` (HPS 6) and `footnote_label_missing_max` (Ares 2,
+  Blue Owl 252, Apollo 154, HPS 1) in `warehouse/dbt_project.yml`, set to measured counts.
+- **Validation:** full dbt build PASS 2,131, WARN 147, ERROR 0; 704 warehouse pytests; CI fixture build passes. Reference
+  set of 200 rows read by two Sonnet subagents: 517 marker pairs, no difference. Route agreement 98.3 pct where a marker
+  points at a tagged footnote.
+- **Limits:** the reference set tests the marker read only; about 2,100 one-route pairs are not explained; Ares issuer-level
+  markers and untagged footnotes have no second route. Account: `warehouse/docs/baseline_text_footnote_link_f1_2026-12-10.md`.
+- **F1 closing work, same day:** new models `int_footnote_table_list` and `int_footnote_placement` (where each footnote's
+  number is printed: position rows, headings, total rows, column headers, none; tag reach). `int_position_footnote` gains
+  `difference_cause` (closed list) for links one route found. New var `footnote_route_difference_max` (per fund and cause).
+  Footnote models and their 32 tests pass on a selective build; 704 pytests; CI fixture passes. No full build after this step.
+
+## 2026-12-10: warehouse text slice F task F2, footnote rules (branch `warehouse-slice-f`)
+
+- **Readings loader version 18:** new rule kind `footnote_status` in `reading_rules` (what one wording family of a fund's
+  footnotes says: statuses, whom it is about). 311 draft rules written into the five wrapper copies under `warehouse/wrappers`
+  by `scripts/text/footnote_rules_to_wrappers.py` from `scripts/text/footnote_rules.json`; drafted by
+  `scripts/text/f2_draft_footnote_rules.py` from `warehouse/docs/f2_family_sheet.csv`. Existing rules and their ids unchanged;
+  the other generators' `--check` still pass. Production wrappers under `data/overrides` were not touched.
+- **New:** macro `footnote_family` (frozen) and its case test; seed `footnote_status`; seed `reading_action` row; models
+  `int_footnote_scope`, `int_footnote_rule`, `int_footnote_class`; `int_position_footnote.difference_cause` gains
+  `footnote_of_another_list`; var `footnote_unclassified_max`; `pytests/test_footnote_rules.py`.
+- **Paid calls:** 3,792 to claude-sonnet-5-5, about 4.5 USD, on the owner's go for F2.
+- **Validation:** full dbt build PASS 2,169, WARN 147, ERROR 0; 724 warehouse pytests; CI fixture build passes.
+- **Limits:** no rule has been read by a person; no status is applied to a position; no mart changed. Account:
+  `warehouse/docs/baseline_text_footnote_rules_f2_2026-12-10.md`.
+- **F2 owner rulings, same day:** the owner accepted the agent's grouped recommendation for all 87 sheet rows to read
+  (`warehouse/docs/f2_family_rulings.csv`). 316 `footnote_status` rules now, 87 `owner_ruled`; new seed row
+  `issuer_commitment` in `footnote_status`; `footnote_unclassified_max` is empty (nothing unclassified). Models downstream of
+  the rules rebuilt with 0 errors; 725 pytests; CI fixture passes.
+
+## 2026-12-10: warehouse text slice F tasks F3 to F7, slice F finished (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_position` (published positions read by the footnote models, including the 60 a correction
+  makes published), `int_position_status` (every status a position gets from its footnotes), `int_position_nonaccrual`
+  (nonaccrual, accruing as an inference, unknown), `int_fund_stated_share` and `int_position_status_check` (the statuses
+  against the share the fund states in prose), `cmp_nonaccrual` (against production).
+- **Mart:** `fact_observation` gains `wh_nonaccrual_status`, `wh_nonaccrual_grade`, `wh_nonaccrual_accruing_basis`,
+  `wh_non_qualifying`, `wh_non_qualifying_grade`, beside production's `nonaccrual_status`, never in its place.
+- **Seeds and vars:** seed `stated_share_pattern`; `footnote_status` marks nonaccrual and non_qualifying published; vars
+  `status_check_not_tied_max` (Apollo 2) and `cmp_nonaccrual_max` (24 positions in all), Apollo's two route-difference
+  ceilings re-measured (310, 4,912).
+- **CI fixture:** fund 1's second schedule prints footnote markers and a footnote list; two fixture rules;
+  `tests/ci_fixture_expected_footnotes.sql`.
+- **Results:** 894 non-accrual position rows; the fund's own stated non-accrual share ties in 69 of 73 comparisons (Ares,
+  Apollo, HPS; the other four within 0.1 points); all 812 of production's non-accrual positions are reproduced, plus 24 the
+  filer marked and did not tag.
+- **Validation:** full dbt build PASS 2,209, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- **Limits and open items:** `warehouse/docs/slice_f_owner_review.md` (15 judgment calls, 16 items needing a person). No
+  status was compared with a page read by a person. Account: `warehouse/docs/baseline_text_footnote_status_f3_f7_2026-12-10.md`.
+
+## 2026-12-11: warehouse text slice F, owner rulings after the review reading (branch `warehouse-slice-f`, PR 36)
+
+- **Ruling 1:** a status is given only where the position's row prints the footnote's number; the filer's tag alone gives
+  none. `int_position_status` requires the marker; new model `int_position_status_tag_only` lists what is left out (8
+  non-accrual, 63 non-qualifying, 32 restricted, 137 unfunded position rows); `int_position_nonaccrual.tag_only_nonaccrual`;
+  `cmp_nonaccrual` cause `tag_without_marker` (8 positions production still flags). Stated-share ties unchanged (69 of 73).
+- **Ruling 2:** HPS footnote (17) of 2023-09-30 is no status: 317 `footnote_status` rules, 88 owner-ruled, nothing
+  unclassified.
+- **Read fix (2026-12-10, late):** a footnote's number is also read from the start of its text block; a footnote tagged twice
+  with one wording resolves. Unresolved markers 6 to 1.
+- **Validation:** full dbt build PASS 2,213, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- Records: `warehouse/docs/slice_f_owner_review.md` Parts 3 and 4.

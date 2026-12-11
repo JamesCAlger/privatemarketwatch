@@ -298,6 +298,66 @@ vars:
     '0001812554': 2409
     '0001837532': 44
     '0001838126': 311
+  # Text slice F task F1 (2026-12-10): the footnote link ceilings, keyed by cik, error above (measured with
+  # scripts/text/q_f1_1_link_counts.sql; a fund with no key has ceiling 0).
+  # footnote_mark_unresolved_max (tests/int_footnote_mark_unresolved_fund_ceiling.sql): markers on a published position's row
+  #   that do not resolve to exactly one printed footnote. HPS 1: in filing 0001838126-23-000080 footnote (18) is tagged twice
+  #   and the two tagged texts differ by a final full stop, so they are two wordings (1 marker). Every other marker of the five
+  #   funds resolves to one footnote. (It was 6 until 2026-12-10: the same filing's footnote (17) had its number cut off, the
+  #   tag starting more than 400 characters into the paragraph; the number is now also read from the start of the block.)
+  # footnote_label_missing_max (tests/int_footnote_label_missing_fund_ceiling.sql): tagged footnotes with no printed number
+  #   read. Blue Owl 252 and Apollo 154: notes lettered (a), (b) or starred under other tables (derivatives, distributions),
+  #   not the schedule's; Apollo's include 21 notes under distribution tables with no number of their own. Ares 2: one
+  #   lettered note and one with no number.
+  # footnote_unclassified_max (tests/int_footnote_unclassified_fund_ceiling.sql, task F2e): footnotes that need a rule and
+  #   have none in force. They are the five wording families on which the two drafting runs disagreed or could not tell, and
+  #   which the owner has not ruled (docs/f2_family_sheet.csv): Ares 34 footnotes (its schedule-wide note (1), restricted
+  #   yes/no; a letters-of-credit note, unfunded cannot_tell), Blue Owl 1 (a joint-venture note), Apollo 15 (two wordings of
+  #   'negative fair value is the result of the commitment being valued below par', unfunded yes/cannot_tell).
+  #   Owner rulings of 2026-12-10 (docs/f2_family_rulings.csv) gave all five a rule. HPS 1: footnote (17) of filing
+  #   0001838126-23-000080 ('the Company's non-controlled/affiliated investments were as follows:'), which the read first
+  #   missed (its number was cut off) and found on 2026-12-10 after the drafting run; it waits for the owner's ruling
+  #   (proposed: no status, as the other affiliate notes). Ruled no status by the owner on 2026-12-11: nothing is
+  #   unclassified, no key.
+  footnote_unclassified_max: {}
+  # Text slice F tasks F4 and F5 (2026-12-10).
+  # status_check_not_tied_max (tests/int_position_status_check_not_tied_ceiling.sql): filings whose footnote statuses do not
+  #   tie to the share the fund states, on the fund's own denominator. Apollo, non-accrual share at cost, 2 filings
+  #   (2024-12-31: 0.08 points over the stated figure; 2026-09-30: 0.10 under), where the tolerance is 0.07; the same
+  #   filings tie at fair value. Cause not established. (It was 4 until the positions a correction makes published were
+  #   read too, int_footnote_position: two of the four were those positions.)
+  # cmp_nonaccrual_max (tests/cmp_nonaccrual_not_explained_ceiling.sql): positions on which the warehouse and production
+  #   differ on non-accrual. All are marker_without_tag: the row prints the non-accrual footnote's number and the filer did
+  #   not tag it; production reads tags only. tag_without_marker (owner ruling 2026-12-11): 8 positions production flags
+  #   because the filer tags them to the non-accrual footnote, with no such marker on their row; the warehouse gives no
+  #   status by tag alone (int_position_status_tag_only). The other 804 of production's 812 are reproduced.
+  status_check_not_tied_max:
+    '0001837532': {nonaccrual_share_cost: 2}
+  cmp_nonaccrual_max:
+    '0001287750': {marker_without_tag: 15, tag_without_marker: 2}
+    '0001803498': {marker_without_tag: 1, tag_without_marker: 4}
+    '0001812554': {marker_without_tag: 1}
+    '0001837532': {marker_without_tag: 2}
+    '0001838126': {marker_without_tag: 5, tag_without_marker: 2}
+  footnote_mark_unresolved_max:
+    '0001838126': 1
+  # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other
+  #   did not, for the causes that are a difference inside the filing (keyed by cik, then int_position_footnote.difference_cause).
+  #   marker_without_tag / tag_without_marker: the row prints the number and no tagged value of the position is linked to the
+  #   footnote, or the reverse; both reads checked at the cell and at the tag link. Apollo tag_without_marker 4,883: its
+  #   currency note ('Par amount is denominated in USD unless otherwise noted'), tagged to most positions and marked on the
+  #   foreign ones, in the filings where the tags reach under 90 pct of positions. neighbour_row: the two routes one to three
+  #   rows apart. footnote_tags_reach_no_position: Ares, one commitments footnote in two filings whose tag links no position.
+  footnote_route_difference_max:
+    '0001287750': {marker_without_tag: 261, tag_without_marker: 127, neighbour_row: 21, footnote_tags_reach_no_position: 547}
+    '0001803498': {marker_without_tag: 254, tag_without_marker: 319, neighbour_row: 57}
+    '0001812554': {marker_without_tag: 48, tag_without_marker: 35}
+    '0001837532': {marker_without_tag: 310, tag_without_marker: 4912, neighbour_row: 43}
+    '0001838126': {marker_without_tag: 89, tag_without_marker: 62, neighbour_row: 10}
+  footnote_label_missing_max:
+    '0001287750': 2
+    '0001812554': 252
+    '0001837532': 154
   # Text slice I task I4 (2026-12-07): freshness (int_industry_freshness). A before industry A became the after industry B by a
   # fund rename when, in one pair of consecutive quarters, at least industry_rename_min_issuers issuers AND at least
   # industry_rename_min_share of the issuers that carried A (compared in both quarters) moved from A to B. Below either bar each

@@ -1,0 +1,8 @@
+request_id,owner_answer,basis
+G87750-acbd4757__unfunded,yes,"owner 2026-12-10, accepting the agent's reading: subscription agreements to fund, with a table; as the commitments tables ruled yes in the pilot"
+G12554-0a9f947e__restricted,no,"owner 2026-12-10, accepting the agent's reading: a contractual restriction on sales is not a restricted security under the Securities Act; possibly a status of its own"
+G12554-465411e3__pik,no,"owner 2026-12-10, accepting the agent's reading: an accounting note on how dividend income is reported"
+G37532-041d2c66__unfunded,no,"owner 2026-12-10, accepting the agent's reading: says commitment converted to USD, not that it is unfunded"
+G37532-0633a349__unfunded,yes,"owner 2026-12-10, accepting the agent's reading: unfunded revolver obligations"
+G37532-09eaf496__unfunded,yes,"owner 2026-12-10, accepting the agent's reading: unfunded revolver obligations (same wording family as G37532-0633a349)"
+G12554-edbb063b__restricted,no,"owner 2026-12-10: a contractual lock-up is a different thing from a Securities Act restricted security, across the board. Sonnet and Jev both answered yes in both runs: a shared error among the unanimous answers"

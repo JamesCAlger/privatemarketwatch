@@ -64,7 +64,11 @@ import hashlib
 # required): one fund's printed industry text mapped to a GICS sector and industry group, and to a sub-industry only where
 # the text names one, with how the row was drafted. Overlap refused: two industry_gics rules of one fund and text key in force
 # at once. The parameter is an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
-LOADER_VERSION = "17"
+# 18: text slice F task F2e. A new rule kind `footnote_status` in `reading_rules` (target and action footnote_status,
+# valid_from required): what one wording family of a fund's footnotes says (the statuses it gives, whom it is about), keyed
+# on the family's md5, with how the row was drafted. Overlap refused: two footnote_status rules of one fund and family in
+# force at once. The parameter is an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
+LOADER_VERSION = "18"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

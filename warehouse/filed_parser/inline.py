@@ -1,7 +1,7 @@
 """Parser for the inline XBRL (XHTML) document of a filing.
 
 parse_inline(path, accession=None) returns a dict:
-  document_row, fact_placement, footnote, fact_footnote: lists of tuples (accession first, store.TABLES order)
+  document_row, fact_placement, footnote, fact_footnote, text_block: lists of tuples (accession first, store.TABLES order)
   html_parser: "xml" (strict XML parse) or "html" (fallback, lxml.html)
   stats: (name, value) pairs
 No interpretation: where a fact is printed, the cell texts, the footnotes. Nothing is dropped.
@@ -11,7 +11,11 @@ Definitions (spec: warehouse/docs/filed_layer.md, section 4):
   document_row  every tr whose nearest enclosing table is kept
   cells  one text per direct td/th child of the tr; white space (incl. U+00A0) collapsed; empty cells kept
   a fact nested in another fact is its own placement
+  text block  a p, div or li outside every table, with its text; for one that holds a p, div, li or table, only
+              the text outside those (they are blocks or rows of their own); blocks with no text are not stored (version 4)
+  footnote prefix  the text printed before the footnote in its nearest enclosing p, div, li, td or th (version 4)
 """
+import bisect
 import gc
 import hashlib
 import re
@@ -23,6 +27,9 @@ from lxml import html as lxml_html
 from . import dashed_accession
 
 TEXT_LIMIT = 4000
+PREFIX_LIMIT = 400
+_TEXT_BLOCKS = frozenset(("p", "div", "li"))
+_PREFIX_BLOCKS = frozenset(("p", "div", "li", "td", "th"))
 _STRING = etree.XPath("string()")
 _FACTS = {"nonfraction": "nonFraction", "nonnumeric": "nonNumeric"}
 
@@ -59,6 +66,24 @@ def _span(elem, name):
     m = re.fullmatch(r"\s*\+?([0-9]+)\s*", v)
     n = int(m.group(1)) if m else 0
     return n if n > 0 else 1
+
+
+def _text_before(block, target):
+    """Collapsed text of block that is printed before target starts (target is a descendant of block)."""
+    parts = []
+
+    def walk(el):
+        if el is target:
+            return True
+        parts.append(el.text or "")
+        for c in el:
+            if walk(c):
+                return True
+            parts.append(c.tail or "")
+        return False
+
+    walk(block)
+    return _collapse("".join(parts))
 
 
 def _attr(elem, name):
@@ -116,11 +141,23 @@ def parse_inline(path, accession=None):
 
 def _extract(root, accession, xml_mode, parser_name):
     facts, footnotes, relationships, tables, trs, linkers = [], [], [], [], [], []
-    for elem in root.iter():
+    order = {}  # table, footnote and candidate text block element -> position in document order
+    blocks = []  # p, div, li elements in document order
+    holds_block = set()  # elements with a p, div, li or table below them
+    for n_elem, elem in enumerate(root.iter()):
         k = _kind(elem, xml_mode)
         if k is None:
             continue
         source, local = k
+        if (source == "html" and (local in _TEXT_BLOCKS or local == "table")) or (source == "ix" and local == "footnote"):
+            order[elem] = n_elem
+            if source == "html":
+                if local in _TEXT_BLOCKS:
+                    blocks.append(elem)
+                p = elem.getparent()
+                while p is not None and p not in holds_block:
+                    holds_block.add(p)
+                    p = p.getparent()
         style = _attr(elem, "style")
         if style and "-sec-ix-hidden" in style.lower():
             linkers.append((elem, style))
@@ -247,8 +284,26 @@ def _extract(root, accession, xml_mode, parser_name):
         (accession, i, ti, rin, len(cells), cells, cs, rs, fc)
         for i, (ti, rin, cells, cs, rs, fc) in enumerate(doc_rows)]
 
+    # Kept tables by position in the document, to say which kept table last started before an element
+    kept_orders = [order[t] for t in tables if t in table_index]  # ascending; position in the list = table_index
+
+    def prev_table(elem):
+        i = bisect.bisect_left(kept_orders, order[elem])
+        return i - 1 if i > 0 else None
+
+    def html_ancestor(elem, names):
+        p = elem.getparent()
+        while p is not None:
+            pk = _kind(p, xml_mode)
+            if pk is not None and pk[0] == "html" and pk[1] in names:
+                return p
+            p = p.getparent()
+        return None
+
     # Footnotes
     fn_rows, fn_ids, fn_dup = [], set(), []
+    fn_of_block = {}  # text block element -> footnote ids printed in it (the block holds the footnote, or the reverse)
+    footnotes_in_table = 0
     for j, e in enumerate(footnotes):
         fid = _attr(e, "id")
         if fid is None:
@@ -257,10 +312,51 @@ def _extract(root, accession, xml_mode, parser_name):
             fn_dup.append(fid)
         fn_ids.add(fid)
         full = _text(e)
-        fn_rows.append((accession, fid, full[:TEXT_LIMIT], len(full), hashlib.sha256(full.encode("utf-8")).hexdigest()))
+        in_table = html_ancestor(e, ("table",)) is not None
+        footnotes_in_table += int(in_table)
+        near = html_ancestor(e, _PREFIX_BLOCKS)
+        prefix = _text_before(near, e) if near is not None else ""
+        fn_rows.append((accession, fid, full[:TEXT_LIMIT], len(full), hashlib.sha256(full.encode("utf-8")).hexdigest(),
+                        j, prev_table(e), prefix[-PREFIX_LIMIT:], len(prefix), in_table))
+        inner = [d for d in e.iter() if d is not e and _kind(d, xml_mode) is not None
+                 and _kind(d, xml_mode)[0] == "html" and _kind(d, xml_mode)[1] in _TEXT_BLOCKS]
+        outer = html_ancestor(e, _TEXT_BLOCKS)
+        for b in (inner if inner else [outer] if outer is not None else []):
+            fn_of_block.setdefault(b, []).append(fid)
     if fn_dup:
         uniq = sorted(set(fn_dup))
         raise InlineError(f"{accession}: {len(uniq)} footnote id(s) occur more than once: " + ", ".join(uniq[:5]))
+
+    # Text blocks: the prose outside tables, in document order (the printed footnote lists are here)
+    def own_text(b):
+        # text of b outside the p, div, li and table elements below it
+        parts = []
+
+        def walk(el):
+            parts.append(el.text or "")
+            for c in el:
+                ck = _kind(c, xml_mode)
+                if ck is None or not (ck[0] == "html" and (ck[1] in _TEXT_BLOCKS or ck[1] == "table")):
+                    if ck is not None:
+                        walk(c)
+                parts.append(c.tail or "")
+
+        walk(b)
+        return _collapse("".join(parts))
+
+    block_rows = []
+    blocks_empty = blocks_mixed = 0
+    for b in blocks:
+        if html_ancestor(b, ("table",)) is not None:
+            continue
+        inner = b in holds_block
+        full = own_text(b) if inner else _text(b)
+        if not full:
+            blocks_empty += 0 if inner else 1
+            continue
+        blocks_mixed += int(inner)
+        block_rows.append((accession, len(block_rows), prev_table(b), full[:TEXT_LIMIT], len(full),
+                           hashlib.sha256(full.encode("utf-8")).hexdigest(), fn_of_block.get(b, []), inner))
 
     pairs = []
     arcs_total = 0
@@ -281,12 +377,17 @@ def _extract(root, accession, xml_mode, parser_name):
         ("tables_total", len(tables)),
         ("placements_in_rows", sum(1 for p in placements if p[6] is not None)),
         ("relationships_total", arcs_total),
+        ("text_blocks", len(block_rows)),
+        ("text_blocks_empty_skipped", blocks_empty),
+        ("text_blocks_with_inner_blocks", blocks_mixed),
+        ("footnotes_in_table", footnotes_in_table),
     ]
     return {
         "document_row": row_rows,
         "fact_placement": placements,
         "footnote": fn_rows,
         "fact_footnote": pairs,
+        "text_block": block_rows,
         "html_parser": parser_name,
         "stats": stats,
     }

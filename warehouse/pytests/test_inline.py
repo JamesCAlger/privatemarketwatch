@@ -229,3 +229,79 @@ def test_hidden_link_id_must_match_exactly_and_outside_tables_gives_null(tmp_pat
     pl = {r["fact_id"]: r for r in dicts(inline.parse_inline(p, accession=ACC), "fact_placement")}
     assert (pl["h10"]["shown_row_index"], pl["h10"]["shown_cell_index"]) == (0, 0)  # the td itself is the cell
     assert (pl["h1"]["shown_row_index"], pl["h1"]["shown_cell_index"]) == (None, None)
+
+
+# Parser version 4 (text slice F task F0b): the printed footnote list.
+_V4 = (
+    '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"><body>'
+    '<div>Intro  prose</div>'
+    '<table><tr><td>Name (1)(2)</td><td><ix:nonFraction id="a1" name="x:V" contextRef="c1">5</ix:nonFraction></td></tr></table>'
+    '<div>(1)<ix:footnote id="f1">Same block label.</ix:footnote></div>'
+    '<div>(2)Reserved.</div>'
+    '<div><div>(3)</div><div><ix:footnote id="f3">Label in the block before.</ix:footnote></div></div>'
+    '<div>   </div>'
+    '<div>Own text <p>inner block</p></div>'
+    '<table><tr><td><div>cell prose</div></td></tr></table>'
+    '<table><tr><td>(4)</td><td><ix:footnote id="f4">In a table without facts.</ix:footnote></td></tr></table>'
+    '<table><tr><td><ix:nonFraction id="a2" name="x:V" contextRef="c1">6</ix:nonFraction></td></tr></table>'
+    '<p><span>(5) </span><ix:footnote id="f5"><div>Block inside</div><div>the footnote.</div></ix:footnote></p>'
+    '<ix:footnote id="f6">No block around it.</ix:footnote>'
+    '</body></html>')
+
+
+@pytest.fixture(scope="module")
+def v4(tmp_path_factory):
+    p = tmp_path_factory.mktemp("v4") / "v4.html"
+    p.write_text(_V4, encoding="utf-8")
+    return inline.parse_inline(p, accession=ACC)
+
+
+def test_footnote_prefix_is_the_text_before_it_in_its_block(v4):
+    fn = {r["footnote_id"]: r for r in dicts(v4, "footnote")}
+    assert (fn["f1"]["prefix_text"], fn["f1"]["prefix_length"]) == ("(1)", 3)
+    assert fn["f3"]["prefix_text"] == ""  # the label is in the block before: found through text_block
+    assert fn["f4"]["prefix_text"] == ""  # the label is in the cell before, in a table that is not kept
+    assert fn["f5"]["prefix_text"] == "(5)"
+    assert fn["f6"]["prefix_text"] == ""  # body is not a block
+    assert fn["f1"]["text"] == "Same block label."  # the footnote text itself is unchanged
+
+
+def test_footnote_order_table_before_it_and_in_table(v4):
+    fn = {r["footnote_id"]: r for r in dicts(v4, "footnote")}
+    assert [fn[k]["footnote_index"] for k in ("f1", "f3", "f4", "f5", "f6")] == [0, 1, 2, 3, 4]
+    assert [fn[k]["prev_table_index"] for k in ("f1", "f3", "f4", "f5")] == [0, 0, 0, 1]  # kept tables only
+    assert [fn[k]["in_table"] for k in ("f1", "f4")] == [False, True]
+    assert dict(v4["stats"])["footnotes_in_table"] == 1
+
+
+def test_text_blocks_are_leaf_blocks_outside_tables_in_document_order(v4):
+    tb = dicts(v4, "text_block")
+    assert [r["block_index"] for r in tb] == list(range(len(tb)))
+    assert [r["text"] for r in tb] == [
+        "Intro prose", "(1)Same block label.", "(2)Reserved.", "(3)", "Label in the block before.", "Own text",
+        "inner block", "(5)", "Block inside", "the footnote."]
+    assert [r["has_inner_blocks"] for r in tb] == [False] * 5 + [True, False, True, False, False]
+    assert tb[0]["prev_table_index"] is None and tb[1]["prev_table_index"] == 0 and tb[-1]["prev_table_index"] == 1
+    assert tb[1]["text_sha256"] == hashlib.sha256(b"(1)Same block label.").hexdigest() and tb[1]["text_length"] == 20
+
+
+def test_text_block_names_the_footnotes_printed_in_it(v4):
+    tb = {r["text"]: r["footnote_ids"] for r in dicts(v4, "text_block")}
+    assert tb["(1)Same block label."] == ["f1"]
+    assert tb["(2)Reserved."] == [] and tb["(3)"] == []  # an untagged footnote and a label are kept as plain blocks
+    assert tb["Label in the block before."] == ["f3"]
+    assert tb["Block inside"] == ["f5"] and tb["the footnote."] == ["f5"]
+
+
+def test_text_block_skips_are_counted(v4):
+    stats = dict(v4["stats"])
+    assert stats["text_blocks"] == 10
+    assert stats["text_blocks_empty_skipped"] == 1  # the white-space div; a wrapper with no text of its own is not counted
+    # 'Own text <p>inner block</p>' and '(5)' beside the footnote's inner blocks: the text outside the inner blocks is kept
+    assert stats["text_blocks_with_inner_blocks"] == 2
+    assert not any("cell prose" in r["text"] or "In a table" in r["text"] for r in dicts(v4, "text_block"))
+
+
+def test_version_4_leaves_rows_and_placements_as_before(v4):
+    assert [r["cells"] for r in dicts(v4, "document_row")] == [["Name (1)(2)", "5"], ["6"]]
+    assert [(r["fact_id"], r["row_index"]) for r in dicts(v4, "fact_placement")] == [("a1", 0), ("a2", 1)]
