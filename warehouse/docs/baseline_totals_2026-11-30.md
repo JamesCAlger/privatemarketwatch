@@ -2408,3 +2408,106 @@ Test line: `warehouse/pytests` 568 passed (from 566: a parser test for duplicate
 
 What this cannot show: a held proposal is not shown wrong, only unconfirmed. The parser check covers the 7 replies whose raw
 text was kept, not the 211 saved as parsed objects.
+
+## Read-layer defects (2026-12-01, branch `warehouse-read-defects`)
+
+Four defects of the read layer found by the totals slice. Measured against copies of the database taken before each change
+(scratch `2026-12-01_read_defects`, queries q1 to q32). No page was read by a person in this round; the page reads cited are
+those of the totals slice.
+
+**1a. A table of totals after the last position (global rule).** `int_page_trailing_table`: a printed table with no position
+row, directly after a position table (table_index + 1), with at least one visible non-nil fair-value fact and every
+fair-value context of role aggregate, is a schedule table (`int_page_table.table_kind` trailing_totals, no header, read as a
+continuation). Measured on 77 filings: exactly one table qualifies, Ares 2023-09-30 (0001287750-23-000045) table 58, which
+prints the last issuer subtotal (row 1700), the last industry subtotal (1702) and "Total Investments" (1704). Kept out: the
+tables of aggregate rows 2 or more tables after a schedule (Ares 2023-03-31 table 56, 2023-06-30 table 61, 2023-09-30
+table 61, 2024-03-31 table 63; Apollo from 2025-03-31) and the comparative and affiliate tables directly after a schedule
+(mixed roles). Effect: 3 blocks added, all tie; the fund total ties at 21,928.5M; no other block changed (block-by-block
+diff, q15). Row 1700 closes no heading, like Ares's other 5,795 issuer subtotals (`int_page_heading_close_unmatched`
+8,693 -> 8,694). Fund agreement: Ares printed_total_differs_from_filed 1 -> 0.
+
+**1b. Apollo subtotals tagged on an identifier (dated fund rule, owner approval 2026-12-01).** From 2023-03-31 to 2025-03-31
+Apollo tags industry subtotals, issuer subtotals and fund totals on an investment identifier member whose text is the
+industry, the industry and issuer, or "Investments..."; rule 6 missed 156 (88 with no label children, 68 whose label
+children do not sum), so they were unresolved and opened no block. New action `aggregate_without_term_fact`
+(`int_role_fund_aggregate`, role_rule 11 in `int_source_row`, recognised_by fund_rule and level total or subtotal in
+`int_aggregate`): a row held for want of a term fact, not released by a position rule, whose first label segment the rule's
+pattern (a position's words: interest rate, maturity date, investment type) does not match, is an aggregate; the parameter
+names the fund totals. Measured before: in the window every unresolved Apollo context prints as a total row (156) or nowhere
+in the schedule (5); the 5 and 1 outside the window are loans whose identifier spells their terms, so the pattern keeps them
+out. Result: 155 aggregates (one total row, 2023-09-30 row 559 "Total Independent Power & Renewable Electricity
+Producers", is printed on a Genesys loan's context and stays unresolved: a filer tagging error). Blocks: 155 new, ties 60
+(52 subtotals, 8 fund totals), not_tied 11 (9 fund totals: 1 unit on 2023-06-30, 2024-03-31, 2024-09-30, 2025-03-31, 6 units
+on 2023-09-30; 2 subtotals: Software 2023-06-30 1 unit, Insurance 2023-09-30 6 units, the 6 of that date's totals),
+no_membership 84 (the unlabelled issuer subtotals, a second Apollo layout finding; no layout rule covers those dates). The
+fund total is now checked on all 9 dates: exact on 4 (2023-03-31, 2023-12-31, 2024-06-30, 2024-12-31, before and after cash
+equivalents). Fund agreement: Apollo unresolved_total_row 9 -> 0, disagree 0 -> 5; on each of the 5 the block's difference
+equals fact_fund_period's difference_to_filed_on_basis to the dollar (1,000 or 6,000): the two checks differ in tolerance only.
+Heading close: 17 fund totals, 54 labelled industry subtotals match their heading, 84 unlabelled close none (8,694 -> 8,778).
+
+**1c. BCRED c-6276 (dated scope rule, owner approval 2026-12-01).** New scope action `set_scope_by_label` (whole label,
+optional `accession` selector; every scope rule now honours `sel_accession`). BCRED wrapper: the label "Fidelity Investments
+Money Market Treasury Portfolio - Class I, 1" in 0001803498-25-000081 only, scope Verdelite JV LP. Result: c-6276 (3,288,000)
+is the JV's, not published; the 40 Verdelite totals move from context_not_aggregate (finding) back to
+entity_schedule_total (1,601 -> 1,641; 48 -> 8). Production has no row for c-6276 on either basis (`cmp_row_set` new_only):
+cmp published convention 31 -> 30, unpublished convention 30 -> 31; `cmp_class` BCRED not_in_production 32 -> 31 in all six
+class fields. No block changed.
+
+**1d. Blue Owl 462 published rows in no block: cause found, not fixed.** All on two dates: 2024-12-31 (220) and 2025-03-31
+(242); every other date is covered. They are the rows of the unfunded commitments table ("delayed draw debt commitments",
+Funded / Unfunded / Fair Value), read as published positions on those two dates only (fair value about -9.7M at
+2024-12-31). The interest-rate swaps table is printed between the schedule and that table, so the schedule splits
+(`int_page_schedule` gap) and the commitments sit in no block. The filed "Total Investments", printed before the swaps,
+includes them: the schedule-1 block is 9,837,000 (2024-12-31) and 12,008,000 (2025-03-31) above the filed total, about
+89,000 of the first not explained. Open for the owner: are commitment rows positions at all (on 13 other dates none is
+published), and if so how they join the fund-total block. Not checked: how production treats them.
+
+**1e.** HANDOFF owner items 2 and 3 corrected and resolved.
+
+Ceilings changed (dbt_project.yml, each with its reason): int_page_heading_close_unmatched 8,693 -> 8,778;
+int_page_total_row_entity_schedule_total 1,601 -> 1,641; context_not_aggregate 48 -> 8; context_unresolved 157 -> 2;
+int_source_row_unresolved 470 -> 315; cmp_published_convention 31 -> 30; cmp_unpublished_convention 30 -> 31; cmp_class
+BCRED not_in_production 32 -> 31 (six fields); block_no_membership_max Apollo 869 -> 953; block_not_tied_max Apollo 15 -> 26;
+block_layout_findings_max Apollo 1 -> 2; block_fund_agreement_max Ares {disagree 1}, Apollo {disagree 5}.
+
+Counts after: blocks 12,727 (ties 10,935, not tied 80, line item 50, no membership 1,662).
+
+Test lines: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034` (from 1876/146/0/2022); `warehouse/pytests` 568 passed; CI
+fixture `PASS=1408 WARN=6 ERROR=0 TOTAL=1414`, step 7 `PASS=142`, step 8 `PASS=112`, ids identical (2, 2, 2, 4, 3).
+
+What this cannot show: a tie is consistency, not correctness. The Apollo rule rests on Apollo's wording in a closed window;
+it was measured on every filing in it. The trailing-table rule is measured on today's 77 filings only.
+
+## Row coverage (2026-12-01, branch `warehouse-row-coverage`, off `dev` before the read-layer defects branch)
+
+New: `int_row_coverage` (one row per published position after corrections: below_total, total_only or no_block, by the
+determined blocks that hold it) and `int_row_coverage_finding` (one finding `rows_not_in_block` per fund and report date
+with a published position in no determined block; in the ledger). `fact_fund_period` gains four columns:
+`coverage_share_in_tied_block`, `coverage_share_total_only`, `coverage_share_no_block` (shares of absolute fair value) and
+`coverage_rows_no_block`. Total-only rows are a number, not a finding (ruling: a filing that prints only a fund total is
+its form, not a defect).
+
+### Findings (`scripts/totals/q_rc_1_findings.sql`, on dev)
+
+| Fund | Findings (dates) | Rows | Fair value | Cause |
+|---|---|---|---|---|
+| Apollo | 15 | 904 | $25.9bn | 2023-03-31 to 2025-03-31 subtotals with no term fact (cleared by the read-layer defects branch's dated rule, which leaves 10 rows on 6 dates); one or two rows a date after |
+| Blue Owl | 2 | 462 | -$21.8m | unfunded commitments printed after the swaps table, 2024-12-31 and 2025-03-31; production publishes them; the filed total includes them |
+| Ares | 2 | 7 | $47.2m | 2023-03-31: one position of 1 unit printed below the total; 2023-09-30: six rows (cleared by the read-layer defects branch) |
+| BCRED | 1 | 1 | $3.3m | 2025-09-30 money-market row of a JV schedule (cleared by the read-layer defects branch's scope rule) |
+| HPS | 0 | 0 | | |
+
+Total-only rows: Ares 15 ($543.8m, one date), HPS 2 ($287.3m, two dates). Ceiling `row_coverage_findings_max` is set to
+these counts; lower it when the read-layer defects branch is merged and this one rebased.
+
+### Tests
+
+`int_row_coverage_grades` and `int_row_coverage_finding_cases` (unit tests, with false positives: an unpublished row, a
+no_membership block, a fund with total-only rows); `int_row_coverage_matches_corrected` (error: each published position
+once); `baseline_int_row_coverage_finding` (warn above the ceiling). CI fixture: three findings (fund 1's rows printed
+after its total; funds 2 and 3 print no total), pinned in `ci_fixture_expected_ledger` and compared across two builds.
+
+### What this cannot show
+
+A row in a tied block is consistency, not correctness. A row in a block that does not tie is covered here; the block is
+its own finding. Coverage is judged on the printed basis of the blocks: a published row in a JV schedule's block counts.

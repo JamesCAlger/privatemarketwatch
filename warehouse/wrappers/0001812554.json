@@ -1527,6 +1527,1932 @@
       "evidence": "As above with Par and Units as two columns (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). From 2026-03-31 to the latest quarter. Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
     },
     {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See “Note 8 — Commitments and Contingencies.”",
+        "family_key": "0004024f4883171913eada878715f7aa",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to SONIA, which as of September 30, 2026 was 3.73%.",
+        "family_key": "0201bb827138f7e2a375107895a77f4b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the Investment Company Act of 1940, as amended (the “1940 Act”), the Company is deemed to “control” a portfolio company if the Company owns more than 25% of the portfolio company’s votin",
+        "family_key": "043f2551621f2dc0ed72f4d886bf7922",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment is non-income producing.",
+        "family_key": "050c23b77e7bef4e799d680fcc99bee2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(4)Unless otherwise indicated, loan contains a variable rate structure, which may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference",
+        "family_key": "055a15db2b66d34d2e30949fabf8d103",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, the Company’s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility and SPV Asset Facilities. See Note 6 \"Deb",
+        "family_key": "05fa2d52926bb476d944cba9bb5f617b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "owner_ruled",
+        "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
+        "family_key": "0631a44175c25ef23b15a50302bfd937",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of September 30, 2026 was 4.27%.",
+        "family_key": "157ad23bba9fa581e6e0187929bd2674",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 month LIBOR, which as of June 30, 2023 was 5.76%",
+        "family_key": "1da34abd8a1cbf06ad380216881859e2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, the Company’s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility, SPV Asset Facilities and CLOs. See “Note",
+        "family_key": "1dc345224b4b591987279fe5978ef1db",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "The interest rate on these investments is subject to 3 month BBSY, which as of September 30, 2026 was 4.77%.",
+        "family_key": "2218ccb20f8573a737bc10264c6bcbf8",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "2447fa4fc120d614db4b58a93d424072",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment does not contain a variable rate structure.",
+        "family_key": "2b46991a5eacfa3c262bc10d96e780d1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to 6 month EURIBOR, which as of December 31, 2024 was 2.57%",
+        "family_key": "2ef1ce1a92e05d5ab9a6bed912bdb070",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(2)Includes equity investments in Amergin AssetCo and Fifth Season.",
+        "family_key": "31a012c5d1dcd55b5413484c95cfef45",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "32fc8ea8d28f16f382389f37d9582cee",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "This portfolio company was not a co-investment made with the Company’s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commi",
+        "family_key": "37d9ffd95da55c573562c3914c01918d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "3a028f5f8b3432df91e778e94bf94bde",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, the Company’s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility, SPV Asset Facilities and CLOs. See Note",
+        "family_key": "3d94d5bfb112ca0d0edc45afb772e334",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment contains a fixed-rate structure.",
+        "family_key": "4083dc713aae45bb5dbddb36304513ff",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to 3 month CORRA, which as of September 30, 2026 was 2.54%.",
+        "family_key": "4550d24b54f26545f5e55e9cc97f8ade",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The date disclosed represents the commitment period of the unfunded term loan. Upon expiration of the commitment period, the funded portion of the term loan may be subject to a longer maturity date.",
+        "family_key": "4959d6baf5a209824d9c7818b772f62c",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment is not pledged as collateral under the Revolving Credit Facility, SPV Asset Facilities and CLOs.",
+        "family_key": "4a6e4845f6b058dc70e1cb33fe0b4733",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "4b224ba5386cc394d0ff8c9924305917",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to Prime, which as of September 30, 2023 was 8.50%.",
+        "family_key": "50ea2bf656a75ca5f4d05321b1700a32",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the Investment Company Act of 1940, as amended (the “1940 Act”), the Company is deemed to “control” a portfolio company if the Company owns more than 25% of the portfolio company’s votin",
+        "family_key": "5d96cc4063f7e9a5a9607e060c91c84e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "BOCSO was formed to hold alternative credit assets, including asset-based finance (“ABF”). ABF is a subsector of private credit focused on generating income from pools of financial, physical or other",
+        "family_key": "5f2b5a34151cce171e77bd4d813fc65a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Level 2 Investment.",
+        "family_key": "624392c259438a71c9fe6414daefe97d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2023 was 5.19%.",
+        "family_key": "6644feaac147cc30e365863f33eb471b",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, OCIC SLF’s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF’s Debt Facilities.",
+        "family_key": "66b0cf14822f20e22efa48c6d68d6079",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be an “affiliated person” of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company’s voting securities",
+        "family_key": "66c5124abadc2bf6050b11b9fe754b8c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be both an “Affiliated Person” and has “Control” of this portfolio company as the Company owns more than 25% of the portfolio company’s outstanding",
+        "family_key": "66d809f12162467459b971bc580c6495",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the Investment Company Act of 1940, as amended (the “1940 Act”), the Company is deemed to “control” a portfolio company if the Company owns more than 25% of the portfolio company's votin",
+        "family_key": "6b5f40bc422202944fcf96b6d82de72a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment measured at net asset value (\"NAV\").",
+        "family_key": "708d11f1672318c871a0139f90aa0b69",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales. Refer to footnote 30 for additional information on our restricted securities.",
+        "family_key": "70d16a0e0146f8c560cca23a31f22962",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of September 30, 2023 was 5.47%.",
+        "family_key": "74891ba7f89107211c18b4d35af23908",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all investments are considered Level 3 investments.",
+        "family_key": "75ad0841b3e2c20910a6cba9d4bdfb98",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "787fa9e7793e40a666877c27019c79da",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+        "family_key": "7c726faa85da97fad36248443303d05f",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Represents a co-investment made with the Company’s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commission. See “Note 3 —",
+        "family_key": "7c885adbf018c9e963c78934703bbcb9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+        "family_key": "7cc84dfffce403643fa3c2f8ad57a10b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, which may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference",
+        "family_key": "7f5e27129a1ff030d6983f598c9841b7",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of June 30, 2026 was 3.85%",
+        "family_key": "82123f1bfe770996531d7805ce993421",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (“BOCSO”), was formed to hold alternative credit assets, including asset-based finance (“ABF”). ABF is",
+        "family_key": "821c8aaf8a00fa1c95e028cbf01baee4",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "Reserved.",
+        "family_key": "829f54632d913ea578b64fc3446d7c14",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month CDOR, which as of September 30, 2023 was 5.51%.",
+        "family_key": "892f68ba013cbd6b89691927bff231ba",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "We invest in this portfolio company through underlying blocker entities Hercules Blocker 1 LLC, Hercules Blocker 2 LLC, Hercules Blocker 3 LLC, Hercules Blocker 4 LLC, and Hercules Blocker 5 LLC.",
+        "family_key": "8c6404654bf5c2a1ccebf71c5fbeaa3b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be an “affiliated person” of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company’s voting securities",
+        "family_key": "8d08773f3d2fbbf6d663f33685c645cc",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Investment was on non-accrual status as of September 30, 2026.",
+        "family_key": "90eec17439bd7f9e63e1352ba9a69e83",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment is not pledged as collateral under the Company’s Amended and Restated Senior Secured Revolving Credit Agreement (the “Revolving Credit Facility”, credit facilities to which certain of our s",
+        "family_key": "9235e060a74b6500ffb71cdd7d3b31c9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "This portfolio company was not a co-investment made with the Company's affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commi",
+        "family_key": "94ed384fbf247f25f3cf8ca06c70eac3",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "BOCSO was formed to invest in alternative credit assets, including asset-based finance (“ABF”). ABF is a subsector of private credit focused on generating income from pools of financial, physical or o",
+        "family_key": "958429126ee3940ace55b78383304bce",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month LIBOR, which as of September 30, 2023 was 5.66%.",
+        "family_key": "9a01f25738af7de77f6625e2823005ed",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See Note 7 “Commitments and Contingencies”.",
+        "family_key": "9d70384e9cd8b629e1b93b157eed460f",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The negative cost is the result of the capitalized discount being greater than the principal amount outstanding on the loan. The negative fair value is the result of the capitalized discount on the lo",
+        "family_key": "9e281750c1b723206bd42058a338433d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these investments is subject to 3 month EURIBOR, which as of September 30, 2026 was 2.62%.",
+        "family_key": "a13ea4b9fce5c07818e451cce2416f42",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+        "family_key": "a167f1832e5a1cc229ee0b025518ed1d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be an “affiliated person” of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company’s voting securities",
+        "family_key": "af57af56bbd04ba63dc8b3598f534e6a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investments were valued using unobservable inputs and are considered Level 3 investments.",
+        "family_key": "b2a8dabeba91dd12824598c88007e80e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "owner_ruled",
+        "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
+        "family_key": "b75817161cda24859f2de0513d6ab9cd",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, the Company’s portfolio companies are pledged as collateral supporting the amounts outstanding under the Company’s Amended and Restated Senior Secured Revolving Credit Agre",
+        "family_key": "ba5ed72ac3404a1328356e6ff957fa82",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is an unfunded loan or equity commitment. See Note 7 “Commitments and Contingencies”.",
+        "family_key": "bd1de37f3b625eb848d88dbf32e584a8",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment is not pledged as collateral under the Revolving Credit Facility and the SPV Asset Facilities.",
+        "family_key": "bdfbc2cf1b0d1885f69da991aedf095e",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "owner_ruled",
+        "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (“BOCSO 2025”) and Blue Owl Cross-Strategy Opportunities 2026-1 LLC (“BOCSO 2026” and, together with BO",
+        "family_key": "bf33ac2bc77a8a73283a5576be9999ac",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Investment measured at net asset value (“NAV”).",
+        "family_key": "c2efc0dac58771758efd7ac483ad6ca1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 3 month EURIBOR, which as of September 30, 2023 was 3.95%.",
+        "family_key": "c331120ce75ea42eeb7bc6b3bfdf3045",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(2)Unless otherwise indicated, OCIC SLF’s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF's SPV Asset Facilities.",
+        "family_key": "c3913088a98b6abf73053838ded9aca6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (“BOCSO”), was formed to hold alternative credit assets, including asset-based finance (“ABF”). ABF is",
+        "family_key": "c3dd03f7630ffb0e22a1cf709994d417",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "The interest rate on these investments is subject to 3 month CDOR, which as of March 31, 2024 was 5.30%.",
+        "family_key": "c7c7c28f67f5883495b283c67c1ecd95",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Includes equity investment in LSI Financing.",
+        "family_key": "c7db5dabf9b72109e7ac6844a1b7eeda",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be an “affiliated person” of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company’s voting securities",
+        "family_key": "c91fc6b67b2fd1893e9624fb6e871f25",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "As defined in the Investment Company Act of 1940, as amended (the “1940 Act”), the Company is deemed to “control” a portfolio company if the Company owns more than 25% of the portfolio company’s votin",
+        "family_key": "cb5822b691c8e8db7438115603d38235",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Represents a co-investment made with the Company’s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commission. See Note 3 “A",
+        "family_key": "d03b28a04a16af780afc39facb2d68c9",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, OCIC SLF’s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF’s SPV Asset Facilities.",
+        "family_key": "d19adf2a20b8a2622bdb1a41f992150a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, and may be deemed to be “restricted security” under the Securities Act. As of September 30, 2026, the aggreg",
+        "family_key": "d249b1ee9aea7d72ac7187dab28739fc",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "The interest rate on these investments is subject to Prime, which as of June 30, 2026 was 6.75%.",
+        "family_key": "d6601c9ef57ee2ee7a8a4300248b7994",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be both an “Affiliated Person” and has “Control” of this portfolio company as the Company owns more than 25% of the portfolio company’s outstanding",
+        "family_key": "d6e04deac9cdef0cae9977565569968d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+        "family_key": "d8227bd43e2996c8e4cda055f5f63573",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See “Note 8 — Commitments and Contingencies”.",
+        "family_key": "d844a22b848164685f8cfcbf305487dd",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2023 was 5.39%",
+        "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The Company may be entitled to receive additional interest as a result of an arrangement with other lenders in the syndication. In exchange for the higher interest rate, the “last-out” portion is at a",
+        "family_key": "dda25e57be74467d0bb59575fd6c95a4",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, represents a co-investment made with the Company’s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchan",
+        "family_key": "e261ec1b19bf59d700c4ad35ce24bb78",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "on-income producing investment, which does not have a stated rate of interest or a stated dividend return.",
+        "family_key": "e6c5001b7997f9d3880d8ed3392964f0",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+        "family_key": "ea1b9a63dcf922896216d0913d57566b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be an \"affiliated person\" of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company's voting securities",
+        "family_key": "eb78a115609f1ceed08ba627e6d192a8",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+        "family_key": "efa19a0f511f68e56f066bd0a45e5ee2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales.",
+        "family_key": "f1b36afddaae3e00806ad13ef843a285",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "Unless otherwise indicated, represents a co-investment made with the Company’s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchan",
+        "family_key": "f43a12273c28195257f690ea03a6d249",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2023-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "issuer",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "As defined in the 1940 Act, the Company is deemed to be both an “Affiliated Person” and has “Control” of this portfolio company as the Company owns more than 25% of the portfolio company’s outstanding",
+        "family_key": "fe039b7947c1ac7c7e04195c463619b0",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "advertisingandmedia",
+        "industry_printed": "Advertising and media",
+        "note": "Cache: 'advertising and media' -> 'Advertising' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Aerospace & Defense",
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "note": "Cache: 'Aerospace and Defense' -> 'Aerospace & Defense' (alias); 'aerospace and defense' -> 'Aerospace & Defense' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotive",
+        "industry_printed": "Automotive",
+        "note": "Cache: 'Automotive' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotiveaftermarket",
+        "industry_printed": "Automotive aftermarket",
+        "note": "Cache: 'automotive aftermarket' -> 'Automobile Parts & Equipment' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automotiveservices",
+        "industry_printed": "Automotive services",
+        "note": "Cache: 'automotive services' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Real Estate Management & Development",
+        "gics_sector": "Real Estate",
+        "gics_sub_industry": "",
+        "industry_key": "buildingsandrealestate",
+        "industry_printed": "Buildings and real estate",
+        "note": "Cache: 'buildings and real estate' -> 'Real Estate Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "businessservices",
+        "industry_printed": "Business services",
+        "note": "Cache: 'Business services' -> 'Diversified Support Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "chemicals",
+        "industry_printed": "Chemicals",
+        "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "owner_accepted",
+        "gics_industry_group": "Household & Personal Products",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I sector mapping (warehouse/scripts/text/industry_gics_rules.json), draft_source owner_accepted: proposed by an agent from its own knowledge of GICS (and of ICB for HPS's list to 2025-09-30), not from production's label cache, and accepted by the owner in a live session (the rule's note gives the date). Untested: only that the sector and industry group exist in the GICS list is checked."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "note": "Cache: 'Containers and Packaging' -> 'Metal, Glass & Plastic Containers' (alias); 'containers and packaging' -> 'Metal, Glass & Plastic Containers' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "distribution",
+        "industry_printed": "Distribution",
+        "note": "Cache: 'Distribution' -> 'Distributors' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Services",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "education",
+        "industry_printed": "Education",
+        "note": "Cache: 'Education' -> 'Education Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Energy",
+        "gics_sector": "Energy",
+        "gics_sub_industry": "",
+        "industry_key": "energyequipmentandservices",
+        "industry_printed": "Energy equipment and services",
+        "note": "Cache: 'energy equipment and services' -> 'Oil & Gas Equipment & Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Financial Services",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "financialservices",
+        "industry_printed": "Financial services",
+        "note": "Cache: 'Financial services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Food, Beverage & Tobacco",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "foodandbeverage",
+        "industry_printed": "Food and beverage",
+        "note": "Cache: 'Food and Beverage' -> 'Packaged Foods & Meats' (alias); 'food and beverage' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareequipmentandservices",
+        "industry_printed": "Healthcare equipment and services",
+        "note": "Cache: 'healthcare equipment and services' -> 'Health Care Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareprovidersandservices",
+        "industry_printed": "Healthcare providers and services",
+        "note": "Cache: 'Healthcare Providers and Services' -> 'Health Care Services' (alias); 'healthcare providers and services' -> 'Health Care Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Health Care Technology",
+        "industry_key": "healthcaretechnology",
+        "industry_printed": "Healthcare technology",
+        "note": "Cache: 'Healthcare Technology' -> 'Health Care Technology' (alias); 'healthcare technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Household & Personal Products",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "Household Products",
+        "industry_key": "householdproducts",
+        "industry_printed": "Household products",
+        "note": "Cache: 'Household products' -> 'Household Products' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "humanresourcesupportservices",
+        "industry_printed": "Human resource support services",
+        "note": "Cache: 'human resource support services' -> 'Human Resource & Employment Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "infrastructureandenvironmentalservices",
+        "industry_printed": "Infrastructure and environmental services",
+        "note": "Cache: 'infrastructure and environmental services' -> 'Environmental & Facilities Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Insurance",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "insurance",
+        "industry_printed": "Insurance",
+        "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias_casefold",
+        "gics_industry_group": "Software & Services",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "internetsoftwareandservices",
+        "industry_printed": "Internet software and services",
+        "note": "Cache: 'Internet Software and Services' -> 'Application Software' (alias); 'internet software and services' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy_casefold",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "leisureandentertainment",
+        "industry_printed": "Leisure and entertainment",
+        "note": "Cache: 'leisure and entertainment' -> 'Movies & Entertainment' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "manufacturing",
+        "industry_printed": "Manufacturing",
+        "note": "Cache: 'Manufacturing' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Pharmaceuticals",
+        "industry_key": "pharmaceuticals",
+        "industry_printed": "Pharmaceuticals",
+        "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "professionalservices",
+        "industry_printed": "Professional services",
+        "note": "Cache: 'Professional services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "note": "Cache: 'Specialty retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Telecommunication Services",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "telecommunications",
+        "industry_printed": "Telecommunications",
+        "note": "Cache: 'Telecommunications' -> 'Integrated Telecommunication Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "transportation",
+        "industry_printed": "Transportation",
+        "note": "Cache: 'Transportation' -> 'Cargo Ground Transportation' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "assetbasedlendingandfundfinance",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Asset based lending and fund finance"
+          },
+          {
+            "key": "investmentfunds&vehicles",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Investment funds & vehicles"
+          },
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          }
+        ],
+        "note": "One schedule table; joint ventures from 2023-06-30 (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2024-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "assetbasedlendingandfundfinance",
+            "kind": "vehicle_or_financing",
+            "text_printed": "Asset based lending and fund finance"
+          },
+          {
+            "key": "controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "jointventures",
+            "kind": "joint_venture",
+            "text_printed": "Joint ventures"
+          },
+          {
+            "key": "non-controlled/affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/affiliated - revolving debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-debtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - delayed draw debt commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-equitycommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - equity commitments"
+          },
+          {
+            "key": "non-controlled/non-affiliated-revolvingdebtcommitments",
+            "kind": "commitments",
+            "text_printed": "Non-controlled/non-affiliated - revolving debt commitments"
+          }
+        ],
+        "note": "From 2024-12-31 a second table (commitments) whose level 0 is affiliation and commitment kind: 10 forms (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2024-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap-supplement:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap-supplement:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap-supplement:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-03-31",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "aerospaceanddefense",
+        "industry_printed": "Aerospace and defense",
+        "member": "us-gaap:AerospaceSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "automotiveservices",
+        "industry_printed": "Automotive services",
+        "member": "us-gaap:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word; the same member also sits over Automotive (equal by string) in 2023-06-30 to 2025-06-30 (q_i1_2)."
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "consumerproducts",
+        "industry_printed": "Consumer products",
+        "member": "us-gaap:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containersandpackaging",
+        "industry_printed": "Containers and packaging",
+        "member": "us-gaap:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty retail",
+        "member": "us-gaap:RetailSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
       "target": "class_text",
       "action": "class_text",
       "parameter": {
@@ -2971,6 +4897,28 @@
       "action": "block_layout",
       "parameter": {
         "fitted_from": [
+          "0001812554-25-000030",
+          "0001812554-25-000052",
+          "0001812554-25-000081"
+        ],
+        "heading_key": null,
+        "label_keys": [
+          "non-controlled/affiliatedmisc.debtcommitments(note7)",
+          "non-controlled/non-affiliatedmisc.debtcommitments(note7)"
+        ],
+        "layout": "label_heading",
+        "note": "2025-03-31 to 2025-09-30: the commitments line (note 7) of each affiliation holds no row of the main schedule; its rows are in the commitments schedule.",
+        "opens_at": "nothing"
+      },
+      "valid_from": "2025-03-31",
+      "valid_to": "2025-09-30",
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
           "0001812554-26-000047",
           "0001812554-26-000060"
         ],
@@ -3027,6 +4975,94 @@
         "note": "The commitments line of each affiliation holds no row of the main schedule; its rows are in the commitments schedule.",
         "opens_at": "nothing"
       },
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-25-000009",
+          "0001812554-25-000030"
+        ],
+        "heading_keys": [
+          "non-controlled/affiliated-delayeddrawdebtcommitments",
+          "non-controlled/affiliated-revolvingdebtcommitments",
+          "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+          "non-controlled/non-affiliated-revolvingdebtcommitments"
+        ],
+        "label_keys": [
+          "investments"
+        ],
+        "layout": "other_schedule",
+        "note": "2024-12-31 and 2025-03-31: the commitments schedule splits each affiliation's debt commitments into delayed draw and revolving sections; the fund total includes all of them."
+      },
+      "valid_from": "2024-12-31",
+      "valid_to": "2025-03-31",
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-25-000030"
+        ],
+        "heading_keys": [
+          "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+          "non-controlled/non-affiliated-revolvingdebtcommitments"
+        ],
+        "label_keys": [
+          "non-controlled/non-affiliatedmisc.debtcommitments(note7)",
+          "non-controlled/non-affiliatedportfoliocompanydebtinvestments",
+          "non-controlled/non-affiliatedportfoliocompanyinvestments"
+        ],
+        "layout": "other_schedule",
+        "note": "2025-03-31: the commitments line, the debt total and the affiliation total include the affiliation's delayed draw and revolving debt commitments listed in the commitments schedule."
+      },
+      "valid_from": "2025-03-31",
+      "valid_to": "2025-03-31",
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-25-000052",
+          "0001812554-25-000081"
+        ],
+        "heading_keys": [
+          "non-controlled/non-affiliated-debtcommitments"
+        ],
+        "label_keys": [
+          "non-controlled/non-affiliatedmisc.debtcommitments(note7)"
+        ],
+        "layout": "other_schedule",
+        "note": "2025-06-30 and 2025-09-30: the commitments line (note 7) holds the affiliation's debt commitments listed in the commitments schedule."
+      },
+      "valid_from": "2025-06-30",
+      "valid_to": "2025-09-30",
+      "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
+    },
+    {
+      "target": "block_layout",
+      "action": "block_layout",
+      "parameter": {
+        "fitted_from": [
+          "0001812554-25-000081"
+        ],
+        "heading_keys": [
+          "non-controlled/affiliated-debtcommitments"
+        ],
+        "label_keys": [
+          "non-controlled/affiliatedmisc.debtcommitments(note7)"
+        ],
+        "layout": "other_schedule",
+        "note": "2025-09-30: the commitments line (note 7) holds the affiliation's debt commitments listed in the commitments schedule."
+      },
+      "valid_from": "2025-09-30",
+      "valid_to": "2025-09-30",
       "evidence": "Totals slice T5 layout rule (warehouse/scripts/totals/layout_rules.json). Written from the fitted filings named in fitted_from only (warehouse/scripts/totals/holdout_2026-11-30.csv), from the printed headings and total rows as query output; no page was read by a person. Accepted only by the T5 acceptance run on filings it was not written from."
     },
     {

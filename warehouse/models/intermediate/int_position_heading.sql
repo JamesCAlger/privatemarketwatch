@@ -16,6 +16,8 @@
 -- heading_rank: 1 for the kept heading nearest the position, 2 for the next, and so on. distance_rows: the position's
 -- row_index minus the heading's (document rows, counting rows of every table in between). same_table: the heading
 -- sits in the position's own table. A position with no heading kept has no row.
+-- Text slice I task I2 (2026-12-07): the logic below the printed rows is macro position_heading (macros/position_heading.sql),
+-- moved there unchanged; int_industry_corrected_page calls the same macro for the positions placed after corrections.
 with placed_position as (
     select p.accession, p.context_id, p.is_published, p.row_index, p.table_index, s.schedule_seq
     from {{ ref('int_page_position') }} p
@@ -23,71 +25,6 @@ with placed_position as (
     where p.placement_status = 'one_row'
 )
 
-, heading as (
-    select accession, schedule_seq, row_index, table_index, col_start, text, is_continued, is_continuation, run_length
-        , depth_from_bottom, level
-    from {{ ref('int_page_heading') }}
+select * from (
+{{ position_heading('placed_position') }}
 )
-
-, closing as (
-    select accession, schedule_seq, row_index, close_level
-    from {{ ref('int_page_heading_close') }}
-    where close_level is not null
-)
-
-{% for l in range(4) %}
-, at_level_{{ l }} as (
-    select p.*, h.row_index as heading_row_index
-    from placed_position p
-    asof join (select * from heading where level = {{ l }}) h
-        on h.accession = p.accession and h.schedule_seq = p.schedule_seq and h.row_index < p.row_index
-)
-
-, reset_{{ l }} as (
-    select p.accession, p.context_id, h.row_index as reset_row_index
-    from placed_position p
-    asof join (select * from heading where level > {{ l }} and not is_continuation) h
-        on h.accession = p.accession and h.schedule_seq = p.schedule_seq and h.row_index < p.row_index
-)
-
-, close_{{ l }} as (
-    -- T4: the nearest printed total row above that closes level {{ l }}
-    select p.accession, p.context_id, c.row_index as close_row_index
-    from placed_position p
-    asof join (select * from closing where close_level >= {{ l }}) c
-        on c.accession = p.accession and c.schedule_seq = p.schedule_seq and c.row_index < p.row_index
-)
-{% endfor %}
-
-, kept as (
-{% for l in range(4) %}
-    select a.accession, a.context_id, a.is_published, a.row_index, a.table_index, {{ l }} as heading_level
-        , a.heading_row_index
-    from at_level_{{ l }} a
-    left join reset_{{ l }} r on r.accession = a.accession and r.context_id = a.context_id
-    left join close_{{ l }} c on c.accession = a.accession and c.context_id = a.context_id
-    where (r.reset_row_index is null or a.heading_row_index > r.reset_row_index)
-      -- a heading on the total's own row (a heading row that carries its block's total, defect 2) opens below it
-      and (c.close_row_index is null or a.heading_row_index >= c.close_row_index)
-    {% if not loop.last %}union all{% endif %}
-{% endfor %}
-)
-
-select
-    k.accession
-    , k.context_id
-    , k.is_published
-    , k.heading_level
-    , row_number() over (partition by k.accession, k.context_id order by k.heading_row_index desc) as heading_rank
-    , k.heading_row_index
-    , h.table_index as heading_table_index
-    , k.row_index - k.heading_row_index as distance_rows
-    , h.table_index = k.table_index as same_table
-    , h.col_start
-    , h.text
-    , h.is_continued
-    , h.is_continuation
-    , h.run_length
-    , h.depth_from_bottom
-from kept k
-join heading h on h.accession = k.accession and h.row_index = k.heading_row_index

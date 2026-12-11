@@ -5,4 +5,9 @@ select
     , text
     , text_length
     , text_sha256
+    , footnote_index
+    , prev_table_index
+    , prefix_text
+    , prefix_length
+    , in_table
 from {{ source('filed', 'footnote') }}

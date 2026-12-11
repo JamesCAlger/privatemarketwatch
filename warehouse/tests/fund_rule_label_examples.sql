@@ -17,3 +17,11 @@ select r.rule_id, r.cik, null, false, 'position_without_term_fact rule without a
 from {{ ref('stg_reading_rule') }} r
 anti join {{ ref('stg_rule_label_example') }} e on e.rule_id = r.rule_id and not e.expected_match
 where r.action = 'position_without_term_fact'
+union all
+-- read-layer defects 1b: an aggregate_without_term_fact rule's pattern names the words of a POSITION's label (the rule
+-- takes the labels it does not match), so it must list both: positions it keeps out (match) and totals it takes (no match)
+select r.rule_id, r.cik, null, null, 'aggregate_without_term_fact rule without both kinds of example'
+from {{ ref('stg_reading_rule') }} r
+where r.action = 'aggregate_without_term_fact'
+  and (not exists (select 1 from {{ ref('stg_rule_label_example') }} e where e.rule_id = r.rule_id and e.expected_match)
+       or not exists (select 1 from {{ ref('stg_rule_label_example') }} e where e.rule_id = r.rule_id and not e.expected_match))

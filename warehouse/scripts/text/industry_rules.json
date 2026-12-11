@@ -1,0 +1,964 @@
+[
+  {
+    "cik": "0001287750",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "investmentfundsandvehicles",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Investment Funds and Vehicles"
+        }
+      ],
+      "note": "Level 0 is the industry in every quarter (q_i0_10: 100.0 pct equal to production). Owner ruling 2026-12-09: Investment Funds and Vehicles is not an industry (no industry unless the underlying company's is known)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerdistributionandretail",
+      "industry_printed": "Consumer Distribution and Retail",
+      "member": "arcc:ConsumerStaplesDistributionAndRetailMember",
+      "note": "Older industry name kept on the member after the 2024-12-31 rename; names its own equal heading before (q_i1_2)."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": "2024-12-31"
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "independentpowerandrenewableelectricityproducers",
+      "industry_printed": "Independent Power and Renewable Electricity Producers",
+      "member": "arcc:PowerGenerationMember",
+      "note": "Older industry name (Power Generation) kept on the member after the 2024-12-31 rename (q_i1_2)."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": "2024-12-31"
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerdistributionandretail",
+      "industry_printed": "Consumer Distribution and Retail",
+      "member": "arcc:RetailingAndDistributionMember",
+      "note": "Older industry name (Retailing and Distribution) kept on the member after the 2024-12-31 rename (q_i1_2)."
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": "2025-12-31"
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "insuranceservices",
+      "industry_printed": "Insurance Services",
+      "member": "us-gaap-supplement:InsuranceSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "healthcareservices",
+      "industry_printed": "Health Care Services",
+      "member": "us-gaap:HealthcareSectorMember",
+      "note": "Generic sector member over the fund's word, before the 2024-12-31 rename (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2024-09-30"
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "healthcareequipmentandservices",
+      "industry_printed": "Health Care Equipment and Services",
+      "member": "us-gaap:HealthcareSectorMember",
+      "note": "Generic sector member over the fund's word, from the 2024-12-31 rename (q_i1_2)."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "insuranceservices",
+      "industry_printed": "Insurance Services",
+      "member": "us-gaap:InsuranceSectorMember",
+      "note": "Generic sector member over the fund's word; from 2024-12-31 it sits over Insurance, equal by string (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2024-09-30"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "cashandcashequivalents",
+          "kind": "cash",
+          "text_printed": "Cash and Cash Equivalents"
+        },
+        {
+          "key": "investmentinjointventure",
+          "kind": "joint_venture",
+          "text_printed": "Investment in Joint Venture"
+        },
+        {
+          "key": "investmentsinjointventures",
+          "kind": "joint_venture",
+          "text_printed": "Investments in Joint Ventures"
+        },
+        {
+          "key": "structuredfinanceobligations",
+          "kind": "structured_finance",
+          "text_printed": "Structured Finance Obligations"
+        }
+      ],
+      "note": "Layout of 2022: the class section Structured Finance Obligations sits at the industry level (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2022-12-31"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "cashandcashequivalents",
+          "kind": "cash",
+          "text_printed": "Cash and Cash Equivalents"
+        },
+        {
+          "key": "investmentinjointventure",
+          "kind": "joint_venture",
+          "text_printed": "Investment in Joint Venture"
+        },
+        {
+          "key": "investmentsinjointventures",
+          "kind": "joint_venture",
+          "text_printed": "Investments in Joint Ventures"
+        }
+      ],
+      "note": "From 2023-03-31 no structured finance section at the level; joint ventures and cash remain (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "autocomponents",
+      "industry_printed": "Auto Components",
+      "member": "us-gaap-supplement:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2022-09-30"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "diversifiedconsumerservices",
+      "industry_printed": "Diversified Consumer Services",
+      "member": "us-gaap-supplement:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "containers&packaging",
+      "industry_printed": "Containers & Packaging",
+      "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+      "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "energyequipment&services",
+      "industry_printed": "Energy Equipment & Services",
+      "member": "us-gaap-supplement:EnergySectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "autocomponents",
+      "industry_printed": "Auto Components",
+      "member": "us-gaap:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word, before the 2026-03-31 rename (q_i1_2)."
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": "2025-12-31"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "automobilecomponents",
+      "industry_printed": "Automobile Components",
+      "member": "us-gaap:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word, from the 2026-03-31 rename (q_i1_2)."
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "diversifiedconsumerservices",
+      "industry_printed": "Diversified Consumer Services",
+      "member": "us-gaap:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "containers&packaging",
+      "industry_printed": "Containers & Packaging",
+      "member": "us-gaap:ContainerAndPackagingSectorMember",
+      "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "energyequipment&services",
+      "industry_printed": "Energy Equipment & Services",
+      "member": "us-gaap:EnergySectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001803498",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "diversifiedfinancialservices",
+      "industry_printed": "Diversified Financial Services",
+      "member": "us-gaap:FinancialServicesSectorMember",
+      "note": "Generic sector member over the fund's word; from 2024-12-31 it sits over Financial Services, equal by string (q_i1_2)."
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": "2024-06-30"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset based lending and fund finance"
+        },
+        {
+          "key": "investmentfunds&vehicles",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Investment funds & vehicles"
+        },
+        {
+          "key": "jointventures",
+          "kind": "joint_venture",
+          "text_printed": "Joint ventures"
+        }
+      ],
+      "note": "One schedule table; joint ventures from 2023-06-30 (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2024-09-30"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset based lending and fund finance"
+        },
+        {
+          "key": "controlled/affiliated-debtcommitments",
+          "kind": "commitments",
+          "text_printed": "Controlled/affiliated - debt commitments"
+        },
+        {
+          "key": "controlled/affiliated-equitycommitments",
+          "kind": "commitments",
+          "text_printed": "Controlled/affiliated - equity commitments"
+        },
+        {
+          "key": "jointventures",
+          "kind": "joint_venture",
+          "text_printed": "Joint ventures"
+        },
+        {
+          "key": "non-controlled/affiliated-debtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/affiliated - debt commitments"
+        },
+        {
+          "key": "non-controlled/affiliated-delayeddrawdebtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/affiliated - delayed draw debt commitments"
+        },
+        {
+          "key": "non-controlled/affiliated-equitycommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/affiliated - equity commitments"
+        },
+        {
+          "key": "non-controlled/affiliated-revolvingdebtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/affiliated - revolving debt commitments"
+        },
+        {
+          "key": "non-controlled/non-affiliated-debtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/non-affiliated - debt commitments"
+        },
+        {
+          "key": "non-controlled/non-affiliated-delayeddrawdebtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/non-affiliated - delayed draw debt commitments"
+        },
+        {
+          "key": "non-controlled/non-affiliated-equitycommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/non-affiliated - equity commitments"
+        },
+        {
+          "key": "non-controlled/non-affiliated-revolvingdebtcommitments",
+          "kind": "commitments",
+          "text_printed": "Non-controlled/non-affiliated - revolving debt commitments"
+        }
+      ],
+      "note": "From 2024-12-31 a second table (commitments) whose level 0 is affiliation and commitment kind: 10 forms (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and defense",
+      "member": "us-gaap-supplement:AerospaceSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerproducts",
+      "industry_printed": "Consumer products",
+      "member": "us-gaap-supplement:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "containersandpackaging",
+      "industry_printed": "Containers and packaging",
+      "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+      "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty retail",
+      "member": "us-gaap-supplement:RetailSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and defense",
+      "member": "us-gaap:AerospaceSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "automotiveservices",
+      "industry_printed": "Automotive services",
+      "member": "us-gaap:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word; the same member also sits over Automotive (equal by string) in 2023-06-30 to 2025-06-30 (q_i1_2)."
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerproducts",
+      "industry_printed": "Consumer products",
+      "member": "us-gaap:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "containersandpackaging",
+      "industry_printed": "Containers and packaging",
+      "member": "us-gaap:ContainerAndPackagingSectorMember",
+      "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "specialtyretail",
+      "industry_printed": "Specialty retail",
+      "member": "us-gaap:RetailSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 1,
+      "not_industry": [
+        {
+          "key": "assetbackedsecurities",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Backed Securities"
+        },
+        {
+          "key": "financing",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Financing"
+        },
+        {
+          "key": "specialpurposeentity",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Special Purpose Entity"
+        }
+      ],
+      "note": "Level 1 is the industry in every quarter (q_i0_10: 100.0 pct equal to production); level 0 is the company group (brand) and gives no industry. No non-industry text at level 1 (q_i1_1)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Based Lending and Fund Finance"
+        },
+        {
+          "key": "investmentsinjointventures",
+          "kind": "joint_venture",
+          "text_printed": "Investments in Joint Ventures"
+        },
+        {
+          "key": "investmentsinjointventures-controlled/affiliated",
+          "kind": "joint_venture",
+          "text_printed": "Investments in Joint Ventures - Controlled/Affiliated"
+        },
+        {
+          "key": "structuredfinanceinvestments",
+          "kind": "structured_finance",
+          "text_printed": "Structured Finance Investments"
+        }
+      ],
+      "note": "The fund's own industry list (not GICS) to 2025-09-30, with structured finance and joint ventures at the level (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_heading",
+    "parameter": {
+      "level": 0,
+      "not_industry": [
+        {
+          "key": "assetbasedlendingandfundfinance",
+          "kind": "vehicle_or_financing",
+          "text_printed": "Asset Based Lending and Fund Finance"
+        },
+        {
+          "key": "investmentsinjointventures",
+          "kind": "joint_venture",
+          "text_printed": "Investments in Joint Ventures"
+        },
+        {
+          "key": "structuredfinance",
+          "kind": "structured_finance",
+          "text_printed": "Structured Finance"
+        },
+        {
+          "key": "structuredfinanceinvestments",
+          "kind": "structured_finance",
+          "text_printed": "Structured Finance Investments"
+        }
+      ],
+      "note": "GICS list from 2025-12-31; structured finance printed as Structured Finance Investments (2025-12-31) then Structured Finance (from 2026-03-31) (q_i0_13, q_i1_1)."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "electricity",
+      "industry_printed": "Electricity",
+      "member": "hps:ElectricityProductionMember",
+      "note": "Fund member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": "2025-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "generalindustrials",
+      "industry_printed": "General Industrials",
+      "member": "hps:GeneralIndustrialSectorMember",
+      "note": "Fund member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "industrialsupportservices",
+      "industry_printed": "Industrial Support Services",
+      "member": "hps:IndustrialSupportMember",
+      "note": "Fund member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2023-06-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "personalcare,drugandgrocerystores",
+      "industry_printed": "Personal Care, Drug and Grocery Stores",
+      "member": "hps:PersonalCareDrugAndGroceryStoreSectorMember",
+      "note": "Fund member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "pharmaceuticalsandbiotechnology",
+      "industry_printed": "Pharmaceuticals and Biotechnology",
+      "member": "hps:PharmaceuticalAndBiotechnologySectorMember",
+      "note": "Fund member; singular and plural break the string test (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "softwareandcomputerservices",
+      "industry_printed": "Software and Computer Services",
+      "member": "hps:SoftwareAndComputerSectorMember",
+      "note": "Fund member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "gas,waterandmulti-utilities",
+      "industry_printed": "Gas, Water and Multi-utilities",
+      "member": "hps:UtilitiesMember",
+      "note": "Fund member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2024-12-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "gas,waterandmulti-utilities",
+      "industry_printed": "Gas, Water and Multi-utilities",
+      "member": "hps:UtilitySectorMember",
+      "note": "Fund member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and Defense",
+      "member": "us-gaap-supplement:AerospaceSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "automobilesandparts",
+      "industry_printed": "Automobiles and Parts",
+      "member": "us-gaap-supplement:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "constructionandmaterials",
+      "industry_printed": "Construction and Materials",
+      "member": "us-gaap-supplement:ConstructionSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerservices",
+      "industry_printed": "Consumer Services",
+      "member": "us-gaap-supplement:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "electricity",
+      "industry_printed": "Electricity",
+      "member": "us-gaap-supplement:EnergySectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "foodproducers",
+      "industry_printed": "Food Producers",
+      "member": "us-gaap-supplement:FoodAndBeverageSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "lifeinsurance",
+      "industry_printed": "Life Insurance",
+      "member": "us-gaap-supplement:InsuranceSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "retailers",
+      "industry_printed": "Retailers",
+      "member": "us-gaap-supplement:RetailSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "industrialtransportation",
+      "industry_printed": "Industrial Transportation",
+      "member": "us-gaap-supplement:TransportationSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2023-03-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "aerospaceanddefense",
+      "industry_printed": "Aerospace and Defense",
+      "member": "us-gaap:AerospaceSectorMember",
+      "note": "Generic sector member over the fund's word, before the 2026-03-31 spelling (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-12-31"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "aerospace&defense",
+      "industry_printed": "Aerospace & Defense",
+      "member": "us-gaap:AerospaceSectorMember",
+      "note": "Generic sector member over the fund's word, from the 2026-03-31 spelling (q_i1_2)."
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "automobilesandparts",
+      "industry_printed": "Automobiles and Parts",
+      "member": "us-gaap:AutomotiveSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "industrialsupportservices",
+      "industry_printed": "Industrial Support Services",
+      "member": "us-gaap:CommercialAndIndustrialSectorMember",
+      "note": "Generic sector member over the fund's own list, to 2025-09-30. The same member over Software and Computer Services (2023-09-30 to 2024-03-31) names another industry and has no rule (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "commercialservices&supplies",
+      "industry_printed": "Commercial Services & Supplies",
+      "member": "us-gaap:CommercialAndIndustrialSectorMember",
+      "note": "Generic sector member over the GICS word, from 2025-12-31 (q_i1_2)."
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "constructionandmaterials",
+      "industry_printed": "Construction and Materials",
+      "member": "us-gaap:ConstructionSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "consumerservices",
+      "industry_printed": "Consumer Services",
+      "member": "us-gaap:ConsumerSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "electricity",
+      "industry_printed": "Electricity",
+      "member": "us-gaap:EnergySectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2023-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "financeandcreditservices",
+      "industry_printed": "Finance and Credit Services",
+      "member": "us-gaap:FinancialServicesSectorMember",
+      "note": "Generic sector member over the fund's own list, to 2025-09-30; from 2025-12-31 it sits over Financial Services, equal by string (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "foodproducers",
+      "industry_printed": "Food Producers",
+      "member": "us-gaap:FoodAndBeverageSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "healthcareproviders",
+      "industry_printed": "Health Care Providers",
+      "member": "us-gaap:HealthcareSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "lifeinsurance",
+      "industry_printed": "Life Insurance",
+      "member": "us-gaap:InsuranceSectorMember",
+      "note": "Generic sector member over the fund's own list, to 2025-09-30; from 2025-12-31 it sits over Insurance, equal by string (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "realestateinvestmentandservices",
+      "industry_printed": "Real Estate Investment and Services",
+      "member": "us-gaap:RealEstateSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "retailers",
+      "industry_printed": "Retailers",
+      "member": "us-gaap:RetailSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  },
+  {
+    "cik": "0001838126",
+    "kind": "industry_member",
+    "parameter": {
+      "industry_key": "industrialtransportation",
+      "industry_printed": "Industrial Transportation",
+      "member": "us-gaap:TransportationSectorMember",
+      "note": "Generic sector member over the fund's word (q_i1_2)."
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": "2025-09-30"
+  }
+]

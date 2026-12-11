@@ -1,0 +1,419 @@
+version: 2
+
+models:
+  - name: cmp_industry
+    description: >
+      Text slice I task I7. This layer's industry and sectors (int_industry_corrected after the industry corrections, int_industry_gics,
+      int_industry_company_gics) against production's (stg_holdings extracted_industry, gics_sector, gics_sub_industry; production's
+      industry group derived from its sub-industry through the seed gics_hierarchy, because production does not store it), one row per
+      published position and field: industry_text, industry_filled, sector, industry_group, sub_industry, company_sector. Production's row
+      is the one cmp_row_set has on both sides on the published basis outside the excluded quarters; a position with none has status
+      not_compared and cause production_no_row (counted, not a difference). Status agree / differ / only_here / only_production /
+      both_empty / not_compared. Text fields are compared raw and by the read's key (page_heading_key), so a difference in case or
+      "(continued)" only is a difference with cause continued_suffix. Every differ, only_here and only_production row has one cause from a
+      closed list, each defined by a stated test on columns (the header of the model), in a fixed order; tests_matched names every test
+      that holds; anything no test explains is not_yet_explained, under a ceiling, every row listed in docs/i7_not_yet_explained.csv.
+      production_gics_path (none, label, company, cannot_tell) is inferred from production's rows in the build, never reproduced: the
+      label cache is read by no model. production_gics_path_basis names the signal that set it, first that holds: no_sub_industry,
+      two_issuers (label), several_sub_industries (company), no_text (company), gics_name (label: production's text is its own GICS
+      sub-industry name), exact_draft_rule (label: the position's text maps through a rule drafted from the exact text to production's
+      value), company_value (company: the warehouse's company cache value equals production's), none_holds (cannot_tell). Signal
+      exact_draft_rule is itself by construction (the rule was copied from production's label cache): it shows which path is consistent
+      with the data, not which path production ran; a case-folded draft is never a label signal. On company_sector,
+      production_company_path stands only where the company path is reproduced or production has no text; other company-path rows whose
+      warehouse lookup is a hit with another value or has no entry are production_company_value_not_reproduced (cause_detail
+      hit_other_value or no_cache_entry); where a fund's production wrapper carries gics_industry_carry_back, that carry-back cannot be told from the company path.
+      This model reads production, so nothing outside the comparison reads it (pytest). Not built in the
+      CI fixture. Agreement with production is consistency, not correctness; where the draft GICS rule was copied from production's label
+      cache, agreement on a text GICS field is by construction.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['industry_text', 'industry_filled', 'sector', 'industry_group', 'sub_industry', 'company_sector']
+      - name: cik
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['agree', 'differ', 'only_here', 'only_production', 'both_empty', 'not_compared']
+      - name: cause
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['continued_suffix', 'correction', 'non_industry_section', 'production_value_not_a_fund_industry',
+                         'this_layer_no_heading', 'production_no_industry', 'this_layer_unmapped', 'rule_names_no_sub_industry',
+                         'production_no_sector', 'draft_from_casefold_cache_row', 'production_label_path', 'company_cache_other',
+                         'production_company_path', 'production_company_value_not_reproduced', 'not_yet_explained',
+                         'production_no_row']
+      - name: cause_detail
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['hit_other_value', 'no_cache_entry']
+      - name: not_compared
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['excluded_quarter', 'one_side', 'no_production_row']
+      - name: production_gics_path
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['none', 'label', 'company', 'cannot_tell']
+      - name: production_gics_path_basis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['no_sub_industry', 'two_issuers', 'several_sub_industries', 'no_text', 'gics_name', 'exact_draft_rule',
+                         'company_value', 'none_holds']
+    # Ceilings per fund, field and cause (production_no_row included): var cmp_industry_max in dbt_project.yml (the fund key lives there
+    # only). above is an error, moved a warning (any change from the recorded number, so a fall is seen too).
+    data_tests:
+      - baseline_cmp_industry_cause: {arguments: {direction: above}, name: baseline_cmp_industry_above}
+      - baseline_cmp_industry_cause: {arguments: {direction: moved}, name: baseline_cmp_industry_moved}
+
+unit_tests:
+  - name: cmp_industry_causes
+    description: >
+      One position per case, six field rows each (every row expected). e1 every field agrees. cs1 continued_suffix ("Health Care" against
+      "Health Care (continued)"); cs2 FALSE POSITIVE of not_yet_explained: a difference in case only ("SOFTWARE") is continued_suffix. co1
+      correction: production holds the correction's value on a not_industry position; CAUSE ORDER: non_industry_section and
+      production_value_not_a_fund_industry also hold, correction is earlier. co2 FALSE POSITIVE of correction: the correction's value is
+      not production's: non_industry_section. ni1 non_industry_section on industry_filled (filled from the issuer, production has no text;
+      CAUSE ORDER: before production_no_industry) and on the three text GICS fields (CAUSE ORDER: before rule_names_no_sub_industry and
+      production_company_path); its company sector agrees. pv1 production_value_not_a_fund_industry (a cash row with no heading, production
+      holds "Swissport"); CAUSE ORDER: before this_layer_no_heading. nh1 this_layer_no_heading (production's value IS a fund industry: FALSE
+      POSITIVE of production_value_not_a_fund_industry). pn1 production_no_industry on the text fields and production_no_sector on the
+      four GICS fields. um1 this_layer_unmapped; its company sector is not_yet_explained (production's text has one issuer: path
+      cannot_tell). rs1 rule_names_no_sub_industry (CAUSE ORDER: before production_label_path; sector and group agree). cf1
+      draft_from_casefold_cache_row (label path, case-folded draft); lp1 the same with an exact draft: production_label_path (FALSE
+      POSITIVE of draft_from_casefold_cache_row). cp1 production_company_path (production's text carries two sub-industries) on the text
+      GICS fields; on its company_sector (no cache entry, basis several_sub_industries) production_company_value_not_reproduced. cc1 company_cache_other (company path, cache value Other); cc2 the same cache
+      value under the label path: production_label_path (CAUSE ORDER). n1 a position in an excluded quarter and n2 one on one side only:
+      not_compared, production_no_row, not a difference. b1 every field empty on both sides: both_empty, no cause, although the position
+      sits under a not_industry section (FALSE POSITIVE). d1 two different printed industries: not_yet_explained.
+      Fix round 1: gn1 a single-issuer production text that is its own GICS sub-industry name (basis gics_name): company_sector
+      production_label_path, no longer not_yet_explained. ed1 a single-issuer text mapped by an exact draft to production's sector and group
+      (basis exact_draft_rule): company_sector production_label_path; ec1 FALSE POSITIVE: the same with a case-folded draft is no label
+      signal: not_yet_explained. cn1 production has no text (basis no_text) and the warehouse's company value differs: company_sector
+      production_company_path (CAUSE ORDER: production_company_value_not_reproduced also holds). cv1 a several-sub-industry text whose
+      company lookup is a hit with another value: production_company_value_not_reproduced.
+    model: cmp_industry
+    given:
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
+                 case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
+                 txt as industry_text, fil as industry_filled, st as status, kind as not_industry_kind,
+                 corr as correction_id, cval as correction_value
+          from (values
+            ('e1', 'Software', 'Software', 'read', null::varchar, null::varchar, null::varchar),
+            ('cs1', 'Health Care', 'Health Care', 'read', null, null, null),
+            ('cs2', 'Software', 'Software', 'read', null, null, null),
+            ('co1', null, null, 'not_industry', 'structured_finance', 'k1', 'Structured Finance'),
+            ('co2', null, null, 'not_industry', 'structured_finance', 'k2', 'Structured Finance'),
+            ('ni1', null, 'Software', 'not_industry', 'commitments', null, null),
+            ('pv1', null, null, 'no_heading_at_level', null, null, null),
+            ('nh1', null, 'Software', 'no_heading_at_level', null, null, null),
+            ('pn1', 'Software', 'Software', 'read', null, null, null),
+            ('um1', 'Insurance Services', 'Insurance Services', 'read', null, null, null),
+            ('rs1', 'Software', 'Software', 'read', null, null, null),
+            ('cf1', 'Software', 'Software', 'read', null, null, null),
+            ('lp1', 'Software', 'Software', 'read', null, null, null),
+            ('cp1', 'Industrial Support', 'Industrial Support', 'read', null, null, null),
+            ('cc1', 'Industrial Support', 'Industrial Support', 'read', null, null, null),
+            ('cc2', 'Software', 'Software', 'read', null, null, null),
+            ('n1', 'Software', 'Software', 'read', null, null, null),
+            ('n2', 'Software', 'Software', 'read', null, null, null),
+            ('b1', null, null, 'not_industry', 'cash', null, null),
+            ('d1', 'Software', 'Software', 'read', null, null, null),
+            ('gn1', 'Marine Transportation', 'Marine Transportation', 'read', null, null, null),
+            ('ed1', 'Telecom', 'Telecom', 'read', null, null, null),
+            ('ec1', 'Telecom Two', 'Telecom Two', 'read', null, null, null),
+            ('cn1', 'Software', 'Software', 'read', null, null, null),
+            ('cv1', 'Industrial Support', 'Industrial Support', 'read', null, null, null)
+          ) t(ctx, txt, fil, st, kind, corr, cval)
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, src as industry_fill_source
+          from (values ('e1', 'printed'), ('cs1', 'printed'), ('cs2', 'printed'), ('co1', null::varchar), ('co2', null),
+                       ('ni1', 'issuer_same_filing'), ('pv1', null), ('nh1', 'issuer_other_filing'), ('pn1', 'printed'), ('um1', 'printed'),
+                       ('rs1', 'printed'), ('cf1', 'printed'), ('lp1', 'printed'), ('cp1', 'printed'), ('cc1', 'printed'), ('cc2', 'printed'),
+                       ('n1', 'printed'), ('n2', 'printed'), ('b1', null), ('d1', 'printed'),
+                       ('gn1', 'printed'), ('ed1', 'printed'), ('ec1', 'printed'), ('cn1', 'printed'), ('cv1', 'printed')) t(ctx, src)
+      - input: ref('cmp_row_set')
+        format: sql
+        rows: |
+          select 'published' as basis, 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
+                 case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
+                 case when ctx = 'n2' then 'new_only' else 'both' end as side, null::varchar as production_context_id
+          from (values ('e1'), ('cs1'), ('cs2'), ('co1'), ('co2'), ('ni1'), ('pv1'), ('nh1'), ('pn1'), ('um1'), ('rs1'), ('cf1'), ('lp1'),
+                       ('cp1'), ('cc1'), ('cc2'), ('n1'), ('n2'), ('b1'), ('d1'), ('gn1'), ('ed1'), ('ec1'), ('cn1'), ('cv1')) t(ctx)
+      - input: ref('cmp_excluded_quarter')
+        format: sql
+        rows: |
+          select '2' as cik, date '2026-06-30' as report_date
+      - input: ref('stg_holdings')
+        format: sql
+        rows: |
+          select '1' as cik, acc as accession_number, ctx as src_context_id, 'Issuer ' || ctx as issuer_name, ind as extracted_industry,
+                 sec as gics_sector, sub as gics_sub_industry, null::varchar as accounting_record_class
+          from (values
+            ('A', 'e1', 'Software', 'Information Technology', 'Application Software'),
+            ('A', 'cs1', 'Health Care (continued)', null, null),
+            ('A', 'cs2', 'SOFTWARE', null, null),
+            ('A', 'co1', 'Structured Finance', null, null),
+            ('A', 'co2', 'Software', null, null),
+            ('A', 'ni1', null, 'Industrials', 'Diversified Support Services'),
+            ('A', 'pv1', 'Swissport', null, null),
+            ('A', 'nh1', 'Health Care', null, null),
+            ('A', 'pn1', null, null, null),
+            ('A', 'um1', 'Insurance Services', 'Financials', 'Asset Management & Custody Banks'),
+            ('A', 'rs1', 'Software', 'Information Technology', 'Application Software'),
+            ('A', 'cf1', 'Software', 'Information Technology', 'Application Software'),
+            ('A', 'lp1', 'Software', 'Information Technology', 'Application Software'),
+            ('A', 'cp1', 'Industrial Support', 'Industrials', 'Diversified Support Services'),
+            ('A', 'cc1', 'Industrial Support', 'Industrials', 'Diversified Support Services'),
+            ('A', 'cc2', 'Software', 'Information Technology', 'Application Software'),
+            ('A', 'b1', null, null, null),
+            ('A', 'd1', 'Health Care', null, null),
+            ('A', 'gn1', 'Marine Transportation', 'Industrials', 'Marine Transportation'),
+            ('A', 'ed1', 'Telecom', 'Communication Services', 'Alternative Carriers'),
+            ('A', 'ec1', 'Telecom Two', 'Communication Services', 'Alternative Carriers'),
+            ('A', 'cn1', null, 'Industrials', 'Diversified Support Services'),
+            ('A', 'cv1', 'Industrial Support', 'Industrials', 'Diversified Support Services'),
+            ('B', 'x2', 'Industrial Support', 'Health Care', 'Health Care Services')
+          ) t(acc, ctx, ind, sec, sub)
+          union all
+          select '2', 'A', 'n1', 'Issuer n1', 'Software', 'Information Technology', 'Application Software', null
+      - input: ref('gics_hierarchy')
+        format: sql
+        rows: |
+          select s as sub_industry, i as industry, g as industry_group, sec as sector
+          from (values
+            ('Application Software', 'Software', 'Software & Services', 'Information Technology'),
+            ('Health Care Services', 'Health Care Providers & Services', 'Health Care Equipment & Services', 'Health Care'),
+            ('Diversified Support Services', 'Commercial Services & Supplies', 'Commercial & Professional Services', 'Industrials'),
+            ('Asset Management & Custody Banks', 'Capital Markets', 'Financial Services', 'Financials'),
+            ('Marine Transportation', 'Marine Transportation', 'Transportation', 'Industrials'),
+            ('Alternative Carriers', 'Diversified Telecommunication Services', 'Telecommunication Services', 'Communication Services')
+          ) t(s, i, g, sec)
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, st as gics_status, case when st = 'mapped' then 'r_' || ctx end as rule_id,
+                 case when st = 'mapped' then coalesce(ds, 'label_cache_alias') end as draft_source,
+                 sec as text_gics_sector, grp as text_gics_industry_group, sub as text_gics_sub_industry
+          from (values
+            ('e1', 'mapped', null::varchar, 'Information Technology', 'Software & Services', 'Application Software'),
+            ('cs1', 'unmapped', null, null, null, null), ('cs2', 'unmapped', null, null, null, null),
+            ('co1', 'no_industry', null, null, null, null), ('co2', 'no_industry', null, null, null, null),
+            ('ni1', 'mapped', null, 'Information Technology', 'Software & Services', null),
+            ('pv1', 'no_industry', null, null, null, null), ('nh1', 'unmapped', null, null, null, null),
+            ('pn1', 'mapped', null, 'Information Technology', 'Software & Services', 'Application Software'),
+            ('um1', 'unmapped', null, null, null, null),
+            ('rs1', 'mapped', null, 'Information Technology', 'Software & Services', null),
+            ('cf1', 'mapped', 'llm_casefold', 'Health Care', 'Health Care Equipment & Services', null),
+            ('lp1', 'mapped', 'llm', 'Health Care', 'Health Care Equipment & Services', null),
+            ('cp1', 'mapped', null, 'Information Technology', 'Software & Services', null),
+            ('cc1', 'mapped', null, 'Industrials', 'Commercial & Professional Services', 'Diversified Support Services'),
+            ('cc2', 'mapped', null, 'Information Technology', 'Software & Services', 'Application Software'),
+            ('n1', 'mapped', null, 'Information Technology', 'Software & Services', 'Application Software'),
+            ('n2', 'mapped', null, 'Information Technology', 'Software & Services', 'Application Software'),
+            ('b1', 'no_industry', null, null, null, null), ('d1', 'unmapped', null, null, null, null),
+            ('gn1', 'unmapped', null, null, null, null),
+            ('ed1', 'mapped', 'llm', 'Communication Services', 'Telecommunication Services', null),
+            ('ec1', 'mapped', 'llm_casefold', 'Communication Services', 'Telecommunication Services', null),
+            ('cn1', 'mapped', null, 'Information Technology', 'Software & Services', null),
+            ('cv1', 'mapped', null, 'Industrials', 'Commercial & Professional Services', 'Diversified Support Services')
+          ) t(ctx, st, ds, sec, grp, sub)
+      - input: ref('int_industry_company_gics')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, st as company_status, case when st in ('hit', 'not_gics') then 'llm' end as company_gics_source,
+                 sec as company_gics_sector, sub as company_gics_sub_industry
+          from (values
+            ('e1', 'hit', 'Information Technology', 'Application Software'),
+            ('cs1', 'no_cache_entry', null::varchar, null::varchar), ('cs2', 'no_cache_entry', null, null),
+            ('co1', 'no_cache_entry', null, null), ('co2', 'no_cache_entry', null, null),
+            ('ni1', 'hit', 'Industrials', 'Diversified Support Services'),
+            ('pv1', 'no_cache_entry', null, null), ('nh1', 'no_cache_entry', null, null),
+            ('pn1', 'hit', 'Information Technology', 'Application Software'),
+            ('um1', 'no_cache_entry', null, null),
+            ('rs1', 'hit', 'Information Technology', 'Application Software'),
+            ('cf1', 'hit', 'Information Technology', 'Application Software'),
+            ('lp1', 'hit', 'Information Technology', 'Application Software'),
+            ('cp1', 'no_cache_entry', null, null),
+            ('cc1', 'not_gics', null, null), ('cc2', 'not_gics', null, null),
+            ('n1', 'hit', 'Information Technology', 'Application Software'), ('n2', 'no_cache_entry', null, null),
+            ('b1', 'no_cache_entry', null, null), ('d1', 'no_cache_entry', null, null),
+            ('gn1', 'no_cache_entry', null, null), ('ed1', 'hit', 'Industrials', 'Diversified Support Services'),
+            ('ec1', 'hit', 'Industrials', 'Diversified Support Services'), ('cn1', 'hit', 'Information Technology', 'Application Software'),
+            ('cv1', 'hit', 'Information Technology', 'Application Software')
+          ) t(ctx, st, sec, sub)
+    expect:
+      # csv: only these columns are compared; an empty cell is a null cause
+      format: csv
+      rows: |
+        context_id,field,status,cause
+        e1,industry_text,agree,
+        e1,industry_filled,agree,
+        e1,sector,agree,
+        e1,industry_group,agree,
+        e1,sub_industry,agree,
+        e1,company_sector,agree,
+        cs1,industry_text,differ,continued_suffix
+        cs1,industry_filled,differ,continued_suffix
+        cs1,sector,both_empty,
+        cs1,industry_group,both_empty,
+        cs1,sub_industry,both_empty,
+        cs1,company_sector,both_empty,
+        cs2,industry_text,differ,continued_suffix
+        cs2,industry_filled,differ,continued_suffix
+        cs2,sector,both_empty,
+        cs2,industry_group,both_empty,
+        cs2,sub_industry,both_empty,
+        cs2,company_sector,both_empty,
+        co1,industry_text,only_production,correction
+        co1,industry_filled,only_production,correction
+        co1,sector,both_empty,
+        co1,industry_group,both_empty,
+        co1,sub_industry,both_empty,
+        co1,company_sector,both_empty,
+        co2,industry_text,only_production,non_industry_section
+        co2,industry_filled,only_production,non_industry_section
+        co2,sector,both_empty,
+        co2,industry_group,both_empty,
+        co2,sub_industry,both_empty,
+        co2,company_sector,both_empty,
+        ni1,industry_text,both_empty,
+        ni1,industry_filled,only_here,non_industry_section
+        ni1,sector,differ,non_industry_section
+        ni1,industry_group,differ,non_industry_section
+        ni1,sub_industry,only_production,non_industry_section
+        ni1,company_sector,agree,
+        pv1,industry_text,only_production,production_value_not_a_fund_industry
+        pv1,industry_filled,only_production,production_value_not_a_fund_industry
+        pv1,sector,both_empty,
+        pv1,industry_group,both_empty,
+        pv1,sub_industry,both_empty,
+        pv1,company_sector,both_empty,
+        nh1,industry_text,only_production,this_layer_no_heading
+        nh1,industry_filled,differ,this_layer_no_heading
+        nh1,sector,both_empty,
+        nh1,industry_group,both_empty,
+        nh1,sub_industry,both_empty,
+        nh1,company_sector,both_empty,
+        pn1,industry_text,only_here,production_no_industry
+        pn1,industry_filled,only_here,production_no_industry
+        pn1,sector,only_here,production_no_sector
+        pn1,industry_group,only_here,production_no_sector
+        pn1,sub_industry,only_here,production_no_sector
+        pn1,company_sector,only_here,production_no_sector
+        um1,industry_text,agree,
+        um1,industry_filled,agree,
+        um1,sector,only_production,this_layer_unmapped
+        um1,industry_group,only_production,this_layer_unmapped
+        um1,sub_industry,only_production,this_layer_unmapped
+        um1,company_sector,only_production,not_yet_explained
+        rs1,industry_text,agree,
+        rs1,industry_filled,agree,
+        rs1,sector,agree,
+        rs1,industry_group,agree,
+        rs1,sub_industry,only_production,rule_names_no_sub_industry
+        rs1,company_sector,agree,
+        cf1,industry_text,agree,
+        cf1,industry_filled,agree,
+        cf1,sector,differ,draft_from_casefold_cache_row
+        cf1,industry_group,differ,draft_from_casefold_cache_row
+        cf1,sub_industry,only_production,rule_names_no_sub_industry
+        cf1,company_sector,agree,
+        lp1,industry_text,agree,
+        lp1,industry_filled,agree,
+        lp1,sector,differ,production_label_path
+        lp1,industry_group,differ,production_label_path
+        lp1,sub_industry,only_production,rule_names_no_sub_industry
+        lp1,company_sector,agree,
+        cp1,industry_text,agree,
+        cp1,industry_filled,agree,
+        cp1,sector,differ,production_company_path
+        cp1,industry_group,differ,production_company_path
+        cp1,sub_industry,only_production,rule_names_no_sub_industry
+        cp1,company_sector,only_production,production_company_value_not_reproduced
+        cc1,industry_text,agree,
+        cc1,industry_filled,agree,
+        cc1,sector,agree,
+        cc1,industry_group,agree,
+        cc1,sub_industry,agree,
+        cc1,company_sector,only_production,company_cache_other
+        cc2,industry_text,agree,
+        cc2,industry_filled,agree,
+        cc2,sector,agree,
+        cc2,industry_group,agree,
+        cc2,sub_industry,agree,
+        cc2,company_sector,only_production,production_label_path
+        n1,industry_text,not_compared,production_no_row
+        n1,industry_filled,not_compared,production_no_row
+        n1,sector,not_compared,production_no_row
+        n1,industry_group,not_compared,production_no_row
+        n1,sub_industry,not_compared,production_no_row
+        n1,company_sector,not_compared,production_no_row
+        n2,industry_text,not_compared,production_no_row
+        n2,industry_filled,not_compared,production_no_row
+        n2,sector,not_compared,production_no_row
+        n2,industry_group,not_compared,production_no_row
+        n2,sub_industry,not_compared,production_no_row
+        n2,company_sector,not_compared,production_no_row
+        b1,industry_text,both_empty,
+        b1,industry_filled,both_empty,
+        b1,sector,both_empty,
+        b1,industry_group,both_empty,
+        b1,sub_industry,both_empty,
+        b1,company_sector,both_empty,
+        d1,industry_text,differ,not_yet_explained
+        d1,industry_filled,differ,not_yet_explained
+        d1,sector,both_empty,
+        d1,industry_group,both_empty,
+        d1,sub_industry,both_empty,
+        d1,company_sector,both_empty,
+        gn1,industry_text,agree,
+        gn1,industry_filled,agree,
+        gn1,sector,only_production,this_layer_unmapped
+        gn1,industry_group,only_production,this_layer_unmapped
+        gn1,sub_industry,only_production,this_layer_unmapped
+        gn1,company_sector,only_production,production_label_path
+        ed1,industry_text,agree,
+        ed1,industry_filled,agree,
+        ed1,sector,agree,
+        ed1,industry_group,agree,
+        ed1,sub_industry,only_production,rule_names_no_sub_industry
+        ed1,company_sector,differ,production_label_path
+        ec1,industry_text,agree,
+        ec1,industry_filled,agree,
+        ec1,sector,agree,
+        ec1,industry_group,agree,
+        ec1,sub_industry,only_production,rule_names_no_sub_industry
+        ec1,company_sector,differ,not_yet_explained
+        cn1,industry_text,only_here,production_no_industry
+        cn1,industry_filled,only_here,production_no_industry
+        cn1,sector,differ,production_company_path
+        cn1,industry_group,differ,production_company_path
+        cn1,sub_industry,only_production,rule_names_no_sub_industry
+        cn1,company_sector,differ,production_company_path
+        cv1,industry_text,agree,
+        cv1,industry_filled,agree,
+        cv1,sector,agree,
+        cv1,industry_group,agree,
+        cv1,sub_industry,agree,
+        cv1,company_sector,differ,production_company_value_not_reproduced

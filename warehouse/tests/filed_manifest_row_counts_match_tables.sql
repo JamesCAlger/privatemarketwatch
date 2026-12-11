@@ -1,4 +1,4 @@
--- For every filing and each of the nine tables, the manifest row count equals the number of rows with that accession
+-- For every filing and each of the ten tables, the manifest row count equals the number of rows with that accession
 -- in the table. Catches a missing or empty table file (it contributes no rows) and rows with no manifest.
 with actual as (
     select accession, 'filing' as table_name, count(*) as n from {{ ref('stg_filed_filing') }} group by 1
@@ -10,6 +10,7 @@ with actual as (
     union all select accession, 'fact_placement', count(*) from {{ ref('stg_filed_fact_placement') }} group by 1
     union all select accession, 'footnote', count(*) from {{ ref('stg_filed_footnote') }} group by 1
     union all select accession, 'fact_footnote', count(*) from {{ ref('stg_filed_fact_footnote') }} group by 1
+    union all select accession, 'text_block', count(*) from {{ ref('stg_filed_text_block') }} group by 1
 )
 select
     coalesce(m.accession, a.accession) as accession

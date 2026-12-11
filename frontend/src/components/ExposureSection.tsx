@@ -1,4 +1,5 @@
 import type { FundExposure } from '@/lib/types';
+import { top5SectorShare } from '@/lib/sectors';
 import ProportionDonut from './ProportionDonut';
 
 interface ExposureSectionProps {
@@ -40,11 +41,9 @@ export default function ExposureSection({ exposure }: ExposureSectionProps) {
 
   // Industry exposure — GICS sectors, share of holdings.
   const sectorItems = (exposure.gicsSectors ?? []).map((g) => ({ label: g.sector, pct: g.pct * 100 }));
-  const top5 = [...sectorItems].sort((x, y) => y.pct - x.pct).slice(0, 5).reduce((s, x) => s + x.pct, 0);
-  const sectorTotal = sectorItems.reduce((s, x) => s + x.pct, 0);
   const sectorCenter = {
     label: 'Top 5',
-    value: `${sectorTotal > 0 ? Math.round((top5 / sectorTotal) * 100) : 0}%`,
+    value: `${Math.round(top5SectorShare(sectorItems))}%`,
     note: 'of holdings',
   };
 

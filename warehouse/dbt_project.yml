@@ -270,6 +270,149 @@ vars:
   # class_text_dead_max: rules that match no published text in their dates (tests/class_text_dead_rule.sql). Measured 0.
   # class_text_screen_max: heading texts with a class screen word and no rule (tests/class_text_screen_fund_ceiling.sql). Measured 0.
   class_text_unmapped_max: {}
+  # Text slice I task I1 (2026-12-07): published positions (after corrections, all quarters) with no industry_heading rule of
+  # their fund in force at the report date, or more than one (tests/industry_heading_unmatched_fund_ceiling.sql, error above
+  # the ceiling), keyed by cik; a fund with no key has ceiling 0. Measured 0 in all five funds
+  # (scripts/text/q_i1_4_acceptance.sql). The other industry rule tests (overlap, key against printed spelling, redundant or
+  # dead member rule, dead not_industry entry) have no ceiling: each is an error on any row.
+  industry_heading_unmatched_max: {}
+  # Text slice I task I2 (2026-12-07): the industry read ceilings, keyed by cik, error above (measured on the full build with
+  # scripts/text/q_i2_2_read_counts.sql and q_i2_3_fill_counts.sql; a fund with no key has ceiling 0).
+  # industry_text_missing_max (tests/industry_text_missing_fund_ceiling.sql): published positions with no industry_text.
+  #   Ares 10: no heading at level 0 (9 rows of 2026-06-30 whose heading a company subtotal tagged as an industry closes, slice T4
+  #   close rule; 1 row in a 2023-03-31 schedule with no headings). BCRED 194: not-industry sections (structured finance 133,
+  #   joint ventures 31, cash 30). Blue Owl 2,298: commitments sections 2,271, joint ventures 27. Apollo 20: cash and money
+  #   market rows after the last industry block, no heading. HPS 281: structured finance 270, joint ventures 11.
+  # industry_filled_missing_max (tests/industry_filled_missing_fund_ceiling.sql): published positions with no industry_filled
+  #   after the issuer fill steps. Owner decision 2026-12-07: no fill from production (was BCRED 30, Apollo 10, HPS 9 with the
+  #   production step). Ares 0. BCRED 71: cash 30, joint ventures 31, structured finance 10. Blue Owl 48: joint ventures 27,
+  #   commitments 21. Apollo 20: cash and money market rows after the last industry block. HPS 281: structured finance 270,
+  #   joint ventures 11. In every case the issuer sits under no printed industry in any filing of the fund.
+  # Owner ruling 2026-12-09 (fund, vehicle and financing texts are not industries, kind vehicle_or_financing; no industry unless the
+  #   underlying company's is known): no industry_text for Ares +228 (Investment Funds and Vehicles), Blue Owl +111, Apollo +24, HPS +30;
+  #   no industry_filled for Ares +228, Blue Owl +118 (111, and 7 commitment rows whose issuer sits only under such a text), Apollo +10
+  #   (14 of the 24 take the issuer's industry from another filing), HPS +30.
+  industry_text_missing_max:
+    '0001287750': 238
+    '0001803498': 194
+    '0001812554': 2409
+    '0001837532': 44
+    '0001838126': 311
+  # Text slice F task F1 (2026-12-10): the footnote link ceilings, keyed by cik, error above (measured with
+  # scripts/text/q_f1_1_link_counts.sql; a fund with no key has ceiling 0).
+  # footnote_mark_unresolved_max (tests/int_footnote_mark_unresolved_fund_ceiling.sql): markers on a published position's row
+  #   that do not resolve to exactly one printed footnote. HPS 1: in filing 0001838126-23-000080 footnote (18) is tagged twice
+  #   and the two tagged texts differ by a final full stop, so they are two wordings (1 marker). Every other marker of the five
+  #   funds resolves to one footnote. (It was 6 until 2026-12-10: the same filing's footnote (17) had its number cut off, the
+  #   tag starting more than 400 characters into the paragraph; the number is now also read from the start of the block.)
+  # footnote_label_missing_max (tests/int_footnote_label_missing_fund_ceiling.sql): tagged footnotes with no printed number
+  #   read. Blue Owl 252 and Apollo 154: notes lettered (a), (b) or starred under other tables (derivatives, distributions),
+  #   not the schedule's; Apollo's include 21 notes under distribution tables with no number of their own. Ares 2: one
+  #   lettered note and one with no number.
+  # footnote_unclassified_max (tests/int_footnote_unclassified_fund_ceiling.sql, task F2e): footnotes that need a rule and
+  #   have none in force. They are the five wording families on which the two drafting runs disagreed or could not tell, and
+  #   which the owner has not ruled (docs/f2_family_sheet.csv): Ares 34 footnotes (its schedule-wide note (1), restricted
+  #   yes/no; a letters-of-credit note, unfunded cannot_tell), Blue Owl 1 (a joint-venture note), Apollo 15 (two wordings of
+  #   'negative fair value is the result of the commitment being valued below par', unfunded yes/cannot_tell).
+  #   Owner rulings of 2026-12-10 (docs/f2_family_rulings.csv) gave all five a rule. HPS 1: footnote (17) of filing
+  #   0001838126-23-000080 ('the Company's non-controlled/affiliated investments were as follows:'), which the read first
+  #   missed (its number was cut off) and found on 2026-12-10 after the drafting run; it waits for the owner's ruling
+  #   (proposed: no status, as the other affiliate notes). Ruled no status by the owner on 2026-12-11: nothing is
+  #   unclassified, no key.
+  footnote_unclassified_max: {}
+  # Text slice F tasks F4 and F5 (2026-12-10).
+  # status_check_not_tied_max (tests/int_position_status_check_not_tied_ceiling.sql): filings whose footnote statuses do not
+  #   tie to the share the fund states, on the fund's own denominator. Apollo, non-accrual share at cost, 2 filings
+  #   (2024-12-31: 0.08 points over the stated figure; 2026-09-30: 0.10 under), where the tolerance is 0.07; the same
+  #   filings tie at fair value. Cause not established. (It was 4 until the positions a correction makes published were
+  #   read too, int_footnote_position: two of the four were those positions.)
+  # cmp_nonaccrual_max (tests/cmp_nonaccrual_not_explained_ceiling.sql): positions on which the warehouse and production
+  #   differ on non-accrual. All are marker_without_tag: the row prints the non-accrual footnote's number and the filer did
+  #   not tag it; production reads tags only. tag_without_marker (owner ruling 2026-12-11): 8 positions production flags
+  #   because the filer tags them to the non-accrual footnote, with no such marker on their row; the warehouse gives no
+  #   status by tag alone (int_position_status_tag_only). The other 804 of production's 812 are reproduced.
+  status_check_not_tied_max:
+    '0001837532': {nonaccrual_share_cost: 2}
+  cmp_nonaccrual_max:
+    '0001287750': {marker_without_tag: 15, tag_without_marker: 2}
+    '0001803498': {marker_without_tag: 1, tag_without_marker: 4}
+    '0001812554': {marker_without_tag: 1}
+    '0001837532': {marker_without_tag: 2}
+    '0001838126': {marker_without_tag: 5, tag_without_marker: 2}
+  footnote_mark_unresolved_max:
+    '0001838126': 1
+  # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other
+  #   did not, for the causes that are a difference inside the filing (keyed by cik, then int_position_footnote.difference_cause).
+  #   marker_without_tag / tag_without_marker: the row prints the number and no tagged value of the position is linked to the
+  #   footnote, or the reverse; both reads checked at the cell and at the tag link. Apollo tag_without_marker 4,883: its
+  #   currency note ('Par amount is denominated in USD unless otherwise noted'), tagged to most positions and marked on the
+  #   foreign ones, in the filings where the tags reach under 90 pct of positions. neighbour_row: the two routes one to three
+  #   rows apart. footnote_tags_reach_no_position: Ares, one commitments footnote in two filings whose tag links no position.
+  footnote_route_difference_max:
+    '0001287750': {marker_without_tag: 261, tag_without_marker: 127, neighbour_row: 21, footnote_tags_reach_no_position: 547}
+    '0001803498': {marker_without_tag: 254, tag_without_marker: 319, neighbour_row: 57}
+    '0001812554': {marker_without_tag: 48, tag_without_marker: 35}
+    '0001837532': {marker_without_tag: 310, tag_without_marker: 4912, neighbour_row: 43}
+    '0001838126': {marker_without_tag: 89, tag_without_marker: 62, neighbour_row: 10}
+  footnote_label_missing_max:
+    '0001287750': 2
+    '0001812554': 252
+    '0001837532': 154
+  # Text slice I task I4 (2026-12-07): freshness (int_industry_freshness). A before industry A became the after industry B by a
+  # fund rename when, in one pair of consecutive quarters, at least industry_rename_min_issuers issuers AND at least
+  # industry_rename_min_share of the issuers that carried A (compared in both quarters) moved from A to B. Below either bar each
+  # issuer is listed on its own (issuer_moved). The share is 0.9 so that one or two issuers that really moved (or were split)
+  # inside a renamed list do not stop the rename; the minimum of 3 issuers stops one or two issuers that moved together being
+  # read as a rename. Tested in unit test int_industry_freshness_cases (3 of 3 is a rename, 2 of 2 is not, 9 of 10 is, 8 of 10
+  # is not).
+  industry_rename_min_share: 0.9
+  industry_rename_min_issuers: 3
+  # Text slice I task I5 (2026-12-07; error above, tests/industry_gics_unmapped_fund_ceiling.sql): published positions (all
+  # quarters) with an industry_filled and no industry_gics rule of their fund in force (unmapped), keyed by cik; a fund with no
+  # key has ceiling 0. Measured with scripts/text/q_i5_3_status_counts.sql on the I5 build. The rules are drafts from
+  # production's label cache (scripts/text/i5_draft_gics_rules.py); a text the cache does not hold, holds as 'Other', or holds
+  # with a GICS name the text's own words contradict, has no rule and stays unmapped for the owner (docs/i5_industry_gics.csv,
+  # owner_question unmapped). Ares 2,538 (6 texts), BCRED 244 (4), Blue Owl 168 (2), Apollo 180 (5), HPS 1,060 (12).
+  # Owner rulings 2026-12-09: every industry text of the five funds maps now (GICS name rule 9 texts, 17 owner-accepted rows; the
+  # vehicle and financing texts are no longer industries). Was Ares 2,538, BCRED 244, Blue Owl 168, Apollo 180, HPS 1,060.
+  industry_gics_unmapped_max:
+    '0001287750': 0
+    '0001803498': 0
+    '0001812554': 0
+    '0001837532': 0
+    '0001838126': 0
+  # Text slice I task I5b (2026-12-07; error above, tests/company_gics_no_cache_entry_fund_ceiling.sql): published positions (all
+  # quarters) whose issuer key (macro company_name_key) production's company cache does not hold, keyed by cik; a fund with no key
+  # has ceiling 0. Measured with scripts/text/q_i5b_3_status_counts.sql. A measurement of the join, not a count of new
+  # companies: the cache is keyed on production's as-filed names, which often carry a row number or an instrument ('turing
+  # holdco, inc. 1'), and production reaches them by filed-name and short-name lookups the warehouse does not reproduce
+  # (q_i5b_4_miss_examples.sql). Split of the 19,050 (fix round 1, q_i5b_15_miss_split.sql, first class that holds): production
+  # labels them by another lookup 15,076; production's canonical-name key is a cache key 1,461; no production row 1,304;
+  # production's issuer key is a cache key 171; production unclassified too 1,038 (only this class and the no-row class can be
+  # new companies). Ares 14,193 (561 keys), BCRED 932 (85), Blue Owl 660 (109), Apollo 1,873 (185), HPS 1,392 (85).
+  company_gics_no_cache_entry_max:
+    '0001287750': 14193
+    '0001803498': 932
+    '0001812554': 660
+    '0001837532': 1873
+    '0001838126': 1392
+  # Text slice I task I4 (2026-12-07; warn, tests/industry_freshness_moved_fund_ceiling.sql): issuer_moved rows per fund, all
+  # quarters, keyed by cik; a fund with no key has ceiling 0. Measured on the I4 build with scripts/text/q_i4_1_counts.sql.
+  # A listing, not a pass mark. HPS 289: 269 of them at 2025-12-31, the change from the fund's own list to GICS, where one old
+  # text went to several new ones (no single new text took 90 pct of its issuers, so no rename; q_i4_5, q_i4_6). Apollo 127:
+  # 51 at 2025-03-31 (q_i4_5); the label part changes with the heading on all 127 (q_i4_7).
+  industry_freshness_moved_max:
+    '0001287750': 21
+    '0001803498': 48
+    '0001812554': 15
+    '0001837532': 122
+    '0001838126': 289
+  industry_filled_missing_max:
+    '0001287750': 228
+    '0001803498': 71
+    '0001812554': 166
+    '0001837532': 30
+    '0001838126': 311
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
   # values (after the fallback of controller ruling 17; BCRED was 23 as frozen). Ares 6: unlabelled rows with no aggregate
@@ -277,7 +420,12 @@ vars:
   # where neither the rule nor a general step finds a row. Blue Owl 7: class rows of 2023. Apollo 869: the label and sum
   # aggregates of 2023 to 2025 (rules 4 and 6, no kind, so no rule selects them). HPS 677: 666 unlabelled industry
   # subtotals of older filings (no HPS rule describes them) and 11 affiliation totals. A count; the test warns.
-  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 7, '0001837532': 869, '0001838126': 677}
+  # 2026-12-01 (read-layer defects 1b): Apollo 953 (+84): the unlabelled issuer subtotals the fund rule
+  # aggregate_without_term_fact makes aggregates (2023-03-31 to 2025-03-31); no layout rule covers those dates.
+  # 2026-12-07 (Blue Owl commitments): Blue Owl 3 (-4): the four commitments lines (note 7) of 2025-03-31 to 2025-09-30 now have members (dated other_schedule rules).
+  # 2026-12-07 (slice I task I3 part B): HPS 11 (-666): the dated HPS unlabelled_open rule (industry, level 0, to 2025-12-31)
+  #   gives the 666 unlabelled industry subtotals their members; the 11 affiliation totals stay (scripts/text/q_i3_6_block_ceilings.sql).
+  block_no_membership_max: {'0001287750': 6, '0001803498': 19, '0001812554': 3, '0001837532': 953, '0001838126': 11}
   # Totals slice T6 (2026-11-30), measured on the full build with scripts/totals/q_t6_4_status.sql and q_t6_10_findings.sql;
   # tolerance 0 printing units, printed basis. Both tests warn while any row remains; over_ceiling marks a rise.
   # Final fix wave (ruling 26, 2026-12-01): the six per-fund block tests of the totals slice (no_membership, not_tied,
@@ -287,11 +435,20 @@ vars:
   # block_not_tied_max (tests/baseline_int_block_not_tied.sql): blocks of status not_tied per fund, each one a finding.
   #   Ares 7 (6 holdout, 1 seen: the shared line of 2026-03-31); BCRED 40 (35 of 1 or 2 units in 2022, 5 larger); Blue Owl 7
   #   (each with a cause named in the baseline, section T6); Apollo 15 (all of 1 or 2 units); HPS 0.
-  block_not_tied_max: {'0001287750': 7, '0001803498': 40, '0001812554': 7, '0001837532': 15}
+  #   2026-12-01 (read-layer defects 1b): Apollo 26 (+11 from the fund rule aggregate_without_term_fact): 9 fund totals
+  #   (1 unit: 2023-06-30, 2024-09-30 and 2025-03-31 before and after cash equivalents, and 2024-03-31; 6 units:
+  #   2023-09-30 before and after) and 2 industry subtotals (Software 2023-06-30, 1 unit; Insurance 2023-09-30, 6 units, the 6 of that date).
+  #   2026-12-07 (Blue Owl commitments): Blue Owl 4 (-3): the 2025-03-31 debt, affiliation and fund totals tie with the commitments
+  #   schedule; the 2024-12-31 fund total stays not tied at 89 (one commitment row, KABAFUSION row 1729, is not a placed position).
+  block_not_tied_max: {'0001287750': 7, '0001803498': 40, '0001812554': 4, '0001837532': 26}
   # block_layout_findings_max (tests/baseline_int_block_layout_not_described.sql): layout_not_described findings per fund (one
   #   per fund and layout over the no_membership blocks above, owner answer 1). Ares 1 (6 blocks), BCRED 3 (19), Blue Owl 2
-  #   (7), Apollo 1 (869), HPS 3 (677).
-  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 2, '0001837532': 1, '0001838126': 3}
+  #   (7), Apollo 1 (869), HPS 3 (677). 2026-12-01 (read-layer defects 1b): Apollo 2 (953): a second layout, the fund
+  #   rule's unlabelled subtotals (84 blocks).
+  #   2026-12-07 (Blue Owl commitments): Blue Owl 1 (3 blocks): the commitments-line layout is described.
+  #   2026-12-07 (slice I task I3 part B): HPS 1 (11 blocks): the two unlabelled industry layouts are described; the affiliation
+  #   totals' layout (11 blocks, 2023-09-30 to 2025-09-30) stays (scripts/text/q_i3_6_block_ceilings.sql).
+  block_layout_findings_max: {'0001287750': 1, '0001803498': 3, '0001812554': 1, '0001837532': 2, '0001838126': 1}
   # block_fund_agreement_max (tests/baseline_int_block_check_fund_agreement.sql): fund-quarters where the fund-total block
   #   and fact_fund_period's published-vs-filed check disagree, per fund and kind, measured with
   #   scripts/totals/q_t6_7_fund_agreement.sql. Each is explained in the baseline, section T6: Ares 1 disagree (one published
@@ -300,14 +457,37 @@ vars:
   #   0 units); Blue Owl 2 disagree (unfunded commitments printed below the fund total, published, not members); Apollo 9
   #   unresolved_total_row (2023-03-31 to 2025-03-31: the grand total row's context is unresolved, a T3 finding).
   #   candidates_differ: 0. Fix round 1 split no_fund_total_block into the last two kinds.
-  block_fund_agreement_max: {'0001287750': {'disagree': 1, 'printed_total_differs_from_filed': 1},
+  #   2026-12-01 (read-layer defects): Ares printed_total_differs_from_filed 0 (1a: the 2023-09-30 total row is read and
+  #   ties). Apollo unresolved_total_row 0 and disagree 5 (1b: the 9 totals are aggregates; 4 dates tie and agree; on 5
+  #   the block's difference equals fact_fund_period's to the dollar, 1,000 or 6,000, inside its 500,000 tolerance and
+  #   outside the block's 0 units).
+  block_fund_agreement_max: {'0001287750': {'disagree': 1},
                              '0001803498': {'disagree': 2}, '0001812554': {'disagree': 2},
-                             '0001837532': {'unresolved_total_row': 9}}
+                             '0001837532': {'disagree': 5}}
   # Totals slice T10 (2026-12-01), measured with scripts/totals/q_t10_0_dates.sql:
   # fact_fund_period_blocks_outside_max (tests/baseline_fact_fund_period_blocks_outside.sql): fund-dates with blocks but no
   #   row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, which production has not built and the financials
-  #   file does not hold. A missing key is 0.
+  #   file does not hold. A missing key is 0. (Text slice I task I8 read this var for the industry shares too; task I9 gave that
+  #   test its own var below.)
   fact_fund_period_blocks_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
+  # Text slice I task I9 (2026-12-07): fact_fund_period_industry_shares_outside_max
+  #   (tests/baseline_fact_fund_period_industry_shares_outside.sql): fund-dates with industry shares (int_industry_fund_period_share,
+  #   non-zero denominator) but no row in fact_fund_period. Ares, Blue Owl, Apollo 1 each: 2026-09-30, the same cause and dates as
+  #   the blocks var above, measured on the I9 build with scripts/text/q_i8_4_shares_outside.sql. Its own var so that a change to
+  #   the blocks ceiling cannot move it silently. A missing key is 0.
+  fact_fund_period_industry_shares_outside_max: {'0001287750': 1, '0001812554': 1, '0001837532': 1}
+  # Row coverage (2026-12-01): row_coverage_findings_max (tests/baseline_int_row_coverage_finding.sql):
+  #   rows_not_in_block findings (fund and report dates with a published position in no determined block) per fund,
+  #   measured 2026-12-01 on dev (before the read-layer defects branch) with scripts/totals/q_rc_1_findings.sql. Apollo 15 (904 rows:
+  #   the 2023-03-31 to 2025-03-31 subtotals with no term fact, and one or two rows a date after); Blue Owl 2 (462 unfunded
+  #   commitment rows printed after the swaps table, 2024-12-31 and 2025-03-31); Ares 2 (2023-03-31 one position of 1 unit
+  #   printed below the total; 2023-09-30 six rows); BCRED 1 (2025-09-30, a money-market row of a JV schedule). The
+  #   read-layer defects branch clears BCRED's, Ares 2023-09-30 and most of Apollo's: lower these when it is merged.
+  #   A missing key is 0.
+  #   2026-12-07, re-measured on dev after PRs 27 and 33 (read-layer defects, Blue Owl commitments rules): Ares 1 (2023-03-31, one
+  #   position of 1 unit); BCRED 0; Blue Owl 0 (the commitment rows now sit in the fund total's block); Apollo 6 (10 rows, one or
+  #   two a date, 2025-06-30 to 2026-09-30).
+  row_coverage_findings_max: {'0001287750': 1, '0001837532': 6}
   # Totals slice T11 (2026-12-01), measured with scripts/totals/q_t11_5_ceiling.sql:
   # cmp_block_production_only_miss_max (tests/baseline_cmp_block_production_only_miss.sql): blocks where production does not
   #   tie and this layer does, per fund and computed cause. BCRED 17: 16 no_production_row|convention (cash and money-market
@@ -576,13 +756,15 @@ vars:
       index_classification: {class_from_label_only: 0, class_from_unsure_rule: 12, equity_against_fund_issuer_kind: 165, equity_common_against_preferred_rollup: 101, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 1422, not_yet_explained: 5, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 14, production_real_estate: 14, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 214, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
     # Totals slice T4 (2026-11-30): BCRED lien_position page_sources_differ 1 -> 0, production_keyword_rule_finds_no_lien 1174 -> 1175: the
     # one heading_conflict position is now read under its own section (a labelled total closes the earlier one; baseline totals, T4).
+    # 2026-12-01 (read-layer defects 1c): not_in_production 32 -> 31 in every field: the JV money-market row c-6276
+    # (0001803498-25-000081) is the JV's now, not published, so it leaves the comparison.
     '0001803498':
-      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 13, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 31, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 223, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 1175, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 8, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 3, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 44, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
-      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 32, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 13, not_in_production: 31, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 31, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 223, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 31, not_yet_explained: 6, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 1175, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      instrument_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 31, not_yet_explained: 8, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 3, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 31, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 44, not_in_production: 31, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 2, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+      index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 79, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 31, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 5, production_real_estate: 5, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 62, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
     '0001812554':
       asset_category: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 84, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 0, page_sources_agree_production_differs: 1, page_sources_differ: 0, production_corrected: 0, production_follows_label: 11, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 1, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       lien_position: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 808, not_yet_explained: 17, page_sources_agree_production_differs: 0, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
@@ -604,6 +786,56 @@ vars:
       asset_class: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 0, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 11, page_sources_agree_production_differs: 2, page_sources_differ: 0, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 14, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 11, structured_credit_mapping: 65, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       exposure_type: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 4, equity_common_against_preferred_rollup: 0, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 5, not_in_production: 0, not_yet_explained: 0, page_sources_agree_production_differs: 0, page_sources_differ: 6, production_corrected: 0, production_follows_label: 0, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 0, structured_credit_mapping: 0, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
       index_classification: {class_from_label_only: 0, class_from_unsure_rule: 0, equity_against_fund_issuer_kind: 4, equity_common_against_preferred_rollup: 20, fund_vehicle_equity_keeps_equity_category: 0, fund_vehicle_from_page: 0, not_in_production: 0, not_yet_explained: 11, page_sources_agree_production_differs: 2, page_sources_differ: 0, production_corrected: 0, production_follows_label: 3, production_keyword_rule_finds_no_lien: 0, production_no_signal_fallback: 0, production_real_estate: 0, production_type_empty: 0, rollup_drops_lien_for_fund_vehicle: 0, rollup_undecided: 11, structured_credit_mapping: 65, this_layer_lien_without_production_value: 0, this_layer_type_not_in_production_set: 0}
+  # Text slice I task I7 (2026-12-07): the rows of cmp_industry per fund, field and cause of the closed list, production_no_row (the cause of
+  # every not_compared row) included, zero included (scripts/text/q_i7_3_ceiling_yaml.sql writes these lines). Read by the generic tests
+  # baseline_cmp_industry_above (error above the number) and baseline_cmp_industry_moved (warning on any change), and by
+  # pytests/test_cmp_industry.py (every key present; the not_yet_explained numbers equal the rows of docs/i7_not_yet_explained.csv, each row
+  # named there; query scripts/text/q_i7_4_nye_list.sql).
+  # I7 fix round 1 (2026-12-07): two more label signals that need no second issuer (production_gics_path_basis gics_name, exact_draft_rule)
+  # and the new company_sector cause production_company_value_not_reproduced. not_yet_explained 175 -> 114, none rose: company_sector
+  # BCRED 8 -> 0, Apollo 18 -> 0, HPS 90 -> 55, Blue Owl 1 -> 1; HPS sector 29 and industry_group 29 unchanged ("Alternative Energy": the
+  # exact draft maps to Utilities, production holds Materials). The 56 company_sector rows left have a case-folded draft (not a label
+  # signal), an unmapped text, or that disagreeing draft. company_sector production_company_path Blue Owl 42 -> 10, HPS 1,406 -> 0; the
+  # rest is production_company_value_not_reproduced (Blue Owl 32, HPS 1,406).
+  # Owner rulings 2026-12-09 (GICS name rule 9 texts, 17 owner-accepted mappings, vehicle and financing texts not industries, 251 corrections
+  # value_not_an_industry): 34 numbers rose, all under an explained cause (non_industry_section, correction, production_no_sector,
+  # production_company_path, rule_names_no_sub_industry: texts mapped now are compared now); this_layer_unmapped fell; not_yet_explained 114, unchanged.
+  cmp_industry_max:
+    '0001287750':
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 10, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 214, not_yet_explained: 0, production_company_path: 68, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 1136, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 4, non_industry_section: 214, not_yet_explained: 0, production_company_path: 68, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 1136, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 1, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 17225, this_layer_no_heading: 10, this_layer_unmapped: 0}
+      company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 16118, production_no_industry: 0, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+    '0001803498':
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 98, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 98, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 84, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 26, production_company_value_not_reproduced: 0, production_label_path: 40, production_no_industry: 0, production_no_row: 31, production_no_sector: 84, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 164, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 11765, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      company_sector: {company_cache_other: 22, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 8584, production_no_industry: 0, production_no_row: 31, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+    '0001812554':
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 118, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 2031, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 897, not_yet_explained: 0, production_company_path: 155, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1069, not_yet_explained: 0, production_company_path: 200, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 58, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 1808, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 808, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 6757, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      company_sector: {company_cache_other: 12, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 1, production_company_path: 10, production_company_value_not_reproduced: 32, production_label_path: 3429, production_no_industry: 0, production_no_row: 808, production_no_sector: 3, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+    '0001837532':
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 9, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 5783, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 4894, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+    '0001838126':
+      industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 75, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 227, draft_from_casefold_cache_row: 0, non_industry_section: 75, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 29, production_company_path: 633, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 274, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 29, production_company_path: 1000, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 274, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 158, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 7298, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      company_sector: {company_cache_other: 1663, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 55, production_company_path: 0, production_company_value_not_reproduced: 1406, production_label_path: 1689, production_no_industry: 0, production_no_row: 0, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
   baseline_max:
     one_sector_per_borrower: 132
     one_asset_category_per_position: 63
@@ -627,7 +859,9 @@ vars:
     int_filing_new_only: 3
     # 603 (slice 2 Task 5): 743 less 140 Apollo rollups made subtotals by its fund rule subtotal_on_fair_value (D12).
     # 470 (slice 2 Task 6): 603 less the 133 rows production publishes, released by fund rules (D15).
-    int_source_row_unresolved: 470
+    # 315 (read-layer defects 1b, 2026-12-01): 470 less the 155 Apollo total rows made aggregates by its fund rule
+    # aggregate_without_term_fact (role_rule 11).
+    int_source_row_unresolved: 315
     # Totals slice T2 (int_aggregate, measured 2026-11-30, docs/baseline_totals_2026-11-30.md section T2):
     # aggregates whose level the row does not state: 47, the BCRED rule 5 cash bucket (scripts/totals/q_t2_5_unknown_and_checks.sql).
     int_aggregate_level_unknown: 47
@@ -639,26 +873,34 @@ vars:
     # Totals slice T3 (int_page_total_row, measured 2026-11-30, docs/baseline_totals_2026-11-30.md section T3,
     # scripts/totals/q_t3_6_counts.sql; controller rulings R11 to R13):
     # context unresolved: 157 (one fund 156, 2023-03-31 to 2025-03-31: 72 labelled, 84 unlabelled issuer subtotals; one
-    # other fund 1). Findings (int_page_total_row_finding).
-    int_page_total_row_context_unresolved: 157
+    # other fund 1). Findings (int_page_total_row_finding). 2026-12-01 (read-layer defects 1b): 2. 155 of the one
+    # fund's are aggregates by its fund rule; left: its 2023-09-30 row 559, a total printed on a loan's context (a
+    # filer tagging error), and the other fund's 1.
+    int_page_total_row_context_unresolved: 2
     # JV and subsidiary schedule totals on an entity axis, not in the first schedule and in a schedule with no published
     # position (ruling R7; controller ruling 14, fix round 1): 1,601 (was 1,641; 40 totals inside a fund schedule moved to
-    # context_not_aggregate). A count.
-    int_page_total_row_entity_schedule_total: 1601
+    # context_not_aggregate). A count. 2026-12-01 (read-layer defects 1c): 1,641 again. The 40 were one JV's own totals
+    # (one filing, 2025-09-30); its schedule counted as the fund's only because of one money-market row tagged without
+    # the JV suffix (c-6276), now in the JV's scope by a dated wrapper rule (set_scope_by_label).
+    int_page_total_row_entity_schedule_total: 1641
     # not_schedule contexts at a date other than the report date: 8 (6 and 2 in two funds). A count.
     int_page_total_row_not_period_end: 8
     # any other non-aggregate context: 48 (was 8; fix round 1 adds 40 entity-axis totals inside a fund schedule; 7
     # JV-investment totals on the related-party axis, 1 equity-method row in the
-    # fund schedule). Findings.
-    int_page_total_row_context_not_aggregate: 48
+    # fund schedule). Findings. 2026-12-01 (read-layer defects 1c): 8, the 40 are entity_schedule_total again.
+    int_page_total_row_context_not_aggregate: 8
     # several fair-value contexts on one printed row: 0 measured; kept at 0 so the first one is looked at.
     int_page_total_row_several_contexts: 0
     # Totals slice T4 (2026-11-30, fix round 1 version 4; scripts/totals/q_t4_6_close_counts.sql). Printed total rows that
     # close no heading: 8,693 (Ares 5,795: issuer subtotals with no issuer heading; BCRED 1,203, HPS 704: unlabelled
     # industry subtotals whose members name no heading, affiliation totals whose words differ from the heading's; Apollo
     # 875: 869 label and sum aggregates of 2023 to 2025; Blue Owl 116: class totals whose words differ). Version 3 was 8,834.
-    # A count.
-    int_page_heading_close_unmatched: 8693
+    # A count. 2026-12-01 (read-layer defects 1a): 8,694, Ares 5,796: the trailing table of 2023-09-30 (table 58) adds
+    # one issuer subtotal (row 1700) with no issuer heading, like the other 5,795.
+    # 2026-12-01 (read-layer defects 1b): 8,778, Apollo 959. The fund rule aggregate_without_term_fact makes 155 of
+    # Apollo's 2023-03-31 to 2025-03-31 total rows aggregates: 17 close as fund totals, 54 labelled industry subtotals
+    # match their heading, 84 unlabelled issuer subtotals close no heading (as Apollo's other unlabelled ones there).
+    int_page_heading_close_unmatched: 8778
     # Heading rows that carry facts (defect 2): 5, one fund, one filing (2025-03-31), all with nil facts only.
     int_page_heading_with_facts: 5
     # cmp_row_set one-sided rows, one ceiling per basis and cause (tests/generic/baseline_cmp_cause.sql), measured
@@ -667,7 +909,9 @@ vars:
     cmp_published_old_wrong: 0
     # new_wrong and owner_review: 0 since Task 6 (the 54 and the 45 + 34 were the 133 rows released by fund rules, D15).
     cmp_published_new_wrong: 0
-    cmp_published_convention: 31
+    # 2026-12-01 (read-layer defects 1c): 30 (was 31). The JV's money-market row c-6276 (0001803498-25-000081) is no
+    # longer published; it moves to the unpublished basis (production has no row for it on either basis).
+    cmp_published_convention: 30
     # Slice 5 Task 5 (measured 2026-11-25): this side is the corrected row set (int_row_corrected), so the 52
     # needs_correction rows (contexts corrections make positions: 44 Apollo zero lines, 8 term contexts) and the 8 Ares
     # production_row_added rows (the add_row positions) are on both sides; the 4 rate_only_context_pair rows (2 Ares
@@ -681,7 +925,8 @@ vars:
     cmp_published_not_yet_explained: 2
     cmp_unpublished_old_wrong: 0
     cmp_unpublished_new_wrong: 0
-    cmp_unpublished_convention: 30
+    # 2026-12-01 (read-layer defects 1c): 31 (was 30), c-6276 from the published basis.
+    cmp_unpublished_convention: 31
     cmp_unpublished_needs_store_not_loaded: 0
     cmp_unpublished_needs_correction: 0
     cmp_unpublished_owner_review: 0
@@ -1207,6 +1452,10 @@ vars:
   # applied|class_basis_label_only 0 -> 1, no_op|target_not_published 0 -> 6 (a position that is not published: JV schedule rows; fix round 1, ruling 35: no_op, not rejected).
   # 223 + 2 + 1 + 6 = 232. The other new pairs are 0, rules: applied|rollup_undecided, applied|read_has_no_value,
   # applied|class_basis_unsure_rule.
+  # Text slice I task I6 (2026-12-07): the 328 industry corrections (seed correction_field step industry) are decided against the printed
+  # industry of the read (int_correction_industry; scripts/text/q_i6_2_all_outcomes.sql, baseline_text_industry_2026-12-02.md section 14):
+  # deferred|field_not_held 1,478 -> 1,150 (-328, a fall as expected), no_op|reproduced_by_read 772 -> 873 (+101, Apollo), new pair
+  # no_op|held_for_owner 0 -> 227 (HPS, owner answer 5: listed, applied to nothing). 101 + 227 = 328.
   correction_outcome_max:
     "applied|": 1765
     "applied|instrument_withheld": 0
@@ -1215,6 +1464,10 @@ vars:
     "applied|class_basis_label_only": 1
     "applied|class_basis_unsure_rule": 0
     "no_op|target_not_published": 6
+    # text slice I task I6 (2026-12-07): industry corrections held for the owner (owner answer 5; listed, applied to nothing)
+    "no_op|held_for_owner": 0
+    # owner rulings 2026-12-09: industry corrections whose value is a text the fund's rules list as not an industry (HPS 227, Apollo 24)
+    "no_op|value_not_an_industry": 251
     # text slice L task L8 fix round 1 (owner ruling 30): the applied name corrections by reason, in this order, one each. 1,789 -> 1,765
     # = -24 moved to page_rule_gives_no_instrument (an instrument where the fund's page rule has no instrument column and the cell
     # gives none: BCRED 24). label_text_over_page 0 (a correction that agrees strictly with the LABEL's part while the page prints another
@@ -1223,7 +1476,7 @@ vars:
     "applied|page_rule_gives_no_instrument": 24
     "applied|label_text_over_page": 0
     "rejected|value_is_only_a_mark": 0
-    "no_op|reproduced_by_read": 772
+    "no_op|reproduced_by_read": 849
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
     "no_op|equal_to_normalised": 126
@@ -1240,7 +1493,7 @@ vars:
     "failed|unit_not_known": 0
     "failed|no_fx_rate": 0
     "failed|conversion_unresolved": 0
-    "deferred|field_not_held": 1478
+    "deferred|field_not_held": 1150
     "deferred|no_companion_column": 202
     "failed|value_not_known": 0
     "failed|legs_do_not_add": 0
@@ -1352,6 +1605,16 @@ vars:
   # corrections say CORPORATE and agree with the read's company. A rise is a first applied issuer-kind correction to look at (it moves the
   # exposure, asset class and index classification of the position).
   class_issuer_kind_applied_max: 0
+  # Text slice I task I6 (2026-12-07): the outcomes of the 328 industry corrections (extracted_industry) by store, fund and outcome|reason
+  # (tests/baseline_int_correction_industry_outcomes.sql; query scripts/text/q_i6_1_outcomes.sql, baseline section 14). A combination with
+  # no entry has ceiling 0. held_for_owner: owner answer 5, listed in docs/i6_industry_corrections.csv and applied to nothing.
+  # Owner rulings 2026-12-09 (structured finance, and fund, vehicle or financing texts, are not industries): the 227 HPS corrections and 24 of
+  # the Apollo ones (Asset Backed Securities 10, Special Purpose Entity 9, Financing 5) are no_op value_not_an_industry; nothing is held.
+  industry_correction_outcome_max:
+    row_corrections:
+      '0001837532': {"no_op|reproduced_by_read": 77, "no_op|value_not_an_industry": 24}
+    row_corrections_by_context:
+      '0001838126': {"no_op|value_not_an_industry": 227}
   label_relabels_applied: 202
   label_relabels_filings: 1
   # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67
