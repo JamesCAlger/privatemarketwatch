@@ -3,6 +3,11 @@ version: 2
 models:
 
   - name: int_class_text_coverage
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/export_class_bundles.py
     description: >
       Text slice C task C3. One row per (cik, source, text_key): every published instrument text (after corrections, all
       quarters) and every heading text a class_text rule names, with positions, first and last quarter, the rules of the key,

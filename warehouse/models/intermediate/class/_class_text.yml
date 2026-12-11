@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_class_text_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C3 (2026-11-29). The class vocabulary: one row per class_text rule of a wrapper copy (loader version 14),
       as typed columns. A rule maps one printed text of one fund (source instrument_text or heading, exact match on text_key) to

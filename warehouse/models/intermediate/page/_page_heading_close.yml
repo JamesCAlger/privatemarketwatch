@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_page_heading_total
+    config:
+      meta:
+        kind: pipeline
     description: >
       The printed total rows the heading model reads, before corrections: int_page_total_row's rows of status
       aggregate, by the same macro (page_total_row_core), without excluding the rows a correction places (the
@@ -22,6 +25,9 @@ models:
         data_tests: [not_null]
 
   - name: int_page_heading_close
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per int_page_heading_total row: how it closes headings (close_by label_match, fund_total, kind_level,
       close_unmatched), the matched heading row, and close_level (headings of that level and below, above the total,

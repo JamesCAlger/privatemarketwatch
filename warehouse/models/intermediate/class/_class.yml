@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_class_rollup
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per roll-up rule of seed class_rollup, with specificity (how many of its four keys are not '*'). The
       most specific matching rule decides each target field (macro class_rollup_match). Tests: class_rollup_keys_in_lists,
@@ -21,6 +24,9 @@ models:
                 values: [0, 1, 2, 3, 4]
                 quote: false
   - name: int_class_rollup_resolved
+    config:
+      meta:
+        kind: pipeline
     description: >
       Fix round 1 of task C2. The resolved roll-up: one row per combination of the three value lists and the issuer kind
       (3,024 today), with is_allowed, the six production targets (prod_*), their status (value, undecided, no_rule) and

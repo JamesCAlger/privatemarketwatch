@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_text_name_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per (accession, context_id, part, level): the issuer and the instrument text from the printed page where it
       has one, else from the label, with the source, the rule, a grade, the status of the comparison between the two
@@ -41,6 +44,9 @@ models:
                 values: [case_only, punctuation_only, label_longer, page_longer, different]
 
   - name: int_text_name_withheld
+    config:
+      meta:
+        kind: pipeline
     description: >
       The label's instrument where it is not published (controller ruling 19): the page rule that read the position has no instrument column
       and the cell gives no instrument. Held beside the field with the cell's held tail. One row per position.

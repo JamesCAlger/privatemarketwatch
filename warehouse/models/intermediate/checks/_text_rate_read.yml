@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_text_check_fixed_rate
+    config:
+      meta:
+        kind: check
     description: >
       Check 1d (owner item 11): per proposed single-number shape with no rate code whose number some order calls a
       spread or a fixed rate, whether the number equals the all-in tag on code-free positions (fixed_rate, not_fixed,
@@ -18,6 +21,9 @@ models:
                 values: [fixed_rate, fixed_rate_few_rows, not_fixed, too_few_rows, no_check]
 
   - name: int_text_rate_constraint
+    config:
+      meta:
+        kind: check
     description: Constraints A4 (legs), A5 (base level) and c6 (spread legs) on the read model; failures reported, never applied.
     columns:
       - name: constraint_name

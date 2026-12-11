@@ -8,6 +8,12 @@ version: 2
 models:
 
   - name: int_page_total_row_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/fixture/ledger/make_fixture_store.py
+          - ci/run_fixture_build.py
     description: >
       One finding per (fund, report date, status, schedule identity, key) over the printed total rows of status
       context_unresolved and context_not_aggregate. The id is md5 of those parts (no accession, row, table ordinal or

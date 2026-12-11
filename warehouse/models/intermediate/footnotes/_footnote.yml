@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_footnote_printed
+    config:
+      meta:
+        kind: pipeline
     description: The printed footnotes of a filing, tagged or not, with the number printed in front of each and the list each belongs to (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_printed_key_unique.sql.
     columns:
       - name: accession
@@ -25,6 +28,11 @@ models:
         description: md5 of the wording family of the text (macro footnote_family; cases in tests/footnote_family_cases.sql).
         data_tests: [not_null]
   - name: int_footnote_mark
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/f1_score_reference.py
     description: The footnote markers printed on the row of each published position and how many printed footnotes each resolves to (text slice F task F1). One row per (accession, context_id, label, mark_place); key tested in tests/int_footnote_mark_key_unique.sql; unresolved markers under tests/int_footnote_mark_unresolved_fund_ceiling.sql.
     columns:
       - name: accession
@@ -37,6 +45,9 @@ models:
               arguments:
                 values: ['own_cell', 'end_of_cell', 'inside_cell', 'issuer_row']
   - name: int_position_footnote
+    config:
+      meta:
+        kind: pipeline
     description: The link between a published position and a printed footnote by two routes, the printed marker and the filer's tag (text slice F task F1). One row per (accession, context_id, footnote_key); key tested in tests/int_position_footnote_key_unique.sql. Holds no status.
     columns:
       - name: accession
@@ -62,6 +73,9 @@ models:
               arguments:
                 values: ['footnote_of_another_list', 'footnote_not_marked_on_rows', 'tagged_to_whole_schedule', 'neighbour_row', 'tag_without_marker', 'untagged_footnote', 'issuer_row_marker', 'footnote_tags_reach_no_position', 'marker_without_tag']
   - name: int_footnote_table_list
+    config:
+      meta:
+        kind: pipeline
     description: The footnote list a schedule table's markers are resolved in (text slice F task F1). One row per (accession, table_index); key tested in tests/int_footnote_table_list_key_unique.sql.
     columns:
       - name: accession
@@ -69,6 +83,9 @@ models:
       - name: list_seq
         data_tests: [not_null]
   - name: int_footnote_placement
+    config:
+      meta:
+        kind: pipeline
     description: Where each printed footnote's number is printed in its schedule (position rows, headings, total rows, column headers, none) and how far the filer's tags reach (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_placement_key_unique.sql. Evidence for scope; decides none.
     columns:
       - name: accession
@@ -81,6 +98,9 @@ models:
               arguments:
                 values: ['position_rows', 'headings', 'total_rows', 'column_headers', 'none']
   - name: int_footnote_scope
+    config:
+      meta:
+        kind: pipeline
     description: What each printed footnote applies to, from where its number is printed (text slice F task F2d). One row per (accession, footnote_key), the rows of int_footnote_placement; key tested in tests/int_footnote_scope_key_unique.sql. Reads no footnote text.
     columns:
       - name: accession
@@ -94,6 +114,9 @@ models:
               arguments:
                 values: ['marked_positions', 'section', 'whole_schedule', 'explanation', 'not_in_schedule']
   - name: int_footnote_rule
+    config:
+      meta:
+        kind: pipeline
     description: The footnote_status rules of the wrapper copies as typed columns (text slice F task F2e). One row per rule; key tested in tests/int_footnote_rule_key_unique.sql; statuses checked against seed footnote_status (tests/footnote_rule_statuses_valid.sql); a rule that matches no footnote fails tests/footnote_rule_matches_a_footnote.sql.
     columns:
       - name: rule_id
@@ -111,6 +134,11 @@ models:
               arguments:
                 values: ['sonnet_two_runs_agree', 'owner_ruled']
   - name: int_footnote_class
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/f2_draft_footnote_rules.py
     description: What each printed footnote that needs a rule says, by the rule of its wording family (text slice F task F2). One row per (accession, footnote_key); key tested in tests/int_footnote_class_key_unique.sql; unclassified footnotes under tests/int_footnote_unclassified_fund_ceiling.sql. Applies nothing to positions.
     columns:
       - name: accession
@@ -123,6 +151,9 @@ models:
               arguments:
                 values: ['classified', 'no_status', 'unclassified']
   - name: int_position_status
+    config:
+      meta:
+        kind: pipeline
     description: The statuses a published position gets from its footnotes, one row per (accession, context_id, status_code) (text slice F task F3; layer 3). Key tested in tests/int_position_status_key_unique.sql; codes against seed footnote_status.
     columns:
       - name: accession
@@ -142,6 +173,9 @@ models:
               arguments:
                 values: ['checked', 'untested']
   - name: int_position_nonaccrual
+    config:
+      meta:
+        kind: pipeline
     description: Whether each published position is on non-accrual, from its footnotes - nonaccrual, accruing (an inference) or unknown (text slice F task F3). One row per (accession, context_id); key tested in tests/int_position_nonaccrual_key_unique.sql.
     columns:
       - name: accession
@@ -163,6 +197,9 @@ models:
               arguments:
                 values: ['list_has_nonaccrual_note', 'list_has_none']
   - name: int_footnote_position
+    config:
+      meta:
+        kind: pipeline
     description: The published positions the footnote models read, with their printed row - those published as read and those a correction made published (text slice F). One row per (accession, context_id); key tested in tests/int_footnote_position_key_unique.sql.
     columns:
       - name: accession
@@ -175,6 +212,9 @@ models:
               arguments:
                 values: ['read', 'correction']
   - name: int_position_status_tag_only
+    config:
+      meta:
+        kind: pipeline
     description: Statuses the filer's tag alone would give and the warehouse does not give (owner ruling 2026-12-11) - a position tagged to a status footnote whose number is not printed on its row. One row per (accession, context_id, status_code); key tested in tests/int_position_status_tag_only_key_unique.sql. A list to look at, not a status.
     columns:
       - name: accession

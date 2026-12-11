@@ -3,12 +3,18 @@ version: 2
 models:
 
   - name: int_rate_legs_check
+    config:
+      meta:
+        kind: check
     description: >
       Slice 4 Task 3. One row per position that fails the legs check of spec section 7 (all-in, cash leg and PIK rate
       all normalised, and cash + PIK differs from all-in by more than var rate_legs_tolerance). Empty when the check
       holds; tests/int_field_normalised_rate_legs.sql fails the build on any row.
 
   - name: int_repeated_commitment_value
+    config:
+      meta:
+        kind: check
     description: >
       One row per position row (int_source_row role position): whether it is a commitment line whose fair value is
       printed again on a line of the same borrower in the same schedule (owner decision 2026-11-23: flag now, keep or
@@ -43,6 +49,9 @@ models:
           - not_null
 
   - name: int_text_reference_rate_read
+    config:
+      meta:
+        kind: check
     description: >
       One row per position with a printed row: the wrapper copies' existing reference-rate rules applied (19-T7), with
       the cell text, code, reference rate, rule ids and a status. No vocabulary beyond the fund's rules. Published
@@ -61,6 +70,9 @@ models:
                 values: [read, no_rule, column_not_found, cell_empty, no_code, code_not_mapped]
 
   - name: int_text_check_column_tags
+    config:
+      meta:
+        kind: check
     description: >
       Per column unit: the field the filer's tags under the column say it holds (dominant field and share, the second
       field), and how many non-empty position-row texts carry no tag. A measurement that can accept a column rule.
@@ -69,6 +81,9 @@ models:
         data_tests: [unique, not_null]
 
   - name: int_text_check_legend_rule
+    config:
+      meta:
+        kind: check
     description: >
       Per existing map_code rule, judged filing by filing (fix round 1): in which filings of its dates the filer's legend
       agrees, contradicts, is mixed, is unclear or has no such code, with the report dates listed. state summarises over
@@ -85,6 +100,9 @@ models:
                 values: [agrees, contradicts, mixed, unclear, not_in_legend]
 
   - name: int_text_check_legend_read
+    config:
+      meta:
+        kind: check
     description: >
       Fix round 1. Per position an existing rule reads: the legend verdict of its own filing (agrees, contradicts, mixed,
       unclear, no_legend_in_filing; not_applicable for a label_is_unspecified read). Another quarter's legend never counts.
@@ -101,6 +119,9 @@ models:
                 values: [agrees, contradicts, mixed, unclear, no_legend_in_filing, not_applicable]
 
   - name: int_text_check_legend_quarter
+    config:
+      meta:
+        kind: check
     description: >
       Fix round 1. The dated legend verdicts counted per (column unit, quarter).
     columns:
@@ -110,6 +131,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_check_legend_code
+    config:
+      meta:
+        kind: check
     description: >
       Per (cik, code) printed in rate-candidate columns: rows, whether a rule or the legend says what it means. Codes with
       neither have a baseline ceiling (tests/baseline_int_text_code_no_rule_no_legend.sql).
@@ -124,6 +148,9 @@ models:
                 values: [rule_and_legend, rule_only, legend_only, neither]
 
   - name: int_text_measure_implied_base
+    config:
+      meta:
+        kind: check
     description: >
       MEASUREMENT ONLY (fix round 2: renamed from int_text_check_base_cluster; nothing reads it). Per position with a
       printed code and basis (rule: the reference rate an existing rule reads; hypothesis: the printed code): all-in rate
@@ -145,6 +172,9 @@ models:
                 values: [usable, pik_present, inputs_missing]
 
   - name: int_text_measure_implied_base_group
+    config:
+      meta:
+        kind: check
     description: >
       MEASUREMENT ONLY (fix round 2: renamed from int_text_check_base_cluster_group; nothing reads it). The implied-base
       clusters per (fund, quarter, basis, rate label): up to three centres, the share within 0.30, the main centre's
@@ -160,6 +190,9 @@ models:
                 values: [pass, fail, too_few_rows]
 
   - name: int_text_measure_sofr_level
+    config:
+      meta:
+        kind: check
     description: >
       MEASUREMENT ONLY (fix round 1: renamed from int_text_check_spread_base; nothing reads it). Per position with a code:
       tag spread plus the SOFR 90-day average (or the printed floor when higher) against the all-in rate. It fails correct
@@ -177,6 +210,9 @@ models:
                 values: [pass, fail, pik_present, inputs_missing, no_sofr_value]
 
   - name: int_text_measure_sofr_level_unit
+    config:
+      meta:
+        kind: check
     description: >
       MEASUREMENT ONLY (fix round 1: renamed from int_text_check_spread_base_unit). The SOFR level measurement per (column
       unit, quarter, code).
@@ -187,6 +223,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_check_shape_legs
+    config:
+      meta:
+        kind: check
     description: >
       Per shape with a number (round 3; before, only parts-stating shapes), printed number and tag field: how often the
       number equals the tagged rate, cash rate, PIK rate or spread on the same row (also as basis points; tags before

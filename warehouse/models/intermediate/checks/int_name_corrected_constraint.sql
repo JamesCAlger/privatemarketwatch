@@ -4,7 +4,7 @@
 -- (int_text_name_constraint) stay on the positions with a printed row, which the read can see.
 --   N2_issuer_present_corrected  hard: the position has an issuer after corrections (int_name_corrected, field issuer, value not null).
 --                                Source and rule describe the final issuer. A typed correction is identified by correction_id.
---                                The hard constraint N2 is TESTED here (tests/int_name_corrected_n2.sql, warn, ceiling 0): this basis
+--                                The hard constraint N2 is TESTED here (tests/int_name_corrected_n2.sql; an error since text slice C task C1): this basis
 --                                holds every published position, the page basis holds those with a printed row only.
 --   whole_label_no_page_row      flag: a position with no printed row whose issuer is the whole-label fallback (int_name_corrected reason
 --                                no_page_row_whole_label). Not applicable where the position has a printed row. A failure is listed (a

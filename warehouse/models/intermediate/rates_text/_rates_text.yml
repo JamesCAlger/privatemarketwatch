@@ -3,6 +3,11 @@ version: 2
 models:
 
   - name: int_text_column_unit
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
     description: >
       One row per (cik, table signature, column signature) across the fund's filings: header text and group header,
       first and last report date, filings and tables, shape counts and shares, position-row cells, the tag profile, the
@@ -16,6 +21,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_check_legend
+    config:
+      meta:
+        kind: pipeline
     description: >
       The filer's own definitions of rate codes, read from footnote text with one general pattern (a capitalised name,
       then one or two quoted codes in brackets): one row per (cik, accession, code, name, abbreviation).

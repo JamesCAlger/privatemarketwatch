@@ -5,6 +5,9 @@ version: 2
 models:
 
   - name: int_name_corrected_constraint
+    config:
+      meta:
+        kind: check
     description: >
       Final fix wave (controller ruling 34): the name checks on the published basis after corrections, one row per published position and
       check. N2_issuer_present_corrected (hard; tested by tests/int_name_corrected_n2.sql, error above ceiling 0) and whole_label_no_page_row

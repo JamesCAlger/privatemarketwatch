@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_page_name_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       The label_source rules of the wrapper copies as typed columns: for one fund, one table signature and a span of
       report dates, which printed column holds the issuer, which the instrument (or none, with an optional cut of the
@@ -36,6 +39,11 @@ models:
                 values: [checked, matches_few_rows, untested, owner]
 
   - name: int_page_name_cell
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
     description: >
       One row per published position: the issuer and the instrument as the printed page shows them (footnote marks at the end
       of a cell removed, nothing else changed), the printed row each was read from, whether the issuer is the position's own cell

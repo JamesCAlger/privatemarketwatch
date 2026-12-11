@@ -6,6 +6,9 @@ version: 2
 
 models:
   - name: int_industry_fund_period_share
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per fund and report date of int_row_coverage: the denominator (sum of absolute fair value of the published
       positions after corrections; null fair values count nowhere) and the shares of it with a printed industry, a filled industry,

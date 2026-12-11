@@ -5,6 +5,9 @@ version: 2
 models:
 
   - name: int_name_corrected_finding
+    config:
+      meta:
+        kind: finding
     description: >
       Final fix wave: one finding per (fund, constraint, page rule key, label rule key) over the failures of int_name_corrected_constraint,
       in the form of int_text_name_finding (the id is a function of the group key alone).

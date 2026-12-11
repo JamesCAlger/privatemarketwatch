@@ -6,6 +6,9 @@ version: 2
 
 models:
   - name: cmp_block
+    config:
+      meta:
+        kind: compare
     description: >
       One row per determined block of int_block_check: the printed total, this layer's sum and production's sum of the
       same members (production's fair value per member through cmp_row_set on accession and context id; a printed line

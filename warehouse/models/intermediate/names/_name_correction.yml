@@ -4,6 +4,9 @@ version: 2
 # Counts and the lists: docs/baseline_text_label_2026-11-27.md section 8. Agreement with the read is consistency, not correctness.
 models:
   - name: int_correction_name
+    config:
+      meta:
+        kind: pipeline
     description: >
       The decision of each name correction (issuer_name, instrument_description; seed correction_field step text) that passes
       int_correction_screen, against the READ value of the name (int_text_name_read). One row per correction target. outcome_key is
@@ -35,6 +38,11 @@ models:
                 values: [agree, case_only, punctuation_only, label_longer, page_longer, different]
 
   - name: int_name_corrected
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/export_class_bundles.py
     description: >
       The corrected issuer and instrument text of each position after corrections, beside the read's value (the text analogue of
       int_field_corrected; never erase). status read, corrected, withdrawn or no_page_row (final fix wave: published after corrections,
@@ -69,6 +77,11 @@ models:
                 values: [checked, matches_few_rows, untested, owner]
 
   - name: int_name_corrected_page_cell
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       L11 part B (controller ruling): the positions a correction made published that the read has no row for (int_row_corrected
       is_published, no row of int_page_name_cell), placed AFTER corrections on a printed row from the facts of their own context (all

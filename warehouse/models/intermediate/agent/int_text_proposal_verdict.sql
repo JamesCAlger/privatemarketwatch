@@ -1,6 +1,6 @@
 -- Decides, for each PROPOSED rule of the rate-text agent run, what the checks say about it (text slice R phase 2,
 -- 2026-11-26; per number role since fix round 1). A measurement the owner reads: no acceptance is recorded anywhere
--- else, nothing reads this model, and nothing is published from it. One row per proposal: proposal_kind column
+-- else, no model reads this model (two scripts do, to write accepted rules: docs/MODEL_MAP.md), and nothing is published from it. One row per proposal: proposal_kind column
 -- (unit_key), shape (unit_key, shape), role (unit_key, shape, number_index: the role of one number of a shape) or code
 -- (unit_key, code).
 --

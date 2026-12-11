@@ -6,6 +6,9 @@ version: 2
 models:
 
   - name: int_text_name_word
+    config:
+      meta:
+        kind: check
     description: >
       Text slice L task L7. One row per (accession, context_id, part) for the issuer and the instrument text of a published position: the
       words of the seed name_word that the published value holds (debt, equity, affiliation), whether it has a letter, and whether it
@@ -24,6 +27,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_name_constraint
+    config:
+      meta:
+        kind: check
     description: >
       Text slice L task L7. The name constraints N1 to N10, one row per (accession, context_id, constraint_name) with result pass, fail
       or not_applicable, the reason for a fail, the tested value, the rules involved and, for N6 and N7, whether the fair value is at or
@@ -52,6 +58,9 @@ models:
                 values: [pass, fail, not_applicable]
 
   - name: int_text_name_agreement
+    config:
+      meta:
+        kind: check
     description: >
       Per fund, quarter and part: how many published positions have both sources, how many agree, the disagreements by
       kind, and the fall in the share against the previous quarter (a signal, not a gate).

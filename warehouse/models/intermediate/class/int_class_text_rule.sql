@@ -12,7 +12,7 @@
 --   under_category   null, or the heading categories under which the rule fires (macro class_text_rule_fires)
 --   states_no_class  true for a text deliberately mapped to nothing (note says why)
 --   unsure_other     null, or the other candidate the mapper weighed (the owner's unsure list)
--- No model reads positions through these rules yet (task C4). Mapping a text is a judgement from the printed text and the C2
+-- When this was written no model read positions through these rules; since task C4 the class models do (docs/MODEL_MAP.md). Mapping a text is a judgement from the printed text and the C2
 -- definitions; it is not checked by a person and agreement with production is consistency, not correctness.
 select
     rule_id

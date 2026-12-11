@@ -2,6 +2,11 @@ version: 2
 
 models:
   - name: int_industry_company_gics
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i5b_export_no_cache_entry.py
     description: >
       Text slice I task I5b (2026-12-07). One row per position of int_industry_read (published after corrections, all quarters):
       the company path. The company's sector as production's company cache holds it (stg_company_gics, read only from

@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: cmp_industry
+    config:
+      meta:
+        kind: compare
     description: >
       Text slice I task I7. This layer's industry and sectors (int_industry_corrected after the industry corrections, int_industry_gics,
       int_industry_company_gics) against production's (stg_holdings extracted_industry, gics_sector, gics_sub_industry; production's

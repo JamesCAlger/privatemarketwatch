@@ -3,6 +3,9 @@ version: 2
 models:
 
   - name: int_text_class_constraint
+    config:
+      meta:
+        kind: check
     description: >
       Text slice C task C8 (2026-11-29). The constraints K1 to K10 between the class of a position and the numbers on its row (seed
       class_constraint, macro class_constraint_eval): one row per published position of the class read (int_text_class_read) and
@@ -31,12 +34,18 @@ models:
                 values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
 
   - name: int_text_class_agreement
+    config:
+      meta:
+        kind: check
     description: >
       Text slice C task C4. Per fund, quarter and field: agree, refined, differ, one_source, no_value, not_compared; share_agree =
       (agree + refined) / compared, where refined is agreement at the parent level only; share_agree_exact = agree / compared; the label
       check (agree, refines, differ). Reported, not gated. Agreement is consistency between texts the same filer typed, not correctness.
 
   - name: int_text_class_freshness
+    config:
+      meta:
+        kind: check
     description: >
       Text slice C task C5. The freshness listing: where the printed page and the XBRL label drift apart between a fund's consecutive
       quarters. One row per fund, quarter, kind, field and key text. Kinds: page_class_changed_label_same (same filed label text in q-1
@@ -55,6 +64,9 @@ models:
       fresh). Read side: no path to corrections or production.
 
   - name: int_class_corrected_heading_rule
+    config:
+      meta:
+        kind: check
     description: >
       Text slice C task C4 fix round 1 (ruling 22). Positions published only after corrections (read without headings) that belong to a
       filing whose headings carry a class_text heading rule stating a category or a lien: the case where their missing headings could

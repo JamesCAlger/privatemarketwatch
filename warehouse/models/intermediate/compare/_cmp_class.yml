@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: cmp_class
+    config:
+      meta:
+        kind: compare
     description: >
       Text slice C task C11. This layer's class after corrections (int_class_corrected, six production-schema fields) against production's
       (fact_observation, published rows), one row per published position and field. Production's row is the one cmp_row_set has on both

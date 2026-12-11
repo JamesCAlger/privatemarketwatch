@@ -6,6 +6,9 @@ version: 2
 models:
 
   - name: int_text_rate_held
+    config:
+      meta:
+        kind: finding_detail
     description: >
       Plan K3: readings blocked by constraints 1 to 3, kept as held values (position, field, value, rule, constraint),
       not in the shared field.
@@ -20,6 +23,11 @@ models:
         data_tests: [not_null]
 
   - name: int_text_rate_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       Plan K4: one finding per (fund, constraint, rule) over held values and constraint failures; finding_id is a hash of
       those three only, so it is the same in every build.

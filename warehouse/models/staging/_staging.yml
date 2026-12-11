@@ -2,6 +2,10 @@ version: 2
 
 models:
   - name: stg_v05_scope
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: The funds in scope, read from the acceptance thresholds file.
     columns:
       - name: cik
@@ -10,6 +14,11 @@ models:
           - not_null
 
   - name: stg_holdings
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
+          - scripts/text/i5_export_sheet.py
     description: Holdings rows for the funds in scope, BDC source only. No business rule.
     columns:
       - name: row_id
@@ -31,12 +40,14 @@ models:
           - not_null
 
   - name: stg_position_pik_status
+    description: Production's position-level PIK status for the funds in scope (pik_current_status, pik_terms_flag).
     columns:
       - name: position_id
         data_tests:
           - not_null
 
   - name: stg_cost_donor_audit
+    description: Production's record of how each holdings row got its cost (cost_method), for the rows in stg_holdings.
     columns:
       - name: row_id
         data_tests:
@@ -53,6 +64,7 @@ models:
                 values: ['reported', 'not_filed']
 
   - name: stg_entity_lookup
+    description: Production's entity lookup reduced to one row per entity, with its canonical name and the count of name variants.
     columns:
       - name: entity_id
         data_tests:
@@ -60,6 +72,10 @@ models:
           - not_null
 
   - name: stg_fx_rate
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       FRED H.10 rates, one row per currency and quote date: usd_per_unit is US dollars for one unit of the currency
       (direction tested on a known rate in tests/stg_fx_rate_known_rate.sql). Path from var fx_rate_file.
@@ -75,6 +91,10 @@ models:
           - not_null
 
   - name: stg_company_gics
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       Text slice I task I5b (2026-12-07). Production's company sector cache (source pipeline.company_gics_cache,
       data/output/company_gics_cache.csv, read only), typed: one row per company_name_norm (a key held twice keeps its latest
@@ -91,12 +111,18 @@ models:
         data_tests: [not_null]
 
   - name: stg_fund_financials
+    description: Production's fund-level financials for the funds in scope, one row per fund and report date (total assets, net assets, investments and cash equivalents at fair value).
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     columns:
       - name: cik
         data_tests:
           - not_null
 
   - name: stg_bdc_universe
+    description: Production's fund universe for the funds in scope, one row per fund, with the vehicle type, status, BDC election date and first filing date.
     columns:
       - name: cik
         data_tests:
@@ -104,6 +130,7 @@ models:
           - not_null
 
   - name: stg_filings_index
+    description: Production's filings index reduced to one row per accession in stg_holdings, with the primary document.
     columns:
       - name: accession_number
         data_tests:
@@ -111,6 +138,7 @@ models:
           - not_null
 
   - name: stg_cohort
+    description: The wrapper-cohort manifest as rows, one per fund and list it is on (active, deferred, held_back).
     columns:
       - name: cik
         data_tests:

@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_text_class_source
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C4 (2026-11-29). What each source states about the class of each published position (read side: published
       before corrections), read apart: cell (the page instrument text through the fund's instrument_text rules), heading (the NEAREST
@@ -25,6 +28,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_class_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C4 (2026-11-29, controller ruling 15). One value per published position and field (category, lien,
       instrument_type, issuer_kind), from the page, with the label as a check (macro class_text_read). The heading leads category and
@@ -71,6 +77,9 @@ models:
                 values: ['agree', 'refines', 'agrees_with_other_source', 'differ']
 
   - name: int_class_corrected_page
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C4. The class read (macro class_text_read, the same definition) of the positions a correction made published
       that the read side has no row for (int_name_corrected_page_cell: 60 on 2026-11-29). Sits after the corrections; the read has no
@@ -82,6 +91,9 @@ models:
           - not_null
 
   - name: int_class_position
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C4. One row per position published after corrections (int_row_corrected is_published): category, lien,
       instrument_type, issuer_kind, issuer_kind_from (page, label, default company or correction), the entry point that read it
@@ -123,6 +135,9 @@ models:
                 values: ['page', 'label', 'default', 'correction']
 
   - name: int_class_position_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C4, renamed in task C10 (it was int_class_position): the class of every position published after corrections as the
       READ gives it (read side plus the after-corrections entry point int_class_corrected_page), with the roll-up to production's six
@@ -143,6 +158,9 @@ models:
                 values: ['page', 'label', 'default']
 
   - name: int_class_value_candidate
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C9. The class-dependent value changes as CANDIDATES: one row per published position, field and change (rules R1a to
       R1d no principal on equity or fund, R2a and R2b the PIK-only reading on debt, R3a and R3b a PIK dividend as an all-in rate, R4 no
@@ -167,6 +185,9 @@ models:
                 values: ['page', 'label_only', 'unsure_rule']
 
   - name: int_field_classed
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C9. The corrected value of every field of every position (one row per row of int_field_corrected), with a candidate
       of int_class_value_candidate applied only where its rule key is in seed class_value_rule_signed. The seed is empty on 2026-11-29, so

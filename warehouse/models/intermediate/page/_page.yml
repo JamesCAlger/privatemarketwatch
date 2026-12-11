@@ -5,6 +5,11 @@ models:
   # Text slice P (page structure), 2026-11-26. Keys of all eight models: tests/int_page_keys_unique.sql. Counts:
   # docs/baseline_page_structure_2026-11-26.md. Nothing here says a printed value is right.
   - name: int_page_position
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per position of int_source_row (published or not): the printed row of the fair-value fact int_field_read
       reads (visible placements only), with placement_status one_row, several_rows or not_placed. Only one_row carries
@@ -28,6 +33,9 @@ models:
                 values: [one_row, several_rows, not_placed]
 
   - name: int_page_table
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per schedule table (a printed table holding at least one position's printed row): its rows, modal width,
       position rows, and its header lines (header_status one_line, two_lines, none, ambiguous; header_form says which
@@ -64,6 +72,9 @@ models:
                 values: [one_line, two_candidates, line_below, group_line_above, none, ambiguous]
 
   - name: int_page_trailing_table
+    config:
+      meta:
+        kind: pipeline
     description: >
       Read-layer defects 1a (2026-12-01). One row per printed table that ends a schedule with aggregate rows only: no
       position row, directly after a position table, at least one visible non-nil fair-value fact, and every
@@ -78,6 +89,11 @@ models:
           - not_null
 
   - name: int_page_cell
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per non-empty cell of every row of the schedule tables, with its true columns (colspans summed, row
       spans from the row above resolved; deeper spans flagged, not resolved), its text and whether its row's width
@@ -110,6 +126,11 @@ models:
           - not_null
 
   - name: int_page_column
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
     description: >
       One row per leaf column of each schedule table with a header: its printed columns, the zone of columns whose
       data cells belong to it, header_text, sub_header_text and header_signature (lower case, footnote marks and white
@@ -133,6 +154,9 @@ models:
           - not_null
 
   - name: int_page_cell_column
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per non-empty cell below the header of a schedule table with a header: its column and the rule that gave
       it (column_rule: zone, prefix_of_next for a currency marker before a number, trailing_footnote for the unheaded
@@ -157,6 +181,9 @@ models:
                 values: [empty_marker, footnote_mark, date, percent, number, text]
 
   - name: int_page_column_filing
+    config:
+      meta:
+        kind: pipeline
     description: >
       The column unit of a filing, one row per (accession, table_signature, header_signature) since fix round 1, so the
       fund's schedule, a joint venture's and an unfunded-commitment table are separate units: tables, data cells by
@@ -177,6 +204,12 @@ models:
           - not_null
 
   - name: int_page_schedule
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+          - scripts/text/label_source_rules_to_wrappers.py
     description: >
       Fix round 1. One row per schedule table: its table_signature (leaf signatures in order), its normalised title and
       schedule_seq, the schedule it belongs to within the filing. A new schedule starts at a header change, a new title,
@@ -193,6 +226,11 @@ models:
           - not_null
 
   - name: int_page_heading
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
     description: >
       One row per heading row (no facts, exactly one non-empty cell, below the header of a schedule table with a
       header), its schedule, the run of consecutive headings it belongs to (run_length, run_position,
@@ -227,6 +265,11 @@ models:
                 values: [heading, position, other, end_of_table]
 
   - name: int_position_heading
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/export_class_bundles.py
     description: >
       For each position with a printed row and each heading level 0 to 3 (fix round 2), the nearest heading above it at
       that level in the same schedule, dropped if a higher-level heading that is not a continuation lies between,
@@ -260,6 +303,9 @@ models:
   # tests/int_text_keys_unique.sql. Counts: docs/baseline_text_rates_phase1_2026-11-26.md. Nothing here applies a new
   # rule or says a value is right; no model reads production.
   - name: int_text_cell
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per printed position row and leaf column holding a non-footnote cell: the column's cells joined in order
       (the "cell text" of every later rate-text model), its shape (numbers become '#'), its leading code, whether it looks

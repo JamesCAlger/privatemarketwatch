@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_context_feature
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per filed context (accession, context_id) with its structure and the facts it carries. No judgement:
       later models decide roles from these columns. Key uniqueness is tested in tests/int_context_feature_key_unique.sql.
@@ -31,6 +34,9 @@ models:
           (tests/int_context_feature_fair_value_names_rule.sql).
 
   - name: int_filing_candidate
+    config:
+      meta:
+        kind: pipeline
     description: One row per parsed filing of a fund in scope, with the counts filing selection reads.
     columns:
       - name: accession
@@ -54,6 +60,9 @@ models:
           - not_null
 
   - name: int_filing_selected
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per fund and report date: the filing that speaks for the quarter, or a refusal with its reason.
       Grain is tested in tests/int_filing_selected_key_unique.sql.
@@ -90,6 +99,9 @@ models:
                   - two_full_amendments_order_unknown
 
   - name: int_role_structure
+    config:
+      meta:
+        kind: pipeline
     description: >
       Rules 0 to 3 of the row roles for every context of every parsed filing of the five funds (superseded,
       not_schedule, comparative, unresolved where fair-value facts carry no single number), and rule 10 (totals slice
@@ -105,6 +117,9 @@ models:
           - not_null
 
   - name: int_role_text
+    config:
+      meta:
+        kind: pipeline
     description: Rules 4 and 5 (label patterns from seeds/role_pattern.csv) for the contexts rules 0 to 3 left open.
     columns:
       - name: text_rule
@@ -121,6 +136,9 @@ models:
                 field: pattern_id
 
   - name: int_role_scope
+    config:
+      meta:
+        kind: pipeline
     description: >
       Rule 7 scope (fund, or a JV or entity) and the filer cash identifiers, for the contexts rules 0 to 3 left open.
       scope_rule_id names a filer rule (stg_reading_rule) or a global seed row (role_pattern); that it resolves is
@@ -131,6 +149,9 @@ models:
           - not_null
 
   - name: int_role_fund_aggregate
+    config:
+      meta:
+        kind: pipeline
     description: >
       Read-layer defects 1b (2026-12-01). Open contexts a fund rule aggregate_without_term_fact matches: a label the
       rule's pattern (the words of a position's label) does NOT match, inside the rule's dates; is_total where the
@@ -145,6 +166,9 @@ models:
           - not_null
 
   - name: int_role_subtotal
+    config:
+      meta:
+        kind: pipeline
     description: Rule 6 (subtotal by label prefix and sums) for every open context that has direct children.
     columns:
       - name: is_subtotal
@@ -152,6 +176,9 @@ models:
           - not_null
 
   - name: int_role_fund_position
+    config:
+      meta:
+        kind: pipeline
     description: >
       Open contexts a fund rule position_without_term_fact matches (label pattern on the first label segment, optional
       feature), with the rule and the number of rules that match. int_source_row reads it only for a row that would be
@@ -165,6 +192,9 @@ models:
           - not_null
 
   - name: int_source_row
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per context of every parsed filing of the five funds with its role, the numbered rule that decided it
       (spec intermediate_spine.md 6.2), the rule-table or seed row used, a reason, the scope, is_cash, is_published
@@ -226,6 +256,9 @@ models:
           - not_null
 
   - name: int_field_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per position row of int_source_row (published or not) and tagged field: the five amounts (fair_value,
       cost, principal_amount, shares, pct_of_net_assets) and, since slice 4 Task 2, interest_rate_tag,
@@ -294,6 +327,9 @@ models:
           (tests/int_field_read_rule_resolves.sql).
 
   - name: int_field_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per position row and amount field (the five of int_field_read plus principal_amount_usd), and since slice 4
       Task 3 per position and rate rule field (interest_rate, pik_rate, spread, maturity_date): the rule that
@@ -355,6 +391,11 @@ models:
           rule undecidable) fails tests/baseline_int_field_rule_tie_break_undecidable_loser.sql (ceiling 0).
 
   - name: int_field_normalised
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/slice5/snapshot_tables.py
     description: >
       One row per position row and amount field, and since slice 4 Task 3 per position and rate field (interest_rate,
       interest_rate_cash, pik_rate, spread in percent; maturity_date in value_date): the canonical value after the
@@ -449,6 +490,9 @@ models:
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: rule_conflict}, name: baseline_int_field_normalised_unresolved_spread_rule_conflict}
 
   - name: int_amount_normalised
+    config:
+      meta:
+        kind: pipeline
     description: >
       Slice 5 Task 1: the amount half of int_field_normalised (fair_value, cost, principal_amount, principal_amount_usd,
       shares, pct_of_net_assets), in its columns; the rate columns are null. The tests of the values are on the union
@@ -462,6 +506,9 @@ models:
                 values: ['fair_value', 'cost', 'principal_amount', 'principal_amount_usd', 'shares', 'pct_of_net_assets']
 
   - name: int_rate_normalised
+    config:
+      meta:
+        kind: pipeline
     description: >
       Slice 5 Task 1: the rate half of int_field_normalised (interest_rate, interest_rate_cash, pik_rate, spread,
       maturity_date), in its columns; currency and the FX columns are null. It prepares one row of inputs per position
@@ -476,6 +523,9 @@ models:
                 values: ['interest_rate', 'interest_rate_cash', 'pik_rate', 'spread', 'maturity_date']
 
   - name: int_rate_scale
+    config:
+      meta:
+        kind: pipeline
     description: >
       Owner ruling B, 2026-11-23. One row per rate tag, PIK rate or spread read with a number above 1 in a ratio unit
       (pure, utr:Rate): whether a fund scale rule (action ratio_value_is_percent, wrapper copy reading_rules, naming the
@@ -518,6 +568,9 @@ models:
                 values: ['kept_as_percent', 'printed_disagrees', 'no_scale_rule']
 
   - name: int_rate_tag_cell
+    config:
+      meta:
+        kind: pipeline
     description: >
       Controller ruling R1, 2026-11-23. One row per position whose interest-rate tag is read with a value: the tag's
       own printed cell and prints_pik, true when the lowercased cell matches (^|[^a-z])pik([^a-z]|$) (the word PIK on
@@ -536,6 +589,11 @@ models:
 
   # Slice 5 Task 4: corrections on rates, and the adjacent rate-only context rule.
   - name: int_rate_adjacent
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
     description: >
       One row per taker context that takes the rate, cash-pay rate, PIK rate and spread facts of its neighbouring
       rate-only context (giver), under the fund rule adopt_adjacent_rate_context (owner decision 5; the structural test

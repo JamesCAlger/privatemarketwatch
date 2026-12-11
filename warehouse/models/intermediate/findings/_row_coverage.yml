@@ -7,6 +7,11 @@ version: 2
 models:
 
   - name: int_row_coverage_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       One finding (rows_not_in_block) per fund and report date where a published position is in no determined block:
       rows, fair value, rows without a counted value, rows not printed on a row, and up to five example rows. The id is

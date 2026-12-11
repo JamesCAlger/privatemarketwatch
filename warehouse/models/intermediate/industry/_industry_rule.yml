@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_industry_heading_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I1 (2026-12-07). One row per industry_heading rule of a wrapper copy (loader version 16), as typed columns:
       for one fund between valid_from and valid_to (valid_to null: open), the printed heading level that carries the industry
@@ -29,6 +32,9 @@ models:
         description: Why, short (the queries the rule was written from).
 
   - name: int_industry_heading_not_industry
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I1. One row per not_industry entry of an industry_heading rule: a heading text at the fund's industry
       level that is not an industry, with what it is (kind). Matched exactly on heading_key (macro page_heading_key) against the
@@ -57,6 +63,9 @@ models:
         data_tests: [not_null]
 
   - name: int_industry_member_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I1. One row per industry_member rule of a wrapper copy (loader version 16): in one fund between
       valid_from and valid_to, the tagged industry member `member` (as filed, prefix and local name) names the printed industry
@@ -85,6 +94,11 @@ models:
         description: Null is open.
 
   - name: int_industry_heading_match
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i1_export_sheet.py
     description: >
       Text slice I task I1. One row per published position (int_row_corrected is_published, all quarters): the fund's
       industry_heading rule in force at the report date and what it reads from the heading kept at the rule's level

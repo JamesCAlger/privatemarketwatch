@@ -1,5 +1,5 @@
 -- Decides, for each report date and each base rate, the range of values a loan on that rate can have reset to (text
--- slice R phase 2, 2026-11-26). One row per (report_date, rate_name). Read by int_text_check_base_level only.
+-- slice R phase 2, 2026-11-26). One row per (report_date, rate_name). Read by int_text_check_base_level and int_text_rate_constraint.
 --
 -- Report dates: every report date of int_text_rate_proposed_position. Rates: every rate_name of seed base_rate_series.
 -- Series used (seed base_rate_fred): the rate's published daily series where it has one (SOFR, SONIA, PRIME,

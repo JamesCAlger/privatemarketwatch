@@ -3,6 +3,9 @@ version: 2
 models:
 
   - name: int_industry_gics_differ
+    config:
+      meta:
+        kind: check
     description: >
       Text slice I task I5b (2026-12-07). Positions whose text sector (int_industry_gics.text_gics_sector) and company sector
       (int_industry_company_gics.company_gics_sector) are both present and differ, with both readings, the industry text,

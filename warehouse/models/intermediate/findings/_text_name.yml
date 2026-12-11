@@ -6,6 +6,9 @@ version: 2
 models:
 
   - name: int_text_name_held
+    config:
+      meta:
+        kind: finding_detail
     description: >
       The values a name constraint failed on, held beside the field, one row per (position, constraint). N4 and N5: the label's value
       where it differs from the published page value, with both rule ids and the kind of difference. Task L7: the failures of N1, N2,
@@ -27,6 +30,12 @@ models:
                 values: [case_only, punctuation_only, label_longer, page_longer, different]
 
   - name: int_text_name_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/fixture/ledger/make_fixture_store.py
+          - ci/run_fixture_build.py
     description: >
       One finding per fund, constraint, page rule and label rule over the held values, with a stable id, the number of
       positions and three example keys.

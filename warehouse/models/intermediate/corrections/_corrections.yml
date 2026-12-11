@@ -4,6 +4,9 @@ models:
 
   # Slice 5 Task 3: corrections applied to amounts and to the row set.
   - name: int_correction_target
+    config:
+      meta:
+        kind: pipeline
     description: >
       Which row each loaded correction acts on. One row per (correction_id, target accession, target context_id); a
       correction with no target has one row with context_id null. key_resolution: context, row_id, identifier_native,
@@ -29,6 +32,9 @@ models:
       - baseline_correction_count: {arguments: {column: key_resolution, key: not_found, ceiling_var: correction_target_max}, name: baseline_int_correction_target_not_found}
 
   - name: int_correction_fair_value_cell
+    config:
+      meta:
+        kind: pipeline
     description: >
       The printed fair-value cell of each context a correction gives a fair value at step filed where the context has
       no fair-value fact, and whether it prints a dash or a zero (owner answer of 2026-11-24 on decision 4; the exact
@@ -39,6 +45,9 @@ models:
           - not_null
 
   - name: int_correction_screen
+    config:
+      meta:
+        kind: pipeline
     description: >
       The outcomes of each correction target that need no normalised value (screen_outcome, screen_reason; null when the
       target goes on to the value stage), and what the correction sets (field_row, value_column).
@@ -48,6 +57,11 @@ models:
           - not_null
 
   - name: int_row_corrected
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/export_class_bundles.py
     description: >
       The position set after corrections: every position of int_source_row, plus each context a correction makes a
       position (row_reason correction_supplies_fair_value, correction_supplies_term, correction_adds_row). No role in
@@ -78,6 +92,9 @@ models:
       - baseline_correction_count: {arguments: {column: row_reason, key: correction_adds_row, ceiling_var: row_corrected_promoted_max}, name: baseline_int_row_corrected_adds_row}
 
   - name: int_field_reread
+    config:
+      meta:
+        kind: pipeline
     description: >
       The conversion chain's macros run again on the contexts corrections make positions and on the filed positions
       that carry a correction at step filed: run raw (before corrections) and run filed_corrected (after the step filed
@@ -91,6 +108,9 @@ models:
                 values: [raw, filed_corrected]
 
   - name: int_correction_application
+    config:
+      meta:
+        kind: pipeline
     description: >
       The outcome of each correction on each target: applied, no_op, rejected, failed, deferred, with a reason from the
       closed list (tests/int_correction_outcome_listed.sql), value_before and value_after as text, and the step it was
@@ -138,6 +158,9 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|value_not_an_industry", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_value_not_an_industry}
 
   - name: int_rate_corrected_input
+    config:
+      meta:
+        kind: pipeline
     description: >
       The inputs of the rate reading on each position a rate correction acts on, run before (no correction) and run
       corrected (each corrected input replaces its read; an explicit kind decides the interest_rate rule). The header
@@ -150,6 +173,9 @@ models:
                 values: [before, corrected]
 
   - name: int_rate_corrected
+    config:
+      meta:
+        kind: pipeline
     description: >
       The rate reading on int_rate_corrected_input, runs before and corrected, with each position's change flags and
       row_failure on run corrected. Run before equals the chain (tests/int_rate_corrected_before_equals_normalised.sql).
@@ -161,6 +187,11 @@ models:
                 values: [legs_do_not_add, pik_above_rate, kind_not_decidable, rate_reading_unresolved]
 
   - name: int_field_corrected
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       The corrected value of every field of every position after corrections, beside the filed and normalised values
       (never erase: tests/int_field_corrected_never_erase.sql). Amount fields (Task 3) and rate fields (Task 4: spread

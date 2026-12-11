@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: cmp_name
+    config:
+      meta:
+        kind: compare
     description: >
       Text slice L task L9. This layer's issuer and instrument text (int_name_corrected, after corrections) against
       production's (stg_holdings issuer_name, instrument_description) on the published basis, the rows cmp_row_set has on

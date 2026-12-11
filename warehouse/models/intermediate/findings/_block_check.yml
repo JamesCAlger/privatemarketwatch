@@ -7,6 +7,15 @@ version: 2
 models:
 
   - name: int_block_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/fixture/ledger/make_fixture_store.py
+          - ci/run_fixture_build.py
+          - scripts/text/evaluate_block_proposals.py
+          - scripts/totals/export_block_bundles.py
+          - scripts/totals/record_block_proposals.py
     description: >
       The findings of the block reconciliation: one per not_tied block (block_not_tied), one per partial or empty block
       (block_partial, block_empty), and ONE per fund and layout over the no_membership blocks (layout_not_described,

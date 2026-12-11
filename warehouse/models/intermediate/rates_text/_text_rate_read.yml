@@ -6,6 +6,11 @@ version: 2
 models:
 
   - name: int_text_legend_rate
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
     description: >
       Per filing and code: the rates the filing's own legend gives the code, by exact lookup in seeds reference_rate and
       reference_rate_name (one_rate, two_rates, unresolved).
@@ -18,6 +23,9 @@ models:
                 values: [one_rate, two_rates, unresolved]
 
   - name: int_text_rate_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       The accepted rate-text rules of the wrapper copies (target rate_text), typed. Each carries a source grade.
     columns:
@@ -48,6 +56,9 @@ models:
                 where: "action = 'rate_role'"
 
   - name: int_text_rate_read_cell
+    config:
+      meta:
+        kind: pipeline
     description: Every printed rate cell of a position in a ruled column, read with the accepted rules (status per row).
     columns:
       - name: status
@@ -64,6 +75,9 @@ models:
                 where: "status = 'read'"
 
   - name: int_text_rate_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       Per position: reference rate, spread (total), spread_cash, pik_spread, floor, all-in, cash, PIK and rate type read with the accepted
       rules, each with its rule id, source grade and status. Constraints A1 to A3 applied (a reading that breaks them is

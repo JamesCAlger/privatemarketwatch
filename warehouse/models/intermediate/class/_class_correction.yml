@@ -4,6 +4,9 @@ version: 2
 # Counts and the lists: docs/baseline_text_class_2026-11-29.md section "C10". Agreement with the read is consistency, not correctness.
 models:
   - name: int_class_read_basis
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C10. The class read each class correction is tested against, rolled up to production's six schema fields: one row
       per position published after corrections. The same read as int_class_position_read WITHOUT any name correction (a class correction
@@ -21,6 +24,9 @@ models:
                 values: ['read', 'corrected_page']
 
   - name: int_correction_class
+    config:
+      meta:
+        kind: pipeline
     description: >
       The decision of each class correction (seed correction_field step class: asset_category, instrument_type, lien_position,
       issuer_category, index_classification, asset_class, exposure_type) that passes int_correction_screen, against the ROLLED-UP value of the
@@ -54,6 +60,9 @@ models:
                 values: [page, label_only, unsure_rule, default, none]
 
   - name: int_class_corrected
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice C task C10. The class of every published position after the class corrections, in production's schema: one row per
       position and field (asset_category, lien_position, instrument_type, asset_class, exposure_type, index_classification). value is the

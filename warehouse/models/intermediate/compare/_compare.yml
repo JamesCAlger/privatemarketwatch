@@ -3,6 +3,11 @@ version: 2
 models:
 
   - name: cmp_row_set
+    config:
+      meta:
+        kind: compare
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       This layer's position rows against production's, joined on accession and context id, on two bases: published
       and a JV's own schedule (unpublished). One row per (basis, accession, context_id) that is a position on either
@@ -61,6 +66,11 @@ models:
       - baseline_cmp_cause: {arguments: {basis: unpublished, cause: not_yet_explained}, name: baseline_cmp_unpublished_not_yet_explained}
 
   - name: cmp_excluded_quarter
+    config:
+      meta:
+        kind: compare
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       Fund-quarters left out of the comparison because production has no rows for them (owner, 2026-11-19), with
       the rows left out per basis. Counted by tests/baseline_cmp_excluded_quarter.sql.
@@ -73,6 +83,11 @@ models:
           - not_null
 
   - name: cmp_amount
+    config:
+      meta:
+        kind: compare
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       This layer's amounts against production's on the position rows both sides have (cmp_row_set side both, both
       bases, the excluded quarters left out), joined on accession and context id. One row per (accession, context_id,
@@ -242,6 +257,11 @@ models:
       - baseline_cmp_amount_cause: {arguments: {basis: unpublished, field: pct_of_net_assets, cause: not_yet_explained}, name: baseline_cmp_amount_unpublished_pct_of_net_assets_not_yet_explained}
 
   - name: cmp_rate
+    config:
+      meta:
+        kind: compare
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       Slice 4 Task 4. This layer's rate fields against production's on the position rows both sides have
       (cmp_row_set side both, both bases, the excluded quarters left out), joined on accession and context id. One row

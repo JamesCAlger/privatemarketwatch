@@ -3,6 +3,9 @@ version: 2
 models:
 
   - name: int_text_shape_unit
+    config:
+      meta:
+        kind: agent
     description: >
       One row per (rate-candidate column unit, text shape): texts, positions, first and last report date, three
       deterministic examples, the code, and the facts per field on the shape's rows.
@@ -15,6 +18,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_worklist
+    config:
+      meta:
+        kind: agent
     description: >
       Per column unit and shape unit: positions in the unit; read positions by status (fix round 2: read_and_checked when
       the position's own filing's legend agrees with the rule, read_unchecked with no legend, read_failed when it is
@@ -38,6 +44,11 @@ models:
                 values: [covered, covered_unchecked, partly_covered, failed_check, uncovered]
 
   - name: int_text_bundle
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/export_bundles.py
     description: >
       Per rate-candidate column unit, whatever its state: the JSON bundle an agent is given (spec 4.3), from the filed
       layer and the tags before corrections, no production value. Not anonymous: the title, example rows and accessions

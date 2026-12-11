@@ -9,6 +9,9 @@ version: 2
 models:
 
   - name: int_industry_held
+    config:
+      meta:
+        kind: finding_detail
     description: >
       Text slice I task I2. The industry values held beside the field, never written into it: one row per (position,
       constraint). label_differs_from_heading (the label's heading part differs from the heading; the heading stands) and
@@ -36,6 +39,11 @@ models:
         description: What names the block in the finding key ('member:' and the member as filed, else 'label:' and the label key); null for the other constraints.
 
   - name: int_industry_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       Text slice I task I2. One finding per (fund, constraint, rule pair) over int_industry_held, in the ledger (macro
       ledger_finding_sources). finding_id: left(md5(cik | constraint_name | against_rule_key | held_rule_key), 16); the

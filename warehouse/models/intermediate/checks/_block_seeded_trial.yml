@@ -6,6 +6,10 @@ version: 2
 
 models:
   - name: stg_totals_seeded_error
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       The seeded errors (scripts/totals/seeded_errors_2026-11-30.csv, var totals_seeded_error_file), one row per case:
       kind drop, duplicate, change or move; the block by its total row's context id and its key; the member's context
@@ -23,6 +27,10 @@ models:
                 values: [drop, duplicate, change, move]
 
   - name: stg_totals_seeded_error_expected
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       The expected result of every block a seeded case affects (scripts/totals/seeded_errors_expected_2026-11-30.csv,
       var totals_seeded_error_expected_file): status, difference in printing units, hints (sorted list; null for a
@@ -38,6 +46,12 @@ models:
                 values: [ties, not_tied, partial, empty]
 
   - name: int_block_seeded_trial
+    config:
+      meta:
+        kind: check
+        outside_readers:
+          - ci/run_fixture_build.py
+          - scripts/totals/export_block_bundles.py
     description: >
       Each seeded case applied ALONE to a copy of its filing's membership (drop, duplicate, move: one block's membership)
       or position values (change: every block holding the position), checked by the macro block_check, the code of

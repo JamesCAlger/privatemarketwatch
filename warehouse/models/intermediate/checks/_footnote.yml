@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_fund_stated_share
+    config:
+      meta:
+        kind: check
     description: Shares a fund states in the prose of a filing (non-accrual share of investments, non-qualifying share of total assets), found by the patterns of seed stated_share_pattern (text slice F tasks F4 and F6). One row per (accession, measure).
     columns:
       - name: accession
@@ -9,6 +12,9 @@ models:
       - name: stated_pct
         data_tests: [not_null]
   - name: int_position_status_check
+    config:
+      meta:
+        kind: check
     description: The footnote statuses against the share the fund itself states (text slice F tasks F4 and F6). One row per (accession, measure); filings that do not tie under tests/int_position_status_check_not_tied_ceiling.sql.
     columns:
       - name: accession

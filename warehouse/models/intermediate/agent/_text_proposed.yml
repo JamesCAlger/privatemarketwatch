@@ -5,6 +5,12 @@ version: 2
 # (docs/baseline_text_rates_phase2_2026-11-26.md). Keys and coverage: tests/int_text_proposal_keys_unique.sql.
 models:
   - name: int_text_rate_proposed
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
+          - scripts/text/proposals_to_seeds.py
     description: >
       PROPOSAL, NOT A READING OF RECORD. Each printed cell of the 31 proposed rate-candidate columns read with the agent's
       proposed roles of its shape (only where the two option orders agree): one row per position, column unit and
@@ -42,6 +48,9 @@ models:
                 where: "status = 'read' and number_index > 0"
 
   - name: int_text_rate_proposed_position
+    config:
+      meta:
+        kind: agent
     description: >
       PROPOSAL. The proposed read gathered per position: each printed field (agreeing values only; conflict flags where
       two read values differ), the shapes that printed it, the code's normalised rate name, and the filer's tags (before
@@ -53,6 +62,12 @@ models:
         data_tests: [not_null]
 
   - name: int_text_proposal_verdict
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
+          - scripts/text/proposals_to_seeds.py
     description: >
       A MEASUREMENT THE OWNER READS, NOT AN ACCEPTANCE: per proposed column, number role, shape and code, whether it is
       stable in both orders, each applicable check's counts, and a verdict (accepted_by_check, needs_owner with a reason,

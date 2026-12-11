@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_industry_freshness
+    config:
+      meta:
+        kind: check
     description: >
       Text slice I task I4. Where the same printed issuer sits under a different industry in a fund's consecutive quarters. A
       listing only: it reads int_industry_read and changes no value, grade or fill, and it does not say which quarter is right.

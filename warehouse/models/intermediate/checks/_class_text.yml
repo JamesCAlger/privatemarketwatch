@@ -3,12 +3,18 @@ version: 2
 models:
 
   - name: int_class_text_screen
+    config:
+      meta:
+        kind: check
     description: >
       Text slice C task C3. Heading texts above a published position that hold a class screen word (seed class_screen_word, a
       whole word) and have no class_text rule in force: one row per (cik, text_key). A listing, never a value. Test
       class_text_screen_fund_ceiling (per fund, measured 0).
 
   - name: int_class_text_conditional_unfired
+    config:
+      meta:
+        kind: check
     description: >
       Task C3 fix round 1. Published positions whose instrument text has only conditional class_text rules in force and none
       fires under the categories of the class headings above them. A listing for the owner and task C4. Test

@@ -6,6 +6,9 @@ version: 2
 models:
 
   - name: int_text_check_number_tag
+    config:
+      meta:
+        kind: check
     description: >
       Each number the proposed rules read against the filer's tag of the same field on the same position (spread,
       all-in, cash, PIK; a PIK spread against the PIK rate; a fixed rate against the interest rate): equal within 0.005
@@ -21,6 +24,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_check_leg_arithmetic
+    config:
+      meta:
+        kind: check
     description: >
       Per position and leg identity (cash + PIK = all-in; PIK <= all-in; cash <= all-in; all-in >= margin + floor; the
       split of a printed spread and PIK spread against a tagged spread; a field printed twice agrees), printed values
@@ -58,6 +64,9 @@ models:
                 where: "independence = 'not_independent'"
 
   - name: int_text_base_rate_window
+    config:
+      meta:
+        kind: check
     description: >
       Per report date and base rate: the range of the rate's public series over the trailing 190 days (the published
       daily series where one exists, else the monthly OECD proxy), its tolerance (0.30 published, 0.60 proxy; plus 0.26
@@ -75,6 +84,9 @@ models:
                 values: [ok, no_values, stale]
 
   - name: int_text_check_base_level
+    config:
+      meta:
+        kind: check
     description: >
       Per position whose proposed code names a rate with a series, and per candidate rate (the proposed one and every
       other): implied base (all-in minus spread) against the candidate's window. Verdict admissible, floor_binding,
@@ -91,6 +103,9 @@ models:
                 values: [admissible, floor_binding, outside, no_series, not_tested]
 
   - name: int_text_check_base_level_quarter
+    config:
+      meta:
+        kind: check
     description: >
       Per proposed code mapping and quarter: tested rows, share admissible under the proposed rate and under each
       alternative, confirmed (90% of at least 10), discriminating (no alternative above 50%), separates_currency_bloc (no
@@ -106,6 +121,9 @@ models:
         data_tests: [not_null]
 
   - name: int_text_check_code_legend
+    config:
+      meta:
+        kind: check
     description: >
       Per proposed code mapping and filing: the filer's own legend in that filing against the proposed rate (agrees,
       contradicts, mixed, unclear, no_legend_in_filing), both normalised by macro base_rate_name; CDOR, CORRA, BBSY and

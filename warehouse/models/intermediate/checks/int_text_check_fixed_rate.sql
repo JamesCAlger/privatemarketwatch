@@ -22,7 +22,7 @@
 --   no_check     no compared row (no all-in tag on any code-free position: a filer that tags none).
 -- label_changes: the verdict is fixed_rate and some order proposed a spread.
 -- The check never turns a cell with a code into a fixed rate: such cells are not in its scope (false-positive test in
--- _text_proposed.yml).
+-- checks/_text_rate_read.yml).
 with shape as (
     select unit_key, shape
         , any_value(role_fwd) as role_fwd, any_value(role_rev) as role_rev

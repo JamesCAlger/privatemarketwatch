@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_block_layout_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per block_layout rule of a wrapper copy (loader version 15): the layout, its keys as typed columns, the
       fitted filings it was written from and its dates. A layout rule decides which rows belong to a block, never an
@@ -24,6 +27,11 @@ models:
         data_tests: [not_null]
 
   - name: int_block_open
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
     description: >
       One row per printed total row of status aggregate whose aggregate is not a twin: how its block opens (general step
       or the fund's layout rule), whether it is a printed line (is_line_item), the opening row. Rules in the model's
@@ -39,6 +47,11 @@ models:
         data_tests: [not_null]
 
   - name: int_block_member
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per (block total row, member): the printed positions (after corrections, published or not) and printed
       lines that belong to the block, and how (via open, affiliation, other_schedule, line). A position belongs to every
@@ -64,6 +77,11 @@ models:
                 values: [open, affiliation, other_schedule, line, fallback]
 
   - name: int_block
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per printed total row of status aggregate whose aggregate is not a twin (int_page_total_row): the block's
       membership status (determined, line_item, no_membership), what decided it (membership_source, open_rule_id,

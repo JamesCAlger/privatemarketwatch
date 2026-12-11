@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_text_name_unit_member
+    config:
+      meta:
+        kind: agent
     description: >
       One row per (accession, context_id) of a published label that no label_split rule reads (outcome unparsed), with the key of the unit it
       belongs to (kind, fund, reason, covering rule, shape family), the core text a pattern is matched to, which tagged terms are present
@@ -23,6 +26,9 @@ models:
                 values: [no_fit, ambiguous, head_not_cut, head_brand_not_found, part_spans_decoration, empty_core]
 
   - name: int_text_name_unit_label
+    config:
+      meta:
+        kind: agent
     description: >
       One row per label_unparsed unit of the name worklist (a fund, an unparsed reason, a covering rule and, for no_fit, a shape family). proposable
       is true for no_fit only. Split from the worklist so the bundle has no ancestor that holds the printed page.
@@ -31,6 +37,11 @@ models:
         data_tests: [unique, not_null]
 
   - name: int_text_name_worklist
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/export_bundles.py
     description: >
       The residue of the name read, one row per unit: what no stated rule reads (unparsed labels, refused page cuts, page and label instruments that
       differ, the over-cut issuers, the recorded known-wrong cases and table signatures with no label_source rule). proposable says whether a rule
@@ -54,6 +65,11 @@ models:
                 values: [label_split, label_source]
 
   - name: int_text_name_bundle
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/export_bundles.py
     description: >
       The bundle an agent is given for one proposable name unit: up to 12 distinct label cores of the unit, which tagged terms are present (not their
       values), the printed headings above, the fund's own label_split rules in force and up to 6 cores those rules read today (texts a proposed
@@ -65,6 +81,11 @@ models:
         data_tests: [not_null]
 
   - name: int_text_name_proposal_rule
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/proposals_to_seeds.py
     description: >
       The proposed label_split rules of the agent run as typed columns, one row per (run_id, unit_key, run_order). PROPOSALS, NOT RULES.
     columns:
@@ -81,6 +102,12 @@ models:
                 values: [rule, cannot_tell, missing]
 
   - name: int_text_name_proposal_verdict
+    config:
+      meta:
+        kind: agent
+        outside_readers:
+          - scripts/text/accepted_rules_to_wrappers.py
+          - scripts/text/evaluate_proposals.py
     description: >
       What the checks say about each proposed label_split rule: the ladder, and conflicts_with_accepted for two proposals of one fund that both pass it, whose
       dates overlap and that fit each other's labels. A measurement the owner reads; accepted_by_check still needs the owner's acceptance once per fund and

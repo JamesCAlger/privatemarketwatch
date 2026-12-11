@@ -5,6 +5,9 @@ version: 2
 models:
 
   - name: int_name_corrected_listing
+    config:
+      meta:
+        kind: agent
     description: >
       Final fix wave: the residue units only the corrected basis can see (label_unparsed_no_page_row), in the columns and key form of
       int_text_name_worklist; listings, never proposals.

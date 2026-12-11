@@ -1,5 +1,5 @@
 -- Reads every printed rate cell of a position with the ACCEPTED rate-text rules (int_text_rate_rule; text slice R phase
--- 3, 2026-11-26). Publishes nowhere outside the warehouse: only int_text_rate_read reads it. One row per (accession,
+-- 3, 2026-11-26). Publishes nowhere outside the warehouse: only int_text_rate_read and int_text_rate_held read it. One row per (accession,
 -- context_id, unit_key, number_index).
 --
 -- Cells: int_text_cell texts (not empty) on the row of a position (int_page_position one_row) in a column a rate_column

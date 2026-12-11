@@ -2,6 +2,9 @@ version: 2
 
 models:
   - name: int_industry_gics_rule
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I5 (2026-12-07). One row per industry_gics rule of a wrapper copy (loader version 17), as typed columns:
       in one fund between valid_from and valid_to (null: open), the printed industry text whose page key is industry_key maps to
@@ -44,6 +47,11 @@ models:
         description: Null is open.
 
   - name: int_industry_gics
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i5_export_sheet.py
     description: >
       Text slice I task I5 (2026-12-07). One row per position of int_industry_read (published after corrections, all quarters):
       the GICS roll-up of its industry_filled through the fund's industry_gics rule in force at the report date with the same

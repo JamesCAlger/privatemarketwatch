@@ -6,6 +6,9 @@ version: 2
 
 models:
   - name: int_row_coverage
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per published position after corrections (int_row_corrected is_published): its coverage by determined
       blocks (status ties, not_tied, partial or empty): below_total (in a block below the total level), total_only (in

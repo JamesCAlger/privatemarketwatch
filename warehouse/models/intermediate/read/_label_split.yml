@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_label_read
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per label of int_label: the core (the label with the decorations int_label took cut out; controller ruling
       13), the segments cut out (removed), which label_split rule reads it and on what status (fund, default, unparsed),
@@ -31,6 +34,9 @@ models:
                 values: [checked, matches_few_rows, untested, owner]
 
   - name: int_label_part
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per (accession, context_id, part, level): the label cut into issuer, instrument_text, heading_text (with
       its level), rate_text, maturity_text, affiliation_marker, row_number and marker, by position in int_label.label
@@ -53,6 +59,9 @@ models:
                 values: [checked, matches_few_rows, untested, owner]
 
   - name: int_label_outcome
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per label of int_label: split (an issuer and at least one other content part), issuer_only, or unparsed (a
       fund rule covers the label's date and the label does not fit, the head does not cut at the headings, a cut crosses

@@ -5,6 +5,9 @@ version: 2
 
 models:
   - name: int_aggregate
+    config:
+      meta:
+        kind: pipeline
     description: >
       One row per aggregate context: every row of int_source_row with role aggregate (rules 4, 5, 6 and 10). What it
       totals and at what level; the row table carries no new column (owner decision). Decides no role, changes no

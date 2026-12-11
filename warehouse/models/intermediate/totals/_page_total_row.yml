@@ -7,6 +7,11 @@ version: 2
 
 models:
   - name: int_page_total_row
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per printed row of a schedule table that carries a visible investment fair-value fact and is not a
       position's row: the printed totals and subtotals, labelled or not, with the aggregate their context is. Decides no

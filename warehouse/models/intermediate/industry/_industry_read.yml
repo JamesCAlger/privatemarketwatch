@@ -8,6 +8,9 @@ version: 2
 
 models:
   - name: int_industry_corrected_page
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I2. The industry heading read for the positions a correction made published that the page read has no
       printed row for (int_name_corrected_page_cell, L11 part B; 60 on 2026-12-07, in two funds). The printed row they were
@@ -30,6 +33,9 @@ models:
         description: The printed row the position was placed on (null when it was not placed on one row).
 
   - name: int_industry_read_ungraded
+    config:
+      meta:
+        kind: pipeline
     description: >
       Text slice I task I3. Task I2's read before the grade: the body of int_industry_read moved here unchanged except that the
       grade column is gone, so that the industry block check (int_industry_block) can read the positions' industry_text and
@@ -43,6 +49,11 @@ models:
         data_tests: [not_null]
 
   - name: int_industry_block
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i3_export_sheet.py
     description: >
       Text slice I task I3. The industry block check: one row per industry block (an int_block_check block whose innermost kind
       is industry). The block's tie status (block_status), what names its industry (the printed total label without "Total",
@@ -97,6 +108,14 @@ models:
                 values: ['not_tied', 'no_industry_text', 'several_industries', 'no_name', 'named_same', 'names_another']
 
   - name: int_industry_read
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - readings_loader/wrappers.py
+          - scripts/text/i3_export_sheet.py
+          - scripts/text/i5_draft_gics_rules.py
+          - scripts/text/i5_redraft_check.py
     description: >
       Text slice I task I2. The industry of each published position: one row per position published after corrections
       (int_row_corrected is_published, all quarters). Two values, never mixed. industry_text is what the page prints above the

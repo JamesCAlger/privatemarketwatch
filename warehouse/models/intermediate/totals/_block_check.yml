@@ -6,6 +6,11 @@ version: 2
 
 models:
   - name: int_block_check
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/totals/export_block_bundles.py
     description: >
       One row per int_block row: the printed total (filed_value), the sum of its members after corrections (our_sum),
       the difference, the printing unit, the difference in printing units, a status (ties, not_tied, partial, empty,
@@ -53,6 +58,10 @@ models:
                 values: [ties, not_tied, partial, no_membership, empty, line_item]
 
   - name: stg_totals_holdout
+    config:
+      meta:
+        outside_readers:
+          - ci/run_fixture_build.py
     description: >
       The holdout record of task T0 (scripts/totals/holdout_2026-11-30.csv, var totals_holdout_file), one row per filing
       with its role for the layout rules: fitted, seen, holdout.

@@ -24,6 +24,12 @@ models:
         data_tests: [not_null]
 
   - name: ledger_finding
+    config:
+      meta:
+        outside_readers:
+          - ci/fixture/ledger/make_fixture_store.py
+          - ledger/record_decision.py
+          - scripts/totals/record_block_proposals.py
     description: >
       Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check || ':' || the
       model's own id. seen is the finding's numbers as a JSON object with sorted keys and text values.

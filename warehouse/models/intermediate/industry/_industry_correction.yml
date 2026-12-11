@@ -5,6 +5,9 @@ version: 2
 # owner reads the list. Counts: docs/baseline_text_industry_2026-12-02.md section 14. Agreement with the page is consistency, not correctness.
 models:
   - name: int_correction_industry
+    config:
+      meta:
+        kind: pipeline
     description: >
       The decision of each industry correction (seed correction_field step industry: extracted_industry) that passes int_correction_screen,
       against the PRINTED industry of the read (industry_text of macro industry_printed_read, the definition int_industry_read uses; nothing
@@ -37,6 +40,11 @@ models:
                 values: [equal, differs, no_heading]
 
   - name: int_industry_corrected
+    config:
+      meta:
+        kind: pipeline
+        outside_readers:
+          - scripts/text/i6_export_list.py
     description: >
       The industry of every published position after the industry corrections: one row per position of int_industry_read. Owner answer
       5: NOTHING IS APPLIED until the owner reads the list (docs/i6_industry_corrections.csv), so industry_text and industry_filled equal
