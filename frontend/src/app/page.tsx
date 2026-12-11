@@ -14,6 +14,7 @@ import {
 } from '@/lib/data';
 import { formatDollar, formatNumber, formatQuarter, formatPercent, formatYears } from '@/lib/format';
 import { combineConcentration } from '@/lib/data';
+import { top5SectorShare } from '@/lib/sectors';
 import Link from 'next/link';
 import FundTable from '@/components/FundTable';
 import ProportionDonut from '@/components/ProportionDonut';
@@ -53,12 +54,7 @@ export default function HomePage() {
     label: s.sector,
     pct: s.pctOfTotal * 100,
   }));
-  function top5Share(items: { pct: number }[]): number {
-    const total = items.reduce((s, x) => s + x.pct, 0);
-    const top5Sum = [...items].sort((a, b) => b.pct - a.pct).slice(0, 5).reduce((s, x) => s + x.pct, 0);
-    return total > 0 ? (top5Sum / total) * 100 : 0;
-  }
-  const sectorCenterStat = { label: 'Top 5', value: top5Share(sectorItems).toFixed(0) + '%', note: 'of holdings' };
+  const sectorCenterStat = { label: 'Top 5', value: top5SectorShare(sectorItems).toFixed(0) + '%', note: 'of holdings' };
 
   // Position concentration — ordered quantile brackets of fair value, rendered as bars
   const combinedCurve = concentrationCurve['COMBINED']?.position ?? [];

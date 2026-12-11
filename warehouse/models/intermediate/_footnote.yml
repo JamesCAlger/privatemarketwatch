@@ -1,0 +1,210 @@
+version: 2
+
+models:
+  - name: int_footnote_printed
+    description: The printed footnotes of a filing, tagged or not, with the number printed in front of each and the list each belongs to (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_printed_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        description: The tag's id for a tagged footnote; 'block:<block_index>' for an untagged one.
+        data_tests: [not_null]
+      - name: label
+        description: The printed number.
+        data_tests: [not_null]
+      - name: label_source
+        description: Where the number was read.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['prefix', 'block_before', 'text_start', 'prefix_start', 'block_start', 'untagged_block', 'untagged_pair']
+      - name: list_seq
+        description: The footnote list of the filing the footnote belongs to; a list ends where the numbering restarts.
+        data_tests: [not_null]
+      - name: family_key
+        description: md5 of the wording family of the text (macro footnote_family; cases in tests/footnote_family_cases.sql).
+        data_tests: [not_null]
+  - name: int_footnote_mark
+    description: The footnote markers printed on the row of each published position and how many printed footnotes each resolves to (text slice F task F1). One row per (accession, context_id, label, mark_place); key tested in tests/int_footnote_mark_key_unique.sql; unresolved markers under tests/int_footnote_mark_unresolved_fund_ceiling.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: mark_place
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['own_cell', 'end_of_cell', 'inside_cell', 'issuer_row']
+  - name: int_position_footnote
+    description: The link between a published position and a printed footnote by two routes, the printed marker and the filer's tag (text slice F task F1). One row per (accession, context_id, footnote_key); key tested in tests/int_position_footnote_key_unique.sql. Holds no status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: routes
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both', 'marker_only', 'tag_only']
+      - name: grade
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['checked', 'untested']
+      - name: difference_cause
+        description: Why only one route found the link; null where both did. Counted under tests/int_position_footnote_difference_fund_ceiling.sql.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['footnote_of_another_list', 'footnote_not_marked_on_rows', 'tagged_to_whole_schedule', 'neighbour_row', 'tag_without_marker', 'untagged_footnote', 'issuer_row_marker', 'footnote_tags_reach_no_position', 'marker_without_tag']
+  - name: int_footnote_table_list
+    description: The footnote list a schedule table's markers are resolved in (text slice F task F1). One row per (accession, table_index); key tested in tests/int_footnote_table_list_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: list_seq
+        data_tests: [not_null]
+  - name: int_footnote_placement
+    description: Where each printed footnote's number is printed in its schedule (position rows, headings, total rows, column headers, none) and how far the filer's tags reach (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_placement_key_unique.sql. Evidence for scope; decides none.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: placement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['position_rows', 'headings', 'total_rows', 'column_headers', 'none']
+  - name: int_footnote_scope
+    description: What each printed footnote applies to, from where its number is printed (text slice F task F2d). One row per (accession, footnote_key), the rows of int_footnote_placement; key tested in tests/int_footnote_scope_key_unique.sql. Reads no footnote text.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: scope
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['marked_positions', 'section', 'whole_schedule', 'explanation', 'not_in_schedule']
+  - name: int_footnote_rule
+    description: The footnote_status rules of the wrapper copies as typed columns (text slice F task F2e). One row per rule; key tested in tests/int_footnote_rule_key_unique.sql; statuses checked against seed footnote_status (tests/footnote_rule_statuses_valid.sql); a rule that matches no footnote fails tests/footnote_rule_matches_a_footnote.sql.
+    columns:
+      - name: rule_id
+        data_tests: [not_null]
+      - name: family_key
+        data_tests: [not_null]
+      - name: about
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['issuer', 'position', 'general', 'undecided']
+      - name: draft_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['sonnet_two_runs_agree', 'owner_ruled']
+  - name: int_footnote_class
+    description: What each printed footnote that needs a rule says, by the rule of its wording family (text slice F task F2). One row per (accession, footnote_key); key tested in tests/int_footnote_class_key_unique.sql; unclassified footnotes under tests/int_footnote_unclassified_fund_ceiling.sql. Applies nothing to positions.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: footnote_key
+        data_tests: [not_null]
+      - name: class_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['classified', 'no_status', 'unclassified']
+  - name: int_position_status
+    description: The statuses a published position gets from its footnotes, one row per (accession, context_id, status_code) (text slice F task F3; layer 3). Key tested in tests/int_position_status_key_unique.sql; codes against seed footnote_status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]
+      - name: routes
+        description: both or marker_only. A link found by the filer's tag alone gives no status (owner ruling 2026-12-11).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both', 'marker_only']
+      - name: grade
+        description: checked where a link was found by both routes and the rule was ruled by the owner; else untested.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['checked', 'untested']
+  - name: int_position_nonaccrual
+    description: Whether each published position is on non-accrual, from its footnotes - nonaccrual, accruing (an inference) or unknown (text slice F task F3). One row per (accession, context_id); key tested in tests/int_position_nonaccrual_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: nonaccrual_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['nonaccrual', 'accruing', 'unknown']
+      - name: unknown_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['no_printed_row', 'no_footnote_list', 'unresolved_marker', 'unclassified_footnote']
+      - name: accruing_basis
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['list_has_nonaccrual_note', 'list_has_none']
+  - name: int_fund_stated_share
+    description: Shares a fund states in the prose of a filing (non-accrual share of investments, non-qualifying share of total assets), found by the patterns of seed stated_share_pattern (text slice F tasks F4 and F6). One row per (accession, measure).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: stated_pct
+        data_tests: [not_null]
+  - name: int_position_status_check
+    description: The footnote statuses against the share the fund itself states (text slice F tasks F4 and F6). One row per (accession, measure); filings that do not tie under tests/int_position_status_check_not_tied_ceiling.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: check_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['tied', 'not_tied', 'other_denominator', 'no_denominator']
+  - name: cmp_nonaccrual
+    description: The warehouse's non-accrual read against production's, one row per published warehouse position (text slice F task F5). Differences under tests/cmp_nonaccrual_not_explained_ceiling.sql. Consistency, not correctness.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: agreement
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['both_nonaccrual', 'neither', 'warehouse_only', 'production_only', 'not_in_production']
+  - name: int_footnote_position
+    description: The published positions the footnote models read, with their printed row - those published as read and those a correction made published (text slice F). One row per (accession, context_id); key tested in tests/int_footnote_position_key_unique.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: origin
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['read', 'correction']
+  - name: int_position_status_tag_only
+    description: Statuses the filer's tag alone would give and the warehouse does not give (owner ruling 2026-12-11) - a position tagged to a status footnote whose number is not printed on its row. One row per (accession, context_id, status_code); key tested in tests/int_position_status_tag_only_key_unique.sql. A list to look at, not a status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]

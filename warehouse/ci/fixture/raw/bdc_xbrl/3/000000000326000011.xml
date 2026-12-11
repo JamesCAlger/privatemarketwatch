@@ -29,6 +29,12 @@
     <context id="c-4"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier><segment>
         <xbrldi:typedMember dimension="us-gaap:InvestmentIdentifierAxis"><us-gaap:InvestmentIdentifierAxis.domain>Software Zephyr Zephyr Holdings LLC First Lien Secured Debt - Revolver</us-gaap:InvestmentIdentifierAxis.domain></xbrldi:typedMember>
         </segment></entity><period><instant>2026-03-31</instant></period></context>
+    <!-- text slice I task I9: an industry subtotal "Total Software" (c-48 = 200 + 100 + 150) tagged on the industry axis. It
+         ties, but the fund's industry_heading rule reads level 0 (the brand Zephyr), so the block names another industry
+         than its positions' industry_text: a held row per position and one finding (ci_fixture_expected_industry.sql) -->
+    <context id="c-48"><entity><identifier scheme="http://www.sec.gov/CIK">0000000003</identifier><segment>
+        <xbrldi:explicitMember dimension="us-gaap:EquitySecuritiesByIndustryAxis">us-gaap:SoftwareSectorMember</xbrldi:explicitMember>
+        </segment></entity><period><instant>2026-03-31</instant></period></context>
 
     <dei:DocumentType contextRef="c-1" id="d-1">10-Q</dei:DocumentType>
     <dei:DocumentPeriodEndDate contextRef="c-1" id="d-2">2026-03-31</dei:DocumentPeriodEndDate>
@@ -42,4 +48,5 @@
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-3" unitRef="usd" decimals="0" id="f-4">150</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-4" unitRef="usd" decimals="0" id="f-5">101</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-4" unitRef="usd" decimals="0" id="f-6">100</us-gaap:InvestmentOwnedAtFairValue>
+    <us-gaap:InvestmentOwnedAtFairValue contextRef="c-48" unitRef="usd" decimals="0" id="f-7">450</us-gaap:InvestmentOwnedAtFairValue>
 </xbrl>

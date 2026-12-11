@@ -53,7 +53,12 @@ def test_tables_have_spec_columns():
     assert [c for c, _ in store.TABLES["fact_placement"]][-3:] == ["in_hidden", "shown_row_index", "shown_cell_index"]
     assert set(store.TABLES) == {
         "filing", "context", "context_member", "unit", "tagged_fact",
-        "document_row", "fact_placement", "footnote", "fact_footnote"}
+        "document_row", "fact_placement", "footnote", "fact_footnote", "text_block"}
+    assert [c for c, _ in store.TABLES["footnote"]][-5:] == [
+        "footnote_index", "prev_table_index", "prefix_text", "prefix_length", "in_table"]
+    assert [c for c, _ in store.TABLES["text_block"]] == [
+        "accession", "block_index", "prev_table_index", "text", "text_length", "text_sha256", "footnote_ids",
+        "has_inner_blocks"]
 
 
 def test_write_creates_all_tables_and_manifest(tmp_path):
@@ -286,8 +291,8 @@ def test_f3_every_run_sweeps_the_staging_folder(tmp_path):
     assert list(staging.iterdir()) == []
 
 
-def test_parser_version_is_3():
-    assert PARSER_VERSION == "3"
+def test_parser_version_is_4():
+    assert PARSER_VERSION == "4"
 
 
 def test_content_hash_accepts_integer_lists_and_rejects_mixed_lists():

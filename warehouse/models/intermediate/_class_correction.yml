@@ -215,17 +215,23 @@ unit_tests:
       p1 read company (default), applied fund_vehicle: issuer kind fund_vehicle, issuer_kind_from correction, the exposure type FUND (was
       DIRECT), the correction id kept. p2 no correction: unchanged (from default, DIRECT). FALSE POSITIVES: p3 a correction the read reproduces
       (no_op) changes nothing; p4 an applied correction of ANOTHER field (asset_category) does not touch the issuer kind; p5 a rejected issuer
-      correction changes nothing.
+      correction changes nothing. p6 changes a fund-interest issuer to company. It retains the incomplete diagnostic
+      and emits no roll-up exposure. p7 reproduces company on the printed basis but the name-corrected read says fund_vehicle.
+      The explicit company correction takes effect and retains its printed-basis outcome.
     model: int_class_position
     given:
       - input: ref('int_class_position_read')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, false as is_cash, 'read' as read_by,
-                 'c_debt' as category, 'value' as category_status, 'cell' as category_source, 'checked' as category_grade, 'r1' as category_rule_id,
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, false as is_cash,
+                 case when ctx = 'p7' then 'corrected_text' else 'read' end as read_by,
+                 case when ctx = 'p6' then 'fund_interest' else 'c_debt' end as category,
+                 'value' as category_status, 'cell' as category_source, 'checked' as category_grade, 'r1' as category_rule_id,
                  null::varchar as category_fund_vehicle_step_from, null::varchar as lien, null::varchar as lien_status, null::varchar as instrument_type, null::varchar as instrument_type_status,
-                 null::varchar as issuer_kind, 'company' as issuer_kind_rollup, 'default' as issuer_kind_from
-          from (values ('p1'), ('p2'), ('p3'), ('p4'), ('p5')) t(ctx)
+                 case when ctx in ('p6', 'p7') then 'fund_vehicle' end as issuer_kind,
+                 case when ctx in ('p6', 'p7') then 'fund_vehicle' else 'company' end as issuer_kind_rollup,
+                 case when ctx in ('p6', 'p7') then 'page' else 'default' end as issuer_kind_from
+          from (values ('p1'), ('p2'), ('p3'), ('p4'), ('p5'), ('p6'), ('p7')) t(ctx)
       - input: ref('int_correction_class')
         format: sql
         rows: |
@@ -234,7 +240,9 @@ unit_tests:
             ('k1', 'p1', 'issuer_kind', 'fund_vehicle', 'applied|'),
             ('k3', 'p3', 'issuer_kind', 'company', 'no_op|reproduced_by_read'),
             ('k4', 'p4', 'asset_category', 'OTHER', 'applied|'),
-            ('k5', 'p5', 'issuer_kind', 'fund_vehicle', 'no_op|target_not_published')) t(id, ctx, fr, val, ok)
+            ('k5', 'p5', 'issuer_kind', 'fund_vehicle', 'no_op|target_not_published'),
+            ('k6', 'p6', 'issuer_kind', 'company', 'applied|'),
+            ('k7', 'p7', 'issuer_kind', 'company', 'no_op|reproduced_by_read')) t(id, ctx, fr, val, ok)
       - input: ref('int_class_rollup_resolved')
         format: sql
         rows: |
@@ -242,13 +250,17 @@ unit_tests:
                  '(empty)' as prod_lien_position, '(empty)' as prod_instrument_type, 'PRIVATE_CREDIT' as prod_asset_class, ex as prod_exposure_type,
                  'DIRECT_LENDING' as prod_index_classification, 'complete' as rollup_status
           from (values ('company', 'DIRECT'), ('fund_vehicle', 'FUND')) t(ik, ex)
+          union all
+          select 'fund_interest', '(empty)', '(empty)', 'company', null, null, null, null, null, null, 'incomplete'
     expect:
       rows:
-        - {context_id: p1, issuer_kind: fund_vehicle, issuer_kind_rollup: fund_vehicle, issuer_kind_from: correction, issuer_kind_correction_id: k1, prod_exposure_type: FUND}
-        - {context_id: p2, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, prod_exposure_type: DIRECT}
-        - {context_id: p3, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, prod_exposure_type: DIRECT}
-        - {context_id: p4, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, prod_exposure_type: DIRECT}
-        - {context_id: p5, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, prod_exposure_type: DIRECT}
+        - {context_id: p1, issuer_kind: fund_vehicle, issuer_kind_rollup: fund_vehicle, issuer_kind_from: correction, issuer_kind_correction_id: k1, issuer_kind_correction_outcome_key: 'applied|', prod_exposure_type: FUND, rollup_status: complete}
+        - {context_id: p2, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, issuer_kind_correction_outcome_key: null, prod_exposure_type: DIRECT, rollup_status: complete}
+        - {context_id: p3, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, issuer_kind_correction_outcome_key: null, prod_exposure_type: DIRECT, rollup_status: complete}
+        - {context_id: p4, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, issuer_kind_correction_outcome_key: null, prod_exposure_type: DIRECT, rollup_status: complete}
+        - {context_id: p5, issuer_kind: null, issuer_kind_rollup: company, issuer_kind_from: default, issuer_kind_correction_id: null, issuer_kind_correction_outcome_key: null, prod_exposure_type: DIRECT, rollup_status: complete}
+        - {context_id: p6, issuer_kind: company, issuer_kind_rollup: company, issuer_kind_from: correction, issuer_kind_correction_id: k6, issuer_kind_correction_outcome_key: 'applied|', prod_exposure_type: null, rollup_status: incomplete}
+        - {context_id: p7, issuer_kind: company, issuer_kind_rollup: company, issuer_kind_from: correction, issuer_kind_correction_id: k7, issuer_kind_correction_outcome_key: 'no_op|reproduced_by_read', prod_exposure_type: DIRECT, rollup_status: complete}
 
   - name: int_class_corrected_cases
     description: >

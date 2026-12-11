@@ -28,6 +28,9 @@
 --               derived again: 9.0 all-in minus 3.0 PIK = 6.0 (was 7.0); the all-in rate stays 9.0.
 --   class       (text slice C task C12) c-31 asset_category EQUITY_COMMON: reproduced by the class read (no_op); c-3 instrument_type
 --               Revolver: applied at step class, reason class_basis_label_only (the read's type came from the label alone).
+--   industry    (text slice I task I6) c-31 extracted_industry 'technology (Continued)': its page key equals the printed heading
+--               Technology's, so it is reproduced by the read (no_op), not held; c-36 'Health Care Services' differs from the printed
+--               Healthcare: no_op held_for_owner (owner answer 5: listed, not applied; value_before the read's Healthcare).
 --   row_add     the agent rule's position on c-91 (rule 1, not_schedule: an issuer-axis context with a cost only):
 --               fair value 100, principal 100 USD applied (correction_adds_row).
 -- A passing fixture shows the mechanisms run as stated on invented rows; it does not show any correction is right.
@@ -69,6 +72,10 @@ with expected_outcome as (
         -- correction's Revolver is applied, reason class_basis_label_only.
         , ('row_corrections_by_context', 'c-31', 'asset_category', 'no_op', 'reproduced_by_read', null, 'EQUITY_COMMON')
         , ('row_corrections_by_context', 'c-3', 'instrument_type', 'applied', 'class_basis_label_only', 'class', 'Revolver')
+        -- text slice I task I6: two industry corrections, decided at step industry against the printed industry of the read
+        -- (tests/int_industry_corrected_equals_read.sql: neither changes the industry)
+        , ('row_corrections_by_context', 'c-31', 'extracted_industry', 'no_op', 'reproduced_by_read', null, 'technology (Continued)')
+        , ('row_corrections_by_context', 'c-36', 'extracted_industry', 'no_op', 'held_for_owner', null, 'Health Care Services')
     ) v(store, context_id, field, outcome, reason, applied_at_step, value_after)
 )
 

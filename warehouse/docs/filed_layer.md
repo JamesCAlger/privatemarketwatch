@@ -28,6 +28,7 @@ The two tie on the fact `id` (checked on one Apollo filing: same id in both file
 warehouse/data/filed/cik=<10-digit cik>/accession=<dashed accession>/
     filing.parquet  context.parquet  context_member.parquet  unit.parquet  tagged_fact.parquet
     document_row.parquet  fact_placement.parquet  footnote.parquet  fact_footnote.parquet
+    text_block.parquet
     _manifest.json
 ```
 
@@ -163,6 +164,26 @@ Where a fact is printed.
 `footnote`: `footnote_id`, `text` (first 4,000 characters; same block-boundary rule as `cells`), `text_length`, `text_sha256`.
 `fact_footnote`: one row per pair in an `ix:relationship` with the fact-footnote arc role.
 
+Parser version 4 adds to `footnote`: `footnote_index` (order in the document, from 0), `prev_table_index` (the last kept
+table that starts before it), `prefix_text` (the text printed before the footnote in its nearest enclosing `p`, `div`, `li`,
+`td` or `th`, last 400 characters; usually the printed number), `prefix_length`, `in_table`.
+
+### text_block (PK `accession`, `block_index`), parser version 4
+
+The prose outside tables: one row per `p`, `div` or `li` that is in no table and has text, in document order.
+
+| Column | Type | Source |
+|---|---|---|
+| `block_index` | integer | order in the document, from 0 |
+| `prev_table_index` | integer | `table_index` of the last kept table that starts before the block; null if none |
+| `text` | text | first 4,000 characters, white space collapsed, same block-boundary rule as `cells`. For a block that holds a `p`, `div`, `li` or table: only the text outside those |
+| `text_length`, `text_sha256` | | of the whole text |
+| `footnote_ids` | list of text | ids of the `ix:footnote` elements printed in the block (the block holds the footnote, or the footnote holds the block) |
+| `has_inner_blocks` | boolean | the block holds a `p`, `div`, `li` or table |
+
+Not stored: blocks with no text; text inside a table that is not kept; text directly under `body`. Which block is a footnote,
+what its number is and which schedule it belongs to are read by the next layer, not here.
+
 ### _manifest.json
 
 Parser version, the two input hashes and sizes, and per table: row count and content hash. The content
@@ -219,3 +240,4 @@ counts tie to the manifests, and where they differ from the old extractor. They 
 | 11 | (3) `fact_placement.shown_row_index` and `shown_cell_index` hold the row and cell of the printed element whose `style` has `-sec-ix-hidden:<fact id>`. A table holding such an element is kept | Hidden facts had no printed location; this ties them back to the page | Drop two columns. The style is read by a pattern: an id ends at `;` or white space |
 | 12 | (3) dbt matches the investment-identifier axis on its local name (`:InvestmentIdentifierAxis`) and the fair-value concept on local name `InvestmentOwnedAtFairValue` plus a `http://fasb.org/us-gaap/` namespace | Nine filings use `us-gaap-supplement:InvestmentIdentifierAxis`; a prefix match skipped them | Edit the tests. Every filing uses the `us-gaap` prefix for the fair-value concept today |
 | 13 | (3) dbt reads the manifests (`stg_filed_manifest`) and tests them: one manifest per filing row, one parser version, row counts equal the tables | A missing or empty table file passed every test; the count check lived only in `--verify` | None |
+| 14 | (parser version 4, text slice F task F0b) New table `text_block` and five columns on `footnote` | The printed number of a footnote was stored nowhere (the footnote lists are prose, not tables), so a marker on a row could not be resolved without the tags; printed footnotes with no tag were not stored at all | Re-parse. The nine earlier tables are unchanged (same content hashes on all 86 filings; `filing` differs only by the version) |

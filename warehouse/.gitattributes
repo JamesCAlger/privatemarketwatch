@@ -1,0 +1,9 @@
+# Text slice I task I1: the industry rule file is byte-bound by its generator's --check
+# (scripts/text/industry_rules_to_wrappers.py, run by pytests/test_industry_rules.py), which compares the exact bytes with
+# the canonical LF form, so a CRLF checkout would fail the check. Paths here are relative to warehouse/.
+scripts/text/industry_rules.json -text
+# Text slice I task I5: the drafted sector mapping rule file, byte-bound by the same generator's --check.
+scripts/text/industry_gics_rules.json -text
+# Text slice F task F2: the footnote rule file is byte-bound by its generator's --check
+# (scripts/text/f2_draft_footnote_rules.py, run by pytests/test_footnote_rules.py); a CRLF checkout fails it.
+scripts/text/footnote_rules.json -text

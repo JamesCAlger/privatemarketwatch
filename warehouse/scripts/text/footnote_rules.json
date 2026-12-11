@@ -1,0 +1,4554 @@
+[
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "03c7e706a085b8e9a0584397acdf2115",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "045a8c6052051774b16b212a2c62d8c2",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The Company sold a participating interest of approximately $32.0 in aggregate principal amount outstanding of the portfolio company\u2019s first lien senior secured revolving loan. As the transaction did n",
+      "family_key": "0897bf3f258560d90be700baa8745c53",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)As defined in the Investment Company Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and \u201cControl\u201d this portfolio company because it owns more than 25% of the portfolio company\u2019s outst",
+      "family_key": "0d30108d42d6481acee2c55bf3a66823",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "In addition to the interest earned based on the stated contractual interest rate of this security, the certificates entitle the holders thereof to receive a portion of the excess cash flow from the SD",
+      "family_key": "18e29ee603c6f7facf68d5177c809014",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2026, no amounts were funded by the Company under this first lien senior secured revolving loan; however, there were letters of credit issued and outstanding through a financial in",
+      "family_key": "1acb3d6dd5c0efc9ba7d984d337c85a0",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)As defined in the Investment Company Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and \u201cControl\u201d this portfolio company because it owns more than 25% of the portfolio company\u2019s outst",
+      "family_key": "1b90780374d82c6c74b9cdc48e9ed1cb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Other than the investments noted by this footnote, the fair value of the Company\u2019s investments is determined using unobservable inputs that are significant to the overall fair value measurement. See N",
+      "family_key": "1e5998ab2fc09e3307ed981382492def",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)As defined in the Investment Company Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and \u201cControl\u201d this portfolio company because it owns more than 25% of the portfolio company\u2019s outst",
+      "family_key": "2805c11c0ee80d734ddd0b19c7bb3ff3",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As of September 30, 2026, the estimated net unrealized gain for federal tax purposes was approximately $0.1 billion based on a tax cost basis of approximately $29.3 billion. As of September 30, 2026,",
+      "family_key": "457e9db12bdeaca9624828c6ea8fedcb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "46261bd8dcf9766ca48023f4f3bb6cef",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of September 30, 2026.",
+      "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(15)As of September 30, 2026, the Company had commitments to co-invest in the SDLP for its portion of the SDLP\u2019s commitment to fund delayed draw loans of up to $45. See Note 4 for more information on",
+      "family_key": "4a8dabca447d758cae1e55e38bede77d",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(17)As of June 30, 2024, the Company had commitments to co-invest in the SDLP for its portion of the SDLP\u2019s commitment to fund delayed draw loans of up to $56. See Note 4 to the consolidated financial",
+      "family_key": "5121919ff7b0a7a0f2af0cd4496e6d04",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "5b11e2184a1e243a5e871a08092d7d81",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(18)The relative payment priority of investments may vary within a portfolio company\u2019s capital structure. For portfolio companies in which the Company holds multiple investments of the same investment",
+      "family_key": "5eef9137eba09ff0221ec94177afc77a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(13)As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of cred",
+      "family_key": "6080b498d2096c7a49851c6f8db4cc7a",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "64d08560c84415ef33f7618cffced17d",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "679ed3900f1c6e8ce3896cfae2438868",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(4)As defined in the Investment Company Act, the Company is deemed to be an \u201cAffiliated Person\u201d because it owns 5% or more of the portfolio company\u2019s outstanding voting securities or it has the power",
+      "family_key": "69ffff0c9c91ba1accbc819e208fef2c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and debt securitization and, as a result, are not directly av",
+      "family_key": "6f71e50f4e52ced9ff12209ee1b15e81",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "(1)Other than the Company\u2019s investments listed in footnote 5 below (subject to the limitations set forth therein), the Company does not \u201cControl\u201d any of its portfolio companies, for the purposes of th",
+      "family_key": "8f5fc9d309d9b662038814869605e8e4",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the Investment Company Act. Under the Investment Company Act, the Company may not acquire any non-qualifying asset unless, at th",
+      "family_key": "91378eba9a2662e8afeea8894e3ab119",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2026, in addition to the amounts funded by the Company under this first lien senior secured revolving loan, there were also letters of credit issued and outstanding through a finan",
+      "family_key": "93133eb3bd17c49d519fcf6315063bb2",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)As defined in the Investment Company Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and \u201cControl\u201d this portfolio company because it owns more than 25% of the portfolio company\u2019s outst",
+      "family_key": "9508b7bc09299133f1631030d238c972",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and debt securitizations and, as a result, are not directly a",
+      "family_key": "af0f498641fa023508cf41e09c9fe972",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The Company sold a participating interest of approximately $80.4 in aggregate principal amount outstanding of the portfolio company\u2019s first lien senior secured revolving loan. As the transaction did n",
+      "family_key": "b27e733a11212e6cec2b0cb52cf0ef2f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Other than the investments noted by this footnote, the fair value of the Company\u2019s investments is determined using unobservable inputs that are significant to the overall fair value measurement. See N",
+      "family_key": "b6e5b5fcac155ac3d6ccf0f76f6da3d0",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(4)As defined in the Investment Company Act, the Company is deemed to be an \u201cAffiliated Person\u201d because it owns 5% or more of the portfolio company\u2019s outstanding voting securities or it has the power",
+      "family_key": "bcec9d7776c30ea4e5b0b708f06c925f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(16)As of December 31, 2022, the Company was party to subscription agreements to fund equity investments in private equity investment partnerships as follows:",
+      "family_key": "c172d34283e2a711e411068e03cee321",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(4)As defined in the Investment Company Act, the Company is deemed to be an \u201cAffiliated Person\u201d because it owns 5% or more of the portfolio company\u2019s outstanding voting securities or it has the power",
+      "family_key": "c1ade81c269fd63319be00dd0dd907c3",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and debt securitizations and, as a result, are not directly a",
+      "family_key": "c520e432bd6ed3496789f5593404f031",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and, as a result, are not directly available to the creditors",
+      "family_key": "c8572909f128ef033d02b79de66ae66a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Loan includes interest rate floor feature.",
+      "family_key": "d244bd7b163d67c3980a04f11b7bfdbb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(14)As of September 30, 2026, the Company was party to agreements to fund equity investment commitments as follows:",
+      "family_key": "e43c2a370bbe5d19dd5a8a78a20a05de",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "(14)As of December 31, 2025, the Company was party to agreements to fund equity investments as follows:",
+      "family_key": "e84ad7b88372e982df36ca0e752819cd",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=issuer_commitment; about=issuer",
+      "statuses": [
+        "issuer_commitment"
+      ]
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These assets are pledged as collateral under the Company\u2019s or the Company\u2019s consolidated subsidiaries\u2019 various revolving credit facilities and, as a result, are not directly available to the creditors",
+      "family_key": "f6a3d162cca178bee2f06ad0f0629443",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "In addition to the interest earned based on the stated interest rate of this security, the Company is entitled to receive an additional interest amount of 2.00% on $36.2 in aggregate principal amount",
+      "family_key": "f6e3198351a6c696e74e145d553eeb62",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001287750",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(4)As defined in the Investment Company Act, the Company is deemed to be an \u201cAffiliated Person\u201d because it owns 5% or more of the portfolio company\u2019s outstanding voting securities or it has the power",
+      "family_key": "fd34d223a87249342559a937c8b4ec56",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+      "family_key": "02c098b8d49e7eb7ce18e074c676f7ef",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d). The Com",
+      "family_key": "0508b0a12f20861d6c27abc9b47701ae",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+      "family_key": "092d6c96710618445374ba6eb4d50aee",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+      "family_key": "1ab82c0dde801e769aaf292cdbbb4712",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of June 30, 2024. As of June 30, 2024, $54.2 million of the cost and $35.6 million of fair value of WHCG Purchaser III, Inc. is considered to be on non-accrual status",
+      "family_key": "2c3d168587c9fdb84e37b9d96158ca24",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company\u2019s loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+      "family_key": "2d193147a3688ca45409c61cceedc1b3",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the",
+      "family_key": "2fbee1bdb9a154a1d7731d315bcd8171",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "391f58a1fcecc286a95a196e584d9955",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+      "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidate",
+      "family_key": "3f612db51db8aa2416663a8371de0c84",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "(19)All securities are exempt from registration under the Securities Act, and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate fair value of these securities is $6,432.0",
+      "family_key": "40787d3a87774ea46ab25d405419ff42",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
+      "family_key": "4191fc5e697032d7e488628cb9c44327",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of June 30, 2026.",
+      "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+      "family_key": "58a4ec57f1040062e29ffd593edce7ce",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+      "family_key": "5a5d4f53e331d3150af841767be5a59b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+      "family_key": "5e4e0aed200c686a36798a144e88e69d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of December 31, 2025, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and",
+      "family_key": "6073f880639e5ea943cf19eedc770462",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 5),",
+      "family_key": "61372e552549682c3ca3781d9ab2f959",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+      "family_key": "616d246651de1d09d8c71f4fbee62b26",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of June 30, 2026, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and rede",
+      "family_key": "698b7b1807c8482e211b57c4d56786c2",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "6df3723af2064b27c9e215e75d43c17d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures, and may be deemed to be \u201crestricted securities",
+      "family_key": "6f39200f833a2f164532dd918f409f9e",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+      "family_key": "72b93ab2c8f6f2157b1508f60a5b9ad1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The investment is not a qualifying asset under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying assets represent at le",
+      "family_key": "746b5ec7cc9baaaefdf3f8045f929096",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
+      "family_key": "814107038065b1a6364dfcd3766b703a",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+      "family_key": "8cb79b969612c32b6c0863b47b30be10",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the",
+      "family_key": "8eaad4765c4eccd697c04eb35b74ef1c",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+      "family_key": "9d83db634e6d67ed0f981b852b7ee059",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is an unfunded commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and fair",
+      "family_key": "a2eca42501f57cacf39cbfea84e42cf3",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1) All debt investments are income producing unless otherwise indicated. All equity investments are non-income producing unless otherwise noted. Certain portfolio company investments are subject to c",
+      "family_key": "a37419b7850d8168d76f81ee3bee1430",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sched",
+      "family_key": "a9781100cb35ba14af2d6332b603edbe",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+      "family_key": "b447b0479cd825b9519e17f5b276d009",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "There are no interest rate floors on these investments.",
+      "family_key": "b8b8e6db14e834ec62c002b6568c2f2c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+      "family_key": "bb2ea17f309fe967c4ed6c37c64d69f1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (see Note 2 a",
+      "family_key": "bdd4755e7df531e5007e78fc9d0a4f6c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "be4eb5a0b46d6a187b7d787a814eddec",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+      "family_key": "c1c7755405c7460d7701d45ba87a87e2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+      "family_key": "caa7be16b881575a5080bc73e7583311",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+      "family_key": "d27aaef731538f315d7057670120ce23",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company's loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+      "family_key": "d3c8e1d43e956645be41e481cd03d409",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+      "family_key": "dcf978388da3ec95a988e10b60f28173",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "e16ec2055b6c4488498c83fa014f555a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Axsome Therapeutics, Inc. - Commo",
+      "family_key": "eb5aef182a8f7987204d64c9386982af",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "ed180989598624d9039b65ebaf3364fb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate floor on these investments as of December 31, 2024 was 1.25%",
+      "family_key": "f06f813f8d01f909a295dd0b39dcb5e6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2022-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001803498",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "owner_ruled",
+      "example_text": "(19)All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate",
+      "family_key": "fbc05b963ae86f689b8afd40bf73b559",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See \u201cNote 8 \u2014 Commitments and Contingencies.\u201d",
+      "family_key": "0004024f4883171913eada878715f7aa",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to SONIA, which as of September 30, 2026 was 3.73%.",
+      "family_key": "0201bb827138f7e2a375107895a77f4b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the Investment Company Act of 1940, as amended (the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of the portfolio company\u2019s votin",
+      "family_key": "043f2551621f2dc0ed72f4d886bf7922",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment is non-income producing.",
+      "family_key": "050c23b77e7bef4e799d680fcc99bee2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(4)Unless otherwise indicated, loan contains a variable rate structure, which may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference",
+      "family_key": "055a15db2b66d34d2e30949fabf8d103",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, the Company\u2019s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility and SPV Asset Facilities. See Note 6 \"Deb",
+      "family_key": "05fa2d52926bb476d944cba9bb5f617b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
+      "family_key": "0631a44175c25ef23b15a50302bfd937",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of September 30, 2026 was 4.27%.",
+      "family_key": "157ad23bba9fa581e6e0187929bd2674",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month LIBOR, which as of June 30, 2023 was 5.76%",
+      "family_key": "1da34abd8a1cbf06ad380216881859e2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, the Company\u2019s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility, SPV Asset Facilities and CLOs. See \u201cNote",
+      "family_key": "1dc345224b4b591987279fe5978ef1db",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these investments is subject to 3 month BBSY, which as of September 30, 2026 was 4.77%.",
+      "family_key": "2218ccb20f8573a737bc10264c6bcbf8",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "2447fa4fc120d614db4b58a93d424072",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment does not contain a variable rate structure.",
+      "family_key": "2b46991a5eacfa3c262bc10d96e780d1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to 6 month EURIBOR, which as of December 31, 2024 was 2.57%",
+      "family_key": "2ef1ce1a92e05d5ab9a6bed912bdb070",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(2)Includes equity investments in Amergin AssetCo and Fifth Season.",
+      "family_key": "31a012c5d1dcd55b5413484c95cfef45",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "32fc8ea8d28f16f382389f37d9582cee",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "This portfolio company was not a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commi",
+      "family_key": "37d9ffd95da55c573562c3914c01918d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "3a028f5f8b3432df91e778e94bf94bde",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, the Company\u2019s portfolio companies are pledged as collateral supporting the amounts outstanding under the Revolving Credit Facility, SPV Asset Facilities and CLOs. See Note",
+      "family_key": "3d94d5bfb112ca0d0edc45afb772e334",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment contains a fixed-rate structure.",
+      "family_key": "4083dc713aae45bb5dbddb36304513ff",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to 3 month CORRA, which as of September 30, 2026 was 2.54%.",
+      "family_key": "4550d24b54f26545f5e55e9cc97f8ade",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The date disclosed represents the commitment period of the unfunded term loan. Upon expiration of the commitment period, the funded portion of the term loan may be subject to a longer maturity date.",
+      "family_key": "4959d6baf5a209824d9c7818b772f62c",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment is not pledged as collateral under the Revolving Credit Facility, SPV Asset Facilities and CLOs.",
+      "family_key": "4a6e4845f6b058dc70e1cb33fe0b4733",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "4b224ba5386cc394d0ff8c9924305917",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime, which as of September 30, 2023 was 8.50%.",
+      "family_key": "50ea2bf656a75ca5f4d05321b1700a32",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the Investment Company Act of 1940, as amended (the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of the portfolio company\u2019s votin",
+      "family_key": "5d96cc4063f7e9a5a9607e060c91c84e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "BOCSO was formed to hold alternative credit assets, including asset-based finance (\u201cABF\u201d). ABF is a subsector of private credit focused on generating income from pools of financial, physical or other",
+      "family_key": "5f2b5a34151cce171e77bd4d813fc65a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Level 2 Investment.",
+      "family_key": "624392c259438a71c9fe6414daefe97d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2023 was 5.19%.",
+      "family_key": "6644feaac147cc30e365863f33eb471b",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, OCIC SLF\u2019s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF\u2019s Debt Facilities.",
+      "family_key": "66b0cf14822f20e22efa48c6d68d6079",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be an \u201caffiliated person\u201d of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company\u2019s voting securities",
+      "family_key": "66c5124abadc2bf6050b11b9fe754b8c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and has \u201cControl\u201d of this portfolio company as the Company owns more than 25% of the portfolio company\u2019s outstanding",
+      "family_key": "66d809f12162467459b971bc580c6495",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the Investment Company Act of 1940, as amended (the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of the portfolio company's votin",
+      "family_key": "6b5f40bc422202944fcf96b6d82de72a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment measured at net asset value (\"NAV\").",
+      "family_key": "708d11f1672318c871a0139f90aa0b69",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales. Refer to footnote 30 for additional information on our restricted securities.",
+      "family_key": "70d16a0e0146f8c560cca23a31f22962",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of September 30, 2023 was 5.47%.",
+      "family_key": "74891ba7f89107211c18b4d35af23908",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all investments are considered Level 3 investments.",
+      "family_key": "75ad0841b3e2c20910a6cba9d4bdfb98",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "787fa9e7793e40a666877c27019c79da",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+      "family_key": "7c726faa85da97fad36248443303d05f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Represents a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commission. See \u201cNote 3 \u2014",
+      "family_key": "7c885adbf018c9e963c78934703bbcb9",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+      "family_key": "7cc84dfffce403643fa3c2f8ad57a10b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, which may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference",
+      "family_key": "7f5e27129a1ff030d6983f598c9841b7",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of June 30, 2026 was 3.85%",
+      "family_key": "82123f1bfe770996531d7805ce993421",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (\u201cBOCSO\u201d), was formed to hold alternative credit assets, including asset-based finance (\u201cABF\u201d). ABF is",
+      "family_key": "821c8aaf8a00fa1c95e028cbf01baee4",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "Reserved.",
+      "family_key": "829f54632d913ea578b64fc3446d7c14",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month CDOR, which as of September 30, 2023 was 5.51%.",
+      "family_key": "892f68ba013cbd6b89691927bff231ba",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "We invest in this portfolio company through underlying blocker entities Hercules Blocker 1 LLC, Hercules Blocker 2 LLC, Hercules Blocker 3 LLC, Hercules Blocker 4 LLC, and Hercules Blocker 5 LLC.",
+      "family_key": "8c6404654bf5c2a1ccebf71c5fbeaa3b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be an \u201caffiliated person\u201d of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company\u2019s voting securities",
+      "family_key": "8d08773f3d2fbbf6d663f33685c645cc",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Investment was on non-accrual status as of September 30, 2026.",
+      "family_key": "90eec17439bd7f9e63e1352ba9a69e83",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment is not pledged as collateral under the Company\u2019s Amended and Restated Senior Secured Revolving Credit Agreement (the \u201cRevolving Credit Facility\u201d, credit facilities to which certain of our s",
+      "family_key": "9235e060a74b6500ffb71cdd7d3b31c9",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "This portfolio company was not a co-investment made with the Company's affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commi",
+      "family_key": "94ed384fbf247f25f3cf8ca06c70eac3",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "BOCSO was formed to invest in alternative credit assets, including asset-based finance (\u201cABF\u201d). ABF is a subsector of private credit focused on generating income from pools of financial, physical or o",
+      "family_key": "958429126ee3940ace55b78383304bce",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month LIBOR, which as of September 30, 2023 was 5.66%.",
+      "family_key": "9a01f25738af7de77f6625e2823005ed",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See Note 7 \u201cCommitments and Contingencies\u201d.",
+      "family_key": "9d70384e9cd8b629e1b93b157eed460f",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The negative cost is the result of the capitalized discount being greater than the principal amount outstanding on the loan. The negative fair value is the result of the capitalized discount on the lo",
+      "family_key": "9e281750c1b723206bd42058a338433d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these investments is subject to 3 month EURIBOR, which as of September 30, 2026 was 2.62%.",
+      "family_key": "a13ea4b9fce5c07818e451cce2416f42",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(5)Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to",
+      "family_key": "a167f1832e5a1cc229ee0b025518ed1d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be an \u201caffiliated person\u201d of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company\u2019s voting securities",
+      "family_key": "af57af56bbd04ba63dc8b3598f534e6a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investments were valued using unobservable inputs and are considered Level 3 investments.",
+      "family_key": "b2a8dabeba91dd12824598c88007e80e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "This portfolio company is not a qualifying asset under Section 55(a) of the 1940 Act. Under the 1940 Act, the Company may not acquire any non-qualifying asset unless, at the time such acquisition is m",
+      "family_key": "b75817161cda24859f2de0513d6ab9cd",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=issuer",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, the Company\u2019s portfolio companies are pledged as collateral supporting the amounts outstanding under the Company\u2019s Amended and Restated Senior Secured Revolving Credit Agre",
+      "family_key": "ba5ed72ac3404a1328356e6ff957fa82",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is an unfunded loan or equity commitment. See Note 7 \u201cCommitments and Contingencies\u201d.",
+      "family_key": "bd1de37f3b625eb848d88dbf32e584a8",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment is not pledged as collateral under the Revolving Credit Facility and the SPV Asset Facilities.",
+      "family_key": "bdfbc2cf1b0d1885f69da991aedf095e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "owner_ruled",
+      "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (\u201cBOCSO 2025\u201d) and Blue Owl Cross-Strategy Opportunities 2026-1 LLC (\u201cBOCSO 2026\u201d and, together with BO",
+      "family_key": "bf33ac2bc77a8a73283a5576be9999ac",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Investment measured at net asset value (\u201cNAV\u201d).",
+      "family_key": "c2efc0dac58771758efd7ac483ad6ca1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month EURIBOR, which as of September 30, 2023 was 3.95%.",
+      "family_key": "c331120ce75ea42eeb7bc6b3bfdf3045",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(2)Unless otherwise indicated, OCIC SLF\u2019s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF's SPV Asset Facilities.",
+      "family_key": "c3913088a98b6abf73053838ded9aca6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Blue Owl Cross-Strategy Opportunities 2025-1 LLC (fka Blue Owl Cross-Strategy Opportunities LLC) (\u201cBOCSO\u201d), was formed to hold alternative credit assets, including asset-based finance (\u201cABF\u201d). ABF is",
+      "family_key": "c3dd03f7630ffb0e22a1cf709994d417",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these investments is subject to 3 month CDOR, which as of March 31, 2024 was 5.30%.",
+      "family_key": "c7c7c28f67f5883495b283c67c1ecd95",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Includes equity investment in LSI Financing.",
+      "family_key": "c7db5dabf9b72109e7ac6844a1b7eeda",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be an \u201caffiliated person\u201d of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company\u2019s voting securities",
+      "family_key": "c91fc6b67b2fd1893e9624fb6e871f25",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "As defined in the Investment Company Act of 1940, as amended (the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of the portfolio company\u2019s votin",
+      "family_key": "cb5822b691c8e8db7438115603d38235",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Represents a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchange Commission. See Note 3 \u201cA",
+      "family_key": "d03b28a04a16af780afc39facb2d68c9",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, OCIC SLF\u2019s investments are pledged as collateral supporting the amounts outstanding under OCIC SLF\u2019s SPV Asset Facilities.",
+      "family_key": "d19adf2a20b8a2622bdb1a41f992150a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of September 30, 2026, the aggreg",
+      "family_key": "d249b1ee9aea7d72ac7187dab28739fc",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these investments is subject to Prime, which as of June 30, 2026 was 6.75%.",
+      "family_key": "d6601c9ef57ee2ee7a8a4300248b7994",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and has \u201cControl\u201d of this portfolio company as the Company owns more than 25% of the portfolio company\u2019s outstanding",
+      "family_key": "d6e04deac9cdef0cae9977565569968d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+      "family_key": "d8227bd43e2996c8e4cda055f5f63573",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is a partially unfunded debt or equity commitment. See \u201cNote 8 \u2014 Commitments and Contingencies\u201d.",
+      "family_key": "d844a22b848164685f8cfcbf305487dd",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2023 was 5.39%",
+      "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The Company may be entitled to receive additional interest as a result of an arrangement with other lenders in the syndication. In exchange for the higher interest rate, the \u201clast-out\u201d portion is at a",
+      "family_key": "dda25e57be74467d0bb59575fd6c95a4",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, represents a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchan",
+      "family_key": "e261ec1b19bf59d700c4ad35ce24bb78",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "on-income producing investment, which does not have a stated rate of interest or a stated dividend return.",
+      "family_key": "e6c5001b7997f9d3880d8ed3392964f0",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+      "family_key": "ea1b9a63dcf922896216d0913d57566b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be an \"affiliated person\" of this portfolio company as the Company owns more than 5% but less than 25% of the portfolio company's voting securities",
+      "family_key": "eb78a115609f1ceed08ba627e6d192a8",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+      "family_key": "efa19a0f511f68e56f066bd0a45e5ee2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "Certain portfolio company investments are subject to contractual restrictions on sales.",
+      "family_key": "f1b36afddaae3e00806ad13ef843a285",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "Unless otherwise indicated, represents a co-investment made with the Company\u2019s affiliates in accordance with the terms of exemptive relief that the Company received from the U.S. Securities and Exchan",
+      "family_key": "f43a12273c28195257f690ea03a6d249",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001812554",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "issuer",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As defined in the 1940 Act, the Company is deemed to be both an \u201cAffiliated Person\u201d and has \u201cControl\u201d of this portfolio company as the Company owns more than 25% of the portfolio company\u2019s outstanding",
+      "family_key": "fe039b7947c1ac7c7e04195c463619b0",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (STIBOR), which as of September 30, 2024 was 2.83%",
+      "family_key": "09ab96d1f97af886c35fe6f7d8b6c6b8",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to the 6 month BBSW, which as of September 30, 2026 was 5.12%.",
+      "family_key": "116903a60e4c2159a6c3637fff6298b7",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months EURIBOR, which as of September 30, 2024 was 3.11%",
+      "family_key": "13e4f6bfa66439537d900a2112b31c3c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of September 30, 2026 was 2.31%.",
+      "family_key": "150659d59a0ccfe47a291494f7600a3c",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Japanese Yen (\u201c\u00a5\u201d), South Korean Won (\"\u20a9\"), Swedish",
+      "family_key": "1566ecb8509ce138838b29f53b31106b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+      "family_key": "16d6bb2e0f4e347ba0dd38159ff3ba8a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime, which as of September 30, 2024 was 8.0%",
+      "family_key": "1739a2d6a880fb836b66d4d4bda0ace4",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+      "family_key": "18df2d1774f5a4487a836eeb31238d77",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940, as amended (the \"1940 Act\"). Under the 1940 Act, we may not acquire a",
+      "family_key": "1a237f4cdac0594802f6a913d8298eb5",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Treace Medical Concepts, Inc. is subject to an interest rate cap. The investment is capped at the lesser of stated interest rate and 3.00% plus the applicable margin.",
+      "family_key": "1d6ae9322e6474192d72b1c27b20689b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month LIBOR, which as of September 30, 2023 was 5.66%",
+      "family_key": "1da34abd8a1cbf06ad380216881859e2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of December 31, 2025 was -0.08%.",
+      "family_key": "218bb32e5367d13096e537224e080133",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The following shows the composition of the Company\u2019s portfolio at fair value by investment type, industry and region as of December 31, 2022:",
+      "family_key": "219c96fde76bc308a0305c8dd656f75e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments have a variable interest rate of SOFR + variable spread based on the terms of respective credit agreements.",
+      "family_key": "25b3589a1829031750851ae2f56bcddc",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Japanese Yen (\u201c\u00a5\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona",
+      "family_key": "278ab9a92e3de91054ea27d3e5e6dd99",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to Swiss Average Rate Overnight (\"SARON\"), which as of September 30, 2026 was -0.07%.",
+      "family_key": "2863237deb9a37b380811ba24595f039",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6). For other debt investments that are pledged to the Company's credit facilities, a single",
+      "family_key": "29b3a4ca7cfe828753e95da19744f077",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \u201cSEC\u201d) permitting",
+      "family_key": "2e95393da1abdaf3797bab438230287b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "All debt investments are income producing unless otherwise indicated. All equity investments are non-income producing unless otherwise noted.",
+      "family_key": "2fbe33f3f162317dfc21d0afa566e1ce",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of September 30, 2024 was 0.95%",
+      "family_key": "35df1394c5d5a596e84eba68cc5504d9",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+      "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 3 month CORRA, which as of September 30, 2026 was 2.43%.",
+      "family_key": "3c9dbbe3cdde4167769f5b001cdb8be4",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+      "family_key": "437b5f956ba1eea1e9d87b7fe2d3f559",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of September 30, 2026.",
+      "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The negative fair value is the result of the commitment being valued below par.",
+      "family_key": "4d65c3f9e48487dfb713b8a39a5ad2cd",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 4 to",
+      "family_key": "4ef6821555a4a94b68a1f18a0dd03e04",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime, which as of December 31, 2024 was 7.50%.",
+      "family_key": "50ea2bf656a75ca5f4d05321b1700a32",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), Canadian Dollar (\"C$\"), European Euro (\u201c\u20ac\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona (\u201ckr\u201d) and Swiss Fr",
+      "family_key": "51fefa80f2a550e432f97d5b97c359ea",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6 to the consolidated financial statements). For other debt investments that are pledged to",
+      "family_key": "552e1ac00518523f3bbb61e12994dc4e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Investments that the Company has determined are not \"qualifying assets\" under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
+      "family_key": "58a2dc55d64fbcfca4492d5dcef0d4ee",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \"SEC\") permitting",
+      "family_key": "5a69347bd4e243a745ca87d31882d62a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\"\u00a3\"), Australian Dollar (\"A$\"), Canadian Dollar (\"C$\"), European Euro (\"\u20ac\"), Japanese Yen (\"\u00a5\"), South Korean Won (\"\u20a9\"), Swedish",
+      "family_key": "5a879ee98150ef55a44dc98566c3305b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), European Euro (\"\u20ac\"), Swedish Krona (\"kr\") and Swiss Franc (\"\u20a3\").",
+      "family_key": "5d22b7ca746d1e19a697b534d76ff64d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2026 was 3.73%.",
+      "family_key": "6644feaac147cc30e365863f33eb471b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month Norwegian Overnight Weighted Average Rate (\"NIBOR\" or \"NOK\"), which as of June 30, 2026 was 4.57%.",
+      "family_key": "67e0e037d45d8fd021314e72e2bdf11a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of December 31, 2025. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency in certain j",
+      "family_key": "690b5cef0f1a2bdf624e93c54bbd0b8d",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 3 months EURIBOR (\"E\"), which as of September 30, 2026 was 2.62%.",
+      "family_key": "6c20d1c08d7dfd3f0f804648a2da6884",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to SOFR, which as of September 30, 2024 was 4.96%",
+      "family_key": "71daf4e64d7b4b06d0aa44c103449819",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (\"STIBOR\"), which as of September 30, 2026 was 2.36%.",
+      "family_key": "728f90239290a0f8db2e78cb32a1243e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2026, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit t",
+      "family_key": "72f4c7fc02371b201ae28372f885020b",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of March 31, 2025 was 4.32%.",
+      "family_key": "74891ba7f89107211c18b4d35af23908",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month Norwegian Interbank Offered Rate (\"NIBOR\" or \"NOK\"), which as of September 30, 2026 was 4.80%.",
+      "family_key": "7a014a6d64cd6b4b30cc421e9e7c55f1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to the Japan Unsecured Overnight Call Rate Expected (\"MUTKCALM\" or \"T\"), which as of September 30, 2026 was 1.23%.",
+      "family_key": "7d6438b39ecf8d3f704a1dac3090c8ce",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to th",
+      "family_key": "7dfc8334ece81bfbb309357afce31ee0",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of March 31, 2026. Heubach Holdings USA LLC has a maturity date prior to the end of the current period. The portfolio company has filed for insolvency and resolution",
+      "family_key": "7ed4442f0a11c38b80b5e007745fb42f",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 months KORIBOR, which as of March 31, 2025 was 2.85%.",
+      "family_key": "82f1b4b8226f534683f4697964fe456a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to the Australia 3 month Bank Bill Swap Rate, which as of December 31, 2024, was 4.42%.",
+      "family_key": "8400724d75e3b839c6744ac49af8fef7",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The following shows the composition of the Company\u2019s portfolio at cost by investment type and industry as of December 31, 2023:",
+      "family_key": "8641c0df7ec46d3a4911898d63cef84b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime Rate, which as of March 31, 2025 was 7.50%.",
+      "family_key": "87e076ceff9c27868a809059011cef82",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 months KORIBOR (\"K\"), which as of September 30, 2026 was 3.41%.",
+      "family_key": "8946ed91919f08bedb2a9a2fbe8be12f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "As of September 30, 2026, there were letters of credit issued and outstanding through the Company under this senior secured facility.",
+      "family_key": "902ec823f8b7fbbc0d38db1ef822cc64",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months LIBOR, which as of September 30, 2023 was 5.90%",
+      "family_key": "958f0607aba25557e66e25fd966b8378",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \"Securities Act\"), and may be deemed to be \"restricted securities\" under the Securities Act. As of September 30, 2026",
+      "family_key": "9b8b0788a1f438594c509b8fd81778c4",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to SOFR, which as of September 30, 2026 was 3.90%.",
+      "family_key": "9bda1ad9c47651053c6168e661089be6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to the 6 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of June 30, 2026 was 4.80% .",
+      "family_key": "a82dc3fb77c0b2dfc0062a1dfb61b974",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The negative fair value is the result of the commitment being valued below par. Negative cost is the result of unamortized fees or amounts received at settlement in excess of capital invested.",
+      "family_key": "a86e0cfcff5e96d46d94d63386c93da5",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of March 31, 2025 was 0.21%.",
+      "family_key": "a8ac968c5f63f64f0714485b9000feeb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, loan contains a variable rate structure, and may be subject to an interest rate floor. Variable rate loans bear interest at a rate that may be determined by reference to ei",
+      "family_key": "a93da867335e236cf026247bdfab496e",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to SONIA, which as of September 30, 2024 was 4.95%",
+      "family_key": "a9fefa740c5860193d2aa150759f69d8",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\" or \"T\"), which as of June 30, 2026 was 0.98%.",
+      "family_key": "ab0fb05307f8c87b4a5989b9cb514834",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2024 was 4.25%",
+      "family_key": "ad72cf6786607158e1530c166ff9dc9f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "As of December 31, 2025, the Company had the following commitments to fund various revolving and delayed draw senior secured and subordinated loans, including commitments to issue letters of credit th",
+      "family_key": "b2bce11f1df47901f07764b095eb296f",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month Japan Tokyo Overnight Average Rate (\"TONAR\"), which as of March 31, 2025 was 0.53%.",
+      "family_key": "b450e346ef8fe178d3cb893def7578c3",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Income producing security for the period ended September 30, 2026.",
+      "family_key": "b480878157851f8800f9bae26f924d0a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Securities that are exempt from registration under the Securities Act of 1933 (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities\u201d under the Securities Act. As of September 30, 2025",
+      "family_key": "c0f18c120fc53c1c7572f0be53cc8f0f",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "All or a portion of these debt investments are not pledged as collateral under any of the Company's credit facilities (see Note 6 to the consolidated financial statements). For other debt investments",
+      "family_key": "c35887c66c40001db405552a326fd7b5",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These are co-investments made with the Company\u2019s affiliates in accordance with the terms of the exemptive order the Company received from the Securities and Exchange Commission (the \u201cSEC\u201d) permitting",
+      "family_key": "c5a17f94b0c51021d38704a01e76f163",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to the 6 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of March 31, 2026 was 4.78%.",
+      "family_key": "c7102fc07de4730cfacc5df48eb22e51",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined by the Adviser, subject to the oversight of the Board (see Note 2 and Note 4 t",
+      "family_key": "c764545ba78dd2359b7f8354a78da6c3",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (SARON), which as of December 31, 2024 was 0.45%.",
+      "family_key": "ce9cc89fe5a7ef446197579a2943dc6d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on this loan is subject to the 3 month Australia Bank Bill Swap Rate (\"BBSW\"), which as of September 30, 2026 was 4.77%",
+      "family_key": "d0f10d3c8a39e1dc08b3cf1695dc7eb1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months EURIBOR, which as of September 30, 2026 was 3.07%.",
+      "family_key": "d117dde63ce7811c88a00b68b7fe3e14",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2026 was 4.27%.",
+      "family_key": "d1d4e9d9bff9a1a505218aaf6b3d055c",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the 1940 Act. Under the 1940 Act, we may not acquire any non-qualifying asset unless, at the time such ac",
+      "family_key": "d28c79196feb6ef9babbe88eaba597a6",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Swiss Average Rate Overnight (\"SARON\"), which as of March 31, 2026 was (0.07)%.",
+      "family_key": "d29f0f30453166277bd8cff7535ad4ec",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The undrawn portion of these committed revolvers and delayed draw term loans includes a commitment and unused fee rate.",
+      "family_key": "d621ffd01c2911da3c8fccc62065041a",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 1 month EURIBOR, which as of March 31, 2024 was 3.86%",
+      "family_key": "d663411a286a23bbe70286421866d8c9",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of September 30, 2026 was 3.91%",
+      "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 months Stockholm Interbank Offered Rate (STIBOR), which as of December 31, 2024 was 2.53%.",
+      "family_key": "db10d1cd2ff341c4e58366744382420a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Aggregate gross unrealized gain and loss for federal income tax purposes are $110,788 and $87,269, respectively. Net unrealized loss is $23,520 based on a tax cost of $12,455,640.",
+      "family_key": "df44d58e828c26afaddb6f6495ba77b6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime Rate (\"P\"), which as of September 30, 2026 was 7.00%.",
+      "family_key": "e52fea589972e9405da3d21555c21122",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\"), which as of March 31, 2025 was 2.72%.",
+      "family_key": "e770dbc838db9ffe1f10dfec38a6a003",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 months BBSW, which as of March 31, 2024 was 4.34%",
+      "family_key": "e77f801d0da823559a8a078e0293cd42",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+      "family_key": "e9d90ed59575e0d18f0ed1950ba193db",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Par amount is denominated in USD unless otherwise noted, British Pound (\u201c\u00a3\u201d), Australian Dollar (\u201cA$\u201d), European Euro (\u201c\u20ac\u201d), Korean Won (\u201c\u20a9\u201d), Swedish Krona (\u201ckr\u201d) and Swiss Franc (\u201c\u20a3\u201d). Par amount re",
+      "family_key": "eaa029dbeb086284c8078f99012e7c3a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 months KORIBOR, which as of September 30, 2024 was 3.48%",
+      "family_key": "ef6c7f43b6d645886e5cb54193611ec6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "This security is included in Cash and Cash Equivalents on the Consolidated Statements of Assets and Liabilities.",
+      "family_key": "f3b5e557041657759f4fe9ed76fdd810",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Investments that the Company has determined are not \u201cqualifying assets\u201d under Section 55(a) of the Investment Company Act of 1940 (the \"1940 Act\"). Under the 1940 Act, we may not acquire any non-quali",
+      "family_key": "f4e23b0eafded5c56e67c2a56d4cf50f",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 1 month Canadian Overnight Repo Rate Average (\"CORRA\" or \"C\"), which as of June 30, 2026 was 2.28%",
+      "family_key": "fed545beca9ef0f633fe2d43baa2f88f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001837532",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, all investments are non-controlled, non-affiliated investments. Non-controlled, non-affiliated investments are defined as investments in which the Company owns less than 5%",
+      "family_key": "ffa367ecfe0473145c81ee4224e7a0e9",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month NIBOR, which as of June 30, 2026 was 4.81%.",
+      "family_key": "02cb5039e8a671dfd363a7dcdd32d220",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
+      "family_key": "098b23785e959e3a519146a7406a85ad",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+      "statuses": [
+        "unfunded"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+      "family_key": "12500e862e9f7ac83bd1e09c7e19edfb",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities, the 2023 CLO Secured Notes, the 2024 CLO Secured Notes, the 2025 CLO Secured Debt, and/or the 2025-4 CLO Secured Notes.",
+      "family_key": "14cfbec5de4d2fdd5ee8d7d461cd3805",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to daily SONIA, which as of June 30, 2026 was 3.73%.",
+      "family_key": "1e9ad5d9ac5132ac9c89e402f1578636",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, issuers of debt and equity investments held by the Company are denominated in dollars. All debt investments are income producing unless otherwise indicated. Certain port",
+      "family_key": "1f871572065e68be182e9fed1316fbcf",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities, 2023 CLO Secured Notes and/or 2024 CLO Secured Notes.",
+      "family_key": "22ec9a5ef7c5201fb744a3bace73acc6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+      "family_key": "267d6c2705515da3e60c4443d224dc40",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The investment is not a qualifying asset, in whole or in part, under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying",
+      "family_key": "30dbf18e13ba75a02a66a647559d98eb",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2023, the Company\u2019s non-controlled/affiliated investments were as follows:",
+      "family_key": "36f4f3424be1b3b827ec81b3a3d44eeb",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities, the 2023 CLO Refinancing Secured Notes, the 2024 CLO Secured Notes, the 2025 CLO Secured Debt, 2025-4 CLO Secured Notes, an",
+      "family_key": "37de6b541dbcdc15050224998be1b939",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to daily SOFR, which as of June 30, 2026 was 3.68%",
+      "family_key": "3c94e0274740db215d591bb99a434267",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month CORRA, which as of June 30, 2026 was 2.29%.",
+      "family_key": "3c9dbbe3cdde4167769f5b001cdb8be4",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 3.75%.",
+      "family_key": "4191fc5e697032d7e488628cb9c44327",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Loan was on non-accrual status as of June 30, 2026.",
+      "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+      "statuses": [
+        "nonaccrual"
+      ]
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month TONA, which as of December 31, 2025 was 0.73%.",
+      "family_key": "5244d6525a5bd009f71d34990797aa5b",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to daily SORA, which as of June 30, 2026 was 1.19%",
+      "family_key": "563267c51c980ba2cf359699fc14aeaa",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Reflects a \"last out\" tranche of the portfolio company's senior term debt that was previously syndicated by the Company into \u201cfirst out\u201d and \u201clast out\u201d tranches, whereby the \u201cfirst out\u201d tranche will h",
+      "family_key": "573afbe563e1753f8977fd0b849bec8d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by the Adviser as the Company\u2019s valuation designee, subject to t",
+      "family_key": "5aa485783da2395b54085c388cf592ef",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolid",
+      "family_key": "5b5666ee5b64c791d43cde233bba7a3d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidate",
+      "family_key": "5c0b74c94ef1d85bc8eaf57a808a0fcc",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month STIBOR, which as of June 30, 2026 was 2.25%.",
+      "family_key": "6a132bcd5e0c35fb9e619e50e21ada57",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Certain of the Company\u2019s preferred equity investments include contractual provisions that provide for a preferred return. Such return features do not represent contractual interest and do not give ris",
+      "family_key": "71117ee2f1f68714290ad9b17305763d",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2026 was 3.85%.",
+      "family_key": "74891ba7f89107211c18b4d35af23908",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime Rate, which as of June 30, 2026 was 6.75%",
+      "family_key": "749e3186804521b0dd0d7f4f094f2c27",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities and 2023 CLO Secured Notes.",
+      "family_key": "755b3d89a3be98a72994ee2290607ce1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Security acquired in transaction exempt from registration under the Securities Act, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of June 30, 2026, the aggregate fair valu",
+      "family_key": "7869a8b74ba125ca39fb8e81336c5ede",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Reflects a \"last out\" tranche of the portfolio company's senior term debt. In exchange for the greater risk of loss, the \u201clast-out\u201d portion of the Company's senior loan investment generally earns a hi",
+      "family_key": "7fd8b3719dd624bc832360254f4eca95",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to Prime Rate, which as of March 31, 2026 was 6.75%.",
+      "family_key": "87e076ceff9c27868a809059011cef82",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities and/or 2023 CLO Secured Notes.",
+      "family_key": "94e2ef0f0e7180f4639f27de37b4bb48",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidate",
+      "family_key": "a21c7a096ed52c7ec97391e0c2bf8c36",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Reflects a \u201clast-out\u201d tranche of the portfolio company\u2019s senior term debt. In exchange for the greater risk of loss, the \u201clast-out\u201d portion of the Company\u2019s senior loan investment generally earns a hi",
+      "family_key": "a7235f526744a109b92a40792c4bd2dd",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to daily SORA, which as of December 31, 2025 was 1.32%.",
+      "family_key": "a7a5c2f29425dc9736a0b0897e2c500c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month BBSY, which as of June 30, 2026 was 4.85%.",
+      "family_key": "aa386fd0029ad632dfbeffbf095cc6d1",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month TONA, which as of June 30, 2026 was 0.98%",
+      "family_key": "ae75b49174dfe70d62545739b0a7830f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2026-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These debt investments are not pledged as collateral under the Credit Facilities and the Short Term Financing Transactions.",
+      "family_key": "b0b96f9d306689714f95fe843d7d14d5",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "There are no interest rate floors on these investments.",
+      "family_key": "b8b8e6db14e834ec62c002b6568c2f2c",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(1)Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolid",
+      "family_key": "bbcdc3deaeba1c14502aab8a24b78e03",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month EURIBOR, which as of June 30, 2026 was 2.57%.",
+      "family_key": "c331120ce75ea42eeb7bc6b3bfdf3045",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities",
+      "family_key": "c3d30ed11ecf5717b7514ec4801147f2",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 6 month BKBM, which as of June 30, 2026 was 2.95%.",
+      "family_key": "cf1056a80db4c4c659ee597068d7dd48",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the 1940 Act, the Company is deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or holds the power to exercise control over the ma",
+      "family_key": "d06f6cd34d7dd76fca128c1e354f9d93",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate on these loans is subject to 3 month SONIA, which as of June 30, 2026 was 3.87%.",
+      "family_key": "d0e6d608398681ff9946778d9ec7ab30",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities, the 2023 CLO Secured Notes, the 2024 CLO Secured Notes or the 2025 CLO Secured Debt.",
+      "family_key": "e46f5e11eca5e738f1e89c0c0fbed2ed",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "e6c71bafd402fa8da99c2ec251c3c4de",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "(21)These investments are not pledged as collateral under the Credit Facilities, the 2023 CLO Refinancing Secured Notes, the 2024 CLO Secured Notes, the 2025 CLO Secured Debt, and/or the 2025-4 CLO Se",
+      "family_key": "e6ed0499920b4327604a85d0ba73fb8a",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2025-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, and may be deemed to be \u201crestricted security\u201d under the Securities Act. As of December 31, 2024, the aggrega",
+      "family_key": "e8404f3cdea2d3152087002de66146c1",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2024-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "These investments are not pledged as collateral under the Credit Facilities.",
+      "family_key": "e8cb865c882d562a0bd7eecb8aac161f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "The investment is not a qualifying asset, in whole or in part, under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, th",
+      "family_key": "ea6a7c2bf8e0f61e87c6d0f2fdfc2a20",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+      "statuses": [
+        "non_qualifying"
+      ]
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The interest rate floor on these investments as of September 30, 2025 was 3.75%",
+      "family_key": "f06f813f8d01f909a295dd0b39dcb5e6",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-06-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "The majority of the investments bear interest at a rate that may be determined by reference to the London Interbank Offered Rate (\u201cLIBOR\u201d or \u201cL\u201d), Prime Rate (\u201cPrime\u201d or \u201cP\u201d), Sterling Overnight Index",
+      "family_key": "f41b6d3b5d5bf94d347ffc6a7292a59f",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2024-03-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "general",
+      "draft_source": "sonnet_two_runs_agree",
+      "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+      "family_key": "f9e4d33f703a9bdf038000b97b784159",
+      "note": "",
+      "statuses": []
+    },
+    "valid_from": "2023-12-31",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
+      "about": "position",
+      "draft_source": "owner_ruled",
+      "example_text": "Security acquired in transaction exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted security\u201d under the Securities Act. A",
+      "family_key": "fa293919de222321b7f024f034cb30f3",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=position",
+      "statuses": [
+        "restricted"
+      ]
+    },
+    "valid_from": "2025-03-31",
+    "valid_to": ""
+  }
+]

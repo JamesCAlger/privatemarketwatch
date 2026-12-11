@@ -1,0 +1,8 @@
+request_id,owner_answer,basis
+F87750-07c9d8fa__unfunded,cannot_tell,"owner 2026-12-09, accepting the agent's reading: marks a revolver but does not say it is undrawn"
+F03498-1409e15f__unfunded,yes,"owner 2026-12-09, accepting the agent's reading: the table gives the unfunded commitment of each investee fund"
+F12554-26381e18__pik,no,"owner 2026-12-09, accepting the agent's reading: describes how PIK is accounted for in a table"
+F12554-23c544bf__unfunded,yes,"owner 2026-12-09, accepting the agent's reading (probably yes): a negative value implies an undrawn commitment"
+F37532-04e7b4ee__unfunded,no,"owner 2026-12-09, accepting the agent's reading: the fund's own credit facility, not an investment"
+F37532-00b3cba5__unfunded,yes,"owner 2026-12-09, accepting the agent's reading: commitments to fund revolving and delayed draw loans"
+F38126-37594859__pik,cannot_tell,"owner 2026-12-09, accepting the agent's reading: a schedule-wide note, not a mark on a position"

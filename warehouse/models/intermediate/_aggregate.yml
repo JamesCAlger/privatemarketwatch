@@ -17,19 +17,19 @@ models:
       - name: cik
         data_tests: [not_null]
       - name: role_rule
-        description: The role rule that made the context aggregate (4, 5, 6 or 10).
+        description: The role rule that made the context aggregate (4, 5, 6, 10 or 11).
         data_tests:
           - accepted_values:
               arguments:
-                values: [4, 5, 6, 10]
+                values: [4, 5, 6, 10, 11]
                 quote: false
       - name: recognised_by
-        description: tag (rule 10), label (rules 4 and 5), sum (rule 6).
+        description: tag (rule 10), label (rules 4 and 5), sum (rule 6), fund_rule (rule 11).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: [tag, label, sum]
+                values: [tag, label, sum, fund_rule]
       - name: label_kind
         description: Rules 4 and 5 only, from the role_pattern id (total, net_assets, affiliation_heading, cash_bucket).
         data_tests:
@@ -102,6 +102,9 @@ unit_tests:
       31), so o1 names o2. A position (q1) has no row.
     model: int_aggregate
     given:
+      - input: ref('int_role_fund_aggregate')
+        rows:
+          - {accession: Z, context_id: z, aggregate_rule_id: none, is_total: false, match_count: 1}
       - input: ref('int_source_row')
         format: sql
         rows: |
@@ -254,6 +257,9 @@ unit_tests:
       net assets is not a term fact).
     model: int_aggregate
     given:
+      - input: ref('int_role_fund_aggregate')
+        rows:
+          - {accession: Z, context_id: z, aggregate_rule_id: none, is_total: false, match_count: 1}
       - input: ref('int_source_row')
         format: sql
         rows: |

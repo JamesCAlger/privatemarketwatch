@@ -1987,9 +1987,17 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
    printed inside the Verdelite JV schedule at 2025-09-30, published as the fund's (its context has no JV member). It makes
    40 findings (the JV's own totals become context_not_aggregate) and the schedule counts as the fund's. Possibly a JV
    holding published by mistake, here and likely in production. Not checked against the page.
+   Correction 2026-12-01: "likely in production" was wrong. Production has no row for c-6276 on either basis
+   (`cmp_row_set`: new_only on both). The page read confirms the row is the Verdelite JV's money-market holding (3,288
+   thousand), tagged ", 1" instead of ", Verdelite JV LP" in this filing only. Resolved by the owner-approved dated
+   rule `set_scope_by_label` in the BCRED wrapper copy (read-layer defects 1c): the row is the JV's, not published, and
+   the 40 totals are entity_schedule_total again.
 3. Ares 2023-09-30: no printed row of the schedule carries the fund total (filed 21,928.5M; the largest block and the
    largest printed total row are both 5,079.5M). The total row may be untagged or outside the tables read. Not checked
    against the page.
+   Resolved 2026-12-01 (read-layer defects 1a): the fund total, the last industry subtotal and the last issuer
+   subtotal are printed in a table of their own (table 58) after the last position, and that table was not read as a
+   schedule table. `int_page_trailing_table` now reads it; the fund-total block ties (21,928.5M), 3 blocks added.
 4. Dated layout-rule versions for Apollo 2023 to 2025 (869 blocks with no membership: rule 4 and 6 aggregates with no
    kind) and the older HPS layouts (677 blocks: unlabelled industry subtotals), each losing the filings it is written from
    as holdout; or leave them unchecked.
@@ -2036,6 +2044,24 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
   - The macro fix of ruling 22 moved two Apollo numbers (2023-03-31, 2023-06-30 `difference_to_filed_on_basis`) inside
     tolerance, not only labels.
 
+### Row coverage (2026-12-01, branch `warehouse-row-coverage`)
+
+Published positions in no determined block are now a finding per fund and date (`int_row_coverage_finding`, in the
+ledger), and `fact_fund_period` carries coverage shares. On dev: Apollo 15 dates, Blue Owl 2, Ares 2, BCRED 1; most clear
+when the read-layer defects branch (PR 27) merges: rebase this branch then and lower `row_coverage_findings_max`. Blue
+Owl's two dates stay: the commitment rows after the swaps table are published, as production does, and the filed total
+includes them; the fix is a dated layout rule adding them to the fund-total block (later, with remediation). Counts:
+`docs/baseline_totals_2026-11-30.md`, section "Row coverage".
+
+### Slice I (industry), 2026-12-02: planned, not built
+
+Branch `warehouse-slice-i` (off `dev` 3d3078dd). Plan `2026-12-02-text-slice-i-plan.md`; the owner answered its five
+questions the same day (section "Owner answers"). Measurement queries `scripts/text/q_i0_*.sql` (run with
+`scripts/slice5/run_sql_db.py target/warehouse.duckdb <file> 60`). Not started: the owner's go on the build, and PR 27
+(read-layer defects) merged into `dev` first, then rebase this branch. State of the other branches at hand-off:
+`warehouse-row-coverage` (b811a1f4, local, never pushed: rebase after PR 27, lower `row_coverage_findings_max`, then
+ask to push); PR 27 and PRs 28 to 32 (review fixes) open on GitHub.
+
 ### Next
 
 1. A written procedure to onboard a new fund (wrapper copy, layout rules from two fitted filings, holdout record,
@@ -2043,3 +2069,349 @@ Each is in its task report (`.superpowers/sdd/2026-11-30-totals-slice-plan/task-
 2. Slice I (industry: what an industry heading means), using the same block check: industry subtotals are the blocks that
    test it.
 3. Then F (footnotes), then slice 6.
+
+## State after the read-layer defects, 2026-12-01
+
+Branch `warehouse-read-defects` off `dev` at `3d3078dd` (the totals slice merge). Local commit, not pushed. Account and
+every count: `docs/baseline_totals_2026-11-30.md`, section "Read-layer defects".
+
+Owner direction 2026-12-01: replace production in due time, not now; wrapper induction and ledger remediation later; next
+are the read-layer defects, then the row-coverage finding, slice I as planned (heading path, Apollo label, sector mapping),
+F, slice 6.
+
+### What is built
+
+- 1a, global: `int_page_trailing_table`. A table of aggregate rows directly after the last position table is read as part of
+  the schedule (`int_page_table.table_kind` trailing_totals). One table today (Ares 2023-09-30 table 58); its fund total
+  ties.
+- 1b, dated fund rule (owner approval): action `aggregate_without_term_fact` (`int_role_fund_aggregate`, role_rule 11). Apollo
+  2023-03-31 to 2025-03-31: 155 subtotals and fund totals tagged on an identifier member are aggregates; Apollo's fund total
+  is now checked on all 9 dates (exact on 4, 1 unit on 4, 6 units on 2023-09-30 from the Insurance subtotal).
+- 1c, dated scope rule (owner approval): action `set_scope_by_label`, and `sel_accession` honoured by every scope rule.
+  BCRED c-6276 is the Verdelite JV's; the 40 JV totals are no longer findings.
+- 1e: owner items 2 and 3 of "Open for the owner" above are corrected and resolved.
+
+### Open for the owner
+
+1. Blue Owl 2024-12-31 and 2025-03-31 (1d): the unfunded commitments table (462 rows, about -9.7M at 2024-12-31) is read as
+   published positions on those two dates only, and sits in no block because the swaps table splits the schedule. The filed
+   total includes them. Are commitment rows positions? If yes, they need to join the fund-total block though the total row
+   prints before them. A later branch; production's treatment not checked.
+2. Apollo, still unchecked in the window: 84 unlabelled issuer subtotals (no layout rule covers 2023 to 2025; a second
+   layout finding) and the 869 label and sum aggregates there before. A dated Apollo layout rule is the remediation work
+   the owner put later.
+3. Apollo 2023-09-30 row 559 ("Total Independent Power & Renewable Electricity Producers") is printed on a Genesys loan's
+   context: a filer tagging error, left a finding (context_unresolved).
+
+### Next
+
+The row-coverage finding (new branch, needs the owner's branch confirmation), then slice I.
+
+## 2026-12-07: Blue Owl commitments schedule on 2024-12-31 and 2025-03-31 (branch `warehouse-blue-owl-commitments`)
+
+Owner item 1 of "Open for the owner" above (1d). Owner ruling 2026-12-01: the commitment rows stay published.
+
+- Cause (measured, replaces "the swaps table splits the schedule"): the commitments schedule is a second schedule on every
+  date from 2024-12-31. The existing `other_schedule` rules name its headings as printed from 2025-06-30
+  ("<affiliation> - debt commitments"). On 2024-12-31 and 2025-03-31 the headings are "<affiliation> - delayed draw debt
+  commitments" and "<affiliation> - revolving debt commitments", so no rule added the rows to any block.
+- Fix: three dated Blue Owl layout rules in `scripts/totals/layout_rules.json` (30 rules now, Blue Owl 13). No model, macro or
+  amount changed. (Later the same day, owner request: two more rules for the "(note 7)" lines of 2025-06-30 and 2025-09-30; 32 rules, Blue Owl 15. See the end of this section.)
+  - `other_schedule`, 2024-12-31 to 2025-03-31: the fund total holds the four delayed draw and revolving sections.
+  - `other_schedule`, 2025-03-31: the commitments line "(note 7)", the debt total and the affiliation total of
+    non-controlled/non-affiliated hold that affiliation's two sections.
+  - `label_heading` opens nothing, 2025-03-31: the commitments line holds no row of the main schedule.
+- Holdout: both filings (0001812554-25-000009, 0001812554-25-000030) were holdout filings and are now `fitted` in
+  `scripts/totals/holdout_2026-11-30.csv` (README, Holdout discipline). Their 129 blocks (63 and 66) are no longer unseen evidence;
+  the 99.2 pct holdout tie rate of 2026-12-01 was not re-measured.
+- Measured on the full build (before: the build of 2026-12-01; the only existing blocks that changed are these 5):
+  - 2025-03-31: row 667 (commitments line, -12,008) no_membership -> ties with 240 members; rows 668, 765 and 813 (fund
+    total) not_tied by 12,008 -> tie.
+  - 2024-12-31: fund total row 1501 not_tied by 9,837 -> not_tied by 89, with 220 commitment rows added.
+  - Blue Owl ceilings: `block_no_membership_max` 7 -> 6, `block_not_tied_max` 7 -> 4.
+- Results: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; `warehouse/pytests` 569 passed. Not run: the CI fixture
+  (no model changed), production's suite, `diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed).
+
+### Open for the owner
+
+1. 2024-12-31, 89 left on the fund total: page row 1729 (KABAFUSION Parent, LLC, first lien revolving loan, fair value (89))
+   carries three tagged facts but is not a placed position. The printed "Total Portfolio Company Commitments" (9,837) on row 1823 is not a block. Why
+   the reader does not place the row is not established. A row-coverage matter.
+2. DONE the same day (owner request): the three commitments lines "(note 7)" of 2025-06-30 and 2025-09-30 (rows 711; 713 and 830). The
+   totals above them already tied. See "Added the same day" below.
+3. A member worth 0 cannot be checked: the two non-controlled/affiliated commitment rows on each date are 0.
+
+A tie is consistency, not correctness. No page was read by a person; rows were read as query output.
+
+### Added the same day (owner request): the "(note 7)" commitments lines of 2025-06-30 and 2025-09-30
+
+- Rules: the `label_heading` opens-nothing rule now runs 2025-03-31 to 2025-09-30 and names both affiliations' lines; two
+  `other_schedule` rules give each line its affiliation's "debt commitments" section (non-affiliated 2025-06-30 to
+  2025-09-30, affiliated 2025-09-30). 32 rules, Blue Owl 15.
+- Holdout: filings 0001812554-25-000052 and 0001812554-25-000081 also move to `fitted`. Blue Owl now has 6 fitted filings
+  and 8 holdout; the holdout tie rate was not re-measured.
+- Measured (second full build, `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; pytests 569 passed): row 711 (-10,298, 234
+  members), row 713 (-12,141, 262 members) and row 830 (-7, 2 members) go from no_membership to ties. Eight existing blocks
+  changed in all (these 3 and the 5 above), none outside Blue Owl. Blue Owl ceilings: `block_no_membership_max` 3,
+  `block_not_tied_max` 4, `block_layout_findings_max` 1.
+
+## 2026-12-07: row coverage rebased onto dev (branch `warehouse-row-coverage`)
+
+Replayed onto `dev` at `d5462c2f` (after PRs 27, 24 and 33). Re-measured with `scripts/totals/q_rc_1_findings.sql` on a full
+build (`PASS=1904 WARN=146 ERROR=0 TOTAL=2050`): rows_not_in_block findings Ares 1 (was 2), BCRED 0 (was 1), Blue Owl 0
+(was 2: the 2024-12-31 and 2025-03-31 commitment rows now sit in the fund total's block), Apollo 6 (was 15; 10 rows, one or
+two a date from 2025-06-30). `row_coverage_findings_max` lowered to those counts. The "Row coverage" section of
+`baseline_totals_2026-11-30.md` keeps the 2026-12-01 counts.
+
+## State after text slice I (industry), 2026-12-07 - READ THIS FOR THE INDUSTRY WORK
+
+Branch `warehouse-slice-i`, local commits `a4364e76` (I0) to the task I9 commit, on top of `c1933a13` (plan and hand-off), which
+sits on `warehouse-row-coverage` (PR 34, open; `dev` d5462c2f after PRs 27, 24 and 33). Nothing is pushed. Owner go 2026-12-07.
+Account of each task with every count and its query: `baseline_text_industry_2026-12-02.md` (sections 1 to 16; section 17
+"Summary and limits"). How it works: README section "Industry". Departures from the plan: the plan's section "As built".
+This supersedes "Slice I (industry), 2026-12-02: planned, not built" above.
+
+Final results (task I9): full build `Done. PASS=2103 WARN=147 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (log `logs/slice_i_I9_build.log`); `warehouse/pytests` 677 passed; CI fixture build
+`PASS=1598 WARN=6 ERROR=0 TOTAL=1604`, step 7 `PASS=159`, step 8 `PASS=126`, finding ids identical across two builds (names 2, class
+2, class constraints 2, total rows 4, blocks 3, row coverage 2, industry 1); the three rule generators' `--check` clean. For
+"finding ids identical across two builds" the CI fixture's comparison is the evidence, as slices L and C recorded it
+(`ci/README.md`, step 8); no second full build of the five funds was run. Start of the
+slice (base 1de8eeee): `PASS=1904 WARN=146 ERROR=0 TOTAL=2050`, 569 pytests. WARN rose by one over the slice: the
+`no_op|held_for_owner` correction count, which warns at its ceiling like its siblings (task I6).
+
+**What this slice does not show.** A position graded `checked` sits in an industry block that ties to the filer's printed subtotal
+and whose label or tagged member names the same industry. That shows the rows add up; it does not show the industry is right. Only
+the `member_string` route tests the name independently of the heading read; the label and member_rule routes agree by construction.
+Every GICS mapping is an unreviewed draft copied from production's label cache; the company sector is production's label. Agreement
+with production is consistency, not correctness. No page was read by a person.
+
+**Final fix wave, 2026-12-08 (after the whole-branch review).** The route order was changed on 2026-12-08: `member_string` is now
+recorded before label, then member_rule (label came first before and hid `member_string` where both held). The grade did not
+change (checked per fund as in the table below); the share checked by an independent name test rose for the funds whose blocks
+carry both a label and a naming member: Apollo checked by `member_string` 4,356 of 4,357 (was 0), latest-date share 96.43 pct (was
+0); HPS 4,280 of 8,158 (was 2,790), latest-date share 91.56 pct (was 0; label 6.39). Earlier statements that Apollo's and HPS's
+latest quarters rest on the label route alone were wrong. Even `member_string` is a string test between two things the same filer
+wrote. Also: new column `label_member_differ` (5 blocks); a structural pytest guard on the printed-industry path (5 tests;
+accepted routes to production: `int_row_corrected`, `int_field_corrected`, `int_name_corrected`); the `wh_position_matched` limit
+(2 rows bridged to another context id); HPS layout rule note reworded (rule id `6d79d4238aa03c81` to `ac09cdbb818233e0`, nothing
+pins it); `no_name` for a null label key; sheet tag `text_is_a_gics_name_unmapped` (10 texts). Build
+`Done. PASS=2103 WARN=147 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=2250` (log `logs/slice_i_final_fix_build.log`); pytests 682 passed.
+Queries `scripts/text/q_fin_*.sql`; baseline sections 10, 16 and 17 carry the corrections.
+
+### What is built
+
+| Task | What | Models |
+|---|---|---|
+| I0 | Measurements, no model (baseline sections 1 to 7) | queries `q_i0_*` |
+| I1 | Rule kinds `industry_heading` (level, not-industry texts) and `industry_member`; owner sheet I1 | `int_industry_heading_rule`, `_heading_not_industry`, `_member_rule`, `_heading_match` |
+| I2 | The read and the issuer fill; corrected-page read | `int_industry_read_ungraded`, `int_industry_corrected_page`, `int_industry_held`, `int_industry_finding` |
+| I3 | The industry block check as grade; HPS unlabelled subtotals; member rule dates; owner sheet I3 | `int_industry_block`, `int_industry_read` |
+| I4 | Freshness listing | `int_industry_freshness` |
+| I5 | Rule kind `industry_gics` (266 drafts), seed `gics_hierarchy`; owner sheet I5 | `int_industry_gics_rule`, `int_industry_gics` |
+| I5b | Company path from production's company cache | `stg_company_gics`, `int_industry_company_gics`, `int_industry_gics_differ` |
+| I6 | The 328 industry corrections as a test set; owner list I6 | `int_correction_industry`, `int_industry_corrected` |
+| I7 | Against production, one cause per difference | `cmp_industry` |
+| I8 | Marts: `wh_*` columns on `fact_observation`, eight shares on `fact_fund_period` | `int_industry_fund_period_share` |
+| I9 | CI fixture cases, test sweep, hardening of four tests, records | tests, docs |
+
+Commits: `a4364e76` I0; `138ef8f2` I1; `54217e1d`, `cbf821f2` I2; `64cfac7b`, `9d870167` I3; `8ed325f8`, `28bee32d` I4; `af3077a1` I5;
+`a308e6e4`, `ea3c498a` I5b; `24410329` I6; `6b9ddeea`, `95ac6000` I7; `f73099be` I8; then I9.
+
+### Counts (section 17 of the baseline, `q_i9_1_summary.sql`, `q_i9_2_cmp_summary.sql`)
+
+| Fund | Published | Printed | Filled | Empty | Checked (label / member_rule / member_string; route order since 2026-12-08) | Text sector | Company sector | not_yet_explained |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Ares | 21,201 | 21,191 | 21,201 | 0 | 21,022 (0 / 3,222 / 17,800) | 18,663 | 3,974 | 0 |
+| BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 (0 / 753 / 12,763) | 15,215 | 9,864 | 0 |
+| Blue Owl | 10,527 | 8,229 | 10,479 | 48 | 8,223 (0 / 749 / 7,474) | 10,311 | 8,354 | 1 |
+| Apollo | 8,084 | 8,064 | 8,064 | 20 | 4,357 (1 / 0 / 4,356; was 4,357 / 0 / 0) | 7,884 | 3,388 | 0 |
+| HPS | 8,442 | 8,161 | 8,161 | 281 | 8,158 (76 / 3,802 / 4,280; was 1,566 / 3,802 / 2,790) | 7,101 | 4,195 | 113 |
+
+Industry findings 9 (55 held rows; baseline section 10). Corrections: 101 reproduced, 227 held for the owner, 0 applied. Every
+ceiling var the slice added or moved equals its count on the final build (`q_i9_3_ceilings.sql`, baseline section 17); none drifted.
+Holdout tie rate of the totals layer re-measured (README, "Totals"): 8,381 of 8,456 (99.11 pct; 99.2 pct as accepted 2026-12-01).
+
+### Decisions made during the build
+
+- Owner, 2026-12-07: no fill from production; rows the two issuer steps cannot fill stay empty (replaces step 3 of owner answer 4).
+- Controller rulings; the owner has NOT confirmed these:
+  - the models are named `int_industry_*`, not `int_text_industry_*` (guard pytest `test_no_text_model_reads_production`; slice C
+    ruling 17 precedent). Cost if wrong: a rename;
+  - owner answer 5 governs task I6: corrections that differ from the printed industry are listed, none applied. Cost: corrections
+    stay unapplied until the owner reads the list;
+  - slice I is based on the row-coverage branch (PR 34, open), because the marts reconcile to `int_row_coverage`. Cost: a rebase if
+    PR 34 changes before it merges;
+  - the freshness comparison key is `page_heading_key`, so "&" against "and" is a visible rename. Cost: extra rename rows where a fund
+    flips the two;
+  - HPS unlabelled subtotals open at the nearest level-0 heading (the existing layout), not at the heading the tagged member names;
+    fitted from two filings, 545 of 545 holdout blocks tie. Cost if the owner meant the member to choose: a new layout;
+  - GICS rule rows are drafted only from production's label cache through a gate; case-folded cache matches are accepted and marked
+    `_casefold` (the implementer's choice, kept). Cost: 17,062 positions rest on a case-folded match;
+  - task I8: `fact_observation` keeps production's rows, warehouse columns joined as `wh_*`; shares on `int_row_coverage`'s basis.
+    Cost: the fact shows only positions production also holds;
+  - task I0 ran no full build: it added only queries and documents, and the database was current at the base (1de8eeee). Cost:
+    none unless I0 had edited a model;
+  - pre-flight: task I0 must list every Blue Owl commitment form, including the delayed draw and revolving forms of 2024-12-31 and
+    2025-03-31 (PR 33), not only "debt commitments" as the plan's row 2 named. Cost: none found; all 10 forms are in the rule.
+
+### Open for the owner, in order
+
+1. Sheet `docs/i1_industry_headings.csv` (319 rows): each text at the industry level and the rule's decision. Seven vehicle or
+   financing texts are kept as industries (Ares "Investment Funds and Vehicles" 228, Blue Owl 2 texts 111, Apollo 3 texts 24, HPS 30).
+2. Is HPS "Structured Finance" an industry? One rule change (the HPS `industry_heading` not_industry entries). It also decides the
+   227 held corrections of sheet `docs/i6_industry_corrections.csv` and about 270 positions now with no industry.
+3. Sheet `docs/i3_industry_members.csv` (58 member rules): 29 carry a string-test question (synonyms such as the three Ares renamed
+   members, generic sector members mapped to one of several sibling industries, Blue Owl Automotive over two texts).
+4. Sheet `docs/i5_industry_gics.csv` (297 rows): accept, change or map each draft. 29 texts are unmapped; 7 drafts differ from
+   production's commonest sector; HPS "Alternative Energy" (exact draft Utilities, production Materials) is 87 of the 114
+   not_yet_explained rows of `cmp_industry` (sector 29, industry group 29, company sector 29; `docs/i7_not_yet_explained.csv`).
+   The other 27 not_yet_explained rows are all company_sector (`q_i9_4_nye_split.sql`): HPS "Electronic and Electrical Equipment"
+   12 and "Real Estate and Investment Services" 2 (the only label evidence is a case-folded draft, which is never a label signal),
+   HPS "Household Durables" 12 and Blue Owl "Investment funds & vehicles" 1 (the text is unmapped, so no rule); basis none_holds.
+5. 3,772 positions (28 texts) whose sector draft rests on a case-folded `llm` or `fuzzy` cache row, which production's own label path
+   does not reach for a printed heading.
+6. The repository's GICS list (`data/reference/gics_hierarchy.json`, seed `gics_hierarchy`) may be older than current GICS (not checked
+   against a current list). Ares "Consumer Staples Distribution and Retail" IS a group name in the seed; the gate refused its draft
+   because one of its two cache rows, Food Distributors, sits in the seed under another group (Food, Beverage & Tobacco). Corrected
+   2026-12-08 after the re-review of the final fix wave.
+7. Should the warehouse reproduce production's company-name fallbacks (filed name, short name)? They would reach most of the 15,076
+   positions where production holds a label the exact key misses; a rule for choosing between differing filed forms comes first.
+8. Apollo: 51 issuer moves at 2025-03-31 in the freshness listing; no cause established.
+9. Ares 2026-06-30: 9 positions lose "Technology Hardware and Equipment" because a company subtotal tagged on the industry axis
+   (`arcc:A365RMHoldcoLLCMember`) is read as a section close (slice T4 rule). A totals-layer defect; not fixed.
+10. Is a "list re-mapping" change kind wanted for HPS's 2025-12-31 switch to GICS (269 issuer rows, not renames)?
+11. Not-industry lists are dated by era: a new commitments or joint-venture wording printed inside an open rule is read as an
+    industry until a rule lists it; no check catches a missing entry.
+12. The fact table cannot show every warehouse position: `fact_observation`'s rows are production's, so published positions with no
+    production row have no `wh_*` columns: Ares 1,424, Blue Owl 808, Apollo 786, BCRED 31, HPS 0 (baseline section 16, `q_i8_1`;
+    94,367.8 million of absolute fair value over all quarters, most of it 2026-09-30). Is a fact on the warehouse's own rows wanted?
+13. Five tied blocks have a label and a member that name different things (`int_industry_block.label_member_differ`,
+    `q_fin_2_label_member_differ.sql`): Apollo 1 ("Total Special Purpose Entity" over SpecializedREITsMember, route label), Blue Owl
+    1 (member Education, label a debt-class total, route member_string), HPS 3 (member CommercialAndIndustrialSector by rule, label a
+    second-lien total, route member_rule). Not findings; should either kind of disagreement keep a position from `checked`?
+14. Sheet `docs/i5_industry_gics.csv`: 10 unmapped texts carry `text_is_a_gics_name_unmapped` (the text is itself a GICS name in
+    the seed, e.g. "Real Estate Management & Development", "Household Durables"). Map them or not; no rule was added.
+15. Confirm the controller rulings above; then push `warehouse-slice-i` and open the pull request (after PR 34).
+
+### Deferred (minor, from the controller's ledger)
+
+- I0: the sum check can only fail on duplicated rows, not a misclassified kind; section 1 counts exclude the borderline vehicle texts.
+- I1: Blue Owl AutomotiveSectorMember over two texts not recorded as a decision in the rule note; stale test name in two comments.
+- I1, FIXED in I3: about 50 member rules ran open past their last evidence, and the dead test checked the member only. In I3, 39 of
+  58 rules got a closed `valid_to` (12 stay open, seen in the latest filing) and `industry_member_rule_dead` checks the (member,
+  industry) pair (0 rows).
+- I2: an empty-string issuer falls to `no_issuer_under_an_industry`; unit case c3 of `int_industry_corrected_page_cases` cannot
+  fail; no case with one issuer key in two funds.
+- I2, FIXED in I3: `concat_ws` dropped a null `valid_from` from the finding key; I3 coalesces it (no id changed: no rule has a null
+  `valid_from`).
+- I3: `int_industry_block` re-implements the name-key regex inline; five tied blocks where label and member disagree raise nothing;
+  no ceiling test on industry findings (a rise shows only in the ledger).
+- I4: two accessions on one date would be merged (none today); `label_changed` on rename rows is bool_or over issuers.
+- I5b: the "bites" pytest tests the ancestor walk on a toy graph; no guard against a future held or finding model reading the
+  company models; one mojibake issuer key in the no-cache CSV; 48 same-string rows between two counts unexplained.
+- I6: the printed read is computed twice per build; the page key ignores spacing ("Health Care" = "Healthcare").
+- I7: `non_industry_section` comes before the production-path causes on the text GICS fields (overlaps listed in baseline 15);
+  `q_i5b_11` and `q_i5b_15` duplicate class logic.
+- I7 fix round: the expected rows of unit test `cmp_industry_causes` do not list `cause_detail` or `production_gics_path_basis`
+  (the data test checks `cause_detail`); the baseline does not give the 657 and 182 row figures the I7 re-review cites behind the
+  signal order (several_sub_industries before gics_name and exact_draft_rule). Not re-measured in I9.
+- Unresolved: plan-against-today drifts (Ares 391 vs 390 tied blocks; BCRED 15,530 vs 15,531 published); slice C's 5,719 against
+  5,530 HPS positions under the printed labels.
+
+### Next
+
+Slice F (footnotes), then slice 6.
+
+## Slice I owner rulings, 2026-12-09 - READ AFTER "State after text slice I"
+
+Branch `warehouse-slice-i`, on top of a merge of `warehouse-row-coverage` 6c772b1a (PR 34; a merge, not a rebase: the worktree's
+line-ending-only change on `data/overrides/bdc_xbrl_wrappers/0001287750.json` blocks a rebase and was left alone). Not pushed.
+Final build `Done. PASS=2104 WARN=147 ERROR=0 SKIP=0 TOTAL=2251` (log `logs/slice_i_owner_rulings_1209_build3.log`);
+`warehouse/pytests` 698 passed; the three rule generators' `--check` clean; `i5_redraft_check.py`: 53 identical, 218 same mapping by
+the GICS name rule, 17 owner-accepted, 0 differ. NOT run: the CI fixture build (`ci/`), production's test suite.
+
+Owner rulings in the live session of 2026-12-09, and what was built for each:
+
+1. **Structured finance is not an industry; leave blank.** No rule change (already `not_industry`). The 227 HPS corrections that
+   type "Structured Finance" get the new outcome `no_op|value_not_an_industry` (int_correction_industry: the position sits under a
+   not_industry heading and the typed value is a text the fund's rules list as not an industry). `held_for_owner` is 0.
+2. **A text that is itself a GICS name maps to that name** (new `draft_source` `gics_name`, function `named_gics` in
+   `i5_draft_gics_rules.py`, tried before the cache; not for a sector name, which sits over several groups). 9 rows. HPS "Construction
+   and Materials" is NOT one (an ICB name; the sheet tag `text_is_a_gics_name_unmapped` had counted it by a looser key).
+3. **Fund, vehicle and financing texts are blank unless the underlying company's industry is known.** New not_industry kind
+   `vehicle_or_financing` on seven texts: Ares "Investment Funds and Vehicles"; Blue Owl "Asset based lending and fund finance" and
+   "Investment funds & vehicles"; Apollo "Asset Backed Securities", "Special Purpose Entity", "Financing"; HPS "Asset Based Lending and
+   Fund Finance". Their four `industry_gics` rules were deleted. The issuer fill still runs: 14 of Apollo's 24 rows take the issuer's
+   industry from another filing. Side effect: 7 Blue Owl commitment rows lose their fill (their issuer sits only under such a text).
+   24 Apollo corrections typing these texts are `value_not_an_industry` too (reproduced 101 -> 77). Not asked again: "Asset based
+   lending and fund finance" borrowers are finance companies, so Financials was arguable; the owner was told and did not change the ruling.
+4. **All 58 member rules accepted** (the 29 with a string-test question were shown as 20 questions; `docs/i3_industry_members.csv`).
+   Recorded here only: no rule or evidence text was changed. Blue Owl `AutomotiveSector` sits on two headings ("Automotive" by its own
+   word, "Automotive services" by the rule); the owner accepted it knowing that.
+5. **17 sector mappings accepted** (new `draft_source` `owner_accepted`; proposed by the agent from its own knowledge of GICS and ICB,
+   NOT from the cache; evidence text says so). Two were flagged low confidence and accepted as proposed: Ares "Consumer Distribution
+   and Retail" -> Consumer Discretionary (the heading merges a discretionary and a staples heading) and HPS "General Industrials" ->
+   Industrials (an ICB mixed bucket). HPS "Gas, Water and Multi-utilities" -> Utilities disagrees with production (Energy).
+
+Counts after the rulings (`q_i9_1_summary.sql`): every filled industry text maps (unmapped 4,190 rows -> 0).
+
+| Fund | Published | Printed | Filled | Empty | Checked | Text sector |
+|---|---:|---:|---:|---:|---:|---:|
+| Ares | 21,201 | 20,963 | 20,973 | 228 | 20,794 | 20,973 |
+| BCRED | 15,530 | 15,336 | 15,459 | 71 | 13,516 | 15,459 |
+| Blue Owl | 10,527 | 8,118 | 10,361 | 166 | 8,112 | 10,361 |
+| Apollo | 8,084 | 8,040 | 8,054 | 30 | 4,356 | 8,054 |
+| HPS | 8,442 | 8,131 | 8,131 | 311 | 8,131 | 8,131 |
+
+Ceilings moved to the measured counts, each with its reason in `dbt_project.yml`: industry_text_missing_max, industry_filled_missing_max,
+industry_gics_unmapped_max (all 0), industry_freshness_moved_max (Apollo 127 -> 122), correction_outcome_max and
+industry_correction_outcome_max, cmp_industry_max (34 numbers rose, all under an explained cause; not_yet_explained 114, unchanged).
+
+Still open for the owner (from the list above, renumbered): 5 (3,772 positions on a case-folded llm or fuzzy cache row), 6 (the GICS seed
+is incomplete: "Paper & Forest Products", a GICS industry, is missing from `data/reference/gics_hierarchy.json`; not compared with a
+current list), 7 to 13 unchanged, the controller rulings (not confirmed), and: no accuracy figure exists for the industry read or the
+sector mapping; a hand-read sample (about 200 rows by fund) was recommended before anything of this slice is published. Agreement
+with production is consistency, not correctness, and 17 mappings now rest on an agent's proposal the owner accepted without a source.
+
+## State after text slice F (footnotes), 2026-12-10 - READ THIS FOR THE FOOTNOTE WORK
+
+Branch `warehouse-slice-f`. Plan and its dated addenda: `docs/2026-12-09-text-slice-f-plan.md`. Accounts, in order:
+`baseline_text_footnote_model_pilot_2026-12-09.md`, `..._model_full_2026-12-10.md`, `..._f0_2026-12-10.md` (marker
+locations, wording families, parser version 4), `..._link_f1_...`, `..._rules_f2_...`, `..._status_f3_f7_...`.
+**What a person still has to look at: `docs/slice_f_owner_review.md`.**
+
+What exists:
+
+- Filed parser version 4: table `text_block` (the prose outside tables) and the text printed before each footnote. The
+  shared `warehouse/data/filed` is version 4.
+- The link: `int_footnote_printed` (each printed footnote, its number, its list) -> `int_footnote_table_list` ->
+  `int_footnote_mark` (markers on position rows) -> `int_position_footnote` (marker route and tag route, grade, the cause
+  where only one route has the link). `int_footnote_placement` and `int_footnote_scope` say where a footnote's number is
+  printed and so what it applies to. Positions come from `int_footnote_position` (read, and published by a correction).
+- The meaning: seed `footnote_status`; rule kind `footnote_status` in the wrapper copies (readings loader version 18), keyed
+  on the fund and the wording family (macro `footnote_family`, FROZEN); `int_footnote_rule`, `int_footnote_class`.
+- The result: `int_position_status` (every status), `int_position_nonaccrual` (nonaccrual, accruing, unknown),
+  `int_position_status_check` (against the share the fund states), `cmp_nonaccrual` (against production),
+  `fact_observation.wh_nonaccrual_*` and `wh_non_qualifying*`.
+
+How to take a new quarter:
+
+1. `.\warehouse\parse.ps1` (new filings only), `.\warehouse\load_readings.ps1`, `.\warehouse\dbt.ps1 build`.
+2. If `int_footnote_unclassified_fund_ceiling` fails: a wording not seen before. From `warehouse/`:
+   `scripts\text\f2_export_family_items.py target\warehouse.duckdb`, then the drafting run
+   (`scripts\text\footnote_model_test\run_rules.py claude ...`: PAID, needs the owner's go and a cap), `... sheet ...`, the
+   owner's rulings into `docs/f2_family_rulings.csv`, `f2_draft_footnote_rules.py`, `footnote_rules_to_wrappers.py`, load,
+   build.
+3. If a marker, label, difference or not-tied ceiling fails: the test's own comment says what it counts; the rows are in the
+   model it names. A ceiling is never raised without a cause written beside it in `dbt_project.yml`.
+
+Adding a status: one row in seed `footnote_status`, the drafting run (it asks one question per seed row), rulings, rules.
+No model changes; `issuer_commitment` and `non_qualifying` were added that way.
+
+Not built: schedule-wide and section notes applied to positions (BCRED's restricted note); a check for unfunded against the
+funds' stated commitments; a non-accrual check for funds that state the figure only in a table; PIK from footnotes (no
+footnote of these funds gives it).
+
+Owner rulings of 2026-12-11 (after the review reading, `docs/slice_f_owner_review.md` Parts 3 and 4): a status needs the
+footnote's number printed on the position's row; the filer's tag alone gives none, and `int_position_status_tag_only` lists
+what that leaves out (8 non-accrual rows production still carries). 317 rules, 88 owner-ruled.

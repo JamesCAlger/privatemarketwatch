@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import duckdb
 import pytest
 
 from readings_loader.wrappers import LoadError, flatten
@@ -14,6 +17,41 @@ def _flat(encodings, **extra):
 def _one(rows):
     assert len(rows) == 1
     return rows[0]
+
+
+def test_exact_scope_rule_selector_contract():
+    gate = Path(__file__).resolve().parents[1] / "tests" / "fund_rule_selectors_supported.sql"
+    sql = gate.read_text(encoding="utf-8").replace("{{ ref('stg_reading_rule') }}", "stg_reading_rule")
+    with duckdb.connect() as db:
+        db.execute(
+            """
+            create table stg_reading_rule as
+            select rule_id, '1' as cik, 'set_scope_by_label' as action,
+                   sel_axis, sel_member, sel_label, sel_feature, parameter,
+                   null::varchar as sel_concept_namespace, null::varchar as sel_concept_local,
+                   null::varchar as sel_label_pattern, '0001803498-25-000081' as sel_accession,
+                   date '2025-09-30' as valid_from, date '2025-09-30' as valid_to
+            from (values
+                ('valid',              null,   null,     'Money fund', null,        'JV'),
+                ('unsupported_axis',   'Axis', null,     'Money fund', null,        'JV'),
+                ('unsupported_member', null,   'Member', 'Money fund', null,        'JV'),
+                ('unsupported_feature',null,   null,     'Money fund', 'some_fact', 'JV'),
+                ('missing_label',      null,   null,     null,         null,        'JV'),
+                ('blank_label',        null,   null,     '   ',        null,        'JV'),
+                ('missing_scope',      null,   null,     'Money fund', null,        null),
+                ('blank_scope',        null,   null,     'Money fund', null,        '   ')
+            ) t(rule_id, sel_axis, sel_member, sel_label, sel_feature, parameter)
+            """
+        )
+        assert {row[0] for row in db.execute(sql).fetchall()} == {
+            "unsupported_axis",
+            "unsupported_member",
+            "unsupported_feature",
+            "missing_label",
+            "blank_label",
+            "missing_scope",
+            "blank_scope",
+        }
 
 
 def test_convention_becomes_a_filer_rule():

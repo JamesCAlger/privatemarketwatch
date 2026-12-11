@@ -4,6 +4,10 @@
 -- A schedule table: a printed table of a filing (stg_filed_document_row.table_index) that holds the printed row of at
 -- least one position (int_page_position placement_status one_row, published or not). A schedule printed over many
 -- pages is many tables; each is its own row here.
+-- table_kind: positions (the above), or trailing_totals (read-layer defects 1a, 2026-12-01): a table with no position
+-- row that directly follows a position table and prints only aggregate rows (int_page_trailing_table). A trailing
+-- table has position_rows 0, a null first_position_row_in_table and so no header (none); int_page_schedule then reads
+-- it as a continuation of the schedule before it.
 -- width: the table's modal row width, where a row's width is the sum of its cells' colspans (a missing or
 -- non-positive colspan counts 1). Ties go to the larger width. Rowspans are not counted here (int_page_cell resolves
 -- them).
@@ -43,8 +47,13 @@ with position_row as (
 
 , schedule as (
     select accession, table_index, count(*) as position_rows, min(row_in_table) as first_position_row_in_table
+        , 'positions' as table_kind
     from position_row
     group by 1, 2
+    union all
+    -- read-layer defects 1a (2026-12-01): a table of aggregate rows directly after a position table, no position row
+    select accession, table_index, 0, null::integer, 'trailing_totals'
+    from {{ ref('int_page_trailing_table') }}
 )
 
 , table_row as (
@@ -147,6 +156,7 @@ with position_row as (
     select
         s.accession
         , s.table_index
+        , s.table_kind
         , s.position_rows
         , s.first_position_row_in_table
         , coalesce(c.header_candidates, 0) as header_candidates
@@ -176,6 +186,7 @@ select
     , d.table_index
     , f.cik
     , f.report_date
+    , d.table_kind
     , n.n_rows
     , w.width
     , d.position_rows

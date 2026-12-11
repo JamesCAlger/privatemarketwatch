@@ -4,17 +4,26 @@
 --       and the reason class of the applied outcome;
 --   (2) a correction the roll-up reproduces or a withdrawal of an absent value states the value: the row has that value (correction_outcome
 --       reproduced or absent) unless an applied correction of the same field and position states another;
---   (3) every applied issuer-category correction (field_row issuer_kind) shows in int_class_position: issuer_kind and issuer_kind_rollup are the
---       correction's issuer kind, issuer_kind_from is correction;
+--   (3) every applied issuer-category correction and every reproduced issuer correction that conflicts with the effective read
+--       shows in int_class_position with the corrected issuer kind and correction provenance;
 --   (4) int_class_corrected has one row per published position and field (six fields): none twice, none missing;
 --   (5) a class correction on a context that is not a published position has no row in int_class_corrected or int_class_position;
 --   (6) fix round 1, the converse of (1): every row of int_class_corrected with differs_from_read true is either an applied correction or the
---       issuer-kind path (reason issuer_kind_correction, no correction on the field), and the issuer-kind path has an applied issuer-category
+--       issuer-kind path (reason issuer_kind_correction, no correction on the field), and the issuer-kind path has an effective issuer-category
 --       correction on the position.
 with applied as (
     select a.correction_id, a.accession, a.context_id, a.field_row, a.value_before, a.value_after, a.reason
     from {{ ref('int_correction_application') }} a
     where a.step = 'class' and a.outcome = 'applied'
+)
+
+, effective_issuer as (
+    select a.correction_id, a.accession, a.context_id, a.value_after, a.outcome_key
+    from {{ ref('int_correction_class') }} a
+    left join {{ ref('int_class_position_read') }} r on r.accession = a.accession and r.context_id = a.context_id
+    where a.field_row = 'issuer_kind'
+      and (a.outcome_key like 'applied|%'
+           or (a.outcome_key = 'no_op|reproduced_by_read' and a.value_after is distinct from r.issuer_kind_rollup))
 )
 
 select 'applied class correction not shown in int_class_corrected' as problem, a.correction_id, a.accession, a.context_id, a.field_row as field
@@ -36,14 +45,21 @@ where r.step = 'class' and r.outcome = 'no_op' and r.reason in ('reproduced_by_r
   and not exists (
       select 1 from applied a where a.accession = r.accession and a.context_id = r.context_id and a.field_row = r.field_row)
 union all
-select 'applied issuer-category correction not shown in int_class_position', a.correction_id, a.accession, a.context_id, a.field_row
-from applied a
+select 'effective issuer-category correction not shown in int_class_position', a.correction_id, a.accession, a.context_id, 'issuer_kind'
+from effective_issuer a
 left join {{ ref('int_class_position') }} p on p.accession = a.accession and p.context_id = a.context_id
-where a.field_row = 'issuer_kind'
-  and (p.accession is null
+where (p.accession is null
        or p.issuer_kind is distinct from a.value_after
        or p.issuer_kind_rollup is distinct from a.value_after
        or p.issuer_kind_from is distinct from 'correction')
+union all
+select 'issuer-category correction provenance does not match an effective correction', p.issuer_kind_correction_id, p.accession, p.context_id, 'issuer_kind'
+from {{ ref('int_class_position') }} p
+where p.issuer_kind_from = 'correction'
+  and not exists (
+      select 1 from effective_issuer a
+      where a.accession = p.accession and a.context_id = p.context_id and a.correction_id = p.issuer_kind_correction_id
+        and a.outcome_key = p.issuer_kind_correction_outcome_key)
 union all
 select 'int_class_corrected rows are not one per published position and field', null, null, null, cast(count(*) as varchar)
 from {{ ref('int_class_corrected') }}
@@ -62,11 +78,9 @@ where c.differs_from_read
   and c.correction_outcome is distinct from 'applied'
   and c.reason is distinct from 'issuer_kind_correction'
 union all
-select 'issuer-kind path row without an applied issuer-category correction', c.correction_id, c.accession, c.context_id, c.field
+select 'issuer-kind path row without an effective issuer-category correction', c.correction_id, c.accession, c.context_id, c.field
 from {{ ref('int_class_corrected') }} c
 where c.reason = 'issuer_kind_correction'
   and (c.correction_id is not null
        or not exists (
-           select 1 from {{ ref('int_correction_application') }} a
-           where a.step = 'class' and a.field_row = 'issuer_kind' and a.outcome = 'applied'
-             and a.accession = c.accession and a.context_id = c.context_id))
+           select 1 from effective_issuer a where a.accession = c.accession and a.context_id = c.context_id))

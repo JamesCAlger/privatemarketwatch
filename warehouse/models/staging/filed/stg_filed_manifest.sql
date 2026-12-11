@@ -1,6 +1,6 @@
 -- One row per filing folder and table, from the folder's _manifest.json: the row count the parser recorded.
--- Folder is the manifest's own path. Thin view: no logic beyond turning the nine table entries into rows.
-{% set tables = ['filing', 'context', 'context_member', 'unit', 'tagged_fact', 'document_row', 'fact_placement', 'footnote', 'fact_footnote'] %}
+-- Folder is the manifest's own path. Thin view: no logic beyond turning the ten table entries into rows.
+{% set tables = ['filing', 'context', 'context_member', 'unit', 'tagged_fact', 'document_row', 'fact_placement', 'footnote', 'fact_footnote', 'text_block'] %}
 {% for t in tables %}
 select
     accession

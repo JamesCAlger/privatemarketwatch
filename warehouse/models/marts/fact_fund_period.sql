@@ -79,15 +79,44 @@ based as (
 --   blocks, blocks_*          int_block_check's blocks at the date, by status (all filings at the date; one today).
 --   fund_total_block_status   the status of the fund-total block (T6): the block of the first schedule whose printed
 --                             value equals the filed total; null when there is none, or two with different statuses.
---   fund_total_agreement      agree or disagree: the fund-total block ties (0 printing units) against the row-sum check
+--   fund_total_agreement      agree or disagree: a checked fund-total block ties (0 printing units) against the row-sum check
 --                             ties (published_row_difference within var reconcile_tolerance). Different bases and
 --                             tolerances, so the two can disagree with both right.
 --   reconciliation_note       why a column above is null, '; '-separated: no_filed_total, no_rows_read (no published
 --                             position read at the date), no_blocks, no_fund_total_block (no printed total row of the first
 --                             schedule equals the filed total), unresolved_total_row (one does, but its context is no
---                             block), candidates_differ; and rows_without_value when a published position has no counted
+--                             block), candidates_differ, fund_total_block_unchecked (the block could not tie or miss);
+--                             and rows_without_value when a published position has no counted
 --                             fair value (the sum is then short). Null when nothing is null.
+-- Row coverage (2026-12-01), from int_row_coverage (this layer's published positions after corrections, all on the
+-- with_cash set whatever the basis), shares of the absolute fair value so negative rows (unfunded commitments) do not
+-- offset others; null when no published position carries a counted value:
+--   coverage_share_in_tied_block  in at least one block that ties
+--   coverage_share_total_only     covered by a total-level block only (the fund or schedule total)
+--   coverage_share_no_block       in no determined block (each such fund and date is an int_row_coverage_finding)
+--   coverage_rows_no_block        rows in no determined block (with or without a counted value)
 -- A tie of sums is consistency, not correctness.
+-- Industry shares (text slice I task I8, 2026-12-07), from int_industry_fund_period_share: on the same basis as the coverage
+-- shares (int_row_coverage's absolute fair value; controller ruling 2026-12-07: fund-period shares are computed on the
+-- warehouse's row coverage basis, not on fact_observation's production rows). Null when no published position carries a
+-- counted value. Rules in that model's header; test tests/fact_fund_period_industry_shares_reconcile.sql.
+--   industry_share_printed, _filled, _checked, _checked_label, _checked_member_string, _checked_member_rule, _text_sector,
+--   _company_sector. A share checked is a share whose rows tie to the filer's industry subtotal, not a share whose industry is
+--   right.
+coverage as (
+    select
+        cik,
+        report_date,
+        coalesce(sum(abs(fair_value)) filter (where in_tied_block), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_in_tied_block,
+        coalesce(sum(abs(fair_value)) filter (where coverage = 'total_only'), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_total_only,
+        coalesce(sum(abs(fair_value)) filter (where coverage = 'no_block'), 0)
+            / nullif(sum(abs(fair_value)), 0)                                                          as coverage_share_no_block,
+        count(*) filter (where coverage = 'no_block')                                                 as coverage_rows_no_block
+    from {{ ref('int_row_coverage') }}
+    group by 1, 2
+),
 layer as (
     select * from ({{ fund_period_sum_rows(corrected=true) }}) fund_period_sums
 ),
@@ -137,12 +166,26 @@ reconciled as (
         bc.blocks_line_item,
         case when ft.statuses = 1 then ft.status end                         as fund_total_block_status,
         ft.statuses                                                          as fund_total_block_statuses,
-        pt.cik is not null                                                   as has_printed_fund_total
+        pt.cik is not null                                                   as has_printed_fund_total,
+        cv.coverage_share_in_tied_block,
+        cv.coverage_share_total_only,
+        cv.coverage_share_no_block,
+        cv.coverage_rows_no_block,
+        ish.industry_share_printed,
+        ish.industry_share_filled,
+        ish.industry_share_checked,
+        ish.industry_share_checked_label,
+        ish.industry_share_checked_member_string,
+        ish.industry_share_checked_member_rule,
+        ish.industry_share_text_sector,
+        ish.industry_share_company_sector
     from based b
     left join layer l on l.cik = b.cik and l.report_date = b.report_date
     left join block_counts bc on bc.cik = b.cik and bc.report_date = b.report_date
     left join fund_total_block ft on ft.cik = b.cik and ft.report_date = b.report_date
     left join printed_total pt on pt.cik = b.cik and pt.report_date = b.report_date
+    left join coverage cv on cv.cik = b.cik and cv.report_date = b.report_date
+    left join {{ ref('int_industry_fund_period_share') }} ish on ish.cik = b.cik and ish.report_date = b.report_date
 )
 select
     cik,
@@ -172,7 +215,8 @@ select
     blocks_no_membership,
     blocks_line_item,
     fund_total_block_status,
-    case when fund_total_block_status is null or published_row_difference is null then null
+    case when fund_total_block_status is null or fund_total_block_status not in ('ties', 'not_tied')
+                   or published_row_difference is null then null
          when (fund_total_block_status = 'ties')
               = (abs(published_row_difference) <= {{ var('reconcile_tolerance') }}) then 'agree'
          else 'disagree' end                                                 as fund_total_agreement,
@@ -185,6 +229,19 @@ select
         case when blocks is not null and filed_total is not null and fund_total_block_statuses is null
                   and has_printed_fund_total then 'unresolved_total_row' end,
         case when fund_total_block_statuses > 1 then 'candidates_differ' end,
+        case when fund_total_block_status not in ('ties', 'not_tied') then 'fund_total_block_unchecked' end,
         case when fair_value_not_normalised > 0 then 'rows_without_value' end
-    ), '')                                                                   as reconciliation_note
+    ), '')                                                                   as reconciliation_note,
+    coverage_share_in_tied_block,
+    coverage_share_total_only,
+    coverage_share_no_block,
+    coverage_rows_no_block,
+    industry_share_printed,
+    industry_share_filled,
+    industry_share_checked,
+    industry_share_checked_label,
+    industry_share_checked_member_string,
+    industry_share_checked_member_rule,
+    industry_share_text_sector,
+    industry_share_company_sector
 from reconciled

@@ -1,0 +1,158 @@
+version: 2
+
+# Text slice I task I4 (2026-12-07): freshness. Named int_industry_freshness, not int_text_industry_freshness (controller ruling
+# 2026-12-07): it reads int_industry_read, which sits on the corrected side.
+
+models:
+  - name: int_industry_freshness
+    description: >
+      Text slice I task I4. Where the same printed issuer sits under a different industry in a fund's consecutive quarters. A
+      listing only: it reads int_industry_read and changes no value, grade or fill, and it does not say which quarter is right.
+      Pattern of int_text_class_freshness (slice C task C5): keyed on text, not on a position, so the set of industries under the
+      issuer in the previous quarter is compared with the set in this quarter. The issuer is int_industry_read.issuer, case-folded
+      and trimmed (an issuer whose name changed between quarters is a different issuer and is not matched); a position with no
+      issuer is not compared. Industries are compared on macro page_heading_key of industry_text (case, spacing and '(continued)'
+      are not changes; '&' against 'and' is). Only the printed industry_text is compared, never industry_filled. The previous
+      quarter is the fund's previous report date in the read; a gap of more than 3 months is not compared. An issuer absent in
+      the previous quarter is not compared: its two nearest printed quarters are then not consecutive filings of the fund. An
+      issuer printed in both quarters with no industry_text on one side or both is not compared (counted in
+      scripts/text/q_i4_2_compared.sql). change_kind: fund_rename (ONE row per fund, quarter, before industry and after industry:
+      at least var industry_rename_min_issuers issuers and at least var industry_rename_min_share of the issuers compared in the
+      pair that carried the before industry moved to the after industry; issuer is null; issuers counts them,
+      issuers_carrying_before the carriers), issuer_moved (the issuer's set changed and the renames of the pair do not explain the
+      change: one industry to another, or several to several), issuer_split_or_merged (the same where one side has one industry
+      and the other several). An issuer whose whole change the renames explain has no row of its own. label_changed: where the
+      fund's label carries an industry part (int_industry_read.label_text), whether the issuer's label industry keys changed too
+      (on a rename row: for any issuer counted in it); null where there is no label part in either quarter.
+      Decision (controller ruling, task I4 fix round 1): industries are compared on page_heading_key, not on
+      industry_heading_name_key, so '&' against 'and' stays visible as a rename.
+      Two accessions on one report date of a fund would be merged into one set for that date (accession shows the lowest; none
+      today, one accession per date on 2026-12-07). An issuer counted in a rename row's issuers can also be listed as an issuer
+      row (it followed the rename and also moved otherwise), so rename issuers and issuer rows must not be summed.
+    columns:
+      - name: cik
+        data_tests: [not_null]
+      - name: report_date
+        description: The later quarter of the pair.
+        data_tests: [not_null]
+      - name: previous_report_date
+        description: The fund's previous report date in the read (at most 3 months earlier).
+        data_tests: [not_null]
+      - name: accession
+        description: The filing of report_date (the lowest accession of the date; one per date on 2026-12-07).
+      - name: previous_accession
+        description: The filing of previous_report_date.
+      - name: change_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fund_rename', 'issuer_moved', 'issuer_split_or_merged']
+      - name: issuer
+        description: The issuer as the read gives it in report_date (null on fund_rename rows).
+      - name: issuer_key
+        description: lower(trim(issuer)); null on fund_rename rows.
+      - name: industry_before
+        description: The issuer's industry_text values in previous_report_date (one cased form per key, joined ' | ' in key order); on a rename row the renamed text.
+      - name: industry_after
+        description: The same in report_date; on a rename row the new text.
+      - name: industry_keys_before
+        description: The page_heading_key forms of industry_before.
+      - name: industry_keys_after
+        description: The page_heading_key forms of industry_after.
+      - name: positions_before
+        description: Positions under the compared industries in previous_report_date (rename rows - the counted issuers' positions under the before text).
+      - name: positions_after
+        description: The same in report_date.
+      - name: issuers
+        description: 1 on issuer rows; on rename rows the issuers that moved from the before text to the after text.
+      - name: issuers_carrying_before
+        description: Rename rows only - the issuers compared in the pair whose previous quarter carried the before text.
+      - name: label_changed
+        description: Whether the issuer's label industry part changed too; null where no label part in either quarter.
+
+unit_tests:
+  - name: int_industry_freshness_cases
+    description: >
+      Text slice I task I4. Fund 1, quarters 2024-03-31, 2024-06-30, 2024-09-30. Listed: mover (Software to Health; issuer
+      'Mover' then 'MOVER', one issuer case-folded): issuer_moved; t1 and t2 (Retail to Retailing, 2 of 2 issuers: below the
+      minimum of 3, so two issuer rows, not a rename); sp (Software to Software and Health) and mg (Media and Energy to Energy):
+      issuer_split_or_merged; r3 (Food & Beverage and Energy to Food and Beverage and Media: it follows the rename and also moved,
+      so it is counted in the rename and listed). FALSE POSITIVE: r1, r2, r3 rename Food & Beverage to Food and Beverage, 3 of 3
+      issuers: ONE fund_rename row, no row for r1 and r2. Not listed: st (Software both quarters); cont1 ('Software' to
+      'SOFTWARE', case only) and cont2 ('Media' to 'Media (Continued)'); ab (absent in 2024-06-30, Software to Health across
+      2024-03-31 and 2024-09-30: not compared); nt (no industry_text in 2024-06-30); a position with no issuer. Fund 2, the
+      threshold: Insurance Services to Insurance, 9 of 10 issuers (0.9): one rename row (issuers 9, carriers 10), the tenth
+      unchanged; Health Care Services to Health Care, 8 of 10 (0.8): no rename, eight issuer_moved rows. Fund 3: a gap of 9
+      months between two quarters: not compared. Fund 4 (label carries the industry): l1 heading and label both change
+      (label_changed true); l2 heading changes, label does not (false).
+    model: int_industry_freshness
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select c as cik, d::date as report_date, a as accession, i as issuer, t as industry_text, l as label_text
+          from (values
+            ('1', '2024-03-31', 'A0', 'Mover', 'Software', null), ('1', '2024-06-30', 'A1', 'MOVER', 'Health', null),
+            ('1', '2024-03-31', 'A0', 'st', 'Software', null), ('1', '2024-06-30', 'A1', 'st', 'Software', null),
+            ('1', '2024-09-30', 'A2', 'st', 'Software', null),
+            ('1', '2024-03-31', 'A0', 'cont1', 'Software', null), ('1', '2024-06-30', 'A1', 'cont1', 'SOFTWARE', null),
+            ('1', '2024-03-31', 'A0', 'cont2', 'Media', null), ('1', '2024-06-30', 'A1', 'cont2', 'Media (Continued)', null),
+            ('1', '2024-03-31', 'A0', 'r1', 'Food & Beverage', null), ('1', '2024-06-30', 'A1', 'r1', 'Food and Beverage', null),
+            ('1', '2024-03-31', 'A0', 'r2', 'Food & Beverage', null), ('1', '2024-06-30', 'A1', 'r2', 'Food and Beverage', null),
+            ('1', '2024-03-31', 'A0', 'r3', 'Food & Beverage', null), ('1', '2024-03-31', 'A0', 'r3', 'Energy', null),
+            ('1', '2024-06-30', 'A1', 'r3', 'Food and Beverage', null), ('1', '2024-06-30', 'A1', 'r3', 'Media', null),
+            ('1', '2024-03-31', 'A0', 't1', 'Retail', null), ('1', '2024-06-30', 'A1', 't1', 'Retailing', null),
+            ('1', '2024-03-31', 'A0', 't2', 'Retail', null), ('1', '2024-06-30', 'A1', 't2', 'Retailing', null),
+            ('1', '2024-03-31', 'A0', 'sp', 'Software', null), ('1', '2024-06-30', 'A1', 'sp', 'Software', null),
+            ('1', '2024-06-30', 'A1', 'sp', 'Health', null),
+            ('1', '2024-03-31', 'A0', 'mg', 'Media', null), ('1', '2024-03-31', 'A0', 'mg', 'Energy', null),
+            ('1', '2024-06-30', 'A1', 'mg', 'Energy', null),
+            ('1', '2024-03-31', 'A0', 'ab', 'Software', null), ('1', '2024-09-30', 'A2', 'ab', 'Health', null),
+            ('1', '2024-03-31', 'A0', 'nt', 'Software', null), ('1', '2024-06-30', 'A1', 'nt', null, null),
+            ('1', '2024-03-31', 'A0', null, 'Software', null), ('1', '2024-06-30', 'A1', null, 'Health', null),
+            ('3', '2024-03-31', 'C0', 'g', 'Software', null), ('3', '2024-12-31', 'C1', 'g', 'Health', null),
+            ('4', '2024-03-31', 'D0', 'l1', 'Software', 'Software'), ('4', '2024-06-30', 'D1', 'l1', 'Health', 'Health'),
+            ('4', '2024-03-31', 'D0', 'l2', 'Software', 'Software'), ('4', '2024-06-30', 'D1', 'l2', 'Health', 'Software')
+          ) t(c, d, a, i, t, l)
+          union all
+          select '2', '2024-03-31'::date, 'B0', 'ins' || n, 'Insurance Services', null from range(10) r(n)
+          union all
+          select '2', '2024-06-30'::date, 'B1', 'ins' || n, case when n < 9 then 'Insurance' else 'Insurance Services' end, null
+          from range(10) r(n)
+          union all
+          select '2', '2024-03-31'::date, 'B0', 'hc' || n, 'Health Care Services', null from range(10) r(n)
+          union all
+          select '2', '2024-06-30'::date, 'B1', 'hc' || n, case when n < 8 then 'Health Care' else 'Health Care Services' end, null
+          from range(10) r(n)
+    expect:
+      format: sql
+      rows: |
+        select c as cik, d::date as report_date, pd::date as previous_report_date
+            , case c when '1' then 'A1' when '2' then 'B1' else 'D1' end as accession
+            , case c when '1' then 'A0' when '2' then 'B0' else 'D0' end as previous_accession
+            , k as change_kind, case when ik = 'mover' then 'MOVER' else ik end as issuer, ik as issuer_key
+            , replace(lower(replace(replace(ib, ' | ', '#'), ' ', '')), '#', ' | ') as industry_keys_before
+            , replace(lower(replace(replace(ia, ' | ', '#'), ' ', '')), '#', ' | ') as industry_keys_after
+            , ib as industry_before, ia as industry_after, pb::bigint as positions_before, pa::bigint as positions_after
+            , n::bigint as issuers, cb::bigint as issuers_carrying_before, lc::boolean as label_changed
+        from (values
+          ('1', '2024-06-30', '2024-03-31', 'fund_rename', null, 'Food & Beverage', 'Food and Beverage', 3, 3, 3, 3, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_moved', 'mover', 'Software', 'Health', 1, 1, 1, null, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_moved', 't1', 'Retail', 'Retailing', 1, 1, 1, null, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_moved', 't2', 'Retail', 'Retailing', 1, 1, 1, null, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_moved', 'r3', 'Energy | Food & Beverage', 'Food and Beverage | Media', 2, 2, 1, null, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_split_or_merged', 'sp', 'Software', 'Health | Software', 1, 2, 1, null, null),
+          ('1', '2024-06-30', '2024-03-31', 'issuer_split_or_merged', 'mg', 'Energy | Media', 'Energy', 2, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'fund_rename', null, 'Insurance Services', 'Insurance', 9, 9, 9, 10, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc0', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc1', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc2', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc3', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc4', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc5', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc6', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('2', '2024-06-30', '2024-03-31', 'issuer_moved', 'hc7', 'Health Care Services', 'Health Care', 1, 1, 1, null, null),
+          ('4', '2024-06-30', '2024-03-31', 'issuer_moved', 'l1', 'Software', 'Health', 1, 1, 1, null, true),
+          ('4', '2024-06-30', '2024-03-31', 'issuer_moved', 'l2', 'Software', 'Health', 1, 1, 1, null, false)
+        ) t(c, d, pd, k, ik, ib, ia, pb, pa, n, cb, lc)

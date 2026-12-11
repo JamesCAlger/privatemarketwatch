@@ -44,6 +44,14 @@ What `seen` holds per check (macro `ledger_finding_sources`):
 | `int_block_finding`, layout not described | `blocks`, `first_report_date`, `last_report_date` (empty sums) |
 | `int_page_total_row_finding` | `printed_fair_value`, `printed_rows` |
 | the five text finding models | `positions` and `example` (the values that disagree on the group's first position) |
+| `int_row_coverage_finding` | `rows`, `fair_value`, `rows_without_value`, `rows_not_placed`, `report_date` |
+
+Coverage dispositions reopen when a counted zero becomes missing or a position loses its printed placement, even if
+row count and net fair value stay unchanged. The period in `seen` also prevents the orphan matcher from treating a
+different quarter with equal numbers as the missing finding under a changed id. Since 2026-12-08, coverage decisions
+stored with the older two-field `seen` require review again; their records are not rewritten. Finding ids are unchanged.
+This remains an aggregate comparison: offsetting changes or different uncovered positions with the same period and
+all four measures do not reopen a disposition.
 
 A text finding is a group of positions under one fund, constraint and rule pair. Its `seen` changes when a position joins
 or leaves the group, so a disposition on it reopens when a new quarter adds a position. That is deliberate: a decision
@@ -59,7 +67,8 @@ named `*_finding` is not listed (`tests/ledger_finding_models_listed.sql`; also 
 **Identity across re-filings** (owner answer 2): a re-filed quarter gives the same finding when fund, period and block
 match, because no block id holds the accession. A label reworded in a re-filing gives a block a new id (T6 ruling 19):
 the old id's decisions become orphans with reason `id_changed` and the new id is listed beside them. They are not
-carried to the new id; a person records the decision again.
+carried to the new id; a person records the decision again. Equal numbers alone do not prove identity: the old
+finding stays `not_produced`, not closed, even when candidates are listed.
 
 Printed-total-row findings (`int_page_total_row_finding`) use the same schedule identity as block findings since the
 final fix wave (2026-12-01): `entity:<members>`, `fund`, or the ordinal `schedule:<seq>` only as a fallback. All 205 ids
@@ -154,8 +163,8 @@ finding id. A decision never applies to another finding id, even one with equal 
 | `reopened` | the deciding decision is a disposition or a fix and its `seen` differs: the numbers changed | no |
 | `check_repair_requested` | the deciding decision is a check repair request and the finding is still produced | no |
 | `fix_recorded` | the deciding decision is a fix and the finding is still produced with the numbers the fix saw | no |
-| `resolved` | no longer produced and a cause is known; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request: the repaired check no longer produces it; since 2026-12-01), `fixed` (a fix was recorded) or `id_changed` (a finding of the same check and fund shows the same numbers under a new id) | yes |
-| `not_produced` | no longer produced and no cause is known (no check repair request deciding, no fix recorded, no equal-numbers finding; also a decision on an id no build produced); listed in `ledger_orphan_decision` with `not_produced`. Nobody recorded why it went, so it is not counted as closed | no |
+| `resolved` | no longer produced; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request) or `fixed` (a fix was recorded) | yes |
+| `not_produced` | no longer produced without a recorded repair or fix; orphan reason `not_produced` or `id_changed`. Equal-numbers candidates may be another block or quarter, so they do not establish resolution | no |
 
 **Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
 and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the

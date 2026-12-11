@@ -15,3 +15,5 @@ warehouse/seeds/base_rate_series.csv -text
 # (scripts/totals/layout_rules_to_wrappers.py, run by pytests/test_block_layout_rules.py) compares the exact bytes with
 # the canonical LF form, so a CRLF checkout would fail the check.
 warehouse/scripts/totals/layout_rules.json -text
+# Text slice C: the vocabulary generator compares the CSV with its canonical LF form.
+warehouse/scripts/text/class_vocabulary.csv text eol=lf

@@ -21,9 +21,11 @@ CALL = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(")
 # ruling 17: renamed from int_text_class_position so that no int_text_ model sits on the corrected side) are on the corrected side too.
 # Text slice C task C10: the class correction models (int_correction_class, int_class_corrected), the position model before any class correction
 # (int_class_position_read) and the basis class corrections are tested against (int_class_read_basis) are on the corrected side too.
+# Text slice I task I6: the industry correction models (int_correction_industry, int_industry_corrected) are on the corrected side too.
 FORBIDDEN = re.compile(r"^(stg_holdings|cmp_.*|int_correction_application|int_correction_name|int_name_corrected|int_name_corrected_page_cell"
                        r"|int_class_corrected_page|int_class_position|int_class_value_candidate|int_field_classed"
-                       r"|int_correction_class|int_class_corrected|int_class_position_read|int_class_read_basis)$")
+                       r"|int_correction_class|int_class_corrected|int_class_position_read|int_class_read_basis"
+                       r"|int_correction_industry|int_industry_corrected)$")
 # Text slice L fix round 1 (ruling 10) and L3 fix round 1: the label models (int_label and the label split models) are covered
 # too, though their names do not start int_text_.
 EXTRA_COVERED = {"int_label", "int_label_read", "int_label_part", "int_label_outcome", "int_page_name_rule",
@@ -556,3 +558,207 @@ def test_the_cmp_block_check_bites():
     toy = {"cmp_block": {"cmp_row_set"}, "x": {"cmp_block"}, "fact_fund_period": {"x"}, "cmp_other": {"cmp_block"},
            "int_block_check": {"int_block"}}
     assert _readers_outside_cmp(toy, "cmp_block") == ["fact_fund_period", "x"]
+
+
+# Text slice I task I5b: production's company sector cache (data/output/company_gics_cache.csv, source pipeline.company_gics_cache) is
+# read by stg_company_gics alone, and only the company path (int_industry_company_gics, int_industry_gics_differ) reads that. The industry
+# read and the text path (int_industry_read, int_industry_gics) and every covered text model stay free of it. And nothing in the warehouse
+# writes to production: no SQL write statement in any model, macro or data test, no external materialization, no database file under data/,
+# and the only Python under warehouse/ that names the cache file is the CI fixture runner, which copies the fixture's own small cache into
+# its work folder (refused inside data/).
+COMPANY_CACHE_SOURCE = re.compile(r"""source\(\s*['"]pipeline['"]\s*,\s*['"]company_gics_cache['"]\s*\)""")
+COMPANY_SIDE = {"stg_company_gics", "int_industry_company_gics"}
+FREE_OF_COMPANY_PATH = {"int_industry_read", "int_industry_read_ungraded", "int_industry_gics", "int_industry_gics_rule"}
+# DuckDB statements that write a file or another database, and dbt configs that write outside the warehouse's own database file.
+WRITE_STATEMENT = re.compile(r"\bcopy\b[^;]*\bto\b|\bexport\s+database\b|\battach\b|\bdetach\b|materialized\s*[=:]\s*['\"]?external"
+                             r"|\blocation\s*=", re.I)
+SQL_COMMENT = re.compile(r"--[^\n]*|\{#.*?#\}|/\*.*?\*/", re.S)
+
+
+def _company_cache_readers():
+    macros = _macros()
+    return sorted(p.stem for p in (WAREHOUSE / "models").rglob("*.sql")
+                  if any(COMPANY_CACHE_SOURCE.search(t) for t in _macro_texts(p.read_text(encoding="utf-8"), macros)))
+
+
+def _write_hits(text):
+    return [m.group(0) for m in WRITE_STATEMENT.finditer(SQL_COMMENT.sub("", text))]
+
+
+def test_the_company_cache_is_read_by_its_staging_view_alone():
+    assert _company_cache_readers() == ["stg_company_gics"]
+    assert "company_gics_cache" in (WAREHOUSE / "models" / "staging" / "_sources.yml").read_text(encoding="utf-8")
+
+
+def test_the_text_path_does_not_read_the_company_path():
+    graph = _graph()
+    assert FREE_OF_COMPANY_PATH <= set(graph) and COMPANY_SIDE <= set(graph)
+    assert "stg_company_gics" in _ancestors(graph, "int_industry_company_gics")
+    assert {"int_industry_gics", "int_industry_company_gics"} <= graph["int_industry_gics_differ"]
+    bad = {}
+    for name in sorted(graph):
+        if name in FREE_OF_COMPANY_PATH or _covered(name):
+            hits = sorted(_ancestors(graph, name) & COMPANY_SIDE)
+            if hits:
+                bad[name] = hits
+    assert bad == {}, "text path models reading the company cache: %r" % bad
+    assert not any(n.startswith("int_text_") for n in COMPANY_SIDE | {"int_industry_gics_differ"})
+
+
+def test_the_company_path_check_bites():
+    # false-positive guards: a read that gained the company model above it is caught; the company model reading the read is not a hit
+    toy = {"int_industry_gics": {"x"}, "x": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics",
+           "int_industry_read"}}
+    assert _ancestors(toy, "int_industry_gics") & COMPANY_SIDE == {"int_industry_company_gics", "stg_company_gics"}
+    assert _ancestors(toy, "int_industry_read") & COMPANY_SIDE == set()
+    assert COMPANY_CACHE_SOURCE.search("from {{ source('pipeline', 'company_gics_cache') }}")
+    assert not COMPANY_CACHE_SOURCE.search("from {{ source('pipeline', 'private_markets_holdings') }}")
+
+
+def test_no_sql_writes_outside_the_warehouse_database():
+    bad = {}
+    for folder in ("models", "macros", "tests", "analyses", "snapshots"):
+        for path in (WAREHOUSE / folder).rglob("*.sql") if (WAREHOUSE / folder).exists() else ():
+            hits = _write_hits(path.read_text(encoding="utf-8"))
+            if hits:
+                bad[str(path.relative_to(WAREHOUSE))] = hits
+    for name in ("dbt_project.yml", "profiles.yml"):
+        hits = _write_hits((WAREHOUSE / name).read_text(encoding="utf-8").replace("#", "--"))
+        if hits:
+            bad[name] = hits
+    assert bad == {}, "write statements or external materializations: %r" % bad
+    profiles = (WAREHOUSE / "profiles.yml").read_text(encoding="utf-8")
+    assert "data/" not in profiles.replace("\\", "/")
+
+
+def test_the_write_detector_bites():
+    assert _write_hits("copy (select 1) to '../data/output/company_gics_cache.csv' (header)")
+    assert _write_hits("{{ config(materialized='external', location='../data/output/x.parquet') }}")
+    assert _write_hits("attach '../data/output/x.duckdb' as p")
+    # false positives: words in comments, a column named copy_count, a select of a 'to' column
+    assert _write_hits("-- copy of the wrapper to the readings\nselect 1") == []
+    assert _write_hits("select copy_count, valid_to from x") == []
+    assert _write_hits("{# a wrapper copy, written to wrappers/ #} select 1") == []
+
+
+def test_only_the_fixture_runner_names_the_company_cache_in_python():
+    skip = {".venv", "target", "pytests", "__pycache__", "data"}
+    found = sorted(str(p.relative_to(WAREHOUSE)).replace("\\", "/") for p in WAREHOUSE.rglob("*.py")
+                   if not (set(p.relative_to(WAREHOUSE).parts) & skip)
+                   and "company_gics_cache" in p.read_text(encoding="utf-8", errors="replace"))
+    assert found == ["ci/run_fixture_build.py"]
+    runner = (WAREHOUSE / "ci" / "run_fixture_build.py").read_text(encoding="utf-8")
+    assert 'REPO / "data"' in runner and "output / \"company_gics_cache.csv\"" in runner
+
+
+# Final fix wave of text slice I (F2, 2026-12-08): a structural guard on the printed-industry path. The rename to int_industry_* took these
+# models out of test_no_text_model_reads_production (their names do not start int_text_); the owner's decision of 2026-12-07 (nothing in
+# the industry read is filled from production) needs a guard on the graph, not only on the data.
+#
+# Accepted routes to production's holdings (stg_holdings), found by the whole-branch review:
+#   int_row_corrected    the population: which positions are published after corrections, their fund and date
+#                        (int_industry_heading_match, int_industry_corrected_page)
+#   int_field_corrected  the corrected fair values the industry block tie sums (int_industry_block through int_block_check). The
+#                        brief names the corrected fair values as an accepted route; the model that carries them is this one, not
+#                        int_row_corrected (found when the guard was first run: six of the ten models reach stg_holdings only by it)
+#   int_name_corrected   the corrected issuer names, the key of industry_filled's issuer fill (int_industry_read_ungraded)
+# All three reach stg_holdings only because the correction stores are keyed on production rows (int_correction_target). No production
+# industry, sector or GICS value travels on them.
+#
+# No cycle or hidden path through the industry corrections: int_name_corrected reads int_correction_application, which reads
+# int_correction_industry; but int_correction_industry compares a correction with the PRINTED industry (macro industry_printed_read, which
+# reads no name correction and no fill), and int_name_corrected takes only outcomes of step 'text' from the application, so a held (or any)
+# industry correction cannot change the issuer key industry_filled is matched on. Asserted below
+# (test_industry_corrections_cannot_change_the_fill_issuer_key).
+PRINTED_INDUSTRY_PATH = ("int_industry_read_ungraded", "int_industry_read", "int_industry_block", "int_industry_gics",
+                         "int_industry_gics_rule", "int_industry_freshness", "int_industry_heading_match",
+                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding")
+ACCEPTED_PRODUCTION_ROUTES = ("int_row_corrected", "int_field_corrected", "int_name_corrected")
+COMPANY_LISTING = ("stg_company_gics", "int_industry_company_gics", "int_industry_gics_differ")
+
+
+def _printed_industry_problems(graph, models=PRINTED_INDUSTRY_PATH):
+    """(model, ancestor) pairs: stg_holdings reachable with the accepted routes cut out of the graph; any cmp_ model, the company sector
+    cache or the company path among all ancestors."""
+    pruned = {k: (set() if k in ACCEPTED_PRODUCTION_ROUTES else v) for k, v in graph.items()}
+    problems = []
+    for model in models:
+        if "stg_holdings" in _ancestors(pruned, model):
+            problems.append((model, "stg_holdings"))
+        for a in sorted(_ancestors(graph, model)):
+            if a.startswith("cmp_") or a in COMPANY_LISTING:
+                problems.append((model, a))
+    return problems
+
+
+def _is_finding_model(name):
+    return "_held" in name or "_finding" in name or name.startswith("ledger_")
+
+
+def _company_path_in_findings(graph):
+    """(model, ancestor) pairs: a held, finding or ledger model with the company path above it (the company path is a listing)."""
+    return [(name, a) for name in sorted(graph) if _is_finding_model(name)
+            for a in sorted(_ancestors(graph, name) & {"int_industry_company_gics", "int_industry_gics_differ"})]
+
+
+def test_printed_industry_path_reads_production_only_through_the_corrections():
+    graph = _graph()
+    assert set(PRINTED_INDUSTRY_PATH) <= set(graph)
+    assert _printed_industry_problems(graph) == []
+    # the detector sees the accepted routes: with them in place, stg_holdings IS an ancestor of the read
+    assert "stg_holdings" in _ancestors(graph, "int_industry_read")
+    assert set(ACCEPTED_PRODUCTION_ROUTES) <= _ancestors(graph, "int_industry_read")
+
+
+def test_no_finding_model_reads_the_company_path():
+    graph = _graph()
+    assert {"int_industry_held", "int_industry_finding", "ledger_finding"} <= set(graph)
+    assert _company_path_in_findings(graph) == []
+
+
+def test_industry_corrections_cannot_change_the_fill_issuer_key():
+    graph = _graph()
+    # the correction is decided against the printed read, which has no name correction and no fill above it
+    assert "industry_printed_read(" in _code_lines("int_correction_industry")
+    for model in ("int_name_corrected", "int_industry_read_ungraded", "int_industry_read", "int_industry_corrected"):
+        assert model not in _ancestors(graph, "int_correction_industry"), model
+    assert "int_correction_industry" not in _ancestors(graph, "int_correction_industry")
+    # the name correction takes text outcomes only from the application
+    assert "a.outcome = 'applied' and a.step = 'text'" in _code_lines("int_name_corrected")
+
+
+def test_the_printed_industry_check_bites():
+    # planted toy graph, same selection and walking code. Caught: stg_holdings through a model in between, a cmp_ model, the company
+    # path, the company cache. FALSE POSITIVES: the accepted routes through int_row_corrected, int_field_corrected and int_name_corrected
+    # (each reaching stg_holdings) pass.
+    toy = {
+        "int_industry_read_ungraded": {"int_name_corrected"}, "int_name_corrected": {"int_row_corrected"},
+        "int_row_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"},
+        "int_industry_read": {"int_industry_read_ungraded", "int_industry_block"}, "int_industry_block": {"int_block_check"},
+        "int_block_check": {"int_row_corrected", "int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+        "int_industry_heading_match": {"x"}, "x": {"stg_holdings"},
+        "int_industry_gics": {"cmp_industry"},
+        "int_industry_freshness": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics"},
+        "int_industry_held": {"stg_company_gics"},
+    }
+    models = ("int_industry_read", "int_industry_read_ungraded", "int_industry_block", "int_industry_heading_match",
+              "int_industry_gics", "int_industry_freshness", "int_industry_held")
+    found = _printed_industry_problems(toy, models)
+    assert ("int_industry_heading_match", "stg_holdings") in found
+    assert ("int_industry_gics", "cmp_industry") in found
+    assert ("int_industry_freshness", "int_industry_company_gics") in found
+    assert ("int_industry_freshness", "stg_company_gics") in found
+    assert ("int_industry_held", "stg_company_gics") in found
+    assert not any(m in ("int_industry_read", "int_industry_read_ungraded", "int_industry_block") for m, _ in found)
+    # a cmp_ model behind an accepted route is still caught (the route is accepted for stg_holdings only)
+    toy2 = {"int_industry_read": {"int_row_corrected"}, "int_row_corrected": {"cmp_row_set"}}
+    assert _printed_industry_problems(toy2, ("int_industry_read",)) == [("int_industry_read", "cmp_row_set")]
+
+
+def test_the_finding_company_path_check_bites():
+    # caught: a finding model reading the company model through a model in between, a ledger model reading the differ listing.
+    # FALSE POSITIVES: a non-finding model (the mart) reading the company model, a finding model reading the text sector path.
+    toy = {"int_industry_finding": {"y"}, "y": {"int_industry_company_gics"}, "ledger_state": {"int_industry_gics_differ"},
+           "fact_observation": {"int_industry_company_gics"}, "int_text_name_held": {"int_industry_gics"}}
+    assert _company_path_in_findings(toy) == [("int_industry_finding", "int_industry_company_gics"),
+                                              ("ledger_state", "int_industry_gics_differ")]

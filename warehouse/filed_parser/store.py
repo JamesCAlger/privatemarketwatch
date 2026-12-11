@@ -61,9 +61,16 @@ TABLES = {
     "footnote": [
         ("accession", "VARCHAR"), ("footnote_id", "VARCHAR"), ("text", "VARCHAR"),
         ("text_length", "INTEGER"), ("text_sha256", "VARCHAR"),
+        ("footnote_index", "INTEGER"), ("prev_table_index", "INTEGER"), ("prefix_text", "VARCHAR"),
+        ("prefix_length", "INTEGER"), ("in_table", "BOOLEAN"),
     ],
     "fact_footnote": [
         ("accession", "VARCHAR"), ("fact_id", "VARCHAR"), ("footnote_id", "VARCHAR"),
+    ],
+    "text_block": [
+        ("accession", "VARCHAR"), ("block_index", "INTEGER"), ("prev_table_index", "INTEGER"),
+        ("text", "VARCHAR"), ("text_length", "INTEGER"), ("text_sha256", "VARCHAR"),
+        ("footnote_ids", "VARCHAR[]"), ("has_inner_blocks", "BOOLEAN"),
     ],
 }
 
@@ -77,6 +84,7 @@ PRIMARY_KEYS = {
     "fact_placement": ["accession", "fact_id"],
     "footnote": ["accession", "footnote_id"],
     "fact_footnote": ["accession", "fact_id", "footnote_id"],
+    "text_block": ["accession", "block_index"],
 }
 
 
@@ -143,7 +151,7 @@ def content_hash(rows):
 
 
 def build_rows(cik, accession, tables, inputs):
-    """All nine tables as lists of tuples in primary-key order, plus primary-key duplicate counts."""
+    """All tables as lists of tuples in primary-key order, plus primary-key duplicate counts."""
     dei = (tables.get("filing_dei") or [(None,) * 6 + (False,)])[0]
     filing = (
         accession, cik, dei[0], dei[1], dei[2], dei[3], dei[4], dei[5],

@@ -52,7 +52,9 @@ unit_tests:
       close_unmatched. Schedule 2: t100, an issuer subtotal whose member names no heading, alone of its kind: no level,
       close_unmatched. Schedule 3 (version 4): the industry kind's level is 1 (t220 and t230 name the level-1 heading
       "Transportation"), but t210, an issuer subtotal tagged on the industry axis whose member names the open level-0
-      heading "NARS", closes level 0 only (member_match), not the industry section.
+      heading "NARS", closes level 0 only (member_match), not the industry section. Schedule 4: a same-level
+      continuation at 305 keeps Energy open for t310, but a new same-level Media heading at 315 prevents the old
+      Energy heading from matching the label of t320 or the member of t330.
     model: int_page_heading_close
     given:
       - input: ref('int_page_heading_total')
@@ -72,7 +74,10 @@ unit_tests:
             (2, 100, null, 'none', '', 'issuer', false, 'nobody'),
             (3, 210, null, 'none', '', 'industry', false, 'nars'),
             (3, 220, null, 'none', '', 'industry', false, 'transportation'),
-            (3, 230, null, 'none', '', 'industry', false, 'transportation')
+            (3, 230, null, 'none', '', 'industry', false, 'transportation'),
+            (4, 310, 'Total Energy', 'total', 'energy', 'industry', false, null),
+            (4, 320, 'Total Energy', 'total', 'energy', 'industry', false, null),
+            (4, 330, null, 'none', '', 'industry', false, 'energy')
           ) t(seq, ri, lbl, lk, key, ik, ca, mk)
       - input: ref('int_page_heading')
         format: sql
@@ -82,7 +87,8 @@ unit_tests:
           from (values
             (1, 10, 1, 'firstliendebt', false), (1, 12, 0, 'aerospace', false), (1, 25, 0, 'acme', false),
             (1, 35, 0, 'beta', false), (1, 55, 0, 'gamma', false), (1, 80, 1, 'secondliendebt', false),
-            (2, 95, 0, 'other', false), (3, 200, 1, 'transportation', false), (3, 205, 0, 'nars', false)
+            (2, 95, 0, 'other', false), (3, 200, 1, 'transportation', false), (3, 205, 0, 'nars', false),
+            (4, 300, 0, 'energy', false), (4, 305, 0, 'energy(cont.)', true), (4, 315, 0, 'media', false)
           ) t(seq, ri, lvl, nt, cont)
     expect:
       rows:
@@ -97,6 +103,9 @@ unit_tests:
         - {row_index: 210, close_by: member_match, matched_row_index: 205, close_level: 0, kind_level_from: null}
         - {row_index: 220, close_by: member_match, matched_row_index: 200, close_level: 1, kind_level_from: null}
         - {row_index: 230, close_by: member_match, matched_row_index: 200, close_level: 1, kind_level_from: null}
+        - {row_index: 310, close_by: label_match, matched_row_index: 300, close_level: 0, kind_level_from: null}
+        - {row_index: 320, close_by: close_unmatched, matched_row_index: null, close_level: null, kind_level_from: null}
+        - {row_index: 330, close_by: close_unmatched, matched_row_index: null, close_level: null, kind_level_from: null}
 
   - name: int_position_heading_closed_by_totals
     description: >
