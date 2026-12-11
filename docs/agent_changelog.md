@@ -16106,6 +16106,208 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Records: correction of the previous entry: 6 seeded bundles hid the seeded row; the 2 with a large change were read right; the 4 misses are the compacted bundles of the two small changes (`q_tf_7_seeded_compact.sql`). Owner decisions 2026-12-01: macro fix confirmed; text findings keep reopening when their group gains a position; proposals recorded only after the ledger has a finding history.
 - Results: `warehouse/pytests` 568 passed (from 566). No dbt build (no model change).
 
+## 2026-12-01 - warehouse/: read-layer defects (1a to 1e)
+
+- Where: branch `warehouse-read-defects` off `dev` at `3d3078dd`, local commit, not pushed. Account: `warehouse/docs/baseline_totals_2026-11-30.md` section "Read-layer defects"; HANDOFF "State after the read-layer defects".
+- What changed: new model `int_page_trailing_table` (a table of aggregate rows directly after the last position table is a schedule table; `int_page_table.table_kind`); new fund-rule action `aggregate_without_term_fact` (`int_role_fund_aggregate`, role_rule 11 in `int_source_row`, recognised_by fund_rule in `int_aggregate`); new scope action `set_scope_by_label`, and `sel_accession` honoured by every scope rule (`int_role_scope`). Seed `reading_action` +2 rows. Wrapper copies: Apollo one dated `aggregate_without_term_fact` entry (2023-03-31 to 2025-03-31), BCRED one `set_scope_by_label` entry (0001803498-25-000081 c-6276 to Verdelite JV LP), both owner-approved 2026-12-01.
+- Counts: Ares +3 blocks, all tie (2023-09-30 fund total ties at 21,928.5M). Apollo 155 contexts unresolved -> aggregate; 155 blocks (ties 60, not tied 11, no membership 84); fund total checked on all 9 dates of the window. BCRED: c-6276 unpublished, 40 total-row findings gone. Blocks 12,569 -> 12,727 (ties 10,935, not tied 80, line item 50, no membership 1,662). int_source_row unresolved 470 -> 315. Ceilings changed with reasons in `dbt_project.yml`.
+- Found, not fixed: Blue Owl's 462 uncovered rows are its unfunded commitments table on 2024-12-31 and 2025-03-31, published as positions on those two dates only and split from the schedule by the swaps table (owner question, HANDOFF).
+- Results: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; `warehouse/pytests` 568 passed; CI fixture `PASS=1408 WARN=6 ERROR=0 TOTAL=1414`, step 7 `PASS=142`, step 8 `PASS=112`, ids identical.
+- Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed), any SEC download.
+- Limits: a tie is consistency, not correctness. The Apollo rule rests on Apollo's wording in a closed window, measured on every filing in it. No page was read by a person in this round.
+
+## 2026-12-02 - PR #27 read-layer review corrections
+
+- Branch `pr27-review-fixes` based on PR #27 head `4240820a`; follow-up targets `warehouse-read-defects`, not dev, because #27 is still open. Changed `int_page_schedule.sql`, `int_source_row.sql`, their unit fixtures, and the exact-label scope selector gate/test. No wrapper or data changes.
+- Trailing totals tables continue the preceding schedule but cannot fill the position-table gap used to identify the next schedule. Exact model reproduction: old tables 1/3/4 belong to schedules 1/2/2; admitting totals table 2 previously merged all into schedule 1. The fix keeps table 2 in schedule 1 and tables 3/4 in schedule 2. Regression controls cover consecutive pages, matching headers, missing legacy table_kind and genuine signature/title changes. Ten focused SQL fixture rows pass. Measured Ares 2023-09-30 table 58 follows the final position table 57, so its intended admission is unchanged.
+- Rule 11 preserves custom fair-value concept provenance. Exact SQL reproduced loss of the concept rule ID on aggregate admission; standard concept controls remain null. The 155 measured Apollo rule-11 admissions all use standard concepts, so current values/provenance are unchanged.
+- `set_scope_by_label` now rejects ignored axis/member/feature selectors and absent or blank label/scope; accession/date selectors remain supported. Exact selector gate had accepted a rule whose written axis filter the matcher ignored. Seven invalid cases now fail; valid exact-label/date/accession controls pass. The committed BCRED rule is unchanged and its measured label matches c-6276 only.
+- Validation: all 569 warehouse Python tests passed with temporary LF normalization of the canonical vocabulary CSV, then original bytes restored (Windows line-ending fix is separately PR #30). Full isolated fixture passed: 1,408 pass / 6 existing warnings / 0 errors; all-unit stage 142 passed; repeat stage 112 passed with stable finding IDs. Targeted actual dbt tests also passed. Review used Sol subagents.
+- No production rebuild/export, decisions, SEC downloads or paid reader calls. No full cached warehouse, production pipeline or frontend build run locally. Semantic diff attempted but unavailable in the isolated checkout without production artifacts/baseline/output directory; no production semantic-diff pass claimed. Existing broader Blue Owl unfunded-commitment scope question remains outside this fix.
+
+## 2026-12-07 - Warehouse: Blue Owl commitments schedule, 2024-12-31 and 2025-03-31
+
+- Branch `warehouse-blue-owl-commitments` (off the PR #27 head `6c898e06`, owner-confirmed). Changed `warehouse/scripts/totals/layout_rules.json`, `warehouse/wrappers/0001812554.json`, `warehouse/scripts/totals/holdout_2026-11-30.csv`, `warehouse/dbt_project.yml`, `warehouse/docs/HANDOFF.md`. No model, macro or amount changed.
+- Cause: on these two dates the commitments schedule prints "delayed draw" and "revolving" debt commitment headings; the existing `other_schedule` rules name the later "debt commitments" headings, so the rows joined no block. Three dated Blue Owl layout rules added (30 rules, Blue Owl 13).
+- Holdout: filings 0001812554-25-000009 and 0001812554-25-000030 move from `holdout` to `fitted` (129 blocks). The 99.2 pct holdout tie rate was not re-measured.
+- Measured: 2025-03-31 commitments line gains 240 members and ties; its debt, affiliation and fund totals (each off by 12,008 thousand) tie. 2024-12-31 fund total: off by 9,837 -> 89 (one commitment row, page row 1729, is not a placed position; open). Only these 5 existing blocks changed. Blue Owl `block_no_membership_max` 7 -> 6, `block_not_tied_max` 7 -> 4.
+- Results: full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`; `warehouse/pytests` 569 passed. Not run: CI fixture, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download.
+- Limits: a tie is consistency, not correctness. A member worth 0 cannot be checked. Three "(note 7)" commitments lines on 2025-06-30 and 2025-09-30 still have no membership. No page was read by a person.
+- Added the same day (owner request): the three "(note 7)" commitments lines of 2025-06-30 and 2025-09-30 now have members and tie (-10,298; -12,141; -7 thousand). Two more dated rules and one widened (32 rules, Blue Owl 15); filings 0001812554-25-000052 and 0001812554-25-000081 also move from `holdout` to `fitted`. Eight existing blocks changed in all, none outside Blue Owl. Blue Owl ceilings now `block_no_membership_max` 3, `block_not_tied_max` 4, `block_layout_findings_max` 1. Second full build `PASS=1888 WARN=146 ERROR=0 TOTAL=2034`. This supersedes "still have no membership" in the Limits line above.
+
+## 2026-12-01 - warehouse/: row-coverage finding
+
+- Where: branch `warehouse-row-coverage` off `dev` (before PR 27), local commit, not pushed.
+- Code: new `int_row_coverage` (each published position: below_total, total_only or no_block by its determined blocks) and `int_row_coverage_finding` (one `rows_not_in_block` finding per fund and date, id md5 of fund and date; listed in the ledger). `fact_fund_period` gains `coverage_share_in_tied_block`, `coverage_share_total_only`, `coverage_share_no_block`, `coverage_rows_no_block`. Ceiling `row_coverage_findings_max`; CI fixture expects three new open findings and compares their ids across two builds.
+- Counts (dev): findings Apollo 15 (904 rows), Blue Owl 2 (462 commitment rows), Ares 2 (7), BCRED 1 (1), HPS 0. PR 27 clears BCRED's, Ares 2023-09-30 and most of Apollo's.
+- Results: full build `PASS=1892 WARN=146 ERROR=0 TOTAL=2038`; CI fixture `PASS=1411 WARN=6 ERROR=0 TOTAL=1417`, ids identical across two builds (incl. 3 row coverage ids); `warehouse/pytests` 568 passed.
+- Not run: production's test suite, `diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed).
+- Limits: a row in a tied block is consistency, not correctness.
+
+## 2026-12-07 - Warehouse: row coverage rebased onto dev and re-measured
+
+- Branch `warehouse-row-coverage` replayed onto `dev` `d5462c2f` (after PRs 27, 24, 33); two doc conflicts resolved by keeping both entries. No model changed in the replay.
+- rows_not_in_block findings re-measured on a full build (`PASS=1904 WARN=146 ERROR=0 TOTAL=2050`): Ares 1 (was 2), BCRED 0 (was 1), Blue Owl 0 (was 2), Apollo 6 (was 15). `row_coverage_findings_max` lowered to match.
+- Not run: CI fixture locally, production's test suite, semantic diff (nothing under `pipeline/` or `data/output` changed).
+
+## 2026-12-07 - warehouse/: text slice I (industry) closed (tasks I0 to I9)
+
+- Where: branch `warehouse-slice-i` (based on `warehouse-row-coverage`, PR 34, open), local commits `a4364e76` to the I9 commit, not pushed. Account: `warehouse/docs/baseline_text_industry_2026-12-02.md` (sections 1 to 17; section 17 "Summary and limits"); HANDOFF section "State after text slice I"; README section "Industry"; plan section "As built".
+- What changed: rule kinds `industry_heading`, `industry_member`, `industry_gics` in the wrapper copies (loader version 17; generator `scripts/text/industry_rules_to_wrappers.py`, rule files `industry_rules.json`, `industry_gics_rules.json`); seed `gics_hierarchy`; models `int_industry_heading_rule`, `_heading_not_industry`, `_member_rule`, `_heading_match`, `_corrected_page`, `_read_ungraded`, `_block`, `_read`, `_held`, `_finding` (in the ledger), `_freshness`, `_gics_rule`, `_gics`, `stg_company_gics`, `int_industry_company_gics`, `_gics_differ`, `int_correction_industry`, `int_industry_corrected`, `int_industry_fund_period_share`, `cmp_industry`; `wh_*` columns on `fact_observation` and eight `industry_share_*` columns on `fact_fund_period`. HPS unlabelled industry subtotals get members (existing layout, two filings moved to fitted; 545 of 545 holdout blocks tie). Four owner sheets (`docs/i1_*`, `i3_*`, `i5_*`, `i6_*`).
+- Decisions: owner 2026-12-07, no fill from production. Controller rulings not confirmed by the owner: `int_industry_*` names; corrections that differ listed, none applied; based on PR 34; freshness key `page_heading_key`; HPS nearest-heading layout; GICS drafts from the label cache with case-folded matches; the fact keeps production's rows; no full build for I0 (queries and documents only, database current); I0 lists every Blue Owl commitment form, including the delayed draw and revolving forms of 2024-12-31 and 2025-03-31.
+- Counts (all quarters, published positions): printed industry Ares 21,191 of 21,201, BCRED 15,336 of 15,530, Blue Owl 8,229 of 10,527, Apollo 8,064 of 8,084, HPS 8,161 of 8,442; checked 21,022, 13,516, 8,223, 4,357, 8,158 (by member_string, the only independent name test: 17,800, 12,763, 7,474, 0, 2,790); 266 draft GICS rules; 9 industry findings; corrections 101 reproduced, 227 held, 0 applied; `cmp_industry` not_yet_explained 114 (Blue Owl 1, HPS 113).
+- I9: CI fixture gains a not-industry section, a "(continued)" repeat and a tied block that names another industry (`tests/ci_fixture_expected_industry.sql`; step 8 compares industry finding ids). Hardening: the shares-outside warn test has its own var `fact_fund_period_industry_shares_outside_max`; the shares reconcile test fails when coverage and printed shares are not both present; two descriptive notes. README totals holdout re-measured: 8,381 of 8,456 (99.11 pct; 99.2 as accepted 2026-12-01).
+- Results (I9): full build `PASS=2103 WARN=147 ERROR=0 TOTAL=2250` (slice start 1904/146/0/2050; the one new warning is the held_for_owner count at its ceiling); `warehouse/pytests` 677 passed (start 569); CI fixture `PASS=1598 WARN=6 ERROR=0 TOTAL=1604`, step 7 `PASS=159`, step 8 `PASS=126`, finding ids identical across two builds incl. 1 industry id; three generators' `--check` clean. Every ceiling var of the slice equals its measured count.
+- Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed), any SEC download or model call. Finding ids across two full builds of the five funds were not compared; the CI fixture's two-build comparison is the evidence, as slices L and C recorded it (`warehouse/ci/README.md`, step 8).
+- Limits: a checked industry is a tie to the filer's subtotal, not a correct industry; label and member_rule routes agree by construction. GICS rows are unreviewed drafts copied from production's label cache; the company sector is production's label. Agreement with production is consistency, not correctness. No page was read by a person.
+
+## 2026-12-08 - warehouse/: text slice I, final fix wave (correction to the 2026-12-07 entry)
+
+- Where: branch `warehouse-slice-i`, local commit, not pushed. The 2026-12-07 entry above is left as written; this corrects it.
+- Correction: the route order was changed on 2026-12-08 after the whole-branch review: `int_industry_block.named_by`, the deciding block of `int_industry_read` and the route of `int_industry_fund_period_share` now record `member_string` first, then label, then member_rule (label came first before and hid `member_string` where both held). The grade did not change (checked 21,022, 13,516, 8,223, 4,357, 8,158); the share checked by an independent name test rose for the funds whose blocks carry both a label and a naming member. Checked by member_string: Apollo 4,356 (was 0), HPS 4,280 (was 2,790); latest-date share Apollo 96.43 pct (was 0), HPS 91.56 pct (was 0). The earlier statement that Apollo's and HPS's latest quarters rest on the label route alone was wrong. Queries `warehouse/scripts/text/q_fin_1_route_by_fund.sql`, `q_fin_5_shares_by_route.sql`.
+- Also: new column `label_member_differ` (5 blocks, for the owner); `no_name` for a null label key; pytest guard on the printed-industry path (5 tests in `warehouse/pytests/test_text_models_no_production.py`; accepted routes to production `int_row_corrected`, `int_field_corrected`, `int_name_corrected`); `wh_position_matched` limit stated (2 rows); HPS layout rule note reworded (rule id changed, nothing pins it); owner sheet I5 tag `text_is_a_gics_name_unmapped` (10 texts). Unit tests and CI fixture expectations updated for the route order.
+- Results: full build `PASS=2103 WARN=147 ERROR=0 TOTAL=2250`; `warehouse/pytests` 682 passed; CI fixture `PASS=1598 WARN=6 ERROR=0 TOTAL=1604`, finding ids identical across two builds; three generators' `--check` clean.
+- Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/` changed).
+- Limits: `member_string` is a string test between two things the same filer wrote; a filer who mislabels both the same way passes. A checked industry is a tie to the filer's subtotal, not a correct industry.
+
+## 2026-12-08 - PR 34: coverage ledger evidence and period checks
+
+- Same checkout, branch warehouse-row-coverage, separate follow-up commit. Preserved all 115 pre-existing modified files byte-for-byte while switching from fund-sector-unknown-top5; no unrelated changes included.
+- warehouse/macros/ledger.sql now includes rows_without_value, rows_not_placed and report_date in coverage findings' seen. Missing-value and placement regressions reopen dispositions even when row count and net FV do not move. A different quarter with equal numbers no longer closes an orphan as id_changed.
+- Finding ids and stored decisions are unchanged. Legacy two-field coverage dispositions reopen for review. Updated warehouse/ledger/README.md and the coverage finding model's header; the comparison remains aggregate and does not detect offsetting changes that preserve all four measures and the period.
+- Added warehouse/pytests/test_row_coverage_ledger.py: eight in-memory cases run the actual finding, seen macro, orphan and state SQL. Before the fix: five failed, three passed. After: all eight pass; focused ledger suite 38 passed. Controls preserve dispositions across unchanged re-filings and retain valid same-period orphan matching.
+- Full warehouse Python suite: 576 passed, one pre-existing failure (test_class_text_rules.py::test_the_generator_check_passes; class_vocabulary.csv would change). Reproduced the same failure in the untouched 1de8eeee PR archive; no vocabulary or wrapper changed.
+- CI fixture completed: main build PASS=1423 WARN=6 ERROR=0 TOTAL=1429; unit/drift stage 144 passed; second build 114 passed; all finding id sets identical across builds, including three coverage ids. Logs: %TEMP%/pr34-fix-safety-20261208/.
+- Semantic backstop: stopped the broad diff_outputs.py --semantic byte scan, then called its existing semantic_diff function directly with the production Python environment (the warehouse venv lacks numpy). Comparison completed: baseline delta rows holdings 14, matches 13, position returns 12, index returns 9, fund financials 1. These five files have November 15-16 modification dates, before this task; this is not a clean-baseline claim. Only the semantic report was regenerated.
+- Not run: full production pytest suite, production/real-data warehouse rebuild, re-attestation, SEC downloads. No holdings, public JSON, rules or decision stores changed by this fix.
+
+## 2026-12-09 - Warehouse slice I: owner rulings on industry and sector
+
+- Branch `warehouse-slice-i` (local, not pushed), after a merge of `warehouse-row-coverage` 6c772b1a. Account: `warehouse/docs/HANDOFF.md`, "Slice I owner rulings, 2026-12-09".
+- New sector rule sources: `gics_name` (a text that is itself a GICS name maps to that name's sector and group; 9 rows) and `owner_accepted` (17 mappings proposed by the agent and accepted by the owner in the session; untested). The four sector rules of vehicle texts deleted. 288 `industry_gics` rules; every filled industry text of the five funds maps (unmapped 4,190 rows -> 0).
+- New not-industry kind `vehicle_or_financing` on seven texts (Ares, Blue Owl, Apollo, HPS): no industry unless the issuer fill finds the company's. Positions with no industry after the fill: Ares 0 -> 228, Blue Owl 48 -> 166, Apollo 20 -> 30, HPS 281 -> 311, BCRED 71.
+- New correction outcome `no_op|value_not_an_industry` (HPS 227, Apollo 24); `held_for_owner` 227 -> 0, industry `reproduced_by_read` 101 -> 77. All 58 member rules accepted by the owner (recorded in the hand-off only).
+- Results: full build `PASS=2104 WARN=147 ERROR=0 TOTAL=2251`; `warehouse/pytests` 698 passed; rule generators `--check` clean. Ceilings moved to measured counts with reasons in `warehouse/dbt_project.yml`; `cmp_industry` not_yet_explained 114, unchanged.
+- Not run: the CI fixture build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output/` changed).
+- Limits: no accuracy figure exists for the industry read or the sector mapping; no page was read by a person. The GICS seed is incomplete ("Paper & Forest Products" missing). Agreement with production is consistency, not correctness.
+
+## 2026-12-10: warehouse filed parser version 4 (text slice F task F0b), branch `warehouse-slice-f`
+
+- **What changed:** `warehouse/filed_parser` now writes a tenth table, `text_block` (the prose outside tables, one row per
+  paragraph, in document order), and five columns on `footnote` (`footnote_index`, `prev_table_index`, `prefix_text`,
+  `prefix_length`, `in_table`). `PARSER_VERSION` is "4". dbt: `stg_filed_text_block`, two tests, `stg_filed_manifest` reads ten
+  tables. Spec: `warehouse/docs/filed_layer.md` (decision 14).
+- **Why:** the printed number of a footnote was stored nowhere, and printed footnotes with no tag were not stored at all.
+- **Validation:** the nine earlier tables have identical content hashes on all 86 filings; 704 warehouse pytests pass; CI
+  fixture build passes; staging views and 16 tests pass on the version 4 files. No full dbt build was run.
+- **Not done:** the shared `warehouse/data/filed` is still version 3. Version 4 files are in the worktree's
+  `warehouse/data/filed_v4` (git-ignored). This branch's dbt build needs `--vars "{filed_dir: data/filed_v4}"` until the
+  shared folder is re-parsed (`parse.ps1 --reparse`, about 6 minutes), which waits for the owner.
+- Measurements: `warehouse/docs/baseline_text_footnote_f0_2026-12-10.md` sections 4 and 5.
+- **Later the same day, on the owner's go:** the shared `warehouse/data/filed` was re-parsed to version 4 (86 filings, no
+  failure, hashes equal to the verified copy; 58 filed staging tests pass). The `filed_v4` copy is removed and no `--vars`
+  is needed. Any checkout whose parser is still version 3 will report `skipped_version` on `parse.ps1` and a mismatch on
+  `--verify` until it has this change.
+
+## 2026-12-10: warehouse text slice F task F1, the position-to-footnote link (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_printed` (each printed footnote, tagged or not, its printed number and its list),
+  `int_footnote_mark` (markers on published position rows, resolved in the list after the table), `int_position_footnote`
+  (one row per position and footnote: by marker, by tag, grade). No status is read yet. No mart changed.
+- **New tests and vars:** three key tests; `footnote_mark_unresolved_max` (HPS 6) and `footnote_label_missing_max` (Ares 2,
+  Blue Owl 252, Apollo 154, HPS 1) in `warehouse/dbt_project.yml`, set to measured counts.
+- **Validation:** full dbt build PASS 2,131, WARN 147, ERROR 0; 704 warehouse pytests; CI fixture build passes. Reference
+  set of 200 rows read by two Sonnet subagents: 517 marker pairs, no difference. Route agreement 98.3 pct where a marker
+  points at a tagged footnote.
+- **Limits:** the reference set tests the marker read only; about 2,100 one-route pairs are not explained; Ares issuer-level
+  markers and untagged footnotes have no second route. Account: `warehouse/docs/baseline_text_footnote_link_f1_2026-12-10.md`.
+- **F1 closing work, same day:** new models `int_footnote_table_list` and `int_footnote_placement` (where each footnote's
+  number is printed: position rows, headings, total rows, column headers, none; tag reach). `int_position_footnote` gains
+  `difference_cause` (closed list) for links one route found. New var `footnote_route_difference_max` (per fund and cause).
+  Footnote models and their 32 tests pass on a selective build; 704 pytests; CI fixture passes. No full build after this step.
+
+## 2026-12-10: warehouse text slice F task F2, footnote rules (branch `warehouse-slice-f`)
+
+- **Readings loader version 18:** new rule kind `footnote_status` in `reading_rules` (what one wording family of a fund's
+  footnotes says: statuses, whom it is about). 311 draft rules written into the five wrapper copies under `warehouse/wrappers`
+  by `scripts/text/footnote_rules_to_wrappers.py` from `scripts/text/footnote_rules.json`; drafted by
+  `scripts/text/f2_draft_footnote_rules.py` from `warehouse/docs/f2_family_sheet.csv`. Existing rules and their ids unchanged;
+  the other generators' `--check` still pass. Production wrappers under `data/overrides` were not touched.
+- **New:** macro `footnote_family` (frozen) and its case test; seed `footnote_status`; seed `reading_action` row; models
+  `int_footnote_scope`, `int_footnote_rule`, `int_footnote_class`; `int_position_footnote.difference_cause` gains
+  `footnote_of_another_list`; var `footnote_unclassified_max`; `pytests/test_footnote_rules.py`.
+- **Paid calls:** 3,792 to claude-sonnet-5-5, about 4.5 USD, on the owner's go for F2.
+- **Validation:** full dbt build PASS 2,169, WARN 147, ERROR 0; 724 warehouse pytests; CI fixture build passes.
+- **Limits:** no rule has been read by a person; no status is applied to a position; no mart changed. Account:
+  `warehouse/docs/baseline_text_footnote_rules_f2_2026-12-10.md`.
+- **F2 owner rulings, same day:** the owner accepted the agent's grouped recommendation for all 87 sheet rows to read
+  (`warehouse/docs/f2_family_rulings.csv`). 316 `footnote_status` rules now, 87 `owner_ruled`; new seed row
+  `issuer_commitment` in `footnote_status`; `footnote_unclassified_max` is empty (nothing unclassified). Models downstream of
+  the rules rebuilt with 0 errors; 725 pytests; CI fixture passes.
+
+## 2026-12-10: warehouse text slice F tasks F3 to F7, slice F finished (branch `warehouse-slice-f`)
+
+- **New models:** `int_footnote_position` (published positions read by the footnote models, including the 60 a correction
+  makes published), `int_position_status` (every status a position gets from its footnotes), `int_position_nonaccrual`
+  (nonaccrual, accruing as an inference, unknown), `int_fund_stated_share` and `int_position_status_check` (the statuses
+  against the share the fund states in prose), `cmp_nonaccrual` (against production).
+- **Mart:** `fact_observation` gains `wh_nonaccrual_status`, `wh_nonaccrual_grade`, `wh_nonaccrual_accruing_basis`,
+  `wh_non_qualifying`, `wh_non_qualifying_grade`, beside production's `nonaccrual_status`, never in its place.
+- **Seeds and vars:** seed `stated_share_pattern`; `footnote_status` marks nonaccrual and non_qualifying published; vars
+  `status_check_not_tied_max` (Apollo 2) and `cmp_nonaccrual_max` (24 positions in all), Apollo's two route-difference
+  ceilings re-measured (310, 4,912).
+- **CI fixture:** fund 1's second schedule prints footnote markers and a footnote list; two fixture rules;
+  `tests/ci_fixture_expected_footnotes.sql`.
+- **Results:** 894 non-accrual position rows; the fund's own stated non-accrual share ties in 69 of 73 comparisons (Ares,
+  Apollo, HPS; the other four within 0.1 points); all 812 of production's non-accrual positions are reproduced, plus 24 the
+  filer marked and did not tag.
+- **Validation:** full dbt build PASS 2,209, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- **Limits and open items:** `warehouse/docs/slice_f_owner_review.md` (15 judgment calls, 16 items needing a person). No
+  status was compared with a page read by a person. Account: `warehouse/docs/baseline_text_footnote_status_f3_f7_2026-12-10.md`.
+
+## 2026-12-11: warehouse text slice F, owner rulings after the review reading (branch `warehouse-slice-f`, PR 36)
+
+- **Ruling 1:** a status is given only where the position's row prints the footnote's number; the filer's tag alone gives
+  none. `int_position_status` requires the marker; new model `int_position_status_tag_only` lists what is left out (8
+  non-accrual, 63 non-qualifying, 32 restricted, 137 unfunded position rows); `int_position_nonaccrual.tag_only_nonaccrual`;
+  `cmp_nonaccrual` cause `tag_without_marker` (8 positions production still flags). Stated-share ties unchanged (69 of 73).
+- **Ruling 2:** HPS footnote (17) of 2023-09-30 is no status: 317 `footnote_status` rules, 88 owner-ruled, nothing
+  unclassified.
+- **Read fix (2026-12-10, late):** a footnote's number is also read from the start of its text block; a footnote tagged twice
+  with one wording resolves. Unresolved markers 6 to 1.
+- **Validation:** full dbt build PASS 2,213, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- Records: `warehouse/docs/slice_f_owner_review.md` Parts 3 and 4.
+
+## 2026-12-02 - PR #25 review corrections
+
+- Branch `pr25-review-fixes`, based on `dev` (`3d3078dd`), independent of the PR #22/#23 follow-ups. Changed the class candidate, roll-up, issuer correction and comparison models; bundle export/prompt; canonical CSV line-ending attribute; regression fixtures and hard checks.
+- C9 coupon candidates now require explicit reference-rate `not_printed` evidence. Missing reads, undecided codes and conflicts stay unresolved. Bounded read-only measurement of the existing warehouse snapshot: 4,365 candidates -> 4,357; eight removed, none added (four Apollo positions, interest_rate and interest_rate_cash). No affected candidate was applied; the signing seed is empty.
+- Incomplete roll-ups expose no target values or rule IDs; retain incomplete diagnostics and no_rule statuses. Allowed undecided mappings retain their available fields. Snapshot incidence: zero incomplete positions; regression cases cover the failure and valid fund-interest control.
+- Explicit issuer corrections reproduced by the original read now survive a disagreeing effective read after name correction. `int_class_position.issuer_kind_correction_outcome_key` retains the original outcome alongside effective correction provenance. Comparison conflict evidence comes from the effective corrected read. Snapshot incidence: zero current cases of either correction defect; targeted regression cases cover created/resolved conflicts, preserved corrections and unchanged controls.
+- Class-reader bundle paths now order headings outermost first; the prompt correctly describes raw level 0 as innermost. Historical saved reader results remain unchanged and were not rerun. `.gitattributes` pins the generated class vocabulary CSV to LF; canonical byte check passes on Windows.
+- Validation: warehouse Python tests 569 passed. Full isolated fixture build passed (1,396 pass, 6 existing warnings, 0 errors); all-unit stage 139 passed; repeat stage 110 passed with finding IDs stable. Initial full run caught an expected-row column mismatch in the new fixture; fixed and reran successfully. Independent Sol review completed; no outstanding findings in the change.
+- No production rebuild/export, SEC downloads or paid reader calls. `scripts/diff_outputs.py --semantic` was attempted but cannot complete in this isolated checkout: production artifacts/baseline are absent and report output directory does not exist. No claim of production semantic-diff validation. Production pipeline pytest and frontend build were not run locally for these warehouse-only changes.
+
+## 2026-12-02 - PR #26 totals review corrections
+
+- Branch `pr26-review-fixes`, based on dev `3d3078dd`, independent of other review follow-ups. Changed block opening/heading closing, seeded trial validation, fund-period reconciliation status, warehouse ledger state, and block-agent export/parse/record scripts. Added regression fixtures, hard checks and documentation. No production data or ledger decisions changed.
+- New same-level sections replace earlier headings and break continuation chains for subtotal membership. Actual read-only snapshot SQL replay: three unsupported block openings removed (Blue Owl 2023-03-31/2023-06-30 and BCRED 2023-03-31); status becomes no_membership, not a repaired data tie. Position-heading rows are identical across ALL columns. Six unused Apollo general fallbacks disappear while their active rules and close levels stay unchanged. Focused fixtures 27 rows pass; four new failure rows reproduced against old SQL.
+- Findings remain visible: three block_not_tied findings reclassified; BCRED layout c2485e23ff001662 grows 8 -> 9 blocks; new Blue Owl layout dd9233d090df9ace holds two blocks. Existing WARN-only ceilings are unchanged: no-membership BCRED 20 vs ceiling 19, Blue Owl 9 vs 7; Blue Owl layout findings 3 vs 2. No tolerance or ceiling was widened. Correction-only positions' heading-based membership was investigated but not expanded: zero eligible current snapshot pairs and prior no-headings contract retained.
+- Proposal recorder validates bundle identity, printed total/member sum/difference and cited row presence. Export refuses an occupied run folder so old replies cannot be paired with overwritten bundles. Reply parsing rejects multiple objects independent of their key order. Existing saved run dry-run: 69 lines, 45 eligible, 19 held compact, 5 disagreements, 0 refused, no ledger writes.
+- Seeded trials fail on missing expected status or missing actual/expected difference units; genuine zero still passes. Fund-total agreement is null unless the block status is ties or not_tied, with fund_total_block_unchecked note. No current snapshot cases of either defect (41 seeded cases; 59 tied, 5 non-tied and 16 absent fund-total statuses).
+- Equal-number orphan identity candidates retain reason id_changed but stay not_produced and not closed: another block or quarter can share the values. Existing fix/check-repair resolution remains unchanged. No recorded live decisions currently affected. Updated CI fixture expectation and added hard guard.
+- Validation: warehouse Python suite 571 passed, one pre-existing Windows CRLF canonical-vocabulary failure; that node passed with temporary LF bytes, then original bytes restored (permanent fix separately in PR #30). Full fixture passed: 1,397 pass / 6 existing warnings / 0 errors, all-unit stage 140 pass, repeat stage 110 pass with stable finding IDs. Independent Sol review completed.
+- Not run: full cached warehouse build, production pipeline pytest, frontend build, production rebuild/export, SEC downloads or paid readers. Semantic diff attempted but unavailable because this isolated checkout lacks production artifacts/baseline and its output directory. No production semantic-diff pass claimed.
+
+## 2026-12-02 - warehouse: PR 23 retrospective review fixes
+
+- Branch `pr23-review-fixes`, based on `dev` at `3d3078dd`. Four fixes: name corrections compare with the page reading available after row corrections; final-name checks cite the final source and rule; rate-code ambiguity counts only equally nearest definitions; reopened page headings reset children, including recursive resets across skipped levels. Original name readings remain in audit columns, with the effective baseline exposed as `int_name_corrected.value_before`. The downstream class adapter honors explicit instrument replacements and withdrawals.
+- Regression coverage includes equal-to-old-label replacements, withdrawals, page-reproduced no-ops, final-source provenance, nearest-rate selection versus true ties, legitimate continuations, total closures, and nested section resets. Independent review caught and corrected a one-hop reset defect before handoff.
+- Read-only replay against the existing five-fund scratch warehouse: no published name value/key changes; 13 corrections become reproduced (applied 1765 -> 1752; reproduced 772 -> 785), with measured global and granular outcome ceilings updated. N2 source provenance changes on 60 page-derived issuer rows (52 formerly labelled label, 8 formerly correction). The heading change flips 216 continuation flags; heading assignments/ranks, total closures, and block-open/member rows remain identical. These are scratch-build measurements, not production acceptance.
+- Validation: warehouse Python suite 567 passed and one pre-existing Windows CRLF failure in the class vocabulary generator check; that test passes with temporary LF bytes, which were restored afterward. Full CI fixture build PASS=1398 WARN=6 ERROR=0 TOTAL=1404; all-unit step PASS=141; second build PASS=110; finding IDs identical across builds. Focused SQL reproductions passed on the new behavior and failed on the reviewed defects.
+- Not run: production rebuild/export, production Python suite, or SEC downloads. `scripts/diff_outputs.py --semantic` was attempted but cannot complete in this isolated worktree, which has no production output or baseline; no production artifact drift claim is made.
+- Additional persistent class-adapter regression: 1 passed, covering unchanged printed text, a replacement equal to the old label, and an explicit null withdrawal.
+
 ## 2026-12-01 - warehouse: PR #22 correction review fixes
 
 - Branch `pr22-correction-fixes`, based on `dev` 3d3078dd; implemented by two GPT-6.2 Sol sub-agents and independently reviewed by a third Sol agent.

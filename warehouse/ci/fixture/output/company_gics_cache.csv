@@ -1,0 +1,6 @@
+company_name_norm,gics_sub_industry,confidence,source,timestamp
+pavo,Application Software,high,llm,2026-06-23T16:59:32.212058+00:00
+quill,Health Care Services,medium,llm,2026-06-23T16:59:32.212091+00:00
+rowan,Other,low,llm,2026-06-23T16:59:32.212096+00:00
+sable health,Health Care Services,high,extracted_industry,2026-06-23T16:59:32.212099+00:00
+"quill, the other",Health Care Services,high,"llm",2026-06-23T16:59:32.212102+00:00

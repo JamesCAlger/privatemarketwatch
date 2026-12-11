@@ -76,7 +76,7 @@ def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_ra
     variables = yaml.safe_load(from_warehouse("dbt_project.yml"))["vars"]
     env = Environment()
     env.globals.update(ref=lambda name: name, var=variables.__getitem__)
-    for name in ("field_lists", "rate_reading"):
+    for name in ("field_lists", "rate_reading", "page_text"):
         module = env.from_string(from_warehouse(f"macros/{name}.sql")).make_module()
         env.globals.update({key: getattr(module, key) for key in dir(module) if not key.startswith("_")})
     fixtures = yaml.safe_load(from_warehouse("models/intermediate/_intermediate.yml"))["unit_tests"]
@@ -290,7 +290,7 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     tables, inputs = cli.load([FUND], wrappers, [], None, [("agent_b2_corrections", b2),
                                                            ("agent_investigate_rules", rules)])
     manifest = store.write(tmp_path / "out", tables, inputs)
-    assert manifest["loader_version"] == "16"
+    assert manifest["loader_version"] == "19"
     assert manifest["tables"]["correction"]["rows"] == 3 + 5
     assert manifest["tables"]["correction_rule"]["rows"] == 0
     assert sorted(manifest["agent_store_sha256"]) == [

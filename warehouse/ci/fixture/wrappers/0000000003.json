@@ -49,6 +49,12 @@
       "evidence": "Fixture (text slice L task L10): the schedule prints the company in the Industry/Company column (empty on a later line of the same company, carried from the row above that has facts; a heading row gives nothing) and the instrument in Investment type. Invented; not accepted by a check."
     },
     {
+      "target": "industry_heading", "action": "industry_heading",
+      "parameter": {"level": 0, "not_industry": [], "note": "Fixture only."},
+      "valid_from": "2025-12-31",
+      "evidence": "Fixture (text slice I task I1): an industry_heading rule, so that every published position of the fund matches one rule (test industry_heading_unmatched_fund_ceiling). Invented; not accepted by a check."
+    },
+    {
       "target": "class_text",
       "action": "class_text",
       "parameter": {"source": "instrument_text", "text": "first lien secured debt - term loan", "text_printed": "First Lien Secured Debt - Term Loan", "category": "loan", "lien": "first_lien", "instrument_type": "term_loan", "under_category": [], "states_no_class": false, "unsure_other": "", "note": ""},

@@ -18,7 +18,11 @@
 --   step class                 (text slice C task C10: the seven class fields) field_row = layer_field (production's field name, or
 --                              issuer_kind for issuer_category), value_column 'value'; the value is text, so it is not tested as a
 --                              number; two corrections of one field with different text conflict. A class field is no longer deferred.
---   step companion             field_row = companion_of (the main field), value_column = layer_field ('currency' or
+--   step industry              (text slice I task I6: extracted_industry) field_row industry, value_column 'value'; the value is text,
+--                              so it is not tested as a number; two corrections of one position with different page keys (macro
+--                              page_heading_key: case, '(continued)', marks and spacing are not differences) conflict. The
+--                              industry field is no longer deferred.
+--   step companion            field_row = companion_of (the main field), value_column = layer_field ('currency' or
 --                              'fx_rate'); a companion with no column here (principal_fx_status) has none
 -- is_withdrawal: kind value or add_row with an empty value (the store withdraws the field).
 --
@@ -30,7 +34,7 @@
 --   rejected  bridge_ambiguous         a production_bridge key whose production rows name several contexts (owner
 --                                      answer 2026-11-24: the bridge must not pick one)
 --   rejected  expected_value_differs   a relabel whose expected label is not the context's identifier label
---   deferred  field_not_held           step deferred (names, classes, industry, the agent position metadata)
+--   deferred  field_not_held           step deferred (coupon and reference-rate text, maturity precision, the agent position metadata; names, classes and industry are held)
 --   deferred  no_companion_column      a companion this layer has no column for
 --   (slice 5 Task 4: rate corrections go on to the value stage; Task 3 held them as deferred rate_reading_not_rerun)
 --   failed    value_not_numeric        an amount, rate or FX rate whose value is not a number
@@ -78,7 +82,7 @@ with target as (
         , case
             when t.step = 'companion' then t.layer_field
             when t.layer_field = 'rate_kind' then 'rate_kind'
-            when t.step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class') then 'value'
+            when t.step in ('filed', 'converted', 'reading_input', 'label', 'text', 'class', 'industry') then 'value'
           end as value_column
         , t.kind in ('value', 'add_row') and coalesce(trim(t.value), '') = '' as is_withdrawal
         , try_cast(trim(t.value) as double) as value_number
@@ -108,7 +112,7 @@ with target as (
                  and d.value_date is null then 'failed|value_not_date'
             when d.value_column = 'rate_kind' and not d.is_withdrawal and lower(trim(d.value)) not in ('all_in', 'cash')
                 then 'failed|value_not_known'
-            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and d.step not in ('label', 'text', 'class') and not d.is_withdrawal
+            when d.value_column in ('value', 'fx_rate') and d.field_row <> 'maturity_date' and d.step not in ('label', 'text', 'class', 'industry') and not d.is_withdrawal
                  and d.value_number is null then 'failed|value_not_numeric'
             when d.value_column = 'currency' and not d.is_withdrawal
                  and d.value_text not in (select currency from known_currency) then 'failed|unit_not_known'
@@ -142,6 +146,8 @@ with target as (
             -- text slice C task C10: a class value is text too, white space made one space (the vocabulary check and the
             -- comparison with the roll-up are int_correction_class's)
             when step = 'class' then trim(regexp_replace(value, '\s+', ' ', 'g'))
+            -- text slice I task I6: an industry is compared by its page key, as int_correction_industry compares it with the read
+            when step = 'industry' then {{ page_heading_key('value') }}
             when field_row = 'maturity_date' then cast(value_date as varchar)
             else cast(value_number as varchar)
           end as value_key

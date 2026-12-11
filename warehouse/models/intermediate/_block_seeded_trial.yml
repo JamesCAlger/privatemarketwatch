@@ -64,6 +64,7 @@ unit_tests:
       fail): u-spill adds 1 to b1 and expects only B, so F's +1 is a row with in_expected false and as_expected false;
       u-wrong drops b1 (the first member, so the hint is equals_adjacent_row) but expects equals_row_in_block: as_expected
       false; u-badkey names block A with a wrong key: case_resolved false, as_expected false.
+      Missing expected status, expected units, or actual units each makes as_expected false.
     model: int_block_seeded_trial
     given:
       - input: ref('stg_totals_seeded_error')
@@ -79,7 +80,11 @@ unit_tests:
             ('u-move', 'move', 'tA', 'kA', 'a3', 'tB', 'kB', 1, 0),
             ('u-spill', 'change', 'tB', 'kB', 'b1', null, null, 1, 1),
             ('u-wrong', 'drop', 'tB', 'kB', 'b1', null, null, 1, 0),
-            ('u-badkey', 'drop', 'tA', 'kX', 'a1', null, null, 1, 0)
+            ('u-badkey', 'drop', 'tA', 'kX', 'a1', null, null, 1, 0),
+            ('u-no-status', 'drop', 'tA', 'kA', 'a2', null, null, 1, 0),
+            ('u-no-actual-units', 'duplicate', 'tZ', 'kZ', 'z1', null, null, 1, 0),
+            ('u-no-expected-units', 'change', 'tA', 'kA', 'a1', null, null, 2, -100),
+            ('u-valid-zero', 'change', 'tA', 'kA', 'a1', null, null, 2, -100)
           ) t(cid, k, bc, bk, mc, tc, tk, f, d)
       - input: ref('stg_totals_seeded_error_expected')
         format: sql
@@ -95,7 +100,11 @@ unit_tests:
             ('u-move', 'tB', 'not_tied', 300, ['equals_one_member', 'neighbour_offsets']),
             ('u-spill', 'tB', 'not_tied', 1, ['rounding_1_2_units']),
             ('u-wrong', 'tB', 'not_tied', -7, ['equals_row_in_block']),
-            ('u-badkey', 'tA', 'not_tied', -100, ['equals_adjacent_row'])
+            ('u-badkey', 'tA', 'not_tied', -100, ['equals_adjacent_row']),
+            ('u-no-status', 'tA', null, -200, ['equals_row_in_block']),
+            ('u-no-actual-units', 'tZ', 'ties', 0, null),
+            ('u-no-expected-units', 'tA', 'ties', null, null),
+            ('u-valid-zero', 'tA', 'ties', 0, null)
           ) t(cid, bc, st, du, h)
       - input: ref('int_block')
         format: sql
@@ -104,7 +113,8 @@ unit_tests:
                  ctx as context_id, bk as block_key, '' as label_key, lvl as level, null::varchar as printed_label,
                  'total' as label_kind, null::varchar as innermost_kind, cast(pv as decimal(38, 10)) as printed_fair_value,
                  'determined' as membership_status, 'general:label_match' as membership_source, orow as open_row_index
-          from (values (4, 'tA', 'kA', 'subtotal', 600, 0), (7, 'tB', 'kB', 'subtotal', 18, 4), (8, 'tF', 'kF', 'total', 618, 0))
+          from (values (4, 'tA', 'kA', 'subtotal', 600, 0), (7, 'tB', 'kB', 'subtotal', 18, 4),
+                       (8, 'tF', 'kF', 'total', 618, 0), (10, 'tZ', 'kZ', 'subtotal', 0, 8))
             t(ri, ctx, bk, lvl, pv, orow)
       - input: ref('int_block_member')
         format: sql
@@ -112,18 +122,18 @@ unit_tests:
           select 'S' as accession, ri as row_index, 1::hugeint as schedule_seq, 'position' as member_kind, ctx as member_context_id,
                  mr as member_row_index, 1::hugeint as member_schedule_seq, true as is_published
           from (values (4, 'a1', 1), (4, 'a2', 2), (4, 'a3', 3), (7, 'b1', 5), (7, 'b2', 6),
-                       (8, 'a1', 1), (8, 'a2', 2), (8, 'a3', 3), (8, 'b1', 5), (8, 'b2', 6)) t(ri, ctx, mr)
+                       (8, 'a1', 1), (8, 'a2', 2), (8, 'a3', 3), (8, 'b1', 5), (8, 'b2', 6), (10, 'z1', 9)) t(ri, ctx, mr)
       - input: ref('int_field_corrected')
         format: sql
         rows: |
           select 'S' as accession, ctx as context_id, 'fair_value' as field, v::double as value, 'normalised' as status
-          from (values ('a1', 100), ('a2', 200), ('a3', 300), ('b1', 7), ('b2', 11)) t(ctx, v)
+          from (values ('a1', 100), ('a2', 200), ('a3', 300), ('b1', 7), ('b2', 11), ('z1', 0)) t(ctx, v)
       - input: ref('int_block_check')
         format: sql
         rows: |
           select 'S' as accession, ri as row_index, 'ties' as status, cast(0 as decimal(38, 10)) as difference,
                  0::double as difference_units, null::varchar[] as hints
-          from (values (4), (7), (8)) t(ri)
+          from (values (4), (7), (8), (10)) t(ri)
       - input: ref('int_aggregate')
         format: sql
         rows: |
@@ -195,3 +205,7 @@ unit_tests:
         u-spill,tF,true,false,not_tied,1,[rounding_1_2_units],false
         u-wrong,tB,true,true,not_tied,-7,[equals_adjacent_row],false
         u-badkey,tA,false,true,not_tied,-100,[equals_adjacent_row],false
+        u-no-status,tA,true,true,not_tied,-200,[equals_row_in_block],false
+        u-no-actual-units,tZ,true,true,ties,,,false
+        u-no-expected-units,tA,true,true,ties,0,,false
+        u-valid-zero,tA,true,true,ties,0,,true

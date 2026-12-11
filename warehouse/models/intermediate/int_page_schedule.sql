@@ -12,9 +12,10 @@
 --     or
 --   - its title_key is not null and differs from the nearest earlier non-null title_key in the filing, or there is no
 --     earlier title (a titled joint-venture schedule after an untitled main schedule).
---   - or a printed table that is not a schedule table lies between it and the previous schedule table (table_index gap
+--   - or a printed table without positions lies between it and the previous position table (table_index gap
 --     above 1). Added in fix round 1 beyond the brief: one fund's joint-venture schedule has the main schedule's header
 --     and no title inside its tables; measured, no gap falls inside a schedule of published positions.
+-- A trailing_totals table continues the preceding schedule but does not bridge a gap between position tables.
 -- Otherwise a table continues the schedule before it. The title comparison looks at the nearest
 -- earlier title in the filing, not only within the running schedule (simpler; a schedule started by a signature change
 -- without a title keeps the earlier title as its reference).
@@ -32,6 +33,7 @@ with table_signature as (
         , t.cik
         , t.report_date
         , t.title_text
+        , t.table_kind
         , s.table_signature
         , nullif(
             regexp_replace(
@@ -52,18 +54,21 @@ with table_signature as (
             partition by k.accession order by k.table_index rows between unbounded preceding and 1 preceding)
             as previous_title_key
         , row_number() over (partition by k.accession order by k.table_index) as table_seq
-        , k.table_index - lag(k.table_index) over (partition by k.accession order by k.table_index) as table_gap
+        , last_value(case when k.table_kind is distinct from 'trailing_totals' then k.table_index end ignore nulls) over (
+            partition by k.accession order by k.table_index rows between unbounded preceding and 1 preceding)
+            as previous_position_table
     from keyed k
 )
 
 , flagged as (
     select
         w.*
-        , w.table_seq = 1
-            or w.table_gap > 1
+        , w.table_kind is distinct from 'trailing_totals' and (
+            w.table_seq = 1
+            or w.table_index - w.previous_position_table > 1
             or (w.table_signature is not null and w.previous_signature is not null
                 and w.table_signature <> w.previous_signature)
-            or (w.title_key is not null and w.title_key is distinct from w.previous_title_key)
+            or (w.title_key is not null and w.title_key is distinct from w.previous_title_key))
             as starts_schedule
     from with_previous w
 )

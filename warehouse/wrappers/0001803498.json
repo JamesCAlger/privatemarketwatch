@@ -356,6 +356,16 @@
       "evidence": "The filed total investments line leaves out the money-market and cash-management rows of the schedule. Measured 2026-11-23 on the build of 2026-11-22, all 16 quarters 2022-09-30 to 2026-06-30: in the 14 quarters with cash rows (1 to 5 rows, 13.8m to 1,183.4m) the published total without them equals the filed line within 2,000 dollars and with them misses it by the cash rows; the other two quarters (2022-12-31, 2023-03-31) have no cash rows and tie. No quarter ties with cash in. The evidence rule (owner ruling 2026-11-04, check A04) cannot confirm this because the financials file holds no filed cash-equivalents figure for the fund. Taken from the numbers; the printed schedules were not read. Owner decision D16, 2026-11-23."
     },
     {
+      "target": "scope",
+      "action": "set_scope_by_label",
+      "parameter": "Verdelite JV LP",
+      "accession": "0001803498-25-000081",
+      "label": "Fidelity Investments Money Market Treasury Portfolio - Class I, 1",
+      "valid_from": "2025-09-30",
+      "valid_to": "2025-09-30",
+      "evidence": "One row tagged without its JV suffix. 10-Q for 2025-09-30 (0001803498-25-000081), context c-6276, printed row 7460 (fair value 3,288 thousand) sits inside the Verdelite JV LP's own schedule (schedule 3, tables 253 to 263, whose totals carry the Verdelite JV member), but its identifier reads 'Fidelity Investments Money Market Treasury Portfolio - Class I, 1' where the same holding reads '..., Verdelite JV LP' (2025-03-31 c-5793, 2025-06-30 c-6086) or '... | Verdelite JV LP' (2025-12-31 c-6700 and later). The fund's own holding of the fund is c-1373 in the same filing. Without this rule the row is published as the fund's and makes the JV schedule count as the fund's: 40 total-row findings (context_not_aggregate). Owner approval 2026-12-01 (read-layer defects 1c)."
+    },
+    {
       "target": "rate",
       "action": "ratio_value_is_percent",
       "accession": "0001803498-24-000007",
@@ -3048,6 +3058,1840 @@
       "valid_from": "2025-09-30",
       "valid_to": "2025-09-30",
       "evidence": "The 2024-09-30 signature with the last column headed as a percentage of partners' capital: one table, one position, 2025-09-30 (docs/baseline_text_label_inputs_2026-11-26.md section 2 and docs/baseline_text_label_2026-11-27.md section 4). Not accepted by a check: grade untested. That the column holds the name does not show the printed name is the legal name; no page was read by a person."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+        "family_key": "02c098b8d49e7eb7ce18e074c676f7ef",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2024-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d). The Com",
+        "family_key": "0508b0a12f20861d6c27abc9b47701ae",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "092d6c96710618445374ba6eb4d50aee",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "1ab82c0dde801e769aaf292cdbbb4712",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Loan was on non-accrual status as of June 30, 2024. As of June 30, 2024, $54.2 million of the cost and $35.6 million of fair value of WHCG Purchaser III, Inc. is considered to be on non-accrual status",
+        "family_key": "2c3d168587c9fdb84e37b9d96158ca24",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company\u2019s loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+        "family_key": "2d193147a3688ca45409c61cceedc1b3",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the",
+        "family_key": "2fbee1bdb9a154a1d7731d315bcd8171",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "391f58a1fcecc286a95a196e584d9955",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (the \u201cBoard\u201d)",
+        "family_key": "392cc6962a8d47a93f1c49f3d5494fad",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidate",
+        "family_key": "3f612db51db8aa2416663a8371de0c84",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "(19)All securities are exempt from registration under the Securities Act, and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate fair value of these securities is $6,432.0",
+        "family_key": "40787d3a87774ea46ab25d405419ff42",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
+        "family_key": "4191fc5e697032d7e488628cb9c44327",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Loan was on non-accrual status as of June 30, 2026.",
+        "family_key": "479b5a6e8ee8fdd1c6cd8bee934711cf",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=nonaccrual; about=position",
+        "statuses": [
+          "nonaccrual"
+        ]
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+        "family_key": "58a4ec57f1040062e29ffd593edce7ce",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "5a5d4f53e331d3150af841767be5a59b",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) Unless otherwise indicated, issuers of debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consoli",
+        "family_key": "5e4e0aed200c686a36798a144e88e69d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of December 31, 2025, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and",
+        "family_key": "6073f880639e5ea943cf19eedc770462",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board (see Note 2 and Note 5),",
+        "family_key": "61372e552549682c3ca3781d9ab2f959",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1)Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sc",
+        "family_key": "616d246651de1d09d8c71f4fbee62b26",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "These investments represent investments in investment funds (\u201cInvestee Funds\u201d). As of June 30, 2026, details of these Investee Funds by investment strategy, the Company\u2019s unfunded commitment, and rede",
+        "family_key": "698b7b1807c8482e211b57c4d56786c2",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "6df3723af2064b27c9e215e75d43c17d",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures, and may be deemed to be \u201crestricted securities",
+        "family_key": "6f39200f833a2f164532dd918f409f9e",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2026-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Condensed Consolid",
+        "family_key": "72b93ab2c8f6f2157b1508f60a5b9ad1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the 1940 Act. The Company may not acquire any non-qualifying asset unless, at the time of acquisition, qualifying assets represent at le",
+        "family_key": "746b5ec7cc9baaaefdf3f8045f929096",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is an unfunded loan commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and",
+        "family_key": "814107038065b1a6364dfcd3766b703a",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "8cb79b969612c32b6c0863b47b30be10",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "The investment is not a qualifying asset under Section 55(a) of the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the",
+        "family_key": "8eaad4765c4eccd697c04eb35b74ef1c",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=non_qualifying; about=position",
+        "statuses": [
+          "non_qualifying"
+        ]
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "9d83db634e6d67ed0f981b852b7ee059",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "owner_ruled",
+        "example_text": "Position or portion thereof is an unfunded commitment, and no interest is being earned on the unfunded portion, although the investment may be subject to unused commitment fees. Negative cost and fair",
+        "family_key": "a2eca42501f57cacf39cbfea84e42cf3",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "statuses": [
+          "unfunded"
+        ]
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "(1) All debt investments are income producing unless otherwise indicated. All equity investments are non-income producing unless otherwise noted. Certain portfolio company investments are subject to c",
+        "family_key": "a37419b7850d8168d76f81ee3bee1430",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Unless otherwise indicated, all debt and equity investments held by the Company (which such term \u201cCompany\u201d shall include the Company\u2019s consolidated subsidiaries for purposes of this Consolidated Sched",
+        "family_key": "a9781100cb35ba14af2d6332b603edbe",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "b447b0479cd825b9519e17f5b276d009",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "There are no interest rate floors on these investments.",
+        "family_key": "b8b8e6db14e834ec62c002b6568c2f2c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "bb2ea17f309fe967c4ed6c37c64d69f1",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These investments were valued using unobservable inputs and are considered Level 3 investments. Fair value was determined in good faith by or under the direction of the Board of Trustees (see Note 2 a",
+        "family_key": "bdd4755e7df531e5007e78fc9d0a4f6c",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "be4eb5a0b46d6a187b7d787a814eddec",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "c1c7755405c7460d7701d45ba87a87e2",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Loar Holdings Inc. - Common Equit",
+        "family_key": "caa7be16b881575a5080bc73e7583311",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the 1940 Act, the Company is generally deemed to \u201ccontrol\u201d a portfolio company if the Company owns more than 25% of its outstanding voting securities and/or held the power to exercise control ov",
+        "family_key": "d27aaef731538f315d7057670120ce23",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "These loans are \u201clast-out\u201d portions of loans. The \u201clast-out\u201d portion of the Company's loan investment generally earns a higher interest rate than the \u201cfirst-out\u201d portion, and in exchange the \u201cfirst-ou",
+        "family_key": "d3c8e1d43e956645be41e481cd03d409",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "undecided",
+        "draft_source": "owner_ruled",
+        "example_text": "These debt investments are not pledged as collateral under any of the Company's credit facilities. For other debt investments that are pledged to the Company's credit facilities, a single investment m",
+        "family_key": "dcf978388da3ec95a988e10b60f28173",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "e16ec2055b6c4488498c83fa014f555a",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-12-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), including investments in joint ventures but excluding Axsome Therapeutics, Inc. - Commo",
+        "family_key": "eb5aef182a8f7987204d64c9386982af",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "Under the Investment Company Act of 1940, as amended (together with the rules and regulations promulgated thereunder, the \u201c1940 Act\u201d), the Company is deemed to \u201ccontrol\u201d a portfolio company if the Com",
+        "family_key": "ed180989598624d9039b65ebaf3364fb",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "position",
+        "draft_source": "sonnet_two_runs_agree",
+        "example_text": "The interest rate floor on these investments as of December 31, 2024 was 1.25%",
+        "family_key": "f06f813f8d01f909a295dd0b39dcb5e6",
+        "note": "",
+        "statuses": []
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json). Drafted from the footnote text alone by claude-sonnet-5-5: each status question asked twice with the options reversed and answered alike (docs/f2_family_sheet.csv; question and model test in docs/baseline_text_footnote_model_full_2026-12-10.md). Untested: no person has read it. The owner accepts or changes it on the sheet."
+    },
+    {
+      "target": "footnote_status",
+      "action": "footnote_status",
+      "parameter": {
+        "about": "general",
+        "draft_source": "owner_ruled",
+        "example_text": "(19)All securities are exempt from registration under the Securities Act of 1933, as amended (the \u201cSecurities Act\u201d), and may be deemed to be \u201crestricted securities.\u201d As of June 30, 2026, the aggregate",
+        "family_key": "fbc05b963ae86f689b8afd40bf73b559",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=restricted; about=general",
+        "statuses": [
+          "restricted"
+        ]
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice F task F2 footnote rule (warehouse/scripts/text/footnote_rules.json), ruled by the owner on docs/f2_family_sheet.csv (the rule's note gives the ruling). Not checked by anything else."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Aerospace & Defense",
+        "industry_key": "aerospace&defense",
+        "industry_printed": "Aerospace & Defense",
+        "note": "Cache: 'Aerospace & Defense' -> 'Aerospace & Defense' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Air Freight & Logistics",
+        "industry_key": "airfreight&logistics",
+        "industry_printed": "Air Freight & Logistics",
+        "note": "Cache: 'Air Freight & Logistics' -> 'Air Freight & Logistics' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "airlines",
+        "industry_printed": "Airlines",
+        "note": "Cache: 'Airlines' -> 'Passenger Airlines' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "owner_accepted",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "airlines(passengerairlines)",
+        "industry_printed": "Airlines (Passenger Airlines)",
+        "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice I sector mapping (warehouse/scripts/text/industry_gics_rules.json), draft_source owner_accepted: proposed by an agent from its own knowledge of GICS (and of ICB for HPS's list to 2025-09-30), not from production's label cache, and accepted by the owner in a live session (the rule's note gives the date). Untested: only that the sector and industry group exist in the GICS list is checked."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "autocomponents",
+        "industry_printed": "Auto Components",
+        "note": "Cache: 'Auto Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Automobiles & Components",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "automobilecomponents",
+        "industry_printed": "Automobile Components",
+        "note": "Cache: 'Automobile Components' -> 'Automobile Parts & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Food, Beverage & Tobacco",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "beverages",
+        "industry_printed": "Beverages",
+        "note": "Cache: 'Beverages' -> 'Soft Drinks & Non-alcoholic Beverages' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Biotechnology",
+        "industry_key": "biotechnology",
+        "industry_printed": "Biotechnology",
+        "note": "Cache: 'Biotechnology' -> 'Biotechnology' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2023-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "Broadline Retail",
+        "industry_key": "broadlineretail",
+        "industry_printed": "Broadline Retail",
+        "note": "Cache: 'Broadline Retail' -> 'Broadline Retail' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Building Products",
+        "industry_key": "buildingproducts",
+        "industry_printed": "Building Products",
+        "note": "Cache: 'Building Products' -> 'Building Products' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Financial Services",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "capitalmarkets",
+        "industry_printed": "Capital Markets",
+        "note": "Cache: 'Capital Markets' -> 'Diversified Capital Markets' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "chemicals",
+        "industry_printed": "Chemicals",
+        "note": "Cache: 'Chemicals' -> 'Specialty Chemicals' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "commercialservices&supplies",
+        "industry_printed": "Commercial Services & Supplies",
+        "note": "Cache: 'Commercial Services & Supplies' -> 'Office Services & Supplies' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Technology Hardware & Equipment",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "Communications Equipment",
+        "industry_key": "communicationsequipment",
+        "industry_printed": "Communications Equipment",
+        "note": "Cache: 'Communications Equipment' -> 'Communications Equipment' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Construction & Engineering",
+        "industry_key": "construction&engineering",
+        "industry_printed": "Construction & Engineering",
+        "note": "Cache: 'Construction & Engineering' -> 'Construction & Engineering' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "Construction Materials",
+        "industry_key": "constructionmaterials",
+        "industry_printed": "Construction Materials",
+        "note": "Cache: 'Construction Materials' -> 'Construction Materials' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Consumer Staples Distribution & Retail",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "consumerstaplesdistribution&retail",
+        "industry_printed": "Consumer Staples Distribution & Retail",
+        "note": "Cache: 'Consumer Staples Distribution & Retail' -> 'Food Retail' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "containers&packaging",
+        "industry_printed": "Containers & Packaging",
+        "note": "Cache: 'Containers & Packaging' -> 'Metal, Glass & Plastic Containers' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "Distributors",
+        "industry_key": "distributors",
+        "industry_printed": "Distributors",
+        "note": "Cache: 'Distributors' -> 'Distributors' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Services",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "diversifiedconsumerservices",
+        "industry_printed": "Diversified Consumer Services",
+        "note": "Cache: 'Diversified Consumer Services' -> 'Specialized Consumer Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Financial Services",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "Diversified Financial Services",
+        "industry_key": "diversifiedfinancialservices",
+        "industry_printed": "Diversified Financial Services",
+        "note": "Cache: 'Diversified Financial Services' -> 'Diversified Financial Services' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Equity Real Estate Investment Trusts (REITs)",
+        "gics_sector": "Real Estate",
+        "gics_sub_industry": "Diversified REITs",
+        "industry_key": "diversifiedreits",
+        "industry_printed": "Diversified REITs",
+        "note": "Cache: 'Diversified REITs' -> 'Diversified REITs' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2024-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy",
+        "gics_industry_group": "Telecommunication Services",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "diversifiedtelecommunicationservices",
+        "industry_printed": "Diversified Telecommunication Services",
+        "note": "Cache: 'Diversified Telecommunication Services' -> 'Integrated Telecommunication Services' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "electricalequipment",
+        "industry_printed": "Electrical Equipment",
+        "note": "Cache: 'Electrical Equipment' -> 'Electrical Components & Equipment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Utilities",
+        "gics_sector": "Utilities",
+        "gics_sub_industry": "Electric Utilities",
+        "industry_key": "electricutilities",
+        "industry_printed": "Electric Utilities",
+        "note": "Cache: 'Electric Utilities' -> 'Electric Utilities' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Technology Hardware & Equipment",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "electronicequipment,instruments&components",
+        "industry_printed": "Electronic Equipment, Instruments & Components",
+        "note": "Cache: 'Electronic Equipment, Instruments & Components' -> 'Electronic Equipment & Instruments' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Energy",
+        "gics_sector": "Energy",
+        "gics_sub_industry": "",
+        "industry_key": "energyequipment&services",
+        "industry_printed": "Energy Equipment & Services",
+        "note": "Cache: 'Energy Equipment & Services' -> 'Oil & Gas Equipment & Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "entertainment",
+        "industry_printed": "Entertainment",
+        "note": "Cache: 'Entertainment' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Financial Services",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "financialservices",
+        "industry_printed": "Financial Services",
+        "note": "Cache: 'Financial Services' -> 'Diversified Financial Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2024-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Food, Beverage & Tobacco",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "foodproducts",
+        "industry_printed": "Food Products",
+        "note": "Cache: 'Food Products' -> 'Packaged Foods & Meats' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact_casefold",
+        "gics_industry_group": "Utilities",
+        "gics_sector": "Utilities",
+        "gics_sub_industry": "Gas Utilities",
+        "industry_key": "gasutilities",
+        "industry_printed": "Gas Utilities",
+        "note": "Cache: 'gas utilities' -> 'Gas Utilities' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "groundtransportation",
+        "industry_printed": "Ground Transportation",
+        "note": "Cache: 'Ground Transportation' -> 'Cargo Ground Transportation' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareequipment&supplies",
+        "industry_printed": "Health Care Equipment & Supplies",
+        "note": "Cache: 'Health Care Equipment & Supplies' -> 'Health Care Supplies' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "",
+        "industry_key": "healthcareproviders&services",
+        "industry_printed": "Health Care Providers & Services",
+        "note": "Cache: 'Health Care Providers & Services' -> 'Health Care Services' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Health Care Equipment & Services",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Health Care Technology",
+        "industry_key": "healthcaretechnology",
+        "industry_printed": "Health Care Technology",
+        "note": "Cache: 'Health Care Technology' -> 'Health Care Technology' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Consumer Services",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "hotels,restaurants&leisure",
+        "industry_printed": "Hotels, Restaurants & Leisure",
+        "note": "Cache: 'Hotels, Restaurants & Leisure' -> 'Hotels, Resorts & Cruise Lines' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "gics_name",
+        "gics_industry_group": "Consumer Durables & Apparel",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "householddurables",
+        "industry_printed": "Household Durables",
+        "note": "GICS name rule: the text is the GICS industry name 'Household Durables'; sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Utilities",
+        "gics_sector": "Utilities",
+        "gics_sub_industry": "",
+        "industry_key": "independentpowerandrenewableelectricityproducers",
+        "industry_printed": "Independent Power and Renewable Electricity Producers",
+        "note": "Cache: 'Independent Power and Renewable Electricity Producers' -> 'Independent Power Producers & Energy Traders' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Industrial Conglomerates",
+        "industry_key": "industrialconglomerates",
+        "industry_printed": "Industrial Conglomerates",
+        "note": "Cache: 'Industrial Conglomerates' -> 'Industrial Conglomerates' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Insurance",
+        "gics_sector": "Financials",
+        "gics_sub_industry": "",
+        "industry_key": "insurance",
+        "industry_printed": "Insurance",
+        "note": "Cache: 'Insurance' -> 'Property & Casualty Insurance' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "Interactive Media & Services",
+        "industry_key": "interactivemedia&services",
+        "industry_printed": "Interactive Media & Services",
+        "note": "Cache: 'Interactive Media & Services' -> 'Interactive Media & Services' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Software & Services",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "internet&directmarketingretail",
+        "industry_printed": "Internet & Direct Marketing Retail",
+        "note": "Cache: 'Internet & Direct Marketing Retail' -> 'Internet Services & Infrastructure' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Software & Services",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "itservices",
+        "industry_printed": "IT Services",
+        "note": "Cache: 'IT Services' -> 'IT Consulting & Other Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Durables & Apparel",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "Leisure Products",
+        "industry_key": "leisureproducts",
+        "industry_printed": "Leisure Products",
+        "note": "Cache: 'Leisure Products' -> 'Leisure Products' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Life Sciences Tools & Services",
+        "industry_key": "lifesciencestools&services",
+        "industry_printed": "Life Sciences Tools & Services",
+        "note": "Cache: 'Life Sciences Tools & Services' -> 'Life Sciences Tools & Services' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "machinery",
+        "industry_printed": "Machinery",
+        "note": "Cache: 'Machinery' -> 'Industrial Machinery & Supplies & Components' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm_casefold",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "marine",
+        "industry_printed": "Marine",
+        "note": "Cache: 'marine' -> 'Marine Transportation' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact_casefold",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Marine Transportation",
+        "industry_key": "marinetransportation",
+        "industry_printed": "Marine Transportation",
+        "note": "Cache: 'marine transportation' -> 'Marine Transportation' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Media & Entertainment",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "",
+        "industry_key": "media",
+        "industry_printed": "Media",
+        "note": "Cache: 'Media' -> 'Movies & Entertainment' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "metals&mining",
+        "industry_printed": "Metals & Mining",
+        "note": "Cache: 'Metals & Mining' -> 'Diversified Metals & Mining' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy",
+        "gics_industry_group": "Energy",
+        "gics_sector": "Energy",
+        "gics_sub_industry": "",
+        "industry_key": "oil,gas&consumablefuels",
+        "industry_printed": "Oil, Gas & Consumable Fuels",
+        "note": "Cache: 'Oil, Gas & Consumable Fuels' -> 'Coal & Consumable Fuels' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "owner_accepted",
+        "gics_industry_group": "Materials",
+        "gics_sector": "Materials",
+        "gics_sub_industry": "",
+        "industry_key": "paper&forestproducts",
+        "industry_printed": "Paper & Forest Products",
+        "note": "Proposed by the agent from its knowledge of GICS and ICB, accepted by the owner in the session of 2026-12-09; not from the cache."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I sector mapping (warehouse/scripts/text/industry_gics_rules.json), draft_source owner_accepted: proposed by an agent from its own knowledge of GICS (and of ICB for HPS's list to 2025-09-30), not from production's label cache, and accepted by the owner in a live session (the rule's note gives the date). Untested: only that the sector and industry group exist in the GICS list is checked."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_fuzzy",
+        "gics_industry_group": "Household & Personal Products",
+        "gics_sector": "Consumer Staples",
+        "gics_sub_industry": "",
+        "industry_key": "personalproducts",
+        "industry_printed": "Personal Products",
+        "note": "Cache: 'Personal Products' -> 'Personal Care Products' (fuzzy); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Pharmaceuticals, Biotechnology & Life Sciences",
+        "gics_sector": "Health Care",
+        "gics_sub_industry": "Pharmaceuticals",
+        "industry_key": "pharmaceuticals",
+        "industry_printed": "Pharmaceuticals",
+        "note": "Cache: 'Pharmaceuticals' -> 'Pharmaceuticals' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Commercial & Professional Services",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "professionalservices",
+        "industry_printed": "Professional Services",
+        "note": "Cache: 'Professional Services' -> 'Research & Consulting Services' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "gics_name",
+        "gics_industry_group": "Real Estate Management & Development",
+        "gics_sector": "Real Estate",
+        "gics_sub_industry": "",
+        "industry_key": "realestatemanagement&development",
+        "industry_printed": "Real Estate Management & Development",
+        "note": "GICS name rule: the text is the GICS industry name 'Real Estate Management & Development'; sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "road&rail",
+        "industry_printed": "Road & Rail",
+        "note": "Cache: 'Road & Rail' -> 'Rail Transportation' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Semiconductors & Semiconductor Equipment",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "semiconductors&semiconductorequipment",
+        "industry_printed": "Semiconductors & Semiconductor Equipment",
+        "note": "Cache: 'Semiconductors & Semiconductor Equipment' -> 'Semiconductors' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2025-06-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Software & Services",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "",
+        "industry_key": "software",
+        "industry_printed": "Software",
+        "note": "Cache: 'Software' -> 'Application Software' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Consumer Discretionary Distribution & Retail",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "specialtyretail",
+        "industry_printed": "Specialty Retail",
+        "note": "Cache: 'Specialty Retail' -> 'Specialty Stores' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Technology Hardware & Equipment",
+        "gics_sector": "Information Technology",
+        "gics_sub_industry": "Technology Hardware, Storage & Peripherals",
+        "industry_key": "technologyhardware,storage&peripherals",
+        "industry_printed": "Technology Hardware, Storage & Peripherals",
+        "note": "Cache: 'Technology Hardware, Storage & Peripherals' -> 'Technology Hardware, Storage & Peripherals' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_llm",
+        "gics_industry_group": "Consumer Durables & Apparel",
+        "gics_sector": "Consumer Discretionary",
+        "gics_sub_industry": "",
+        "industry_key": "textiles,apparel&luxurygoods",
+        "industry_printed": "Textiles, Apparel & Luxury Goods",
+        "note": "Cache: 'Textiles, Apparel & Luxury Goods' -> 'Apparel, Accessories & Luxury Goods' (llm); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_exact",
+        "gics_industry_group": "Capital Goods",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "Trading Companies & Distributors",
+        "industry_key": "tradingcompanies&distributors",
+        "industry_printed": "Trading Companies & Distributors",
+        "note": "Cache: 'Trading Companies & Distributors' -> 'Trading Companies & Distributors' (exact); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Transportation",
+        "gics_sector": "Industrials",
+        "gics_sub_industry": "",
+        "industry_key": "transportationinfrastructure",
+        "industry_printed": "Transportation Infrastructure",
+        "note": "Cache: 'Transportation Infrastructure' -> 'Highways & Railtracks' (alias); sub-industry not kept: the text does not name it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_gics",
+      "action": "industry_gics",
+      "parameter": {
+        "draft_source": "label_cache_alias",
+        "gics_industry_group": "Telecommunication Services",
+        "gics_sector": "Communication Services",
+        "gics_sub_industry": "Wireless Telecommunication Services",
+        "industry_key": "wirelesstelecommunicationservices",
+        "industry_printed": "Wireless Telecommunication Services",
+        "note": "Cache: 'Wireless Telecommunication Services' -> 'Wireless Telecommunication Services' (alias); sub-industry kept: the text names it."
+      },
+      "valid_from": "2022-09-30",
+      "evidence": "Text slice I task I5 sector mapping (warehouse/scripts/text/industry_gics_rules.json). Drafted by scripts/text/i5_draft_gics_rules.py from production's label cache (data/output/gics_label_cache.csv, the exact text, else the text case-folded; draft_source names the cache row's source) through a deterministic gate against the GICS list (seed gics_hierarchy), or, where the text is itself a GICS name of that list, from the list alone (draft_source gics_name, owner ruling 2026-12-09); no mapping was written by hand. Untested: agreement with production's label path is by construction. The owner accepts or changes it on docs/i5_industry_gics.csv."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "cashandcashequivalents",
+            "kind": "cash",
+            "text_printed": "Cash and Cash Equivalents"
+          },
+          {
+            "key": "investmentinjointventure",
+            "kind": "joint_venture",
+            "text_printed": "Investment in Joint Venture"
+          },
+          {
+            "key": "investmentsinjointventures",
+            "kind": "joint_venture",
+            "text_printed": "Investments in Joint Ventures"
+          },
+          {
+            "key": "structuredfinanceobligations",
+            "kind": "structured_finance",
+            "text_printed": "Structured Finance Obligations"
+          }
+        ],
+        "note": "Layout of 2022: the class section Structured Finance Obligations sits at the industry level (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2022-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_heading",
+      "action": "industry_heading",
+      "parameter": {
+        "level": 0,
+        "not_industry": [
+          {
+            "key": "cashandcashequivalents",
+            "kind": "cash",
+            "text_printed": "Cash and Cash Equivalents"
+          },
+          {
+            "key": "investmentinjointventure",
+            "kind": "joint_venture",
+            "text_printed": "Investment in Joint Venture"
+          },
+          {
+            "key": "investmentsinjointventures",
+            "kind": "joint_venture",
+            "text_printed": "Investments in Joint Ventures"
+          }
+        ],
+        "note": "From 2023-03-31 no structured finance section at the level; joint ventures and cash remain (q_i0_13, q_i1_1)."
+      },
+      "valid_from": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "autocomponents",
+        "industry_printed": "Auto Components",
+        "member": "us-gaap-supplement:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2022-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "diversifiedconsumerservices",
+        "industry_printed": "Diversified Consumer Services",
+        "member": "us-gaap-supplement:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containers&packaging",
+        "industry_printed": "Containers & Packaging",
+        "member": "us-gaap-supplement:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "energyequipment&services",
+        "industry_printed": "Energy Equipment & Services",
+        "member": "us-gaap-supplement:EnergySectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2023-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "autocomponents",
+        "industry_printed": "Auto Components",
+        "member": "us-gaap:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word, before the 2026-03-31 rename (q_i1_2)."
+      },
+      "valid_from": "2023-09-30",
+      "valid_to": "2025-12-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "automobilecomponents",
+        "industry_printed": "Automobile Components",
+        "member": "us-gaap:AutomotiveSectorMember",
+        "note": "Generic sector member over the fund's word, from the 2026-03-31 rename (q_i1_2)."
+      },
+      "valid_from": "2026-03-31",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "diversifiedconsumerservices",
+        "industry_printed": "Diversified Consumer Services",
+        "member": "us-gaap:ConsumerSectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "containers&packaging",
+        "industry_printed": "Containers & Packaging",
+        "member": "us-gaap:ContainerAndPackagingSectorMember",
+        "note": "Generic sector member; singular and plural break the string test (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "energyequipment&services",
+        "industry_printed": "Energy Equipment & Services",
+        "member": "us-gaap:EnergySectorMember",
+        "note": "Generic sector member over the fund's word (q_i1_2)."
+      },
+      "valid_from": "2023-06-30",
+      "valid_to": "2025-09-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
+    },
+    {
+      "target": "industry_member",
+      "action": "industry_member",
+      "parameter": {
+        "industry_key": "diversifiedfinancialservices",
+        "industry_printed": "Diversified Financial Services",
+        "member": "us-gaap:FinancialServicesSectorMember",
+        "note": "Generic sector member over the fund's word; from 2024-12-31 it sits over Financial Services, equal by string (q_i1_2)."
+      },
+      "valid_from": "2022-09-30",
+      "valid_to": "2024-06-30",
+      "evidence": "Text slice I task I1 industry rule (warehouse/scripts/text/industry_rules.json). Written from query output (scripts/text/q_i0_10, q_i0_13, q_i1_1, q_i1_2; baseline_text_industry_2026-12-02.md); no page was read by a person. Not accepted by a check: whether a heading is an industry is the owner's to confirm (docs/i1_industry_headings.csv)."
     },
     {
       "target": "class_text",

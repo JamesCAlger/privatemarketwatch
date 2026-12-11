@@ -633,6 +633,199 @@ def _block_layout(cik, key, entry, e):
     return layout, claims, e.get("valid_from", ""), e.get("valid_to", "")
 
 
+# Rule kinds industry_heading and industry_member (loader version 16, text slice I task I1). Both need valid_from (the
+# quarters they were written from); valid_to may be open. Neither has a selector.
+#   industry_heading  which printed heading level carries the fund's industry, and the texts at that level that are not
+#                     industries. The parameter is an object with exactly:
+#                       level         the heading level (int_page_heading.level, an integer of 0 or more)
+#                       not_industry  a list (may be empty) of {key, kind, text_printed}, sorted by key, keys distinct: key is the
+#                                     heading's page key (macro page_heading_key; the dbt test industry_heading_not_industry_key_matches_printed
+#                                     checks it against text_printed), kind one of _NOT_INDUSTRY_KINDS (what the text is), text_printed
+#                                     one verbatim spelling. A heading at the level whose key is listed gives no industry; any other
+#                                     heading at the level is the industry as printed.
+#                       note          why, short ("" allowed)
+#                     Two industry_heading rules of one fund may not be in force at the same time (both would decide the level).
+#   industry_member   one tagged industry member that names a printed industry by another name (a synonym: a generic sector
+#                     member over the fund's own word). A member whose name already equals the heading by string (macro
+#                     industry_member_name_key) needs no rule. The parameter is an object with exactly:
+#                       member            the member as filed, prefix and local name ('us-gaap:HealthcareSectorMember')
+#                       industry_key      the page key of the printed industry it names (macro page_heading_key)
+#                       industry_printed  one verbatim spelling of that industry
+#                       note              why, short ("" allowed)
+#                     Two industry_member rules of one fund and member may not be in force at the same time.
+_INDUSTRY_HEADING_KEYS = {"level", "not_industry", "note"}
+_NOT_INDUSTRY_ENTRY_KEYS = {"key", "kind", "text_printed"}
+# vehicle_or_financing (owner ruling 2026-12-09): a text the filer prints at the industry level that names a fund, vehicle or
+# financing form, not the industry of a company ("Investment Funds and Vehicles", "Asset Backed Securities")
+_NOT_INDUSTRY_KINDS = ("cash", "commitments", "joint_venture", "section", "structured_finance", "vehicle_or_financing")
+_INDUSTRY_MEMBER_KEYS = {"member", "industry_key", "industry_printed", "note"}
+_MEMBER_QNAME = re.compile(r"[A-Za-z][A-Za-z0-9-]*:[A-Za-z_][A-Za-z0-9_.-]*")
+
+
+def _industry_common(cik, key, entry, e, kind, param, keys):
+    """Checks shared by the industry kinds. Returns (valid_from, valid_to)."""
+    if not isinstance(param, dict) or set(param) != keys:
+        raise LoadError(f"{cik} {key}: {kind} parameter must be an object with exactly {', '.join(sorted(keys))} in {entry!r}")
+    if e["target"] != kind or e["action"] != kind:
+        raise LoadError(f"{cik} {key}: a {kind} rule has target and action {kind} in {entry!r}")
+    if any(e.get(k) for k in _RULE_SELECTORS):
+        raise LoadError(f"{cik} {key}: a {kind} rule has no selector in {entry!r}")
+    if not isinstance(param["note"], str):
+        raise LoadError(f"{cik} {key}: {kind} note must be a text in {entry!r}")
+    if not e.get("valid_from"):
+        raise LoadError(f"{cik} {key}: a {kind} rule needs valid_from (the quarters it was written from) in {entry!r}")
+    if e.get("valid_to") and e["valid_to"] < e["valid_from"]:
+        raise LoadError(f"{cik} {key}: valid_to is before valid_from in {entry!r}")
+    return e["valid_from"], e.get("valid_to", "")
+
+
+def _printed(cik, key, entry, kind, name, value):
+    if not isinstance(value, str) or not value.strip() or value != value.strip():
+        raise LoadError(f"{cik} {key}: {kind} {name} must be a non-empty text without outer spaces in {entry!r}")
+    return value
+
+
+def _industry_key(cik, key, entry, kind, name, value):
+    if not isinstance(value, str) or not _PAGE_KEY.fullmatch(value):
+        raise LoadError(f"{cik} {key}: {kind} {name} must be a page key (lower case, no white space) in {entry!r}")
+    return value
+
+
+def _industry_heading(cik, key, entry, e):
+    """Check one industry_heading entry (e: its stripped fields). Returns (valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "industry_heading", param, _INDUSTRY_HEADING_KEYS)
+    level = param["level"]
+    if not isinstance(level, int) or isinstance(level, bool) or level < 0:
+        raise LoadError(f"{cik} {key}: industry_heading level must be an integer of 0 or more in {entry!r}")
+    listed = param["not_industry"]
+    if not isinstance(listed, list):
+        raise LoadError(f"{cik} {key}: industry_heading not_industry must be a list in {entry!r}")
+    keys = []
+    for item in listed:
+        if not isinstance(item, dict) or set(item) != _NOT_INDUSTRY_ENTRY_KEYS:
+            raise LoadError(f"{cik} {key}: an industry_heading not_industry entry is {{key, kind, text_printed}}: {item!r}")
+        keys.append(_industry_key(cik, key, entry, "industry_heading", "not_industry key", item["key"]))
+        if item["kind"] not in _NOT_INDUSTRY_KINDS:
+            raise LoadError(f"{cik} {key}: industry_heading not_industry kind must be one of "
+                            f"{', '.join(_NOT_INDUSTRY_KINDS)}: {item!r}")
+        _printed(cik, key, entry, "industry_heading", "not_industry text_printed", item["text_printed"])
+    if keys != sorted(keys) or len(set(keys)) != len(keys):
+        raise LoadError(f"{cik} {key}: industry_heading not_industry must be sorted by key, keys distinct, in {entry!r}")
+    return dates
+
+
+def _industry_member(cik, key, entry, e):
+    """Check one industry_member entry (e: its stripped fields). Returns (member, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "industry_member", param, _INDUSTRY_MEMBER_KEYS)
+    if not isinstance(param["member"], str) or not _MEMBER_QNAME.fullmatch(param["member"]):
+        raise LoadError(f"{cik} {key}: industry_member member must be prefix:LocalName as filed in {entry!r}")
+    _industry_key(cik, key, entry, "industry_member", "industry_key", param["industry_key"])
+    _printed(cik, key, entry, "industry_member", "industry_printed", param["industry_printed"])
+    return (param["member"],) + dates
+
+
+# Rule kind industry_gics (loader version 17, text slice I task I5). valid_from required, valid_to may be open, no selector.
+#   industry_gics  one fund's printed industry text (industry_filled of int_industry_read) mapped to GICS: sector and industry
+#                  group always, sub-industry only where the text itself names one. The parameter is an object with exactly:
+#                    industry_key         the text's page key (macro page_heading_key)
+#                    industry_printed     one verbatim spelling of the text
+#                    gics_sector          a GICS sector name
+#                    gics_industry_group  a GICS industry group name
+#                    gics_sub_industry    a GICS sub-industry name, or "" where the text names none
+#                    draft_source         how the row was drafted: one of _GICS_DRAFT_SOURCES (label_cache_<source>: production's
+#                                         gics_label_cache.csv held the exact text, with that cache row's own source;
+#                                         _casefold appended: it held the text only case-folded)
+#                    note                 why, short ("" allowed)
+#                  Whether the names exist in the GICS list and sit under each other is a dbt test against the seed
+#                  gics_hierarchy (industry_gics_rule_names_valid). Two industry_gics rules of one fund and industry_key may
+#                  not be in force at the same time (both would map the text).
+_INDUSTRY_GICS_KEYS = {"industry_key", "industry_printed", "gics_sector", "gics_industry_group", "gics_sub_industry",
+                       "draft_source", "note"}
+_GICS_DRAFT_SOURCES = ("label_cache_alias", "label_cache_exact", "label_cache_fuzzy", "label_cache_llm",
+                       "label_cache_alias_casefold", "label_cache_exact_casefold", "label_cache_fuzzy_casefold",
+                       "label_cache_llm_casefold",
+                       # the text is itself a GICS name of the seed; sector and group are that name's own (owner 2026-12-09)
+                       "gics_name",
+                       # proposed by an agent from its own knowledge of GICS and accepted by the owner in a live session (the
+                       # note says when); not from the cache and not checked by anything but the GICS-list test
+                       "owner_accepted")
+
+
+def _industry_gics(cik, key, entry, e):
+    """Check one industry_gics entry (e: its stripped fields). Returns (industry_key, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "industry_gics", param, _INDUSTRY_GICS_KEYS)
+    _industry_key(cik, key, entry, "industry_gics", "industry_key", param["industry_key"])
+    _printed(cik, key, entry, "industry_gics", "industry_printed", param["industry_printed"])
+    for name in ("gics_sector", "gics_industry_group"):
+        _printed(cik, key, entry, "industry_gics", name, param[name])
+    if param["gics_sub_industry"] != "":
+        _printed(cik, key, entry, "industry_gics", "gics_sub_industry", param["gics_sub_industry"])
+    if param["draft_source"] not in _GICS_DRAFT_SOURCES:
+        raise LoadError(f"{cik} {key}: industry_gics draft_source must be one of {', '.join(_GICS_DRAFT_SOURCES)} in {entry!r}")
+    return (param["industry_key"],) + dates
+
+
+# Rule kind footnote_status (loader version 18, text slice F task F2e). valid_from required, valid_to may be open, no selector.
+#   footnote_status  what one wording family of a fund's footnotes says. The parameter is an object with exactly:
+#                      family_key    md5 of the wording family (dbt macro footnote_family, frozen), 32 hex characters
+#                      example_text  the start of one footnote of the family as printed (so a person can read the rule;
+#                                    the key, not this text, is what matches)
+#                      statuses      a list (may be empty: the family gives no status), sorted, distinct, of status codes
+#                                    (seed footnote_status; dbt test footnote_rule_statuses_valid checks them)
+#                      about         whom the footnote is about: issuer (it holds for every investment in the company),
+#                                    position (one investment), general (neither), undecided (not settled)
+#                      draft_source  how the row was drafted: one of _FOOTNOTE_DRAFT_SOURCES
+#                      note          why, short ("" allowed)
+#                    Two footnote_status rules of one fund and family may not be in force at the same time.
+_FOOTNOTE_STATUS_KEYS = {"family_key", "example_text", "statuses", "about", "draft_source", "note"}
+_FOOTNOTE_ABOUT = ("issuer", "position", "general", "undecided")
+_FOOTNOTE_DRAFT_SOURCES = (
+    # Sonnet answered each status question twice (options forward and reversed) with the same answer; read by nobody yet
+    "sonnet_two_runs_agree",
+    # ruled by the owner on the sheet or in a live session (the note says when)
+    "owner_ruled")
+_FAMILY_KEY = re.compile(r"[0-9a-f]{32}")
+_STATUS_CODE = re.compile(r"[a-z][a-z0-9_]*")
+
+
+def _footnote_status(cik, key, entry, e):
+    """Check one footnote_status entry (e: its stripped fields). Returns (family_key, valid_from, valid_to)."""
+    try:
+        param = json.loads(e.get("parameter") or "")
+    except ValueError:
+        param = None
+    dates = _industry_common(cik, key, entry, e, "footnote_status", param, _FOOTNOTE_STATUS_KEYS)
+    if not isinstance(param["family_key"], str) or not _FAMILY_KEY.fullmatch(param["family_key"]):
+        raise LoadError(f"{cik} {key}: footnote_status family_key must be 32 hex characters in {entry!r}")
+    _printed(cik, key, entry, "footnote_status", "example_text", param["example_text"])
+    statuses = param["statuses"]
+    if not isinstance(statuses, list) or any(not isinstance(s, str) or not _STATUS_CODE.fullmatch(s) for s in statuses)             or statuses != sorted(set(statuses)):
+        raise LoadError(f"{cik} {key}: footnote_status statuses must be a sorted list of distinct status codes in {entry!r}")
+    if param["about"] not in _FOOTNOTE_ABOUT:
+        raise LoadError(f"{cik} {key}: footnote_status about must be one of {', '.join(_FOOTNOTE_ABOUT)} in {entry!r}")
+    if param["draft_source"] not in _FOOTNOTE_DRAFT_SOURCES:
+        raise LoadError(f"{cik} {key}: footnote_status draft_source must be one of {', '.join(_FOOTNOTE_DRAFT_SOURCES)} "
+                        f"in {entry!r}")
+    return (param["family_key"],) + dates
+
+
+def _overlap(vf, vt, vf2, vt2):
+    """Two date ranges share a day (an open start or end is unbounded)."""
+    return (vf or "0000-01-01") <= (vt2 or "9999-12-31") and (vf2 or "0000-01-01") <= (vt or "9999-12-31")
+
+
 def _reading_rules(cik, entries):
     """(rule rows, example rows) for a wrapper's `reading_rules` list (rules: origin wrapper:reading_rules). Raises
     LoadError on anything unknown. Which actions exist is not checked here: dbt tests every action against
@@ -642,6 +835,7 @@ def _reading_rules(cik, entries):
     if not isinstance(entries, list) or not entries:
         raise LoadError(f"{cik} {key}: expected a non-empty list, got {entries!r}")
     rules, examples, splits, sources, classes, blocks = [], [], [], [], [], []
+    headings, members, gics, footnotes = [], [], [], []
     for entry in entries:
         if not isinstance(entry, dict):
             raise _bad(cik, key, entry)
@@ -684,7 +878,15 @@ def _reading_rules(cik, entries):
             classes.append(_class_text(cik, key, entry, e))
         if e["action"] == "block_layout" or e["target"] == "block_layout":
             blocks.append(_block_layout(cik, key, entry, e))
-        cols = {col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
+        if e["action"] == "industry_heading" or e["target"] == "industry_heading":
+            headings.append(_industry_heading(cik, key, entry, e))
+        if e["action"] == "industry_member" or e["target"] == "industry_member":
+            members.append(_industry_member(cik, key, entry, e))
+        if e["action"] == "industry_gics" or e["target"] == "industry_gics":
+            gics.append(_industry_gics(cik, key, entry, e))
+        if e["action"] == "footnote_status" or e["target"] == "footnote_status":
+            footnotes.append(_footnote_status(cik, key, entry, e))
+        cols ={col: e[k] for k, col in _RULE_SELECTORS.items() if e.get(k)}
         row = _rule(cik, key, "fund_rule", e["target"], e["action"], parameter=e.get("parameter", ""),
                     priority=SELECTED if cols else FILER, evidence=e["evidence"],
                     valid_from=e.get("valid_from", ""), valid_to=e.get("valid_to", ""), **cols)
@@ -719,6 +921,30 @@ def _reading_rules(cik, entries):
             if shared and (vf or "0000-01-01") <= (vt2 or "9999-12-31") and (vf2 or "0000-01-01") <= (vt or "9999-12-31"):
                 raise LoadError(f"{cik} {key}: two block_layout rules ({layout}, {layout2}) decide {sorted(shared)[0]} "
                                 f"in overlapping dates ({vf or 'open'}..{vt or 'open'} and {vf2 or 'open'}..{vt2 or 'open'})")
+    # two industry_heading rules of one fund in force at the same time would both decide the industry level
+    for i, (vf, vt) in enumerate(headings):
+        for vf2, vt2 in headings[i + 1:]:
+            if _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two industry_heading rules overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two industry_member rules of one fund and member in force at the same time would both say what the member names
+    for i, (member, vf, vt) in enumerate(members):
+        for member2, vf2, vt2 in members[i + 1:]:
+            if member == member2 and _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two industry_member rules of {member} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two industry_gics rules of one fund and text in force at the same time would both map the text
+    for i, (text_key, vf, vt) in enumerate(gics):
+        for text_key2, vf2, vt2 in gics[i + 1:]:
+            if text_key == text_key2 and _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two industry_gics rules of {text_key} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
+    # two footnote_status rules of one fund and family in force at the same time would both say what the family means
+    for i, (family, vf, vt) in enumerate(footnotes):
+        for family2, vf2, vt2 in footnotes[i + 1:]:
+            if family == family2 and _overlap(vf, vt, vf2, vt2):
+                raise LoadError(f"{cik} {key}: two footnote_status rules of family {family} overlap in time "
+                                f"({vf}..{vt or 'open'} and {vf2}..{vt2 or 'open'})")
     return rules, examples
 
 

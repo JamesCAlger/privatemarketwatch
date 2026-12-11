@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import duckdb
 
 WAREHOUSE = Path(__file__).resolve().parent.parent
 SCRIPTS = WAREHOUSE / "scripts" / "text"
@@ -36,6 +37,26 @@ def _vocab(cik, source, text, printed, **kw):
 
 
 # ---- bundle ----
+
+def test_bundle_query_orders_headings_outermost_first():
+    with duckdb.connect() as con:
+        con.execute("""
+            create table int_row_corrected as select '1' as cik, 'A' as accession, 'p' as context_id, true as is_published;
+            create table int_name_corrected as
+            select 'A' as accession, 'p' as context_id, field, value, true as is_published
+            from (values ('instrument_text', 'Term Loan'), ('issuer', 'Acme Corp')) v(field, value);
+            create table int_position_heading as
+            select 'A' as accession, 'p' as context_id, level as heading_level, text
+            from (values (3, 'Debt'), (2, 'First Lien (continued)'), (1, 'Software'), (0, 'Acme Corp')) v(level,text);
+            create table page_name_mark_pattern as
+            select 'footnote_digit_mark_trailing' as pattern_id, '\\([0-9]+\\)$' as pattern;
+        """)
+        paths = con.execute(export.SQL_PATHS).fetchall()
+        under = con.execute(export.SQL_UNDER).fetchall()
+    assert paths == [('1', 'term loan', 'Debt > First Lien > Software', 1)]
+    assert next(r[2] for r in under if r[1] == 'debt') == 3
+    assert '0 is the innermost level; larger levels are outer' in contract.class_system_prompt('fwd')
+
 
 def test_bundle_has_no_forbidden_content():
     vocab = [_vocab("0000000001", "instrument_text", "term loan", "Term Loan", category="loan", lien="first_lien",

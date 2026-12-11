@@ -4,7 +4,8 @@
 -- each row from here.
 --
 -- This model reads the name read (int_text_name_read), what the read withholds (int_text_name_withheld) and the page models that say
--- whether a position's page rule has an instrument column (int_page_name_cell, int_page_name_rule). The read does NOT read this model,
+-- whether a position's page rule has an instrument column. Newly placed rows use the page read from int_name_corrected_page_cell
+-- before any name correction. The read does NOT read this model,
 -- int_correction_application or int_name_corrected: the corrected value is a step downstream of the read, as slice 5 does for amounts
 -- and rates (pytest test_text_models_no_production.py).
 --
@@ -15,7 +16,8 @@
 -- space but does not strip marks, so "X" and "X (1)" set on one position and field are a conflict and neither is decided here
 -- (conservative; none today).
 --
--- value_before     the READ value of the name part on the context (the page-led value, normalised), null where the read has none
+-- value_before     the same baseline int_name_corrected uses: the newly placed page value, null if that page withholds the
+--                  instrument, else the original read value
 -- value_after      the value the correction sets, normalised as above; null for a withdrawal
 -- read_source      page | label (the source of value_before); null where the read has none
 -- page_value       the page's value where read_source is page, else null; label_value the label's part: the read's other value where the
@@ -86,20 +88,28 @@ with target as (
     left join {{ ref('int_page_name_rule') }} r on r.rule_id = c.rule_id
 )
 
+, after_page as (
+    {{ name_after_page() }}
+)
+
 , joined as (
     select
         t.*
-        , r.value as read_value
-        , r.source as read_source
-        , case when r.source = 'page' then r.value end as page_value
+        , {{ name_value_before('r.value', 'ap.page_value', 'ap.page_withholds') }} as read_value
+        , case when ap.page_value is not null then 'page'
+               when ap.page_withholds then null else r.source end as read_source
+        , coalesce(ap.page_value, case when r.source = 'page' then r.value end) as page_value
         , case r.source when 'page' then r.other_value when 'label' then r.value end as label_value
-        , w.accession is not null as read_withheld
-        , coalesce(p.no_instrument, false) and t.field_row = 'instrument_text' as page_rule_no_instrument
+        , w.accession is not null or coalesce(ap.page_withholds and ap.page_value is null and r.value is not null, false)
+            as read_withheld
+        , coalesce(ap.page_withholds and ap.page_value is null, p.no_instrument, false)
+            and t.field_row = 'instrument_text' as page_rule_no_instrument
     from target t
     left join read r on r.accession = t.accession and r.context_id = t.context_id and r.part = t.field_row
     left join {{ ref('int_text_name_withheld') }} w
         on w.accession = t.accession and w.context_id = t.context_id and t.field_row = 'instrument_text'
     left join page_rule p on p.accession = t.accession and p.context_id = t.context_id
+    left join after_page ap on ap.accession = t.accession and ap.context_id = t.context_id and ap.field = t.field_row
 )
 
 , compared as (

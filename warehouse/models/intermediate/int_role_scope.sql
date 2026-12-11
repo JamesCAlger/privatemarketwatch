@@ -9,7 +9,11 @@
 --                                   of pipeline/source_encodings.py reporting_suffix_expression, see below)
 --   detached_schedule               the context sits after the first jump in context numbers of at least
 --                                   var detached_min_context_gap (port of tag_detached_schedules)
+--   set_scope_by_label              (read-layer defects 1c, 2026-12-01) the whole label equals sel_label; with
+--                                   sel_accession, only in that filing. For one row a filer tagged without its
+--                                   entity suffix (one fund's 10-Q for 2025-09-30, context c-6276).
 --   set_is_cash                     the whole label equals sel_label
+-- sel_accession, when a scope or cash rule names one, limits the rule to that filing.
 -- Global rules (seeds/role_pattern.csv, rows with rule_number 7 and applies_to 'axis'): a member on an axis whose
 -- lowercased local name matches the pattern names the entity whose schedule the row belongs to (the us-gaap
 -- subsidiary and equity-method investee axes; production's accounting_scope.py reads the same two). Labels are
@@ -38,10 +42,12 @@ with open_context as (
         , lower(sel_axis) as sel_axis
         , lower(sel_member) as sel_member
         , regexp_replace(lower(trim(sel_label)), '\s+', ' ', 'g') as sel_label
+        , sel_accession
         , parameter
         , priority
     from {{ ref('stg_reading_rule') }}
-    where action in ('set_scope', 'set_scope_by_label_suffix', 'set_scope_by_identifier_suffix', 'detached_schedule', 'set_is_cash')
+    where action in ('set_scope', 'set_scope_by_label_suffix', 'set_scope_by_identifier_suffix', 'set_scope_by_label',
+                     'detached_schedule', 'set_is_cash')
 )
 
 , applicable as (
@@ -50,6 +56,7 @@ with open_context as (
     join rule r on r.cik = o.cik
         and (r.valid_from is null or r.valid_from <= o.report_date)
         and (r.valid_to is null or r.valid_to >= o.report_date)
+        and (r.sel_accession is null or r.sel_accession = o.accession)
 )
 
 , member as (
@@ -75,6 +82,13 @@ with open_context as (
     join open_context o on o.accession = a.accession and o.context_id = a.context_id
     where a.action = 'set_scope_by_label_suffix'
       and list_contains(o.segments[2:], a.sel_label)
+)
+
+, by_label as (
+    select a.accession, a.context_id, a.rule_id, a.parameter as scope, a.priority
+    from applicable a
+    join open_context o on o.accession = a.accession and o.context_id = a.context_id
+    where a.action = 'set_scope_by_label' and o.label_norm = a.sel_label
 )
 
 -- Legacy identifier forms, ported from reporting_suffix_expression: the label is its own part of the first segment,
@@ -149,6 +163,7 @@ with open_context as (
     select *, 'set_scope' as how from by_member
     union all select *, 'set_scope_by_label_suffix' from by_label_suffix
     union all select *, 'set_scope_by_identifier_suffix' from by_identifier_suffix
+    union all select *, 'set_scope_by_label' from by_label
     union all select *, 'detached_schedule' from by_detached
     union all select *, 'global_axis' from by_axis
 )

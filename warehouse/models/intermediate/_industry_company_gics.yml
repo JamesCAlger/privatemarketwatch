@@ -1,0 +1,188 @@
+version: 2
+
+models:
+  - name: int_industry_company_gics
+    description: >
+      Text slice I task I5b (2026-12-07). One row per position of int_industry_read (published after corrections, all quarters):
+      the company path. The company's sector as production's company cache holds it (stg_company_gics, read only from
+      data/output/company_gics_cache.csv), looked up by the issuer the warehouse reads, through macro company_name_key (a SQL
+      copy of production's name normalisation, pipeline/gics_classification.py _normalize_company_name; how exactly it
+      reproduces production's key is measured in docs/baseline_text_industry_2026-12-02.md section 13). The exact key only:
+      production's further fallbacks (short name, name as filed, canonical name) are not reproduced, and a cache key of
+      another spelling is not matched. A separate set of columns beside the text path (int_industry_gics), never merged into
+      it. no_cache_entry means the exact key of the warehouse's issuer is not a cache key. It is mostly the shape of the join, not
+      a new company: the cache is keyed on production's as-filed names (with instruments and row numbers), which production
+      reaches by its filed-name and short-name lookups, not reproduced here (scripts/text/q_i5b_15_miss_split.sql; 15,076 of
+      19,050 such positions have a production label that way). Only the positions production also leaves unclassified (and
+      those with no production row, which cannot be told) are candidates for a company production's classifier has not seen.
+      Counted per fund under a ceiling (test company_gics_no_cache_entry_fund_ceiling: a measurement of the join, not a count of
+      new companies) and per fund and quarter, by class, in docs/i5b_company_gics_no_cache_entry.csv. The warehouse never calls
+      a model. Where company_gics_source is extracted_industry the
+      cache row was copied from a fund's printed industry, so on those rows the company path is not independent of the text
+      path. What this cannot show: whether production's company label is right (an LLM reading a name alone is a guess).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: issuer
+        description: The issuer int_industry_read carries (slice L's name read after corrections).
+      - name: company_name_key
+        description: macro company_name_key of the issuer; null where the issuer is null or normalises to nothing.
+      - name: company_status
+        description: hit, not_gics (the cache value is not a GICS sub-industry of the seed, such as 'Other'), no_cache_entry,
+          no_issuer_name.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['hit', 'not_gics', 'no_cache_entry', 'no_issuer_name']
+      - name: company_gics_cache_value
+        description: The cache's gics_sub_industry as it stands (hit and not_gics rows).
+      - name: company_gics_sub_industry
+        description: The cache's sub-industry where it is a GICS sub-industry of the seed (hit rows), else null.
+      - name: company_gics_industry
+        description: Its GICS industry (seed gics_hierarchy), hit rows only.
+      - name: company_gics_industry_group
+        description: Its GICS industry group (seed), hit rows only.
+      - name: company_gics_sector
+        description: Its GICS sector (seed), hit rows only.
+      - name: company_gics_source
+        description: The cache row's source (llm, keyword, extracted_industry, web_search, cc_skill, cc_review, ...), hit and
+          not_gics rows. extracted_industry - copied from a printed industry, not independent of the text path.
+      - name: company_gics_confidence
+        description: The cache row's confidence (high, medium, low), hit and not_gics rows.
+
+  - name: int_industry_gics_differ
+    description: >
+      Text slice I task I5b (2026-12-07). Positions whose text sector (int_industry_gics.text_gics_sector) and company sector
+      (int_industry_company_gics.company_gics_sector) are both present and differ, with both readings, the industry text,
+      the issuer and company_gics_source. A listing, a measurement and not a finding: the two answer different questions.
+      Nothing here goes to a held or finding model or to the ledger. Agreement where the cache row was copied from the printed
+      industry (company_gics_source extracted_industry) is not evidence.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: text_gics_sector
+        data_tests: [not_null]
+      - name: company_gics_sector
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_industry_company_gics_cases
+    description: >
+      Text slice I task I5b. Real cache keys where marked. A hit: 'Aegion Corporation' to cache key 'aegion' (real). Legal form,
+      joined as production joins it: 'Aegion Corp.' to the same key (real pair). Legal form, kept apart as production keeps it:
+      'Berlin Packaging L.L.C.' gives 'berlin packaging l.l.c' (production's pattern never removes a legal word that ends in a
+      full stop) and 'Berlin Packaging LLC' gives 'berlin packaging': two cache rows, two sub-industries (real keys and values).
+      FALSE POSITIVES, no_cache_entry: 'Acme' where the cache holds only 'acme widgets' (a longer key that begins with it), and
+      'Acme Widgets Services' (a key that the cache key 'acme widgets' begins). A miss: 'Unknown Newco, Inc.'. not_gics: a
+      cache value 'Other' (kept as the cache value, roll-ups null). A hit whose cache row was copied from a printed industry
+      keeps source extracted_industry. no_issuer_name: a null issuer, and 'Inc.' (normalises to nothing).
+    model: int_industry_company_gics
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, i as issuer
+          from (values
+            ('p1', 'Aegion Corporation'), ('p2', 'Aegion Corp.'), ('p3', 'Berlin Packaging L.L.C.'),
+            ('p4', 'Berlin Packaging LLC'), ('p5', 'Acme'), ('p6', 'Acme Widgets Services'), ('p7', 'Unknown Newco, Inc.'),
+            ('p8', 'Mystery Co'), ('p9', 'Copycat LLC'), ('p10', null), ('p11', 'Inc.')
+          ) t(a, i)
+      - input: ref('stg_company_gics')
+        format: sql
+        rows: |
+          select k as company_name_norm, s as gics_sub_industry, c as confidence, src as source
+              , '2026-06-23 16:59:32+00'::timestamptz as cached_at
+          from (values
+            ('aegion', 'Construction & Engineering', 'high', 'llm'),
+            ('berlin packaging l.l.c', 'Metal, Glass & Plastic Containers', 'high', 'llm'),
+            ('berlin packaging', 'Paper & Plastic Packaging Products & Materials', 'high', 'llm'),
+            ('acme widgets', 'Industrial Machinery & Supplies & Components', 'medium', 'llm'),
+            ('mystery', 'Other', 'low', 'llm'),
+            ('copycat', 'Application Software', 'high', 'extracted_industry')
+          ) t(k, s, c, src)
+      - input: ref('gics_hierarchy')
+        format: sql
+        rows: |
+          select * from (values
+            ('Construction & Engineering', 'Construction & Engineering', 'Capital Goods', 'Industrials'),
+            ('Metal, Glass & Plastic Containers', 'Containers & Packaging', 'Materials', 'Materials'),
+            ('Paper & Plastic Packaging Products & Materials', 'Containers & Packaging', 'Materials', 'Materials'),
+            ('Industrial Machinery & Supplies & Components', 'Machinery', 'Capital Goods', 'Industrials'),
+            ('Application Software', 'Software', 'Software & Services', 'Information Technology')
+          ) t(sub_industry, industry, industry_group, sector)
+    expect:
+      format: sql
+      rows: |
+        select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, i as issuer, k as company_name_key
+            , st as company_status, cv as company_gics_cache_value, sub as company_gics_sub_industry, ind as company_gics_industry
+            , grp as company_gics_industry_group, sec as company_gics_sector, src as company_gics_source
+            , conf as company_gics_confidence
+        from (values
+          ('p1', 'Aegion Corporation', 'aegion', 'hit', 'Construction & Engineering', 'Construction & Engineering',
+           'Construction & Engineering', 'Capital Goods', 'Industrials', 'llm', 'high'),
+          ('p2', 'Aegion Corp.', 'aegion', 'hit', 'Construction & Engineering', 'Construction & Engineering',
+           'Construction & Engineering', 'Capital Goods', 'Industrials', 'llm', 'high'),
+          ('p3', 'Berlin Packaging L.L.C.', 'berlin packaging l.l.c', 'hit', 'Metal, Glass & Plastic Containers',
+           'Metal, Glass & Plastic Containers', 'Containers & Packaging', 'Materials', 'Materials', 'llm', 'high'),
+          ('p4', 'Berlin Packaging LLC', 'berlin packaging', 'hit', 'Paper & Plastic Packaging Products & Materials',
+           'Paper & Plastic Packaging Products & Materials', 'Containers & Packaging', 'Materials', 'Materials', 'llm', 'high'),
+          ('p5', 'Acme', 'acme', 'no_cache_entry', null, null, null, null, null, null, null),
+          ('p6', 'Acme Widgets Services', 'acme widgets services', 'no_cache_entry', null, null, null, null, null, null, null),
+          ('p7', 'Unknown Newco, Inc.', 'unknown newco', 'no_cache_entry', null, null, null, null, null, null, null),
+          ('p8', 'Mystery Co', 'mystery', 'not_gics', 'Other', null, null, null, null, 'llm', 'low'),
+          ('p9', 'Copycat LLC', 'copycat', 'hit', 'Application Software', 'Application Software', 'Software',
+           'Software & Services', 'Information Technology', 'extracted_industry', 'high'),
+          ('p10', null, null, 'no_issuer_name', null, null, null, null, null, null, null),
+          ('p11', 'Inc.', null, 'no_issuer_name', null, null, null, null, null, null, null)
+        ) t(a, i, k, st, cv, sub, ind, grp, sec, src, conf)
+
+  - name: int_industry_gics_differ_cases
+    description: >
+      Text slice I task I5b. Listed: d1 (text Information Technology, company Health Care) and d5 (differs, cache row copied
+      from a printed industry: source extracted_industry carried). Not listed (false positives): d2 (same sector, different
+      sub-industry), d3 (no text sector), d4 (no company sector).
+    model: int_industry_gics_differ
+    given:
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, t as industry_filled
+              , s as text_gics_sector, g as text_gics_industry_group, sub as text_gics_sub_industry
+          from (values
+            ('d1', 'Software', 'Information Technology', 'Software & Services', null),
+            ('d2', 'Software', 'Information Technology', 'Software & Services', 'Application Software'),
+            ('d3', 'Holding Companies', null, null, null),
+            ('d4', 'Software', 'Information Technology', 'Software & Services', null),
+            ('d5', 'Retail', 'Consumer Discretionary', 'Consumer Discretionary Distribution & Retail', null)
+          ) t(a, t, s, g, sub)
+      - input: ref('int_industry_company_gics')
+        format: sql
+        rows: |
+          select a as accession, 'c' as context_id, i as issuer, s as company_gics_sector, g as company_gics_industry_group
+              , sub as company_gics_sub_industry, src as company_gics_source, 'high' as company_gics_confidence
+          from (values
+            ('d1', 'Alpha Health', 'Health Care', 'Health Care Equipment & Services', 'Health Care Services', 'llm'),
+            ('d2', 'Beta Soft', 'Information Technology', 'Software & Services', 'Systems Software', 'llm'),
+            ('d3', 'Gamma Labs', 'Health Care', 'Pharmaceuticals, Biotechnology & Life Sciences', 'Biotechnology', 'llm'),
+            ('d4', 'Delta Newco', null, null, null, null),
+            ('d5', 'Epsilon Foods', 'Consumer Staples', 'Food, Beverage & Tobacco', 'Packaged Foods & Meats',
+             'extracted_industry')
+          ) t(a, i, s, g, sub, src)
+    expect:
+      format: sql
+      rows: |
+        select a as accession, 'c' as context_id, '1' as cik, '2026-03-31'::date as report_date, i as issuer, t as industry_filled
+            , s as text_gics_sector, g as text_gics_industry_group, null::varchar as text_gics_sub_industry
+            , cs as company_gics_sector, cg as company_gics_industry_group, csub as company_gics_sub_industry
+            , src as company_gics_source, 'high' as company_gics_confidence
+        from (values
+          ('d1', 'Alpha Health', 'Software', 'Information Technology', 'Software & Services', 'Health Care',
+           'Health Care Equipment & Services', 'Health Care Services', 'llm'),
+          ('d5', 'Epsilon Foods', 'Retail', 'Consumer Discretionary', 'Consumer Discretionary Distribution & Retail',
+           'Consumer Staples', 'Food, Beverage & Tobacco', 'Packaged Foods & Meats', 'extracted_industry')
+        ) t(a, i, t, s, g, cs, cg, csub, src)

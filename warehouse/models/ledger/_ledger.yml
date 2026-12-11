@@ -83,7 +83,8 @@ unit_tests:
       seen differs from today's (the numbers changed after the fix): reopened, not closed. g2 not produced, only a
       proposal names it, no cause known (orphan reason not_produced): state not_produced, NOT closed. Final fix wave (ruling 25): g3 not
       produced, its deciding decision a check_repair_request (orphan reason check_repaired): resolved, reason check_repaired, closed. f5 above (still produced with a repair request) stays
-      check_repair_requested, open.
+      check_repair_requested, open. g4 has only a proposal and an equal-numbers identity candidate: not_produced,
+      not closed. Matching numbers may belong to another block or quarter and cannot prove identity.
     model: ledger_state
     given:
       - input: ref('ledger_finding')
@@ -114,6 +115,7 @@ unit_tests:
           - {decision_id: 'd12', finding_id: 'c:f10', check: 'c', cik: '1', kind: 'fix_recorded', fix_ref: 'aaa0001', decided_by: 'owner', seen: '{"n":"10"}', seq: 12}
           - {decision_id: 'd13', finding_id: 'c:g2', check: 'c', cik: '1', kind: 'proposal', decided_by: 'agent:r3', seen: '{"n":"13"}', seq: 13}
           - {decision_id: 'd14', finding_id: 'c:g3', check: 'c', cik: '1', kind: 'check_repair_request', decided_by: 'owner', seen: '{"n":"14"}', seq: 14}
+          - {decision_id: 'd15', finding_id: 'c:g4', check: 'c', cik: '1', kind: 'proposal', decided_by: 'agent:r3', seen: '{"n":"3"}', seq: 15}
       - input: ref('ledger_decision_kind')
         rows:
           - {kind: 'proposal', decides: false}
@@ -125,6 +127,7 @@ unit_tests:
           - {decision_id: 'd11', finding_id: 'c:g1', check: 'c', cik: '1', kind: 'fix_recorded', reason_gone: 'fixed'}
           - {decision_id: 'd13', finding_id: 'c:g2', check: 'c', cik: '1', kind: 'proposal', reason_gone: 'not_produced'}
           - {decision_id: 'd14', finding_id: 'c:g3', check: 'c', cik: '1', kind: 'check_repair_request', reason_gone: 'check_repaired'}
+          - {decision_id: 'd15', finding_id: 'c:g4', check: 'c', cik: '1', kind: 'proposal', reason_gone: 'id_changed'}
     expect:
       rows:
         - {finding_id: 'c:f1', state: 'open', resolved_reason: null, closed: false, produced: true, deciding_decision_id: null, decisions: 0, proposals: 0}
@@ -140,6 +143,7 @@ unit_tests:
         - {finding_id: 'c:f10', state: 'reopened', resolved_reason: null, closed: false, produced: true, deciding_decision_id: 'd12', decisions: 1, proposals: 0}
         - {finding_id: 'c:g2', state: 'not_produced', resolved_reason: 'not_produced', closed: false, produced: false, deciding_decision_id: null, decisions: 1, proposals: 1}
         - {finding_id: 'c:g3', state: 'resolved', resolved_reason: 'check_repaired', closed: true, produced: false, deciding_decision_id: 'd14', decisions: 1, proposals: 0}
+        - {finding_id: 'c:g4', state: 'not_produced', resolved_reason: 'id_changed', closed: false, produced: false, deciding_decision_id: null, decisions: 1, proposals: 1}
 
   - name: ledger_orphan_decision_cases
     description: >

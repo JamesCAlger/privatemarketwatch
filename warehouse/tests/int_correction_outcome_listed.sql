@@ -4,6 +4,8 @@
 -- Slice 5 Task 4: deferred rate_reading_not_rerun is gone (every rate correction now has a real outcome); added
 -- failed value_not_known (a kind other than all_in or cash), legs_do_not_add, pik_above_rate, kind_not_decidable and
 -- rate_reading_unresolved (int_rate_corrected row_failure).
+-- Text slice I task I6: added no_op held_for_owner (an industry correction the printed industry does not reproduce: owner answer 5,
+-- listed with both values and applied to nothing until the owner reads the list).
 with listed as (
     select * from (values
         ('applied', ''),
@@ -22,7 +24,11 @@ with listed as (
         ('applied', 'page_rule_gives_no_instrument'), ('applied', 'label_text_over_page'), ('rejected', 'value_is_only_a_mark'),
         -- text slice C task C10: a class correction against the roll-up of the class read (int_correction_class)
         ('applied', 'rollup_undecided'), ('applied', 'read_has_no_value'), ('applied', 'class_basis_label_only'),
-        ('applied', 'class_basis_unsure_rule'), ('no_op', 'target_not_published')
+        ('applied', 'class_basis_unsure_rule'), ('no_op', 'target_not_published'),
+        -- text slice I task I6: an industry correction the printed industry does not reproduce, held for the owner (owner answer 5)
+        ('no_op', 'held_for_owner'),
+        -- owner rulings 2026-12-09: an industry correction whose value is a text the fund's rules list as not an industry
+        ('no_op', 'value_not_an_industry')
     ) t(outcome, reason)
 )
 

@@ -14,8 +14,8 @@
 --   deferred    field_not_held: the add_row metadata fields.
 --   text        (text slice L task L8) the name corrections are decided against the name read, at step text. They were deferred
 --               field_not_held before. Since text slice L task L10 the fixture's fund has page and label rules, so c-4 'Beta LLC' is
---               reproduced by the read (no_op, reproduced_by_read); the agent rule's c-91 issuer 'Gamma Inc' (the read has none) is
---               applied; c-32 issuer 'Pavo Corporation' (the read gives 'Pavo Corp') is applied; c-36 instrument (the label has
+--               reproduced by the read (no_op, reproduced_by_read); the agent rule's c-91 issuer 'Gamma Inc' is reproduced by the
+--               page found after row corrections; c-32 issuer 'Pavo Corporation' (the read gives 'Pavo Corp') is applied; c-36 instrument (the label has
 --               one, the page rule has no instrument column: the read withholds it) is applied, reason instrument_withheld; c-35
 --               instrument (no label instrument either) is applied, reason page_rule_gives_no_instrument.
 --   rejected    also: the c-19 relabel (text slice L task L1: it acts at step label now; c-19 is not a position, so it is
@@ -28,6 +28,9 @@
 --               derived again: 9.0 all-in minus 3.0 PIK = 6.0 (was 7.0); the all-in rate stays 9.0.
 --   class       (text slice C task C12) c-31 asset_category EQUITY_COMMON: reproduced by the class read (no_op); c-3 instrument_type
 --               Revolver: applied at step class, reason class_basis_label_only (the read's type came from the label alone).
+--   industry    (text slice I task I6) c-31 extracted_industry 'technology (Continued)': its page key equals the printed heading
+--               Technology's, so it is reproduced by the read (no_op), not held; c-36 'Health Care Services' differs from the printed
+--               Healthcare: no_op held_for_owner (owner answer 5: listed, not applied; value_before the read's Healthcare).
 --   row_add     the agent rule's position on c-91 (rule 1, not_schedule: an issuer-axis context with a cost only):
 --               fair value 100, principal 100 USD applied (correction_adds_row).
 -- A passing fixture shows the mechanisms run as stated on invented rows; it does not show any correction is right.
@@ -60,7 +63,7 @@ with expected_outcome as (
         , ('agent_investigate_rules', 'c-91', 'cost', 'no_op', 'equal_to_normalised', null, '100.0')
         , ('agent_investigate_rules', 'c-91', 'bdc_dimensions_raw', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'bdc_investment_identifier', 'deferred', 'field_not_held', null, null)
-        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'applied', null, 'text', 'Gamma Inc')
+        , ('agent_investigate_rules', 'c-91', 'issuer_name', 'no_op', 'reproduced_by_read', null, 'Gamma Inc')
         , ('agent_investigate_rules', 'c-91', 'source', 'deferred', 'field_not_held', null, null)
         , ('agent_investigate_rules', 'c-91', 'source_row_id', 'deferred', 'field_not_held', null, null)
         -- text slice C task C12: two class corrections, decided at step class against the rolled-up class read
@@ -69,6 +72,10 @@ with expected_outcome as (
         -- correction's Revolver is applied, reason class_basis_label_only.
         , ('row_corrections_by_context', 'c-31', 'asset_category', 'no_op', 'reproduced_by_read', null, 'EQUITY_COMMON')
         , ('row_corrections_by_context', 'c-3', 'instrument_type', 'applied', 'class_basis_label_only', 'class', 'Revolver')
+        -- text slice I task I6: two industry corrections, decided at step industry against the printed industry of the read
+        -- (tests/int_industry_corrected_equals_read.sql: neither changes the industry)
+        , ('row_corrections_by_context', 'c-31', 'extracted_industry', 'no_op', 'reproduced_by_read', null, 'technology (Continued)')
+        , ('row_corrections_by_context', 'c-36', 'extracted_industry', 'no_op', 'held_for_owner', null, 'Health Care Services')
     ) v(store, context_id, field, outcome, reason, applied_at_step, value_after)
 )
 

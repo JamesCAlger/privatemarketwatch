@@ -158,7 +158,9 @@ unit_tests:
       reason); n16 a correction equal to the label only in case (not strict: applied, no reason); n17 a value that is only a mark
       (rejected value_is_only_a_mark); n18 the page rule HAS an instrument column and the cell is empty (applied, no reason: not the
       no-instrument class); n19 a correction equal to a label-sourced read value (the page is silent): reproduced, never
-      label_text_over_page.
+      label_text_over_page. On newly placed rows n20 selects the label over a different printed issuer, n21 withdraws a
+      newly read instrument, n22 agrees with a newly read issuer, and n23 withdraws an already withheld instrument.
+      n24 has no unique printed row, so the original label still reproduces the correction.
     model: int_correction_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -190,7 +192,12 @@ unit_tests:
             ('n16', 'c17', 'issuer', false, 'LABEL CO', 'text', null),
             ('n17', 'c18', 'issuer', false, '(1)', 'text', null),
             ('n18', 'c19', 'instrument_text', false, 'Common equity', 'text', null),
-            ('n19', 'c20', 'issuer', false, 'Lab Co', 'text', null)
+            ('n19', 'c20', 'issuer', false, 'Lab Co', 'text', null),
+            ('n20', 'c21', 'issuer', false, 'Label Co', 'text', null),
+            ('n21', 'c21', 'instrument_text', true, '', 'text', null),
+            ('n22', 'c22', 'issuer', false, 'Page Co', 'text', null),
+            ('n23', 'c23', 'instrument_text', true, '', 'text', null),
+            ('n24', 'c24', 'issuer', false, 'Label Co', 'text', null)
           ) t(id, ctx, fr, w, val, step, so)
       - input: ref('int_text_name_read')
         format: sql
@@ -204,7 +211,10 @@ unit_tests:
             ('c12', 'issuer', 'Shared Co', 'page', null), ('c13', 'issuer', 'Other Co', 'page', null),
             ('c15', 'issuer', 'Page Co', 'page', 'Label Co'), ('c16', 'issuer', 'Page Co', 'page', 'Label Co'),
             ('c17', 'issuer', 'Page Co', 'page', 'Label Co'), ('c18', 'issuer', 'Some Co', 'page', null),
-            ('c20', 'issuer', 'Lab Co', 'label', null)
+            ('c20', 'issuer', 'Lab Co', 'label', null),
+            ('c21', 'issuer', 'Label Co', 'label', null),
+            ('c23', 'instrument_text', 'Label Loan', 'label', null),
+            ('c24', 'issuer', 'Label Co', 'label', null)
           ) t(ctx, part, value, source, other)
       - input: ref('int_text_name_withheld')
         format: sql
@@ -220,6 +230,15 @@ unit_tests:
         rows: |
           select rid as rule_id, col as instrument_column
           from (values ('r_no', null::varchar), ('r_yes', 'investment')) t(rid, col)
+      - input: ref('int_name_corrected_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ps as placement_status, iss as issuer_text,
+                 ins as instrument_text, rid as rule_id, false as bracket_moved
+          from (values ('c21', 'one_row', 'Page Co', 'Term Loan', 'r_yes'),
+                       ('c22', 'one_row', 'Page Co (1)', null, 'r_yes'),
+                       ('c23', 'one_row', 'Page Co', null, 'r_no'),
+                       ('c24', 'several_rows', 'Page Co', null, 'r_yes')) t(ctx, ps, iss, ins, rid)
     expect:
       rows:
         - {correction_id: n1, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: "Acme, Inc.", value_after: "Acme, Inc.", read_withheld: false}
@@ -240,6 +259,11 @@ unit_tests:
         - {correction_id: n17, outcome_key: "rejected|value_is_only_a_mark", difference_kind: null, value_before: Some Co, value_after: null, read_withheld: false}
         - {correction_id: n18, outcome_key: "applied|", difference_kind: null, value_before: null, value_after: Common equity, read_withheld: false}
         - {correction_id: n19, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Lab Co, value_after: Lab Co, read_withheld: false}
+        - {correction_id: n20, outcome_key: "applied|label_text_over_page", difference_kind: different, value_before: Page Co, value_after: Label Co, read_withheld: false}
+        - {correction_id: n21, outcome_key: "applied|", difference_kind: null, value_before: Term Loan, value_after: null, read_withheld: false}
+        - {correction_id: n22, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Page Co, value_after: Page Co, read_withheld: false}
+        - {correction_id: n23, outcome_key: "no_op|already_absent", difference_kind: null, value_before: null, value_after: null, read_withheld: true}
+        - {correction_id: n24, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Label Co, value_after: Label Co, read_withheld: false}
 
   - name: int_name_corrected_values
     description: >
@@ -257,8 +281,9 @@ unit_tests:
       printed row but is NOT published (status read, no explicit rows); c15 is published with an unparsed label read whole and HAS a
       printed row (status read: the whole-label class is for positions with no printed row only).
       L11 part B (page row found after corrections, int_name_corrected_page_cell): c16 placed on one row, the page gives issuer and
-      instrument (its footnote mark "(1)" removed as the read removes it; status page_row_after_corrections, reason after_corrections_page, has_page_row true, the label's whole-label value kept
-      in value_read). c17 placed, a correction types the issuer over the placed row (status corrected, differs_from_page true: the page
+      instrument. The instrument correction withdraws the newly read value. The issuer's footnote mark "(1)" is removed and the
+      label's whole-label value is kept in value_read. c17 placed, a correction restores the earlier label over the placed page
+      issuer (status corrected, differs_from_page true: the page
       value is kept beside it); its instrument has neither a page nor a read value (after_corrections_no_value). c18 placed under a page
       rule with no instrument column and no cut instrument: the label's instrument is withheld (value null, after_corrections_withheld).
       FALSE POSITIVE c19: its facts sit in two rows (several_rows), so no row is taken: status no_page_row as before.
@@ -328,13 +353,14 @@ unit_tests:
             ('k9', 'row_corrections', 'c9', 'issuer', 'applied', 'label_text_over_page', false, 'Label Nine'),
             ('k10', 'row_corrections', 'c10', 'instrument_text', 'applied', 'page_rule_gives_no_instrument', false, 'Common equity'),
             ('k13', 'row_corrections', 'c13', 'issuer', 'applied', null, false, 'Thirteen Co'),
-            ('k17', 'row_corrections', 'c17', 'issuer', 'applied', null, false, 'Typed Co')
+            ('k16', 'row_corrections', 'c16', 'instrument_text', 'applied', null, true, null),
+            ('k17', 'row_corrections', 'c17', 'issuer', 'applied', 'label_text_over_page', false, 'Label Seventeen')
           ) t(id, st, ctx, fr, oc, rs, w, va)
       - input: ref('stg_correction')
         format: sql
         rows: |
           select id as correction_id, 'Typed reason ' || id as reason
-          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8'), ('k9'), ('k10'), ('k13'), ('k17')) t(id)
+          from (values ('k2'), ('k3'), ('k4'), ('k5'), ('k6a'), ('k6b'), ('k7'), ('k8'), ('k9'), ('k10'), ('k13'), ('k16'), ('k17')) t(id)
     expect:
       rows:
         - {context_id: c1, field: issuer, has_page_row: true, value_read: Acme, value: Acme, status: read, reason: null, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
@@ -355,8 +381,8 @@ unit_tests:
         - {context_id: c14, field: issuer, has_page_row: false, value_read: Fourteen Whole, value: Fourteen Whole, status: read, reason: null, label_unparsed_reason: no_fit, correction_id: null, differs_from_page: null, correction_note: null}
         - {context_id: c15, field: issuer, has_page_row: true, value_read: Fifteen Whole, value: Fifteen Whole, status: read, reason: null, label_unparsed_reason: no_fit, correction_id: null, differs_from_page: null, correction_note: null}
         - {context_id: c16, field: issuer, has_page_row: true, value_read: Whole Label Sixteen, value: Page Sixteen, status: page_row_after_corrections, reason: after_corrections_page, label_unparsed_reason: head_not_cut, correction_id: null, differs_from_page: null, correction_note: null}
-        - {context_id: c16, field: instrument_text, has_page_row: true, value_read: null, value: Term loan, status: page_row_after_corrections, reason: after_corrections_page, label_unparsed_reason: head_not_cut, correction_id: null, differs_from_page: null, correction_note: null}
-        - {context_id: c17, field: issuer, has_page_row: true, value_read: Label Seventeen, value: Typed Co, status: corrected, reason: correction_applied, label_unparsed_reason: null, correction_id: k17, differs_from_page: true, correction_note: Typed reason k17}
+        - {context_id: c16, field: instrument_text, has_page_row: true, value_read: null, value: null, status: withdrawn, reason: correction_withdrawn, label_unparsed_reason: head_not_cut, correction_id: k16, differs_from_page: true, correction_note: Typed reason k16}
+        - {context_id: c17, field: issuer, has_page_row: true, value_read: Label Seventeen, value: Label Seventeen, status: corrected, reason: correction_applied_label_text_over_page, label_unparsed_reason: null, correction_id: k17, differs_from_page: true, correction_note: Typed reason k17}
         - {context_id: c17, field: instrument_text, has_page_row: true, value_read: null, value: null, status: page_row_after_corrections, reason: after_corrections_no_value, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
         - {context_id: c18, field: issuer, has_page_row: true, value_read: Eighteen Co, value: Eighteen Co, status: page_row_after_corrections, reason: after_corrections_page, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
         - {context_id: c18, field: instrument_text, has_page_row: true, value_read: Label Loan, value: null, status: page_row_after_corrections, reason: after_corrections_withheld, label_unparsed_reason: null, correction_id: null, differs_from_page: null, correction_note: null}
@@ -443,6 +469,39 @@ unit_tests:
         - {context_id: q10, constraint_name: whole_label_no_page_row, result: pass}
         - {context_id: q10, constraint_name: N4_issuer_page_label_corrected, result: not_applicable}
         - {context_id: q10, constraint_name: N5_instrument_page_label_corrected, result: not_applicable}
+
+  - name: int_name_corrected_constraint_final_issuer_source
+    description: >
+      N2 cites the rule that supplied the final issuer: a newly placed page takes precedence over the old label,
+      and a typed correction carries its correction ID instead of a reading rule.
+    model: int_name_corrected_constraint
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('late_page'), ('typed')) t(ctx)
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'issuer' as field, v as value, rs as reason, true as has_page_row,
+                 id as correction_id, 'label' as source_read, 'label_rule' as rule_id_read, null::varchar as label_unparsed_reason,
+                 'after_corrections' as page_row_found_by, 'Page Co' as page_value, 'Label Co' as label_value,
+                 'page_rule' as page_rule_id, 'label_rule' as label_rule_id
+          from (values ('late_page', 'Page Co', 'after_corrections_page', null::varchar),
+                       ('typed', 'Typed Co', 'correction_applied', 'typed_correction')) t(ctx, v, rs, id)
+      - input: ref('int_label_outcome')
+        rows: []
+    expect:
+      rows:
+        - {context_id: late_page, constraint_name: N2_issuer_present_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: whole_label_no_page_row, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: N4_issuer_page_label_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: late_page, constraint_name: N5_instrument_page_label_corrected, value_source: null, value_rule_id: null}
+        - {context_id: typed, constraint_name: N2_issuer_present_corrected, value_source: correction, value_rule_id: null}
+        - {context_id: typed, constraint_name: whole_label_no_page_row, value_source: correction, value_rule_id: null}
+        - {context_id: typed, constraint_name: N4_issuer_page_label_corrected, value_source: page, value_rule_id: page_rule}
+        - {context_id: typed, constraint_name: N5_instrument_page_label_corrected, value_source: null, value_rule_id: null}
 
   - name: int_name_corrected_page_cell_placement
     description: >

@@ -49,7 +49,8 @@
 --                                   page that differs)
 -- Two corrections of one position and field with different values are a conflict at the screen (rejected, neither decided here).
 -- The outcome 'applied' sets the corrected value in int_class_corrected; an applied issuer_category also sets the issuer kind of the position
--- in int_class_position (issuer_kind_from correction) and the roll-up is looked up again.
+-- in int_class_position (issuer_kind_from correction) and the roll-up is looked up again. A reproduced issuer correction also takes
+-- effect there when the name-corrected read disagrees. Its outcome here continues to describe the printed-text comparison.
 -- Agreement with the read is consistency, not correctness: the read and a typed correction can both be wrong, and no page was read by a person.
 with target as (
     select

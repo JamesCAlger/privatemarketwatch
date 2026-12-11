@@ -13,6 +13,8 @@
 --                   decision's seen numbers: probably the same finding under a new id (for example a reworded label in a
 --                   block id, T6 ruling 19). candidate_finding_ids lists them. The decision is NOT carried to the new id:
 --                   a person records it again against the new id.
+--                   Equal numbers can also belong to another block or quarter. This candidate reason does not close
+--                   the old finding in ledger_state; its state remains not_produced until supported resolution.
 --   not_produced    none of these: the finding is gone and the cause is not known (fixed by a change no decision
 --                   recorded, or an id that changed together with its numbers)
 with decision as (

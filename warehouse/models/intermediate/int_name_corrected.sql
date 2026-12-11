@@ -11,7 +11,8 @@
 --
 -- value_read, source_read, rule_id_read, grade_read   the read's row (page-led value, source page | label, rule, grade); null where
 --                  the read has none
--- value            the value after corrections: the corrected text where a correction applied, null for a withdrawal, else value_read
+-- value_before     the baseline for the name correction, including any page placement after row corrections
+-- value            the corrected text where a name correction applied, null for a withdrawal, else value_before
 -- status           read       no correction applied: value = value_read
 --                  corrected  a correction applied (int_correction_application outcome applied at step text); value is its text
 --                  withdrawn  a correction withdrew the name: value null
@@ -92,16 +93,7 @@ with position as (
 )
 
 , after_page as (
-    -- L11 part B: the page value of a position placed after corrections, normalised as the read normalises a page value (macro name_norm)
-    select n.accession, n.context_id, f.field
-        , nullif({{ name_norm("case f.field when 'issuer' then n.issuer_text else n.instrument_text end", name_mark_pattern()) }}, '') as page_value
-        , n.rule_id as page_rule_id
-        , f.field = 'instrument_text' and r.rule_id is not null and r.instrument_column is null as page_withholds
-        , f.field = 'issuer' and coalesce(n.bracket_moved, false) as page_bracket_moved  -- review M1: the issuer only
-    from {{ ref('int_name_corrected_page_cell') }} n
-    cross join (values ('issuer'), ('instrument_text')) f(field)
-    left join {{ ref('int_page_name_rule') }} r on r.rule_id = n.rule_id
-    where n.placement_status = 'one_row'
+    {{ name_after_page() }}
 )
 
 , outcome as (
@@ -185,6 +177,7 @@ with position as (
     join position p on p.accession = k.accession and p.context_id = k.context_id
     left join read r on r.accession = k.accession and r.context_id = k.context_id and r.field = k.field
     left join after_page ap on ap.accession = k.accession and ap.context_id = k.context_id and ap.field = k.field
+        and p.page_row_found_by = 'after_corrections'
     left join one o on o.accession = k.accession and o.context_id = k.context_id and o.field = k.field
     left join outcome lo on lo.accession = k.accession and lo.context_id = k.context_id
 )
@@ -194,11 +187,7 @@ with position as (
         d.*
         -- the value before corrections: the page's where the row was found after corrections and the page gives one; nothing where the
         -- page withholds the label's instrument (ruling 19); else the read's
-        , case
-            when d.page_row_found_by = 'after_corrections' and d.page_value_after is not null then d.page_value_after
-            when d.page_row_found_by = 'after_corrections' and d.page_withholds then null
-            else d.value_read
-          end as value_before
+        , {{ name_value_before('d.value_read', 'd.page_value_after', 'd.page_withholds') }} as value_before
         , case
             when d.page_row_found_by = 'after_corrections' then d.page_value_after
             when d.source_read = 'page' then d.value_read
@@ -215,6 +204,7 @@ select
     , d.is_published
     , d.has_page_row
     , d.value_read
+    , d.value_before
     , d.source_read
     , d.rule_id_read
     , d.grade_read

@@ -1,0 +1,89 @@
+version: 2
+
+unit_tests:
+  - name: int_page_heading_repeats_only_continue_open_sections
+    description: >
+      Unmarked page-top repeats of active Debt and its Lower Debt heading continue. Equity displaces Debt at the
+      same level and displaces Lower Debt through its ancestor. Reopening them on the next two pages starts new
+      sections. A successive Lower Debt repeat can then continue, and an explicit marker still takes precedence.
+      In a second schedule a reopened middle heading displaces a child even though the higher heading that forced
+      the reopening occurred before the child.
+    model: int_page_heading
+    given:
+      - input: ref('int_page_table')
+        format: sql
+        rows: |
+          select 'A' as accession, i as table_index, '1' as cik, date '2026-03-31' as report_date,
+                 'one_line' as header_status, 0 as header_last_row_in_table
+          from range(1, 10) t(i)
+      - input: ref('int_page_schedule')
+        format: sql
+        rows: |
+          select 'A' as accession, i as table_index, case when i <= 6 then 1 else 2 end as schedule_seq
+          from range(1, 10) t(i)
+      - input: ref('int_page_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, 10 * ti + ri as row_index, ri as row_in_table,
+                 0 as col_start, text, fc as row_fact_count
+          from (values
+            (1, 1, 'Debt', 0), (1, 2, 'Lower Debt', 0), (1, 3, 'Industry A', 0), (1, 4, 'Holding A', 1),
+            (2, 1, 'Debt', 0), (2, 2, 'Lower Debt', 0), (2, 3, 'Holding B', 1),
+            (2, 4, 'Equity', 0), (2, 5, 'Lower Equity', 0), (2, 6, 'Industry B', 0), (2, 7, 'Holding C', 1),
+            (3, 1, 'Debt', 0), (3, 2, 'Holding D', 1),
+            (4, 1, 'Lower Debt', 0), (4, 2, 'Holding E', 1),
+            (5, 1, 'Lower Debt', 0), (5, 2, 'Holding F', 1),
+            (6, 1, 'Equity (continued)', 0), (6, 2, 'Holding G', 1),
+            (7, 1, 'Section B', 0), (7, 2, 'Subsection B', 0), (7, 3, 'Industry E', 0), (7, 4, 'Holding H', 1),
+            (7, 5, 'Subsection A', 0), (7, 6, 'Industry C', 0), (7, 7, 'Holding I', 1),
+            (8, 1, 'Holding J', 1), (8, 2, 'Section B', 0), (8, 3, 'Industry D', 0), (8, 4, 'Holding K', 1),
+            (9, 1, 'Subsection A', 0), (9, 2, 'Industry D', 0), (9, 3, 'Holding L', 1)
+          ) t(ti, ri, text, fc)
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, row_index, 'one_row' as placement_status
+          from (values (14), (23), (27), (32), (42), (52), (62), (74), (77), (81), (84), (93)) t(row_index)
+      - input: ref('stg_filed_fact_placement')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as row_index, 'f' as fact_id, 'c' as context_id where false
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, 'f' as fact_id, false as is_nil, 1.0 as value_numeric, '1' as value_text where false
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, 'c' as context_id, 'position' as role where false
+      - input: ref('role_pattern')
+        format: sql
+        rows: |
+          select 'r4_total' as pattern_id, 'total' as pattern
+      - input: ref('int_page_heading_total')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as schedule_seq, 1 as row_index, '' as label_key, false as closes_all where false
+    expect:
+      rows:
+        - {row_index: 11, text: Debt, level: 2, is_continuation: false}
+        - {row_index: 12, text: Lower Debt, level: 1, is_continuation: false}
+        - {row_index: 13, text: Industry A, level: 0, is_continuation: false}
+        - {row_index: 21, text: Debt, level: 2, is_continuation: true}
+        - {row_index: 22, text: Lower Debt, level: 1, is_continuation: true}
+        - {row_index: 24, text: Equity, level: 2, is_continuation: false}
+        - {row_index: 25, text: Lower Equity, level: 1, is_continuation: false}
+        - {row_index: 26, text: Industry B, level: 0, is_continuation: false}
+        - {row_index: 31, text: Debt, level: 2, is_continuation: false}
+        - {row_index: 41, text: Lower Debt, level: 1, is_continuation: false}
+        - {row_index: 51, text: Lower Debt, level: 1, is_continuation: true}
+        - {row_index: 61, text: Equity (continued), level: 2, is_continuation: true}
+        - {row_index: 71, text: Section B, level: 2, is_continuation: false}
+        - {row_index: 72, text: Subsection B, level: 1, is_continuation: false}
+        - {row_index: 73, text: Industry E, level: 0, is_continuation: false}
+        - {row_index: 75, text: Subsection A, level: 1, is_continuation: false}
+        - {row_index: 76, text: Industry C, level: 0, is_continuation: false}
+        - {row_index: 82, text: Section B, level: 2, is_continuation: false}
+        - {row_index: 83, text: Industry D, level: 0, is_continuation: false}
+        - {row_index: 91, text: Subsection A, level: 1, is_continuation: false}
+        - {row_index: 92, text: Industry D, level: 0, is_continuation: false}

@@ -6,14 +6,14 @@
 --
 -- The rule, in order (the first that applies decides; close_by names it):
 --   label_match     the row has a label (label_key not ''), and a heading of the same schedule above it has norm_text =
---                   label_key and is still in the running stack (no heading of a higher level that is not a
+--                   label_key and is still in the running stack (no heading at the same or a higher level that is not a
 --                   continuation lies between it and the total). The nearest such heading is matched_row_index;
 --                   close_level is its level.
 --   fund_total      no match, and the aggregate totals the whole schedule (closes_all): close_level 99 (every level).
 --   member_match    (version 4, fix round 1) no label match and not a fund total, and the row's own member on its
 --                   innermost kind (member_key) names a heading of the same schedule above it that is still in the
 --                   running stack (the heading's norm_text, letters and digits only, equals member_key; no heading of a
---                   higher level that is not a continuation lies between). The nearest such heading is matched_row_index;
+--                   same or a higher level that is not a continuation lies between). The nearest such heading is matched_row_index;
 --                   close_level is its level. The row's own evidence comes before the kind-wide level.
 --   kind_level      no match, and the aggregate's innermost kind has a level in this schedule (below): close_level is
 --                   that level.
@@ -58,7 +58,7 @@ with tot as (
         select 1 from head x
         where x.accession = h.accession and x.schedule_seq = h.schedule_seq
           and x.row_index > h.row_index and x.row_index < t.row_index
-          and x.level > h.level and not x.is_continuation)
+          and x.level >= h.level and not x.is_continuation)
 )
 
 , label_match as (
@@ -80,7 +80,7 @@ with tot as (
         select 1 from head x
         where x.accession = h.accession and x.schedule_seq = h.schedule_seq
           and x.row_index > h.row_index and x.row_index < t.row_index
-          and x.level > h.level and not x.is_continuation)
+          and x.level >= h.level and not x.is_continuation)
 )
 
 , member_match as (

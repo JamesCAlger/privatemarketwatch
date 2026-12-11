@@ -32,11 +32,11 @@
 --                                     applied_at_step label. int_label reads these rows; no field row of
 --                                     int_field_corrected holds a label (it is text).
 -- Step text (text slice L task L8: issuer_name and instrument_description; field_row issuer or instrument_text), after
--- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the READ value of the
--- name (int_text_name_read): no_op reproduced_by_read (the read already gives it; consistency, not a reason to retire the correction), no_op
+-- target_not_position: the outcome and reason of int_correction_name, which compares the correction with the name before applying
+-- any name correction, including a page found after row corrections: no_op reproduced_by_read (consistency, not a reason to retire the correction), no_op
 -- already_absent, applied (reason empty; the correction differs from the read or the read has none), applied
 -- instrument_withheld | page_rule_gives_no_instrument | label_text_over_page (distinct reasons of an applied correction, one each: see
--- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the read value,
+-- int_correction_name), rejected value_is_only_a_mark (the value is only footnote marks). value_before the compared value,
 -- value_after the corrected text, applied_at_step text. int_name_corrected holds the corrected name; no field row of
 -- int_field_corrected does (a name is text).
 -- Step class (text slice C task C10: the seven class fields, field_row asset_category, lien_position, instrument_type, asset_class,
@@ -46,6 +46,12 @@
 -- class_basis_label_only | class_basis_unsure_rule), rejected target_not_published (a position that is not published), failed
 -- value_not_known (a value outside production's set). value_before the roll-up value, value_after the corrected value, applied_at_step
 -- class. int_class_corrected holds the corrected class; no field row of int_field_corrected does (a class is text).
+-- Step industry (text slice I task I6: extracted_industry, field_row industry), after target_not_position: the outcome and reason of
+-- int_correction_industry, which compares the correction with the PRINTED industry of the read (industry_text, by page key): no_op
+-- reproduced_by_read (consistency, not a reason to retire the correction), no_op held_for_owner (it differs from the printed industry or
+-- the read has none: owner answer 5, listed with both values and applied to nothing until the owner reads the list), no_op already_absent,
+-- no_op target_not_published. value_before the read's industry_text, value_after the typed value. No industry correction is applied
+-- today; int_industry_corrected carries the outcome beside the read. No field row of int_field_corrected holds an industry (it is text).
 -- For step reading_input, value_before and value_after are the field row's value (for the kind, the kind) of the
 -- reading before and after the corrections (int_rate_corrected runs before and corrected), not the corrected input: a
 -- corrected rate under kind cash gives an all-in rate of rate plus PIK.
@@ -117,6 +123,10 @@ with screen as (
         , cd.outcome_key as class_outcome_key
         , cd.value_before as class_before
         , cd.value_after as class_after
+        -- text slice I task I6: the decision of an industry correction (int_correction_industry)
+        , idd.outcome_key as industry_outcome_key
+        , idd.value_before as industry_before
+        , idd.value_after as industry_after
         , case when s.step = 'filed' then fa.value end as filed_value
         , case when s.step = 'filed' then fa.status end as filed_status
         , case when s.step = 'filed' then fa.reason end as filed_reason
@@ -155,6 +165,8 @@ with screen as (
         on nd.correction_id = s.correction_id and nd.accession = s.accession and nd.context_id = s.context_id
     left join {{ ref('int_correction_class') }} cd
         on cd.correction_id = s.correction_id and cd.accession = s.accession and cd.context_id = s.context_id
+    left join {{ ref('int_correction_industry') }} idd
+        on idd.correction_id = s.correction_id and idd.accession = s.accession and idd.context_id = s.context_id
 )
 
 , valued as (
@@ -190,6 +202,9 @@ with screen as (
         -- text slice C task C10: the roll-up value before and the value after a class correction
         , case when screen_outcome is null and is_position_after and step = 'class' then class_before end as class_value_before
         , case when screen_outcome is null and is_position_after and step = 'class' then class_after end as class_value_after
+        -- text slice I task I6: the read's industry_text before and the typed value of an industry correction
+        , case when screen_outcome is null and is_position_after and step = 'industry' then industry_before end as industry_value_before
+        , case when screen_outcome is null and is_position_after and step = 'industry' then industry_after end as industry_value_after
     from staged
 )
 
@@ -202,10 +217,12 @@ with screen as (
             -- text slice L task L1: a relabel (step label) sets the identifier text, which int_label reads
             when step = 'label' and value is not distinct from identifier_label then 'no_op|equal_to_normalised'
             when step = 'label' then 'applied|'
-            -- text slice L task L8: a name correction is decided against the name read (int_correction_name)
+            -- text slice L task L8: a name correction is decided against the name before it applies (int_correction_name)
             when step = 'text' then name_outcome_key
             -- text slice C task C10: a class correction is decided against the roll-up of the class read (int_correction_class)
             when step = 'class' then class_outcome_key
+            -- text slice I task I6: an industry correction is decided against the printed industry of the read (int_correction_industry)
+            when step = 'industry' then industry_outcome_key
             when step = 'filed' and filed_usd_reason = 'no_fx_rate' then 'failed|no_fx_rate'
             when step = 'filed' and filed_status is distinct from 'normalised' then 'failed|conversion_unresolved'
             -- slice 5 Task 4: corrections of a rate reading input
@@ -256,6 +273,7 @@ select
         when step = 'label' then label_before
         when step = 'text' then text_before
         when step = 'class' then class_value_before
+        when step = 'industry' then industry_value_before
         when value_column = 'currency' then currency_before
         when value_column = 'rate_kind' then kind_before
         when field_row = 'maturity_date' then cast(date_before as varchar)
@@ -265,6 +283,7 @@ select
         when step = 'label' then label_after
         when step = 'text' then text_after
         when step = 'class' then class_value_after
+        when step = 'industry' then industry_value_after
         when value_column = 'currency' then currency_after
         when value_column = 'rate_kind' then kind_after
         when field_row = 'maturity_date' then cast(date_after as varchar)
