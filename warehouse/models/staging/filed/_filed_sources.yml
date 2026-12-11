@@ -31,6 +31,9 @@ sources:
       - name: fact_footnote
         meta:
           external_location: "read_parquet('{{ var('filed_dir') }}/*/*/fact_footnote.parquet', hive_partitioning=false, union_by_name=true)"
+      - name: text_block
+        meta:
+          external_location: "read_parquet('{{ var('filed_dir') }}/*/*/text_block.parquet', hive_partitioning=false, union_by_name=true)"
       - name: manifest
         description: The _manifest.json of each filing folder (parser version, input hashes, row count and content hash per table).
         meta:

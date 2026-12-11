@@ -26,6 +26,15 @@ sources:
         description: Filing metadata. CSV, all text. Has duplicate rows per accession.
         meta:
           external_location: "read_csv('{{ var('output_dir') }}/bdc_filings_index.csv', header=true, all_varchar=true)"
+      - name: company_gics_cache
+        description: >
+          Production's company sector cache (pipeline/gics_classification.py, written by production's LLM pass over company
+          names, keyword rules, review passes and a web-search second pass; read only, never written by the warehouse). One
+          row per normalised company name: company_name_norm, gics_sub_industry (a GICS sub-industry or a non-GICS bucket
+          such as 'Other'), confidence, source, timestamp. Rows of source extracted_industry were copied from a fund's
+          printed industry, not read from the company. CSV, all text. Read by stg_company_gics (slice I task I5b).
+        meta:
+          external_location: "read_csv('{{ var('output_dir') }}/company_gics_cache.csv', header=true, all_varchar=true)"
 
   - name: reference
     description: Reference files outside data/output that production reads. Read-only.

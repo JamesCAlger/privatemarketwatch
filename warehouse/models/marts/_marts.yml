@@ -85,7 +85,10 @@ models:
           - not_null
 
   - name: fact_observation
-    description: One position, one fund, one report date. Sector and class are held here as read.
+    description: >
+      One position, one fund, one report date. Sector and class are held here as read.
+      The fact's rows are production's (stg_holdings); the wh_ columns are the warehouse's reading of the same filing, joined on
+      accession and context id. Warehouse positions with no production row are not in this fact (counts: baseline_text_industry, section 16).
     columns:
       - name: row_id
         data_tests:
@@ -141,6 +144,77 @@ models:
       - name: pik_terms_flag
         data_tests:
           - not_null
+      # Text slice I task I8 (2026-12-07; controller ruling 2026-12-07: the fact's rows are production's; warehouse industry
+      # columns are joined on with the prefix wh_). They sit beside production's industry_as_filed, gics_sector_as_read and
+      # gics_sub_industry_as_read. Null where wh_position_matched is false. Test tests/fact_observation_wh_join_one_match.sql.
+      - name: wh_position_matched
+        description: The production row has a warehouse published position on the same accession and context id (production's src_context_id). Limit (final fix wave, 2026-12-08) - cmp_row_set bridges an adopted rate-only pair from production's giver context id to the warehouse's taker; the fact does not (it may not read a cmp_ model, and no non-cmp model carries that bridge), so a production row kept at the giver shows wh_position_matched false although the warehouse holds the position at the taker. 2 rows on the 2026-12-08 build, one fund (scripts/text/q_fin_3_fact_bridge_unmatched.sql lists them); cmp_industry compares them.
+        data_tests:
+          - not_null
+      - name: wh_industry_text
+        description: The warehouse's printed industry after corrections (heading at the fund's industry level); null where none was printed above the row.
+      - name: wh_industry_filled
+        description: wh_industry_text, or where none was printed the same issuer's printed industry in this or ANOTHER filing of the fund; never production's value.
+      - name: wh_industry_fill_source
+        description: Where wh_industry_filled came from (printed, issuer_same_filing, issuer_other_filing); null where it is empty.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [printed, issuer_same_filing, issuer_other_filing]
+      - name: wh_industry_grade
+        description: checked = the row sits in a tied industry block named as its industry (ties to the filer's subtotal, not proof the industry is right); else untested.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [checked, untested]
+      - name: wh_industry_checked_by
+        description: Route of a checked grade, one per position, strongest independent evidence first (member_string, then label, then member_rule). The order was changed on 2026-12-08 after the whole-branch review (label came first before); the grade did not change; the share checked by an independent name test rose for the funds whose blocks carry both a label and a naming member. Only member_string tests the block's name independently of the heading read, and it is still a string test between two things the same filer wrote (a filer who mislabels both the same way passes); label and member_rule rest on the tie alone.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [label, member_string, member_rule]
+      - name: wh_nonaccrual_status
+        description: The warehouse's reading of the position's footnotes (text slice F) - nonaccrual, accruing (an INFERENCE - every footnote of the position was read and none says non-accrual) or unknown. Beside production's nonaccrual_status, not in its place. Null where wh_position_matched is false.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [nonaccrual, accruing, unknown]
+      - name: wh_nonaccrual_grade
+        description: For nonaccrual only - checked where the footnote was found by the printed marker and by the filer's tag and its rule was ruled by the owner; else untested. Ties to the fund's stated total are in int_position_status_check, per filing, not here.
+      - name: wh_nonaccrual_accruing_basis
+        description: For accruing only - list_has_nonaccrual_note (the schedule's footnotes include a non-accrual note this position does not carry) or list_has_none (no footnote of the schedule says non-accrual).
+      - name: wh_non_qualifying
+        description: True where a footnote of the position says it is not a qualifying asset under Section 55(a) (text slice F); false where none does. Null where wh_position_matched is false. Supported, not tied, by the fund's stated share of total assets.
+      - name: wh_non_qualifying_grade
+        description: checked or untested, as wh_nonaccrual_grade; null where wh_non_qualifying is not true.
+      - name: wh_text_gics_sector
+        description: GICS sector of wh_industry_filled through the fund's industry_gics rule; every rule is an unreviewed draft (untested).
+      - name: wh_text_gics_industry_group
+        description: GICS industry group of the text path; an unreviewed draft like wh_text_gics_sector.
+      - name: wh_text_gics_sub_industry
+        description: GICS sub-industry of the text path, only where the text names one; an unreviewed draft.
+      - name: wh_text_gics_status
+        description: mapped, unmapped (an industry with no rule, not guessed), several_rules or no_industry.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [mapped, unmapped, several_rules, no_industry]
+      - name: wh_text_gics_draft_source
+        description: Where the draft rule was drafted from (production's label path, read by a script outside the build); not a review.
+      - name: wh_company_gics_sector
+        description: Production's company sector from its company cache (often an LLM reading of the name), looked up by the warehouse's issuer; not the warehouse's reading.
+      - name: wh_company_gics_industry_group
+        description: Production's company industry group (from its cache sub-industry through the GICS seed); production's label.
+      - name: wh_company_gics_sub_industry
+        description: Production's company sub-industry from its cache; production's label, often an LLM reading of the name.
+      - name: wh_company_gics_status
+        description: hit, not_gics (cache value not a GICS sub-industry), no_cache_entry (exact issuer key not in the cache) or no_issuer_name.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [hit, not_gics, no_cache_entry, no_issuer_name]
+      - name: wh_company_gics_source
+        description: The cache row's source; extracted_industry means it was copied from a printed industry, so not independent of the text path.
 
   - name: fact_fund_period
     description: One fund at one report date. Includes fund-quarters with financials and no positions (has_positions is false). Reconciles the published positions to the fund's filed total. NAV per share and income are deliberately left out until their known defects are fixed.
@@ -225,6 +299,39 @@ models:
                 values: [agree, disagree]
       - name: reconciliation_note
         description: Why a reconciliation column is null ('; '-separated reasons); null when none is.
+      # Row coverage (2026-12-01), from int_row_coverage: shares of this layer's published positions' absolute fair value.
+      # Null when no published position carries a counted value. In a tied block is consistency, not correctness.
+      - name: coverage_share_in_tied_block
+        description: Share of published absolute fair value in at least one block that ties.
+      - name: coverage_share_total_only
+        description: Share covered by total-level blocks only (the fund or a schedule total).
+      - name: coverage_share_no_block
+        description: Share in no determined block; each fund and date with such rows is an int_row_coverage_finding.
+      - name: coverage_rows_no_block
+        description: Published rows in no determined block.
+      # Industry shares (text slice I task I8, 2026-12-07; controller ruling 2026-12-07: fund-period shares are computed on the
+      # warehouse's row coverage basis). From int_industry_fund_period_share, same basis as the coverage shares (int_row_coverage's
+      # absolute fair value). Null when no published position carries a counted value. Tests:
+      # tests/fact_fund_period_industry_shares_reconcile.sql, tests/int_industry_fund_period_share_reconciles.sql (errors),
+      # tests/baseline_fact_fund_period_industry_shares_outside.sql (warn: warehouse quarters outside the mart's grain, whose
+      # shares the mart cannot carry; 2026-09-30 of three funds on the 2026-12-07 build).
+      - name: industry_share_printed
+        description: Share of published absolute fair value with a printed industry after corrections.
+      - name: industry_share_filled
+        description: Share with an industry_filled; the filled part may come from another filing of the same issuer.
+      - name: industry_share_checked
+        description: Share graded checked; its rows tie to the filer's industry subtotal, which is not proof their industry is right. Only the member_string part (industry_share_checked_member_string) is an independent name test; the label and member_rule parts rest on the tie alone.
+      - name: industry_share_checked_label
+        description: Checked share by the label route (printed total label, where the member does not name the industry by string; route order since 2026-12-08); the label agrees with the heading by construction, so it rests on the tie alone.
+      - name: industry_share_checked_member_string
+        description: Checked share by the member_string route, the only route where the block's name is a test independent of the heading read.
+      - name: industry_share_checked_member_rule
+        description: Checked share by the member_rule route (a rule maps the tagged member); rests on the tie alone. The three route shares sum to industry_share_checked.
+      - name: industry_share_text_sector
+        description: Share with a text GICS sector; every text mapping is an unreviewed draft.
+      - name: industry_share_company_sector
+        description: Share with a company GICS sector, production's label from its company cache.
+
 
 unit_tests:
   - name: fact_fund_period_agreement_requires_checked_block
@@ -274,6 +381,22 @@ unit_tests:
         rows: |
           select null::varchar as cik, null::date as report_date, null::integer as schedule_seq,
                  null::double as printed_fair_value
+          where false
+      # Added on dev after this test was written (row coverage, industry shares); empty here, their columns are not under test.
+      - input: ref('int_row_coverage')
+        format: sql
+        rows: |
+          select null::varchar as cik, null::date as report_date, null::double as fair_value,
+                 null::boolean as in_tied_block, null::varchar as coverage
+          where false
+      - input: ref('int_industry_fund_period_share')
+        format: sql
+        rows: |
+          select null::varchar as cik, null::date as report_date, null::double as industry_share_printed,
+                 null::double as industry_share_filled, null::double as industry_share_checked,
+                 null::double as industry_share_checked_label, null::double as industry_share_checked_member_string,
+                 null::double as industry_share_checked_member_rule, null::double as industry_share_text_sector,
+                 null::double as industry_share_company_sector
           where false
     expect:
       rows:

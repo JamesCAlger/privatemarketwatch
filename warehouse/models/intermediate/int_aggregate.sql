@@ -4,7 +4,9 @@
 --
 -- recognised_by: tag (rule 10, a context with no identifier whose axes are in seed aggregate_axis), label (rules 4 and
 --   5; label_kind is the kind of label from the role_pattern id: total, net_assets, affiliation_heading, cash_bucket),
---   sum (rule 6, the label starts other rows' labels and its fair value is their sum).
+--   sum (rule 6, the label starts other rows' labels and its fair value is their sum), fund_rule (rule 11, read-layer
+--   defects 1b: a fund rule aggregate_without_term_fact; level total where the rule's parameter matches the label,
+--   int_role_fund_aggregate.is_total, else subtotal).
 -- level: rule 10 from the kinds: none (no dimension) -> total, one kind -> subtotal, two or more -> cross_subtotal.
 --   Rules 4 to 6 from what the row states: rule 6 -> subtotal (it sums the rows its label starts, one label key);
 --   affiliation_heading -> subtotal; net_assets -> total; a total label whose segment names the whole schedule (total
@@ -135,8 +137,10 @@ with agg as (
         , g.report_date
         , g.role_rule
         , g.rule_id
-        , case when g.role_rule = 10 then 'tag' when g.role_rule in (4, 5) then 'label' when g.role_rule = 6 then 'sum' end
+        , case when g.role_rule = 10 then 'tag' when g.role_rule in (4, 5) then 'label' when g.role_rule = 6 then 'sum'
+            when g.role_rule = 11 then 'fund_rule' end
             as recognised_by
+        , fa.is_total as fund_rule_is_total
         , case when g.role_rule in (4, 5) then regexp_replace(g.rule_id, '^r[0-9]+_', '') end as label_kind
         , case when g.role_rule = 10 then coalesce(m.kinds, ['none']) end as kinds
         , case when g.role_rule = 10 then coalesce(m.members, []::varchar[]) end as members
@@ -159,6 +163,8 @@ with agg as (
     left join fv f on f.accession = g.accession and f.context_id = g.context_id
     left join standard_term st on st.accession = g.accession and st.context_id = g.context_id
     left join filer_term ft on ft.accession = g.accession and ft.context_id = g.context_id
+    left join {{ ref('int_role_fund_aggregate') }} fa
+        on g.role_rule = 11 and fa.accession = g.accession and fa.context_id = g.context_id
 )
 
 , valued as (
@@ -169,6 +175,8 @@ with agg as (
             when role_rule = 10 and len(kinds) = 1 then 'subtotal'
             when role_rule = 10 then 'cross_subtotal'
             when role_rule = 6 then 'subtotal'
+            when role_rule = 11 and fund_rule_is_total then 'total'
+            when role_rule = 11 then 'subtotal'
             when label_kind = 'net_assets' then 'total'
             when label_kind = 'affiliation_heading' then 'subtotal'
             when label_kind = 'total' and len(list_filter(
