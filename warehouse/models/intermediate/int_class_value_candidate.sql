@@ -14,7 +14,8 @@
 --                              spread; or the text read's all-in, cash or PIK rate, spread, cash spread or PIK spread)
 --   principal_from_share_count principal_nonzero, and this layer moved the principal from a share count (action par_tagged_as_units)
 --   pik_only_coupon            the PIK-only reading is withheld on the row (interest_rate unresolved, reason text_not_read, a PIK rate
---                              above zero), no reference rate is printed on the row (int_text_rate_read), and the fund declares the coupon
+--                              above zero), int_text_rate_read reports the reference rate as not_printed (an absent, unresolved or
+--                              conflicting read is insufficient), and the fund declares the coupon
 --                              reading (pik_only_is_coupon) on the report date
 --   pik_only_margin            the same withheld reading, a reference rate is printed on the row, and the fund declares the margin
 --                              reading (pik_only_is_margin) on the report date
@@ -86,6 +87,7 @@ with rule as (
         , coalesce(v.principal_action = 'par_tagged_as_units', false) as principal_from_count
         , coalesce(v.rate_withheld, false) and coalesce(v.pik_rate, 0) > 0 as pik_only
         , r.reference_rate is not null as reference_printed
+        , r.reference_rate_status = 'not_printed' as no_reference_printed
         , exists (
             select 1 from reading g
             where g.cik = p.cik and g.action = 'pik_only_is_coupon'
@@ -107,7 +109,7 @@ with rule as (
         , principal_nonzero and principal_is_shares as c_principal_equals_shares
         , principal_nonzero and has_rate as c_principal_with_rate
         , principal_nonzero and principal_from_count as c_principal_from_share_count
-        , pik_only and not reference_printed and coupon_declared as c_pik_only_coupon
+        , pik_only and no_reference_printed and coupon_declared as c_pik_only_coupon
         , pik_only and reference_printed and margin_declared as c_pik_only_margin
     from fact
 )
