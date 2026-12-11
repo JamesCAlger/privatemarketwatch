@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 WAREHOUSE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(WAREHOUSE / "scripts"))
 
@@ -41,3 +43,27 @@ def test_a_name_inside_a_longer_name_is_not_a_reader():
     word = re.compile(r"(?<![A-Za-z0-9_])%s(?![A-Za-z0-9_])" % re.escape("int_label"))
     assert word.search("select * from int_label where x")
     assert not word.search("select * from int_label_read")
+
+
+@pytest.mark.parametrize("bridge_kind", ["finding", "finding_detail", "ledger"])
+def test_published_model_rejects_check_dependency_through_diagnostics(bridge_kind):
+    def model(layer, folder, kind, reads):
+        return {"layer": layer, "folder": folder, "kind": kind, "reads": reads,
+                "description": "Regression fixture", "outside_declared": [], "outside_found": []}
+
+    # Diagnostic models may read checks. Their consumers must not carry those
+    # checks back into published data, even when no direct edge names the check.
+    models = {
+        "rate_check": model("intermediate", "intermediate/checks", "check", []),
+        "diagnostic": model(
+            "ledger" if bridge_kind == "ledger" else "intermediate",
+            "ledger" if bridge_kind == "ledger" else "intermediate/findings",
+            None if bridge_kind == "ledger" else bridge_kind, ["rate_check"]),
+    }
+    assert model_map.problems(models) == [], "A diagnostic reading a check is allowed"
+
+    models["published"] = model("marts", "marts", None, ["diagnostic"])
+    found = model_map.problems(models)
+    assert any(line.startswith("published") for line in found), (
+        f"Published data depends on rate_check through {bridge_kind}, but the guard returned {found}"
+    )
