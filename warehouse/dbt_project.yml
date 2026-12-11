@@ -317,10 +317,9 @@ vars:
   #   Owner rulings of 2026-12-10 (docs/f2_family_rulings.csv) gave all five a rule. HPS 1: footnote (17) of filing
   #   0001838126-23-000080 ('the Company's non-controlled/affiliated investments were as follows:'), which the read first
   #   missed (its number was cut off) and found on 2026-12-10 after the drafting run; it waits for the owner's ruling
-  #   (proposed: no status, as the other affiliate notes). The five positions that carry it read 'unknown' for non-accrual
-  #   until then.
-  footnote_unclassified_max:
-    '0001838126': 1
+  #   (proposed: no status, as the other affiliate notes). Ruled no status by the owner on 2026-12-11: nothing is
+  #   unclassified, no key.
+  footnote_unclassified_max: {}
   # Text slice F tasks F4 and F5 (2026-12-10).
   # status_check_not_tied_max (tests/int_position_status_check_not_tied_ceiling.sql): filings whose footnote statuses do not
   #   tie to the share the fund states, on the fund's own denominator. Apollo, non-accrual share at cost, 2 filings
@@ -329,15 +328,17 @@ vars:
   #   read too, int_footnote_position: two of the four were those positions.)
   # cmp_nonaccrual_max (tests/cmp_nonaccrual_not_explained_ceiling.sql): positions on which the warehouse and production
   #   differ on non-accrual. All are marker_without_tag: the row prints the non-accrual footnote's number and the filer did
-  #   not tag it; production reads tags only. No production_only position: every one of production's 812 is reproduced.
+  #   not tag it; production reads tags only. tag_without_marker (owner ruling 2026-12-11): 8 positions production flags
+  #   because the filer tags them to the non-accrual footnote, with no such marker on their row; the warehouse gives no
+  #   status by tag alone (int_position_status_tag_only). The other 804 of production's 812 are reproduced.
   status_check_not_tied_max:
     '0001837532': {nonaccrual_share_cost: 2}
   cmp_nonaccrual_max:
-    '0001287750': {marker_without_tag: 15}
-    '0001803498': {marker_without_tag: 1}
+    '0001287750': {marker_without_tag: 15, tag_without_marker: 2}
+    '0001803498': {marker_without_tag: 1, tag_without_marker: 4}
     '0001812554': {marker_without_tag: 1}
     '0001837532': {marker_without_tag: 2}
-    '0001838126': {marker_without_tag: 5}
+    '0001838126': {marker_without_tag: 5, tag_without_marker: 2}
   footnote_mark_unresolved_max:
     '0001838126': 1
   # footnote_route_difference_max (tests/int_position_footnote_difference_fund_ceiling.sql): links one route found and the other

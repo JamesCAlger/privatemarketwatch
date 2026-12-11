@@ -13,6 +13,9 @@
 --                         does not publish)
 -- cause, for warehouse_only and production_only (null otherwise):
 --   marker_without_tag    the warehouse found the footnote by the printed marker only; production reads tags
+--   tag_without_marker    production_only: the filer tags the position to the non-accrual footnote and prints no such
+--                         marker on its row; the warehouse gives no status by tag alone (owner ruling 2026-12-11,
+--                         int_position_status_tag_only)
 --   not_yet_explained     anything else; under a ceiling
 -- Agreement with production is consistency, not correctness: both read the same footnotes. The check that is independent of
 -- both is the fund's own stated total (int_position_status_check).
@@ -43,7 +46,10 @@ select
         when p.context_id is null then null
         when w.nonaccrual_status = 'nonaccrual' and p.production_status is distinct from 'nonaccrual'
             then case when w.routes = 'marker_only' then 'marker_without_tag' else 'not_yet_explained' end
-        when w.nonaccrual_status <> 'nonaccrual' and p.production_status = 'nonaccrual' then 'not_yet_explained'
+        when w.nonaccrual_status <> 'nonaccrual' and p.production_status = 'nonaccrual'
+            then case when t.context_id is not null then 'tag_without_marker' else 'not_yet_explained' end
     end as cause
 from {{ ref('int_position_nonaccrual') }} w
 left join production p on p.accession = w.accession and p.context_id = w.context_id
+left join {{ ref('int_position_status_tag_only') }} t
+    on t.accession = w.accession and t.context_id = w.context_id and t.status_code = 'nonaccrual'

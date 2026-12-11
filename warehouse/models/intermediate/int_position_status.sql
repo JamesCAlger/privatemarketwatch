@@ -6,11 +6,14 @@
 -- (int_footnote_class), and
 --   - the footnote's scope is marked_positions (int_footnote_scope): its number is printed on position rows. A footnote
 --     printed for the whole schedule or a section is NOT applied here (its exceptions are in its text; later tasks);
---   - the link is not one whose only route is the tag of a footnote of another list (difference_cause
---     footnote_of_another_list: another period's note);
+--   - the position's row prints the footnote's number. A link found by the filer's tag ALONE gives no status (owner ruling
+--     2026-12-11): such a footnote is marked on other rows, and where the tag and the page differed the page was right in
+--     every row read (two loans of one fund, 872 m and 458 m, tagged non-accrual with no marker; the fund's own count of
+--     non-accrual loans excludes them). The link stays in int_position_footnote with its cause, and
+--     int_position_status_tag_only lists what was left out;
 --   - a marker carried from the issuer's row gives a status only where the rule says the footnote is about the issuer
 --     (int_footnote_rule.about issuer), or the filer's tag also links the position.
--- routes: both, marker_only or tag_only: the strongest route among the footnotes that give the status.
+-- routes: both or marker_only: the strongest route among the footnotes that give the status.
 -- link_grade: checked where one of those links was found by both routes, else untested.
 -- rule_grade: owner where one of the rules was ruled by the owner, else untested (a draft nobody read).
 -- grade: the weaker of the two: checked only where link_grade is checked and rule_grade is owner; else untested.
@@ -34,7 +37,7 @@ with link as (
     from link l
     join class c on c.accession = l.accession and c.footnote_key = l.footnote_key
     , unnest(c.statuses) as u (status_code)
-    where l.by_tag or l.marker_place is distinct from 'issuer_row' or c.about = 'issuer'
+    where l.by_marker and (l.by_tag or l.marker_place is distinct from 'issuer_row' or c.about = 'issuer')
 )
 
 select

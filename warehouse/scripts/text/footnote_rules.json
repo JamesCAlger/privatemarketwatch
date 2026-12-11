@@ -741,7 +741,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 1.00%.",
+      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
       "family_key": "4191fc5e697032d7e488628cb9c44327",
       "note": "",
       "statuses": []
@@ -1355,7 +1355,7 @@
     "parameter": {
       "about": "general",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these investments is subject to 1 month SOFR, which as of September 30, 2026 was 3.91%.",
+      "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of September 30, 2026 was 4.27%.",
       "family_key": "157ad23bba9fa581e6e0187929bd2674",
       "note": "",
       "statuses": []
@@ -2033,7 +2033,7 @@
     "parameter": {
       "about": "general",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these investments is subject to 1 month EURIBOR, which as of September 30, 2026 was 2.50%.",
+      "example_text": "The interest rate on these investments is subject to 3 month EURIBOR, which as of September 30, 2026 was 2.62%.",
       "family_key": "a13ea4b9fce5c07818e451cce2416f42",
       "note": "",
       "statuses": []
@@ -2377,7 +2377,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of December 31, 2022 was 4.36%",
+      "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2023 was 5.39%",
       "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
       "note": "",
       "statuses": []
@@ -2545,7 +2545,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these loans is subject to 3 months EURIBOR, which as of September 30, 2024 was 3.28%",
+      "example_text": "The interest rate on these loans is subject to 6 months EURIBOR, which as of September 30, 2024 was 3.11%",
       "family_key": "13e4f6bfa66439537d900a2112b31c3c",
       "note": "",
       "statuses": []
@@ -3371,7 +3371,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these loans is subject to 3 months SOFR, which as of September 30, 2024 was 4.59%",
+      "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2024 was 4.25%",
       "family_key": "ad72cf6786607158e1530c166ff9dc9f",
       "note": "",
       "statuses": []
@@ -3929,6 +3929,20 @@
     "cik": "0001838126",
     "kind": "footnote_status",
     "parameter": {
+      "about": "undecided",
+      "draft_source": "owner_ruled",
+      "example_text": "As of September 30, 2023, the Company\u2019s non-controlled/affiliated investments were as follows:",
+      "family_key": "36f4f3424be1b3b827ec81b3a3d44eeb",
+      "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=none",
+      "statuses": []
+    },
+    "valid_from": "2023-09-30",
+    "valid_to": ""
+  },
+  {
+    "cik": "0001838126",
+    "kind": "footnote_status",
+    "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
       "example_text": "These investments are not pledged as collateral under the Credit Facilities, the 2023 CLO Refinancing Secured Notes, the 2024 CLO Secured Notes, the 2025 CLO Secured Debt, 2025-4 CLO Secured Notes, an",
@@ -3973,7 +3987,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
+      "example_text": "The interest rate floor on these investments as of June 30, 2026 was 3.75%.",
       "family_key": "4191fc5e697032d7e488628cb9c44327",
       "note": "",
       "statuses": []
@@ -4115,7 +4129,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these loans is subject to 3 month SOFR, which as of June 30, 2026 was 3.73%.",
+      "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2026 was 3.85%.",
       "family_key": "74891ba7f89107211c18b4d35af23908",
       "note": "",
       "statuses": []
@@ -4327,7 +4341,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate on these loans is subject to 12 month EURIBOR, which as of June 30, 2026 was 2.73%.",
+      "example_text": "The interest rate on these loans is subject to 6 month EURIBOR, which as of June 30, 2026 was 2.57%.",
       "family_key": "c331120ce75ea42eeb7bc6b3bfdf3045",
       "note": "",
       "statuses": []
@@ -4485,7 +4499,7 @@
     "parameter": {
       "about": "position",
       "draft_source": "sonnet_two_runs_agree",
-      "example_text": "The interest rate floor on these investments as of September 30, 2025 was 3.25%",
+      "example_text": "The interest rate floor on these investments as of September 30, 2025 was 3.75%",
       "family_key": "f06f813f8d01f909a295dd0b39dcb5e6",
       "note": "",
       "statuses": []

@@ -37,7 +37,8 @@ select
     , sum(tag_links) as tag_links
     , sum(name_cell_links) as name_cell_links
     , sum(marker_column_links) as marker_column_links
-    , arg_max(text, report_date) as text
+    -- the latest filing's wording; where the family is printed more than once there (two periods), the greatest text, so the choice is stable
+    , arg_max(text, cast(report_date as varchar) || '|' || text) as text
 from fn
 group by cik, family_key
 order by cik, item_id

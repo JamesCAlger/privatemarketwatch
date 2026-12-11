@@ -16264,3 +16264,16 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - **Validation:** full dbt build PASS 2,209, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
 - **Limits and open items:** `warehouse/docs/slice_f_owner_review.md` (15 judgment calls, 16 items needing a person). No
   status was compared with a page read by a person. Account: `warehouse/docs/baseline_text_footnote_status_f3_f7_2026-12-10.md`.
+
+## 2026-12-11: warehouse text slice F, owner rulings after the review reading (branch `warehouse-slice-f`, PR 36)
+
+- **Ruling 1:** a status is given only where the position's row prints the footnote's number; the filer's tag alone gives
+  none. `int_position_status` requires the marker; new model `int_position_status_tag_only` lists what is left out (8
+  non-accrual, 63 non-qualifying, 32 restricted, 137 unfunded position rows); `int_position_nonaccrual.tag_only_nonaccrual`;
+  `cmp_nonaccrual` cause `tag_without_marker` (8 positions production still flags). Stated-share ties unchanged (69 of 73).
+- **Ruling 2:** HPS footnote (17) of 2023-09-30 is no status: 317 `footnote_status` rules, 88 owner-ruled, nothing
+  unclassified.
+- **Read fix (2026-12-10, late):** a footnote's number is also read from the start of its text block; a footnote tagged twice
+  with one wording resolves. Unresolved markers 6 to 1.
+- **Validation:** full dbt build PASS 2,213, WARN 147, ERROR 0; 725 warehouse pytests; CI fixture build passes.
+- Records: `warehouse/docs/slice_f_owner_review.md` Parts 3 and 4.

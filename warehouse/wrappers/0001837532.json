@@ -2358,7 +2358,7 @@
       "parameter": {
         "about": "position",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate on these loans is subject to 3 months EURIBOR, which as of September 30, 2024 was 3.28%",
+        "example_text": "The interest rate on these loans is subject to 6 months EURIBOR, which as of September 30, 2024 was 3.11%",
         "family_key": "13e4f6bfa66439537d900a2112b31c3c",
         "note": "",
         "statuses": []
@@ -3184,7 +3184,7 @@
       "parameter": {
         "about": "position",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate on these loans is subject to 3 months SOFR, which as of September 30, 2024 was 4.59%",
+        "example_text": "The interest rate on these loans is subject to 6 months SOFR, which as of September 30, 2024 was 4.25%",
         "family_key": "ad72cf6786607158e1530c166ff9dc9f",
         "note": "",
         "statuses": []

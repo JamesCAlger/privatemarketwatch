@@ -130,10 +130,11 @@ models:
       - name: status_code
         data_tests: [not_null]
       - name: routes
+        description: both or marker_only. A link found by the filer's tag alone gives no status (owner ruling 2026-12-11).
         data_tests:
           - accepted_values:
               arguments:
-                values: ['both', 'marker_only', 'tag_only']
+                values: ['both', 'marker_only']
       - name: grade
         description: checked where a link was found by both routes and the rule was ruled by the owner; else untested.
         data_tests:
@@ -200,3 +201,10 @@ models:
           - accepted_values:
               arguments:
                 values: ['read', 'correction']
+  - name: int_position_status_tag_only
+    description: Statuses the filer's tag alone would give and the warehouse does not give (owner ruling 2026-12-11) - a position tagged to a status footnote whose number is not printed on its row. One row per (accession, context_id, status_code); key tested in tests/int_position_status_tag_only_key_unique.sql. A list to look at, not a status.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: status_code
+        data_tests: [not_null]

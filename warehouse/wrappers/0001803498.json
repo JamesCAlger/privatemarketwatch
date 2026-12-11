@@ -3225,7 +3225,7 @@
       "parameter": {
         "about": "position",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate floor on these investments as of June 30, 2026 was 1.00%.",
+        "example_text": "The interest rate floor on these investments as of June 30, 2026 was 2.00%.",
         "family_key": "4191fc5e697032d7e488628cb9c44327",
         "note": "",
         "statuses": []

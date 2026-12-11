@@ -140,3 +140,15 @@ changed in the build:
 
 And one finding that is a decision, not a fix: the statuses found by the filer's tag alone look wrong in the rows read
 (Part 3, H7). They are still given, graded `untested`, until the owner rules.
+
+## 2026-12-11: owner rulings applied
+
+- A status needs the footnote's number printed on the position's row; the filer's tag alone gives none
+  (`int_position_status_tag_only` lists the 240 position rows left out). Position rows now: non-accrual 886 (860 checked),
+  non-qualifying 13,179, restricted 1,285, unfunded 11,486, issuer commitment 15,181. Non-accrual three ways: nonaccrual 886,
+  accruing 62,896 (8 of them flagged `tag_only_nonaccrual`), unknown 2.
+- Stated-share checks: unchanged, 69 of 73 tie.
+- Against production: both 804, warehouse only 24 (marker without tag), production only 8 (tag without marker).
+- HPS footnote (17) of 2023-09-30 ruled no status: 317 rules, 88 owner-ruled, nothing unclassified.
+- This supersedes the figures above where they differ; the F5 sentence "the warehouse flags every one of them" no longer
+  holds, by ruling: 8 are deliberately not flagged.

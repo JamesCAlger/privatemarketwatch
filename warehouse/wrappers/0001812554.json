@@ -1634,7 +1634,7 @@
       "parameter": {
         "about": "general",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate on these investments is subject to 1 month SOFR, which as of September 30, 2026 was 3.91%.",
+        "example_text": "The interest rate on these investments is subject to 6 month SOFR, which as of September 30, 2026 was 4.27%.",
         "family_key": "157ad23bba9fa581e6e0187929bd2674",
         "note": "",
         "statuses": []
@@ -2312,7 +2312,7 @@
       "parameter": {
         "about": "general",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate on these investments is subject to 1 month EURIBOR, which as of September 30, 2026 was 2.50%.",
+        "example_text": "The interest rate on these investments is subject to 3 month EURIBOR, which as of September 30, 2026 was 2.62%.",
         "family_key": "a13ea4b9fce5c07818e451cce2416f42",
         "note": "",
         "statuses": []
@@ -2656,7 +2656,7 @@
       "parameter": {
         "about": "position",
         "draft_source": "sonnet_two_runs_agree",
-        "example_text": "The interest rate on these loans is subject to 1 month SOFR, which as of December 31, 2022 was 4.36%",
+        "example_text": "The interest rate on these loans is subject to 6 month SOFR, which as of June 30, 2023 was 5.39%",
         "family_key": "d86405f3d47a32d5f45437c2f17b8c05",
         "note": "",
         "statuses": []

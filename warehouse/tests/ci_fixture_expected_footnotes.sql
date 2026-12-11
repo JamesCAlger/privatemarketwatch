@@ -3,11 +3,12 @@
 -- schedule (three positions) and the list printed under it:
 --   (1) 'Loan was on non-accrual status ...' is printed on Upsilon Corp's row (c-41) and tagged to it: both routes, checked;
 --       it is tagged to the row under the same issuer (c-42), which also carries the issuer's marker: both routes;
---       it is tagged to a row that prints no marker (c-40): tag only, untested, cause tag_without_marker.
+--       it is tagged to a row that prints no marker (c-40): the link exists with cause tag_without_marker, and gives NO
+--       status (owner ruling 2026-12-11: a tag alone gives none); c-40 is in int_position_status_tag_only.
 --   (2) 'Position is an unfunded commitment.' is tagged to nothing: c-41 has it by its marker only (untested); c-42 does NOT
 --       get it from the issuer's row, because the rule says the note is about one position (about = position).
 --   (3) 'Reserved.' is printed without a tag and linked to nothing.
---   Non-accrual, three-way: c-40, c-41, c-42 nonaccrual; every other published position of the fund's two schedules accruing
+--   Non-accrual, three-way: c-41, c-42 nonaccrual; c-40 and every other published position of the fund's two schedules accruing
 --   with basis list_has_nonaccrual_note; a position whose table has no list after it is unknown (no_footnote_list).
 -- Agreement on invented rows shows the rules run as stated; it says nothing about any fund's data.
 {{ config(enabled=var('ci_fixture', false)) }}
@@ -15,7 +16,6 @@ with expected_status as (
     select * from (values
           ('c-41', 'nonaccrual', 'both', 'checked')
         , ('c-42', 'nonaccrual', 'both', 'checked')
-        , ('c-40', 'nonaccrual', 'tag_only', 'untested')
         , ('c-41', 'unfunded', 'marker_only', 'untested')
     ) t(context_id, status_code, routes, grade)
 )
@@ -36,14 +36,14 @@ with expected_status as (
 , nonaccrual_diff as (
     select 'nonaccrual' as what, n.context_id
         , n.nonaccrual_status || ' ' || coalesce(n.accruing_basis, n.unknown_reason, '') as detail
-        , case when n.context_id in ('c-40', 'c-41', 'c-42') then 'nonaccrual' else 'accruing or no_footnote_list' end as expected
+        , case when n.context_id in ('c-41', 'c-42') then 'nonaccrual' else 'accruing or no_footnote_list' end as expected
         , n.nonaccrual_status as actual
     from {{ ref('int_position_nonaccrual') }} n
     where n.cik = '0000000001'
       and not (
-           (n.context_id in ('c-40', 'c-41', 'c-42') and n.nonaccrual_status = 'nonaccrual')
-        or (n.context_id not in ('c-40', 'c-41', 'c-42') and n.nonaccrual_status = 'accruing'
-            and n.accruing_basis = 'list_has_nonaccrual_note')
+           (n.context_id in ('c-41', 'c-42') and n.nonaccrual_status = 'nonaccrual' and not n.tag_only_nonaccrual)
+        or (n.context_id not in ('c-41', 'c-42') and n.nonaccrual_status = 'accruing'
+            and n.accruing_basis = 'list_has_nonaccrual_note' and n.tag_only_nonaccrual = (n.context_id = 'c-40'))
         or (n.nonaccrual_status = 'unknown' and n.unknown_reason = 'no_footnote_list'))
 )
 

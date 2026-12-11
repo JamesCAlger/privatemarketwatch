@@ -2411,3 +2411,7 @@ No model changes; `issuer_commitment` and `non_qualifying` were added that way.
 Not built: schedule-wide and section notes applied to positions (BCRED's restricted note); a check for unfunded against the
 funds' stated commitments; a non-accrual check for funds that state the figure only in a table; PIK from footnotes (no
 footnote of these funds gives it).
+
+Owner rulings of 2026-12-11 (after the review reading, `docs/slice_f_owner_review.md` Parts 3 and 4): a status needs the
+footnote's number printed on the position's row; the filer's tag alone gives none, and `int_position_status_tag_only` lists
+what that leaves out (8 non-accrual rows production still carries). 317 rules, 88 owner-ruled.

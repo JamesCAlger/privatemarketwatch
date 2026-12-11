@@ -67,3 +67,20 @@ A reading by a Claude model of the same evidence a person would open. It narrows
 | H14 | Nothing to read | | |
 | H15 | H2, H3, H7 and H12 above are the nearest thing to a page read so far, by a model | The marker route held up in every row read; the tag-only route did not | A person reading one page per fund would still be the first independent read |
 | H16 | Nothing to read | | Close 19-T5 as "not used", if agreed |
+
+## Part 4. Owner rulings of 2026-12-11 on Part 3
+
+1. **J6 reversed (finding H7).** A status is no longer given from the filer's tag alone. A position gets a status only where
+   its row prints the footnote's number. What that leaves out is listed in `int_position_status_tag_only`: 8 non-accrual, 63
+   non-qualifying, 32 restricted and 137 unfunded position rows. The link itself stays in `int_position_footnote` with its
+   cause. The funds' stated non-accrual shares tie exactly as before (69 of 73). Against production: 804 of its 812
+   non-accrual positions are reproduced; the other 8 are these tag-only rows (`cmp_nonaccrual` cause `tag_without_marker`),
+   which production still carries.
+2. **HPS footnote (17) of 2023-09-30** ("the Company's non-controlled/affiliated investments were as follows:"): no status.
+   Rule 317; nothing is unclassified.
+3. **PR 36** to be merged into `dev` once CI is green.
+
+Still open after this: H5 (two Apollo filings at cost), H6 (what BCRED's and HPS's stated non-qualifying share includes),
+H10 (no check for unfunded, restricted, issuer commitment), H11 (schedule-wide and section notes), H13 (process), H15 (no
+page read by a person), H16 (close 19-T5). The 8 tag-only non-accrual rows are a production data question as well: production
+flags two large BCRED loans non-accrual that the page does not mark.

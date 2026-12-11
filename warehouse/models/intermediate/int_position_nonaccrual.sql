@@ -2,7 +2,9 @@
 -- published position: (accession, context_id).
 -- nonaccrual_status, a closed list:
 --   nonaccrual  a footnote of the position gives status nonaccrual (int_position_status). Owner 2026-12-10: a footnote that
---               says part of the position is on non-accrual counts; no amount is carried.
+--               says part of the position is on non-accrual counts; no amount is carried. A position the filer only TAGS
+--               to the non-accrual footnote, with no marker on its row, is not nonaccrual (owner 2026-12-11); it reads
+--               accruing, and tag_only_nonaccrual is true so that it can be found.
 --   accruing    an INFERENCE, not a statement of the filer: the position's row was read, every marker on it resolved to one
 --               footnote, every footnote linked to it has a rule, and none of them says non-accrual. accruing_basis says
 --               how strong the inference is:
@@ -73,7 +75,10 @@ select
     , s.grade
     , s.routes
     , s.footnote_keys
+    , t.context_id is not null as tag_only_nonaccrual
 from pos p
+left join {{ ref('int_position_status_tag_only') }} t
+    on t.accession = p.accession and t.context_id = p.context_id and t.status_code = 'nonaccrual'
 left join status s on s.accession = p.accession and s.context_id = p.context_id
 left join bad_marker b on b.accession = p.accession and b.context_id = p.context_id
 left join unclassified u on u.accession = p.accession and u.context_id = p.context_id
