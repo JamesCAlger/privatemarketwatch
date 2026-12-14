@@ -451,10 +451,12 @@ def test_class_value_models_are_on_the_corrected_side():
 
 
 def test_nothing_reads_the_class_value_models_yet():
-    # C9: no mart and no cmp_ model is switched to int_field_classed in this task; only int_field_classed reads the candidates
+    # C9: no production-sourced mart and no cmp_ model is switched to int_field_classed; only int_field_classed reads the candidates.
+    # Slice 6 S2 (2026-12-14): the warehouse's own observation table reads int_field_classed, the final value after the owner's
+    # signed class rules. It is the one reader allowed; a cmp_ model or a production mart reading it still fails here.
     graph = _graph()
     readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
-    assert readers == {"int_field_classed"}, sorted(readers)
+    assert readers == {"int_field_classed", "int_observation_field"}, sorted(readers)
 
 
 def test_the_class_value_check_bites():
@@ -762,3 +764,67 @@ def test_the_finding_company_path_check_bites():
            "fact_observation": {"int_industry_company_gics"}, "int_text_name_held": {"int_industry_gics"}}
     assert _company_path_in_findings(toy) == [("int_industry_finding", "int_industry_company_gics"),
                                               ("ledger_state", "int_industry_gics_differ")]
+
+
+# Slice 6 S2 and S3 (2026-12-14): the observation tables and the warehouse's own mart read the warehouse's values only. Owner rule: nothing
+# in them may read production's values, ids or files. The one accepted route to production's holdings is the correction key bridge
+# (int_correction_target), which uses production's row ids to locate the row a correction targets (README, "The production bridge is a
+# debt"); no production value travels on it. With that model cut out of the graph, none of the three reaches stg_holdings; and through
+# any route, none reaches another staging view of production's files, the company sector cache, a comparison model or a mart built from
+# production.
+OBSERVATION_MODELS = ("int_observation_field", "int_observation", "wh_fact_observation")
+OBSERVATION_SOURCES = {"int_row_corrected", "int_field_classed", "int_field_corrected", "int_maturity_precision", "int_name_corrected",
+                       "int_class_corrected", "int_industry_corrected", "int_industry_gics", "int_position_nonaccrual",
+                       "int_position_status", "observation_status"}
+PRODUCTION_FILE_VIEWS = {"stg_holdings", "stg_fund_financials", "stg_position_pik_status", "stg_entity_lookup", "stg_cost_donor_audit",
+                         "stg_filings_index", "stg_bdc_universe", "stg_cohort", "stg_company_gics"}
+
+
+def _observation_problems(graph, models=OBSERVATION_MODELS):
+    pruned = {k: (set() if k == "int_correction_target" else v) for k, v in graph.items()}
+    problems = []
+    for model in models:
+        for a in sorted(_ancestors(pruned, model) & PRODUCTION_FILE_VIEWS):
+            problems.append((model, a))
+        for a in sorted(_ancestors(graph, model)):
+            if a.startswith(("cmp_", "fact_", "dim_")) or a in {"stg_company_gics", "int_industry_company_gics"}:
+                problems.append((model, a))
+    return problems
+
+
+def test_observation_models_read_no_production():
+    graph = _graph()
+    assert set(OBSERVATION_MODELS) <= set(graph)
+    assert _observation_problems(graph) == []
+    # the long table reads exactly the source models of the spec, the wide table only the long one, the mart only the wide one
+    assert graph["int_observation_field"] == OBSERVATION_SOURCES
+    assert graph["int_observation"] == {"int_observation_field"}
+    assert graph["wh_fact_observation"] == {"int_observation"}
+    # the detector sees the accepted route: with it in place, stg_holdings IS an ancestor
+    assert "stg_holdings" in _ancestors(graph, "int_observation_field")
+    # no model of the warehouse's read side reads the observation tables
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(OBSERVATION_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_observation_fields_are_not_narrowed_in_the_project():
+    # var observation_fields_only narrows the field list for unit tests; set in dbt_project.yml it would drop fields from the build
+    assert "observation_fields_only" not in (WAREHOUSE / "dbt_project.yml").read_text(encoding="utf-8")
+
+
+def test_the_observation_check_bites():
+    # caught: stg_holdings through a model in between, a production file view behind the accepted route, a mart, a cmp_ model, the
+    # company path. FALSE POSITIVE: stg_holdings reached only through int_correction_target passes.
+    toy = {"int_observation_field": {"int_field_corrected", "x"}, "int_field_corrected": {"int_correction_target"},
+           "int_correction_target": {"stg_holdings", "stg_fund_financials"}, "x": {"stg_holdings"},
+           "int_observation": {"int_observation_field", "fact_observation"},
+           "wh_fact_observation": {"int_observation", "cmp_rate"}}
+    found = _observation_problems(toy)
+    assert ("int_observation_field", "stg_holdings") in found
+    assert ("int_observation", "fact_observation") in found
+    assert ("wh_fact_observation", "cmp_rate") in found
+    toy2 = {"int_observation_field": {"int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+            "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_observation_field",)) == []
+    toy3 = {"int_observation_field": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics"}}
+    assert ("int_observation_field", "stg_company_gics") in _observation_problems(toy3, ("int_observation_field",))

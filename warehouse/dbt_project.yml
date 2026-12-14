@@ -1729,6 +1729,29 @@ vars:
     '0001812554': 964
     '0001837532': 3056
     '0001838126': 1805
+  # Slice 6 S2 (2026-12-14; tests/int_observation_field_value_names_rule.sql, error, fails on any difference in either direction):
+  # values of int_observation_field that name neither a rule nor a correction, per source model and field. A PIN, not a ceiling:
+  # each is a source model that holds no rule id for these values, measured on 2026-12-14 (scripts/slice6/q_s2_no_rule.sql). Change a
+  # pin only with the cause of the change. Reasons:
+  #   int_class_corrected (six fields)   the model has no rule column; the roll-up rule and the class_text rule sit upstream
+  #                                      (int_class_rollup_resolved, int_class_position.category_rule_id). Only a correction is named.
+  #   int_field_classed|interest_rate_kind  the kind 'unresolved' that int_field_corrected writes on interest_rate rows with no rate
+  #                                      (absent 27,027, unresolved, withdrawn); a kind with a rate names its rule.
+  #   int_industry_corrected (two fields) the model has no rule column; the industry_heading rule is int_industry_read.rule_id.
+  #   int_maturity_precision             the model has no rule column; its source column (correction, printed_page, tag) is the reason.
+  #   int_position_nonaccrual            the model has no rule column; the footnote_status rules are named on int_position_status.
+  observation_value_without_rule_pin:
+    int_class_corrected|asset_category: 63733
+    int_class_corrected|asset_class: 63435
+    int_class_corrected|exposure_type: 63766
+    int_class_corrected|index_classification: 63417
+    int_class_corrected|instrument_type: 63720
+    int_class_corrected|lien_position: 63780
+    int_field_classed|interest_rate_kind: 28426
+    int_industry_corrected|industry_filled: 62901
+    int_industry_corrected|industry_text: 60511
+    int_maturity_precision|maturity_precision: 53387
+    int_position_nonaccrual|nonaccrual_status: 63784
 
 models:
   warehouse:
@@ -1737,6 +1760,11 @@ models:
     marts:
       +materialized: table
     intermediate:
+      +materialized: table
+    # Slice 6 S2 and S3: the observation tables and the warehouse's own mart (built from int_observation, never from production)
+    observation:
+      +materialized: table
+    marts_warehouse:
       +materialized: table
     # Totals slice T8: the warehouse ledger (ledger/README.md); tables, so the store is read once per build
     ledger:

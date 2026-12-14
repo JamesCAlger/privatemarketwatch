@@ -1141,3 +1141,31 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['total_investments', 'debt_and_income_producing_ex_joint_ventures', 'total_assets']
+  - name: observation_status
+    description: >
+      Slice 6 S2 (2026-12-14): the class of every status a source model of int_observation_field writes, one row per (source_model,
+      status): has_value, absent, unresolved or withdrawn, with what the status means. The statuses keep each source's own vocabulary;
+      this seed only groups them, so that int_observation.fields_unresolved can list the unresolved fields of every source. no_source_row
+      is int_observation_field's own status for a position with no row in the field's source; it is listed only for the sources that do
+      not cover every published position. A status not listed here leaves status_class empty and fails the build (not_null on
+      int_observation_field.status_class). A source with no status column (int_class_corrected, int_maturity_precision,
+      int_position_status) has no row here.
+    config:
+      column_types:
+        source_model: varchar
+        status: varchar
+        status_class: varchar
+        meaning: varchar
+    columns:
+      - name: source_model
+        data_tests: [not_null]
+      - name: status
+        data_tests: [not_null]
+      - name: status_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['has_value', 'absent', 'unresolved', 'withdrawn']
+      - name: meaning
+        data_tests: [not_null]

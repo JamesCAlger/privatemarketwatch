@@ -48,6 +48,9 @@ BUILD_SELECT = [
     # (b) below), and the macro cases of the company key (a hand-written test that reads no model)
     "path:models/staging/stg_company_gics.sql", "path:tests/company_name_key_cases.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/*/int_*.sql",
+    # slice 6 S2 and S3: the observation tables and the warehouse's own mart read int_* models only (their pinned count test is
+    # tagged baseline_ceiling and left out below)
+    "path:models/observation", "path:models/marts_warehouse",
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",

@@ -97,7 +97,8 @@ and have no printed row. The selection is written once, in
 - The parser and the loader end to end on fixture inputs, through their command lines.
 - Step 5 selects: `path:models/staging/filed`, `path:models/staging/readings`,
   `path:models/staging/stg_v05_scope.sql`, `path:models/staging/stg_fx_rate.sql`, `resource_type:seed`,
-  `path:models/intermediate/*/int_*.sql` (the models sit one folder down since 2026-12-11), and four hand-written tests that read no model
+  `path:models/intermediate/*/int_*.sql` (the models sit one folder down since 2026-12-11), `path:models/observation` and
+  `path:models/marts_warehouse` (slice 6 S2 and S3; they read int_* models only), and four hand-written tests that read no model
   (`int_source_row_text_patterns`, `concept_release_unmatched_fixture`,
   `concept_rule_namespace_gaps_fixture`, `filed_one_filing_row_per_folder`). It excludes
   `path:tests/baseline_*.sql` and (slice 5 Task 3) `tag:baseline_ceiling`, the generic baseline tests on the

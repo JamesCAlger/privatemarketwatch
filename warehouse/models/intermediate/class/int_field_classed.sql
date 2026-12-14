@@ -7,9 +7,9 @@
 --   reason        candidate_signed, candidate_not_signed, or null (no candidate)
 --   applied       true wherever the row has a candidate whose rule key is signed (whether or not the value changes; a candidate is a row only
 --                 where it would change the value, so today the two coincide; comment corrected in the final fix wave, minor M10)
--- The sign-off seed is empty (2026-11-29), so applied is false on every row and value equals the corrected value everywhere (tests in
--- _text_class.yml). Nothing reads this model yet: when the owner signs a rule, the readers of int_field_corrected (cmp_amount, cmp_rate,
--- cmp_row_set; no mart reads this layer's values yet, slice 6) would have to read it instead. A rate set here carries no rate kind: a
+-- Sign-off: the seed was empty on 2026-11-29. On 2026-12-14 the owner signed R2a and R2b (docs/HANDOFF.md), so value differs from the
+-- corrected value on those rows. Read by int_observation_field (slice 6 S2), the warehouse's own observation table. The comparison
+-- models (cmp_amount, cmp_rate, cmp_row_set) still read int_field_corrected, so they do not see a signed rule's value. A rate set here carries no rate kind: a
 -- consumer that takes a signed R2a or R3 interest_rate must take its kind as all_in.
 with candidate as (
     select accession, context_id, field, rule, value_after

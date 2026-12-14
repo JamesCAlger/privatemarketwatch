@@ -16355,3 +16355,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: selective build `PASS=861 WARN=106 ERROR=0 TOTAL=967`; unit tests 163 of 163; CI fixture `PASS=1730 WARN=6 ERROR=0 TOTAL=1736` (the fixture has no maturity column, so the page read is not exercised there); `warehouse/pytests` 742 passed.
 - Not run: a full dbt build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download, any paid model call.
 - Limits: equal to production means both read the same cell, not that the date is right. No page was read by a person. 79 published and 2,384 unpublished rows where the warehouse holds a page date and production holds none are not explained.
+
+## 2026-12-14 (later) - warehouse/: slice 6 S2 and S3, the observation tables
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s2_s3_observation_built.md`.
+- New models: `int_observation_field` (published position x field: value, status, status class, reason, rule id, correction id, grade, source model; 31 fields, 1,977,304 rows), `int_observation` (one row per published position, 63,784, plus `fields_unresolved`), `wh_fact_observation` (folder `models/marts_warehouse/`; no column, id or value from production). New seed `observation_status`, macro `observation.sql`. The production-sourced marts are unchanged.
+- The value fields take their final value from `int_field_classed`, so the owner's signed R2a and R2b show: unresolved all-in rate 1,896 -> 1,409, cash rate 1,899 -> 1,412, spread 2,428 -> 2,125; 2,471 positions have an unresolved field.
+- Known gap, pinned to exact counts in `dbt_project.yml`: 11 field and source pairs carry a value with no rule id because their source model has no rule column (the six class fields, the rate kind, the two industry text fields, the maturity precision, the non-accrual status).
+- `pytests/test_text_models_no_production.py`: `int_observation_field` is now the one allowed reader of `int_field_classed` besides the candidates; a `cmp_` model or a production mart reading it still fails.
+- Results: selective build `PASS=31 WARN=0 ERROR=0 TOTAL=31`; 3 new unit tests pass; CI fixture `PASS=1764 WARN=6 ERROR=0 TOTAL=1770`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged (the ledger table was not rebuilt).
+- Not run: a full dbt build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed).
+- Limits: the tables bring existing values into one shape and decide nothing; the fair-value reconciliation shows the union loses nothing, not that a value is right. No value was checked against a filing.
