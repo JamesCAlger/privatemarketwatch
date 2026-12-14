@@ -166,11 +166,13 @@ with screened as (
 )
 
 , before_input as (
-    {{ rate_reading_input('before_rule', 'p_read', 'before_scale', 'p_cell') }}
+    {{ rate_reading_input('before_rule', 'p_read', 'before_scale', 'p_cell', ref('int_text_maturity_read')) }}
 )
 
 , corrected_input as (
-    {{ rate_reading_input('corrected_rule', 'corrected_read', 'corrected_scale', 'p_cell') }}
+    -- slice 6 S1: the printed maturity is passed to both runs (no correction here changes the print), so the corrected run
+    -- does not differ from the run before on a page-read maturity
+    {{ rate_reading_input('corrected_rule', 'corrected_read', 'corrected_scale', 'p_cell', ref('int_text_maturity_read')) }}
 )
 
 , before_kind as (

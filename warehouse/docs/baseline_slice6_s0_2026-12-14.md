@@ -122,7 +122,7 @@ spread, no all-in rate filed).
 
 ## 2. The warning tests
 
-Table: `s0_test_table.csv`, summary `s0_test_table.md`, script `scripts/slice6/s0_test_table.py`. Made by a
+Table: `s0_test_table.csv`, summary `s0_test_table.md`, script `scripts/slice6/s0_test_table.py.txt`. Made by a
 subagent from `run_results.json`, `manifest.json` and each test's SQL. No SQL was executed. I checked the count and
 read the list of tests proposed as findings; I did not re-read each test.
 
@@ -205,7 +205,7 @@ Blue Owl dropped from 2026-03-31), Ares 529, HPS 389, Apollo 387, BCRED 179. Lar
 
 ## 5. Rule coverage against production's ledger
 
-Map: `s0_rule_coverage_map.csv`, summary `s0_rule_coverage_map.md`, script `scripts/slice6/s0_rule_coverage.py`.
+Map: `s0_rule_coverage_map.csv`, summary `s0_rule_coverage_map.md`, script `scripts/slice6/s0_rule_coverage.py.txt`.
 Made by a subagent that read each production rule and each warehouse check. Conditions were compared, not rows. I
 did not re-read the 56 rules.
 

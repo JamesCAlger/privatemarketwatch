@@ -447,7 +447,9 @@ models:
                          'fact_without_number', 'no_rule', 'rule_conflict', 'feature_missing', 'action_not_built', 'no_fx_rate',
                          'principal_unresolved', 'not_a_date', 'scale_not_decided', 'unit_not_pure', 'legs_do_not_add',
                          'pik_above_rate', 'cash_leg_without_pik', 'cash_equals_all_in', 'pik_printed_not_tagged', 'pik_only_coupon', 'pik_is_coupon',
-                         'pik_is_margin', 'text_not_read']
+                         'pik_is_margin', 'text_not_read',
+                         # slice 6 S1 (2026-12-14): the maturity read from the printed column (macro rate_reading)
+                         'printed_not_a_date', 'printed_date_out_of_range', 'printed_not_applicable']
       - name: fx_rate
         description: US dollars per unit of the principal's currency, where to_usd applied.
       - name: fx_rate_date
@@ -488,6 +490,8 @@ models:
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: values_differ}, name: baseline_int_field_normalised_unresolved_spread_values_differ}
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: text_not_read}, name: baseline_int_field_normalised_unresolved_spread_text_not_read}
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: rule_conflict}, name: baseline_int_field_normalised_unresolved_spread_rule_conflict}
+      # Slice 6 S1 (2026-12-14): a printed maturity outside production's bounds (year below 1950 or 2099 and above)
+      - baseline_normalised_unresolved: {arguments: {field: maturity_date, reason: printed_date_out_of_range}, name: baseline_int_field_normalised_unresolved_maturity_date_printed_date_out_of_range}
 
   - name: int_amount_normalised
     config:
@@ -2676,6 +2680,8 @@ unit_tests:
         rows:
           - {accession: A, context_id: n14, printed_cell: "12.50% PIK", prints_pik: true}
           - {accession: A, context_id: n2, printed_cell: "12.50%", prints_pik: false}
+      - input: ref('int_text_maturity_read')
+        rows: []
     expect:
       rows:
         - {context_id: n1, field: interest_rate, value: 12.5, status: normalised, reason: applied, rate_kind: all_in}
@@ -2816,6 +2822,8 @@ unit_tests:
           - {accession: A, context_id: s8, field: spread, outcome: printed_disagrees, scale_rule_id: sr}
       - input: ref('int_rate_tag_cell')
         rows: []
+      - input: ref('int_text_maturity_read')
+        rows: []
     expect:
       rows:
         - {context_id: p1, field: interest_rate, value: 12.5, value_date: null, status: normalised, reason: applied, rate_kind: all_in}
@@ -2845,6 +2853,99 @@ unit_tests:
         - {context_id: m1, field: maturity_date, value: null, value_date: 2030-06-30, status: normalised, reason: applied, rate_kind: null}
         - {context_id: m2, field: maturity_date, value: null, value_date: null, status: absent, reason: no_fact, rate_kind: null}
         - {context_id: m3, field: maturity_date, value: null, value_date: null, status: unresolved, reason: not_a_date, rate_kind: null}
+
+  - name: int_rate_normalised_printed_maturity
+    description: >
+      Slice 6 S1 (2026-12-14). The maturity date from the printed column (int_text_maturity_read), the tag wins. t1 a
+      tag 2030-06-30 (rule gd_maturity_date) and a different page date 2030-07-31: the tag's date, rule and action. t2 no
+      tag, page read 2028-10-31: normalised, action read_printed_date, rule the page rule gmp, reason applied. t3 no tag,
+      page "N/A": absent, printed_not_applicable, the page rule. t4 no tag, page "8/2100": unresolved,
+      printed_date_out_of_range. t5 no tag, page "TBD": unresolved, printed_not_a_date. t6 no tag, the page column not
+      found: absent, no_fact, no rule (as before). t7 no tag and no printed row: absent, no_fact. t8 a tag that is not a
+      date (unresolved not_a_date) and a page date: stays unresolved, the page does not break it.
+    model: int_rate_normalised
+    given:
+      - input: ref('int_rate_adjacent')
+        rows: []
+      - input: ref('action_field')
+        rows: []
+      - input: ref('concept_map')
+        rows: []
+      - input: ref('field_rule_default')
+        rows: []
+      - input: ref('int_context_feature')
+        rows: []
+      - input: ref('stg_filed_document_row')
+        rows: []
+      - input: ref('stg_filed_fact')
+        rows: []
+      - input: ref('stg_filed_fact_placement')
+        rows: []
+      - input: ref('stg_filed_filing')
+        rows: []
+      - input: ref('stg_filed_unit')
+        rows: []
+      - input: ref('stg_reading_rule')
+        rows: []
+      - input: ref('unit_kind')
+        rows: []
+      - input: ref('int_field_rule')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'maturity_date' as field, '1' as cik,
+                 date '2026-03-31' as report_date, rule_id, action, resolution, null::double as value_scale
+          from (values
+            ('A', 't1', 'gd_maturity_date', 'as_filed', 'rule'),
+            ('A', 't2', null, null, 'no_rule'),
+            ('A', 't3', null, null, 'no_rule'),
+            ('A', 't4', null, null, 'no_rule'),
+            ('A', 't5', null, null, 'no_rule'),
+            ('A', 't6', null, null, 'no_rule'),
+            ('A', 't7', null, null, 'no_rule'),
+            ('A', 't8', null, null, 'no_rule')
+          ) t(acc, ctx, rule_id, action, resolution)
+      - input: ref('int_field_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'maturity_date' as field, status, reason, null::decimal(38, 10) as value_filed,
+                 value_date, null::varchar as unit, false as is_nil
+          from (values
+            ('A', 't1', 'read', 'one_fact', date '2030-06-30'),
+            ('A', 't2', 'absent', 'no_fact', null),
+            ('A', 't3', 'absent', 'no_fact', null),
+            ('A', 't4', 'absent', 'no_fact', null),
+            ('A', 't5', 'absent', 'no_fact', null),
+            ('A', 't6', 'absent', 'no_fact', null),
+            ('A', 't7', 'absent', 'no_fact', null),
+            ('A', 't8', 'unresolved', 'not_a_date', null)
+          ) t(acc, ctx, status, reason, value_date)
+      - input: ref('reading_action')
+        rows:
+          - {action: as_filed, built_in_slice: "3"}
+          - {action: read_printed_date, built_in_slice: "6", built_early_for_field: maturity_date}
+      - input: ref('int_rate_scale')
+        rows: []
+      - input: ref('int_rate_tag_cell')
+        rows: []
+      - input: ref('int_text_maturity_read')
+        rows:
+          - {accession: A, context_id: t1, rule_id: gmp, cell_text: "7/31/2030", value_date: 2030-07-31, precision: day, status: read}
+          - {accession: A, context_id: t2, rule_id: gmp, cell_text: "10/2028", value_date: 2028-10-31, precision: month, status: read}
+          - {accession: A, context_id: t3, rule_id: gmp, cell_text: "N/A", value_date: null, precision: null, status: not_applicable}
+          - {accession: A, context_id: t4, rule_id: gmp, cell_text: "8/2100", value_date: null, precision: null, status: out_of_range}
+          - {accession: A, context_id: t5, rule_id: gmp, cell_text: "TBD", value_date: null, precision: null, status: not_a_date}
+          - {accession: A, context_id: t6, rule_id: gmp, cell_text: null, value_date: null, precision: null, status: column_not_found}
+          - {accession: A, context_id: t8, rule_id: gmp, cell_text: "6/30/2029", value_date: 2029-06-30, precision: day, status: read}
+    expect:
+      rows:
+        - {context_id: t1, field: maturity_date, value_date: 2030-06-30, action: as_filed, rule_id: gd_maturity_date, status: normalised, reason: applied}
+        - {context_id: t2, field: maturity_date, value_date: 2028-10-31, action: read_printed_date, rule_id: gmp, status: normalised, reason: applied}
+        - {context_id: t3, field: maturity_date, value_date: null, action: read_printed_date, rule_id: gmp, status: absent, reason: printed_not_applicable}
+        - {context_id: t4, field: maturity_date, value_date: null, action: read_printed_date, rule_id: gmp, status: unresolved, reason: printed_date_out_of_range}
+        - {context_id: t5, field: maturity_date, value_date: null, action: read_printed_date, rule_id: gmp, status: unresolved, reason: printed_not_a_date}
+        - {context_id: t6, field: maturity_date, value_date: null, action: null, rule_id: null, status: absent, reason: no_fact}
+        - {context_id: t7, field: maturity_date, value_date: null, action: null, rule_id: null, status: absent, reason: no_fact}
+        - {context_id: t8, field: maturity_date, value_date: null, action: null, rule_id: null, status: unresolved, reason: not_a_date}
 
   - name: int_rate_scale_rules_and_print
     description: >

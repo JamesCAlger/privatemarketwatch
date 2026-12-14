@@ -71,6 +71,10 @@
 --                    the rule is never decided here; resolution text_not_read (fix round 1; not feature_missing)
 --   unit_pure        as for amounts (pik_rate, spread): the fraction_to_percent default
 --   date_read        maturity_date read as a date: the as_filed default
+--   printed_column   (slice 6 S1, 2026-12-14) the global default gd_maturity_date_printed: never applicable here (the
+--                    applicable CTE gives false for it). The page fills the maturity where no tagged date is read, in
+--                    int_rate_normalised (int_text_maturity_read, macro rate_reading). This model still says no_rule for
+--                    maturity on those rows; the rule that gave the value is on the int_field_normalised row.
 -- The body is macro field_rule (macros/field_rule.sql, slice 5 Task 3), run here on its usual inputs; int_field_reread
 -- runs the same macro on the rows corrections make positions.
 {{ field_rule(ref('int_field_read')) }}

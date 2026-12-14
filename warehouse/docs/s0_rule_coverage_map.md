@@ -20,7 +20,7 @@ cross-check is after slice 9 (spec 2.12 step 2).
   `warehouse/target/warehouse.duckdb` (last written 2026-12-11 17:43), `scripts/slice6/q_s0_1a_status_reason.sql`.
 
 Files: `warehouse/docs/s0_rule_coverage_map.csv` (one row per rule), written by
-`warehouse/scripts/slice6/s0_rule_coverage.py` (re-run: see its header). The mapping columns are written by hand in
+`warehouse/scripts/slice6/s0_rule_coverage.py.txt` (re-run: see its header). The mapping columns are written by hand in
 that script; the counts come from the ledger on each run.
 
 ## Counts (batch b1116a, five funds)
@@ -113,3 +113,5 @@ These have a warehouse check with a related name, but it tests a different or we
   other funds, or on these funds in an earlier batch, can still be dropped silently.
 - "All findings cleared" or "same_test everywhere" would not mean the data is right: no rule here detects a change in
   what a field means, a wrong value on the right row, or offsetting errors.
+
+Note, 2026-12-14: the script is kept as `scripts/slice6/s0_rule_coverage.py.txt`. Its text names warehouse models, and the model map counts any `.py` file under `scripts/` that names a model as a reader of it. The script reads production's ledger file only. To run it, copy it to a `.py` name outside `warehouse/scripts`.

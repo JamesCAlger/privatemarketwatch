@@ -19,6 +19,8 @@
         md_date      the maturity date read
         <p>_scale_rule_id  the fund scale rule that kept a filed number above 1 as a percent, or null (it_, ct_, pk_, sp_)
       rate_cell_prints_pik  the rate tag's own printed cell prints a PIK (int_rate_tag_cell.prints_pik; false when not)
+      md_page_rule_id, md_page_status, md_page_date  the maturity date printed on the position's row
+        (int_text_maturity_read: its rule, status and date; null where the position has no printed row). Slice 6 S1.
 
     What the reading does (the slice 4 Task 3 report says where each action's meaning was read):
     the interest_rate reading gives the all-in rate (ir_), the cash leg (cash_) and the kind, from the rule of
@@ -49,6 +51,16 @@
     unit_not_pure, legs_do_not_add, pik_above_rate, cash_leg_without_pik, pik_only_coupon (cash leg not set; status
     absent), pik_is_coupon (spread not set under the coupon reading; status absent), pik_is_margin, not_a_date (as
     read), cash_equals_all_in (normalised), pik_printed_not_tagged.
+    The maturity date from the page (slice 6 S1, 2026-12-14; docs/s1_maturity_design.md section 2.5). The tag wins: where
+    a tag rule decides the maturity (resolution rule) or the tag is unresolved, the page is not used. Where no rule
+    decides it (resolution no_rule) and the tag is absent, the page's status decides, under the page rule (rule_id
+    md_page_rule_id, action read_printed_date):
+      read             normalised, value_date the page date, reason applied
+      not_a_date       unresolved, reason printed_not_a_date
+      out_of_range     unresolved, reason printed_date_out_of_range (year below 1950 or 2099 and above)
+      not_applicable   absent, reason printed_not_applicable (the cell prints "N/A")
+    column_not_found, cell_empty or no printed row: as before (absent, no_fact). The page date is a value of this reading
+    only; it does not feed int_context_feature.has_maturity (the debt term fact of par_tagged_as_units).
     scale_rule_ids on interest_rate and interest_rate_cash lists the scale rules of every rate input read for the reading
     (rate tag, cash-pay tag, PIK rate), including a PIK rate that on the all-in row only fed the check against the tag
     (pik_above_rate); it does not prove the listed input changed this row's value. -#}
@@ -201,6 +213,16 @@ with rate_rule as (
     from interest_legs
 )
 
+, maturity_page as (
+    -- slice 6 S1: the maturity rows the page decides (no rule decides the maturity and the tag is absent; the page
+    -- status is one that says something). The tag wins everywhere else
+    select r.accession, r.context_id, r.field, i.md_page_rule_id, i.md_page_status, i.md_page_date
+    from rate_rule r
+    join rate_input i on i.accession = r.accession and i.context_id = r.context_id
+    where r.field = 'maturity_date' and r.resolution = 'no_rule' and coalesce(i.md_state, 'absent') = 'absent'
+      and i.md_page_status in ('read', 'not_a_date', 'out_of_range', 'not_applicable')
+)
+
 , scaled as (
     -- pik_rate, spread and maturity_date under their own rule
     select
@@ -212,6 +234,7 @@ with rate_rule as (
         -- owner ruling B: a PIK rate or spread whose filed number above 1 a fund scale rule kept as a percent names that
         -- rule and its action (the default fraction_to_percent did not give the value)
         , case
+            when mp.md_page_status is not null then mp.md_page_rule_id
             when r.resolution = 'rule' and r.action = 'fraction_to_percent' and r.field = 'pik_rate'
                 and i.pk_scale_rule_id is not null then i.pk_scale_rule_id
             when r.resolution = 'rule' and r.action = 'fraction_to_percent' and r.field = 'spread'
@@ -219,6 +242,7 @@ with rate_rule as (
             else r.rule_id
           end as rule_id
         , case
+            when mp.md_page_status is not null then 'read_printed_date'
             when r.resolution = 'rule' and r.action = 'fraction_to_percent' and r.field = 'pik_rate'
                 and i.pk_scale_rule_id is not null then 'ratio_value_is_percent'
             when r.resolution = 'rule' and r.action = 'fraction_to_percent' and r.field = 'spread'
@@ -233,6 +257,9 @@ with rate_rule as (
         , case r.field when 'pik_rate' then i.pk_filed when 'spread' then
             case when r.action = 'pik_only_is_margin' then i.pk_filed else i.sp_filed end end as value_filed
         , case
+            when mp.md_page_status = 'read' then 'value'
+            when mp.md_page_status = 'not_applicable' then 'absent'
+            when mp.md_page_status is not null then 'unresolved'
             when r.resolution in ('rule_conflict', 'feature_missing', 'text_not_read') then 'unresolved'
             when r.resolution = 'rule' and not r.is_built then 'unresolved'
             when r.resolution = 'rule' and r.action = 'pik_only_is_coupon' then 'absent'
@@ -246,6 +273,10 @@ with rate_rule as (
             else 'unresolved'
           end as state
         , case
+            when mp.md_page_status = 'read' then 'applied'
+            when mp.md_page_status = 'not_a_date' then 'printed_not_a_date'
+            when mp.md_page_status = 'out_of_range' then 'printed_date_out_of_range'
+            when mp.md_page_status = 'not_applicable' then 'printed_not_applicable'
             when r.resolution in ('rule_conflict', 'feature_missing', 'text_not_read') then r.resolution
             when r.resolution = 'rule' and not r.is_built then 'action_not_built'
             when r.resolution = 'rule' and r.action = 'pik_only_is_coupon' then 'pik_is_coupon'
@@ -270,9 +301,13 @@ with rate_rule as (
             when r.field = 'pik_rate' then i.pk_pct
             when r.field = 'spread' then i.sp_pct
           end as value
-        , case when r.field = 'maturity_date' then i.md_date end as value_date
+        , case
+            when mp.md_page_status = 'read' then mp.md_page_date
+            when r.field = 'maturity_date' then i.md_date
+          end as value_date
     from rate_rule r
     join rate_input i on i.accession = r.accession and i.context_id = r.context_id
+    left join maturity_page mp on mp.accession = r.accession and mp.context_id = r.context_id and mp.field = r.field
     where r.field in ('pik_rate', 'spread', 'maturity_date')
 )
 

@@ -32,7 +32,89 @@ models:
         data_tests: [not_null]
       - name: name
         data_tests: [not_null]
+
+  # Slice 6 S1 (2026-12-14): the maturity date printed in the "Maturity Date" column. Design note
+  # docs/s1_maturity_design.md. A pipeline model, not a check: macro rate_reading reads it, so published values are built
+  # from it. Reads no production file, value or id.
+  - name: int_text_maturity_read
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      One row per position with a printed row (int_page_position one_row): the column the global default rule of
+      field_rule_default (applies_to printed_column) names by exact header signature, its cell text, the date it prints
+      (m/d/yyyy that day; m/yyyy the last day of the month) with its precision (day, month), and a status
+      (column_not_found, cell_empty, not_applicable, not_a_date, out_of_range, read). Macro rate_reading reads it as the
+      maturity date where no tagged date is read; the tag wins. Key, and value_date / precision set exactly when status
+      is read: tests/int_text_maturity_read_keys.sql.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['column_not_found', 'cell_empty', 'not_applicable', 'not_a_date', 'out_of_range', 'read']
+      - name: precision
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['day', 'month']
 unit_tests:
+
+  - name: int_text_maturity_read_cells
+    description: >
+      Slice 6 S1. One table (A/1) with a "Maturity Date (5)" column at 40 (the footnote mark is not part of the signature)
+      and an "Acquisition Date" column at 30; table A/2 has no maturity column. m1 "10/2028": read, the last day of the
+      month (2028-10-31), precision month. m2 "4/12/2028": read, that day, precision day. m3 "N/A": not_applicable. m4
+      "8/2100": out_of_range, no date. m5 "TBD": not_a_date. m8 "2/30/2027": not_a_date (the pattern makes no date). m6 a
+      row of table 2: column_not_found. m7 the MUST-NOT row: a date in the Acquisition Date column and nothing in the
+      maturity column: cell_empty, the acquisition date is NOT read. m9 is not placed on one row: no output row.
+    model: int_text_maturity_read
+    given:
+      - input: ref('int_page_position')
+        rows:
+          - {accession: A, context_id: m1, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 11}
+          - {accession: A, context_id: m2, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 12}
+          - {accession: A, context_id: m3, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 13}
+          - {accession: A, context_id: m4, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 14}
+          - {accession: A, context_id: m5, cik: "1", report_date: 2026-03-31, is_published: false, placement_status: one_row, table_index: 1, row_index: 15}
+          - {accession: A, context_id: m8, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 18}
+          - {accession: A, context_id: m6, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 2, row_index: 21}
+          - {accession: A, context_id: m7, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: one_row, table_index: 1, row_index: 17}
+          - {accession: A, context_id: m9, cik: "1", report_date: 2026-03-31, is_published: true, placement_status: not_placed}
+      - input: ref('field_rule_default')
+        rows:
+          - {rule_id: gd_maturity_date, field: maturity_date, applies_to: date_read, action: as_filed, parameter: null, priority: 10}
+          - {rule_id: gmp, field: maturity_date, applies_to: printed_column, action: read_printed_date, parameter: Maturity Date, priority: 10}
+      - input: ref('int_page_column')
+        rows:
+          - {accession: A, table_index: 1, col_start: 30, column_index: 3, header_text: Acquisition Date, header_signature: acquisitiondate}
+          - {accession: A, table_index: 1, col_start: 40, column_index: 4, header_text: Maturity Date (5), header_signature: maturitydate}
+          - {accession: A, table_index: 2, col_start: 40, column_index: 4, header_text: Acquisition Date, header_signature: acquisitiondate}
+      - input: ref('int_text_cell')
+        rows:
+          - {accession: A, row_index: 11, table_index: 1, col_start: 40, text: "10/2028"}
+          - {accession: A, row_index: 12, table_index: 1, col_start: 40, text: " 4/12/2028 "}
+          - {accession: A, row_index: 13, table_index: 1, col_start: 40, text: "N/A"}
+          - {accession: A, row_index: 14, table_index: 1, col_start: 40, text: "8/2100"}
+          - {accession: A, row_index: 15, table_index: 1, col_start: 40, text: "TBD"}
+          - {accession: A, row_index: 18, table_index: 1, col_start: 40, text: "2/30/2027"}
+          - {accession: A, row_index: 21, table_index: 2, col_start: 40, text: "6/30/2029"}
+          - {accession: A, row_index: 17, table_index: 1, col_start: 30, text: "1/15/2024"}
+    expect:
+      rows:
+        - {context_id: m1, rule_id: gmp, n_columns_named: 1, cell_text: "10/2028", value_date: 2028-10-31, precision: month, status: read}
+        - {context_id: m2, rule_id: gmp, n_columns_named: 1, cell_text: "4/12/2028", value_date: 2028-04-12, precision: day, status: read}
+        - {context_id: m3, rule_id: gmp, n_columns_named: 1, cell_text: "N/A", value_date: null, precision: null, status: not_applicable}
+        - {context_id: m4, rule_id: gmp, n_columns_named: 1, cell_text: "8/2100", value_date: null, precision: null, status: out_of_range}
+        - {context_id: m5, rule_id: gmp, n_columns_named: 1, cell_text: "TBD", value_date: null, precision: null, status: not_a_date}
+        - {context_id: m8, rule_id: gmp, n_columns_named: 1, cell_text: "2/30/2027", value_date: null, precision: null, status: not_a_date}
+        - {context_id: m6, rule_id: gmp, n_columns_named: 0, cell_text: null, value_date: null, precision: null, status: column_not_found}
+        - {context_id: m7, rule_id: gmp, n_columns_named: 1, cell_text: null, value_date: null, precision: null, status: cell_empty}
 
   - name: int_text_column_unit_rate_candidate
     description: >

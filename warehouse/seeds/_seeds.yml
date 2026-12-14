@@ -232,7 +232,8 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['unit_usd', 'unit_foreign', 'unit_shares', 'unit_pure', 'principal_usd', 'date_read']
+                values: ['unit_usd', 'unit_foreign', 'unit_shares', 'unit_pure', 'principal_usd', 'date_read',
+                         'printed_column']
       - name: action
         data_tests:
           - not_null

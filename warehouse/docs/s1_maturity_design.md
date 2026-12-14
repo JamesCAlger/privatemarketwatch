@@ -362,3 +362,111 @@ Over all filed positions in `int_field_normalised` (`q_s1_expected.sql`): normal
 - dbt behaviour on an unmocked ref in a unit test (followed project practice instead).
 - That the CI fixture has no maturity column (grep only).
 - That the build is cycle-free (read in `ref()` calls; dbt parse not run).
+
+## Built 2026-12-14
+
+Built on `warehouse-slice-6`, not committed. Basis: `target/warehouse.duckdb` after the selective build below.
+
+### What was added and changed
+
+New:
+- `models/intermediate/rates_text/int_text_maturity_read.sql` (kind pipeline; entry and unit test in `_rates_text.yml`).
+- `models/intermediate/corrections/int_maturity_precision.sql` (kind pipeline; entry in `_corrections.yml`). Columns
+  `precision` (day, month) and `source` (correction, printed_page, tag).
+- `models/intermediate/findings/int_maturity_page_differs.sql` (finding_detail), `int_maturity_page_finding.sql`
+  (finding), `_maturity_page.yml` with a unit test. Listed in `macros/ledger.sql` `ledger_finding_sources`. Read
+  `int_field_read` and `int_text_maturity_read` only.
+- Tests: `tests/int_text_maturity_read_keys.sql` (key, a row per placed position, date and precision exactly when read),
+  `tests/int_maturity_precision_complete.sql`, `tests/int_maturity_page_finding_covers_detail.sql`.
+- Queries: `scripts/slice6/q_s1_after_maturity.sql`, `q_s1_after_cmp.sql`, `q_s1_after_finding.sql`,
+  `q_s1_after_other.sql`.
+
+Changed:
+- Seeds: `field_rule_default.csv` row `gd_maturity_date_printed`; `reading_action.csv` row
+  `read_printed_date,maturity_date,6,maturity_date`; `_seeds.yml` accepted value `printed_column`.
+- Macros: `rate_normalised.sql` (fifth argument `printed_date_rel`; columns `md_page_rule_id`, `md_page_status`,
+  `md_page_date`), `rate_reading.sql` (CTE `maturity_page`, the maturity branch of 2.5, header), `field_rule.sql` (the
+  "a global default reads only tagged values" comment now names this rule).
+- Callers pass `ref('int_text_maturity_read')`: `int_rate_normalised`, `int_field_reread`, `int_rate_corrected_input`
+  (both runs). Headers of `int_rate_normalised` and `int_field_rule` updated.
+- `cmp_rate.sql`: causes `convention|past_dated_printed_maturity_withheld` and
+  `not_yet_explained|printed_maturity_production_empty` (production empty, action `read_printed_date`; the first where the
+  date is before the report date). Also `printed_maturity_not_read` now requires `outcome = 'new_empty'`: without it a
+  page date that differs from production's printed date would be labelled "not read". 0 such rows; a unit test
+  (`cmp_rate_printed_maturity_causes`) covers both new causes and this guard. Detail tests added in `_compare.yml`.
+- `_read.yml`: the given `int_text_maturity_read` on the two `int_rate_normalised` unit tests; new unit test
+  `int_rate_normalised_printed_maturity`; baseline test for `maturity_date|printed_date_out_of_range`.
+- `dbt_project.yml`: ceilings below; `maturity_date|printed_date_out_of_range` added to `normalised_unresolved_declared`.
+
+Two things the note missed, found by the build:
+- The closed list of reasons on `int_field_normalised.reason` (accepted_values in `_read.yml`) did not hold the new
+  reasons: the first build failed it with 2 values and skipped 856 nodes. The three reasons of 2.5 were added
+  (`printed_not_a_date`, `printed_date_out_of_range`, `printed_not_applicable`).
+- `int_rate_corrected`'s unit test mocks `int_rate_corrected_input` in SQL format, so the new columns are not filled
+  with nulls (note section 7 said they would be): it failed with a binder error. The three columns were added to its
+  fixture as nulls.
+
+### Counts that moved
+
+All equal to the note's predictions.
+
+| Count (ceiling var) | Before | After | Cause | Query |
+|---|---|---|---|---|
+| `cmp_rate_detail_max` published maturity `needs_store_not_loaded\|printed_maturity_not_read` | 44,000 | 3 (Ares) | falls: page read | `q_s1_after_cmp.sql` |
+| `cmp_rate_detail_max` unpublished maturity `needs_store_not_loaded\|printed_maturity_not_read` | 8,082 | 0 | falls | same |
+| `cmp_rate_detail_max` published maturity `needs_store_not_loaded\|identifier_text_not_read` | 7 | 6 | falls | same |
+| `cmp_rate_detail_max` published maturity `convention\|past_dated_printed_maturity_withheld` (new) | - | 62 (Ares 58, BCRED 1, HPS 3) | rise: production withholds a printed date before the report date | same |
+| `cmp_rate_detail_max` unpublished, same detail (new) | - | 1 (Blue Owl) | same | same |
+| `cmp_rate_detail_max` published maturity `not_yet_explained\|printed_maturity_production_empty` (new) | - | 79 (BCRED 57, Blue Owl 11, HPS 10, Ares 1) | rise: not examined | same |
+| `cmp_rate_detail_max` unpublished, same detail (new) | - | 2,384 (BCRED 970, Blue Owl 1,414) | rise: whole tables production fills none of; not examined | same |
+| `baseline_max` `int_field_normalised_maturity_before_report_date` | 6 | 73 | rise: past-dated printed dates stored as printed | `q_s1_after_other.sql` |
+| `baseline_max` `int_field_normalised_unresolved_maturity_date_printed_date_out_of_range` (new, declared) | - | 7 (Ares 4, BCRED 3) | rise: out of range unresolved | `q_s1_after_maturity.sql` |
+| `correction_outcome_max` `applied\|` | 1,752 | 1,741 | falls: 11 maturity corrections equal the page | `q_s1_after_other.sql` |
+| `correction_outcome_max` `no_op\|equal_to_normalised` | 126 | 137 | rise: the same 11 | same |
+| `corrected_rate_changed_max` `maturity_date` | 9 | 0 | falls | build test |
+
+The `cmp_rate_max` not_yet_explained cause ceiling for maturity stays 0: the new rows carry their own detail ceiling.
+
+Other measures (no ceiling):
+- `cmp_rate` maturity: published equal 7,044 -> 51,042, production_empty 0 -> 141, both_empty 9,686 -> 9,545; unpublished
+  equal 2 -> 8,084, production_empty 0 -> 2,385, both_empty 2,656 -> 271. No `differs` row.
+- `int_field_normalised` maturity: normalised 7,779 -> 63,844, absent `no_fact` 66,716 -> 9,471, absent
+  `printed_not_applicable` 1,173, unresolved `printed_date_out_of_range` 7, `printed_not_a_date` 0.
+- `int_text_maturity_read`: read day 39,448, read month 24,396, not_applicable 1,173, out_of_range 7, cell_empty 7,167,
+  column_not_found 2,304, not_a_date 0.
+- `q_s1_count_vs_prod.sql`, published positions with a maturity: Ares 15,653, BCRED 14,464, Blue Owl 7,330, Apollo
+  7,793, HPS 8,147, total 53,387. Equal to the prediction per fund.
+- Precision (`int_maturity_precision`, published): Ares month 15,650 and day 3; Blue Owl month 7,330; BCRED, HPS and the
+  2 Apollo page rows day; Apollo tag 7,791 day.
+- Page finding: 0 rows (detail 0). Ledger: 313 rows from the other checks, same ids as before the build (md5 of the
+  sorted ids `c404bb5e5627bb49fd729bd04dcd0e44` before and after; `q_s1_after_finding.sql`).
+
+### Verification
+
+- `dbt parse`: no cycle (before and after the models were added).
+- Seeds: `dbt seed --select field_rule_default reading_action`: PASS=2.
+- Build 1, `build --select "int_text_maturity_read+" "field_rule_default+" "reading_action+" --exclude
+  "resource_type:unit_test"`: `PASS=93 WARN=17 ERROR=1 SKIP=856 TOTAL=967` (the reason list above).
+- Build 2, same selection after the fix: `PASS=861 WARN=106 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=967` (7 min 38 s).
+- Unit tests of the changed models, then all unit tests (`test --select resource_type:unit_test`): first run 9 of 10
+  passed (the `int_rate_corrected` fixture above); after the fix `PASS=163 WARN=0 ERROR=0 TOTAL=163`.
+- `scripts/model_map.py`: wrote MODEL_MAP.md (232 models); `--check`: current. It reports 21 problems, all
+  `outside_readers` not naming the S0 scripts `scripts/slice6/s0_rule_coverage.py` and `s0_test_table.py` (committed
+  before S1; none concerns an S1 model).
+- `pytest pytests`: `2 failed, 740 passed`. Both failures exist without this change: `test_model_map.py` (the 21 S0
+  problems above) and `test_no_fund_names_in_sql.py` (fund names in `seeds/class_value_rule_signed.csv`, a file S1
+  must not edit). The expected Windows line-ending failure of `test_class_text_rules.py` did not occur.
+- CI fixture build (`ci/run_fixture_build.py --work <new folder>`): exit 0. Build `PASS=1730 WARN=6 ERROR=0
+  TOTAL=1736` (`ci_fixture_expected_rates` passed, so the fixture gives no page date where none is expected); `run
+  --empty` PASS=2; unit tests and drift `PASS=167 TOTAL=167`; second build `PASS=127 TOTAL=127`; every finding-id list
+  identical across the two builds. The fixture has no maturity column, so the page read is not exercised there.
+
+### Not run, and limits
+
+- No full `dbt build`. Models outside the selection were not rebuilt or tested.
+- The 79 published and 2,384 unpublished rows where production holds no date are not explained; they sit under their
+  own `not_yet_explained` detail with a ceiling.
+- The 60 positions corrections make are not read (section 6.1). The 3 Ares rows left under `printed_maturity_not_read`
+  were not looked at one by one (the note predicted 3, `q_s1_still_empty.sql`).
+- A count is a count. Equal to production is consistency, not correctness: both may read the same wrong cell. No page
+  was read by a person. Whether "4/22/2125" is a misprint is not known.

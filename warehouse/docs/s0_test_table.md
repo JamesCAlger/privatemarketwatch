@@ -1,7 +1,7 @@
 # S0 item 2: the warning tests, one by one
 
 Source: `target/run_results.json` of the full build of 2026-12-11 17:43 UTC, `target/manifest.json`, the test SQL
-under `tests/` and `tests/generic/`. Table: `docs/s0_test_table.csv`. Script: `scripts/slice6/s0_test_table.py`
+under `tests/` and `tests/generic/`. Table: `docs/s0_test_table.csv`. Script: `scripts/slice6/s0_test_table.py.txt`
 (re-run to regenerate; the hand-written columns live in the script).
 
 ## Counts
@@ -79,3 +79,5 @@ Findings are 6 fewer than the spec's 49; comparison 2 more; bookkeeping/parsing 
   `int_label_unparsed_fund_ceiling`) were not examined; they are not in the warning list.
 - `ceiling_value` is the number in the compiled `error_if`; for generic tests `ceiling_var` is the var path assembled from
   the macro, not read back from the compiled SQL.
+
+Note, 2026-12-14: the script is kept as `scripts/slice6/s0_test_table.py.txt`. Its hand-written descriptions name models, and the model map (`scripts/model_map.py`) counts any `.py` file under `scripts/` that names a model as a reader of it. The script reads no model, only `run_results.json` and `manifest.json`. To run it, copy it to a `.py` name outside `warehouse/scripts`.

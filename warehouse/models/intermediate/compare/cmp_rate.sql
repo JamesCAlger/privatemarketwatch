@@ -52,9 +52,17 @@
 --   needs_store_not_loaded|identifier_text_not_read  production's source for the field is identifier_text: it read
 --        the value from the investment identifier's text (pipeline/staging_bdc.py, the _text_* fallbacks). For the
 --        rate, cash leg and kind also when production's PIK rate came from that text (the legs follow from it).
---   needs_store_not_loaded|printed_maturity_not_read  maturity: production's source is ixbrl_field_status or
---        printed_page, a date read from the printed schedule row (pipeline/bdc_xbrl_html_bridge.py
---        apply_ixbrl_field_status_overlay).
+--   needs_store_not_loaded|printed_maturity_not_read  maturity, this side empty (new_empty): production's source is
+--        ixbrl_field_status or printed_page, a date read from the printed schedule row (pipeline/bdc_xbrl_html_bridge.py
+--        apply_ixbrl_field_status_overlay). Since slice 6 S1 this layer reads the printed maturity too
+--        (int_text_maturity_read), so the rows left are the ones it does not place or read.
+--   convention|past_dated_printed_maturity_withheld  maturity, production empty, this layer's action read_printed_date
+--        and the date before the report date (slice 6 S1): production downgrades a header-confirmed printed maturity
+--        before the report date to validation_needed and stores none (bdc_xbrl_html_bridge.py apply_maturity_signature);
+--        this layer stores the date as printed (matured loans still held).
+--   not_yet_explained|printed_maturity_production_empty  maturity, production empty, this layer's action
+--        read_printed_date, the date not before the report date (slice 6 S1): no cause found yet (design note
+--        docs/s1_maturity_design.md section 7). Its own ceiling per basis.
 --   needs_store_not_loaded|printed_reference_rate_column_not_read  src_transforms has interest_rate:from_spread_tag or
 --        basis_spread:fixed_coupon: production read 'no reference rate' in the printed reference-rate column and
 --        moved the spread tag to the rate or withdrew it (apply_ixbrl_field_status_overlay).
@@ -371,8 +379,20 @@ with both_rows as (
             when production_source = 'identifier_text' then 'needs_store_not_loaded|identifier_text_not_read'
             when field in ('interest_rate', 'interest_rate_cash', 'rate_kind') and production_pik_source = 'identifier_text'
                 then 'needs_store_not_loaded|identifier_text_not_read'
-            when field = 'maturity_date' and production_source in ('ixbrl_field_status', 'printed_page')
+            -- slice 6 S1: this layer reads the printed maturity, so the rule holds only where this side is still empty
+            when field = 'maturity_date' and outcome = 'new_empty'
+                 and production_source in ('ixbrl_field_status', 'printed_page')
                 then 'needs_store_not_loaded|printed_maturity_not_read'
+            -- slice 6 S1: production withholds a header-confirmed printed maturity before the report date
+            -- (pipeline/bdc_xbrl_html_bridge.py apply_maturity_signature); this layer stores it as printed
+            when field = 'maturity_date' and outcome = 'production_empty' and new_action = 'read_printed_date'
+                 and date_new < report_date
+                then 'convention|past_dated_printed_maturity_withheld'
+            -- slice 6 S1: a printed maturity this layer reads where production holds none, for no cause found yet
+            -- (design note section 7: whole tables production does not overlay, and rows its row match missed; not
+            -- examined)
+            when field = 'maturity_date' and outcome = 'production_empty' and new_action = 'read_printed_date'
+                then 'not_yet_explained|printed_maturity_production_empty'
             when reference_column_move and field in ('interest_rate', 'interest_rate_cash', 'spread', 'rate_kind')
                 then 'needs_store_not_loaded|printed_reference_rate_column_not_read'
             when new_reason = 'rule_conflict' then 'not_yet_explained|rule_conflict'
