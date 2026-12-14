@@ -2432,6 +2432,14 @@ what that leaves out (8 non-accrual rows production still carries). 317 rules, 8
 - **R2b signed by the owner, 2026-12-14** (seed `class_value_rule_signed`): spread = the PIK rate on a debt row with a
   printed reference rate, under the fund's margin reading. 303 positions (Blue Owl 215, HPS 88). `int_field_classed`
   now differs from `int_field_corrected` on those spreads. No mart reads `int_field_classed` yet (slice 6, S2).
-- Not signed: R2a (the 15 rows at 0.48 are one Blue Owl position whose page prints "0.48% PIK" in every quarter,
-  `scripts/slice6/q_r2a_low_rate.sql`; the owner has not yet ruled), R2a_unsure_basis, R3a (owner asked what the
-  income formula says), R3b, R1, R4.
+- **R2a signed by the owner, 2026-12-14:** all-in rate = the PIK rate and cash leg = 0 on a debt row with only a PIK
+  tag and no printed reference rate. 487 positions (Ares 291, Blue Owl 75, HPS 62, Apollo 59;
+  `scripts/slice6/q_signed_applied.sql`). The 15 rows at 0.48 are one Blue Owl position (Hercules Buyer, unsecured
+  notes) whose page prints "0.48% PIK" in every quarter (`scripts/slice6/q_r2a_low_rate.sql`); read from our own
+  page text, not by a person.
+- **R3a deferred to slice 8 by the owner, 2026-12-14:** whether a PIK dividend on preferred equity is an all-in rate
+  is decided where the all-in rate is defined for every class. Production's income formula
+  (`pipeline/index_returns.py`) treats preferred equity as income-bearing on the all-in rate, but that is
+  production's code, not a filing, and returns are out of scope here.
+- Not signed: R2a_unsure_basis (13), R3a (834), R3b (214), R1a to R1d, R4. They enter the ledger as owner items
+  under plan task S10a.
