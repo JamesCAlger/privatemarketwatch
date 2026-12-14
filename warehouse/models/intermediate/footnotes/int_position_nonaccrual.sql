@@ -18,6 +18,10 @@
 --                 unresolved_marker      a marker on its row resolves to no footnote, or to several
 --                 unclassified_footnote  a footnote linked to it has no rule
 -- grade: for nonaccrual, int_position_status.grade. For accruing and unknown, null: an absence has no grade.
+-- rule_id (slice 6 S2 follow-up, 2026-12-14, owner ruling: every value names the rule that gave it; a new column):
+--   nonaccrual  the footnote rules that give the status (int_position_status.rule_ids), sorted, joined with ';'
+--   accruing    the named global default of seed footnote_status_default (gd_nonaccrual_accruing): the inference above
+--   unknown     null: no value was decided, so no rule gave one
 with pos as (
     select p.accession, p.context_id, p.cik, p.report_date, p.placement_status, tl.list_seq
     from {{ ref('int_footnote_position') }} p
@@ -25,7 +29,7 @@ with pos as (
 )
 
 , status as (
-    select accession, context_id, grade, routes, footnote_keys
+    select accession, context_id, grade, routes, footnote_keys, rule_ids
     from {{ ref('int_position_status') }}
     where status_code = 'nonaccrual'
 )
@@ -76,6 +80,15 @@ select
     , s.routes
     , s.footnote_keys
     , t.context_id is not null as tag_only_nonaccrual
+    , case
+        when s.context_id is not null then array_to_string(list_sort(s.rule_ids), ';')
+        when p.placement_status <> 'one_row' or p.list_seq is null or b.context_id is not null or u.context_id is not null
+            then null
+        else (
+            select min(d.rule_id) from {{ ref('footnote_status_default') }} d
+            where d.status_code = 'nonaccrual' and d.value = 'accruing'
+        )
+    end as rule_id
 from pos p
 left join {{ ref('int_position_status_tag_only') }} t
     on t.accession = p.accession and t.context_id = p.context_id and t.status_code = 'nonaccrual'

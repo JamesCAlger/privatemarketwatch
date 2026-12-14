@@ -112,7 +112,8 @@ unit_tests:
       - input: ref('int_maturity_precision')
         format: sql
         rows: |
-          select null::varchar as accession, null::varchar as context_id, null::varchar as precision, null::varchar as source where false
+          select null::varchar as accession, null::varchar as context_id, null::varchar as precision, null::varchar as source,
+                 null::varchar as rule_id, null::varchar as correction_id where false
       - input: ref('int_name_corrected')
         format: sql
         rows: |
@@ -124,14 +125,15 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
-                 null::varchar as reason, null::varchar as correction_id
+                 null::varchar as reason, null::varchar as correction_id, null::varchar as rule_id
           where false
       - input: ref('int_industry_corrected')
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
                  null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
-                 null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade
+                 null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
           where false
       - input: ref('int_industry_gics')
         format: sql
@@ -144,7 +146,8 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as nonaccrual_status,
-                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade
+                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade,
+                 null::varchar as rule_id
           where false
       - input: ref('int_position_status')
         format: sql
@@ -201,7 +204,8 @@ unit_tests:
       - input: ref('int_maturity_precision')
         format: sql
         rows: |
-          select 'A' as accession, 'q1' as context_id, 'month' as precision, 'printed_page' as source
+          select 'A' as accession, 'q1' as context_id, 'month' as precision, 'printed_page' as source, null::varchar as rule_id,
+                 null::varchar as correction_id
       - input: ref('int_name_corrected')
         format: sql
         rows: |
@@ -213,14 +217,15 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
-                 null::varchar as reason, null::varchar as correction_id
+                 null::varchar as reason, null::varchar as correction_id, null::varchar as rule_id
           where false
       - input: ref('int_industry_corrected')
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
                  null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
-                 null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade
+                 null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
           where false
       - input: ref('int_industry_gics')
         format: sql
@@ -233,7 +238,8 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as nonaccrual_status,
-                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade
+                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade,
+                 null::varchar as rule_id
           where false
       - input: ref('int_position_status')
         format: sql
@@ -251,6 +257,104 @@ unit_tests:
         - {context_id: q1, field: non_qualifying, value: null, status: no_source_row, reason: null, rule_id: null, grade: null, status_class: absent}
         - {context_id: q2, field: maturity_precision, value: null, status: no_source_row, reason: null, rule_id: null, grade: null, status_class: absent}
         - {context_id: q2, field: non_qualifying, value: 'true', status: null, reason: null, rule_id: 'f1;f9', grade: checked, status_class: has_value}
+
+  - name: int_observation_field_rule_carried
+    description: >
+      Slice 6 S2 follow-up (2026-12-14; owner ruling: every value names the rule that gave it). The rule ids the source models now hold
+      are carried as they are: o1's maturity precision names the page rule pr1 of its date, o2's the correction c7 that set it; o1's
+      asset category names its roll-up rule, o2's the correction k2; o1's printed industry names heading rule h1 for both values, o2's
+      filled industry names the rules of the copied text ('h1;h2'); o1's non-accrual names its footnote rules, o2's accruing the named
+      default. FALSE POSITIVES: o2's asset category, set by a correction, names no roll-up rule; o2's empty industry_text names no rule.
+    model: int_observation_field
+    overrides:
+      vars:
+        observation_fields_only: ['maturity_precision', 'asset_category', 'industry_text', 'industry_filled', 'nonaccrual_status']
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('o1'), ('o2')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as cik,
+                 null::date as report_date, null::double as value, null::date as value_date, null::varchar as rate_kind,
+                 null::varchar as currency, null::double as fx_rate, null::varchar as rule_id, null::varchar as status,
+                 null::varchar as reason, null::varchar as correction_id
+          where false
+      - input: ref('int_field_classed')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::double as value,
+                 null::varchar as rule, null::boolean as applied
+          where false
+      - input: ref('int_maturity_precision')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, pr as precision, src as source, rid as rule_id, cid as correction_id
+          from (values ('o1', 'month', 'printed_page', 'pr1', null::varchar), ('o2', 'day', 'correction', 'gd_maturity_date', 'c7'))
+            t(ctx, pr, src, rid, cid)
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
+                 null::varchar as status, null::varchar as reason, null::varchar as rule_id_read, null::varchar as page_rule_id,
+                 null::varchar as label_rule_id, null::varchar as correction_id, null::varchar as value_grade
+          where false
+      - input: ref('int_class_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'asset_category' as field, v as value, null::varchar as reason, cid as correction_id,
+                 rid as rule_id
+          from (values ('o1', 'LOAN', null::varchar, 'ru_cat'), ('o2', 'OTHER', 'k2', null::varchar)) t(ctx, v, cid, rid)
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, it as industry_text, f as industry_filled, st as status,
+                 null::varchar as not_industry_kind, null::varchar as correction_outcome, null::varchar as correction_id,
+                 'untested' as grade, rt as industry_rule_id, rf as industry_filled_rule_id
+          from (values ('o1', 'Software', 'Software', 'read', 'h1', 'h1'), ('o2', null, 'Media', 'not_industry', null, 'h1;h2'))
+            t(ctx, it, f, st, rt, rf)
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as text_gics_sector,
+                 null::varchar as text_gics_industry_group, null::varchar as text_gics_sub_industry, null::varchar as gics_status,
+                 null::varchar as rule_id, null::varchar as grade
+          where false
+      - input: ref('int_position_nonaccrual')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, st as nonaccrual_status, null::varchar as unknown_reason, ab as accruing_basis,
+                 g as grade, rid as rule_id
+          from (values ('o1', 'nonaccrual', null::varchar, 'checked', 'f1;f9'),
+                       ('o2', 'accruing', 'list_has_none', null::varchar, 'gd_nonaccrual_accruing')) t(ctx, st, ab, g, rid)
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
+                 null::varchar as grade
+          where false
+      - input: ref('observation_status')
+        format: sql
+        rows: |
+          select s as source_model, st as status, c as status_class
+          from (values ('int_industry_corrected', 'read', 'has_value'), ('int_industry_corrected', 'not_industry', 'absent'),
+                       ('int_position_nonaccrual', 'nonaccrual', 'has_value'), ('int_position_nonaccrual', 'accruing', 'has_value'))
+            t(s, st, c)
+    expect:
+      rows:
+        - {context_id: o1, field: maturity_precision, value: month, rule_id: pr1, correction_id: null, status_class: has_value}
+        - {context_id: o1, field: asset_category, value: LOAN, rule_id: ru_cat, correction_id: null, status_class: has_value}
+        - {context_id: o1, field: industry_text, value: Software, rule_id: h1, correction_id: null, status_class: has_value}
+        - {context_id: o1, field: industry_filled, value: Software, rule_id: h1, correction_id: null, status_class: has_value}
+        - {context_id: o1, field: nonaccrual_status, value: nonaccrual, rule_id: 'f1;f9', correction_id: null, status_class: has_value}
+        - {context_id: o2, field: maturity_precision, value: day, rule_id: gd_maturity_date, correction_id: c7, status_class: has_value}
+        - {context_id: o2, field: asset_category, value: OTHER, rule_id: null, correction_id: k2, status_class: has_value}
+        - {context_id: o2, field: industry_text, value: null, rule_id: null, correction_id: null, status_class: absent}
+        - {context_id: o2, field: industry_filled, value: Media, rule_id: 'h1;h2', correction_id: null, status_class: absent}
+        - {context_id: o2, field: nonaccrual_status, value: accruing, rule_id: gd_nonaccrual_accruing, correction_id: null, status_class: has_value}
 
   - name: int_observation_pivot
     description: >

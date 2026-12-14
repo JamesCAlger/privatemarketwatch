@@ -246,3 +246,122 @@ there (tag `baseline_ceiling`); no fixture expectation file was added.
   row through production's holdings (the bridge). That route is the one accepted path to production, guarded by the new
   pytest; no production value is read.
 - The tests on the grid and on the pivot check the shape. They cannot see a wrong value in a source.
+
+## Rule ids carried through, 2026-12-14
+
+Owner ruling 2026-12-14: carry the rule ids through, so that every value names the rule that gave it. Done for nine of the
+eleven pinned pairs; two keep a pin (below). Basis for every count: `target/warehouse.duckdb` after the selective build
+below. Not committed.
+
+### Per pair
+
+| Pair | Where the rule comes from | What was changed | Before | After |
+|---|---|---|---|---|
+| int_class_corrected, asset_category | `int_class_rollup_resolved.prod_<field>_rule_id` (the seed `class_rollup` rule that maps the read to the value) | `int_class_position`: six new columns `prod_<field>_rule_id` from the roll-up it already joins. `int_class_corrected`: new column `rule_id` = that rule where no correction states the value and the value is not null | 63,733 | 0 |
+| int_class_corrected, asset_class | same | same | 63,435 | 0 |
+| int_class_corrected, exposure_type | same | same | 63,766 | 0 |
+| int_class_corrected, index_classification | same | same | 63,417 | 0 |
+| int_class_corrected, instrument_type | same | same | 63,720 | 0 |
+| int_class_corrected, lien_position | same | same | 63,780 | 0 |
+| int_industry_corrected, industry_text | the industry_heading rule (`rule_id`) where `industry_source` is heading; the label-part rule (`label_rule_id`) where it is label | `int_industry_read_ungraded`: new column `industry_rule_id`, which reaches `int_industry_read` through its `r.*`; `int_industry_corrected`: new column `industry_rule_id` (null where an applied correction sets the value; none today) | 60,511 | 0 |
+| int_industry_corrected, industry_filled | printed: as industry_text. Fill: the `industry_rule_id` of the issuer's printed positions in the filing the value is copied from, distinct, sorted, joined with ';' | `int_industry_read_ungraded` and `int_industry_corrected`: new column `industry_filled_rule_id` | 62,901 | 0 |
+| int_maturity_precision, maturity_precision | the `int_field_corrected` maturity_date row the precision is decided from (page rule, `gd_maturity_date`, or its correction) | `int_maturity_precision`: new columns `rule_id`, `correction_id` | 53,387 | 0 |
+| int_position_nonaccrual, nonaccrual_status | nonaccrual: `int_position_status.rule_ids` (footnote rules), sorted, joined with ';'. accruing: the named default `gd_nonaccrual_accruing` in the new seed `footnote_status_default` | `int_position_nonaccrual`: new column `rule_id`; new seed `footnote_status_default` (one row) | 63,784 | 1 (unknown) |
+| int_field_classed, interest_rate_kind | none (below) | nothing | 28,426 | 28,426 |
+
+`int_observation_field` reads the new columns and nothing else changed there: the class `rule_id`; `industry_rule_id` or
+`industry_filled_rule_id` by field; maturity precision `rule_id` and `correction_id`; non-accrual `rule_id`. It stays a union.
+Pins in `dbt_project.yml`: nine removed, `int_position_nonaccrual|nonaccrual_status` 63,784 to 1, `interest_rate_kind`
+unchanged at 28,426; the reasons are rewritten. No pin was raised.
+
+### Choices about defaults and lists
+
+- **accruing gets a named default rule.** It is the model's inference (row read, every marker resolved, every linked
+  footnote has a rule, none says non-accrual), not a statement of the filer. The project already names global defaults in
+  a seed (`field_rule_default`, `gd_*`), so this default is named the same way: seed `footnote_status_default`, row
+  `gd_nonaccrual_accruing`, with `relationships` to `footnote_status` and `unique`/`not_null` on the id. It was NOT added
+  to `field_rule_default`: `int_field_rule` reads every row of that seed as an amount rule, and its `field` is a closed
+  list. The SQL of `int_position_nonaccrual` still decides the value; the row only names it. The id is read by a scalar
+  subquery, so a missing seed row leaves the rule null (caught by the new not_null test) and never drops rows.
+- **unknown (1 position) and interest_rate_kind 'unresolved' (28,426) keep their pins.** Neither is a value given by a
+  rule: 'unknown' says the footnotes could not all be read; 'unresolved' says no kind was read (on rows whose rate is
+  absent, 27,027, or unresolved, 1,399). No rule id was invented for them. The honest representation is probably no
+  value (value null, status class unchanged), but that changes the observation's values and the expectation of the
+  existing unit test `int_observation_field_signed_class_rule` (p2's kind 'unresolved'). Stopped there; owner point 1.
+- **A fill names the rules of the copied text**, not a rule of the fill step: the fill (owner answer 4) has no rule row.
+  On today's data no fill copies from positions read by different rules (distinct rule texts = distinct single ids = 8).
+- **Lists**: footnote rules and fill rules are distinct ids, sorted, joined with ';' (as `non_qualifying` already was).
+- **Class rule = the roll-up rule**, the one that maps the read (category, lien, type, issuer kind) to the field. The
+  read's own category rule (`category_rule_id`) is not carried. Where an issuer-kind correction changed the roll-up, the
+  rule is the roll-up rule looked up with the corrected kind, and no correction id is named (as before: `int_class_corrected`
+  names a correction only where it states the field).
+- **Corrections win**: where a correction states the value (class; industry applied) the rule is null and the correction
+  id names it, as for the amounts. Maturity precision carries both as its date row holds them.
+
+### What did not move
+
+Row count and `sum(hash(row))` over the existing columns are identical before and after for `int_class_position`,
+`int_class_corrected`, `int_industry_read_ungraded`, `int_industry_read`, `int_industry_corrected`, `int_maturity_precision`,
+`int_position_nonaccrual`, `int_observation_field` (all columns but `rule_id`) and `wh_fact_observation`. Column order: new
+columns are last, except in `int_industry_read`, where they arrive through `r.*` before `grade`. The ledger: 313 ids, md5
+`c404bb5e5627bb49fd729bd04dcd0e44` (`q_s1_after_finding.sql`), as before; `ledger_finding` was rebuilt in the build.
+
+### Measurements after
+
+- `q_s2_no_rule.sql`: two rows, `int_field_classed|interest_rate_kind` 28,426 (absent, unresolved) and
+  `int_position_nonaccrual|nonaccrual_status` 1 (unknown). Was eleven rows.
+- `q_s2_rule_by_field.sql` (new): per field, valued rows, with rule, with correction, share naming either, distinct rule
+  ids (lists split) and distinct rule texts. Every field 100 pct except `interest_rate_kind` 55.434 pct (35,358 of 63,784)
+  and `nonaccrual_status` 99.998 pct (63,783 of 63,784). Distinct rule ids: class fields 3 to 13, industry 8 each,
+  maturity precision 2, non-accrual 9.
+- `q_s2_field_status.sql`: 88 lines; only the with_rule column moved, on the class, industry, maturity precision and
+  non-accrual lines (for example asset_category has_value 0 to 63,733; industry_filled not_industry 0 to 2,380;
+  nonaccrual_status accruing 0 to 62,897). Every other number as before.
+- `q_s2_positions_per_fund.sql` and `q_s2_fv_reconcile.sql`: identical to before (63,784 positions; FV difference 0.0 in
+  all five funds).
+
+### Tests
+
+- New unit tests: `int_class_corrected_rule_id`, `int_industry_read_ungraded_rule_id`, `int_industry_corrected_rule_id`,
+  `int_position_nonaccrual_rule_id` (the first unit test of that model), `int_observation_field_rule_carried`. Each has a
+  false-positive case. A planted wrong expectation failed `int_observation_field_rule_carried` and
+  `int_position_nonaccrual_rule_id` (checked, then removed).
+- Existing unit tests whose given inputs gained the new columns, as nulls (no expectation changed):
+  `int_class_position_issuer_kind_correction` (mock of `int_class_rollup_resolved`), `int_class_corrected_cases`,
+  `int_industry_corrected_cases`, `int_observation_field_signed_class_rule`, `int_observation_field_no_source_row`.
+- New data test: `int_position_nonaccrual.rule_id` not_null where the status is not unknown.
+
+### dbt and test runs
+
+| Step | Result |
+|---|---|
+| `dbt parse` | no error |
+| Build 1, `build --select "footnote_status_default int_class_position+ int_industry_read_ungraded+ int_maturity_precision+ int_position_nonaccrual+" --exclude resource_type:unit_test` (28 models, including `fact_observation`, `fact_fund_period` and the ledger) | `PASS=253 WARN=6 ERROR=1 SKIP=15 TOTAL=275`: the pin test, before the pins were changed (expected) |
+| Build 2, same selection, pins changed | `PASS=269 WARN=6 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=275`. The six warnings are the production-mart baselines on `fact_observation` (63, 210, 6, 116, 132, 6), the counts recorded in `docs/baseline_2026-11-18.md` |
+| Unit tests of the changed models (13: eight existing, five new) | `PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13` |
+| `scripts/model_map.py`, then `--check` | wrote 235 models, problems 0; current (one line changed: `int_position_nonaccrual` reads `footnote_status_default`) |
+| `pytest pytests` | `745 passed` |
+| CI fixture build (`ci/run_fixture_build.py --work <new scratchpad folder>`) | exit 0. Seeds `PASS=3`; build `PASS=1777 WARN=6 ERROR=0 SKIP=0 TOTAL=1783` (S2's record: 1764 / 6 / 0 / 1770; the 13 more nodes include the new seed, its column tests and the new not_null test, not itemised node by node); `run --empty` `PASS=2`; unit tests and drift `PASS=175 TOTAL=175` (S2: 170; five new); second build `PASS=127 TOTAL=127`; every finding-id list identical across the two builds |
+
+### What was not run
+
+- No full `dbt build`. The selection covers every model downstream of the changed ones (28 of 235).
+- No comparison with production. `cmp_class`, `cmp_industry`, `cmp_nonaccrual` were rebuilt (downstream) but not read.
+- `int_maturity_precision` has no unit test of its own; its new columns are a pass-through, checked by
+  `int_observation_field_rule_carried` and the counts.
+
+### Open points for the owner
+
+1. interest_rate_kind 'unresolved' (28,426) and nonaccrual_status 'unknown' (1): make them no value (null) in the
+   observation tables? That changes `wh_fact_observation` values and one existing unit test expectation. Production
+   stores 'unresolved' as a kind, so the mart would then differ from production's shape there.
+2. Whether the class fields should also name the read's category rule (`category_rule_id`) beside the roll-up rule.
+3. Whether a named default rule in a seed (`gd_nonaccrual_accruing`) is the representation the owner wants for accruing.
+
+### Limits
+
+- A rule id says which rule gave a value, not that the value is right. The class roll-up and industry rules are graded
+  mostly `untested`.
+- The accruing default is an inference from absence; naming it does not make it a statement of the filer.
+- A fill's rule ids name the rules of another position's printed text; that the issuer match (case-folded name) is right
+  is not tested here.

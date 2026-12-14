@@ -243,6 +243,10 @@ models:
           - accepted_values:
               arguments:
                 values: [correction, printed_page, tag]
+      - name: rule_id
+        description: Slice 6 S2 follow-up (2026-12-14). The rule of the int_field_corrected maturity_date row the precision is decided from, as that row holds it.
+      - name: correction_id
+        description: The correction of that row, as it holds it (not null exactly where source is correction).
 unit_tests:
 
   - name: int_correction_target_key_routes

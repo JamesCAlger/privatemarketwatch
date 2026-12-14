@@ -152,6 +152,14 @@ models:
                 values: ['heading', 'label']
       - name: rule_id
         description: The industry_heading rule in force (null for no_rule and several_rules).
+      - name: industry_rule_id
+        description: >
+          Slice 6 S2 follow-up (2026-12-14, from int_industry_read_ungraded): the rule that gave industry_text, rule_id where
+          industry_source is heading, label_rule_id where it is label; null where industry_text is null.
+      - name: industry_filled_rule_id
+        description: >
+          The rule that gave industry_filled: industry_rule_id where printed; for a fill, the industry_rule_id of the issuer's printed
+          positions in the filing copied from, distinct, sorted, joined with ';' (the fill step has no rule row; the copied text does).
       - name: grade
         description: >
           checked (task I3: the position has an industry_text, sits in at least one industry block of check_status named_same and in
@@ -386,6 +394,76 @@ unit_tests:
         - {context_id: b5, industry_text: Media, industry_source: heading, status: read, read_by: page, industry_filled: Media, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: b6, industry_text: Energy, industry_source: heading, status: read, read_by: corrected_page, industry_filled: Energy, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: null}
         - {context_id: b7, industry_text: Software, industry_source: heading, status: read, read_by: page, industry_filled: Software, industry_fill_source: printed, fill_skipped: null, fill_empty_reason: null, label_check: null, corrected_page_check: differ}
+
+  - name: int_industry_read_ungraded_rule_id
+    description: >
+      Slice 6 S2 follow-up (2026-12-14). industry_rule_id is the rule that gave industry_text: the heading rule (p1, q1, b1) or the
+      label-part rule where the label gave it (b3, L1). industry_filled_rule_id is that rule for a printed industry, and for a fill the
+      rules of the issuer's printed positions it copies, sorted and joined with ';': p2 from the same filing (r1), p7 from another
+      filing (r1), b8 from the same filing where one position was read from the heading and one from the label ('L1;r2'). FALSE
+      POSITIVE: p6's issuer sits under no printed industry: nothing filled, no rule for either value.
+    model: int_industry_read_ungraded
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d::date as report_date, true as is_published
+          from (values
+            ('A1', 'p1', '1', '2024-03-31'), ('A1', 'p2', '1', '2024-03-31'), ('A1', 'p6', '1', '2024-03-31'),
+            ('A1', 'p7', '1', '2024-03-31'), ('A0', 'q1', '1', '2023-12-31'),
+            ('B1', 'b1', '2', '2024-03-31'), ('B1', 'b3', '2', '2024-03-31'), ('B1', 'b8', '2', '2024-03-31')
+          ) t(acc, ctx, cik, d)
+      - input: ref('int_industry_heading_match')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, rid as rule_id, lvl as heading_level, rd as heading_reading
+              , case when rd = 'not_industry' then 'commitments' end as not_industry_kind
+              , txt as heading_text_printed, txt as heading_text, lower(replace(txt, ' ', '')) as heading_key
+              , case when rd = 'industry' then txt end as industry_text
+          from (values
+            ('A1', 'p1', 'r1', 0, 'industry', 'Software'), ('A1', 'p2', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A1', 'p6', 'r1', 0, 'not_industry', 'Debt Commitments'), ('A1', 'p7', 'r1', 0, 'not_industry', 'Debt Commitments'),
+            ('A0', 'q1', 'r1', 0, 'industry', 'Health'),
+            ('B1', 'b1', 'r2', 1, 'industry', 'Software'), ('B1', 'b3', 'r2', 1, 'no_heading_at_level', null),
+            ('B1', 'b8', 'r2', 1, 'not_industry', 'Debt Commitments')
+          ) t(acc, ctx, rid, lvl, rd, txt)
+      - input: ref('int_industry_corrected_page')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as rule_id, null::integer as heading_level
+              , null::varchar as heading_reading, null::varchar as not_industry_kind, null::varchar as heading_text_printed
+              , null::varchar as heading_text, null::varchar as heading_key, null::varchar as industry_text
+          where false
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'B1' as accession, 'b3' as context_id, 'heading_text' as part, 1 as level, 'Software' as text, 'L1' as rule_id
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select null::varchar as rule_id, null::varchar as heading_key, null::varchar as kind where false
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'issuer' as field, v as value
+          from (values
+            ('A1', 'p1', 'Acme'), ('A1', 'p2', 'Acme'), ('A1', 'p6', 'Nobody'), ('A1', 'p7', 'Gamma'), ('A0', 'q1', 'Gamma'),
+            ('B1', 'b1', 'Omega'), ('B1', 'b3', 'Omega'), ('B1', 'b8', 'Omega')
+          ) t(acc, ctx, v)
+    expect:
+      rows:
+        - {context_id: p1, industry_text: Software, industry_filled: Software, industry_rule_id: r1, industry_filled_rule_id: r1}
+        - {context_id: p2, industry_text: null, industry_filled: Software, industry_rule_id: null, industry_filled_rule_id: r1}
+        - {context_id: p6, industry_text: null, industry_filled: null, industry_rule_id: null, industry_filled_rule_id: null}
+        - {context_id: p7, industry_text: null, industry_filled: Health, industry_rule_id: null, industry_filled_rule_id: r1}
+        - {context_id: q1, industry_text: Health, industry_filled: Health, industry_rule_id: r1, industry_filled_rule_id: r1}
+        - {context_id: b1, industry_text: Software, industry_filled: Software, industry_rule_id: r2, industry_filled_rule_id: r2}
+        - {context_id: b3, industry_text: Software, industry_filled: Software, industry_rule_id: L1, industry_filled_rule_id: L1}
+        - {context_id: b8, industry_text: null, industry_filled: Software, industry_rule_id: null, industry_filled_rule_id: 'L1;r2'}
 
   - name: int_industry_corrected_page_cases
     description: >

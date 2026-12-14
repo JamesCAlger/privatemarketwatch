@@ -16366,3 +16366,12 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: selective build `PASS=31 WARN=0 ERROR=0 TOTAL=31`; 3 new unit tests pass; CI fixture `PASS=1764 WARN=6 ERROR=0 TOTAL=1770`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged (the ledger table was not rebuilt).
 - Not run: a full dbt build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed).
 - Limits: the tables bring existing values into one shape and decide nothing; the fair-value reconciliation shows the union loses nothing, not that a value is right. No value was checked against a filing.
+
+## 2026-12-14 (evening) - warehouse/: slice 6, rule ids carried to the observation table
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account: `warehouse/docs/s2_s3_observation_built.md`, section "Rule ids carried through, 2026-12-14".
+- New columns only (no existing column, value or row count changed; hashes compared before and after): the roll-up rule ids on `int_class_position` and `rule_id` on `int_class_corrected`; `industry_rule_id` and `industry_filled_rule_id` through `int_industry_read_ungraded`, `int_industry_read`, `int_industry_corrected`; `rule_id` and `correction_id` on `int_maturity_precision`; the footnote rule ids on `int_position_nonaccrual`. New seed `footnote_status_default` (one row, `gd_nonaccrual_accruing`: the named default for "no footnote says non-accrual").
+- Pins in `dbt_project.yml`: nine of the eleven "value with no rule" pins removed (0 rows); non-accrual 63,784 -> 1 (one `unknown`); rate kind 28,426 unchanged (the text `unresolved`, which no rule gives). No pin raised.
+- Results: selective build `PASS=269 WARN=6 ERROR=0 TOTAL=275`; unit tests 13; CI fixture `PASS=1777 WARN=6 ERROR=0 TOTAL=1783`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged after a ledger rebuild.
+- Also recorded today in the plan and spec (owner): past-dated maturities are kept as printed; footnote statuses other than non-accrual and non-qualifying are a slice of their own before slice 7; slice 9 builds the warehouse's own `entity_id`; which industry fills are kept and that each fill is traceable to its donor rows.
+- Not run: a full dbt build. Limits: a rule id says which rule gave a value, not that the value is right.

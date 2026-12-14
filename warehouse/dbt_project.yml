@@ -1732,26 +1732,18 @@ vars:
   # Slice 6 S2 (2026-12-14; tests/int_observation_field_value_names_rule.sql, error, fails on any difference in either direction):
   # values of int_observation_field that name neither a rule nor a correction, per source model and field. A PIN, not a ceiling:
   # each is a source model that holds no rule id for these values, measured on 2026-12-14 (scripts/slice6/q_s2_no_rule.sql). Change a
-  # pin only with the cause of the change. Reasons:
-  #   int_class_corrected (six fields)   the model has no rule column; the roll-up rule and the class_text rule sit upstream
-  #                                      (int_class_rollup_resolved, int_class_position.category_rule_id). Only a correction is named.
-  #   int_field_classed|interest_rate_kind  the kind 'unresolved' that int_field_corrected writes on interest_rate rows with no rate
-  #                                      (absent 27,027, unresolved, withdrawn); a kind with a rate names its rule.
-  #   int_industry_corrected (two fields) the model has no rule column; the industry_heading rule is int_industry_read.rule_id.
-  #   int_maturity_precision             the model has no rule column; its source column (correction, printed_page, tag) is the reason.
-  #   int_position_nonaccrual            the model has no rule column; the footnote_status rules are named on int_position_status.
+  # pin only with the cause of the change.
+  # Owner ruling 2026-12-14 (rule ids carried through): the class, industry, maturity precision and non-accrual sources now name the
+  # rule of their values (docs/s2_s3_observation_built.md, "Rule ids carried through"); their nine pins went to 0 and were removed, and
+  # int_position_nonaccrual went from 63,784 to 1. What remains is not a value given by a rule:
+  #   int_field_classed|interest_rate_kind  the kind text 'unresolved' that int_field_corrected writes on interest_rate rows with no rate
+  #                                      (absent 27,027, unresolved 1,399); it says no kind was read, so no rule gave it. Whether it
+  #                                      should be no value at all is an owner point (it would change the observation's values).
+  #   int_position_nonaccrual|nonaccrual_status  the status text 'unknown' (the footnotes of the row could not all be read): no value
+  #                                      was decided, so no rule gave one. Same owner point.
   observation_value_without_rule_pin:
-    int_class_corrected|asset_category: 63733
-    int_class_corrected|asset_class: 63435
-    int_class_corrected|exposure_type: 63766
-    int_class_corrected|index_classification: 63417
-    int_class_corrected|instrument_type: 63720
-    int_class_corrected|lien_position: 63780
     int_field_classed|interest_rate_kind: 28426
-    int_industry_corrected|industry_filled: 62901
-    int_industry_corrected|industry_text: 60511
-    int_maturity_precision|maturity_precision: 53387
-    int_position_nonaccrual|nonaccrual_status: 63784
+    int_position_nonaccrual|nonaccrual_status: 1
 
 models:
   warehouse:

@@ -4,7 +4,8 @@
 --
 -- A union, with no logic of its own: each source's final value, status, reason, rule id, correction id and grade, as the source holds
 -- them. Where a source has no such column the column is null here (no grade on the amounts and rates, no status, rule or grade on the
--- class, no rule on the industry text or the non-accrual read). What is taken from where:
+-- class). Rule ids carried through (owner ruling 2026-12-14): every source now names the rule of its value where one gave it; a
+-- value with no rule is pinned in var observation_value_without_rule_pin with the reason. What is taken from where:
 --   int_field_classed (fields of int_field_corrected)  value = int_field_classed.value (owner-signed class rules applied; R2a and R2b
 --                       today); status, reason, rule_id, correction_id, value_date from int_field_corrected on the same key. Where
 --                       int_field_classed.applied: reason candidate_signed, rule_id the class rule key, correction_id null, status
@@ -15,16 +16,20 @@
 --   principal_amount_currency, cost_currency, principal_fx_rate  int_field_corrected.currency of the principal_amount and cost rows and
 --                       fx_rate of the principal_amount_usd row, with that row's status, reason, rule and correction. No other field
 --                       of a published row holds a currency or a rate (test int_observation_field_sources_covered).
---   maturity_precision  int_maturity_precision.precision; reason = its source (correction, printed_page, tag).
+--   maturity_precision  int_maturity_precision.precision; reason = its source (correction, printed_page, tag); rule_id and correction_id
+--                       of the maturity_date row it is decided from.
 --   issuer, instrument_text  int_name_corrected: value, status, reason, correction_id, grade = value_grade; rule_id = the rule of the
 --                       published value: rule_id_read where status is read or no_page_row; page_rule_id or label_rule_id where status
 --                       is page_row_after_corrections and the reason says the page or the label gave it; null where a correction set it.
---   the six class fields  int_class_corrected: value ('(empty)' kept as the source writes it), reason, correction_id.
---   industry_text, industry_filled  int_industry_corrected: value, status, reason = not_industry_kind, grade; correction_id only where
+--   the six class fields  int_class_corrected: value ('(empty)' kept as the source writes it), reason, correction_id, rule_id (the
+--                       class_rollup rule of the value; null where a correction states it).
+--   industry_text, industry_filled  int_industry_corrected: value, status, reason = not_industry_kind, grade; rule_id =
+--                       industry_rule_id or industry_filled_rule_id (a fill names the rules of the copied text); correction_id only where
 --                       the correction states the value (outcome applied or reproduced), not where it is held or absent.
 --   gics_sector, gics_industry_group, gics_sub_industry  int_industry_gics: text_gics_*, status gics_status, rule_id, grade.
 --   nonaccrual_status   int_position_nonaccrual: value and status = nonaccrual_status (its closed list), reason = unknown_reason or
---                       accruing_basis, grade.
+--                       accruing_basis, grade, rule_id (the footnote rules joined with ';'; the named default gd_nonaccrual_accruing
+--                       for accruing; null for unknown).
 --   non_qualifying      int_position_status status_code non_qualifying (seed footnote_status is_published): value 'true', rule_id the
 --                       rule ids joined with ';', grade. Only the published statuses are carried.
 -- status_class        the seed observation_status class of the source's status: has_value, absent, unresolved, withdrawn. A source
@@ -104,8 +109,8 @@ with position as (
     where field = 'principal_amount_usd'
     union all
     select
-        accession, context_id, 'maturity_precision', precision, null::double, null::date, null::varchar, source, null::varchar
-        , null::varchar, null::varchar
+        accession, context_id, 'maturity_precision', precision, null::double, null::date, null::varchar, source, rule_id
+        , correction_id, null::varchar
     from {{ ref('int_maturity_precision') }}
     union all
     select
@@ -119,13 +124,14 @@ with position as (
     from {{ ref('int_name_corrected') }}
     union all
     select
-        accession, context_id, field, value, null::double, null::date, null::varchar, reason, null::varchar, correction_id
+        accession, context_id, field, value, null::double, null::date, null::varchar, reason, rule_id, correction_id
         , null::varchar
     from {{ ref('int_class_corrected') }}
     union all
     select
         i.accession, i.context_id, t.field, case t.field when 'industry_text' then i.industry_text else i.industry_filled end
-        , null::double, null::date, i.status, i.not_industry_kind, null::varchar
+        , null::double, null::date, i.status, i.not_industry_kind
+        , case t.field when 'industry_text' then i.industry_rule_id else i.industry_filled_rule_id end
         , case when i.correction_outcome in ('applied', 'reproduced') then i.correction_id end, i.grade
     from {{ ref('int_industry_corrected') }} i
     cross join (values ('industry_text'), ('industry_filled')) t(field)
@@ -143,7 +149,7 @@ with position as (
     union all
     select
         accession, context_id, 'nonaccrual_status', nonaccrual_status, null::double, null::date, nonaccrual_status
-        , coalesce(unknown_reason, accruing_basis), null::varchar, null::varchar, grade
+        , coalesce(unknown_reason, accruing_basis), rule_id, null::varchar, grade
     from {{ ref('int_position_nonaccrual') }}
     union all
     select

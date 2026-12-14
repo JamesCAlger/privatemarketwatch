@@ -18,6 +18,9 @@
 --   correction_outcome     reproduced (no_op reproduced_by_read), held (no_op held_for_owner), absent (no_op already_absent),
 --                          applied (none today); null where the position has no correction
 --   differs_from_read      industry_text is distinct from industry_text_read (false on every row today)
+--   industry_rule_id, industry_filled_rule_id  slice 6 S2 follow-up (2026-12-14): the rule that gave industry_text and industry_filled
+--                          (int_industry_read, same names); null where an applied correction sets the value (correction_id names it).
+--                          New columns only.
 -- A correction on a target that is not a published position has no row here (the model starts from the published positions);
 -- int_correction_industry gives it rejected target_not_position or no_op target_not_published. Nothing here says a value is right:
 -- agreement of the page with a correction is consistency, not correctness.
@@ -62,11 +65,16 @@ with rd as (
             when c.outcome_key = 'no_op|value_not_an_industry' then 'not_an_industry'
             when c.outcome_key = 'no_op|already_absent' then 'absent'
           end as correction_outcome
+        , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_rule_id end as industry_rule_id
+        , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_filled_rule_id end
+            as industry_filled_rule_id
     from rd r
     left join corr c on c.accession = r.accession and c.context_id = r.context_id
 )
 
 select
-    *
+    * exclude (industry_rule_id, industry_filled_rule_id)
     , industry_text is distinct from industry_text_read as differs_from_read
+    , industry_rule_id
+    , industry_filled_rule_id
 from decided

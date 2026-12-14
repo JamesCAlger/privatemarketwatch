@@ -13,6 +13,9 @@
 -- (the correction's recorded outcome on the printed-text basis), and the roll-up fields looked up with the issuer kind
 -- used. The read's fund-vehicle step (owner ruling of 2026-11-30, HANDOFF ruling 56) fires on a PAGE-stated fund vehicle only: an applied
 -- issuer-kind correction does not turn an equity category into fund_interest here. A roll-up is a mapping of the read; it is as good as the read and the mapping rows. Agreement with production is task C11.
+-- Slice 6 S2 follow-up (2026-12-14, owner ruling: every value names the rule that gave it): prod_asset_category_rule_id ..
+-- prod_index_classification_rule_id, the class_rollup rule (seed class_rollup, int_class_rollup_resolved) that gave each of the six
+-- values, looked up with the same keys as the value. Null where the value is null (no roll-up, incomplete). New columns only.
 with corr as (
     select c.accession, c.context_id, c.correction_id, c.value_after as issuer_kind, c.outcome_key
     from {{ ref('int_correction_class') }} c
@@ -48,6 +51,12 @@ select
     , r.prod_exposure_type
     , r.prod_index_classification
     , r.rollup_status
+    , r.prod_asset_category_rule_id
+    , r.prod_lien_position_rule_id
+    , r.prod_instrument_type_rule_id
+    , r.prod_asset_class_rule_id
+    , r.prod_exposure_type_rule_id
+    , r.prod_index_classification_rule_id
 from base b
 left join {{ ref('int_class_rollup_resolved') }} r
     on r.category = b.category

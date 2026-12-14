@@ -18,6 +18,13 @@
 -- Task I6 (2026-12-07): the printed part (the CTEs pos to text_read) is macro industry_printed_read, moved there unchanged so that
 -- int_correction_industry tests the industry corrections against the same definition without reading this model (its fill reads
 -- int_name_corrected, which reads int_correction_application: a cycle).
+-- Slice 6 S2 follow-up (2026-12-14, owner ruling: every value names the rule that gave it). Two new columns, nothing else changed:
+--   industry_rule_id         the rule that gave industry_text: the industry_heading rule (rule_id) where industry_source is heading,
+--                            the label-part rule (label_rule_id) where it is label; null where industry_text is null
+--   industry_filled_rule_id  the rule that gave industry_filled: industry_rule_id where printed; for a fill, the industry_rule_id of
+--                            the issuer's printed positions in the filing the value is copied from (all carry the one industry), the
+--                            distinct ids sorted and joined with ';'. The fill step itself (owner answer 4) has no rule row; the
+--                            copied text does. Null where industry_filled is null.
 with text_read as (
     {{ industry_printed_read() }}
 )
@@ -32,6 +39,7 @@ with text_read as (
 
 , read_issuer as (
     select r.*, i.issuer, i.issuer_key
+        , case r.industry_source when 'heading' then r.rule_id when 'label' then r.label_rule_id end as industry_rule_id
     from text_read r
     left join issuer i on i.accession = r.accession and i.context_id = r.context_id
 )
@@ -41,6 +49,8 @@ with text_read as (
     select cik, accession, report_date, issuer_key
         , count(distinct industry_text) as industries
         , min(industry_text) as industry
+        , nullif(array_to_string(list_sort(list(distinct industry_rule_id) filter (where industry_rule_id is not null)), ';'), '')
+            as industry_rule_ids
     from read_issuer
     where industry_text is not null and issuer_key is not null
     group by cik, accession, report_date, issuer_key
@@ -53,7 +63,7 @@ with text_read as (
 )
 
 , same_filing as (
-    select n.accession, n.context_id, f.industries, f.industry
+    select n.accession, n.context_id, f.industries, f.industry, f.industry_rule_ids
     from need n
     join issuer_in_filing f on f.cik = n.cik and f.accession = n.accession and f.issuer_key = n.issuer_key
 )
@@ -61,7 +71,7 @@ with text_read as (
 , other_filing as (
     -- the fund's nearest other filing (by report date; on equal distance the earlier date, then the lower accession) in which
     -- the issuer sits under a printed industry
-    select n.accession, n.context_id, f.accession as from_accession, f.industries, f.industry
+    select n.accession, n.context_id, f.accession as from_accession, f.industries, f.industry, f.industry_rule_ids
     from need n
     join issuer_in_filing f on f.cik = n.cik and f.issuer_key = n.issuer_key and f.accession <> n.accession
     qualify row_number() over (
@@ -84,6 +94,11 @@ with text_read as (
             when s.industries = 1 then s.industry
             when o.industries = 1 then o.industry
           end as industry_filled
+        , case
+            when r.industry_text is not null then r.industry_rule_id
+            when s.industries = 1 then s.industry_rule_ids
+            when o.industries = 1 then o.industry_rule_ids
+          end as industry_filled_rule_id
     from read_issuer r
     left join same_filing s on s.accession = r.accession and s.context_id = r.context_id
     left join other_filing o on o.accession = r.accession and o.context_id = r.context_id
@@ -124,14 +139,18 @@ with text_read as (
             , case when industry_text is null and same_filing_industries > 1 then 'issuer_same_filing' end
             , case when industry_text is null and coalesce(same_filing_industries, 0) <> 1 and other_filing_industries > 1
                    then 'issuer_other_filing' end), '') as fill_skipped
+        , industry_rule_id
+        , industry_filled_rule_id
     from filled
 )
 
-select *
+select * exclude (industry_rule_id, industry_filled_rule_id)
     , case
         when industry_filled is not null then null
         when issuer is null then 'no_issuer_name'
         when fill_skipped is not null then 'issuer_under_several_industries'
         else 'no_issuer_under_an_industry'
       end as fill_empty_reason
+    , industry_rule_id
+    , industry_filled_rule_id
 from out

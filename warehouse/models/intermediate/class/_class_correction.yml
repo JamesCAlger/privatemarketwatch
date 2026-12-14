@@ -84,6 +84,10 @@ models:
           - accepted_values:
               arguments:
                 values: [applied, reproduced, absent]
+      - name: rule_id
+        description: >
+          Slice 6 S2 follow-up (2026-12-14): the class_rollup rule (seed class_rollup) that gave value, from int_class_position
+          prod_<field>_rule_id. Null where a correction states the value (correction_id names it) or where there is no value.
 
 unit_tests:
   - name: int_correction_class_decisions
@@ -258,9 +262,13 @@ unit_tests:
           select 'c_debt' as category, '(empty)' as lien, '(empty)' as read_instrument_type, ik as issuer_kind, 'LOAN' as prod_asset_category,
                  '(empty)' as prod_lien_position, '(empty)' as prod_instrument_type, 'PRIVATE_CREDIT' as prod_asset_class, ex as prod_exposure_type,
                  'DIRECT_LENDING' as prod_index_classification, 'complete' as rollup_status
+                 , null::varchar as prod_asset_category_rule_id, null::varchar as prod_lien_position_rule_id
+                 , null::varchar as prod_instrument_type_rule_id, null::varchar as prod_asset_class_rule_id
+                 , null::varchar as prod_exposure_type_rule_id, null::varchar as prod_index_classification_rule_id
           from (values ('company', 'DIRECT'), ('fund_vehicle', 'FUND')) t(ik, ex)
           union all
           select 'fund_interest', '(empty)', '(empty)', 'company', null, null, null, null, null, null, 'incomplete'
+              , null, null, null, null, null, null
     expect:
       rows:
         - {context_id: p1, issuer_kind: fund_vehicle, issuer_kind_rollup: fund_vehicle, issuer_kind_from: correction, issuer_kind_correction_id: k1, issuer_kind_correction_outcome_key: 'applied|', prod_exposure_type: FUND, rollup_status: complete}
@@ -288,6 +296,9 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, ex as prod_exposure_type,
                  'LOAN' as prod_asset_category, '(empty)' as prod_lien_position, '(empty)' as prod_instrument_type,
                  'PRIVATE_CREDIT' as prod_asset_class, 'DIRECT_LENDING' as prod_index_classification, ik as issuer_kind_correction_id
+                 , null::varchar as prod_asset_category_rule_id, null::varchar as prod_lien_position_rule_id
+                 , null::varchar as prod_instrument_type_rule_id, null::varchar as prod_asset_class_rule_id
+                 , null::varchar as prod_exposure_type_rule_id, null::varchar as prod_index_classification_rule_id
           from (values ('p1', 'DIRECT', null::varchar), ('p2', 'DIRECT', null), ('p3', 'FUND', 'k3'), ('p4', 'FUND', 'k4i'),
                        ('p5', 'DIRECT', null)) t(ctx, ex, ik)
       - input: ref('int_class_position_read')
@@ -338,3 +349,49 @@ unit_tests:
         - {context_id: p3, field: index_classification, value: DIRECT_LENDING, value_read: DIRECT_LENDING, correction_id: null, correction_outcome: null, reason: null, differs_from_read: false}
         - {context_id: p4, field: index_classification, value: DIRECT_LENDING, value_read: DIRECT_LENDING, correction_id: null, correction_outcome: null, reason: null, differs_from_read: false}
         - {context_id: p5, field: index_classification, value: DIRECT_LENDING, value_read: DIRECT_LENDING, correction_id: null, correction_outcome: null, reason: null, differs_from_read: false}
+
+  - name: int_class_corrected_rule_id
+    description: >
+      Slice 6 S2 follow-up (2026-12-14). rule_id is the class_rollup rule of the value: r1 has no correction, so each field with a value
+      names its roll-up rule (int_class_position prod_<field>_rule_id). r2's exposure type is set by an applied correction: correction k2
+      names it and rule_id is null. FALSE POSITIVES: r1's index classification has a roll-up rule but no value (an undecided roll-up
+      field): no value, no rule; r2's other fields keep their roll-up rules (the correction names only its own field).
+    model: int_class_corrected
+    given:
+      - input: ref('int_class_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date,
+                 'LOAN' as prod_asset_category, '(empty)' as prod_lien_position, '(empty)' as prod_instrument_type,
+                 'PRIVATE_CREDIT' as prod_asset_class, 'DIRECT' as prod_exposure_type, ic as prod_index_classification,
+                 null::varchar as issuer_kind_correction_id,
+                 'ru_cat' as prod_asset_category_rule_id, 'ru_lien' as prod_lien_position_rule_id,
+                 'ru_type' as prod_instrument_type_rule_id, 'ru_class' as prod_asset_class_rule_id,
+                 'ru_exp' as prod_exposure_type_rule_id, 'ru_idx' as prod_index_classification_rule_id
+          from (values ('r1', null::varchar), ('r2', 'DIRECT_LENDING')) t(ctx, ic)
+      - input: ref('int_class_position_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'DIRECT' as prod_exposure_type,
+                 'LOAN' as prod_asset_category, '(empty)' as prod_lien_position, '(empty)' as prod_instrument_type,
+                 'PRIVATE_CREDIT' as prod_asset_class, ic as prod_index_classification
+          from (values ('r1', null::varchar), ('r2', 'DIRECT_LENDING')) t(ctx, ic)
+      - input: ref('int_correction_class')
+        format: sql
+        rows: |
+          select 'k2' as correction_id, 'A' as accession, 'r2' as context_id, 'exposure_type' as field_row, 'FUND' as value_after,
+                 'applied|' as outcome_key
+    expect:
+      rows:
+        - {context_id: r1, field: asset_category, value: LOAN, correction_id: null, rule_id: ru_cat}
+        - {context_id: r1, field: lien_position, value: "(empty)", correction_id: null, rule_id: ru_lien}
+        - {context_id: r1, field: instrument_type, value: "(empty)", correction_id: null, rule_id: ru_type}
+        - {context_id: r1, field: asset_class, value: PRIVATE_CREDIT, correction_id: null, rule_id: ru_class}
+        - {context_id: r1, field: exposure_type, value: DIRECT, correction_id: null, rule_id: ru_exp}
+        - {context_id: r1, field: index_classification, value: null, correction_id: null, rule_id: null}
+        - {context_id: r2, field: asset_category, value: LOAN, correction_id: null, rule_id: ru_cat}
+        - {context_id: r2, field: lien_position, value: "(empty)", correction_id: null, rule_id: ru_lien}
+        - {context_id: r2, field: instrument_type, value: "(empty)", correction_id: null, rule_id: ru_type}
+        - {context_id: r2, field: asset_class, value: PRIVATE_CREDIT, correction_id: null, rule_id: ru_class}
+        - {context_id: r2, field: exposure_type, value: FUND, correction_id: k2, rule_id: null}
+        - {context_id: r2, field: index_classification, value: DIRECT_LENDING, correction_id: null, rule_id: ru_idx}

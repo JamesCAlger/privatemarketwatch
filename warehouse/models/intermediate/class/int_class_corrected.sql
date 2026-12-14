@@ -15,6 +15,9 @@
 --                     class_basis_unsure_rule); issuer_kind_correction where no correction names the field but an applied issuer category
 --                     changed the roll-up; null otherwise
 --   differs_from_read value is distinct from value_read. True on every applied correction (it is applied because it differs from the read).
+--   rule_id           slice 6 S2 follow-up (2026-12-14): the class_rollup rule that gave value (int_class_position
+--                     prod_<field>_rule_id, the roll-up looked up with the corrected issuer kind where that correction applies); null
+--                     where a correction states the value (correction_id names it) and where the roll-up gives no value. New column.
 -- A correction on a context that is not a published position has no row here (the model starts from the published positions); int_correction_class
 -- rejects it. Nothing here says a value is right: agreement of the read with a correction is consistency, not correctness.
 with pos as (
@@ -29,7 +32,7 @@ with pos as (
     {%- set fields = ['asset_category', 'lien_position', 'instrument_type', 'asset_class', 'exposure_type', 'index_classification'] %}
     {%- for f in fields %}
     select p.accession, p.context_id, p.cik, p.report_date, '{{ f }}' as field, p.prod_{{ f }} as value, r.prod_{{ f }} as value_read
-        , p.issuer_kind_correction_id
+        , p.issuer_kind_correction_id, p.prod_{{ f }}_rule_id as rollup_rule_id
     from pos p
     join rd r on r.accession = p.accession and r.context_id = p.context_id
     {% if not loop.last %}union all{% endif %}
@@ -69,5 +72,6 @@ select
              and l.value is distinct from l.value_read then 'issuer_kind_correction'
       end as reason
     , (case when c.correction_id is not null then c.value_after else l.value end) is distinct from l.value_read as differs_from_read
+    , case when c.correction_id is null and l.value is not null then l.rollup_rule_id end as rule_id
 from long l
 left join corr c on c.accession = l.accession and c.context_id = l.context_id and c.field = l.field
