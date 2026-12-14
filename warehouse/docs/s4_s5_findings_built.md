@@ -249,3 +249,110 @@ fixture run, as expected: the 25 new fixture findings. They are now listed as `o
 - `fair_value_latest` and `fair_value_all` sum the published fair value of the positions; they order the queue and measure nothing
   about error.
 - No comparison with production. No paid model call.
+
+## Two reason changes, 2026-12-15
+
+Built 2026-12-15 on `warehouse-slice-6`, not committed. Owner rulings: `docs/2026-12-11-slice-6-plan.md`, "After the S4 and S5 build
+(OWNER, 2026-12-14)", first two bullets. Basis: `target/warehouse.duckdb` before (a file copy in the session scratch folder, deleted at
+the end) and after the selective build below. A count is a count; no page was read by a person.
+
+### What changed
+
+1. **`read_input_unused` widened (version 1 -> 2).** `int_unresolved_reason`: a new term in its one condition line, "the read holds
+   a reference rate and neither a margin nor a PIK margin" (`reference_rate` not null, `printed_spread` null, `pik_spread_read` null).
+   The other three terms are unchanged. Seed `unresolved_reason.csv`: version 2, description names the addition. Unit tests: fit row
+   f20 (reference rate alone: `read_input_unused` on the rate and the spread); must-not row m19 (nothing read at all: `unexplained`).
+2. **R2b rows with no printed all-in rate set absent.** New reading rule `models/intermediate/class/int_rate_margin_reading_absent.sql`
+   (kind `pipeline`, yml `_rate_margin_reading_absent.yml`): a published position where the signed R2b set the spread, the corrected
+   `interest_rate` and `interest_rate_cash` are both unresolved `text_not_read`, neither field has a class candidate, the accepted read
+   holds no all-in rate, and the fund declares `pik_only_is_margin`. Rule id: the fund's `pik_only_is_margin` reading rule.
+   - `int_field_classed`: a fourth reading rule in the overlay, on `interest_rate` and `interest_rate_cash`, no value, applied
+     (`rule_kind` `reading_rule`, reason `margin_reading_no_all_in`). Status change only.
+   - `int_observation_field`: the kind is `all_in` only where an applied rule left a value; where it left the rate empty the kind has
+     no value (before, any applied row wrote `all_in`). No existing applied rate row has an empty value, so no other cell moved.
+   - Tests: `tests/int_rate_margin_reading_absent_rules.sql` (one row per position; no overlap with the page-over-tag rule; the spread
+     is the signed R2b's; the three rate fields are absent with this reason and no value), `tests/int_rate_margin_reading_absent_pinned.sql`
+     (var `rate_margin_reading_absent_pin`, baseline_ceiling tag), `tests/int_field_classed_reading_rule_applied.sql` (holds the new
+     rows to their model). Unit tests: `int_rate_margin_reading_absent_cases` (fits: b1, and b2 with no read row; must not: n1 R2b with
+     a printed all-in rate read, n2 spread not set by R2b, n3 an unsigned R2b_unsure_basis candidate, n4 another reader reason, n5 a
+     class candidate on the rate, n6 no margin reading, n7 unpublished, n8 cash leg holds a value), `int_field_classed_margin_reading_absent`,
+     and row p4 of `int_observation_field_signed_class_rule` (kind has no value). The three older `int_field_classed` unit tests get an
+     empty input for the new model.
+   - Seed: `margin_reading_no_all_in` keeps its row, rank 50 and its condition line; its description says the rows are absent since
+     2026-12-15. It holds 0 unresolved values now; a row the reading rule leaves out would still be named there and stay out of the ledger.
+   - `pytests/test_text_models_no_production.py`: the allowed readers of the class candidate models gain `int_rate_margin_reading_absent`
+     (it must see where R2b set the spread; it does not read `int_field_classed`); a new test that it reads no production file view,
+     comparison model or mart, reads the accepted read (no proposed read), and only `int_field_classed` reads it.
+
+Not changed: `class_value_rule_signed.csv`, wrappers, decisions, `macros/ledger.sql`, the finding models, production marts.
+
+### Cell comparison (`int_observation_field`, every cell: value, value_num, value_date, status, status class, reason, rule, correction, grade)
+
+| Fund | Field | Status | Reason | Rule | Cells |
+|---|---|---|---|---|---|
+| Blue Owl | interest_rate, interest_rate_cash, interest_rate_kind | unresolved -> absent | text_not_read -> margin_reading_no_all_in | none -> b440b58dda2c6311 | 215 each |
+| HPS | the same three | unresolved -> absent | the same | none -> ccb83b79817ecf3f | 88 each |
+
+909 cells on 303 positions; no value moved (all empty before and after); no row added or lost; nothing else moved. The 909 are exactly
+the 909 values the reason `margin_reading_no_all_in` held before (0 before-only, 0 after-only). Positions with an unresolved value:
+1,795 -> 1,492 (Blue Owl 536 -> 321, HPS 107 -> 19). Per field unresolved: interest_rate 1,408 -> 1,105, cash leg 1,411 -> 1,108,
+kind 1,408 -> 1,105; spread 389 unchanged.
+
+### Reason totals (`q_s5_reason_totals.sql`)
+
+| Reason | Before: values / positions | After: values / positions |
+|---|---|---|
+| `margin_reading_no_all_in` (50) | 909 / 303 | 0 / 0 |
+| `read_input_unused` (60) | 52 / 13 (version 1) | 148 / 37 (version 2) |
+| `unexplained` (99) | 96 / 24 | 0 / 0 |
+| every other reason | unchanged | unchanged |
+
+Reason moves among values unresolved before and after: `unexplained` -> `read_input_unused` 96, and the 52 already in
+`read_input_unused` take version 2. No other value changed reason. `read_input_unused` now has 3 latest positions (USD 36.9m), the
+24's.
+
+### Ledger (`q_s5_ledger_ids.sql`, sorted id lists compared)
+
+380 findings before, 376 after. All 376 ids present after were present before; no new id. Only `int_unresolved_value_finding` moved
+(29 -> 25; md5 344200a0... -> 98d196b1...); every other source's md5 is identical. Gone, all Blue Owl (0001812554), reason
+`unexplained`, 24 positions each:
+
+| Id | Field |
+|---|---|
+| `int_unresolved_value_finding:70c0d1e44cadc500` | interest_rate |
+| `int_unresolved_value_finding:23c51af9d2598ad5` | interest_rate_cash |
+| `int_unresolved_value_finding:12c0f39384c3aa1f` | interest_rate_kind |
+| `int_unresolved_value_finding:22395e811ea7df65` | spread |
+
+Their rows joined the existing Blue Owl `read_input_unused` findings (same ids: `4576abd35a053d25` interest_rate, `bd18ad7bf40a8fa7`
+cash leg, `82aaab980841ee72` kind, `4f5ab663f65c0236` spread), now 37 positions each, `reason_version` 2. The version is in `seen`,
+so a disposition on those four would reopen; no decision names any of the eight ids.
+
+The 303 R2b rows are in no finding: not unresolved, so not in `int_unresolved_value_finding`; as absent all-in rates on drawn loans
+they fall in the absent-rate groups the owner held out for slice 8 (`q_s5_absent.sql`): `all_in_spread_no_column` (C2b) Blue Owl
+6,072 -> 6,283 (+211; 4 more are undrawn, out of scope), `all_in_spread_cell_blank` (C2a) HPS 68 -> 156 (+88). Both `in_ledger`
+false; no other group moved. The S6 draft checks (`q_s6_summary.sql`) are unchanged.
+
+### Pins
+
+New: `rate_margin_reading_absent_pin` (2026-12-15, cause: this ruling): Blue Owl 215, HPS 88, measured equal to the prediction. No
+other pin or ceiling moved.
+
+### Runs
+
+| Run | Result |
+|---|---|
+| `dbt parse` | ok |
+| `dbt build --select unresolved_reason+ int_rate_margin_reading_absent+ int_field_classed+ --exclude-resource-type unit_test` | PASS=169 WARN=0 ERROR=0 SKIP=0 TOTAL=169 (the parse warning on the seed's `cik` column type is standing) |
+| `dbt test` of the unit tests of the changed and new models (`int_rate_margin_reading_absent`, `int_field_classed`, `int_observation_field`, `int_unresolved_reason`, `int_absent_rate_group`, the three other reading rules) | PASS=15 WARN=0 ERROR=0 TOTAL=15 |
+| `scripts/model_map.py`, then `--check` | 267 models, problems 0; current |
+| `pytest pytests -q` | 757 passed (756 before; 1 new) |
+| CI fixture build (`ci/run_fixture_build.py`, new empty folder) | exit 0, "fixture build passed". Build PASS=1961 WARN=6 ERROR=0 TOTAL=1967 (the six standing warnings); empty run PASS=2; unit tests and drift PASS=196; second build PASS=174; ids identical across two builds for all ten compared models (unresolved values 22, pending rules 1, absent rates 2). The fixture ledger did not change |
+
+### Not run, limits
+
+- No full build. The selective build covered the changed models, everything downstream of them and every ledger model.
+- "No all-in rate printed" is what our accepted read holds. An all-in rate the page layer or the rate rules miss would make the absent
+  status wrong; no page was read by a person.
+- `read_input_unused` is a fix-only reason: the 37 floating preferred positions still need a reading rule. Grouping them closes nothing.
+- A finding gone is not a value proven right. No comparison with production. No paid model call.

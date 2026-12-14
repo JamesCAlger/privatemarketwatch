@@ -10,13 +10,15 @@
 --                       today; and, slice 6 S4a, the spread reading rules); status, reason, rule_id, correction_id, value_date from
 --                       int_field_corrected on the same key. Where int_field_classed.applied: rule_id int_field_classed.rule (the
 --                       class rule key or the fund's reading rule id), correction_id null, status normalised (absent where the rule
---                       empties the field: the spread of a PIK-only coupon row with no printed reference rate). The reason is
+--                       empties the field: the spread of a PIK-only coupon row with no printed reference rate; the all-in rate and cash
+--                       leg of an R2b row with no printed all-in rate, slice 6 2026-12-15). The reason is
 --                       int_field_classed.published_reason where it holds one (candidate_signed, printed_total, pik_only_no_margin, or
 --                       the spread total rule's reason for a spread it leaves unresolved), else int_field_corrected's.
 --   interest_rate_kind  int_field_corrected.rate_kind of the interest_rate row; 'all_in' where a rule of int_field_classed applied
 --                       to that row (int_field_classed header: a consumer taking a signed R2a or R3 interest_rate takes its kind as
---                       all_in; slice 6 S6a: the page-over-tag rule sets an all-in rate). Status, reason, rule id as the interest_rate
---                       row here.
+--                       all_in; slice 6 S6a: the page-over-tag rule sets an all-in rate). No value where the rule that applied left
+--                       the rate empty (slice 6, 2026-12-15: int_rate_margin_reading_absent, status absent). Status, reason, rule id
+--                       as the interest_rate row here.
 --   principal_amount_currency, cost_currency, principal_fx_rate  int_field_corrected.currency of the principal_amount and cost rows and
 --                       fx_rate of the principal_amount_usd row, with that row's status, reason, rule and correction. No other field
 --                       of a published row holds a currency or a rate (test int_observation_field_sources_covered).
@@ -96,7 +98,8 @@ with position as (
     select
         accession, context_id, 'interest_rate_kind'
         -- owner ruling 2026-12-14: the placeholder text 'unresolved' is not a value; the row's status says why none is held
-        , case when applied then 'all_in' else nullif(rate_kind, 'unresolved') end
+        -- slice 6, 2026-12-15: a rule that empties the rate (int_rate_margin_reading_absent) gives the kind no value either
+        , case when applied and value_num is not null then 'all_in' when applied then null else nullif(rate_kind, 'unresolved') end
         , null::double, null::date, status, reason, rule_id, correction_id, null::varchar
     from value_field
     where field = 'interest_rate'

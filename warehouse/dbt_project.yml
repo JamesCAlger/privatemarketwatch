@@ -1768,6 +1768,14 @@ vars:
   rate_page_over_tag_pin:
     "0001803498|printed_wins_over_tag": 9
     "0001287750|page_chooses_tag": 1
+  # Slice 6 (2026-12-15; tests/int_rate_margin_reading_absent_pinned.sql, error, fails on any difference in either direction): the
+  # positions whose all-in rate and cash leg the R2b no-all-in reading rule sets absent, per fund (cik), measured on the build of
+  # 2026-12-15. New on 2026-12-15, cause: owner ruling of 2026-12-14 (docs/2026-12-11-slice-6-plan.md, "After the S4 and S5 build"):
+  # the 303 positions where the signed R2b set the spread and no all-in rate is printed wait for slice 8 as absent, not unresolved
+  # (docs/s4_s5_findings_built.md, "Two reason changes, 2026-12-15"). A pin, not a ceiling: change it only with the cause.
+  rate_margin_reading_absent_pin:
+    "0001812554": 215
+    "0001838126": 88
   # Slice 6 S6 (2026-12-14; docs/s6_checks_built.md): the thresholds of the design checks and sanity bounds (seed check_group says
   # which check and group uses which). Each is the plan's or production's number, not a fitted one.
   #   check_rate_min, check_rate_max  int_rate_bound_detail: a rate field below / above these (percent). Plan S6: 0 to 40. Production

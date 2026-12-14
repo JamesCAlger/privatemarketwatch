@@ -8,6 +8,8 @@
 --   2026-12-14); a class candidate would take precedence, which nobody has ruled on.
 -- Slice 6 S6a (2026-12-14): the page-over-tag rule's decided rows (int_rate_page_over_tag decision page) are reading rows too, on
 -- interest_rate (the page number) and interest_rate_cash (its cash leg), applied; its rows that do not decide are not carried at all.
+-- Slice 6 (2026-12-15): the rows of int_rate_margin_reading_absent are reading rows too, on interest_rate and interest_rate_cash, no
+-- value, applied.
 with c as (select * from {{ ref('int_field_classed') }})
 , reading as (
     select accession, context_id, 'spread' as field, reading_rule_id as rule, value, decision <> 'unresolved' as decides
@@ -20,6 +22,10 @@ with c as (select * from {{ ref('int_field_classed') }})
     from {{ ref('int_rate_page_over_tag') }} r
     cross join lateral (values ('interest_rate', r.interest_rate), ('interest_rate_cash', r.interest_rate_cash)) x(field, value)
     where r.decision = 'page'
+    union all
+    select m.accession, m.context_id, x.field, m.reading_rule_id, null::double, true
+    from {{ ref('int_rate_margin_reading_absent') }} m
+    cross join (values ('interest_rate'), ('interest_rate_cash')) x(field)
 )
 
 select c.accession, c.context_id, c.field, 'reading_rule row with no reading model row' as problem

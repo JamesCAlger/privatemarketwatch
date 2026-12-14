@@ -18,6 +18,11 @@
 --                                               tags; interest_rate_cash = that less the PIK rate (else the page). Only its decided rows
 --                                               are carried (reason printed_wins_over_tag or page_chooses_tag); rule = the text rule
 --                                               that read the page number. int_observation_field then gives the kind all_in.
+--                 Slice 6 (2026-12-15, owner ruling of 2026-12-14 after the S4 and S5 build), on the all-in rate and its cash leg:
+--                   int_rate_margin_reading_absent  where the signed R2b set the spread and the page prints no all-in rate, both
+--                                               fields are empty, status absent in int_observation_field (and the kind has no value);
+--                                               reason margin_reading_no_all_in; rule = the fund's pik_only_is_margin rule. A slice 8
+--                                               item (a derived all-in rate), not a finding.
 --                 A position and field has at most one of the two kinds (test int_field_classed_reading_rule_applied): a signed class
 --                 rule would take precedence, but none overlaps today.
 --   value            the signed candidate's value_after; else the reading rule's value where it decides; else the corrected value
@@ -25,8 +30,8 @@
 --   rule             the candidate's rule key (null where the position and field have no candidate); for a reading rule, the fund's
 --                    reading rule id (stg_reading_rule)
 --   rule_kind        class_rule, reading_rule, or null
---   reason           class_rule: candidate_signed or candidate_not_signed. reading_rule: printed_total or pik_only_no_margin where
---                    applied; printed_total_not_read, pik_above_printed_total, printed_total_differs or not_debt where the spread
+--   reason           class_rule: candidate_signed or candidate_not_signed. reading_rule: printed_total, pik_only_no_margin,
+--                    printed_wins_over_tag, page_chooses_tag or margin_reading_no_all_in where applied; printed_total_not_read, pik_above_printed_total, printed_total_differs or not_debt where the spread
 --                    total rule leaves the spread unresolved. Null elsewhere.
 --   published_reason the reason int_field_classed gives the published value, where it gives one: reason where applied, and the spread
 --                    total rule's reason where it leaves the spread unresolved; null elsewhere (the corrected reason stands). Read by
@@ -59,6 +64,11 @@ with candidate as (
     from {{ ref('int_rate_page_over_tag') }} r
     cross join lateral (values ('interest_rate', r.interest_rate), ('interest_rate_cash', r.interest_rate_cash)) x(field, value)
     where r.decision = 'page'
+    -- slice 6, 2026-12-15: R2b set the spread and no all-in rate is printed; both rate fields empty (absent)
+    union all
+    select m.accession, m.context_id, x.field, m.reading_rule_id, null::double, true, m.reason
+    from {{ ref('int_rate_margin_reading_absent') }} m
+    cross join (values ('interest_rate'), ('interest_rate_cash')) x(field)
 )
 
 , joined as (

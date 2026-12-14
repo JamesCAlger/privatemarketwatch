@@ -201,6 +201,8 @@ models:
       published_reason is the reason int_observation_field publishes where this layer gives one. Read by int_observation_field (S2).
       Slice 6 S6a (2026-12-14): also applies the page-over-tag reading rule (int_rate_page_over_tag) on interest_rate and
       interest_rate_cash, its decided rows only (reasons printed_wins_over_tag, page_chooses_tag).
+      Slice 6 (2026-12-15, owner ruling of 2026-12-14): also applies int_rate_margin_reading_absent on interest_rate and
+      interest_rate_cash: both empty (absent), reason margin_reading_no_all_in, where R2b set the spread and no all-in rate is printed.
     columns:
       - name: applied
         data_tests: [not_null]
@@ -214,7 +216,8 @@ models:
           - accepted_values:
               arguments:
                 values: ['candidate_signed', 'candidate_not_signed', 'printed_total', 'pik_only_no_margin', 'printed_total_not_read',
-                         'pik_above_printed_total', 'printed_total_differs', 'not_debt', 'printed_wins_over_tag', 'page_chooses_tag']
+                         'pik_above_printed_total', 'printed_total_differs', 'not_debt', 'printed_wins_over_tag', 'page_chooses_tag',
+                         'margin_reading_no_all_in']
 
 unit_tests:
 
@@ -581,6 +584,11 @@ unit_tests:
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
                  null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
           where false
     expect:
       rows:

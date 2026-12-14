@@ -190,6 +190,11 @@ unit_tests:
                  'ra1' as reading_rule_id
           from (values ('p1', 'page', 'page_chooses_tag', 9.75, 6.75),
                        ('p2', 'not_applied', 'scale_misprint', null::double, null::double)) t(ctx, d, rs, ir, ic)
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
     expect:
       rows:
         - {context_id: p1, field: interest_rate, value: 9.75, value_before: null, rule: ra1, rule_kind: reading_rule, reason: page_chooses_tag, published_reason: page_chooses_tag, applied: true}

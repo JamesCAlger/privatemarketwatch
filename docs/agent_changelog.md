@@ -16408,3 +16408,12 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: builds `PASS=116` and `PASS=55`, 0 warn, 0 error; unit tests 19; CI fixture passed (main build 1,952 pass, 6 standing warnings); `warehouse/pytests` 756 passed.
 - Not run: a full dbt build. The `cmp_*` models do not see values set in `int_field_classed`.
 - Limits: a check flags rows to look at, not errors; no page was read by a person.
+
+## 2026-12-15 (later) - warehouse/: slice 6, two reason changes; scope reset
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account: `warehouse/docs/s4_s5_findings_built.md`, section "Two reason changes, 2026-12-15".
+- Reason `read_input_unused` widened (version 2) to a row where the printed-rate read holds a reference rate and no margin: 24 positions leave `unexplained` (now 0) and join 13 others (37).
+- New reading rule `int_rate_margin_reading_absent`: where the signed R2b set the spread and no all-in rate is printed, the all-in rate, cash leg and rate kind are `absent`, reason `margin_reading_no_all_in` (303 positions, 909 cells; no value changed). They wait for slice 8 and sit in no finding.
+- Ledger 380 -> 376: four `unexplained` findings went, their rows joined four existing findings; no new id; every other id unchanged. Positions with an unresolved field 1,795 -> 1,492.
+- Results: selective build `PASS=169`, 0 warn, 0 error; unit tests 15; CI fixture passed; `warehouse/pytests` 757 passed. No full build.
+- Owner, 2026-12-15, scope reset (plan section "Scope reset", spec 1.1 item 4a): slice 6 finishes the ledger on the rules already built and starts no new check; the cost subtotal check (principal as a rider) and other rules not yet in the warehouse go to a later rule-coverage slice. Also recorded: the orchestrator of slice 7 may propose rule amendments to the owner (spec 3.2a); the pct of net assets range check is dropped.

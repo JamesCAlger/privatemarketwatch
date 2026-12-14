@@ -84,7 +84,9 @@ unit_tests:
       f8 a PIK-only spread in a coupon fund with no printed reference rate, f9 to f11 the spread rule's three reasons, f12 a number with
       no reading rule (the read also holds a margin: rank 40 wins over 60), f13 R2b set the spread and no all-in is read, f14 an all-in
       read no rule uses, f15 a blank ruled rate cell, f16 a headed table with no rate column, f17 a rate header with no rule, f18 not on
-      one printed row, f19 a printed rate cell nothing explains: unexplained.
+      one printed row, f19 a printed rate cell nothing explains: unexplained. f20 (read_input_unused version 2, 2026-12-15): the read
+      holds a reference rate alone, no margin and no PIK margin (a floating preferred row printed "S+ | 10.75%"): read_input_unused on
+      the rate and the spread.
     model: int_unresolved_reason
     given:
       - input: ref('unresolved_reason')
@@ -102,7 +104,7 @@ unit_tests:
           - {reason_id: printed_total_not_read, fields: "spread", rank: 35, kind: fix_only, version: 1, in_ledger: true}
           - {reason_id: printed_number_no_rule, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 40, kind: fix_only, version: 1, in_ledger: true}
           - {reason_id: margin_reading_no_all_in, fields: "interest_rate;interest_rate_cash;interest_rate_kind", rank: 50, kind: disposable, version: 1, in_ledger: false}
-          - {reason_id: read_input_unused, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 60, kind: fix_only, version: 1, in_ledger: true}
+          - {reason_id: read_input_unused, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 60, kind: fix_only, version: 2, in_ledger: true}
           - {reason_id: nothing_printed_in_rate_column, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 70, kind: disposable, version: 1, in_ledger: true}
           - {reason_id: no_rate_column, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 71, kind: disposable, version: 1, in_ledger: true}
           - {reason_id: rate_header_no_rule, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 72, kind: fix_only, version: 1, in_ledger: true}
@@ -130,6 +132,8 @@ unit_tests:
           - {accession: A, context_id: f18, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
           - {accession: A, context_id: f19, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
           - {accession: A, context_id: f19, cik: "1", report_date: 2026-03-31, field: fair_value, status: normalised, reason: applied, status_class: has_value}
+          - {accession: A, context_id: f20, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
+          - {accession: A, context_id: f20, cik: "1", report_date: 2026-03-31, field: spread, status: unresolved, reason: text_not_read, status_class: unresolved}
       - input: ref('int_reason_fact')
         rows:
           - {accession: A, context_id: f7, population: pik_tag_only, pending_rule_interest_rate: R3a, placed: true, rate_column_present: true, rate_cell_blank: true}
@@ -142,6 +146,7 @@ unit_tests:
           - {accession: A, context_id: f17, placed: true, rate_column_present: false, rate_header_present: true, header_status: one_line}
           - {accession: A, context_id: f18, placed: false}
           - {accession: A, context_id: f19, placed: true, rate_column_present: true, rate_cell_blank: false}
+          - {accession: A, context_id: f20, reference_rate: SOFR, reference_rate_status: read_no_tag, placed: true, rate_column_present: true, rate_cell_blank: false}
     expect:
       rows:
         - {context_id: f1, field: interest_rate, reason_id: values_differ}
@@ -163,6 +168,8 @@ unit_tests:
         - {context_id: f17, field: interest_rate, reason_id: rate_header_no_rule}
         - {context_id: f18, field: interest_rate, reason_id: not_placed}
         - {context_id: f19, field: interest_rate, reason_id: unexplained}
+        - {context_id: f20, field: interest_rate, reason_id: read_input_unused}
+        - {context_id: f20, field: spread, reason_id: read_input_unused}
 
   - name: int_unresolved_reason_must_not_fit
     description: >
@@ -177,7 +184,9 @@ unit_tests:
       the read holds only an all-in rate (no margin): not read_input_unused (not placed: not_placed). m15 a blank ruled rate cell on a
       position that is not placed: not_placed. m16 no rate column and no rate header in a table with no header line: unexplained, not
       no_rate_column. m17 a rate header in a table that has a ruled rate column, cell printed: unexplained, not rate_header_no_rule.
-      m18 a placed position with no other fact: unexplained, not not_placed.
+      m18 a placed position with no other fact: unexplained, not not_placed. m19 (read_input_unused version 2, 2026-12-15): nothing read
+      at all (no reference rate, margin, PIK margin or all-in rate; the cell prints something): unexplained, not read_input_unused, on
+      the rate and the spread.
     model: int_unresolved_reason
     given:
       - input: ref('unresolved_reason')
@@ -195,7 +204,7 @@ unit_tests:
           - {reason_id: printed_total_not_read, fields: "spread", rank: 35, kind: fix_only, version: 1, in_ledger: true}
           - {reason_id: printed_number_no_rule, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 40, kind: fix_only, version: 1, in_ledger: true}
           - {reason_id: margin_reading_no_all_in, fields: "interest_rate;interest_rate_cash;interest_rate_kind", rank: 50, kind: disposable, version: 1, in_ledger: false}
-          - {reason_id: read_input_unused, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 60, kind: fix_only, version: 1, in_ledger: true}
+          - {reason_id: read_input_unused, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 60, kind: fix_only, version: 2, in_ledger: true}
           - {reason_id: nothing_printed_in_rate_column, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 70, kind: disposable, version: 1, in_ledger: true}
           - {reason_id: no_rate_column, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 71, kind: disposable, version: 1, in_ledger: true}
           - {reason_id: rate_header_no_rule, fields: "interest_rate;interest_rate_cash;interest_rate_kind;spread", rank: 72, kind: fix_only, version: 1, in_ledger: true}
@@ -221,6 +230,8 @@ unit_tests:
           - {accession: A, context_id: m16, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
           - {accession: A, context_id: m17, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
           - {accession: A, context_id: m18, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
+          - {accession: A, context_id: m19, cik: "1", report_date: 2026-03-31, field: interest_rate, status: unresolved, reason: text_not_read, status_class: unresolved}
+          - {accession: A, context_id: m19, cik: "1", report_date: 2026-03-31, field: spread, status: unresolved, reason: text_not_read, status_class: unresolved}
       - input: ref('int_reason_fact')
         rows:
           - {accession: A, context_id: m7, pending_rule_interest_rate: R3a, placed: true, rate_column_present: true, rate_cell_blank: true}
@@ -232,6 +243,7 @@ unit_tests:
           - {accession: A, context_id: m16, placed: true, rate_column_present: false, rate_header_present: false, header_status: none}
           - {accession: A, context_id: m17, placed: true, rate_column_present: true, rate_header_present: true, rate_cell_blank: false, header_status: one_line}
           - {accession: A, context_id: m18, placed: true, rate_column_present: false, rate_header_present: false}
+          - {accession: A, context_id: m19, reference_rate_status: not_printed, placed: true, rate_column_present: true, rate_cell_blank: false}
     expect:
       rows:
         - {context_id: m1, field: principal_amount, reason_id: unexplained}
@@ -252,6 +264,8 @@ unit_tests:
         - {context_id: m16, field: interest_rate, reason_id: unexplained}
         - {context_id: m17, field: interest_rate, reason_id: unexplained}
         - {context_id: m18, field: interest_rate, reason_id: unexplained}
+        - {context_id: m19, field: interest_rate, reason_id: unexplained}
+        - {context_id: m19, field: spread, reason_id: unexplained}
 
   - name: int_absent_rate_group_cases
     description: >

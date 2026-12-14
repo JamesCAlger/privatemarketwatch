@@ -456,9 +456,13 @@ def test_nothing_reads_the_class_value_models_yet():
     # signed class rules. It is the one reader allowed; a cmp_ model or a production mart reading it still fails here.
     # Slice 6 S10a (2026-12-14): the ledger lists the candidates of the UNSIGNED rule keys as owner findings; int_owner_rule_pending_detail
     # (a finding_detail model, nothing published is built from it) reads the candidates for that and nothing else.
+    # Slice 6 (2026-12-15): int_rate_margin_reading_absent reads the candidates to see where the signed R2b set the spread (and that no
+    # class candidate sits on the rate fields); it is a reading rule that only int_field_classed reads (test below).
     graph = _graph()
     readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
-    assert readers == {"int_field_classed", "int_observation_field", "int_owner_rule_pending_detail"}, sorted(readers)
+    assert readers == {"int_field_classed", "int_observation_field", "int_owner_rule_pending_detail",
+                       "int_rate_margin_reading_absent"}, sorted(readers)
+    assert "int_field_classed" not in graph["int_rate_margin_reading_absent"]
 
 
 def test_the_class_value_check_bites():
@@ -908,6 +912,19 @@ def test_s6a_page_over_tag_reads_no_production():
     assert {m for m, refs in graph.items() if "int_rate_page_over_tag" in refs} == {"int_field_classed"}
     for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
         assert "int_rate_page_over_tag" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_margin_reading_absent_reads_no_production():
+    # Slice 6 (2026-12-15): the R2b no-all-in reading rule. Same rule as the page-over-tag rule: no production file view (the accepted
+    # correction bridge cut out), no comparison model or mart; it reads the accepted printed-rate read, never a proposed one; only
+    # int_field_classed builds on it; no read-side model reaches it.
+    graph = _graph()
+    assert _observation_problems(graph, ("int_rate_margin_reading_absent",)) == []
+    assert "int_text_rate_read" in graph["int_rate_margin_reading_absent"]
+    assert not ({"int_text_rate_proposed", "int_text_check_number_tag"} & _ancestors(graph, "int_rate_margin_reading_absent"))
+    assert {m for m, refs in graph.items() if "int_rate_margin_reading_absent" in refs} == {"int_field_classed"}
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_rate_margin_reading_absent" not in _ancestors(graph, path.stem), path.stem
 
 
 def test_the_s6_check_bites():

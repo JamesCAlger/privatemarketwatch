@@ -9,7 +9,9 @@
 -- the reader's coarse reason text_not_read and hold only on a value with that reason. Facts come from int_reason_fact.
 --   reasons_holding  every reason whose condition and field scope hold, lowest rank first (the first is the reason)
 --   reason_id, rank, kind, version, in_ledger  from the seed; in_ledger false: owner_rule_pending (its rows are carried by
---                    int_owner_rule_pending_finding) and margin_reading_no_all_in (owner 2026-12-14: a slice 8 item)
+--                    int_owner_rule_pending_finding) and margin_reading_no_all_in (owner 2026-12-14: a slice 8 item). Since
+--                    2026-12-15 margin_reading_no_all_in holds no unresolved value: int_rate_margin_reading_absent sets those rates
+--                    absent. Its condition line stays, so a row the reading rule leaves out is still named.
 --   fair_value       the position's published fair value, for the finding's size
 -- No reason needs a per-fund parameter today, so no parameter seed is read (spec 2.3 item 6 would add one).
 -- Reads the observation table, the facts and the seed: no production file, value or id.
@@ -51,7 +53,9 @@ with value as (
             , case when v.reason = 'text_not_read'
                     and ((v.field <> 'spread' and f.all_in_rate_read is not null)
                          or (v.field = 'spread' and f.printed_spread is not null)
-                         or (f.reference_rate is not null and f.pik_spread_read is not null))
+                         or (f.reference_rate is not null and f.pik_spread_read is not null)
+                         -- version 2 (owner 2026-12-14, built 2026-12-15): a reference rate read alone, no margin
+                         or (f.reference_rate is not null and f.printed_spread is null and f.pik_spread_read is null))
                 then 'read_input_unused' end
             , case when v.reason = 'text_not_read' and f.placed and f.rate_column_present and f.rate_cell_blank
                 then 'nothing_printed_in_rate_column' end

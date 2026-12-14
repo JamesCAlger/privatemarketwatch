@@ -266,6 +266,11 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
                  null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
           where false
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
     expect:
       rows:
         - {context_id: r1, field: spread, value: 5.5, value_before: null, rule: fr7, rule_kind: reading_rule, reason: printed_total, published_reason: printed_total, applied: true}
