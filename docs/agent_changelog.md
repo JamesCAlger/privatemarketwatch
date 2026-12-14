@@ -16386,3 +16386,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Measured and NOT applied: the owner's ruling that the page takes precedence over the tag unless the page number is read from the instrument name. All 47 differing pairs are read from a schedule column; 31 already publish the page number through a correction; 9 would change; 7 rest on unaccepted proposed rules and need a ruling.
 - Results: selective build `PASS=48 WARN=0 ERROR=0 TOTAL=48`; tests of the changed models 40; CI fixture `PASS=1798 WARN=6 ERROR=0 TOTAL=1804`; `warehouse/pytests` 745 passed. The ledger was not rebuilt (no ledger model reads the changed models).
 - Not run: a full dbt build. Limits: the rule chooses between two tagged numbers on the strength of our own read of the page; no page was read by a person.
+
+## 2026-12-14 (late night) - warehouse/: slice 6 S4 and S5, reasons and the first new findings
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s4_s5_findings_built.md`.
+- New: seed `unresolved_reason` (ordered reasons with kind owner, fix_only, disposable, disposable_citation) and seed `absent_rate_group`; a facts model and an assignment model (every unresolved value has exactly one reason); three finding models with detail models, listed in `ledger_finding_sources`: `int_unresolved_value_finding` (fund, field, reason), `int_owner_rule_pending_finding` (fund, unsigned class rule key), `int_absent_rate_finding` (fund, field, group); `ledger_finding_size` (positions, fair value on the latest date and over all dates, keyed by finding id, for the new findings only).
+- Ledger: 313 -> 383 findings (unresolved values 32, pending owner rules 20, absent rates 18). The 313 earlier ids are unchanged (per-source md5 identical; before list in `scripts/slice6/s5_ledger_ids_before.tsv`).
+- Unresolved values 4,689; `unexplained` 96 values on 24 positions (one fund's floating-rate preferred rows that print a reference rate and no margin the read holds). Out of the ledger by owner ruling: the rows with a reference rate and a spread and no printed all-in rate (slice 8).
+- `seen` of a reason finding is the reason id and version, not the row count: a disposition holds for whichever rows fit the reason.
+- Results: selective build `PASS=94 WARN=0 ERROR=0 TOTAL=94`; CI fixture `PASS=1876 WARN=6 ERROR=0 TOTAL=1882`, ids identical across two builds; `warehouse/pytests` 752 passed.
+- Not built yet from S5: unresolved rows, corrections not applied, the industry rulings and fill traceability, size on the older finding models. Not run: a full dbt build.
+- Limits: the facts are our own readers' output, so a "nothing printed" group can hold wrongly; the reason list was written against today's rows; a finding closed is not a value proven right.

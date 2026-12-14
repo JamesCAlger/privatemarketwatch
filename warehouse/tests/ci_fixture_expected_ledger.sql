@@ -27,7 +27,37 @@ with expected as (
         ('int_row_coverage_finding:651047cc29c72ab2', 'open', null),
         ('int_row_coverage_finding:8e65acfeac802f3a', 'open', null),
         -- Text slice I task I9: fund 3's tied "Total Software" block names another industry than its positions read (Zephyr)
-        ('int_industry_finding:2103e0bd151aab7f', 'open', null)
+        ('int_industry_finding:2103e0bd151aab7f', 'open', null),
+        -- Slice 6 S5 and S10a (2026-12-14): the three finding models by reason, rule key and absent-rate group. Fund 1's c-31 is the
+        -- fixture's one unsigned rule candidate (R1d on its principal); the absent all-in rates of funds 1 and 3 sit in tables with no
+        -- ruled rate column (the fixture has no rate_column rule); every other fixture unresolved value either fits a reason (c-17 a
+        -- rate header with no rule; the no_heading_at_level industries of fund 1) or is unexplained. The reason list was written
+        -- against the five funds' rows, so the fixture's gics, footnote and no-rule industry values sit in unexplained.
+        ('int_owner_rule_pending_finding:664355e4754a2f31', 'open', null),
+        ('int_absent_rate_finding:1b55459cf1f87861', 'open', null),
+        ('int_absent_rate_finding:502334d7e066d717', 'open', null),
+        ('int_unresolved_value_finding:08ff4d343f440150', 'open', null),
+        ('int_unresolved_value_finding:0cb4a1d0469503ed', 'open', null),
+        ('int_unresolved_value_finding:22700f272fed573a', 'open', null),
+        ('int_unresolved_value_finding:2e54371fa38acdad', 'open', null),
+        ('int_unresolved_value_finding:2f59f30ad096e544', 'open', null),
+        ('int_unresolved_value_finding:49d242133201a845', 'open', null),
+        ('int_unresolved_value_finding:4e777d4eec2ddaa6', 'open', null),
+        ('int_unresolved_value_finding:5674ce65fd4f662b', 'open', null),
+        ('int_unresolved_value_finding:6f7287bc1510a5a4', 'open', null),
+        ('int_unresolved_value_finding:98800e07bd1b774d', 'open', null),
+        ('int_unresolved_value_finding:995c33cf61afc879', 'open', null),
+        ('int_unresolved_value_finding:9d0ad8765c9e16b5', 'open', null),
+        ('int_unresolved_value_finding:a11d12f43256f133', 'open', null),
+        ('int_unresolved_value_finding:a48abfdadf635e53', 'open', null),
+        ('int_unresolved_value_finding:b7143a7b395a9616', 'open', null),
+        ('int_unresolved_value_finding:dbf98a9c4946ac0a', 'open', null),
+        ('int_unresolved_value_finding:e2890451a94661e9', 'open', null),
+        ('int_unresolved_value_finding:e5c4470424f73481', 'open', null),
+        ('int_unresolved_value_finding:ea2870d67b09e538', 'open', null),
+        ('int_unresolved_value_finding:f457bcae9d64843e', 'open', null),
+        ('int_unresolved_value_finding:fb905e925741e846', 'open', null),
+        ('int_unresolved_value_finding:ffb30cf5c141d509', 'open', null)
     ) as t(finding_id, state, resolved_reason)
 )
 

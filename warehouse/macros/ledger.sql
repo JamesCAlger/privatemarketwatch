@@ -6,6 +6,9 @@
 --   summary      an expression for a short text a person reads (display only; never compared)
 --   seen_num     the numeric columns that define the finding's numbers (rendered as exact decimal text)
 --   seen_text    the text or date columns that define them (rendered as text)
+--   size         (optional; slice 6 S8 for the S5 models, 2026-12-14) true where the model has the columns positions,
+--                latest_report_date, fair_value_latest and fair_value_all; model ledger_finding_size reads them. Size is never part
+--                of seen or of the id. An entry without it is not sized (the older models have no row list yet, plan S8).
 -- seen is the JSON object of seen_num and seen_text with its keys sorted; it is what a decision stores and compares.
 -- tests/ledger_finding_models_listed.sql fails when a model named *_finding is not listed here, or a listed one is gone.
 {% macro ledger_finding_sources() %}
@@ -20,6 +23,9 @@
   {'check': 'int_industry_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
   {'check': 'int_maturity_page_finding', 'report_date': 'null', 'summary': "constraint_name || ': ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': ['positions'], 'seen_text': ['example']},
   {'check': 'int_row_coverage_finding', 'report_date': 'report_date', 'summary': "finding_kind || ': ' || cast(rows as varchar) || ' published rows in no block | fair value ' || cast(cast(fair_value as double) as varchar)", 'seen_num': ['rows', 'fair_value', 'rows_without_value', 'rows_not_placed'], 'seen_text': ['report_date']},
+  {'check': 'int_unresolved_value_finding', 'report_date': 'null', 'summary': "field || ' ' || reason_id || ' (' || reason_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['reason_id', 'reason_version'], 'size': true},
+  {'check': 'int_owner_rule_pending_finding', 'report_date': 'null', 'summary': "rule_key || ' (owner): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['rule_key', 'rule_definition'], 'size': true},
+  {'check': 'int_absent_rate_finding', 'report_date': 'null', 'summary': "field || ' ' || group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
 ]) }}
 {% endmacro %}
 

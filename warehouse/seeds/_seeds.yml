@@ -1196,3 +1196,81 @@ seeds:
                 values: ['has_value', 'absent', 'unresolved', 'withdrawn']
       - name: meaning
         data_tests: [not_null]
+
+  - name: unresolved_reason
+    description: >
+      Slice 6 S4 (2026-12-14; spec 2.3, design note docs/s4_reasons_design.md B.3 as amended by the owner's rulings in the slice 6
+      plan). The ordered list of reasons an unresolved value can have, one row per reason: id, field scope (';' joined; '*' for
+      unexplained), rank (unique; the lowest rank whose condition holds is the value's reason), kind (owner, fix_only, disposable,
+      disposable_citation), version (raise it when a reason's condition changes: a disposition then reopens), in_ledger (false where
+      another finding model carries the rows or the owner deferred them; ledger_note says which), description. The conditions are code,
+      in int_unresolved_reason, one line per id (pytest test_s5_reasons.py keeps the two in step). equity_no_rate and undrawn_no_rate
+      are not in the list (owner after S0; design note B.3). A new reason is code: the owner approves it.
+    config:
+      column_types:
+        reason_id: varchar
+        fields: varchar
+        rank: integer
+        kind: varchar
+        version: integer
+        in_ledger: boolean
+        ledger_note: varchar
+        description: varchar
+    columns:
+      - name: reason_id
+        data_tests: [unique, not_null]
+      - name: fields
+        data_tests: [not_null]
+      - name: rank
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['owner', 'fix_only', 'disposable', 'disposable_citation']
+      - name: version
+        data_tests: [not_null]
+      - name: in_ledger
+        data_tests: [not_null]
+      - name: description
+        data_tests: [not_null]
+
+  - name: absent_rate_group
+    description: >
+      Slice 6 S5 (2026-12-14; design note docs/s4_reasons_design.md Part C, owner rulings 2026-12-14). The groups of an absent all-in
+      rate (field interest_rate, C1 to C9) or an absent spread (field spread, D1 to D9) on a drawn loan, one row per group: id, field,
+      rank (unique; the order of the conditions in int_absent_rate_group, pytest test_s5_reasons.py), kind (fix_only or disposable),
+      version, in_ledger (false for C2a and C2b, which wait for slice 8, C4, an unresolved value already, D3, a fixed-rate loan, and D4,
+      the same rows as C3a; ledger_note says why), description with the design note's group code.
+    config:
+      column_types:
+        group_id: varchar
+        field: varchar
+        rank: integer
+        kind: varchar
+        version: integer
+        in_ledger: boolean
+        ledger_note: varchar
+        description: varchar
+    columns:
+      - name: group_id
+        data_tests: [unique, not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['interest_rate', 'spread']
+      - name: rank
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable']
+      - name: version
+        data_tests: [not_null]
+      - name: in_ledger
+        data_tests: [not_null]

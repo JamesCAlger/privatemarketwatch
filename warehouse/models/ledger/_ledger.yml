@@ -47,6 +47,29 @@ models:
       - name: seen
         data_tests: [not_null]
 
+  - name: ledger_finding_size
+    description: >
+      Slice 6 S8 for the S5 finding models (2026-12-14; spec 2.6). The size of every finding whose source entry in macro
+      ledger_finding_sources declares size, one row per finding_id (the same id as ledger_finding): positions, the latest report date
+      on which the finding has a row, fair_value_latest (its rows' fair value on that date, the queue's sort key) and fair_value_all.
+      Kept apart from ledger_finding so that its columns, ids and older sources do not change. Never part of seen or of the id; it
+      orders the queue and is not a measure of error.
+    columns:
+      - name: finding_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('ledger_finding')
+                field: finding_id
+      - name: positions
+        data_tests: [not_null]
+      - name: fair_value_latest
+        data_tests: [not_null]
+      - name: fair_value_all
+        data_tests: [not_null]
+
   - name: ledger_orphan_decision
     description: >
       Every recorded decision whose finding this build does not produce, listed with reason_gone (check_repaired, fixed,

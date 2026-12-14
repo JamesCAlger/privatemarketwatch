@@ -60,6 +60,9 @@ BUILD_SELECT = [
 # Generic baseline tests tagged baseline_ceiling (slice 5 Task 3: the correction counts) sit on int_* models, so their
 # path is the models' yml; the tag leaves them out as path:tests/baseline_*.sql leaves out the hand-written ones.
 BUILD_EXCLUDE = ["path:tests/baseline_*.sql", "tag:baseline_ceiling"]
+# Slice 6 S5 and S10a (2026-12-14): the finding models by reason, rule key and absent-rate group whose ids step (d) compares across
+# two builds, as it does the older finding models
+S5_FINDING_MODELS = ["int_unresolved_value_finding", "int_owner_rule_pending_finding", "int_absent_rate_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
 #     column types. No test of theirs runs here; cmp_amount and cmp_rate themselves are not built in CI.
@@ -296,9 +299,13 @@ def main(argv=None):
     # text slice I task I9: and the industry finding ids (the fixture has one: fund 3's tied "Total Software" block names another
     # industry than the level-0 headings its positions read)
     industry_first = _finding_ids(work / "ci.duckdb", "int_industry_finding")
+    # slice 6 S5 and S10a (2026-12-14): and the ids of the three finding models by reason, rule key and absent-rate group (the
+    # fixture has 22 unresolved-value findings, 1 pending owner rule finding, fund 1 c-31 R1d, and 2 absent-rate findings)
+    reason_first = {m: _finding_ids(work / "ci.duckdb", m) for m in S5_FINDING_MODELS}
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
-          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding", "--exclude",
+          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding",
+          *("+" + m for m in S5_FINDING_MODELS), "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -335,6 +342,12 @@ def main(argv=None):
         print(f"== industry finding ids differ across two builds: first {industry_first}, second {industry_second}", flush=True)
         sys.exit(1)
     print(f"== industry finding ids identical across two builds: {len(industry_first)} ids", flush=True)
+    for model in S5_FINDING_MODELS:
+        second_ids = _finding_ids(second / "ci.duckdb", model)
+        if not reason_first[model] or reason_first[model] != second_ids:
+            print(f"== {model} ids differ across two builds: first {reason_first[model]}, second {second_ids}", flush=True)
+            sys.exit(1)
+        print(f"== {model} ids identical across two builds: {len(second_ids)} ids", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

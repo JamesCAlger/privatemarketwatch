@@ -454,9 +454,11 @@ def test_nothing_reads_the_class_value_models_yet():
     # C9: no production-sourced mart and no cmp_ model is switched to int_field_classed; only int_field_classed reads the candidates.
     # Slice 6 S2 (2026-12-14): the warehouse's own observation table reads int_field_classed, the final value after the owner's
     # signed class rules. It is the one reader allowed; a cmp_ model or a production mart reading it still fails here.
+    # Slice 6 S10a (2026-12-14): the ledger lists the candidates of the UNSIGNED rule keys as owner findings; int_owner_rule_pending_detail
+    # (a finding_detail model, nothing published is built from it) reads the candidates for that and nothing else.
     graph = _graph()
     readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
-    assert readers == {"int_field_classed", "int_observation_field"}, sorted(readers)
+    assert readers == {"int_field_classed", "int_observation_field", "int_owner_rule_pending_detail"}, sorted(readers)
 
 
 def test_the_class_value_check_bites():
@@ -828,3 +830,34 @@ def test_the_observation_check_bites():
     assert _observation_problems(toy2, ("int_observation_field",)) == []
     toy3 = {"int_observation_field": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics"}}
     assert ("int_observation_field", "stg_company_gics") in _observation_problems(toy3, ("int_observation_field",))
+
+# Slice 6 S4, S5 and S10a (2026-12-14): the facts, the reasons, the absent-rate groups, the three new finding models and their details,
+# and the ledger's size model. A ledger rule reads the filing and the warehouse's own values only, never production's values, ids or
+# files (owner ruling after S0). The same rule as the observation tables: with the accepted correction key bridge cut out, none of them
+# reaches a staging view of production's files; through any route, none reaches a comparison model, a mart or the company path.
+REASON_AND_FINDING_MODELS = ("int_reason_fact", "int_unresolved_reason", "int_absent_rate_group", "int_unresolved_value_detail",
+                             "int_unresolved_value_finding", "int_owner_rule_pending_detail", "int_owner_rule_pending_finding",
+                             "int_absent_rate_detail", "int_absent_rate_finding", "ledger_finding_size")
+
+
+def test_reason_and_finding_models_read_no_production():
+    graph = _graph()
+    assert set(REASON_AND_FINDING_MODELS) <= set(graph)
+    assert _observation_problems(graph, REASON_AND_FINDING_MODELS) == []
+    # the detector sees them: each reaches the observation table (or reads the finding models through the ledger macro)
+    for model in REASON_AND_FINDING_MODELS[:-1]:
+        assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
+    # no model of the read side reads them
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(REASON_AND_FINDING_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_the_reason_model_check_bites():
+    # caught: a reason model reading a production file view through a model in between, a fact model reading a mart.
+    # FALSE POSITIVE: the accepted correction bridge alone passes.
+    toy = {"int_reason_fact": {"x"}, "x": {"stg_fund_financials"}, "int_unresolved_reason": {"fact_observation"}}
+    found = _observation_problems(toy, ("int_reason_fact", "int_unresolved_reason"))
+    assert ("int_reason_fact", "stg_fund_financials") in found and ("int_unresolved_reason", "fact_observation") in found
+    toy2 = {"int_reason_fact": {"int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+            "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_reason_fact",)) == []
