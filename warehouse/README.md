@@ -21,6 +21,7 @@ Do not run it while a batch build or rebuild is running.
 - **Seed**: a small CSV kept in the project and loaded as a table. Ours are in `seeds/` (for example `manager_brand.csv`, `concept_map.csv`, `reading_action.csv`).
 - **Test**: a query that must return no rows. Generic tests (`unique`, `not_null`, `relationships`) are declared in the `.yml` files; hand-written ones are the `.sql` files in `tests/`.
 - **Baseline test** (`tests/baseline_*.sql`): measures a condition that is true of today's data and should not be. It warns while its count is above zero and fails the build if the count rises above its ceiling in `dbt_project.yml` (`baseline_max`). A count may fall. Raising a ceiling is a deliberate edit.
+  Since slice 6 S7 (2026-12-15) no baseline test warns: each that did is either PINNED (macro `pin_config`: it fails when the count differs from the recorded number in either direction; dated reason in var `pin_reason`), deleted because a ledger finding covers its rows, or turned into a ledger finding (var `s7_removed_tests`). Table: `docs/s7_test_treatment.csv`; account: `docs/s7_s8_built.md`; guard: `pytests/test_s7_test_treatment.py`.
 - **Partial parsing**: dbt can reuse a cached parse and leave tests out of a run. It is switched off in `dbt_project.yml` so that no test is silently left out.
 
 ## Environment

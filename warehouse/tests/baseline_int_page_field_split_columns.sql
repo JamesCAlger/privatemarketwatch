@@ -8,7 +8,8 @@
 -- case looked at, the filer prints the odd value in the neighbouring rate column (a PIK coupon such as "13.75% PIK" in
 -- "Reference Rate and Spread", or a coupon "12.55% (4.13% PIK)" carrying the spread tag in "Coupon"); the split is the
 -- filer's. Detail query: scripts/text/q_p1_split_detail.sql.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_page_field_split_columns']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_page_field_split_columns'])) }}
 with f as ({{ page_field_fact() }})
 select accession, table_index, field, count(distinct header_signature) as signatures
 from f

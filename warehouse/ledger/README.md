@@ -45,6 +45,7 @@ What `seen` holds per check (macro `ledger_finding_sources`):
 | `int_page_total_row_finding` | `printed_fair_value`, `printed_rows` |
 | the five text finding models | `positions` and `example` (the values that disagree on the group's first position) |
 | `int_row_coverage_finding` | `rows`, `fair_value`, `rows_without_value`, `rows_not_placed`, `report_date` |
+| slice 6 S7 sources `int_label_unparsed_finding`, `int_reference_rate_unread_finding` (two former warning tests) | `group_id`, `group_version`. Size of every finding, the ten older sources included (`int_finding_size_older`, slice 6 S8), in `ledger_finding_size`, never in `seen`. See `docs/s7_s8_built.md` |
 | slice 6 finding models by reason, group or check (S5, S6, S10) | the reason's or group's id and version, so a disposition holds while the condition is unchanged; exceptions: `int_owner_rule_pending_finding` (rule key and definition), `int_concept_set_changed_finding` (prior date, concepts added and removed), `int_correction_not_applied_finding` (count and md5 of the sorted correction ids), `int_status_tag_only_finding` and `int_industry_fill_other_filing_finding` (also the md5 of its rows). Size in `ledger_finding_size`, never in `seen`. See `docs/s4_s5_findings_built.md`, `docs/s5_s6_ledger_entry_built.md` and `docs/s5_industry_fill_built.md` |
 
 Coverage dispositions reopen when a counted zero becomes missing or a position loses its printed placement, even if

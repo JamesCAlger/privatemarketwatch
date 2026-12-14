@@ -4,7 +4,8 @@
 -- giving int_role_subtotal the filer cost on these rows changes no subtotal decision and no near-miss reason
 -- (scripts/slice3/q_fw_f4_subtotal_with_filer_cost.sql: 0 rows; all 196 sit in rule 6's pool). A rise means a new
 -- filer-concept cost the subtotal rule does not see. Ceiling int_field_read_cost_filer_concept.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_field_read_cost_filer_concept']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_field_read_cost_filer_concept'])) }}
 select f.accession, f.context_id, f.cik, f.report_date, f.value_filed, cf.cost, f.read_rule_id
 from {{ ref('int_field_read') }} f
 join {{ ref('int_context_feature') }} cf on cf.accession = f.accession and cf.context_id = f.context_id

@@ -2,8 +2,8 @@
 -- label of a position of the same filing) whose production holdings rows of the same filing and identifier name a
 -- context other than the one(s) matched here: production would set another row than this layer does. Counted by
 -- correction, against a ceiling set to the measured count (baseline_max.int_correction_identifier_production_context).
-{{ config(tags=['baseline_ceiling'], severity='error', warn_if='>0',
-          error_if='>' ~ var('baseline_max')['int_correction_identifier_production_context']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_correction_identifier_production_context'])) }}
 with native as (
     select t.correction_id, t.cik, t.accession, t.context_id, t.field, c.identifier
     from {{ ref('int_correction_target') }} t

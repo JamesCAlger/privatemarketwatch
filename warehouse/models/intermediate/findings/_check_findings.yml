@@ -371,7 +371,161 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_label_unparsed_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S7 (2026-12-15). The former warning test baseline_int_label_unparsed as a finding source: one row per published position
+      (int_observation) whose label a fund label_split rule covers and no rule could read (int_label_outcome outcome unparsed), with
+      the reader's reason (suffix _page_row_after_corrections or _no_page_row as the test had it) and the position's final fair value.
+      The published issuer and instrument text of these positions are graded untested.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['label_unparsed']
+      - name: unparsed_reason
+        data_tests: [not_null]
+
+  - name: int_label_unparsed_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S7. In the ledger: one per fund and unparsed reason over int_label_unparsed_detail. seen: group_id, group_version. Kind
+      fix_only (seed check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_reference_rate_unread_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S7 (2026-12-15), owner ruling after S0. The former warning test baseline_int_text_reference_rate_code_not_mapped as the
+      owner rewrote it: one row per published position (int_observation) whose printed reference-rate code no fund rule maps
+      (int_text_reference_rate_read code_not_mapped) and for which the final printed-rate read (int_text_rate_read) holds no reference
+      rate, with the code and the position's final fair value.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['code_not_mapped_no_reference_rate']
+
+  - name: int_reference_rate_unread_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S7. In the ledger: one per fund over int_reference_rate_unread_detail. seen: group_id, group_version. Kind fix_only (seed
+      check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_finding_size_older
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S8 (2026-12-15; spec 2.6). The size of every finding of the ten finding sources older than slice 6, one row per check and
+      finding: positions, the latest report date, fair_value_latest and fair_value_all, the size_basis (rows: the final fair value of
+      the finding's positions; gap: the block's absolute difference; printed_total: the total row's printed fair value;
+      largest_unchecked_total: the largest filed total of an undescribed layout's blocks per date) and size_null_reason where there is
+      no size. Reads the older finding models and their row lists and changes none of them. Read by ledger_finding_size (macro
+      ledger_finding_sources, key size_model).
+    columns:
+      - name: check
+        quote: true
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['int_block_finding', 'int_page_total_row_finding', 'int_text_name_finding', 'int_name_corrected_finding',
+                         'int_text_class_finding', 'int_text_class_constraint_finding', 'int_text_rate_finding', 'int_industry_finding',
+                         'int_maturity_page_finding', 'int_row_coverage_finding']
+      - name: finding_id
+        data_tests: [not_null]
+      - name: size_basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['rows', 'gap', 'printed_total', 'largest_unchecked_total']
+
 unit_tests:
+
+  - name: int_label_unparsed_detail_cases
+    description: >
+      Slice 6 S7. Fit: u1, an unparsed label on a published position with a printed name cell (reason no_fit, no suffix); u2, an
+      unparsed label whose row was found only after corrections (suffix _page_row_after_corrections); u3, no printed row at all (suffix
+      _no_page_row). MUST NOT: n1, a label read by a rule (outcome parsed); n2, an unparsed label on a position that is not published
+      (no int_observation row).
+    model: int_label_unparsed_detail
+    given:
+      - input: ref('int_label_outcome')
+        rows:
+          - {accession: a, context_id: u1, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+          - {accession: a, context_id: u2, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: head_not_cut}
+          - {accession: a, context_id: u3, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', outcome: parsed, unparsed_reason: null}
+          - {accession: a, context_id: n2, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+      - input: ref('int_observation')
+        rows:
+          - {accession: a, context_id: u1, cik: '0000000001', report_date: '2025-03-31', fair_value: 10, issuer: Acme}
+          - {accession: a, context_id: u2, cik: '0000000001', report_date: '2025-03-31', fair_value: 20, issuer: Beta}
+          - {accession: a, context_id: u3, cik: '0000000001', report_date: '2025-03-31', fair_value: 30, issuer: Gamma}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', fair_value: 40, issuer: Delta}
+      - input: ref('int_page_name_cell')
+        rows:
+          - {accession: a, context_id: u1}
+          - {accession: a, context_id: n1}
+      - input: ref('int_name_corrected_page_cell')
+        rows:
+          - {accession: a, context_id: u2, placement_status: one_row}
+    expect:
+      rows:
+        - {context_id: u1, group_id: label_unparsed, unparsed_reason: no_fit, fair_value: 10}
+        - {context_id: u2, group_id: label_unparsed, unparsed_reason: head_not_cut_page_row_after_corrections, fair_value: 20}
+        - {context_id: u3, group_id: label_unparsed, unparsed_reason: no_fit_no_page_row, fair_value: 30}
+
+  - name: int_reference_rate_unread_detail_cases
+    description: >
+      Slice 6 S7. Fit: r1, a published position whose code no rule maps and whose final read holds no reference rate; r2, the same with
+      no row in the final read at all. MUST NOT: n1, a code no rule maps where the final read holds a reference rate (the 43,425 of
+      S0); n2, a mapped code; n3, a code not mapped on a position that is not published.
+    model: int_reference_rate_unread_detail
+    given:
+      - input: ref('int_text_reference_rate_read')
+        rows:
+          - {accession: a, context_id: r1, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: Variable}
+          - {accession: a, context_id: r2, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: N}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: S}
+          - {accession: a, context_id: n2, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: mapped, code: SOFR}
+          - {accession: a, context_id: n3, cik: '0000000001', report_date: '2025-03-31', is_published: false, status: code_not_mapped, code: X}
+      - input: ref('int_observation')
+        rows:
+          - {accession: a, context_id: r1, fair_value: 10, issuer: Acme}
+          - {accession: a, context_id: r2, fair_value: 20, issuer: Beta}
+          - {accession: a, context_id: n1, fair_value: 30, issuer: Gamma}
+          - {accession: a, context_id: n2, fair_value: 40, issuer: Delta}
+      - input: ref('int_text_rate_read')
+        rows:
+          - {accession: a, context_id: r1, reference_rate: null}
+          - {accession: a, context_id: n1, reference_rate: SOFR}
+          - {accession: a, context_id: n2, reference_rate: SOFR}
+    expect:
+      rows:
+        - {context_id: r1, group_id: code_not_mapped_no_reference_rate, code: Variable, fair_value: 10}
+        - {context_id: r2, group_id: code_not_mapped_no_reference_rate, code: N, fair_value: 20}
 
   - name: int_rate_bound_detail_cases
     description: >

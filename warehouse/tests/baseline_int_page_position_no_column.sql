@@ -2,7 +2,8 @@
 -- int_page_column (the table has no header, or every cell starts left of the first leaf), against a ceiling set to the
 -- measured count (baseline_max.int_page_position_no_column). Measured 2026-11-26: see the ceiling; these are the
 -- positions of the table in baseline_int_page_table_no_header.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_page_position_no_column']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_page_position_no_column'])) }}
 select p.accession, p.context_id, p.row_index
 from {{ ref('int_page_position') }} p
 where p.is_published and p.placement_status = 'one_row'

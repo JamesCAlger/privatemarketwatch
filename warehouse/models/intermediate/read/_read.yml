@@ -473,7 +473,8 @@ models:
     data_tests:
       - baseline_normalised_unresolved: {arguments: {field: principal_amount, reason: values_differ}, name: baseline_int_field_normalised_unresolved_principal_amount_values_differ}
       - baseline_normalised_unresolved: {arguments: {field: principal_amount_usd, reason: principal_unresolved}, name: baseline_int_field_normalised_unresolved_principal_amount_usd_principal_unresolved}
-      - baseline_normalised_unresolved: {arguments: {field: principal_amount_usd, reason: no_fx_rate}, name: baseline_int_field_normalised_unresolved_principal_amount_usd_no_fx_rate}
+      # Slice 6 S7 (2026-12-15): principal_amount_usd no_fx_rate (1 row) deleted as covered: the row is in
+      # int_unresolved_value_finding (reason currency_tag_unconvertible) on the final value (scripts/slice6/q_s7_cov_normalised.sql)
       - baseline_normalised_unresolved: {arguments: {field: interest_rate, reason: pik_above_rate}, name: baseline_int_field_normalised_unresolved_interest_rate_pik_above_rate}
       - baseline_normalised_unresolved: {arguments: {field: interest_rate, reason: scale_not_decided}, name: baseline_int_field_normalised_unresolved_interest_rate_scale_not_decided}
       - baseline_normalised_unresolved: {arguments: {field: interest_rate, reason: values_differ}, name: baseline_int_field_normalised_unresolved_interest_rate_values_differ}
@@ -490,8 +491,9 @@ models:
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: values_differ}, name: baseline_int_field_normalised_unresolved_spread_values_differ}
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: text_not_read}, name: baseline_int_field_normalised_unresolved_spread_text_not_read}
       - baseline_normalised_unresolved: {arguments: {field: spread, reason: rule_conflict}, name: baseline_int_field_normalised_unresolved_spread_rule_conflict}
-      # Slice 6 S1 (2026-12-14): a printed maturity outside production's bounds (year below 1950 or 2099 and above)
-      - baseline_normalised_unresolved: {arguments: {field: maturity_date, reason: printed_date_out_of_range}, name: baseline_int_field_normalised_unresolved_maturity_date_printed_date_out_of_range}
+      # Slice 6 S1 (2026-12-14): a printed maturity outside production's bounds (year below 1950 or 2099 and above). Slice 6 S7
+      # (2026-12-15): its test deleted as covered: the 7 rows are in int_unresolved_value_finding (reason printed_date_out_of_range)
+      # on the final value (scripts/slice6/q_s7_cov_normalised.sql)
 
   - name: int_amount_normalised
     config:

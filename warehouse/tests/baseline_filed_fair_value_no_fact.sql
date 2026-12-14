@@ -1,5 +1,6 @@
 -- Baseline: a published holdings row whose context exists but carries no fair-value fact (seed concept_map, field fair_value; matched on local name and namespace).
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['filed_fair_value_no_fact']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['filed_fair_value_no_fact'])) }}
 with fv as (
     -- One filed fair value per context: the value of the fair-value facts (seed concept_map, field fair_value: local name and namespace pattern, not the prefix).
     -- A context with more than one distinct value is ambiguous and is counted by baseline_filed_fair_value_ambiguous.

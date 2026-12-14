@@ -16437,3 +16437,13 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Ledger 468 -> 469; the 468 earlier ids unchanged. Not applied: the fill status on 10 rows with no heading at all, because it would close an existing finding; left for the owner.
 - Results: selective build `PASS=360 WARN=6 ERROR=0`; unit tests 26; CI fixture passed; `warehouse/pytests` 758 passed. No full build.
 - Limits: the fill matches the issuer's name until slice 9 builds an issuer id; a borrowed industry is not a printed one; `wh_fact_observation` has no column that says a value is borrowed.
+
+## 2026-12-15 (night) - warehouse/: slice 6 S7 (warning tests) and S8 (size on every finding)
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s7_s8_built.md`; per-test table `warehouse/docs/s7_test_treatment.csv`.
+- S7: 152 data tests warned. 140 are now pinned (new macro `pin_config`: a pinned test fails when its count moves in either direction and never warns; reasons in var `pin_reason`): comparison with production 62, bookkeeping 35, tests on an intermediate reader with the superseding model named 24, page and layout parsing 14, the five `one_*` tests 5. No recorded count changed. 15 pins carry a cause still open (`owner_review`, `not_yet_explained`) and say OPEN. 8 tests deleted as covered by a ledger finding (proof queries `q_s7_cov_*.sql`); 2 converted to finding sources and deleted: `int_label_unparsed_finding` and `int_reference_rate_unread_finding` (12 positions with no reference rate in the final read, in place of the 43,437 of the earlier reader). 2 tests left warning on purpose: two block layout counts that already exceeded their recorded count on 2026-12-11.
+- Data tests before: PASS 1,999, WARN 152. After: PASS 2,154, WARN 2, ERROR 0.
+- S8: `int_finding_size_older` sizes the ten older finding sources without editing them; every one of the 479 ledger findings has one size row, none null.
+- Ledger 469 -> 479; the 469 earlier ids and their `seen` unchanged.
+- Results: selective builds 103 and 40 pass; unit tests 30; CI fixture passed; `warehouse/pytests` 763 passed. No full build.
+- Limits: a pin holds an open item still, it does not settle it; the CI fixture now skips the pinned real-data tests.

@@ -3,16 +3,18 @@
     never summed. The ceiling is var('cmp_rate_max')[basis][field][cause].
     Slice 4 Task 5, repair d (the pattern of baseline_cmp_amount_cause): a cause detail with its own ceiling
     (var('cmp_rate_detail_max')[basis][field], keyed 'cause|detail') is counted by a test of its own (argument detail)
-    and left out of its cause's count, so a rise in one detail cannot hide behind a fall in another. -#}
+    and left out of its cause's count, so a rise in one detail cannot hide behind a fall in another.
+    Slice 6 S7 (2026-12-15): PINNED (macro pin_config): a comparison with production, never a ledger finding (owner ruling
+    after S0); the count must equal the recorded number in either direction. Reasons in var pin_reason. -#}
 {% test baseline_cmp_rate_cause(model, basis, field, cause, detail=none) %}
 {%- set own_details = [] -%}
 {%- for key in var('cmp_rate_detail_max', {}).get(basis, {}).get(field, {}).keys() -%}
     {%- if key.split('|')[0] == cause -%}{%- do own_details.append(key.split('|')[1]) -%}{%- endif -%}
 {%- endfor -%}
 {%- if detail is not none -%}
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('cmp_rate_detail_max')[basis][field][cause ~ '|' ~ detail]) }}
+{{ config(**pin_config(var('cmp_rate_detail_max')[basis][field][cause ~ '|' ~ detail])) }}
 {%- else -%}
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('cmp_rate_max')[basis][field][cause]) }}
+{{ config(**pin_config(var('cmp_rate_max')[basis][field][cause])) }}
 {%- endif %}
 select basis, cik, report_date, accession, context_id, field, value_new, value_production, difference, date_new,
     date_production, text_new, text_production, outcome, cause, cause_detail

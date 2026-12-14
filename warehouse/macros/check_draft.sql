@@ -7,6 +7,9 @@
 -- statuses only a tag supports).
 -- Slice 6 S5 (2026-12-15, owner ruling 2026-12-14 on industry fills): industry_fill_other_filing (positions under a non-industry
 -- heading that borrow the issuer's industry from another filing).
+-- Slice 6 S7 (2026-12-15): two former warning tests become finding sources, with the test's own condition re-measured on the final
+-- values: label_unparsed (baseline_int_label_unparsed) and reference_rate_unread (baseline_int_text_reference_rate_code_not_mapped, as
+-- the owner rewrote it after S0).
 --
 -- One entry per check, in ONE place:
 --   check       the check id (seed check_group.check_id); the detail model is int_<check>_detail, the finding int_<check>_finding
@@ -29,6 +32,8 @@
   {'check': 'correction_not_applied', 'keys': ['store', 'group_id', 'reason'], 'fund_level': false},
   {'check': 'status_tag_only', 'keys': ['group_id'], 'fund_level': false},
   {'check': 'industry_fill_other_filing', 'keys': ['group_id'], 'fund_level': false},
+  {'check': 'label_unparsed', 'keys': ['group_id', 'unparsed_reason'], 'fund_level': false},
+  {'check': 'reference_rate_unread', 'keys': ['group_id'], 'fund_level': false},
 ]) }}
 {% endmacro %}
 

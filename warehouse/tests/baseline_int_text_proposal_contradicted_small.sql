@@ -7,7 +7,8 @@
 -- "#% Cash plus #% PIK, #% Floor" (the all-in tag holds the cash part); the two PIK numbers of "S+# Cash plus #% PIK,
 -- #% PIK". Listed in docs/baseline_text_rates_phase2_2026-11-26.md section 10. Phase 3 (2026-11-26): 5; the two
 -- codes and the "S+#, #% Floor" spread and floor left with check fix 1a (docs/baseline_text_rates_phase3_2026-11-26.md).
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_text_proposal_contradicted_small']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_text_proposal_contradicted_small'])) }}
 select proposal_kind, unit_key, shape, number_index, code, proposal, checks_contradicting_small
 from {{ ref('int_text_proposal_verdict') }}
 where verdict = 'contradicted_small' and proposal_kind <> 'shape'

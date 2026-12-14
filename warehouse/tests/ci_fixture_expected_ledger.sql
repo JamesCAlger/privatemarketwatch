@@ -71,7 +71,10 @@ with expected as (
         ('int_status_tag_only_finding:a6aa3dc977af8da2', 'open', null),
         ('int_unresolved_row_finding:0def0878c8077e57', 'open', null),
         ('int_unresolved_row_finding:dbb8ab032c3e7a7c', 'open', null),
-        ('int_unresolved_row_finding:eec20661a6789428', 'open', null)
+        ('int_unresolved_row_finding:eec20661a6789428', 'open', null),
+        -- Slice 6 S7 (2026-12-15): the former warning test baseline_int_label_unparsed is a finding source; fund 3's label c-3 is
+        -- unparsed on purpose (head_brand_not_found, ci/README.md), so it is one finding
+        ('int_label_unparsed_finding:cc9a2ab13aa60955', 'open', null)
     ) as t(finding_id, state, resolved_reason)
 )
 

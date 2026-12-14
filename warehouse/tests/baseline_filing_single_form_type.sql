@@ -1,5 +1,6 @@
 -- Baseline: every holdings row of a filing should carry the same form type and report date.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['filing_single_form_type']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['filing_single_form_type'])) }}
 select
     accession_number,
     count(distinct form_type)   as form_types,

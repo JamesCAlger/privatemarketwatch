@@ -102,7 +102,10 @@ and have no printed row. The selection is written once, in
   (`int_source_row_text_patterns`, `concept_release_unmatched_fixture`,
   `concept_rule_namespace_gaps_fixture`, `filed_one_filing_row_per_folder`). It excludes
   `path:tests/baseline_*.sql` and (slice 5 Task 3) `tag:baseline_ceiling`, the generic baseline tests on the
-  correction models, whose ceilings are measured on real data. With cautious indirect selection a data test runs only when every model
+  correction models, whose ceilings are measured on real data. Since slice 6 S7 (2026-12-15) every pinned test (macro `pin_config`)
+  carries the tag `baseline_ceiling`, the generic `baseline_normalised_unresolved` tests included: the fixture no longer runs them, so
+  its six standing warnings fell to one (last run: build `PASS=2013 WARN=1 ERROR=0 TOTAL=2014`, the one warning
+  `class_text_conditional_unfired`). With cautious indirect selection a data test runs only when every model
   it reads is selected. Since slice 3 this includes the amounts: the seeds `concept_map`,
   `field_rule_default` and `action_field`, the view `stg_fx_rate` (over the fixture's rate file), and
   the tables `int_field_read`, `int_field_rule` and `int_field_normalised`. `cmp_amount` is left out,

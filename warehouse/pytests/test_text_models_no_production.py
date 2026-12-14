@@ -882,8 +882,13 @@ S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
 # Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): the industry fills taken from another filing under a non-industry heading. Reads
 # int_industry_corrected and int_observation; production is reached only through the accepted key bridge.
 S5_INDUSTRY_CHECKS = ("industry_fill_other_filing",)
+# Slice 6 S7 (2026-12-15): two former warning tests made finding sources with the same macro: published labels no rule could read
+# (int_label_unparsed_detail reads the label read, the page name cells and int_observation) and positions whose printed reference-rate
+# code no rule maps with no reference rate in the final read (int_reference_rate_unread_detail reads the two reference-rate reads
+# and int_observation).
+S7_CHECKS = ("label_unparsed", "reference_rate_unread")
 S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
-S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS + S5_INDUSTRY_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
+S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
 
 
 def test_s6_check_models_read_no_production():
@@ -895,10 +900,10 @@ def test_s6_check_models_read_no_production():
         assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
     # each finding reads its own detail model; nothing reads a detail model but its finding, and no model names a finding in a ref
     # (the ledger models read them through macro ledger_finding_sources, ref(s.check), which this file graph does not resolve)
-    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS:
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS:
         assert "int_%s_detail" % check in graph["int_%s_finding" % check], check
-    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS}
-    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS}
+    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS}
+    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS}
     assert {m for m, refs in graph.items() if refs & details} == findings
     assert {m for m, refs in graph.items() if refs & findings} == set()
 
@@ -923,10 +928,10 @@ def test_s6_checks_listed_once_and_in_the_ledger():
     # list is a ledger source (owner checkpoint 2, 2026-12-15) and is sized
     macro = (WAREHOUSE / "macros" / "check_draft.sql").read_text(encoding="utf-8")
     listed = re.findall(r"'check': '(\w+)'", macro)
-    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS) and len(listed) == len(set(listed))
+    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS) and len(listed) == len(set(listed))
     assert not list((WAREHOUSE / "models").rglob("*_finding_draft.sql"))
     ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
-    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS:
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS:
         line = [x for x in ledger.splitlines() if "'check': 'int_%s_finding'" % check in x]
         assert len(line) == 1 and "'size': true" in line[0], check
 
@@ -970,3 +975,16 @@ def test_the_s6_check_bites():
     toy2 = {"int_negative_value_detail": {"int_observation"}, "int_observation": {"int_field_corrected"},
             "int_field_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"}}
     assert _observation_problems(toy2, ("int_negative_value_detail",)) == []
+
+def test_older_finding_size_model_reads_no_production():
+    # Slice 6 S8 (2026-12-15): int_finding_size_older sizes the ten older finding sources. It reads those finding models and their row
+    # lists and the final values; the same rule as every ledger model: with the accepted correction key bridge cut out, no production
+    # file view; through any route, no comparison model, mart or company path. Nothing but the ledger (through macro
+    # ledger_finding_sources, key size_model) reads it.
+    graph = _graph()
+    assert _observation_problems(graph, ("int_finding_size_older",)) == []
+    assert "int_observation" in graph["int_finding_size_older"]
+    assert {"int_text_rate_finding", "int_block_finding", "int_row_coverage_finding"} <= graph["int_finding_size_older"]
+    assert {m for m, refs in graph.items() if "int_finding_size_older" in refs} == set()
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    assert ledger.count("'size_model': 'int_finding_size_older'") == 10

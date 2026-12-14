@@ -49,11 +49,13 @@ models:
 
   - name: ledger_finding_size
     description: >
-      Slice 6 S8 for the S5 finding models (2026-12-14; spec 2.6). The size of every finding whose source entry in macro
-      ledger_finding_sources declares size, one row per finding_id (the same id as ledger_finding): positions, the latest report date
-      on which the finding has a row, fair_value_latest (its rows' fair value on that date, the queue's sort key) and fair_value_all.
-      Kept apart from ledger_finding so that its columns, ids and older sources do not change. Never part of seen or of the id; it
-      orders the queue and is not a measure of error.
+      Slice 6 S8 (2026-12-14 for the S5 finding models; 2026-12-15 for every source; spec 2.6). The size of every ledger finding, one
+      row per finding_id (the same id as ledger_finding): positions, the latest report date on which the finding has a row,
+      fair_value_latest (the queue's sort key) and fair_value_all, the size_basis (rows, gap, printed_total, largest_unchecked_total)
+      and size_null_reason where there is no size. The slice 6 sources carry their size; the ten older ones take it from
+      int_finding_size_older (entry key size_model). Kept apart from ledger_finding so that its columns, ids and older sources do not
+      change. Never part of seen or of the id; it orders the queue and is not a measure of error. Test
+      ledger_finding_size_one_per_finding: exactly one row per ledger finding.
     columns:
       - name: finding_id
         data_tests:
@@ -64,10 +66,23 @@ models:
                 to: ref('ledger_finding')
                 field: finding_id
       - name: positions
-        data_tests: [not_null]
+        description: Null only where the finding has no positions (size_basis printed_total or largest_unchecked_total).
+        data_tests:
+          - not_null:
+              config:
+                where: "size_basis in ('rows', 'gap')"
       - name: fair_value_latest
-        data_tests: [not_null]
+        description: Null only with a size_null_reason (tests/ledger_finding_size_one_per_finding.sql).
+        data_tests:
+          - not_null:
+              config:
+                where: "size_null_reason is null"
       - name: fair_value_all
+        data_tests:
+          - not_null:
+              config:
+                where: "size_null_reason is null"
+      - name: size_basis
         data_tests: [not_null]
 
   - name: ledger_orphan_decision
