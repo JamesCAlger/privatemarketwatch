@@ -21,6 +21,13 @@
 --   industry_rule_id, industry_filled_rule_id  slice 6 S2 follow-up (2026-12-14): the rule that gave industry_text and industry_filled
 --                          (int_industry_read, same names); null where an applied correction sets the value (correction_id names it).
 --                          New columns only.
+--   industry_fill_source, fill_from_accession  slice 6 S5 (2026-12-15, owner rulings on industry fills): where industry_filled was
+--                          borrowed from (int_industry_read: issuer_same_filing or issuer_other_filing, and the filing); printed for a
+--                          printed industry; null where an applied correction sets the value or nothing is filled. int_observation_field
+--                          reads industry_fill_source for the status of a filled value (filled_from_issuer).
+--   industry_bucket        slice 6 S5 (2026-12-15): the bucket a row under a heading whose kind may not be filled is reported under
+--                          (seed industry_heading_kind_fill, from int_industry_read); null elsewhere and where an applied correction
+--                          sets the value. New columns only.
 -- A correction on a target that is not a published position has no row here (the model starts from the published positions);
 -- int_correction_industry gives it rejected target_not_position or no_op target_not_published. Nothing here says a value is right:
 -- agreement of the page with a correction is consistency, not correctness.
@@ -68,13 +75,19 @@ with rd as (
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_rule_id end as industry_rule_id
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_filled_rule_id end
             as industry_filled_rule_id
+        , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_fill_source end as industry_fill_source
+        , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.fill_from_accession end as fill_from_accession
+        , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_bucket end as industry_bucket
     from rd r
     left join corr c on c.accession = r.accession and c.context_id = r.context_id
 )
 
 select
-    * exclude (industry_rule_id, industry_filled_rule_id)
+    * exclude (industry_rule_id, industry_filled_rule_id, industry_fill_source, fill_from_accession, industry_bucket)
     , industry_text is distinct from industry_text_read as differs_from_read
     , industry_rule_id
     , industry_filled_rule_id
+    , industry_fill_source
+    , fill_from_accession
+    , industry_bucket
 from decided

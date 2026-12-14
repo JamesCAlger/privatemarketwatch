@@ -16427,3 +16427,13 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - S10a: `warehouse/docs/s10a_owner_items.md` and `.csv`, 139 items waiting on the owner read from the earlier slices' documents (49 open, 31 unclear, 33 answered, 26 scheduled); only the 9 unsigned rule keys are in the ledger.
 - Results: selective build `PASS=82`, 0 warn, 0 error; unit tests 16; CI fixture passed after 10 new fixture findings were added to its expectation; `warehouse/pytests` 758 passed. No full build.
 - Limits: 8 of the 12 new sources have no fixture rows, so the CI id comparison proves nothing for them yet. A check flags rows to look at, not errors.
+
+## 2026-12-15 (evening) - warehouse/: slice 6, industry fill rulings and fill traceability
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s5_industry_fill_built.md`.
+- New seed `industry_heading_kind_fill` (heading kind, may_fill, bucket label): a row under a `structured_finance` or `vehicle_or_financing` heading is no longer given an industry borrowed from the issuer (137 published positions lose `industry_filled` and the GICS that followed from it); a `commitments` row keeps its fill. New column `industry_bucket` on the industry models.
+- A fill now reads `filled_from_issuer` in the observation table (2,243 positions) and records its source filing on every fill (2,253, was 160). New `int_industry_fill_donor` lists the donor rows of each filled position (3,014 rows). New finding source for fills taken from another filing under a commitments heading (1 finding, 13 positions).
+- Ceilings moved with dated causes: `industry_filled_missing_max` for two funds (71 -> 194, 30 -> 44) and two `cmp_industry_max` cells for one fund (production still holds a sector on rows the warehouse no longer fills).
+- Ledger 468 -> 469; the 468 earlier ids unchanged. Not applied: the fill status on 10 rows with no heading at all, because it would close an existing finding; left for the owner.
+- Results: selective build `PASS=360 WARN=6 ERROR=0`; unit tests 26; CI fixture passed; `warehouse/pytests` 758 passed. No full build.
+- Limits: the fill matches the issuer's name until slice 9 builds an issuer id; a borrowed industry is not a printed one; `wh_fact_observation` has no column that says a value is borrowed.

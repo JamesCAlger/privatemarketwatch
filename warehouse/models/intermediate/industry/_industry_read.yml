@@ -41,12 +41,21 @@ models:
       grade column is gone, so that the industry block check (int_industry_block) can read the positions' industry_text and
       int_industry_read can take the grade from the check without a cycle. Columns and meanings as int_industry_read (below),
       without grade, industry_block_status, checked_by, checked_block_id and checked_member_rule_id. Unit test
-      int_industry_read_cases (task I2) runs on this model.
+      int_industry_read_cases (task I2) runs on this model. Slice 6 S5 (2026-12-15, owner rulings 2026-12-14): the issuer fill
+      reads seed industry_heading_kind_fill; a row under a heading whose kind may not be filled is not filled (unit test
+      int_industry_read_kind_fill).
     columns:
       - name: accession
         data_tests: [not_null]
       - name: context_id
         data_tests: [not_null]
+      - name: not_industry_kind
+        description: The not_industry entry's kind; every kind must have a row in seed industry_heading_kind_fill.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('industry_heading_kind_fill')
+                field: kind
 
   - name: int_industry_block
     config:
@@ -252,13 +261,22 @@ models:
           fund's nearest other filing that has the issuer under a printed industry: nearest by report date, the earlier date
           before the later on equal distance, then the lower accession; used only where the issuer sits under exactly one
           industry in that filing); null with fill_empty_reason. No fill from production (owner decision 2026-12-07). All fill
-          steps are untested.
+          steps are untested. Slice 6 S5 (owner ruling 2026-12-14): no fill step runs on a row under a heading whose kind may not be
+          filled (seed industry_heading_kind_fill, may_fill false: structured_finance, vehicle_or_financing).
         data_tests:
           - accepted_values:
               arguments:
                 values: ['printed', 'issuer_same_filing', 'issuer_other_filing']
       - name: fill_from_accession
-        description: The filing the issuer_other_filing value came from.
+        description: >
+          The filing the filled value came from: the position's own accession for issuer_same_filing, the other filing for
+          issuer_other_filing (slice 6 S5, owner ruling 2026-12-14: stored on every fill; before, only on other-filing fills). Null
+          where nothing is filled or the industry is printed. int_industry_fill_donor lists the donor positions.
+      - name: industry_bucket
+        description: >
+          Slice 6 S5 (owner ruling 2026-12-14). The bucket a row under a heading whose kind may not be filled is reported under: the
+          seed industry_heading_kind_fill bucket_label of not_industry_kind (Structured finance; Vehicles and financing). Null on every
+          other row. The heading stays not an industry; the bucket is not an industry.
       - name: fill_skipped
         description: >
           The issuer fill steps that were reached and left empty because the issuer sits under more than one printed industry
@@ -268,12 +286,41 @@ models:
         description: >
           Why industry_filled is empty: no_issuer_name (the position has no issuer read), issuer_under_several_industries (an
           issuer step was reached and skipped, fill_skipped, and no later step filled it), no_issuer_under_an_industry (the
-          issuer sits under no printed industry in the filing or in any other filing of the fund). Null where filled. The row
-          stays empty even where production holds an industry for it (owner decision 2026-12-07).
+          issuer sits under no printed industry in the filing or in any other filing of the fund), not_filled_<kind> (slice 6 S5,
+          owner ruling 2026-12-14: the heading's kind may not be filled, seed industry_heading_kind_fill; checked before the other
+          reasons). Null where filled. The row stays empty even where production holds an industry for it (owner decision 2026-12-07).
         data_tests:
           - accepted_values:
               arguments:
-                values: ['no_issuer_name', 'issuer_under_several_industries', 'no_issuer_under_an_industry']
+                values: ['no_issuer_name', 'issuer_under_several_industries', 'no_issuer_under_an_industry',
+                         'not_filled_structured_finance', 'not_filled_vehicle_or_financing']
+
+  - name: int_industry_fill_donor
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Slice 6 S5, owner ruling 2026-12-14 (fill traceability). For each published position whose industry_filled was borrowed from the
+      same issuer (int_industry_read industry_fill_source issuer_same_filing or issuer_other_filing), the donor positions it borrowed
+      from: the published positions of the same fund in the filing the fill names (fill_from_accession) whose issuer equals the filled
+      position's issuer case-folded and which print an industry. One row per filled position and donor, with the donor's accession,
+      context id, printed industry and the rule that gave it. Test int_industry_fill_donor_complete: every filled position has a donor
+      and every donor carries the filled value. The fill matches the issuer's name until slice 9 builds an issuer id; a borrowed
+      industry is not a printed one.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: donor_accession
+        data_tests: [not_null]
+      - name: donor_context_id
+        data_tests: [not_null]
+      - name: donor_industry_text
+        description: The donor's printed industry (int_industry_read industry_text).
+        data_tests: [not_null]
+      - name: donor_rule_id
+        description: The rule that gave the donor's printed industry (int_industry_read industry_rule_id).
 unit_tests:
   - name: int_industry_read_cases
     description: >
@@ -295,6 +342,12 @@ unit_tests:
       corrected_page_check differ. An unpublished position (p99) has no row.
     model: int_industry_read_ungraded
     given:
+      - input: ref('industry_heading_kind_fill')
+        format: sql
+        rows: |
+          select k as kind, f as may_fill, b as bucket_label
+          from (values ('commitments', true, null::varchar), ('joint_venture', true, null), ('structured_finance', false, 'Structured finance'),
+                       ('vehicle_or_financing', false, 'Vehicles and financing')) t(k, f, b)
       - input: ref('page_name_mark_pattern')
         format: sql
         rows: |
@@ -404,6 +457,12 @@ unit_tests:
       POSITIVE: p6's issuer sits under no printed industry: nothing filled, no rule for either value.
     model: int_industry_read_ungraded
     given:
+      - input: ref('industry_heading_kind_fill')
+        format: sql
+        rows: |
+          select k as kind, f as may_fill, b as bucket_label
+          from (values ('commitments', true, null::varchar), ('joint_venture', true, null), ('structured_finance', false, 'Structured finance'),
+                       ('vehicle_or_financing', false, 'Vehicles and financing')) t(k, f, b)
       - input: ref('page_name_mark_pattern')
         format: sql
         rows: |
@@ -464,6 +523,121 @@ unit_tests:
         - {context_id: b1, industry_text: Software, industry_filled: Software, industry_rule_id: r2, industry_filled_rule_id: r2}
         - {context_id: b3, industry_text: Software, industry_filled: Software, industry_rule_id: L1, industry_filled_rule_id: L1}
         - {context_id: b8, industry_text: null, industry_filled: Software, industry_rule_id: null, industry_filled_rule_id: 'L1;r2'}
+
+  - name: int_industry_read_kind_fill
+    description: >
+      Slice 6 S5 (2026-12-15), owner rulings 2026-12-14 on rows under a heading that is not an industry; the rule is on the heading's
+      KIND (seed industry_heading_kind_fill), not the fund. Fund 1 (rule r1), filings A1 (2024-03-31) and A0 (2023-12-31). MUST KEEP:
+      c1 under a commitments heading, issuer Acme (printed Software in A1): filled from the same filing, fill_from_accession A1 (stored
+      on every fill now); c4 commitments, issuer Gamma (printed only in A0): filled from the other filing, fill_from_accession A0; p1 a
+      printed industry is untouched (no bucket, no source filing); c6 under a joint_venture heading (a kind not ruled, may_fill true):
+      filled as before; c7 no heading at the level: filled as before (not a kind). MUST CHANGE: c2 under a structured_finance heading,
+      issuer Acme: not filled, reason not_filled_structured_finance, bucket Structured finance, no rule, no source filing; c3 under a
+      vehicle_or_financing heading, issuer Gamma: not filled although A0 holds Gamma, bucket Vehicles and financing; c5
+      structured_finance with no issuer read: the kind's reason comes first.
+    model: int_industry_read_ungraded
+    given:
+      - input: ref('industry_heading_kind_fill')
+        format: sql
+        rows: |
+          select k as kind, f as may_fill, b as bucket_label
+          from (values ('commitments', true, null::varchar), ('joint_venture', true, null), ('structured_finance', false, 'Structured finance'),
+                       ('vehicle_or_financing', false, 'Vehicles and financing')) t(k, f, b)
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, '1' as cik, d::date as report_date, true as is_published
+          from (values
+            ('A1', 'p1', '2024-03-31'), ('A1', 'c1', '2024-03-31'), ('A1', 'c2', '2024-03-31'), ('A1', 'c3', '2024-03-31'),
+            ('A1', 'c4', '2024-03-31'), ('A1', 'c5', '2024-03-31'), ('A1', 'c6', '2024-03-31'), ('A1', 'c7', '2024-03-31'),
+            ('A0', 'q1', '2023-12-31')
+          ) t(acc, ctx, d)
+      - input: ref('int_industry_heading_match')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'r1' as rule_id, 0 as heading_level, rd as heading_reading, nk as not_industry_kind
+              , txt as heading_text_printed, txt as heading_text, lower(replace(txt, ' ', '')) as heading_key
+              , case when rd = 'industry' then txt end as industry_text
+          from (values
+            ('A1', 'p1', 'industry', null::varchar, 'Software'), ('A1', 'c1', 'not_industry', 'commitments', 'Debt Commitments'),
+            ('A1', 'c2', 'not_industry', 'structured_finance', 'Structured Finance Obligations'),
+            ('A1', 'c3', 'not_industry', 'vehicle_or_financing', 'Financing'),
+            ('A1', 'c4', 'not_industry', 'commitments', 'Debt Commitments'),
+            ('A1', 'c5', 'not_industry', 'structured_finance', 'Structured Finance Obligations'),
+            ('A1', 'c6', 'not_industry', 'joint_venture', 'Joint Ventures'), ('A1', 'c7', 'no_heading_at_level', null, null),
+            ('A0', 'q1', 'industry', null, 'Software')
+          ) t(acc, ctx, rd, nk, txt)
+      - input: ref('int_industry_corrected_page')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as rule_id, null::integer as heading_level
+              , null::varchar as heading_reading, null::varchar as not_industry_kind, null::varchar as heading_text_printed
+              , null::varchar as heading_text, null::varchar as heading_key, null::varchar as industry_text
+          where false
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as part, null::integer as level
+              , null::varchar as text, null::varchar as rule_id
+          where false
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select null::varchar as rule_id, null::varchar as heading_key, null::varchar as kind where false
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, 'issuer' as field, v as value
+          from (values
+            ('A1', 'p1', 'Acme'), ('A1', 'c1', 'Acme'), ('A1', 'c2', 'ACME'), ('A1', 'c3', 'Gamma'), ('A1', 'c4', 'Gamma'),
+            ('A1', 'c6', 'Acme'), ('A1', 'c7', 'Acme'), ('A0', 'q1', 'Gamma')
+          ) t(acc, ctx, v)
+    expect:
+      rows:
+        - {context_id: p1, industry_text: Software, status: read, industry_filled: Software, industry_fill_source: printed, fill_from_accession: null, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+        - {context_id: c1, industry_text: null, status: not_industry, industry_filled: Software, industry_fill_source: issuer_same_filing, fill_from_accession: A1, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+        - {context_id: c2, industry_text: null, status: not_industry, industry_filled: null, industry_fill_source: null, fill_from_accession: null, fill_skipped: null, fill_empty_reason: not_filled_structured_finance, industry_bucket: Structured finance, industry_filled_rule_id: null}
+        - {context_id: c3, industry_text: null, status: not_industry, industry_filled: null, industry_fill_source: null, fill_from_accession: null, fill_skipped: null, fill_empty_reason: not_filled_vehicle_or_financing, industry_bucket: Vehicles and financing, industry_filled_rule_id: null}
+        - {context_id: c4, industry_text: null, status: not_industry, industry_filled: Software, industry_fill_source: issuer_other_filing, fill_from_accession: A0, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+        - {context_id: c5, industry_text: null, status: not_industry, industry_filled: null, industry_fill_source: null, fill_from_accession: null, fill_skipped: null, fill_empty_reason: not_filled_structured_finance, industry_bucket: Structured finance, industry_filled_rule_id: null}
+        - {context_id: c6, industry_text: null, status: not_industry, industry_filled: Software, industry_fill_source: issuer_same_filing, fill_from_accession: A1, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+        - {context_id: c7, industry_text: null, status: no_heading_at_level, industry_filled: Software, industry_fill_source: issuer_same_filing, fill_from_accession: A1, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+        - {context_id: q1, industry_text: Software, status: read, industry_filled: Software, industry_fill_source: printed, fill_from_accession: null, fill_skipped: null, fill_empty_reason: null, industry_bucket: null, industry_filled_rule_id: r1}
+
+  - name: int_industry_fill_donor_cases
+    description: >
+      Slice 6 S5 (2026-12-15), owner ruling 2026-12-14 (fill traceability). f1 filled from the same filing A1 lists both of its issuer's
+      printed positions there (p1, p2; the issuer matched case-folded: p2 prints 'ACME'); f2 filled from the other filing A0 lists q1
+      there and not p3, the same issuer's position in its own filing A1 (a filing the fill did not use). MUST NOT: p1 a printed industry
+      has no donor row; s1 a row not filled (structured finance) has none; p4 'Acme Holdings' is not Acme and is not a donor; r1 of fund
+      2, issuer Acme in A1's twin accession for another fund, is not a donor.
+    model: int_industry_fill_donor
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d::date as report_date, iss as issuer, it as industry_text, f as industry_filled
+              , src as industry_fill_source, ffa as fill_from_accession, rid as industry_rule_id
+          from (values
+            ('A1', 'p1', '1', '2024-03-31', 'Acme', 'Software', 'Software', 'printed', null::varchar, 'h1'),
+            ('A1', 'p2', '1', '2024-03-31', 'ACME', 'Software', 'Software', 'printed', null, 'h2'),
+            ('A1', 'p4', '1', '2024-03-31', 'Acme Holdings', 'Software', 'Software', 'printed', null, 'h1'),
+            ('A1', 'f1', '1', '2024-03-31', 'Acme', null, 'Software', 'issuer_same_filing', 'A1', 'h1;h2'),
+            ('A1', 'p3', '1', '2024-03-31', 'Gamma', 'Health', 'Health', 'printed', null, 'h1'),
+            ('A1', 'f2', '1', '2024-03-31', 'Gamma', null, 'Media', 'issuer_other_filing', 'A0', 'h1'),
+            ('A1', 's1', '1', '2024-03-31', 'Acme', null, null, null, null, null),
+            ('A0', 'q1', '1', '2023-12-31', 'gamma', 'Media', 'Media', 'printed', null, 'h1'),
+            ('A1', 'r1', '2', '2024-03-31', 'Acme', 'Energy', 'Energy', 'printed', null, 'h9')
+          ) t(acc, ctx, cik, d, iss, it, f, src, ffa, rid)
+    expect:
+      rows:
+        - {context_id: f1, industry_filled: Software, fill_from_accession: A1, donor_accession: A1, donor_context_id: p1, donor_industry_text: Software, donor_rule_id: h1}
+        - {context_id: f1, industry_filled: Software, fill_from_accession: A1, donor_accession: A1, donor_context_id: p2, donor_industry_text: Software, donor_rule_id: h2}
+        - {context_id: f2, industry_filled: Media, fill_from_accession: A0, donor_accession: A0, donor_context_id: q1, donor_industry_text: Media, donor_rule_id: h1}
 
   - name: int_industry_corrected_page_cases
     description: >

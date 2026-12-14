@@ -678,9 +678,10 @@ def test_only_the_fixture_runner_names_the_company_cache_in_python():
 # reads no name correction and no fill), and int_name_corrected takes only outcomes of step 'text' from the application, so a held (or any)
 # industry correction cannot change the issuer key industry_filled is matched on. Asserted below
 # (test_industry_corrections_cannot_change_the_fill_issuer_key).
+# Slice 6 S5 (2026-12-15, owner ruling 2026-12-14, fill traceability): the donor list of the issuer fill reads int_industry_read only.
 PRINTED_INDUSTRY_PATH = ("int_industry_read_ungraded", "int_industry_read", "int_industry_block", "int_industry_gics",
                          "int_industry_gics_rule", "int_industry_freshness", "int_industry_heading_match",
-                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding")
+                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding", "int_industry_fill_donor")
 ACCEPTED_PRODUCTION_ROUTES = ("int_row_corrected", "int_field_corrected", "int_name_corrected")
 COMPANY_LISTING = ("stg_company_gics", "int_industry_company_gics", "int_industry_gics_differ")
 
@@ -878,8 +879,11 @@ S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs
 # features, not the final values; correction_not_applied reads int_correction_application (the corrections' own outcomes; production is
 # reached only through the accepted key bridge int_correction_target).
 S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
+# Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): the industry fills taken from another filing under a non-industry heading. Reads
+# int_industry_corrected and int_observation; production is reached only through the accepted key bridge.
+S5_INDUSTRY_CHECKS = ("industry_fill_other_filing",)
 S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
-S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
+S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS + S5_INDUSTRY_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
 
 
 def test_s6_check_models_read_no_production():
@@ -891,10 +895,10 @@ def test_s6_check_models_read_no_production():
         assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
     # each finding reads its own detail model; nothing reads a detail model but its finding, and no model names a finding in a ref
     # (the ledger models read them through macro ledger_finding_sources, ref(s.check), which this file graph does not resolve)
-    for check in S6_CHECKS + S5_S10_CHECKS:
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS:
         assert "int_%s_detail" % check in graph["int_%s_finding" % check], check
-    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS}
-    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS}
+    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS}
+    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS}
     assert {m for m, refs in graph.items() if refs & details} == findings
     assert {m for m, refs in graph.items() if refs & findings} == set()
 
@@ -908,6 +912,7 @@ def test_s5_s10_finding_models_read_no_production():
     assert "stg_holdings" in _ancestors(graph, "int_correction_not_applied_detail")
     assert "int_source_row" in graph["int_unresolved_row_detail"]
     assert "int_position_status_tag_only" in graph["int_status_tag_only_detail"]
+    assert graph["int_industry_fill_other_filing_detail"] == {"int_industry_corrected", "int_observation"}
     # no model of the read side reads them
     for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
         assert not (set(S5_S10_CHECK_MODELS) & _ancestors(graph, path.stem)), path.stem
@@ -918,10 +923,10 @@ def test_s6_checks_listed_once_and_in_the_ledger():
     # list is a ledger source (owner checkpoint 2, 2026-12-15) and is sized
     macro = (WAREHOUSE / "macros" / "check_draft.sql").read_text(encoding="utf-8")
     listed = re.findall(r"'check': '(\w+)'", macro)
-    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS) and len(listed) == len(set(listed))
+    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS) and len(listed) == len(set(listed))
     assert not list((WAREHOUSE / "models").rglob("*_finding_draft.sql"))
     ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
-    for check in S6_CHECKS + S5_S10_CHECKS:
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS:
         line = [x for x in ledger.splitlines() if "'check': 'int_%s_finding'" % check in x]
         assert len(line) == 1 and "'size': true" in line[0], check
 

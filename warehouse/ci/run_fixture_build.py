@@ -69,7 +69,9 @@ S5_FINDING_MODELS = ["int_unresolved_value_finding", "int_owner_rule_pending_fin
 S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "int_concept_set_changed_finding",
                      "int_rate_legs_finding", "int_negative_value_finding", "int_value_ratio_finding", "int_foreign_unit_finding",
                      "int_equity_shares_finding", "int_past_maturity_accruing_finding", "int_unresolved_row_finding",
-                     "int_correction_not_applied_finding", "int_status_tag_only_finding"]
+                     "int_correction_not_applied_finding", "int_status_tag_only_finding",
+                     # slice 6 S5 (2026-12-15, owner ruling 2026-12-14): industry fills from another filing under a non-industry heading
+                     "int_industry_fill_other_filing_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
 #     column types. No test of theirs runs here; cmp_amount and cmp_rate themselves are not built in CI.

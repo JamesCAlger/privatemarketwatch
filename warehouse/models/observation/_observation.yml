@@ -17,7 +17,8 @@ models:
       value_num, value_date, status (the source's own vocabulary), reason, rule_id, correction_id and grade are the source's; null where
       the source has no such column. status_class (seed observation_status) groups the statuses: has_value (int_field_classed and
       int_field_corrected normalised, corrected; int_name_corrected read, corrected, no_page_row, page_row_after_corrections;
-      int_industry_corrected read; int_industry_gics mapped; int_position_nonaccrual nonaccrual, accruing), absent (absent;
+      int_industry_corrected read, filled_from_issuer (slice 6 S5, owner ruling 2026-12-14: industry_filled borrowed from the same
+      issuer on a row under a non-industry heading); int_industry_gics mapped; int_position_nonaccrual nonaccrual, accruing), absent (absent;
       no_source_row; int_industry_corrected not_industry, label_not_industry; int_industry_gics no_industry), unresolved (unresolved;
       int_industry_corrected no_heading_at_level, no_rule, several_rules; int_industry_gics unmapped, several_rules;
       int_position_nonaccrual unknown), withdrawn (withdrawn). A source with no status column (int_class_corrected,
@@ -140,7 +141,8 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
                  null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
                  null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
-                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id,
+                 null::varchar as industry_fill_source
           where false
       - input: ref('int_industry_gics')
         format: sql
@@ -240,7 +242,8 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
                  null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
                  null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
-                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id,
+                 null::varchar as industry_fill_source
           where false
       - input: ref('int_industry_gics')
         format: sql
@@ -330,7 +333,8 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
                  null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
                  null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
-                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id,
+                 null::varchar as industry_fill_source
           where false
       - input: ref('int_industry_gics')
         format: sql
@@ -418,7 +422,8 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, it as industry_text, f as industry_filled, st as status,
                  null::varchar as not_industry_kind, null::varchar as correction_outcome, null::varchar as correction_id,
-                 'untested' as grade, rt as industry_rule_id, rf as industry_filled_rule_id
+                 'untested' as grade, rt as industry_rule_id, rf as industry_filled_rule_id,
+                 null::varchar as industry_fill_source
           from (values ('o1', 'Software', 'Software', 'read', 'h1', 'h1'), ('o2', null, 'Media', 'not_industry', null, 'h1;h2'))
             t(ctx, it, f, st, rt, rf)
       - input: ref('int_industry_gics')
@@ -460,6 +465,110 @@ unit_tests:
         - {context_id: o2, field: industry_text, value: null, rule_id: null, correction_id: null, status_class: absent}
         - {context_id: o2, field: industry_filled, value: Media, rule_id: 'h1;h2', correction_id: null, status_class: absent}
         - {context_id: o2, field: nonaccrual_status, value: accruing, rule_id: gd_nonaccrual_accruing, correction_id: null, status_class: has_value}
+
+  - name: int_observation_field_industry_fill
+    description: >
+      Slice 6 S5 (2026-12-15), owner rulings 2026-12-14 on rows under a heading that is not an industry. MUST CHANGE: f1, a commitments
+      row whose industry_filled was borrowed from the same issuer (same filing), and f2 (another filing): industry_filled reads
+      filled_from_issuer (has_value); their industry_text keeps not_industry (absent). The reason stays the heading's kind. MUST KEEP:
+      p1 a printed industry keeps read on both fields; s1 a structured finance row the kind stops from being filled has no
+      industry_filled and keeps not_industry (absent), its reason the kind structured_finance (the bucket); n1 a fill on a row with no
+      heading at the level keeps no_heading_at_level (not ruled).
+    model: int_observation_field
+    overrides:
+      vars:
+        observation_fields_only: ['industry_text', 'industry_filled']
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('f1'), ('f2'), ('p1'), ('s1'), ('n1')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as cik,
+                 null::date as report_date, null::double as value, null::date as value_date, null::varchar as rate_kind,
+                 null::varchar as currency, null::double as fx_rate, null::varchar as rule_id, null::varchar as status,
+                 null::varchar as reason, null::varchar as correction_id
+          where false
+      - input: ref('int_field_classed')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::double as value,
+                 null::varchar as rule, null::varchar as published_reason, null::boolean as applied
+          where false
+      - input: ref('int_maturity_precision')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as precision, null::varchar as source,
+                 null::varchar as rule_id, null::varchar as correction_id
+          where false
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
+                 null::varchar as status, null::varchar as reason, null::varchar as rule_id_read, null::varchar as page_rule_id,
+                 null::varchar as label_rule_id, null::varchar as correction_id, null::varchar as value_grade
+          where false
+      - input: ref('int_class_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
+                 null::varchar as reason, null::varchar as correction_id, null::varchar as rule_id
+          where false
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, it as industry_text, f as industry_filled, st as status,
+                 nk as not_industry_kind, null::varchar as correction_outcome, null::varchar as correction_id,
+                 'untested' as grade, rt as industry_rule_id, rf as industry_filled_rule_id,
+                 src as industry_fill_source
+          from (values
+            ('f1', null::varchar, 'Software', 'not_industry', 'commitments', null::varchar, 'h1', 'issuer_same_filing'),
+            ('f2', null, 'Media', 'not_industry', 'commitments', null, 'h1', 'issuer_other_filing'),
+            ('p1', 'Software', 'Software', 'read', null, 'h1', 'h1', 'printed'),
+            ('s1', null, null, 'not_industry', 'structured_finance', null, null, null),
+            ('n1', null, 'Energy', 'no_heading_at_level', null, null, 'h1', 'issuer_other_filing')
+          ) t(ctx, it, f, st, nk, rt, rf, src)
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as text_gics_sector,
+                 null::varchar as text_gics_industry_group, null::varchar as text_gics_sub_industry, null::varchar as gics_status,
+                 null::varchar as rule_id, null::varchar as grade
+          where false
+      - input: ref('int_position_nonaccrual')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as nonaccrual_status,
+                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade, null::varchar as rule_id
+          where false
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
+                 null::varchar as grade
+          where false
+      - input: ref('observation_status')
+        format: sql
+        rows: |
+          select s as source_model, st as status, c as status_class
+          from (values ('int_industry_corrected', 'read', 'has_value'), ('int_industry_corrected', 'not_industry', 'absent'),
+                       ('int_industry_corrected', 'filled_from_issuer', 'has_value'),
+                       ('int_industry_corrected', 'no_heading_at_level', 'unresolved')) t(s, st, c)
+    expect:
+      rows:
+        - {context_id: f1, field: industry_text, value: null, status: not_industry, reason: commitments, status_class: absent}
+        - {context_id: f1, field: industry_filled, value: Software, status: filled_from_issuer, reason: commitments, status_class: has_value}
+        - {context_id: f2, field: industry_text, value: null, status: not_industry, reason: commitments, status_class: absent}
+        - {context_id: f2, field: industry_filled, value: Media, status: filled_from_issuer, reason: commitments, status_class: has_value}
+        - {context_id: p1, field: industry_text, value: Software, status: read, reason: null, status_class: has_value}
+        - {context_id: p1, field: industry_filled, value: Software, status: read, reason: null, status_class: has_value}
+        - {context_id: s1, field: industry_text, value: null, status: not_industry, reason: structured_finance, status_class: absent}
+        - {context_id: s1, field: industry_filled, value: null, status: not_industry, reason: structured_finance, status_class: absent}
+        - {context_id: n1, field: industry_text, value: null, status: no_heading_at_level, reason: null, status_class: unresolved}
+        - {context_id: n1, field: industry_filled, value: Energy, status: no_heading_at_level, reason: null, status_class: unresolved}
 
   - name: int_observation_pivot
     description: >

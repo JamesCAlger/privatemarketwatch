@@ -25,8 +25,20 @@
 --                            the issuer's printed positions in the filing the value is copied from (all carry the one industry), the
 --                            distinct ids sorted and joined with ';'. The fill step itself (owner answer 4) has no rule row; the
 --                            copied text does. Null where industry_filled is null.
+-- Slice 6 S5, owner rulings after S1 to S3 (2026-12-14, industry on rows under a heading that is not an industry; fill traceability):
+--   the heading stays not an industry (industry_text and status unchanged). Whether a row under a non-industry heading may take the
+--   issuer's industry is a rule on the KIND of the heading (seed industry_heading_kind_fill), never on the fund: where the kind's
+--   may_fill is false the row is not filled (industry_fill_source, industry_filled, industry_filled_rule_id, fill_skipped null;
+--   fill_empty_reason not_filled_<kind>) and industry_bucket names the bucket it is reported under (the seed's bucket_label). Where
+--   may_fill is true (commitments) the fill runs as before.
+--   fill_from_accession is now set on EVERY fill: the position's own accession for issuer_same_filing, the other filing's for
+--   issuer_other_filing (int_industry_fill_donor lists the donor positions).
 with text_read as (
     {{ industry_printed_read() }}
+)
+
+, kind_fill as (
+    select kind, may_fill, bucket_label from {{ ref('industry_heading_kind_fill') }}
 )
 
 , issuer as (
@@ -40,8 +52,12 @@ with text_read as (
 , read_issuer as (
     select r.*, i.issuer, i.issuer_key
         , case r.industry_source when 'heading' then r.rule_id when 'label' then r.label_rule_id end as industry_rule_id
+        -- the heading's kind forbids the fill (a printed industry is never touched)
+        , coalesce(r.industry_text is null and not k.may_fill, false) as fill_blocked
+        , case when r.industry_text is null and not k.may_fill then k.bucket_label end as industry_bucket
     from text_read r
     left join issuer i on i.accession = r.accession and i.context_id = r.context_id
+    left join kind_fill k on k.kind = r.not_industry_kind
 )
 
 , issuer_in_filing as (
@@ -86,16 +102,19 @@ with text_read as (
         , o.from_accession as other_filing_accession
         , case
             when r.industry_text is not null then 'printed'
+            when r.fill_blocked then null
             when s.industries = 1 then 'issuer_same_filing'
             when o.industries = 1 then 'issuer_other_filing'
           end as industry_fill_source
         , case
             when r.industry_text is not null then r.industry_text
+            when r.fill_blocked then null
             when s.industries = 1 then s.industry
             when o.industries = 1 then o.industry
           end as industry_filled
         , case
             when r.industry_text is not null then r.industry_rule_id
+            when r.fill_blocked then null
             when s.industries = 1 then s.industry_rule_ids
             when o.industries = 1 then o.industry_rule_ids
           end as industry_filled_rule_id
@@ -133,24 +152,34 @@ with text_read as (
         , issuer
         , industry_filled
         , industry_fill_source
-        , case when industry_fill_source = 'issuer_other_filing' then other_filing_accession end as fill_from_accession
-        -- fill steps reached and left empty because the issuer sits under more than one industry in that filing ('+' between two)
+        -- every fill names the filing it borrowed from (owner ruling 2026-12-14, fill traceability): its own for the same filing
+        , case industry_fill_source
+            when 'issuer_same_filing' then accession
+            when 'issuer_other_filing' then other_filing_accession
+          end as fill_from_accession
+        -- fill steps reached and left empty because the issuer sits under more than one industry in that filing ('+' between two);
+        -- none is reached where the heading's kind forbids the fill
         , nullif(concat_ws('+'
-            , case when industry_text is null and same_filing_industries > 1 then 'issuer_same_filing' end
-            , case when industry_text is null and coalesce(same_filing_industries, 0) <> 1 and other_filing_industries > 1
+            , case when industry_text is null and not fill_blocked and same_filing_industries > 1 then 'issuer_same_filing' end
+            , case when industry_text is null and not fill_blocked and coalesce(same_filing_industries, 0) <> 1
+                    and other_filing_industries > 1
                    then 'issuer_other_filing' end), '') as fill_skipped
+        , fill_blocked
+        , industry_bucket
         , industry_rule_id
         , industry_filled_rule_id
     from filled
 )
 
-select * exclude (industry_rule_id, industry_filled_rule_id)
+select * exclude (fill_blocked, industry_bucket, industry_rule_id, industry_filled_rule_id)
     , case
         when industry_filled is not null then null
+        when fill_blocked then 'not_filled_' || not_industry_kind
         when issuer is null then 'no_issuer_name'
         when fill_skipped is not null then 'issuer_under_several_industries'
         else 'no_issuer_under_an_industry'
       end as fill_empty_reason
+    , industry_bucket
     , industry_rule_id
     , industry_filled_rule_id
 from out

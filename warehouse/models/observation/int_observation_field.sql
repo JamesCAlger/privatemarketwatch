@@ -32,6 +32,12 @@
 --   industry_text, industry_filled  int_industry_corrected: value, status, reason = not_industry_kind, grade; rule_id =
 --                       industry_rule_id or industry_filled_rule_id (a fill names the rules of the copied text); correction_id only where
 --                       the correction states the value (outcome applied or reproduced), not where it is held or absent.
+--                       Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): industry_filled on a row under a non-industry heading
+--                       (status not_industry or label_not_industry) whose value was borrowed from the same issuer (industry_fill_source
+--                       issuer_same_filing or issuer_other_filing) has status filled_from_issuer (has_value); industry_text keeps the
+--                       heading's status. A row under a heading whose kind may not be filled has no industry_filled; its reason
+--                       (not_industry_kind) names the bucket (seed industry_heading_kind_fill). A fill on a row with no heading at the
+--                       level keeps status no_heading_at_level (not ruled; docs/s5_industry_fill_built.md).
 --   gics_sector, gics_industry_group, gics_sub_industry  int_industry_gics: text_gics_*, status gics_status, rule_id, grade.
 --   nonaccrual_status   int_position_nonaccrual: value and status = nonaccrual_status (its closed list), reason = unknown_reason or
 --                       accruing_basis, grade, rule_id (the footnote rules joined with ';'; the named default gd_nonaccrual_accruing
@@ -138,7 +144,15 @@ with position as (
     union all
     select
         i.accession, i.context_id, t.field, case t.field when 'industry_text' then i.industry_text else i.industry_filled end
-        , null::double, null::date, i.status, i.not_industry_kind
+        , null::double, null::date
+        -- slice 6 S5 (owner ruling 2026-12-14): a value borrowed from the same issuer under a heading that is not an industry reads as
+        -- a fill, not as not_industry; industry_text keeps the heading's status
+        , case
+            when t.field = 'industry_filled' and i.industry_fill_source in ('issuer_same_filing', 'issuer_other_filing')
+                 and i.status in ('not_industry', 'label_not_industry') then 'filled_from_issuer'
+            else i.status
+          end
+        , i.not_industry_kind
         , case t.field when 'industry_text' then i.industry_rule_id else i.industry_filled_rule_id end
         , case when i.correction_outcome in ('applied', 'reproduced') then i.correction_id end, i.grade
     from {{ ref('int_industry_corrected') }} i

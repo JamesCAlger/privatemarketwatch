@@ -75,6 +75,14 @@ models:
         description: >
           The rule(s) that gave industry_filled (int_industry_read industry_filled_rule_id: for a fill, the rules of the copied printed
           industry, sorted, joined with ';'); null where an applied correction sets the value or industry_filled is null.
+      - name: industry_fill_source
+        description: >
+          Slice 6 S5 (2026-12-15): int_industry_read industry_fill_source (printed, issuer_same_filing, issuer_other_filing); null where
+          an applied correction sets the value or nothing is filled. int_observation_field reads it for the status filled_from_issuer.
+      - name: fill_from_accession
+        description: Slice 6 S5 (2026-12-15), owner ruling 2026-12-14 (fill traceability). The filing a filled value came from (int_industry_read); null where an applied correction sets the value.
+      - name: industry_bucket
+        description: Slice 6 S5 (2026-12-15), owner ruling 2026-12-14. The bucket of a row under a heading whose kind may not be filled (int_industry_read); null elsewhere and where an applied correction sets the value.
 
 unit_tests:
   - name: int_correction_industry_decisions
@@ -187,6 +195,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, it as industry_text, f as industry_filled
               , 'untested' as grade, st as status, null::varchar as not_industry_kind, it as heading_text_printed
               , null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+              , null::varchar as industry_fill_source, null::varchar as fill_from_accession, null::varchar as industry_bucket
           from (values
             ('p1', 'Software', 'Software', 'read'), ('p2', 'Healthcare', 'Healthcare', 'read'), ('p3', 'Media', 'Media', 'read'),
             ('p4', 'Power', 'Power', 'read'), ('p5', 'Software', 'Software', 'read'), ('p6', null, 'Software', 'not_industry')
@@ -224,6 +233,7 @@ unit_tests:
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, it as industry_text, f as industry_filled
               , 'untested' as grade, st as status, null::varchar as not_industry_kind, it as heading_text_printed
               , rt as industry_rule_id, rf as industry_filled_rule_id
+              , null::varchar as industry_fill_source, null::varchar as fill_from_accession, null::varchar as industry_bucket
           from (values
             ('p1', 'Software', 'Software', 'read', 'h1', 'h1'), ('p2', 'Healthcare', 'Healthcare', 'read', 'h1', 'h1'),
             ('p3', null, 'Media', 'not_industry', null, 'h1;h2'), ('p4', 'Power', 'Power', 'read', 'h1', 'h1')
@@ -239,3 +249,35 @@ unit_tests:
         - {context_id: p2, industry_text: Healthcare, industry_filled: Healthcare, correction_id: k2, industry_rule_id: h1, industry_filled_rule_id: h1}
         - {context_id: p3, industry_text: null, industry_filled: Media, correction_id: null, industry_rule_id: null, industry_filled_rule_id: 'h1;h2'}
         - {context_id: p4, industry_text: Energy, industry_filled: Energy, correction_id: k4, industry_rule_id: null, industry_filled_rule_id: null}
+
+  - name: int_industry_corrected_fill_source
+    description: >
+      Slice 6 S5 (2026-12-15), owner rulings 2026-12-14. The read's fill source, source filing and bucket are carried: p1 a commitments
+      row filled from the same filing keeps issuer_same_filing and its own filing A; p2 a structured finance row the kind stops from
+      being filled keeps its bucket and no source; p3 a printed industry is printed with no source filing. FALSE POSITIVE: p4's applied
+      correction sets the value, so it carries no fill source, source filing or bucket.
+    model: int_industry_corrected
+    given:
+      - input: ref('int_industry_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, it as industry_text, f as industry_filled
+              , 'untested' as grade, st as status, nk as not_industry_kind, it as heading_text_printed
+              , null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+              , src as industry_fill_source, ffa as fill_from_accession, b as industry_bucket
+          from (values
+            ('p1', null::varchar, 'Software', 'not_industry', 'commitments', 'issuer_same_filing', 'A', null::varchar),
+            ('p2', null, null, 'not_industry', 'structured_finance', null, null, 'Structured finance'),
+            ('p3', 'Media', 'Media', 'read', null, 'printed', null, null),
+            ('p4', null, 'Software', 'not_industry', 'structured_finance', null, null, 'Structured finance')
+          ) t(ctx, it, f, st, nk, src, ffa, b)
+      - input: ref('int_correction_industry')
+        format: sql
+        rows: |
+          select 'k4' as correction_id, 'A' as accession, 'p4' as context_id, 'Energy' as value_after, 'applied|' as outcome_key
+    expect:
+      rows:
+        - {context_id: p1, industry_filled: Software, industry_fill_source: issuer_same_filing, fill_from_accession: A, industry_bucket: null}
+        - {context_id: p2, industry_filled: null, industry_fill_source: null, fill_from_accession: null, industry_bucket: Structured finance}
+        - {context_id: p3, industry_filled: Media, industry_fill_source: printed, fill_from_accession: null, industry_bucket: null}
+        - {context_id: p4, industry_filled: Energy, industry_fill_source: null, fill_from_accession: null, industry_bucket: null}

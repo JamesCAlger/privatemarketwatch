@@ -13,6 +13,8 @@
 -- corrections not applied, tag-only statuses) are listed after the S5 entries; all are sized. Their seen: group_id and group_version
 -- (the check's condition and thresholds), except concept_set_changed (the change itself: prior date, concepts added and removed),
 -- correction_not_applied (the set of corrections: count and md5 of the sorted ids) and status_tag_only (also the md5 of its rows).
+-- Slice 6 S5 (2026-12-15, owner ruling 2026-12-14 on industry fills): int_industry_fill_other_filing_finding, sized; seen: group_id,
+-- group_version and the md5 of its rows (as status_tag_only).
 -- seen is the JSON object of seen_num and seen_text with its keys sorted; it is what a decision stores and compares.
 -- tests/ledger_finding_models_listed.sql fails when a model named *_finding is not listed here, or a listed one is gone.
 {% macro ledger_finding_sources() %}
@@ -42,6 +44,7 @@
   {'check': 'int_unresolved_row_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' rows | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
   {'check': 'int_correction_not_applied_finding', 'report_date': 'null', 'summary': "store || ' ' || group_id || ' ' || coalesce(reason, '') || ' (' || group_kind || '): ' || cast(corrections as varchar) || ' corrections, ' || cast(positions as varchar) || ' targets | ' || coalesce(example, '')", 'seen_num': ['corrections'], 'seen_text': ['correction_ids_md5'], 'size': true},
   {'check': 'int_status_tag_only_finding', 'report_date': 'null', 'summary': "group_id || ' by tag only (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version', 'rows_md5'], 'size': true},
+  {'check': 'int_industry_fill_other_filing_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version', 'rows_md5'], 'size': true},
 ]) }}
 {% endmacro %}
 

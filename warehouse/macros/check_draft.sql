@@ -5,6 +5,8 @@
 -- Slice 6 S5 and S10 (2026-12-15) use the same macro for three finding models over existing data (no new check): unresolved_row
 -- (rows with no decided role), correction_not_applied (corrections deferred, failed or rejected) and status_tag_only (the slice F
 -- statuses only a tag supports).
+-- Slice 6 S5 (2026-12-15, owner ruling 2026-12-14 on industry fills): industry_fill_other_filing (positions under a non-industry
+-- heading that borrow the issuer's industry from another filing).
 --
 -- One entry per check, in ONE place:
 --   check       the check id (seed check_group.check_id); the detail model is int_<check>_detail, the finding int_<check>_finding
@@ -26,6 +28,7 @@
   {'check': 'unresolved_row', 'keys': ['group_id'], 'fund_level': false},
   {'check': 'correction_not_applied', 'keys': ['store', 'group_id', 'reason'], 'fund_level': false},
   {'check': 'status_tag_only', 'keys': ['group_id'], 'fund_level': false},
+  {'check': 'industry_fill_other_filing', 'keys': ['group_id'], 'fund_level': false},
 ]) }}
 {% endmacro %}
 

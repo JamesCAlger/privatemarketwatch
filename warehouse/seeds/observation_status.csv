@@ -18,6 +18,7 @@ int_name_corrected,page_row_after_corrections,has_value,the printed row was foun
 int_name_corrected,no_source_row,absent,the read has no value for this field and no correction supplies one
 int_industry_corrected,read,has_value,an industry read from the heading the fund's rule names
 int_industry_corrected,not_industry,absent,the heading at the rule's level is not an industry
+int_industry_corrected,filled_from_issuer,has_value,industry_filled under a heading that is not an industry: borrowed from the same issuer's printed industry in this or another filing of the fund (int_industry_fill_donor lists the donors)
 int_industry_corrected,label_not_industry,absent,the label's heading is not an industry
 int_industry_corrected,no_heading_at_level,unresolved,no heading at the level the fund's rule names
 int_industry_corrected,no_rule,unresolved,no industry_heading rule in force for the fund at the date

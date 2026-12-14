@@ -407,11 +407,16 @@ vars:
     '0001812554': 15
     '0001837532': 122
     '0001838126': 289
+  # 2026-12-15 (slice 6 S5, owner ruling 2026-12-14 on rows under a heading that is not an industry; seed industry_heading_kind_fill):
+  #   rows under a structured_finance or vehicle_or_financing heading are not filled (fill_empty_reason not_filled_<kind>). BCRED 71 ->
+  #   194 (+123 structured finance rows that took the issuer's industry from another filing); Apollo 30 -> 44 (+14 "Financing" rows,
+  #   the same). Measured with scripts/slice6/q_ind_fills.sql. The other three funds are unchanged (their rows of these kinds were
+  #   already empty; their reason is now not_filled_<kind>).
   industry_filled_missing_max:
     '0001287750': 228
-    '0001803498': 71
+    '0001803498': 194
     '0001812554': 166
-    '0001837532': 30
+    '0001837532': 44
     '0001838126': 311
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
@@ -800,6 +805,11 @@ vars:
   # Owner rulings 2026-12-09 (GICS name rule 9 texts, 17 owner-accepted mappings, vehicle and financing texts not industries, 251 corrections
   # value_not_an_industry): 34 numbers rose, all under an explained cause (non_industry_section, correction, production_no_sector,
   # production_company_path, rule_names_no_sub_industry: texts mapped now are compared now); this_layer_unmapped fell; not_yet_explained 114, unchanged.
+  # 2026-12-15 (slice 6 S5, owner ruling 2026-12-14: rows under a structured_finance or vehicle_or_financing heading are not filled, and
+  #   their GICS fields follow): Apollo sector non_industry_section 0 -> 14 and industry_group 9 -> 14. The 14 "Financing" rows lost the
+  #   industry they took from another filing and with it their text GICS sector and group; production holds a sector for them, so 14
+  #   sector rows and 5 group rows went from agree to only_production (q_ind_cmp_moved.sql). No other number rose; BCRED's 123
+  #   structured finance rows and Apollo's industry_filled rows moved between statuses inside the same fund, field and cause.
   cmp_industry_max:
     '0001287750':
       industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 10, this_layer_unmapped: 0}
@@ -825,8 +835,8 @@ vars:
     '0001837532':
       industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
       industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 9, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
       sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 5783, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 4894, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001838126':

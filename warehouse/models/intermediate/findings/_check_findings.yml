@@ -339,6 +339,38 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_industry_fill_other_filing_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5, owner ruling 2026-12-14 (industry on rows under a heading that is not an industry). One row per published position
+      under a non-industry heading whose industry_filled was borrowed from the same issuer in another filing of the fund
+      (int_industry_corrected industry_fill_source issuer_other_filing), with the filing it came from and the position's final fair
+      value. A fill from the same filing is not here (owner). A fill on a row with no heading at the level is not here.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['not_industry_heading_other_filing']
+      - name: fill_from_accession
+        data_tests: [not_null]
+
+  - name: int_industry_fill_other_filing_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5. In the ledger: one per fund over int_industry_fill_other_filing_detail (positions under a non-industry heading that
+      borrow the issuer's industry from another filing). seen: group_id, group_version and the md5 of the finding's positions (reopens
+      when a position joins or leaves). Kind disposable_citation (seed check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
 unit_tests:
 
   - name: int_rate_bound_detail_cases
@@ -681,6 +713,32 @@ unit_tests:
         - {context_id: t1, group_id: nonaccrual, fair_value: 872.0}
         - {context_id: t2, group_id: unfunded, fair_value: 1.0}
         - {context_id: t3, group_id: non_qualifying, fair_value: null}
+
+  - name: int_industry_fill_other_filing_detail_cases
+    description: >
+      Slice 6 S5 (2026-12-15), owner ruling 2026-12-14. Flagged: o1, a commitments row whose industry was borrowed from the same issuer
+      in another filing (A0). MUST NOT: s1 the same from the same filing (not a finding, owner); n1 a fill from another filing on a row
+      with no heading at the level (no kind: not the case ruled); x1 a structured finance row (not filled); p1 a printed industry.
+    model: int_industry_fill_other_filing_detail
+    given:
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select 'A1' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, nk as not_industry_kind,
+                 f as industry_filled, src as industry_fill_source, ffa as fill_from_accession, 'Commitments' as heading_text_printed
+          from (values ('o1', 'commitments', 'Software', 'issuer_other_filing', 'A0'),
+                       ('s1', 'commitments', 'Software', 'issuer_same_filing', 'A1'),
+                       ('n1', null::varchar, 'Software', 'issuer_other_filing', 'A0'),
+                       ('x1', 'structured_finance', null::varchar, null::varchar, null::varchar),
+                       ('p1', null, 'Media', 'printed', null)) t(ctx, nk, f, src, ffa)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A1' as accession, ctx as context_id, fv as fair_value, 'Acme' as issuer
+          from (values ('o1', 5.0), ('s1', 6.0)) t(ctx, fv)
+    expect:
+      rows:
+        - {context_id: o1, group_id: not_industry_heading_other_filing, not_industry_kind: commitments, fill_from_accession: A0, fair_value: 5.0}
 
   - name: int_foreign_unit_detail_cases
     description: >
