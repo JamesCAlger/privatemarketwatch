@@ -16458,3 +16458,11 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Also: `ledger/decisions/*.jsonl` and `ledger/decision_hashes.txt` marked `-text` in `.gitattributes` (they were not; no bytes changed).
 - Results: selective build `PASS=63`; unit tests 32; CI fixture passed; `warehouse/pytests` 786 passed. No full build yet.
 - Open for the owner: the guard fails if a pending rule is closed by a "not signed" disposition while it still has candidates; the ten older finding sources have no kind.
+
+## 2026-12-15 (close) - warehouse/: slice 6 closed on its branch; not pushed
+
+- Where: branch `warehouse-slice-6`, local commits, not pushed and no PR: the owner's go is needed first. Account `warehouse/docs/slice6_account_2026-12-15.md`; handoff section "State after slice 6".
+- One full build: `PASS=2711 WARN=2 ERROR=0 SKIP=0 TOTAL=2713`. `warehouse/pytests` 786 passed. CI fixture passed on the last change before the full build and was not re-run after it.
+- Counts at the close against the start (2026-12-11 build): positions with an unresolved field 2,433 -> 1,492; published positions with a maturity 7,800 -> 53,387; ledger findings 313 -> 488, every one with a size; data tests that warn 149 -> 2; values with no rule or correction named 0; no decision recorded. The 313 findings held at the start keep their ids.
+- Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download, any paid model call.
+- Limits: a finding closed is not a value proven right; the reasons rest on what our own reader saw; no page was read by a person; most of the build was done by subagents under written briefs and checked by counts, not re-read line by line.
