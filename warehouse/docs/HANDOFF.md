@@ -2424,3 +2424,14 @@ what that leaves out (8 non-accrual rows production still carries). 317 rules, 8
 - Impact screen: read-only query of `.claude/worktrees/warehouse-dbt/warehouse/target/warehouse.duckdb`, last modified 2026-12-01 20:11:44 local. Zero non-applied filed principal corrections with an applied filed peer; one B2 cash replacement, zero with an existing rate tag or manual rate correction. This is a local warehouse build, not production acceptance or a filing-level correctness claim.
 - Boundary: this guard preserves the previous dependent values rather than replaying every combination of accepted/rejected inputs. Simultaneous cost-driven shares/par reinterpretation and failed principal input, and cost-to-principal dependency isolation, remain separate cases requiring a broader accepted-input replay design. No such principal/peer combination was found in the inspected build. The existing conservative conflict screen remains in force for overlapping manual and B2 corrections.
 - Local checks: 569 warehouse Python tests passed; one existing CRLF-sensitive vocabulary generator check failed on Windows and passed after restoring that file's committed LF representation (no content diff). Two targeted dbt tests passed, including the new principal regression. Full fixture verification is delegated to this PR's GitHub warehouse job because another local fixture build was already running. Production suite/rebuild not run. Semantic diff attempted in the isolated worktree, unavailable because production outputs and baseline are absent.
+
+## 2026-12-14: slice 6 opened (branch `warehouse-slice-6`); R2b signed
+
+- S0 (measurements) is done: `docs/baseline_slice6_s0_2026-12-14.md`. The owner's rulings on it are in
+  `docs/2026-12-11-slice-6-plan.md`, section "Owner rulings after S0"; where they differ from the spec they govern.
+- **R2b signed by the owner, 2026-12-14** (seed `class_value_rule_signed`): spread = the PIK rate on a debt row with a
+  printed reference rate, under the fund's margin reading. 303 positions (Blue Owl 215, HPS 88). `int_field_classed`
+  now differs from `int_field_corrected` on those spreads. No mart reads `int_field_classed` yet (slice 6, S2).
+- Not signed: R2a (the 15 rows at 0.48 are one Blue Owl position whose page prints "0.48% PIK" in every quarter,
+  `scripts/slice6/q_r2a_low_rate.sql`; the owner has not yet ruled), R2a_unsure_basis, R3a (owner asked what the
+  income formula says), R3b, R1, R4.
