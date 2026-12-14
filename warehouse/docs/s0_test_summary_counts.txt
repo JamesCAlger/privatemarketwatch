@@ -1,0 +1,12 @@
+build generated_at: 2026-12-11T17:43:03.483735Z
+test status counts: {'pass': 1789, 'warn': 149}
+warn tests: 149
+warn-only (severity warn): ['baseline_int_block_layout_not_described', 'baseline_int_block_no_membership']
+by group: {'comparison': 55, 'reader_coverage': 32, 'bookkeeping': 33, 'value_doubt': 11, 'parsing': 13, 'held_slice9': 5}
+by treatment: {'pin': 106, 'finding': 43}
+failures total: 169526
+failures by group: {'comparison': 98177, 'reader_coverage': 53702, 'bookkeeping': 5873, 'value_doubt': 638, 'parsing': 10609, 'held_slice9': 527}
+pass tests by (error_if, severity):
+   1476  error_if=!= 0 severity=ERROR
+    289  error_if=>0 severity=error
+     24  error_if=!= 0 severity=warn
