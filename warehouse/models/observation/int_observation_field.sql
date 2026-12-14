@@ -91,7 +91,8 @@ with position as (
     union all
     select
         accession, context_id, 'interest_rate_kind'
-        , case when applied then 'all_in' else rate_kind end
+        -- owner ruling 2026-12-14: the placeholder text 'unresolved' is not a value; the row's status says why none is held
+        , case when applied then 'all_in' else nullif(rate_kind, 'unresolved') end
         , null::double, null::date, status, reason, rule_id, correction_id, null::varchar
     from value_field
     where field = 'interest_rate'
@@ -148,7 +149,8 @@ with position as (
     cross join (values ('gics_sector'), ('gics_industry_group'), ('gics_sub_industry')) t(field)
     union all
     select
-        accession, context_id, 'nonaccrual_status', nonaccrual_status, null::double, null::date, nonaccrual_status
+        -- owner ruling 2026-12-14: 'unknown' is a status, not a value
+        accession, context_id, 'nonaccrual_status', nullif(nonaccrual_status, 'unknown'), null::double, null::date, nonaccrual_status
         , coalesce(unknown_reason, accruing_basis), rule_id, null::varchar, grade
     from {{ ref('int_position_nonaccrual') }}
     union all

@@ -71,7 +71,7 @@ unit_tests:
       Slice 6 S2. A signed class rule turns an unresolved corrected value into a value: p1's interest rate is unresolved (text_not_read)
       in int_field_corrected and R2a, applied in int_field_classed, gives 12.0: status normalised, reason candidate_signed, rule R2a, and
       the kind all_in. FALSE POSITIVE: p2's interest rate has a candidate of R3a that is not signed (applied false): it stays unresolved
-      with its own reason and no rule, and its kind stays unresolved. p2's spread is a plain normalised value with its own rule. p3 is not
+      with its own reason and no rule, and its kind is empty (the placeholder text is not a value). p2's spread is a plain normalised value with its own rule. p3 is not
       published: no row. p1's spread has no candidate and stays unresolved.
     model: int_observation_field
     overrides:
@@ -167,7 +167,7 @@ unit_tests:
         - {context_id: p1, field: interest_rate_kind, value_num: null, value: all_in, status: normalised, reason: candidate_signed, rule_id: R2a, correction_id: null, status_class: has_value}
         - {context_id: p1, field: spread, value_num: null, value: null, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
         - {context_id: p2, field: interest_rate, value_num: null, value: null, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
-        - {context_id: p2, field: interest_rate_kind, value_num: null, value: unresolved, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
+        - {context_id: p2, field: interest_rate_kind, value_num: null, value: null, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
         - {context_id: p2, field: spread, value_num: 4.5, value: '4.5', status: normalised, reason: applied, rule_id: g1, correction_id: null, status_class: has_value}
 
   - name: int_observation_field_no_source_row

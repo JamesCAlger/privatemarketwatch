@@ -365,3 +365,18 @@ columns are last, except in `int_industry_read`, where they arrive through `r.*`
 - The accruing default is an inference from absence; naming it does not make it a statement of the filer.
 - A fill's rule ids name the rules of another position's printed text; that the issuer match (case-folded name) is right
   is not tested here.
+
+## Placeholders are not values, 2026-12-14 (owner ruling)
+
+- `int_observation_field` now holds no value where the rate kind is the text `unresolved` or the non-accrual status
+  is `unknown`. The status column still carries `unresolved` / `unknown`, so the row is still counted as unresolved.
+- Both remaining pins went to 0 and were removed (`observation_value_without_rule_pin: {}`). Every value in the table
+  names a rule or a correction (`scripts/slice6/q_s2_no_rule.sql`: 0 rows).
+- Why they arise (`scripts/slice6/q_s2_placeholders.sql`): the rate kind says how the all-in rate was read, so it is
+  `unresolved` wherever there is no all-in rate (no fact 26,975, nil 52, unresolved 1,409, withdrawn 15). The one
+  `unknown` non-accrual status is a position with a footnote marker the reader could not resolve.
+- Owner: `accruing` stays the value where no footnote says non-accrual (named default rule `gd_nonaccrual_accruing`);
+  the class fields name the roll-up rule only.
+- Different from production on purpose: production stores the word `unresolved` as the rate kind.
+- Build of `int_observation_field+` with unit tests: `PASS=28 WARN=0 ERROR=0 TOTAL=28`. `pytests`: 745 passed. No full
+  build; the CI fixture was not re-run after this change.

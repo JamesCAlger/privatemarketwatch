@@ -1741,9 +1741,10 @@ vars:
   #                                      should be no value at all is an owner point (it would change the observation's values).
   #   int_position_nonaccrual|nonaccrual_status  the status text 'unknown' (the footnotes of the row could not all be read): no value
   #                                      was decided, so no rule gave one. Same owner point.
-  observation_value_without_rule_pin:
-    int_field_classed|interest_rate_kind: 28426
-    int_position_nonaccrual|nonaccrual_status: 1
+  # Owner ruling 2026-12-14 (later the same day): the two placeholder texts are not values. int_observation_field holds no value where
+  # the rate kind is 'unresolved' or the non-accrual status is 'unknown'; the status column still says so. Both pins went to 0 and were
+  # removed. No value in the observation table is without a rule or a correction.
+  observation_value_without_rule_pin: {}
 
 models:
   warehouse:
