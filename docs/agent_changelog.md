@@ -16375,3 +16375,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: selective build `PASS=269 WARN=6 ERROR=0 TOTAL=275`; unit tests 13; CI fixture `PASS=1777 WARN=6 ERROR=0 TOTAL=1783`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged after a ledger rebuild.
 - Also recorded today in the plan and spec (owner): past-dated maturities are kept as printed; footnote statuses other than non-accrual and non-qualifying are a slice of their own before slice 7; slice 9 builds the warehouse's own `entity_id`; which industry fills are kept and that each fill is traceable to its donor rows.
 - Not run: a full dbt build. Limits: a rule id says which rule gave a value, not that the value is right.
+
+## 2026-12-14 (night) - warehouse/: slice 6, the two spread reading rules
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s4a_spread_rule_built.md`; design `warehouse/docs/s4_reasons_design.md`; owner rulings in the slice 6 plan, section "Owner rulings on the S4 design note".
+- New models `int_spread_printed_total` and `int_spread_pik_only_absent` (folder `class`), applied in `int_field_classed` under a new column `rule_kind` (`class_rule` for an owner-signed rule, `reading_rule` for these two; no row added to `class_value_rule_signed`). `int_field_classed.published_reason` is new and `int_observation_field` reads it.
+- Rule 1 (owner approved): on a row with a spread tag and a PIK tag the spread is the tagged spread or the tagged spread plus the tagged PIK, whichever equals the printed total margin. 188 spreads gained a value (184 as the sum, 4 as the tagged spread). 345 stay unresolved (341 the printed total is not read yet, 4 the PIK exceeds the printed total).
+- Rule 2 (owner approved): the spread of a PIK-only coupon row with no printed reference rate is absent, reason `pik_only_no_margin`: 1,548 positions moved from unresolved to absent.
+- Unresolved spreads 2,125 -> 389; positions with any unresolved field 2,471 -> 1,796. No other field moved (every cell of `int_observation_field` compared before and after).
+- Measured and NOT applied: the owner's ruling that the page takes precedence over the tag unless the page number is read from the instrument name. All 47 differing pairs are read from a schedule column; 31 already publish the page number through a correction; 9 would change; 7 rest on unaccepted proposed rules and need a ruling.
+- Results: selective build `PASS=48 WARN=0 ERROR=0 TOTAL=48`; tests of the changed models 40; CI fixture `PASS=1798 WARN=6 ERROR=0 TOTAL=1804`; `warehouse/pytests` 745 passed. The ledger was not rebuilt (no ledger model reads the changed models).
+- Not run: a full dbt build. Limits: the rule chooses between two tagged numbers on the strength of our own read of the page; no page was read by a person.

@@ -6,10 +6,13 @@
 -- them. Where a source has no such column the column is null here (no grade on the amounts and rates, no status, rule or grade on the
 -- class). Rule ids carried through (owner ruling 2026-12-14): every source now names the rule of its value where one gave it; a
 -- value with no rule is pinned in var observation_value_without_rule_pin with the reason. What is taken from where:
---   int_field_classed (fields of int_field_corrected)  value = int_field_classed.value (owner-signed class rules applied; R2a and R2b
---                       today); status, reason, rule_id, correction_id, value_date from int_field_corrected on the same key. Where
---                       int_field_classed.applied: reason candidate_signed, rule_id the class rule key, correction_id null, status
---                       normalised (absent where the signed rule empties the field, as R1 would: none is signed today).
+--   int_field_classed (fields of int_field_corrected)  value = int_field_classed.value (owner-signed class rules applied, R2a and R2b
+--                       today; and, slice 6 S4a, the spread reading rules); status, reason, rule_id, correction_id, value_date from
+--                       int_field_corrected on the same key. Where int_field_classed.applied: rule_id int_field_classed.rule (the
+--                       class rule key or the fund's reading rule id), correction_id null, status normalised (absent where the rule
+--                       empties the field: the spread of a PIK-only coupon row with no printed reference rate). The reason is
+--                       int_field_classed.published_reason where it holds one (candidate_signed, printed_total, pik_only_no_margin, or
+--                       the spread total rule's reason for a spread it leaves unresolved), else int_field_corrected's.
 --   interest_rate_kind  int_field_corrected.rate_kind of the interest_rate row; 'all_in' where that row's signed class rule applied
 --                       (int_field_classed header: a consumer taking a signed R2a or R3 interest_rate takes its kind as all_in). Status,
 --                       reason, rule id as the interest_rate row here.
@@ -58,7 +61,7 @@ with position as (
 )
 
 , classed as (
-    select c.accession, c.context_id, c.field, c.value, c.rule, c.applied
+    select c.accession, c.context_id, c.field, c.value, c.rule, c.published_reason, c.applied
     from {{ ref('int_field_classed') }} c
     semi join position p on p.accession = c.accession and p.context_id = c.context_id
 )
@@ -71,7 +74,7 @@ with position as (
         , c.value as value_num
         , f.value_date
         , case when c.applied and c.value is null then 'absent' when c.applied then 'normalised' else f.status end as status
-        , case when c.applied then 'candidate_signed' else f.reason end as reason
+        , coalesce(c.published_reason, f.reason) as reason
         , case when c.applied then c.rule else f.rule_id end as rule_id
         , case when c.applied then null else f.correction_id end as correction_id
         , c.applied

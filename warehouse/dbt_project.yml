@@ -1745,6 +1745,21 @@ vars:
   # the rate kind is 'unresolved' or the non-accrual status is 'unknown'; the status column still says so. Both pins went to 0 and were
   # removed. No value in the observation table is without a rule or a correction.
   observation_value_without_rule_pin: {}
+  # Slice 6 S4a (2026-12-14; tests/int_spread_reading_rule_pinned.sql, error, fails on any difference in either direction): the rows the
+  # two spread reading rules decide, per model, fund and decision (model|cik|decision), measured on the build of 2026-12-14
+  # (scripts/slice6/q_s4a_decided.sql). New on 2026-12-14, both approved by the owner that day (docs/s4a_spread_rule_built.md):
+  #   int_spread_printed_total  the spread of a spread-and-PIK row where the page prints the total margin as T or T + P (design note
+  #                             Part A; predicted 188: 164 of one fund, 24 of another).
+  #   int_spread_pik_only_absent  the spread of a PIK-only coupon row with no printed reference rate, set absent (B.6; predicted 1,548).
+  # A pin, not a ceiling: change it only with the cause (a new quarter, a new text rule that reads a printed total).
+  spread_reading_rule_pin:
+    "int_spread_printed_total|0001812554|tag_spread_plus_pik": 164
+    "int_spread_printed_total|0001837532|tag_spread_plus_pik": 20
+    "int_spread_printed_total|0001837532|tag_spread": 4
+    "int_spread_pik_only_absent|0001287750|absent": 1201
+    "int_spread_pik_only_absent|0001812554|absent": 208
+    "int_spread_pik_only_absent|0001837532|absent": 59
+    "int_spread_pik_only_absent|0001838126|absent": 80
 
 models:
   warehouse:

@@ -1,0 +1,269 @@
+version: 2
+
+models:
+
+  - name: int_spread_printed_total
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Slice 6 S4a (2026-12-14; docs/s4_reasons_design.md Part A, approved by the owner 2026-12-14). The spread of a published position
+      tagged with a spread and a PIK rate, in a fund that declares printed_margin_cash_plus_pik: the tagged spread T or T plus the tagged
+      PIK P, whichever equals the total margin the page prints (int_text_rate_read.spread where both legs are read, spread_status
+      sum_of_legs). A reading rule with no signature key; int_field_classed applies the decided rows (rule_kind reading_rule). Rows the
+      rule does not decide stay unresolved with a reason of their own: printed_total_not_read, pik_above_printed_total,
+      printed_total_differs, not_debt. The value is always T or T + P (test int_spread_printed_total_value_is_a_tag, which also checks
+      one rule in force and no overlap with int_spread_pik_only_absent); one row per position (test int_spread_reading_rule_unique).
+      Decided rows are pinned per fund and decision (var spread_reading_rule_pin, test int_spread_reading_rule_pinned). Corrected side
+      (reads int_field_corrected and int_class_position). A decided value is the page agreeing with one of two tags; it does not show
+      the tag is right.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: reading_rule_id
+        data_tests: [not_null]
+      - name: decision
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['tag_spread', 'tag_spread_plus_pik', 'unresolved']
+      - name: reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['printed_total_equals_tag', 'printed_total_equals_tag_plus_pik', 'printed_total_not_read',
+                         'pik_above_printed_total', 'printed_total_differs', 'not_debt']
+
+  - name: int_spread_pik_only_absent
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Slice 6 S4a (2026-12-14; docs/s4_reasons_design.md B.6, approved by the owner 2026-12-14). The published PIK-only positions whose
+      spread is absent, not unresolved: the PIK tag is the only rate tag, the fund declares the coupon reading (pik_only_is_coupon) on
+      the report date, and the printed-rate read reports no reference rate printed on the row (a fixed PIK coupon has no margin). A
+      status change, not a value; reason pik_only_no_margin. A row with a printed reference rate (the margin reading's ground, R2b) or
+      with no read row is not here. A reading rule with no signature key; int_field_classed applies it (rule_kind reading_rule).
+      One row per position (test int_spread_reading_rule_unique). Pinned per fund (var spread_reading_rule_pin, test
+      int_spread_reading_rule_pinned).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: reading_rule_id
+        data_tests: [not_null]
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pik_only_no_margin']
+
+unit_tests:
+
+  - name: int_spread_printed_total_cases
+    description: >
+      Slice 6 S4a (design note A.7 item 5). Fund 7 declares printed_margin_cash_plus_pik (rule fr7); fund 1 declares nothing; fund 8's
+      rule ended before the report date. Decided: a, "S+ | 3.00% | 2.50%", T 3.00 (filed 0.03), P 2.50, M 5.50 read as sum_of_legs:
+      T + P = 5.50, reason printed_total_equals_tag_plus_pik. b, "S+1000 (includes 2.00% PIK)", T 10.00, P 2.00, M 10.00: T = 10.00,
+      printed_total_equals_tag. MUST NOT: c, "SARON+475 (Includes 5.46% PIK)", the reader holds the cash part as negative
+      (constraint_cash_margin_negative): unresolved, pik_above_printed_total; c2, the same read as sum_of_legs with M 4.75 below P 5.46:
+      pik_above_printed_total; d, "STIBOR+475 (Inlcudes 5.00% PIK)", cash_leg_only, M 4.75 = T: unresolved, printed_total_not_read (the
+      PIK leg was not read); e, T 555 (a spread filed as 5.55, a percent), P 2.93, M 8.48: unresolved, printed_total_differs; g, an
+      equity row with spread and PIK in fund 7: unresolved, not_debt; k, a row with no read row: printed_total_not_read. No row: f, fund 1
+      (no reading declared); h, an unpublished position; i, a spread already normalised; j, fund 8 (rule out of date); l, no PIK.
+    model: int_spread_printed_total
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'h' as is_published
+          from (values ('a'), ('b'), ('c'), ('c2'), ('d'), ('e'), ('f'), ('g'), ('h'), ('i'), ('j'), ('k'), ('l')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, cik, date '2026-03-31' as report_date, vf as value_filed,
+                 vn as value_normalised, v as value, st as status, rs as reason
+          from (values
+            ('a', 'spread', '7', 0.03, null::double, null::double, 'unresolved', 'text_not_read'),
+            ('a', 'pik_rate', '7', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('b', 'spread', '7', 0.1, null, null, 'unresolved', 'text_not_read'),
+            ('b', 'pik_rate', '7', 0.02, 2.0, 2.0, 'normalised', 'applied'),
+            ('c', 'spread', '7', 0.0475, null, null, 'unresolved', 'text_not_read'),
+            ('c', 'pik_rate', '7', 0.0546, 5.46, 5.46, 'normalised', 'applied'),
+            ('c2', 'spread', '7', 0.0475, null, null, 'unresolved', 'text_not_read'),
+            ('c2', 'pik_rate', '7', 0.0546, 5.46, 5.46, 'normalised', 'applied'),
+            ('d', 'spread', '7', 0.0475, null, null, 'unresolved', 'text_not_read'),
+            ('d', 'pik_rate', '7', 0.05, 5.0, 5.0, 'normalised', 'applied'),
+            ('e', 'spread', '7', 5.55, null, null, 'unresolved', 'text_not_read'),
+            ('e', 'pik_rate', '7', 0.0293, 2.93, 2.93, 'normalised', 'applied'),
+            ('f', 'spread', '1', 0.03, null, null, 'unresolved', 'text_not_read'),
+            ('f', 'pik_rate', '1', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('g', 'spread', '7', 0.03, null, null, 'unresolved', 'text_not_read'),
+            ('g', 'pik_rate', '7', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('h', 'spread', '7', 0.03, null, null, 'unresolved', 'text_not_read'),
+            ('h', 'pik_rate', '7', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('i', 'spread', '7', 0.03, 3.0, 3.0, 'normalised', 'applied'),
+            ('i', 'pik_rate', '7', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('j', 'spread', '8', 0.03, null, null, 'unresolved', 'text_not_read'),
+            ('j', 'pik_rate', '8', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('k', 'spread', '7', 0.03, null, null, 'unresolved', 'text_not_read'),
+            ('k', 'pik_rate', '7', 0.025, 2.5, 2.5, 'normalised', 'applied'),
+            ('l', 'spread', '7', 0.03, null, null, 'unresolved', 'text_not_read')
+          ) t(ctx, field, cik, vf, vn, v, st, rs)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, act as action, vfrom as valid_from, vto as valid_to
+          from (values ('fr7', '7', 'printed_margin_cash_plus_pik', null::date, null::date),
+                       ('fr1', '1', 'pik_only_is_coupon', null::date, null::date),
+                       ('fr8', '8', 'printed_margin_cash_plus_pik', null::date, date '2025-12-31')) t(rid, cik, act, vfrom, vto)
+      - input: ref('int_class_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, case when ctx = 'g' then 'preferred_equity' else 'loan' end as category
+          from (values ('a'), ('b'), ('c'), ('c2'), ('d'), ('e'), ('f'), ('g'), ('h'), ('i'), ('j'), ('k'), ('l')) t(ctx)
+      - input: ref('class_category')
+        format: sql
+        rows: |
+          select v as value, f as family from (values ('loan', 'debt'), ('preferred_equity', 'equity')) t(v, f)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, m as spread, ss as spread_status, sr as spread_rule_id
+          from (values ('a', 5.5, 'sum_of_legs', 'tr1+tr2'), ('b', 10.0, 'sum_of_legs', 'tr3+tr4'),
+                       ('c', null::double, 'constraint_cash_margin_negative', null::varchar), ('c2', 4.75, 'sum_of_legs', 'tr3+tr4'),
+                       ('d', 4.75, 'cash_leg_only', 'tr5'), ('e', 8.48, 'sum_of_legs', 'tr1+tr2'), ('f', 5.5, 'sum_of_legs', 'tr1+tr2'),
+                       ('g', 5.5, 'sum_of_legs', 'tr1+tr2'), ('j', 5.5, 'sum_of_legs', 'tr1+tr2')) t(ctx, m, ss, sr)
+    expect:
+      rows:
+        - {context_id: a, decision: tag_spread_plus_pik, value: 5.5, reason: printed_total_equals_tag_plus_pik, reading_rule_id: fr7, text_rule_id: 'tr1+tr2'}
+        - {context_id: b, decision: tag_spread, value: 10.0, reason: printed_total_equals_tag, reading_rule_id: fr7, text_rule_id: 'tr3+tr4'}
+        - {context_id: c, decision: unresolved, value: null, reason: pik_above_printed_total, reading_rule_id: fr7, text_rule_id: null}
+        - {context_id: c2, decision: unresolved, value: null, reason: pik_above_printed_total, reading_rule_id: fr7, text_rule_id: 'tr3+tr4'}
+        - {context_id: d, decision: unresolved, value: null, reason: printed_total_not_read, reading_rule_id: fr7, text_rule_id: tr5}
+        - {context_id: e, decision: unresolved, value: null, reason: printed_total_differs, reading_rule_id: fr7, text_rule_id: 'tr1+tr2'}
+        - {context_id: g, decision: unresolved, value: null, reason: not_debt, reading_rule_id: fr7, text_rule_id: 'tr1+tr2'}
+        - {context_id: k, decision: unresolved, value: null, reason: printed_total_not_read, reading_rule_id: fr7, text_rule_id: null}
+
+  - name: int_spread_pik_only_absent_cases
+    description: >
+      Slice 6 S4a (design note B.6). Funds 4 and 5 declare pik_only_is_coupon (rules fc4, fc5); fund 6 declares nothing. Absent: q1, only
+      a PIK tag (12.00), interest rate and spread text_not_read, no reference rate printed (not_printed): reason pik_only_no_margin, rule
+      fc4. q7, the same with the PIK supplied by a correction (status corrected). MUST NOT: q2, the same row with a reference rate printed
+      and read (read_no_tag; R2b's ground: its spread stays as it is); q3, a code printed and not decided (code_undecided); q4, no read
+      row; q5, a spread tag filed; q6, a rate tag filed; q8, fund 6 (no coupon reading); q9, an unpublished position; q10, a PIK rate of
+      0; q11, a cash-pay tag filed.
+    model: int_spread_pik_only_absent
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'q9' as is_published
+          from (values ('q1'), ('q2'), ('q3'), ('q4'), ('q5'), ('q6'), ('q7'), ('q8'), ('q9'), ('q10'), ('q11')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, cik, date '2026-03-31' as report_date, vf as value_filed, v as value,
+                 st as status, rs as reason
+          from (values
+            ('q1', 'spread', '4', null::double, null::double, 'unresolved', 'text_not_read'),
+            ('q1', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q1', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q2', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q2', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q2', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q3', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q3', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q3', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q4', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q4', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q4', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q5', 'spread', '4', 0.05, null, 'unresolved', 'text_not_read'),
+            ('q5', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q5', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q6', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q6', 'interest_rate', '4', 0.12, null, 'unresolved', 'text_not_read'),
+            ('q6', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q7', 'spread', '5', null, null, 'unresolved', 'text_not_read'),
+            ('q7', 'interest_rate', '5', null, null, 'unresolved', 'text_not_read'),
+            ('q7', 'pik_rate', '5', null, 10.0, 'corrected', 'correction_reading_input'),
+            ('q8', 'spread', '6', null, null, 'unresolved', 'text_not_read'),
+            ('q8', 'interest_rate', '6', null, null, 'unresolved', 'text_not_read'),
+            ('q8', 'pik_rate', '6', 0.12, 12.0, 'normalised', 'applied'),
+            ('q9', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q9', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q9', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied'),
+            ('q10', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q10', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q10', 'pik_rate', '4', 0.0, 0.0, 'normalised', 'applied'),
+            ('q11', 'spread', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q11', 'interest_rate', '4', null, null, 'unresolved', 'text_not_read'),
+            ('q11', 'interest_rate_cash', '4', 0.05, null, 'unresolved', 'text_not_read'),
+            ('q11', 'pik_rate', '4', 0.12, 12.0, 'normalised', 'applied')
+          ) t(ctx, field, cik, vf, v, st, rs)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, act as action, null::date as valid_from, null::date as valid_to
+          from (values ('fc4', '4', 'pik_only_is_coupon'), ('fc5', '5', 'pik_only_is_coupon'),
+                       ('fm6', '6', 'printed_margin_cash_plus_pik')) t(rid, cik, act)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, rs as reference_rate_status
+          from (values ('q1', 'not_printed'), ('q2', 'read_no_tag'), ('q3', 'code_undecided'), ('q5', 'not_printed'),
+                       ('q6', 'not_printed'), ('q7', 'not_printed'), ('q8', 'not_printed'), ('q9', 'not_printed'),
+                       ('q10', 'not_printed'), ('q11', 'not_printed')) t(ctx, rs)
+    expect:
+      rows:
+        - {context_id: q1, cik: '4', reason: pik_only_no_margin, reading_rule_id: fc4}
+        - {context_id: q7, cik: '5', reason: pik_only_no_margin, reading_rule_id: fc5}
+
+  - name: int_field_classed_spread_reading_rule
+    description: >
+      Slice 6 S4a. The spread reading rules are applied with no signature key and kept apart from the class rules (rule_kind): r1's
+      spread is decided by the printed-total rule (5.5, applied, reason and published_reason printed_total, rule fr7, rule_kind
+      reading_rule); r2's spread is emptied by the PIK-only rule (applied, value null, reason pik_only_no_margin, rule fc4); r3's spread
+      is left unresolved by the printed-total rule (not applied, value the corrected null, reason and published_reason
+      pik_above_printed_total). FALSE POSITIVES: r4, a decided printed-total row on a key that also has a class candidate (not signed),
+      is NOT applied: the class rule's row stands (rule Yb, rule_kind class_rule, candidate_not_signed, no published_reason); r5's fair
+      value, with no rule of either kind, keeps the corrected value.
+    model: int_field_classed
+    given:
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select 'A' as accession, 'r4' as context_id, 'spread' as field, 'Yb' as rule, 8.0 as value_after
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '7' as cik, date '2026-03-31' as report_date, v as value
+          from (values ('r1', 'spread', null::double), ('r2', 'spread', null::double), ('r3', 'spread', null::double),
+                       ('r4', 'spread', null::double), ('r5', 'fair_value', 100.0)) t(ctx, field, v)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'Xa' as rule_key, 'owner' as signed_by, date '2026-11-29' as signed_on, 'test' as note
+      - input: ref('int_spread_printed_total')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, d as decision, v as value, rs as reason, 'fr7' as reading_rule_id
+          from (values ('r1', 'tag_spread_plus_pik', 5.5, 'printed_total_equals_tag_plus_pik'),
+                       ('r3', 'unresolved', null::double, 'pik_above_printed_total'),
+                       ('r4', 'tag_spread', 3.0, 'printed_total_equals_tag')) t(ctx, d, v, rs)
+      - input: ref('int_spread_pik_only_absent')
+        format: sql
+        rows: |
+          select 'A' as accession, 'r2' as context_id, 'pik_only_no_margin' as reason, 'fc4' as reading_rule_id
+    expect:
+      rows:
+        - {context_id: r1, field: spread, value: 5.5, value_before: null, rule: fr7, rule_kind: reading_rule, reason: printed_total, published_reason: printed_total, applied: true}
+        - {context_id: r2, field: spread, value: null, value_before: null, rule: fc4, rule_kind: reading_rule, reason: pik_only_no_margin, published_reason: pik_only_no_margin, applied: true}
+        - {context_id: r3, field: spread, value: null, value_before: null, rule: fr7, rule_kind: reading_rule, reason: pik_above_printed_total, published_reason: pik_above_printed_total, applied: false}
+        - {context_id: r4, field: spread, value: null, value_before: null, rule: Yb, rule_kind: class_rule, reason: candidate_not_signed, published_reason: null, applied: false}
+        - {context_id: r5, field: fair_value, value: 100.0, value_before: 100.0, rule: null, rule_kind: null, reason: null, published_reason: null, applied: false}

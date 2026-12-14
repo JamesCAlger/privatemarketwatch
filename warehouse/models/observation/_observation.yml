@@ -9,7 +9,8 @@ models:
     description: >
       Every published value in one shape (slice 6 S2): one row per published position (int_row_corrected is_published) and field of
       macro observation_fields, a complete grid. A union of the final models, with no logic of its own: int_field_classed (the corrected
-      amounts and rates with the owner-signed class rules applied; status, reason, rule, correction and date from int_field_corrected),
+      amounts and rates with the owner-signed class rules and, slice 6 S4a, the spread reading rules applied; status, reason, rule,
+      correction and date from int_field_corrected, the reason from int_field_classed.published_reason where it holds one),
       int_field_corrected (the currency and FX-rate companions), int_maturity_precision, int_name_corrected, int_class_corrected,
       int_industry_corrected, int_industry_gics, int_position_nonaccrual and int_position_status (the published statuses of seed
       footnote_status). A position with no row in a field's source has status no_source_row and no value. Columns value (text form),
@@ -100,15 +101,15 @@ unit_tests:
       - input: ref('int_field_classed')
         format: sql
         rows: |
-          select 'A' as accession, ctx as context_id, field, v as value, r as rule, a as applied
+          select 'A' as accession, ctx as context_id, field, v as value, r as rule, pr as published_reason, a as applied
           from (values
-            ('p1', 'interest_rate', 12.0, 'R2a', true),
-            ('p1', 'spread', null::double, null::varchar, false),
-            ('p2', 'interest_rate', null::double, 'R3a', false),
-            ('p2', 'spread', 4.5, null::varchar, false),
-            ('p3', 'interest_rate', 9.0, null::varchar, false),
-            ('p3', 'spread', 3.0, null::varchar, false)
-          ) t(ctx, field, v, r, a)
+            ('p1', 'interest_rate', 12.0, 'R2a', 'candidate_signed', true),
+            ('p1', 'spread', null::double, null::varchar, null::varchar, false),
+            ('p2', 'interest_rate', null::double, 'R3a', null::varchar, false),
+            ('p2', 'spread', 4.5, null::varchar, null::varchar, false),
+            ('p3', 'interest_rate', 9.0, null::varchar, null::varchar, false),
+            ('p3', 'spread', 3.0, null::varchar, null::varchar, false)
+          ) t(ctx, field, v, r, pr, a)
       - input: ref('int_maturity_precision')
         format: sql
         rows: |
@@ -170,6 +171,101 @@ unit_tests:
         - {context_id: p2, field: interest_rate_kind, value_num: null, value: null, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
         - {context_id: p2, field: spread, value_num: 4.5, value: '4.5', status: normalised, reason: applied, rule_id: g1, correction_id: null, status_class: has_value}
 
+  - name: int_observation_field_spread_reading_rule
+    description: >
+      Slice 6 S4a (2026-12-14). The spread reading rules of int_field_classed are carried as they are: s1's spread, unresolved
+      (text_not_read) in int_field_corrected, is set to 5.68 by the printed-total rule: status normalised, reason printed_total, rule the
+      fund's reading rule fr_m. s2's spread (a PIK-only coupon row, no reference rate printed) is applied with no value: status absent,
+      reason pik_only_no_margin, rule fr_c. s3's spread is left unresolved by the printed-total rule: status unresolved, reason
+      pik_above_printed_total (the rule's own reason), no rule id. FALSE POSITIVE: s4's spread has no reading row: it stays unresolved,
+      text_not_read.
+    model: int_observation_field
+    overrides:
+      vars:
+        observation_fields_only: ['spread']
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('s1'), ('s2'), ('s3'), ('s4')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'spread' as field, '1' as cik, date '2026-03-31' as report_date,
+                 null::double as value, null::date as value_date, null::varchar as rate_kind, null::varchar as currency,
+                 null::double as fx_rate, null::varchar as rule_id, 'unresolved' as status, 'text_not_read' as reason,
+                 null::varchar as correction_id
+          from (values ('s1'), ('s2'), ('s3'), ('s4')) t(ctx)
+      - input: ref('int_field_classed')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'spread' as field, v as value, r as rule, pr as published_reason, a as applied
+          from (values
+            ('s1', 5.68, 'fr_m', 'printed_total', true),
+            ('s2', null::double, 'fr_c', 'pik_only_no_margin', true),
+            ('s3', null::double, 'fr_m', 'pik_above_printed_total', false),
+            ('s4', null::double, null::varchar, null::varchar, false)
+          ) t(ctx, v, r, pr, a)
+      - input: ref('int_maturity_precision')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as precision, null::varchar as source,
+                 null::varchar as rule_id, null::varchar as correction_id where false
+      - input: ref('int_name_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
+                 null::varchar as status, null::varchar as reason, null::varchar as rule_id_read, null::varchar as page_rule_id,
+                 null::varchar as label_rule_id, null::varchar as correction_id, null::varchar as value_grade
+          where false
+      - input: ref('int_class_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as value,
+                 null::varchar as reason, null::varchar as correction_id, null::varchar as rule_id
+          where false
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as industry_text,
+                 null::varchar as industry_filled, null::varchar as status, null::varchar as not_industry_kind,
+                 null::varchar as correction_outcome, null::varchar as correction_id, null::varchar as grade,
+                 null::varchar as industry_rule_id, null::varchar as industry_filled_rule_id
+          where false
+      - input: ref('int_industry_gics')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as text_gics_sector,
+                 null::varchar as text_gics_industry_group, null::varchar as text_gics_sub_industry, null::varchar as gics_status,
+                 null::varchar as rule_id, null::varchar as grade
+          where false
+      - input: ref('int_position_nonaccrual')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as nonaccrual_status,
+                 null::varchar as unknown_reason, null::varchar as accruing_basis, null::varchar as grade,
+                 null::varchar as rule_id
+          where false
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
+                 null::varchar as grade
+          where false
+      - input: ref('observation_status')
+        format: sql
+        rows: |
+          select s as source_model, st as status, c as status_class
+          from (values ('int_field_classed', 'normalised', 'has_value'), ('int_field_classed', 'unresolved', 'unresolved'),
+                       ('int_field_classed', 'absent', 'absent')) t(s, st, c)
+    expect:
+      rows:
+        - {context_id: s1, field: spread, value_num: 5.68, value: '5.68', status: normalised, reason: printed_total, rule_id: fr_m, correction_id: null, status_class: has_value}
+        - {context_id: s2, field: spread, value_num: null, value: null, status: absent, reason: pik_only_no_margin, rule_id: fr_c, correction_id: null, status_class: absent}
+        - {context_id: s3, field: spread, value_num: null, value: null, status: unresolved, reason: pik_above_printed_total, rule_id: null, correction_id: null, status_class: unresolved}
+        - {context_id: s4, field: spread, value_num: null, value: null, status: unresolved, reason: text_not_read, rule_id: null, correction_id: null, status_class: unresolved}
+
   - name: int_observation_field_no_source_row
     description: >
       Slice 6 S2. The grid is complete: a published position with no row in a field's source model gets a row with status
@@ -199,7 +295,7 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::double as value,
-                 null::varchar as rule, null::boolean as applied
+                 null::varchar as rule, null::varchar as published_reason, null::boolean as applied
           where false
       - input: ref('int_maturity_precision')
         format: sql
@@ -287,7 +383,7 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::double as value,
-                 null::varchar as rule, null::boolean as applied
+                 null::varchar as rule, null::varchar as published_reason, null::boolean as applied
           where false
       - input: ref('int_maturity_precision')
         format: sql
