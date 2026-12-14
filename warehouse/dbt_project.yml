@@ -1760,6 +1760,33 @@ vars:
     "int_spread_pik_only_absent|0001812554|absent": 208
     "int_spread_pik_only_absent|0001837532|absent": 59
     "int_spread_pik_only_absent|0001838126|absent": 80
+  # Slice 6 S6a (2026-12-14; tests/int_rate_page_over_tag_pinned.sql, error, fails on any difference in either direction): the positions
+  # the page-over-tag reading rule decides, per fund and reason (cik|reason), measured on the build of 2026-12-14
+  # (scripts/slice6/q_s6a_decided.sql). New on 2026-12-14, owner ruling "page against tag" (docs/s6_checks_built.md Part 1): predicted
+  # 9 all-in rates of one fund at 2022-09-30 (a rate_printed_wins rule covers them) and 1 position whose two rate tags disagree.
+  # A pin, not a ceiling: change it only with the cause.
+  rate_page_over_tag_pin:
+    "0001803498|printed_wins_over_tag": 9
+    "0001287750|page_chooses_tag": 1
+  # Slice 6 S6 (2026-12-14; docs/s6_checks_built.md): the thresholds of the design checks and sanity bounds (seed check_group says
+  # which check and group uses which). Each is the plan's or production's number, not a fitted one.
+  #   check_rate_min, check_rate_max  int_rate_bound_detail: a rate field below / above these (percent). Plan S6: 0 to 40. Production
+  #                                   bounds the spread at 15 (C115, fmt_basis_spread); not used here (owner question).
+  check_rate_min: 0
+  check_rate_max: 40
+  #   check_value_ratio               int_value_ratio_detail: fair value over this times a positive cost (plan S6), and principal in
+  #                                   dollars over this times a positive fair value (production X06, pipeline/column_validation.py:421-423).
+  check_value_ratio: 10
+  #   check_unfunded_words            X06's unfunded-line exemption: a position whose issuer, instrument or label text (lower case)
+  #                                   contains one of these is excused (production _unfunded_position_sql, column_validation.py:211-225).
+  check_unfunded_words: ['revolv', 'delayed draw', 'unfunded', 'undrawn', 'commitment', 'letter of credit', 'credit facility']
+  #   check_principal_max             int_negative_value_detail: principal above this (US dollars or no currency) and principal in
+  #                                   dollars above this (production fmt_principal_amount, fmt_principal_amount_usd: 1e11,
+  #                                   scripts/shadow_weak_engine.py:81-83).
+  check_principal_max: 100000000000
+  #   check_equity_shares_min_share   int_equity_shares_detail: a fund and date whose equity positions with a share count are below this
+  #                                   share (production C04 min_rate 0.70, pipeline/oracle_checks.py:852).
+  check_equity_shares_min_share: 0.70
 
 models:
   warehouse:

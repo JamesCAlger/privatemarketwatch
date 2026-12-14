@@ -12,6 +12,12 @@
 --                                               spread unresolved its own reason is kept (published_reason; applied false).
 --                   int_spread_pik_only_absent  the spread of a PIK-only coupon row with no printed reference rate is empty, status
 --                                               absent in int_observation_field; reason pik_only_no_margin.
+--                 Slice 6 S6a (2026-12-14, owner ruling "page against tag"), on the all-in rate and its cash leg:
+--                   int_rate_page_over_tag      interest_rate = the page number read by an accepted rule from a schedule column, where
+--                                               a rate_printed_wins rule covers the row or the page chooses between two disagreeing
+--                                               tags; interest_rate_cash = that less the PIK rate (else the page). Only its decided rows
+--                                               are carried (reason printed_wins_over_tag or page_chooses_tag); rule = the text rule
+--                                               that read the page number. int_observation_field then gives the kind all_in.
 --                 A position and field has at most one of the two kinds (test int_field_classed_reading_rule_applied): a signed class
 --                 rule would take precedence, but none overlaps today.
 --   value            the signed candidate's value_after; else the reading rule's value where it decides; else the corrected value
@@ -47,6 +53,12 @@ with candidate as (
     union all
     select accession, context_id, 'spread', reading_rule_id, null::double, true, reason
     from {{ ref('int_spread_pik_only_absent') }}
+    -- slice 6 S6a: only the decided rows; a row the page rule does not apply keeps the corrected value and reason untouched
+    union all
+    select r.accession, r.context_id, x.field, r.reading_rule_id, x.value, true, r.reason
+    from {{ ref('int_rate_page_over_tag') }} r
+    cross join lateral (values ('interest_rate', r.interest_rate), ('interest_rate_cash', r.interest_rate_cash)) x(field, value)
+    where r.decision = 'page'
 )
 
 , joined as (

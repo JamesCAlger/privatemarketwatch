@@ -16397,3 +16397,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Results: selective build `PASS=94 WARN=0 ERROR=0 TOTAL=94`; CI fixture `PASS=1876 WARN=6 ERROR=0 TOTAL=1882`, ids identical across two builds; `warehouse/pytests` 752 passed.
 - Not built yet from S5: unresolved rows, corrections not applied, the industry rulings and fill traceability, size on the older finding models. Not run: a full dbt build.
 - Limits: the facts are our own readers' output, so a "nothing printed" group can hold wrongly; the reason list was written against today's rows; a finding closed is not a value proven right.
+
+## 2026-12-15 - warehouse/: slice 6 S6a (page against tag) and S6 (nine checks as draft findings)
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s6_checks_built.md`.
+- S6a (owner approved): the page takes precedence over the tag where the page number is read from a schedule column by an accepted reading rule. A third reading rule in `int_field_classed`. 30 cells of `int_observation_field` moved, all rate fields on 10 positions: nine all-in rates of one fund at 2022-09-30 (the tagged values were the printed ones in a different row order) and one position whose two rate tags disagree. The 7 pairs read only by proposed rules are not applied.
+- Ledger 383 -> 380: the three `values_differ` unresolved-value findings of that one position closed because S6a resolved its values. The 380 other ids are unchanged; none is new.
+- S6: nine checks built as `int_<check>_finding_draft` with detail models and size, NOT in `ledger_finding_sources` (the owner sees the counts first): rate outside 0 to 40 (0 rows), printed against tagged number (7), concept set changed (16 fund-dates), cash plus PIK against all-in (0), negative value with the unfunded patterns excused (210 plus 2 principal), fair value over 10 times cost (53) and production's X06 (326), foreign unit with no rule (0; 162 decided), equity share count under 70 pct (12 fund-dates), past maturity and accruing (27 rows on 8 positions). 49 draft findings. The sum of pct of net assets is measured only.
+- `int_rate_legs_check` now calls a shared macro `rate_legs_failures` (same SQL). New pin `rate_page_over_tag_pin`.
+- Results: builds `PASS=116` and `PASS=55`, 0 warn, 0 error; unit tests 19; CI fixture passed (main build 1,952 pass, 6 standing warnings); `warehouse/pytests` 756 passed.
+- Not run: a full dbt build. The `cmp_*` models do not see values set in `int_field_classed`.
+- Limits: a check flags rows to look at, not errors; no page was read by a person.

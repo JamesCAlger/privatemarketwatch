@@ -1274,3 +1274,32 @@ seeds:
         data_tests: [not_null]
       - name: in_ledger
         data_tests: [not_null]
+
+  - name: check_group
+    description: >
+      Slice 6 S6 (2026-12-14; plan S6 and the owner rulings after S0): the groups of the design checks and sanity bounds, one row per
+      check and group: check_id (the check's draft finding model is int_<check_id>_finding_draft), group_id, version (raise it when the
+      group's condition changes: a disposition would then reopen), kind (the suggested kind, for the owner at plan checkpoint 2:
+      fix_only, disposable or disposable_citation), source (where the condition and its threshold come from) and description. The
+      thresholds themselves are vars in dbt_project.yml. Test check_draft_findings_cover_detail fails on a detail group not listed here.
+    config:
+      column_types:
+        check_id: varchar
+        group_id: varchar
+        version: integer
+        kind: varchar
+        source: varchar
+        description: varchar
+    columns:
+      - name: check_id
+        data_tests: [not_null]
+      - name: group_id
+        data_tests: [unique, not_null]
+      - name: version
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable', 'disposable_citation']

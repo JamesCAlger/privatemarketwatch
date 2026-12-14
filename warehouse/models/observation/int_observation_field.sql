@@ -13,9 +13,10 @@
 --                       empties the field: the spread of a PIK-only coupon row with no printed reference rate). The reason is
 --                       int_field_classed.published_reason where it holds one (candidate_signed, printed_total, pik_only_no_margin, or
 --                       the spread total rule's reason for a spread it leaves unresolved), else int_field_corrected's.
---   interest_rate_kind  int_field_corrected.rate_kind of the interest_rate row; 'all_in' where that row's signed class rule applied
---                       (int_field_classed header: a consumer taking a signed R2a or R3 interest_rate takes its kind as all_in). Status,
---                       reason, rule id as the interest_rate row here.
+--   interest_rate_kind  int_field_corrected.rate_kind of the interest_rate row; 'all_in' where a rule of int_field_classed applied
+--                       to that row (int_field_classed header: a consumer taking a signed R2a or R3 interest_rate takes its kind as
+--                       all_in; slice 6 S6a: the page-over-tag rule sets an all-in rate). Status, reason, rule id as the interest_rate
+--                       row here.
 --   principal_amount_currency, cost_currency, principal_fx_rate  int_field_corrected.currency of the principal_amount and cost rows and
 --                       fx_rate of the principal_amount_usd row, with that row's status, reason, rule and correction. No other field
 --                       of a published row holds a currency or a rate (test int_observation_field_sources_covered).

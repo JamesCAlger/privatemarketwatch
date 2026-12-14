@@ -199,6 +199,8 @@ models:
       int_field_classed_nothing_applied_unsigned still fails on any class rule applied without a signature. Test
       int_field_classed_reading_rule_applied: the reading rows are exactly the models' rows and never meet a class candidate.
       published_reason is the reason int_observation_field publishes where this layer gives one. Read by int_observation_field (S2).
+      Slice 6 S6a (2026-12-14): also applies the page-over-tag reading rule (int_rate_page_over_tag) on interest_rate and
+      interest_rate_cash, its decided rows only (reasons printed_wins_over_tag, page_chooses_tag).
     columns:
       - name: applied
         data_tests: [not_null]
@@ -212,7 +214,7 @@ models:
           - accepted_values:
               arguments:
                 values: ['candidate_signed', 'candidate_not_signed', 'printed_total', 'pik_only_no_margin', 'printed_total_not_read',
-                         'pik_above_printed_total', 'printed_total_differs', 'not_debt']
+                         'pik_above_printed_total', 'printed_total_differs', 'not_debt', 'printed_wins_over_tag', 'page_chooses_tag']
 
 unit_tests:
 
@@ -573,6 +575,12 @@ unit_tests:
         format: sql
         rows: |
           select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_page_over_tag')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
+                 null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
           where false
     expect:
       rows:

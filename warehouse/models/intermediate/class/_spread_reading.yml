@@ -260,6 +260,12 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, 'r2' as context_id, 'pik_only_no_margin' as reason, 'fc4' as reading_rule_id
+      - input: ref('int_rate_page_over_tag')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
+                 null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
+          where false
     expect:
       rows:
         - {context_id: r1, field: spread, value: 5.5, value_before: null, rule: fr7, rule_kind: reading_rule, reason: printed_total, published_reason: printed_total, applied: true}

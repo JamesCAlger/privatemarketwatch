@@ -861,3 +861,61 @@ def test_the_reason_model_check_bites():
     toy2 = {"int_reason_fact": {"int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
             "int_correction_target": {"stg_holdings"}}
     assert _observation_problems(toy2, ("int_reason_fact",)) == []
+
+
+# Slice 6 S6a and S6 (2026-12-14): the page-over-tag reading rule, and the design checks' detail and draft finding models. A ledger rule
+# (and a check that will become one) reads the filing and the warehouse's own values only, never production's values, ids or files
+# (owner ruling after S0). Same rule as the observation tables: with the accepted correction key bridge cut out, none reaches a staging
+# view of production's files; through any route, none reaches a comparison model, a mart or the company path.
+S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs", "negative_value", "value_ratio", "foreign_unit",
+             "equity_shares", "past_maturity_accruing")
+S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding_draft" % c))
+
+
+def test_s6_check_models_read_no_production():
+    graph = _graph()
+    assert set(S6_CHECK_MODELS) <= set(graph)
+    assert _observation_problems(graph, S6_CHECK_MODELS) == []
+    # the detector sees them: each reaches the final values
+    for model in S6_CHECK_MODELS:
+        assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
+    # each draft finding reads its own detail model; nothing reads a detail or draft model but its draft finding
+    for check in S6_CHECKS:
+        assert "int_%s_detail" % check in graph["int_%s_finding_draft" % check], check
+    readers = {m for m, refs in graph.items() if refs & set(S6_CHECK_MODELS)}
+    assert readers == {"int_%s_finding_draft" % c for c in S6_CHECKS}, sorted(readers)
+
+
+def test_s6_checks_listed_once_and_held_out_of_the_ledger():
+    # macro check_draft_sources lists exactly the checks with model files; none of them is a ledger source yet (owner checkpoint 2)
+    macro = (WAREHOUSE / "macros" / "check_draft.sql").read_text(encoding="utf-8")
+    listed = re.findall(r"'check': '(\w+)'", macro)
+    assert sorted(listed) == sorted(S6_CHECKS) and len(listed) == len(set(listed))
+    drafts = {p.stem for p in (WAREHOUSE / "models").rglob("*_finding_draft.sql")}
+    assert drafts == {"int_%s_finding_draft" % c for c in S6_CHECKS}
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    assert not any(c in ledger for c in S6_CHECK_MODELS)
+
+
+def test_s6a_page_over_tag_reads_no_production():
+    graph = _graph()
+    assert _observation_problems(graph, ("int_rate_page_over_tag",)) == []
+    # it reads the accepted printed-rate read, never a proposed one
+    ancestors = _ancestors(graph, "int_rate_page_over_tag")
+    assert "int_text_rate_read" in ancestors
+    assert not ({"int_text_rate_proposed", "int_text_check_number_tag"} & set(graph["int_rate_page_over_tag"]))
+    # only int_field_classed (and the S6 checks through the observation table) build on it; no read-side model does
+    assert {m for m, refs in graph.items() if "int_rate_page_over_tag" in refs} == {"int_field_classed"}
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_rate_page_over_tag" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_the_s6_check_bites():
+    # caught: a check reading a production file view through a model in between, a draft finding reading a comparison model.
+    # FALSE POSITIVE: the accepted correction bridge alone passes.
+    toy = {"int_rate_bound_detail": {"x"}, "x": {"stg_fund_financials"}, "int_rate_bound_finding_draft": {"cmp_rate"}}
+    found = _observation_problems(toy, ("int_rate_bound_detail", "int_rate_bound_finding_draft"))
+    assert ("int_rate_bound_detail", "stg_fund_financials") in found and ("int_rate_bound_finding_draft", "cmp_rate") in found
+    toy2 = {"int_negative_value_detail": {"int_observation"}, "int_observation": {"int_field_corrected"},
+            "int_field_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_negative_value_detail",)) == []
