@@ -57,7 +57,21 @@ with expected as (
         ('int_unresolved_value_finding:ea2870d67b09e538', 'open', null),
         ('int_unresolved_value_finding:f457bcae9d64843e', 'open', null),
         ('int_unresolved_value_finding:fb905e925741e846', 'open', null),
-        ('int_unresolved_value_finding:ffb30cf5c141d509', 'open', null)
+        ('int_unresolved_value_finding:ffb30cf5c141d509', 'open', null),
+        -- Slice 6 (2026-12-15, owner checkpoint 2): the S6 checks and the S5/S10 findings over existing data entered the ledger. The
+        -- fixture trips four of them: corrections not applied (fund 1's relabel on c-19, the agent and by-context rows whose target is
+        -- not found, the deferred bdc_dimensions_raw rule; fund 2's row correction with no target), fund 1's equity share count, fund
+        -- 1's c-40 tagged non-accrual with no marker, and fund 1's unresolved rows c-19, c-22 and c-26
+        ('int_correction_not_applied_finding:4388f513423803b3', 'open', null),
+        ('int_correction_not_applied_finding:66ba642204fa6dab', 'open', null),
+        ('int_correction_not_applied_finding:b1b79d8c37669c50', 'open', null),
+        ('int_correction_not_applied_finding:f5372b2a2ae35715', 'open', null),
+        ('int_correction_not_applied_finding:fd690497980c4eee', 'open', null),
+        ('int_equity_shares_finding:fc86357ec5431cdf', 'open', null),
+        ('int_status_tag_only_finding:a6aa3dc977af8da2', 'open', null),
+        ('int_unresolved_row_finding:0def0878c8077e57', 'open', null),
+        ('int_unresolved_row_finding:dbb8ab032c3e7a7c', 'open', null),
+        ('int_unresolved_row_finding:eec20661a6789428', 'open', null)
     ) as t(finding_id, state, resolved_reason)
 )
 

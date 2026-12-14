@@ -1,11 +1,11 @@
 -- Slice 6 S6 (2026-12-14; spec 2.8): for every check of macro check_draft_sources, every row of int_<check>_detail is in exactly one
--- finding of int_<check>_finding_draft (same fund and keys), each finding counts exactly its detail positions (fund-level checks: the
+-- finding of int_<check>_finding (same fund and keys), each finding counts exactly its detail positions (fund-level checks: the
 -- sum of the detail's positions column), every detail group is a group of that check in seed check_group, and no finding id is used
 -- twice. Returns one row per problem. Ceiling 0, error.
 {%- set sources = check_draft_sources() %}
 {% for s in sources %}
 {%- set detail = ref('int_' ~ s.check ~ '_detail') %}
-{%- set finding = ref('int_' ~ s.check ~ '_finding_draft') %}
+{%- set finding = ref('int_' ~ s.check ~ '_finding') %}
 {{ 'union all' if not loop.first }}
 select '{{ s.check }}' as "check", 'detail row in no finding or in two' as problem, d.cik, cast(d.group_id as varchar) as group_id
 from {{ detail }} d

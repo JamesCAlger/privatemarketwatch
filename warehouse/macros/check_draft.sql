@@ -1,11 +1,13 @@
--- Slice 6 S6 (2026-12-14; plan S6, owner checkpoint 2): the design checks and sanity bounds, built as DRAFT finding models.
--- The owner sees their counts before they enter the ledger, so none of them is in macro ledger_finding_sources yet. Their finding
--- models are named int_<check>_finding_draft, not *_finding: the ledger's structural test (tests/ledger_finding_models_listed.sql,
--- pytest test_every_finding_model_file_is_listed) requires every *_finding model to be listed. Entering the ledger is then: rename
--- the model to int_<check>_finding and add one entry to ledger_finding_sources (seen as proposed in docs/s6_checks_built.md).
+-- Slice 6 S6 (2026-12-14; plan S6, owner checkpoint 2): the design checks and sanity bounds. Built first as DRAFT finding models
+-- (int_<check>_finding_draft) so the owner could see their counts; on the owner's ruling at checkpoint 2 (2026-12-15) they were
+-- renamed int_<check>_finding and entered the ledger (one entry each in macro ledger_finding_sources, macros/ledger.sql). The macro
+-- names keep "draft" so that no other model or test had to be renamed with them.
+-- Slice 6 S5 and S10 (2026-12-15) use the same macro for three finding models over existing data (no new check): unresolved_row
+-- (rows with no decided role), correction_not_applied (corrections deferred, failed or rejected) and status_tag_only (the slice F
+-- statuses only a tag supports).
 --
 -- One entry per check, in ONE place:
---   check       the check id (seed check_group.check_id); the detail model is int_<check>_detail, the finding int_<check>_finding_draft
+--   check       the check id (seed check_group.check_id); the detail model is int_<check>_detail, the finding int_<check>_finding
 --   keys        the detail columns a finding is grouped by, besides cik (always the first key); every key enters the finding id
 --   fund_level  true where the check is about a fund and date, not a position: the finding sums the detail's positions column
 --               (the detail writes the fund-date's size once), not distinct positions
@@ -21,6 +23,9 @@
   {'check': 'foreign_unit', 'keys': ['field', 'group_id'], 'fund_level': false},
   {'check': 'equity_shares', 'keys': ['report_date', 'group_id'], 'fund_level': true},
   {'check': 'past_maturity_accruing', 'keys': ['group_id'], 'fund_level': false},
+  {'check': 'unresolved_row', 'keys': ['group_id'], 'fund_level': false},
+  {'check': 'correction_not_applied', 'keys': ['store', 'group_id', 'reason'], 'fund_level': false},
+  {'check': 'status_tag_only', 'keys': ['group_id'], 'fund_level': false},
 ]) }}
 {% endmacro %}
 
@@ -33,7 +38,7 @@
 {%- endmacro %}
 
 
--- The draft finding of one check over its detail model: one row per cik and keys.
+-- The finding of one check over its detail model (int_<check>_finding): one row per cik and keys.
 --   finding_id          the first 16 hex characters of md5(check | cik | each key as text). No accession, row number or count enters
 --                       it; a date key enters as YYYY-MM-DD (a DATE cast to text).
 --   group_version, group_kind  seed check_group (the suggested kind)

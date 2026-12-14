@@ -16417,3 +16417,13 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Ledger 380 -> 376: four `unexplained` findings went, their rows joined four existing findings; no new id; every other id unchanged. Positions with an unresolved field 1,795 -> 1,492.
 - Results: selective build `PASS=169`, 0 warn, 0 error; unit tests 15; CI fixture passed; `warehouse/pytests` 757 passed. No full build.
 - Owner, 2026-12-15, scope reset (plan section "Scope reset", spec 1.1 item 4a): slice 6 finishes the ledger on the rules already built and starts no new check; the cost subtotal check (principal as a rider) and other rules not yet in the warehouse go to a later rule-coverage slice. Also recorded: the orchestrator of slice 7 may propose rule amendments to the owner (spec 3.2a); the pct of net assets range check is dropped.
+
+## 2026-12-15 (afternoon) - warehouse/: slice 6, the checks enter the ledger; three more finding sources; the owner-items inventory
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed (owner, 2026-12-15: nothing goes to `dev` without his go). Account `warehouse/docs/s5_s6_ledger_entry_built.md`.
+- The nine S6 checks are renamed from `_finding_draft` to `_finding` and listed in `ledger_finding_sources`. Spread bound 15 (one row flagged). X06 split by the unfunded-commitment footnote status: 276 rows with it (disposable), 50 without (fix-only); the status is unchecked and excuses no row.
+- New finding sources from existing data: unresolved rows (307 rows, 7 findings), corrections not applied (1,362 corrections, 16 findings; `seen` is the count and md5 of the correction ids), slice F tag-only status rows (240 rows, 15 findings). H5 and H6 of the slice F sheet are not built: both read production's fund financials file.
+- Ledger 376 -> 468 findings; the 376 earlier ids unchanged (per-source md5 identical).
+- S10a: `warehouse/docs/s10a_owner_items.md` and `.csv`, 139 items waiting on the owner read from the earlier slices' documents (49 open, 31 unclear, 33 answered, 26 scheduled); only the 9 unsigned rule keys are in the ledger.
+- Results: selective build `PASS=82`, 0 warn, 0 error; unit tests 16; CI fixture passed after 10 new fixture findings were added to its expectation; `warehouse/pytests` 758 passed. No full build.
+- Limits: 8 of the 12 new sources have no fixture rows, so the CI id comparison proves nothing for them yet. A check flags rows to look at, not errors.

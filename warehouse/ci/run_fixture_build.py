@@ -63,6 +63,13 @@ BUILD_EXCLUDE = ["path:tests/baseline_*.sql", "tag:baseline_ceiling"]
 # Slice 6 S5 and S10a (2026-12-14): the finding models by reason, rule key and absent-rate group whose ids step (d) compares across
 # two builds, as it does the older finding models
 S5_FINDING_MODELS = ["int_unresolved_value_finding", "int_owner_rule_pending_finding", "int_absent_rate_finding"]
+# Slice 6 (2026-12-15, owner checkpoint 2): the nine S6 check findings (renamed from *_finding_draft when they entered the ledger) and
+# the S5/S10 findings over existing data. Their ids are compared across two builds like the others; a model with no fixture rows is
+# compared too (two empty lists are equal) and reported as such, since the fixture was not built to trip every check.
+S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "int_concept_set_changed_finding",
+                     "int_rate_legs_finding", "int_negative_value_finding", "int_value_ratio_finding", "int_foreign_unit_finding",
+                     "int_equity_shares_finding", "int_past_maturity_accruing_finding", "int_unresolved_row_finding",
+                     "int_correction_not_applied_finding", "int_status_tag_only_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
 #     column types. No test of theirs runs here; cmp_amount and cmp_rate themselves are not built in CI.
@@ -302,10 +309,11 @@ def main(argv=None):
     # slice 6 S5 and S10a (2026-12-14): and the ids of the three finding models by reason, rule key and absent-rate group (the
     # fixture has 22 unresolved-value findings, 1 pending owner rule finding, fund 1 c-31 R1d, and 2 absent-rate findings)
     reason_first = {m: _finding_ids(work / "ci.duckdb", m) for m in S5_FINDING_MODELS}
+    check_first = {m: _finding_ids(work / "ci.duckdb", m) for m in S6_FINDING_MODELS}
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
           "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding",
-          *("+" + m for m in S5_FINDING_MODELS), "--exclude",
+          *("+" + m for m in S5_FINDING_MODELS), *("+" + m for m in S6_FINDING_MODELS), "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -348,6 +356,13 @@ def main(argv=None):
             print(f"== {model} ids differ across two builds: first {reason_first[model]}, second {second_ids}", flush=True)
             sys.exit(1)
         print(f"== {model} ids identical across two builds: {len(second_ids)} ids", flush=True)
+    for model in S6_FINDING_MODELS:
+        second_ids = _finding_ids(second / "ci.duckdb", model)
+        if check_first[model] != second_ids:
+            print(f"== {model} ids differ across two builds: first {check_first[model]}, second {second_ids}", flush=True)
+            sys.exit(1)
+        note = "" if second_ids else " (no fixture rows)"
+        print(f"== {model} ids identical across two builds: {len(second_ids)} ids{note}", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

@@ -7,7 +7,7 @@
 --                       date for removed); concept_fair_value their fair value on that date
 --   positions, fair_value  the fund-date's size, written once per fund and date (on its first concept row in name order, null on
 --                       the others): every published position of the fund on the report date and their fair value. The finding
---                       (int_concept_set_changed_finding_draft) sums them; a changed concept set concerns the whole schedule.
+--                       (int_concept_set_changed_finding) sums them; a changed concept set concerns the whole schedule.
 -- The filed facts are the warehouse's own parse of the filing (stg_filed_fact, a view over parquet that resolves only with the working
 -- directory warehouse, as dbt.ps1 runs). Reads no production value, id or file.
 with published as (

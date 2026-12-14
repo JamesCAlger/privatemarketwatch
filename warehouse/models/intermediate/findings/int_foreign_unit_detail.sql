@@ -7,7 +7,7 @@
 -- the filed number as dollars; with no such rule the field is unresolved (reason no_rule) and so has no value. Decided, and so NOT
 -- here: the final value (int_observation_field) has status class has_value or withdrawn (a rule, a correction or a withdrawal gave
 -- it). scripts/slice6/q_s6_foreign_unit.sql counts the decided ones.
--- Group foreign_unit_no_rule (seed check_group). The rows behind int_foreign_unit_finding_draft. Reads the filing's units and the
+-- Group foreign_unit_no_rule (seed check_group). The rows behind int_foreign_unit_finding. Reads the filing's units and the
 -- warehouse's own final values only.
 with published as (
     select accession, context_id from {{ ref('int_row_corrected') }} where is_published

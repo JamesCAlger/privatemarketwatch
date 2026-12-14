@@ -9,6 +9,10 @@
 --   size         (optional; slice 6 S8 for the S5 models, 2026-12-14) true where the model has the columns positions,
 --                latest_report_date, fair_value_latest and fair_value_all; model ledger_finding_size reads them. Size is never part
 --                of seen or of the id. An entry without it is not sized (the older models have no row list yet, plan S8).
+-- Slice 6 (2026-12-15, owner checkpoint 2): the nine S6 check findings and the S5/S10 findings over existing data (unresolved rows,
+-- corrections not applied, tag-only statuses) are listed after the S5 entries; all are sized. Their seen: group_id and group_version
+-- (the check's condition and thresholds), except concept_set_changed (the change itself: prior date, concepts added and removed),
+-- correction_not_applied (the set of corrections: count and md5 of the sorted ids) and status_tag_only (also the md5 of its rows).
 -- seen is the JSON object of seen_num and seen_text with its keys sorted; it is what a decision stores and compares.
 -- tests/ledger_finding_models_listed.sql fails when a model named *_finding is not listed here, or a listed one is gone.
 {% macro ledger_finding_sources() %}
@@ -26,6 +30,18 @@
   {'check': 'int_unresolved_value_finding', 'report_date': 'null', 'summary': "field || ' ' || reason_id || ' (' || reason_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['reason_id', 'reason_version'], 'size': true},
   {'check': 'int_owner_rule_pending_finding', 'report_date': 'null', 'summary': "rule_key || ' (owner): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['rule_key', 'rule_definition'], 'size': true},
   {'check': 'int_absent_rate_finding', 'report_date': 'null', 'summary': "field || ' ' || group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_rate_bound_finding', 'report_date': 'null', 'summary': "field || ' ' || group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_page_tag_differs_finding', 'report_date': 'null', 'summary': "field || ' ' || group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_concept_set_changed_finding', 'report_date': 'report_date', 'summary': "'concepts changed against ' || cast(prior_report_date as varchar) || ' (' || group_kind || '): added ' || coalesce(nullif(concepts_added, ''), '-') || ' | removed ' || coalesce(nullif(concepts_removed, ''), '-')", 'seen_num': [], 'seen_text': ['prior_report_date', 'concepts_added', 'concepts_removed'], 'size': true},
+  {'check': 'int_rate_legs_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_negative_value_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_value_ratio_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_foreign_unit_finding', 'report_date': 'null', 'summary': "field || ' ' || group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_equity_shares_finding', 'report_date': 'report_date', 'summary': "group_id || ' (' || group_kind || '): ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_past_maturity_accruing_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_unresolved_row_finding', 'report_date': 'null', 'summary': "group_id || ' (' || group_kind || '): ' || cast(positions as varchar) || ' rows | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version'], 'size': true},
+  {'check': 'int_correction_not_applied_finding', 'report_date': 'null', 'summary': "store || ' ' || group_id || ' ' || coalesce(reason, '') || ' (' || group_kind || '): ' || cast(corrections as varchar) || ' corrections, ' || cast(positions as varchar) || ' targets | ' || coalesce(example, '')", 'seen_num': ['corrections'], 'seen_text': ['correction_ids_md5'], 'size': true},
+  {'check': 'int_status_tag_only_finding', 'report_date': 'null', 'summary': "group_id || ' by tag only (' || group_kind || '): ' || cast(positions as varchar) || ' positions | ' || coalesce(example, '')", 'seen_num': [], 'seen_text': ['group_id', 'group_version', 'rows_md5'], 'size': true},
 ]) }}
 {% endmacro %}
 

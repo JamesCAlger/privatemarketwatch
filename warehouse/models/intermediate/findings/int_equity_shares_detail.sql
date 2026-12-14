@@ -6,7 +6,7 @@
 --   share count      shares holds a value other than 0 (production: shares_held, missing read as 0, then not 0).
 --   equity_positions, with_shares, share_with_shares   the counts and their share
 --   positions, fair_value  the equity positions WITHOUT a share count on that date and their fair value (the finding's size)
--- Group share_count_below_share (seed check_group). The rows behind int_equity_shares_finding_draft. Reads the warehouse's own final
+-- Group share_count_below_share (seed check_group). The rows behind int_equity_shares_finding. Reads the warehouse's own final
 -- values only.
 with eq as (
     select cik, report_date, shares, fair_value

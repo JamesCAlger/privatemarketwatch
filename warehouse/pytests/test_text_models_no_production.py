@@ -873,7 +873,13 @@ def test_the_reason_model_check_bites():
 # view of production's files; through any route, none reaches a comparison model, a mart or the company path.
 S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs", "negative_value", "value_ratio", "foreign_unit",
              "equity_shares", "past_maturity_accruing")
-S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding_draft" % c))
+# Slice 6 S5 and S10 (2026-12-15): three finding models over existing data, built with the same macro: rows with no decided role,
+# corrections not applied, the slice F statuses only a tag supports. unresolved_row reads the role reader and the filed context
+# features, not the final values; correction_not_applied reads int_correction_application (the corrections' own outcomes; production is
+# reached only through the accepted key bridge int_correction_target).
+S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
+S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
+S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
 
 
 def test_s6_check_models_read_no_production():
@@ -883,22 +889,41 @@ def test_s6_check_models_read_no_production():
     # the detector sees them: each reaches the final values
     for model in S6_CHECK_MODELS:
         assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
-    # each draft finding reads its own detail model; nothing reads a detail or draft model but its draft finding
-    for check in S6_CHECKS:
-        assert "int_%s_detail" % check in graph["int_%s_finding_draft" % check], check
-    readers = {m for m, refs in graph.items() if refs & set(S6_CHECK_MODELS)}
-    assert readers == {"int_%s_finding_draft" % c for c in S6_CHECKS}, sorted(readers)
+    # each finding reads its own detail model; nothing reads a detail model but its finding, and no model names a finding in a ref
+    # (the ledger models read them through macro ledger_finding_sources, ref(s.check), which this file graph does not resolve)
+    for check in S6_CHECKS + S5_S10_CHECKS:
+        assert "int_%s_detail" % check in graph["int_%s_finding" % check], check
+    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS}
+    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS}
+    assert {m for m, refs in graph.items() if refs & details} == findings
+    assert {m for m, refs in graph.items() if refs & findings} == set()
 
 
-def test_s6_checks_listed_once_and_held_out_of_the_ledger():
-    # macro check_draft_sources lists exactly the checks with model files; none of them is a ledger source yet (owner checkpoint 2)
+def test_s5_s10_finding_models_read_no_production():
+    graph = _graph()
+    assert set(S5_S10_CHECK_MODELS) <= set(graph)
+    assert _observation_problems(graph, S5_S10_CHECK_MODELS) == []
+    # the detector sees them: the correction finding reaches stg_holdings only through the accepted bridge
+    assert "int_correction_application" in graph["int_correction_not_applied_detail"]
+    assert "stg_holdings" in _ancestors(graph, "int_correction_not_applied_detail")
+    assert "int_source_row" in graph["int_unresolved_row_detail"]
+    assert "int_position_status_tag_only" in graph["int_status_tag_only_detail"]
+    # no model of the read side reads them
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(S5_S10_CHECK_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_s6_checks_listed_once_and_in_the_ledger():
+    # macro check_draft_sources lists exactly the checks with model files, each once; no draft model is left; every finding of the
+    # list is a ledger source (owner checkpoint 2, 2026-12-15) and is sized
     macro = (WAREHOUSE / "macros" / "check_draft.sql").read_text(encoding="utf-8")
     listed = re.findall(r"'check': '(\w+)'", macro)
-    assert sorted(listed) == sorted(S6_CHECKS) and len(listed) == len(set(listed))
-    drafts = {p.stem for p in (WAREHOUSE / "models").rglob("*_finding_draft.sql")}
-    assert drafts == {"int_%s_finding_draft" % c for c in S6_CHECKS}
+    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS) and len(listed) == len(set(listed))
+    assert not list((WAREHOUSE / "models").rglob("*_finding_draft.sql"))
     ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
-    assert not any(c in ledger for c in S6_CHECK_MODELS)
+    for check in S6_CHECKS + S5_S10_CHECKS:
+        line = [x for x in ledger.splitlines() if "'check': 'int_%s_finding'" % check in x]
+        assert len(line) == 1 and "'size': true" in line[0], check
 
 
 def test_s6a_page_over_tag_reads_no_production():
@@ -930,9 +955,13 @@ def test_margin_reading_absent_reads_no_production():
 def test_the_s6_check_bites():
     # caught: a check reading a production file view through a model in between, a draft finding reading a comparison model.
     # FALSE POSITIVE: the accepted correction bridge alone passes.
-    toy = {"int_rate_bound_detail": {"x"}, "x": {"stg_fund_financials"}, "int_rate_bound_finding_draft": {"cmp_rate"}}
-    found = _observation_problems(toy, ("int_rate_bound_detail", "int_rate_bound_finding_draft"))
-    assert ("int_rate_bound_detail", "stg_fund_financials") in found and ("int_rate_bound_finding_draft", "cmp_rate") in found
+    toy = {"int_rate_bound_detail": {"x"}, "x": {"stg_fund_financials"}, "int_rate_bound_finding": {"cmp_rate"}}
+    found = _observation_problems(toy, ("int_rate_bound_detail", "int_rate_bound_finding"))
+    assert ("int_rate_bound_detail", "stg_fund_financials") in found and ("int_rate_bound_finding", "cmp_rate") in found
+    # a finding reading the status check (it reads production's fund financials file, stg_fund_financials) is caught: the reason
+    # H5 and H6 of the slice F review are not findings (docs/s5_s6_ledger_entry_built.md)
+    toy3 = {"int_status_tag_only_detail": {"int_position_status_check"}, "int_position_status_check": {"stg_fund_financials"}}
+    assert ("int_status_tag_only_detail", "stg_fund_financials") in _observation_problems(toy3, ("int_status_tag_only_detail",))
     toy2 = {"int_negative_value_detail": {"int_observation"}, "int_observation": {"int_field_corrected"},
             "int_field_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"}}
     assert _observation_problems(toy2, ("int_negative_value_detail",)) == []

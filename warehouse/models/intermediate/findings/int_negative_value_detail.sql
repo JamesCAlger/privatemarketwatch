@@ -8,7 +8,7 @@
 --                                       or above var check_principal_max where its currency is US dollars or not stated
 --   principal_usd_out_of_range          production's fmt_principal_amount_usd (shadow_weak_engine.py:83): a principal in dollars
 --                                       below 0 or above var check_principal_max
--- The rows behind int_negative_value_finding_draft. Reads the warehouse's own final values only.
+-- The rows behind int_negative_value_finding. Reads the warehouse's own final values only.
 {% set pmax = var('check_principal_max') %}
 with o as (
     select accession, context_id, cik, report_date, fair_value, cost, principal_amount, principal_amount_usd, principal_amount_currency

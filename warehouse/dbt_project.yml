@@ -1778,10 +1778,12 @@ vars:
     "0001838126": 88
   # Slice 6 S6 (2026-12-14; docs/s6_checks_built.md): the thresholds of the design checks and sanity bounds (seed check_group says
   # which check and group uses which). Each is the plan's or production's number, not a fitted one.
-  #   check_rate_min, check_rate_max  int_rate_bound_detail: a rate field below / above these (percent). Plan S6: 0 to 40. Production
-  #                                   bounds the spread at 15 (C115, fmt_basis_spread); not used here (owner question).
+  #   check_rate_min, check_rate_max  int_rate_bound_detail: a rate field below / above these (percent). Plan S6: 0 to 40.
+  #   check_spread_max                int_rate_bound_detail: the spread's upper bound instead of check_rate_max. Owner checkpoint 2
+  #                                   (2026-12-15): production's bound, 15 (C115, fmt_basis_spread). All-in, cash and PIK stay 0 to 40.
   check_rate_min: 0
   check_rate_max: 40
+  check_spread_max: 15
   #   check_value_ratio               int_value_ratio_detail: fair value over this times a positive cost (plan S6), and principal in
   #                                   dollars over this times a positive fair value (production X06, pipeline/column_validation.py:421-423).
   check_value_ratio: 10

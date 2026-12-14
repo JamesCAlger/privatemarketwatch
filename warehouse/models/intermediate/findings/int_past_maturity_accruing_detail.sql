@@ -1,7 +1,7 @@
 -- Slice 6 S6 (2026-12-14; owner ruling after S1 to S3: past-dated maturities are kept as printed, and a finding is raised on the ones
 -- that are accruing): one row per published position whose final maturity date is before its report date and whose non-accrual status
 -- is accruing (int_observation). A month-precision maturity is stored at the month's end, so a loan maturing in the report month is
--- not here. Group maturity_before_report_date (seed check_group). The rows behind int_past_maturity_accruing_finding_draft. Reads the
+-- not here. Group maturity_before_report_date (seed check_group). The rows behind int_past_maturity_accruing_finding. Reads the
 -- warehouse's own final values only.
 select
     accession
