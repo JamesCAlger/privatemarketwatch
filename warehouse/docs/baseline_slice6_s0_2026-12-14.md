@@ -82,6 +82,26 @@ Reading: codes a, b and c (1,600 positions, 66 pct) are fix-only and probably on
 is already in the warehouse. Codes d, e and f (828 positions) are the candidates for a real reason list, and need the
 page facts (is there a rate column, is this row's cell blank) that S4 would build.
 
+### 1.4a Correction, same day: most of these already have a rule waiting for the owner's signature
+
+Section 1.4 and item 1 of section 6 say codes a, b and c need "three field rules". That was wrong for the PIK-only
+rows. Text slice C (2026-11-29) already built the readings as candidates (`int_class_value_candidate`), applied only
+when the owner signs the rule key in seed `class_value_rule_signed`, which is empty. The sheet is
+`docs/c9_owner_sign_off.md`. Measured with `q_s1_candidates.sql`:
+
+| Rule | What it would set | Positions | State on the sheet |
+|---|---|---|---|
+| R2a | all-in rate = the PIK rate on a debt row with no printed reference rate | 487 (+13 unsure basis) | do not sign until 15 Blue Owl rows at 0.48 are examined |
+| R2b | spread = the PIK rate on a debt row with a printed reference rate | 303 | can be signed |
+| R3a | all-in rate = the PIK dividend on preferred equity | 834 | the owner's question: is a PIK dividend an all-in rate |
+| R3b | the same on common equity and fund rows | 214 | do not sign; wait for R3a |
+
+That is 1,548 of the 1,895 PIK-only positions (rate) and 303 spreads. They are unresolved because a decision is
+pending, not because the reader lacks the text. In the ledger they are findings whose next step is the owner's.
+
+Not covered by any candidate: the 533 `spread_with_pik` positions (the printed total margin; code c holds 190 of
+them) and about 347 PIK-only positions no rule reaches. A new rule is needed only for these.
+
 ### 1.5 Rates that are absent, not unresolved (`q_s0_1d_absent_rate.sql`)
 
 27,027 published positions have no all-in rate and are not flagged by anything (`absent`: `no_fact` 26,975,
