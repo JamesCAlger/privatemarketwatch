@@ -988,3 +988,32 @@ def test_older_finding_size_model_reads_no_production():
     assert {m for m, refs in graph.items() if "int_finding_size_older" in refs} == set()
     ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
     assert ledger.count("'size_model': 'int_finding_size_older'") == 10
+
+
+# Slice 6 S9 and S10c (2026-12-15): the side-observation finding source and its staging, and the queue models of the status file.
+# Same rule as every ledger model: no production file view (the accepted correction key bridge cut out), and through any route no
+# comparison model, mart or company path. The side-observation finding reads the store's staging only, and nothing but the ledger
+# (through macro ledger_finding_sources) reads it.
+S9_S10C_MODELS = ("stg_ledger_side_observation_hash", "stg_ledger_side_observation", "int_side_observation_finding",
+                  "ledger_finding_attribute", "ledger_queue")
+
+
+def test_s9_s10c_models_read_no_production():
+    graph = _graph()
+    assert set(S9_S10C_MODELS) <= set(graph)
+    assert _observation_problems(graph, S9_S10C_MODELS) == []
+    assert graph["int_side_observation_finding"] == {"stg_ledger_side_observation"}
+    assert graph["stg_ledger_side_observation"] == {"stg_ledger_side_observation_hash"}
+    assert graph["ledger_queue"] == {"ledger_state", "ledger_finding_attribute", "ledger_finding_size"}
+    assert {m for m, refs in graph.items() if "int_side_observation_finding" in refs} == set()
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    line = [x for x in ledger.splitlines() if "'check': 'int_side_observation_finding'" in x]
+    assert len(line) == 1 and "'size': true" in line[0] and "'size_null_reason': 'not confirmed'" in line[0]
+
+
+def test_the_s9_s10c_check_bites():
+    # caught: the side-observation finding reading the warehouse's mart or a production file view through a model in between
+    toy = {"int_side_observation_finding": {"stg_ledger_side_observation", "x"}, "x": {"stg_holdings"},
+           "ledger_queue": {"fact_observation"}}
+    found = _observation_problems(toy, ("int_side_observation_finding", "ledger_queue"))
+    assert ("int_side_observation_finding", "stg_holdings") in found and ("ledger_queue", "fact_observation") in found

@@ -16447,3 +16447,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Ledger 469 -> 479; the 469 earlier ids and their `seen` unchanged.
 - Results: selective builds 103 and 40 pass; unit tests 30; CI fixture passed; `warehouse/pytests` 763 passed. No full build.
 - Limits: a pin holds an open item still, it does not settle it; the CI fixture now skips the pinned real-data tests.
+
+## 2026-12-15 (late) - warehouse/: slice 6 S9 status file, S10b signature hash guard, S10c side-observations store
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s9_s10_built.md`.
+- S10b: seed `class_value_rule_signed` is bound to `ledger/signature_hash.txt`; `ledger/record_signature.py` records a signature only with the owner's instruction quoted and has `--check`; a pytest fails on a mismatch. The seed keeps its two rows. dbt test `class_value_rule_signed_or_pending` fails when a rule key with candidates is neither signed nor behind an open pending-rule finding.
+- S10c: append-only store `ledger/side_observations.jsonl` with its hash list, written by `ledger/record_observation.py` (raise, confirm by a query and not by the raiser, reject with a reason). Finding source `int_side_observation_finding` (kind `to_confirm`, no size until confirmed). Ten observations of 2026-12-14 and 15 entered; one confirmed by query, nine to confirm.
+- S9: `scripts/ledger_status.py` writes `docs/ledger_status.md` from the last build (deterministic; `--check`; the pytest skips where there is no real-data database, so CI does not check the file). New ledger models `ledger_finding_attribute` and `ledger_queue` (display only: field, group, kind, next).
+- Ledger 479 -> 488 findings, all open; earlier ids and `seen` unchanged. By next: owner 29, agent 459. Unexplained 0. Positions with an unresolved field 1,492 of 63,784. No decision is recorded.
+- Also: `ledger/decisions/*.jsonl` and `ledger/decision_hashes.txt` marked `-text` in `.gitattributes` (they were not; no bytes changed).
+- Results: selective build `PASS=63`; unit tests 32; CI fixture passed; `warehouse/pytests` 786 passed. No full build yet.
+- Open for the owner: the guard fails if a pending rule is closed by a "not signed" disposition while it still has candidates; the ten older finding sources have no kind.

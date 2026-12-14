@@ -49,6 +49,8 @@ models:
     config:
       meta:
         kind: pipeline
+        outside_readers:
+          - scripts/ledger_status.py
     description: >
       One row per published position (slice 6 S2), one column per field of macro observation_fields, values only and typed: a pure pivot
       of int_observation_field (test int_observation_matches_field). fields_unresolved is the sorted list of the fields whose

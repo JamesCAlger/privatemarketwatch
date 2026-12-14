@@ -113,7 +113,103 @@ models:
               arguments:
                 values: ['open', 'proposed', 'disposed', 'reopened', 'check_repair_requested', 'fix_recorded', 'resolved', 'not_produced']
 
+  - name: stg_ledger_side_observation_hash
+    description: >
+      Slice 6 S10c. The recorded list of side-observation line hashes (ledger/side_observation_hashes.txt, var
+      ledger_side_observation_hashes_file), one row per recorded line, seq = its place in the list (the order of record). Written only
+      by ledger/record_observation.py. An absent or empty file gives no row.
+    columns:
+      - name: line_id
+        data_tests: [not_null]
+      - name: seq
+        data_tests: [unique, not_null]
+
+  - name: stg_ledger_side_observation
+    description: >
+      Slice 6 S10c. The side-observations store (ledger/side_observations.jsonl, var ledger_side_observations_file), one row per line:
+      a raised observation (state to_confirm) or a later confirmation or rejection naming its observation id. Written only by
+      ledger/record_observation.py; never edited. An absent store gives no row (the CI fixture). The hash and contract checks are
+      tests/ledger_side_observation_store_intact.sql (error, ceiling 0).
+    columns:
+      - name: line_id
+        data_tests: [not_null]
+      - name: observation_id
+        data_tests: [not_null]
+
+  - name: ledger_finding_attribute
+    description: >
+      Slice 6 S9. What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional
+      display keys of macro ledger_finding_sources. One row per ledger finding (tests/ledger_queue_one_per_finding.sql). Display only:
+      never part of seen, the id or the size.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: ledger_queue
+    config:
+      meta:
+        outside_readers:
+          - scripts/ledger_status.py
+    description: >
+      Slice 6 S9 (spec 2.7). The queue: one row per row of ledger_state with field, reason or group, kind, size, state and next_step
+      (owner, agent, none). Read by scripts/ledger_status.py, which writes docs/ledger_status.md. Fair value orders the queue; it is
+      not a measure of error.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: next_step
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['owner', 'agent', 'none']
+
 unit_tests:
+  - name: ledger_queue_next_step
+    description: >
+      Slice 6 S9. next_step from kind, proposals and closed. q1 kind owner, open: owner. q2 to_confirm: owner. q3 fix_only with a
+      proposal: agent (a fix is needed whatever was proposed). q4 disposable, no proposal: agent. q5 disposable_citation with a
+      proposal: owner (a proposal waits). q6 an older source with no kind, no proposal: agent; q7 the same with a proposal: owner. q8
+      kind owner but disposed (closed): none (FALSE POSITIVE, owner does not win over closed). q9 an id no longer produced that a
+      decision names, with no proposal (no attribute, no size): agent, its size empty.
+    model: ledger_queue
+    given:
+      - input: ref('ledger_state')
+        rows:
+          - {finding_id: 'c:q1', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
+          - {finding_id: 'c:q2', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
+          - {finding_id: 'c:q3', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 1}
+          - {finding_id: 'c:q4', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
+          - {finding_id: 'c:q5', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 2}
+          - {finding_id: 'c:q6', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
+          - {finding_id: 'c:q7', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 1}
+          - {finding_id: 'c:q8', check: 'c', cik: '1', state: 'disposed', closed: true, produced: true, proposals: 0}
+          - {finding_id: 'c:q9', check: 'c', cik: '1', state: 'not_produced', closed: false, produced: false, proposals: 0}
+      - input: ref('ledger_finding_attribute')
+        rows:
+          - {finding_id: 'c:q1', kind: 'owner'}
+          - {finding_id: 'c:q2', kind: 'to_confirm'}
+          - {finding_id: 'c:q3', kind: 'fix_only'}
+          - {finding_id: 'c:q4', kind: 'disposable'}
+          - {finding_id: 'c:q5', kind: 'disposable_citation'}
+          - {finding_id: 'c:q6', kind: null}
+          - {finding_id: 'c:q7', kind: null}
+          - {finding_id: 'c:q8', kind: 'owner'}
+      - input: ref('ledger_finding_size')
+        rows:
+          - {finding_id: 'c:q1', fair_value_latest: 5.0}
+    expect:
+      rows:
+        - {finding_id: 'c:q1', next_step: 'owner', fair_value_latest: 5.0}
+        - {finding_id: 'c:q2', next_step: 'owner', fair_value_latest: null}
+        - {finding_id: 'c:q3', next_step: 'agent', fair_value_latest: null}
+        - {finding_id: 'c:q4', next_step: 'agent', fair_value_latest: null}
+        - {finding_id: 'c:q5', next_step: 'owner', fair_value_latest: null}
+        - {finding_id: 'c:q6', next_step: 'agent', fair_value_latest: null}
+        - {finding_id: 'c:q7', next_step: 'owner', fair_value_latest: null}
+        - {finding_id: 'c:q8', next_step: 'none', fair_value_latest: null}
+        - {finding_id: 'c:q9', next_step: 'agent', fair_value_latest: null}
+
   - name: ledger_state_cases
     description: >
       Totals slice T8. Check c, fund 1. f1 no decision: open. f2 an agent proposal with a proposed class as_filed and seen

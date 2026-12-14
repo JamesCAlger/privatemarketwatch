@@ -11,7 +11,8 @@
 -- fair_value_latest  fair value of its rows on that date, or the size of the gap or of the totals it targeted (size_basis): the sort
 --                    key of the queue
 -- fair_value_all     the same summed over every report date
--- size_basis         rows, gap, printed_total or largest_unchecked_total
+-- size_basis         rows, gap, printed_total or largest_unchecked_total; none for an entry that declares it (the side observations,
+--                    slice 6 S10c: an unconfirmed observation has no reliable row count, size_null_reason 'not confirmed')
 -- size_null_reason   why there is no size, where there is none
 -- Size orders the queue; it is not a measure of error, and it is never part of seen or of the id.
 -- tests/ledger_finding_size_one_per_finding.sql: every ledger finding has exactly one row here.
@@ -28,8 +29,8 @@ select
     , latest_report_date
     , fair_value_latest
     , fair_value_all
-    , 'rows' as size_basis
-    , cast(null as varchar) as size_null_reason
+    , '{{ s.get('size_basis', 'rows') }}' as size_basis
+    , {{ "'" ~ s.size_null_reason ~ "'" if s.get('size_null_reason') else 'cast(null as varchar)' }} as size_null_reason
 from {{ ref(s.check) }}
 {%- set ns.first = false %}
 {%- elif s.get('size_model') %}

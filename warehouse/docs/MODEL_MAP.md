@@ -28,7 +28,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `models/intermediate/class/` | 17 |
 | `models/intermediate/compare/` | 9 |
 | `models/intermediate/corrections/` | 10 |
-| `models/intermediate/findings/` | 52 |
+| `models/intermediate/findings/` | 53 |
 | `models/intermediate/footnotes/` | 12 |
 | `models/intermediate/industry/` | 15 |
 | `models/intermediate/names/` | 7 |
@@ -36,7 +36,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `models/intermediate/rates_text/` | 7 |
 | `models/intermediate/read/` | 22 |
 | `models/intermediate/totals/` | 8 |
-| `models/ledger/` | 6 |
+| `models/ledger/` | 10 |
 | `models/marts/` | 8 |
 | `models/marts_warehouse/` | 1 |
 | `models/observation/` | 2 |
@@ -110,7 +110,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `int_text_name_word` | check | One row per (accession, context_id, part) for the issuer and the instrument text of a published position: the words of the seed name_word that the published value holds (debt, equity, affiliation), whether it has a ... | int_text_name_read, name_word, page_name_mark_pattern | int_text_name_constraint | - |
 | `int_text_rate_constraint` | check | Constraints A4 (legs), A5 (base level) and c6 (spread legs) on the read model; | base_rate_series, int_field_normalised, int_text_base_rate_window, int_text_rate_read, reference_rate | int_finding_size_older, int_text_rate_finding | - |
 | `int_text_reference_rate_read` | check | One row per position with a printed row: the wrapper copies' existing reference-rate rules applied (19-T7), with the cell text, code, reference rate, rule ids and a status. | int_page_column, int_page_position, int_text_cell, stg_reading_rule | int_reference_rate_unread_detail, int_text_check_legend_read, int_text_measure_implied_base, int_text_measure_sofr_level, int_text_worklist | - |
-| `int_unresolved_reason` | check | Slice 6 S4 (spec 2.3, design note B.3 as amended by the owner's rulings). | int_observation_field, int_reason_fact, unresolved_reason | int_unresolved_value_detail | - |
+| `int_unresolved_reason` | check | Slice 6 S4 (spec 2.3, design note B.3 as amended by the owner's rulings). | int_observation_field, int_reason_fact, unresolved_reason | int_unresolved_value_detail | `scripts/ledger_status.py` |
 
 ## models/intermediate/class
 
@@ -204,6 +204,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `int_reference_rate_unread_detail` | finding_detail | The former warning test baseline_int_text_reference_rate_code_not_mapped as the owner rewrote it: one row per published position (int_observation) whose printed reference-rate code no fund rule maps ... | int_observation, int_text_rate_read, int_text_reference_rate_read | int_reference_rate_unread_finding | - |
 | `int_reference_rate_unread_finding` | finding | In the ledger: one per fund over int_reference_rate_unread_detail. | int_reference_rate_unread_detail | - | `ci/run_fixture_build.py` |
 | `int_row_coverage_finding` | finding | One finding (rows_not_in_block) per fund and report date where a published position is in no determined block: rows, fair value, rows without a counted value, rows not printed on a row, and up to five example rows. | int_row_coverage | int_finding_size_older | `ci/run_fixture_build.py` |
+| `int_side_observation_finding` | finding | One finding per side observation whose latest state is to_confirm (kind to_confirm): something seen while working on something else, not yet confirmed by a query written by another agent than the raiser, nor rejected. | stg_ledger_side_observation | - | `ci/run_fixture_build.py`, `scripts/ledger_status.py` |
 | `int_status_tag_only_detail` | finding_detail | One row per published position and footnote status that only the filer's tag supports (int_position_status_tag_only; | int_observation, int_position_status_tag_only | int_status_tag_only_finding | - |
 | `int_status_tag_only_finding` | finding | In the ledger: one per fund and status over int_status_tag_only_detail. | int_status_tag_only_detail | - | `ci/run_fixture_build.py` |
 | `int_text_class_constraint_finding` | finding | One finding per (fund, constraint, category rule) over the failed rows of int_text_class_constraint, with a stable id: the first 16 hex characters of md5(cik \| constraint \| category_rule_key). | int_class_text_rule, int_text_class_constraint | int_finding_size_older | `ci/run_fixture_build.py` |
@@ -344,11 +345,15 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | Model | Kind | What it is | Reads | Read by | Outside readers |
 |---|---|---|---|---|---|
 | `ledger_finding` | ledger | Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check \|\| ':' \|\| the model's own id. | - | ledger_orphan_decision, ledger_state | `ci/fixture/ledger/make_fixture_store.py`, `ledger/record_decision.py`, `scripts/totals/record_block_proposals.py` |
-| `ledger_finding_size` | ledger | Slice 6 S8 (2026-12-14 for the S5 finding models; | - | - | - |
+| `ledger_finding_attribute` | ledger | What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional display keys of macro ledger_finding_sources. | - | ledger_queue | - |
+| `ledger_finding_size` | ledger | Slice 6 S8 (2026-12-14 for the S5 finding models; | - | ledger_queue | - |
 | `ledger_orphan_decision` | ledger | Every recorded decision whose finding this build does not produce, listed with reason_gone (check_repaired, fixed, id_changed, not_produced) and, for id_changed, the produced findings of the same check and fund with the ... | ledger_decision_kind, ledger_finding, stg_ledger_decision | ledger_state | - |
-| `ledger_state` | ledger | The state of every finding: produced findings and finding ids named by a decision that are no longer produced. | ledger_decision_kind, ledger_finding, ledger_orphan_decision, stg_ledger_decision | - | - |
+| `ledger_queue` | ledger | Slice 6 S9 (spec 2.7). | ledger_finding_attribute, ledger_finding_size, ledger_state | - | `scripts/ledger_status.py` |
+| `ledger_state` | ledger | The state of every finding: produced findings and finding ids named by a decision that are no longer produced. | ledger_decision_kind, ledger_finding, ledger_orphan_decision, stg_ledger_decision | ledger_queue | - |
 | `stg_ledger_decision` | ledger | The decisions store (ledger/decisions/*.jsonl, var ledger_decisions_dir), one row per line. | stg_ledger_decision_hash | ledger_orphan_decision, ledger_state | - |
 | `stg_ledger_decision_hash` | ledger | The recorded list of decision hashes (ledger/decision_hashes.txt, var ledger_hashes_file), one row per recorded decision, seq = its place in the list (the order decisions were recorded). | - | stg_ledger_decision | - |
+| `stg_ledger_side_observation` | ledger | The side-observations store (ledger/side_observations.jsonl, var ledger_side_observations_file), one row per line: a raised observation (state to_confirm) or a later confirmation or rejection naming its observation id. | stg_ledger_side_observation_hash | int_side_observation_finding | - |
+| `stg_ledger_side_observation_hash` | ledger | The recorded list of side-observation line hashes (ledger/side_observation_hashes.txt, var ledger_side_observation_hashes_file), one row per recorded line, seq = its place in the list (the order of record). | - | stg_ledger_side_observation | - |
 
 ## models/marts
 
@@ -373,7 +378,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 
 | Model | Kind | What it is | Reads | Read by | Outside readers |
 |---|---|---|---|---|---|
-| `int_observation` | pipeline | One row per published position (slice 6 S2), one column per field of macro observation_fields, values only and typed: a pure pivot of int_observation_field (test int_observation_matches_field). | int_observation_field | int_concept_set_changed_detail, int_correction_not_applied_detail, int_equity_shares_detail, int_finding_size_older, int_foreign_unit_detail, int_industry_fill_other_filing_detail, int_label_unparsed_detail, int_negative_value_detail, int_owner_rule_pending_detail, int_page_tag_differs_detail, int_past_maturity_accruing_detail, int_rate_bound_detail, int_rate_legs_detail, int_reason_fact, int_reference_rate_unread_detail, int_status_tag_only_detail, int_value_ratio_detail, wh_fact_observation | - |
+| `int_observation` | pipeline | One row per published position (slice 6 S2), one column per field of macro observation_fields, values only and typed: a pure pivot of int_observation_field (test int_observation_matches_field). | int_observation_field | int_concept_set_changed_detail, int_correction_not_applied_detail, int_equity_shares_detail, int_finding_size_older, int_foreign_unit_detail, int_industry_fill_other_filing_detail, int_label_unparsed_detail, int_negative_value_detail, int_owner_rule_pending_detail, int_page_tag_differs_detail, int_past_maturity_accruing_detail, int_rate_bound_detail, int_rate_legs_detail, int_reason_fact, int_reference_rate_unread_detail, int_status_tag_only_detail, int_value_ratio_detail, wh_fact_observation | `scripts/ledger_status.py` |
 | `int_observation_field` | pipeline | Every published value in one shape (slice 6 S2): one row per published position (int_row_corrected is_published) and field of macro observation_fields, a complete grid. | int_class_corrected, int_field_classed, int_field_corrected, int_industry_corrected, int_industry_gics, int_maturity_precision, int_name_corrected, int_position_nonaccrual, int_position_status, int_row_corrected, observation_status | int_absent_rate_group, int_foreign_unit_detail, int_observation, int_page_tag_differs_detail, int_rate_bound_detail, int_rate_legs_detail, int_reason_fact, int_unresolved_reason | - |
 
 ## models/staging

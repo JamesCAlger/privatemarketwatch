@@ -1,0 +1,7 @@
+# Slice 6 S10b: the recorded sha256 of the bytes of seeds/class_value_rule_signed.csv, the owner's signatures of class rules.
+# Written only by ledger/record_signature.py, which appends a signature on the owner's word and rewrites the hash line below.
+# pytests/test_signature_and_observation_stores.py fails when the seed's bytes do not match. Both files are -text in
+# warehouse/.gitattributes, so a line-ending conversion cannot change their bytes.
+# The first hash was recorded on 2026-12-15 for the two rows signed by the owner in session on 2026-12-14 (R2b and R2a;
+# docs/HANDOFF.md, section "2026-12-14: slice 6 opened"). The seed's bytes were not changed when it was recorded (LF already).
+ea0a582c5c080e87bc68dc699ff5d032f756634a9b4e397019fa70324b960650  seeds/class_value_rule_signed.csv

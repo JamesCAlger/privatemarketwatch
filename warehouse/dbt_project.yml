@@ -50,6 +50,11 @@ vars:
   # warehouse/. The CI fixture passes its own small store (ci/fixture/ledger/).
   ledger_decisions_dir: "ledger/decisions"
   ledger_hashes_file: "ledger/decision_hashes.txt"
+  # Slice 6 S10c: the side-observations store (append-only JSON Lines) and its recorded list of line hashes, both written only
+  # by ledger/record_observation.py. Relative to warehouse/. Either may be absent (no observation): stg_ledger_side_observation
+  # then has no row. The CI fixture passes paths that do not exist (no fixture observation).
+  ledger_side_observations_file: "ledger/side_observations.jsonl"
+  ledger_side_observation_hashes_file: "ledger/side_observation_hashes.txt"
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).

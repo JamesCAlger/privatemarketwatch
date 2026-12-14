@@ -73,7 +73,9 @@ S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "
                      # slice 6 S5 (2026-12-15, owner ruling 2026-12-14): industry fills from another filing under a non-industry heading
                      "int_industry_fill_other_filing_finding",
                      # slice 6 S7 (2026-12-15): two former warning tests made finding sources
-                     "int_label_unparsed_finding", "int_reference_rate_unread_finding"]
+                     "int_label_unparsed_finding", "int_reference_rate_unread_finding",
+                     # slice 6 S10c (2026-12-15): the side observations to confirm; the fixture has no store, so no row
+                     "int_side_observation_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
 #     column types. No test of theirs runs here; cmp_amount and cmp_rate themselves are not built in CI.
@@ -204,6 +206,10 @@ def main(argv=None):
         # written by fixture/ledger/make_fixture_store.py), in place of the project's store
         "ledger_decisions_dir": (FIXTURE / "ledger" / "decisions").as_posix(),
         "ledger_hashes_file": (FIXTURE / "ledger" / "decision_hashes.txt").as_posix(),
+        # slice 6 S10c: the side-observations store and its hash list. Neither exists in the fixture (paths that do not exist, on
+        # purpose): the staging models then have no row, so the project's real observations never enter the fixture's ledger
+        "ledger_side_observations_file": (FIXTURE / "ledger" / "side_observations.jsonl").as_posix(),
+        "ledger_side_observation_hashes_file": (FIXTURE / "ledger" / "side_observation_hashes.txt").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)

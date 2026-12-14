@@ -32,6 +32,8 @@ models:
     config:
       meta:
         kind: check
+        outside_readers:
+          - scripts/ledger_status.py
     description: >
       Slice 6 S4 (spec 2.3, design note B.3 as amended by the owner's rulings). Every unresolved value of int_observation_field
       (status_class unresolved) with exactly one reason: the lowest-ranked reason of seed unresolved_reason whose condition holds and
