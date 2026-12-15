@@ -16502,3 +16502,9 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   (`warehouse/docs/slice6_account_2026-12-15.md` section 9) holds the rulings and the R4 page read.
 - Run: `dbt build --select class_value_rule_signed+` PASS=245 ERROR=0; pytests 786; signature, status and model-map checks pass.
   No full build since the close.
+
+## 2026-12-15: warehouse slice 6, second full build before the merge (PR 38)
+
+- Full build on branch warehouse-slice-6 after the kinds, the CI fixture rows and the R1a signature:
+  `PASS=2717 WARN=2 ERROR=0 TOTAL=2719`; the two warnings are the two block layout tests left on purpose. Pytests 786.
+- Ledger 487 findings. No production file, pipeline code or output changed; production's suite and the semantic diff not run.

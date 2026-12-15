@@ -155,3 +155,10 @@ Known and left:
 - R3b: not signed now; decided with R3a in slice 8. The finding stays open.
 - The umbrella question on unit counts stored as dollars: no separate ruling; answered through R1a to R1d.
 - The seven unsure-basis keys with no rows: left unsigned, no finding.
+
+## 10. Second full build, before the merge
+
+One full build after the three changes made past the close (kinds, CI fixture rows, the R1a signature), 2026-12-15:
+`PASS=2717 WARN=2 ERROR=0 SKIP=0 TOTAL=2719`. The two warnings are the same two block layout tests as at the close. Pytests 786;
+CI fixture build passed on the fixture commit. Ledger 487 findings. The owner stopped further rulings on the backlog in this
+session: the remaining items go to the review of global and per-filer rules (spec 1.1) and to slice 7.
