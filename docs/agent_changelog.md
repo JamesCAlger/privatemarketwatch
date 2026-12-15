@@ -16492,3 +16492,13 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Changed: fixture files under `warehouse/ci/`, the three `ci_fixture_expected_*` tests for the moved values. No model, macro,
   seed or threshold changed. Fixture ledger ids: 54 before, 64 after, the 54 unchanged.
 - Run: fixture build exit 0, `PASS=2045 WARN=1 ERROR=0` (the same warning, class_text_conditional_unfired), unit 210; pytests 786.
+
+## 2026-12-15: warehouse, owner signed class rule R1a (branch warehouse-slice-6)
+
+- R1a recorded in `warehouse/seeds/class_value_rule_signed.csv` through `ledger/record_signature.py` (hash rewritten): the
+  principal of an equity or fund position is emptied where it equals the share count on the row. 34 positions in two funds;
+  principal, dollar principal, currency and FX rate read absent with the rule named; cost unchanged.
+- Ledger 489 -> 487 (the two R1a pending findings closed). R4, R3b and the unsure-basis keys were not signed; the account
+  (`warehouse/docs/slice6_account_2026-12-15.md` section 9) holds the rulings and the R4 page read.
+- Run: `dbt build --select class_value_rule_signed+` PASS=245 ERROR=0; pytests 786; signature, status and model-map checks pass.
+  No full build since the close.

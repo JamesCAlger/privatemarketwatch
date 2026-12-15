@@ -142,3 +142,16 @@ Known and left:
 - For the slice 7 spec: a "fix location" attribute beside the kind (per-fund rule or shared code).
 - Ledger: 489 findings (the observation). Still open: the go to push, the CI fixture rows for the eight sources with none,
   the 65 earlier items.
+
+## 9. Five signature questions, same day (owner rulings)
+
+- R1a: SIGNED (recorded by `ledger/record_signature.py`, the owner's words quoted). 34 principals emptied in two funds; cost
+  unchanged. The two R1a pending findings closed: ledger 489 -> 487.
+- R4: not signed; the owner asked for a page read. Read by the orchestrator from the parsed page cells, 12 rows of the latest
+  filing (`scripts/slice6/q_r4_page_rows.sql`, `q_r4_numbers.sql`); no person read the filing. Two kinds of row sit under the
+  heading: "Subordinated Notes" print a par (6,000 against cost 4,083, with a maturity and an estimated yield), and "Units" print
+  an amount equal to cost (779 and 779). Over the 259: cost is under 95 pct of the principal on 208. R4 as written would empty real
+  pars. Proposed, not built: narrow the rule to the "Units" rows.
+- R3b: not signed now; decided with R3a in slice 8. The finding stays open.
+- The umbrella question on unit counts stored as dollars: no separate ruling; answered through R1a to R1d.
+- The seven unsure-basis keys with no rows: left unsigned, no finding.

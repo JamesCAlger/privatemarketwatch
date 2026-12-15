@@ -4,4 +4,4 @@
 # warehouse/.gitattributes, so a line-ending conversion cannot change their bytes.
 # The first hash was recorded on 2026-12-15 for the two rows signed by the owner in session on 2026-12-14 (R2b and R2a;
 # docs/HANDOFF.md, section "2026-12-14: slice 6 opened"). The seed's bytes were not changed when it was recorded (LF already).
-ea0a582c5c080e87bc68dc699ff5d032f756634a9b4e397019fa70324b960650  seeds/class_value_rule_signed.csv
+c27a3930e51a4ec408d98cd0c6a8d66e271cff95e2c7c2fc6743c01ba02e141b  seeds/class_value_rule_signed.csv
