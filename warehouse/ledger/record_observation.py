@@ -24,8 +24,8 @@ observation_id is the first 16 hex characters of sha256 over at, by and what of 
 text raised by the same person on the same day is the same observation (and is refused as a repeat).
 
 Confirmation in slice 6 is by a query only. The confirming query restates the observation as a condition on the data and
-returns one row per row that fits. confirm runs it read-only on the last build, records its path and the number of rows it
-returned, and refuses: no query, a query that returns no row (reject instead), a confirmer who is the raiser (the query may
+returns one row per match, keyed by accession and context_id or a unique text match_id. The script runs it read-only on the last
+build, records its path and row count, and refuses: no query, a query that returns no row (reject instead), a confirmer who is the raiser (the query may
 be written by an agent, but not by the one that raised the observation), and an observation that is not to_confirm.
 Rejection requires a reason. by is self-declared, as in the decision store: nothing authenticates it.
 
@@ -255,7 +255,24 @@ def run_query(query: Path, db: Path) -> int:
     timer = threading.Timer(QUERY_TIMEOUT, con.interrupt)
     timer.start()
     try:
-        return len(con.execute(sql).fetchall())
+        detail = con.sql(sql)
+        if detail is None:
+            raise ValueError("nothing recorded: the query must return matching rows")
+        columns = set(detail.columns)
+        if {"accession", "context_id"} <= columns:
+            keys = ("accession", "context_id")
+        elif "match_id" in columns and detail.types[detail.columns.index("match_id")] == duckdb.sqltypes.VARCHAR:
+            keys = ("match_id",)
+        else:
+            raise ValueError("nothing recorded: return accession and context_id or a text match_id per matching row")
+        missing = " or ".join(f"nullif(trim({key}::varchar), '') is null" for key in keys)
+        key_sql = ", ".join(keys)
+        count, invalid, unique = detail.aggregate(
+            f"count(*), count(*) filter (where {missing}), count(distinct ({key_sql}))"
+        ).fetchone()
+        if invalid or unique != count:
+            raise ValueError("nothing recorded: each matching row needs a unique nonempty identifier")
+        return count
     finally:
         timer.cancel()
         con.close()

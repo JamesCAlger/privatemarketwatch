@@ -103,7 +103,7 @@ One JSON line per decision, keys sorted, exactly these keys:
 The kinds:
 
 - `proposal`: a proposed cause, kind of fix or class. It decides nothing and changes no data.
-- `disposition`: closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
+- `disposition`: refused for `fix_only` and `to_confirm`. For eligible findings it closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
 - `fix_recorded`: a fix was made. The finding closes when a build no longer produces it.
 - `check_repair_request`: the check misfires on this finding. It is NOT a disposition and does not close the finding;
   it clears only when the repaired check stops producing it (production's rule of 2026-11-04). Then its state is `resolved`,
@@ -172,6 +172,9 @@ finding id. A decision never applies to another finding id, even one with equal 
 | `resolved` | no longer produced; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request) or `fixed` (a fix was recorded) | yes |
 | `not_produced` | no longer produced without a recorded repair or fix; orphan reason `not_produced` or `id_changed`. Equal-numbers candidates may be another block or quarter, so they do not establish resolution | no |
 
+The queue counts all proposals for audit. Only proposals matching current `seen` and recorded after the last deciding
+decision await review. A cross-filing industry citation must still match each recipient, donor filing and borrowed industry.
+
 **Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
 and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the
 finding needs a new decision. Decisions for finding ids no build produced are listed, never dropped.
@@ -204,6 +207,8 @@ confirmation or rejection is a new line naming the id; no line is ever edited. T
     .venv\Scripts\python.exe ledger\record_observation.py reject --id <id> --by <who> --reason "<why>"
     .venv\Scripts\python.exe ledger\record_observation.py verify
 
+Confirmation requires one row per match with a unique, nonblank `accession` and `context_id` pair or a unique
+nonblank text `match_id`. Return the matching rows directly. A scalar count cannot identify them.
 Confirmation is by a query only: the script runs it read-only on the last build and records its path and row count. It refuses a
 confirmation with no query, with no row returned, or by the raiser. In the ledger, `int_side_observation_finding` holds one finding
 per observation still `to_confirm` (kind `to_confirm`, no size: `ledger_finding_size.size_null_reason` = `not confirmed`). A

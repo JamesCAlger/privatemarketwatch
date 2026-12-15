@@ -16508,3 +16508,20 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Full build on branch warehouse-slice-6 after the kinds, the CI fixture rows and the R1a signature:
   `PASS=2717 WARN=2 ERROR=0 TOTAL=2719`; the two warnings are the two block layout tests left on purpose. Pytests 786.
 - Ledger 487 findings. No production file, pipeline code or output changed; production's suite and the semantic diff not run.
+
+## 2026-12-15: PR 38 warehouse ledger review fixes
+
+- The decision writer and ledger_state enforce disposition eligibility. A matching disposition on a fix_only or
+  to_confirm finding reopens it and fails the dbt guard. Proposal history is preserved. Only a proposal matching
+  current evidence after the latest deciding decision sets proposal_pending and routes a disposable finding to the owner.
+- Cross-filing industry evidence now includes the donor accession and borrowed industry per recipient. Existing hashes
+  require fresh review. Confirmation queries must return unique nonempty accession/context_id pairs or text match_id
+  values. The writer counts these in DuckDB and rejects scalar counts.
+- Updated ledger docs, model map, dbt and Python tests. Warehouse pytest passed 796 tests. The local CI fixture passed
+  both builds with stable ids, 210 unit and drift checks, and one documented class_text_conditional_unfired warning.
+  Industry donor changes were tested in memory. No full five-fund rebuild or production pytest run.
+- Main checkout semantic diff blocked by read access denied on data/output/private_markets_holdings.csv.
+- Checked by the orchestrator before the push (same day): pytests 796; `dbt build` of everything downstream of the changed
+  models on the five funds PASS=46 ERROR=0; CI fixture build exit 0 (`PASS=2045 WARN=1 ERROR=0`, unit 210). On the five funds:
+  487 findings, all open, ids unchanged, 0 proposals pending; the one cross-filing industry finding keeps its id and has a new
+  `seen` (no decision existed on it). A finding's kind is no longer display only: it decides whether a disposition can close it.

@@ -137,10 +137,12 @@ models:
         data_tests: [not_null]
 
   - name: ledger_finding_attribute
+    config:
+      meta:
+        outside_readers: [ledger/record_decision.py]
     description: >
       Slice 6 S9. What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional
-      display keys of macro ledger_finding_sources. One row per ledger finding (tests/ledger_queue_one_per_finding.sql). Display only:
-      never part of seen, the id or the size.
+      display keys of macro ledger_finding_sources. One row per ledger finding (tests/ledger_queue_one_per_finding.sql). Kind controls disposition eligibility.
     columns:
       - name: finding_id
         data_tests: [unique, not_null]
@@ -178,12 +180,13 @@ unit_tests:
         rows:
           - {finding_id: 'c:q1', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
           - {finding_id: 'c:q2', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
-          - {finding_id: 'c:q3', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 1}
+          - {finding_id: 'c:q3', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposal_pending: true, proposals: 1}
           - {finding_id: 'c:q4', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
-          - {finding_id: 'c:q5', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 2}
+          - {finding_id: 'c:q5', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposal_pending: true, proposals: 2}
           - {finding_id: 'c:q6', check: 'c', cik: '1', state: 'open', closed: false, produced: true, proposals: 0}
-          - {finding_id: 'c:q7', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposals: 1}
+          - {finding_id: 'c:q7', check: 'c', cik: '1', state: 'proposed', closed: false, produced: true, proposal_pending: true, proposals: 1}
           - {finding_id: 'c:q8', check: 'c', cik: '1', state: 'disposed', closed: true, produced: true, proposals: 0}
+          - {finding_id: 'c:q10', state: 'reopened', closed: false, produced: true, proposals: 1, proposal_pending: false}
           - {finding_id: 'c:q9', check: 'c', cik: '1', state: 'not_produced', closed: false, produced: false, proposals: 0}
       - input: ref('ledger_finding_attribute')
         rows:
@@ -194,6 +197,7 @@ unit_tests:
           - {finding_id: 'c:q5', kind: 'disposable_citation'}
           - {finding_id: 'c:q6', kind: null}
           - {finding_id: 'c:q7', kind: null}
+          - {finding_id: 'c:q10', kind: 'disposable'}
           - {finding_id: 'c:q8', kind: 'owner'}
       - input: ref('ledger_finding_size')
         rows:
@@ -208,6 +212,7 @@ unit_tests:
         - {finding_id: 'c:q6', next_step: 'agent', fair_value_latest: null}
         - {finding_id: 'c:q7', next_step: 'owner', fair_value_latest: null}
         - {finding_id: 'c:q8', next_step: 'none', fair_value_latest: null}
+        - {finding_id: 'c:q10', next_step: 'agent', fair_value_latest: null}
         - {finding_id: 'c:q9', next_step: 'agent', fair_value_latest: null}
 
   - name: ledger_state_cases
@@ -227,6 +232,10 @@ unit_tests:
       not closed. Matching numbers may belong to another block or quarter and cannot prove identity.
     model: ledger_state
     given:
+      - input: ref('ledger_finding_attribute')
+        rows:
+          - {finding_id: 'c:f3', kind: 'disposable'}
+          - {finding_id: 'c:f9', kind: 'disposable_citation'}
       - input: ref('ledger_finding')
         rows:
           - {finding_id: 'c:f1', check: 'c', cik: '1', seen: '{"n":"1"}'}

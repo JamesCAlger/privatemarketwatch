@@ -31,7 +31,7 @@ select
         when s.closed then 'none'
         when a.kind in ('owner', 'to_confirm') then 'owner'
         when a.kind = 'fix_only' then 'agent'
-        when coalesce(s.proposals, 0) > 0 then 'owner'
+        when s.proposal_pending then 'owner'
         else 'agent'
       end as next_step
 from {{ ref('ledger_state') }} s

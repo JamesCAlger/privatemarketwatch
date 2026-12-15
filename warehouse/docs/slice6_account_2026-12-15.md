@@ -162,3 +162,14 @@ One full build after the three changes made past the close (kinds, CI fixture ro
 `PASS=2717 WARN=2 ERROR=0 SKIP=0 TOTAL=2719`. The two warnings are the same two block layout tests as at the close. Pytests 786;
 CI fixture build passed on the fixture commit. Ledger 487 findings. The owner stopped further rulings on the backlog in this
 session: the remaining items go to the review of global and per-filer rules (spec 1.1) and to slice 7.
+
+## 11. Review fixes on PR 38 (a Codex agent, checked by the orchestrator)
+
+- A disposition cannot close a fix-only or to-confirm finding: the writer refuses it, the state model reopens it, a test fails
+  on it. So the kind is no longer display only, and a wrong kind matters more: the open doubts of section 8 stand.
+- Only a proposal on the current numbers, made after the last deciding decision, sends a finding to the owner.
+- The cross-filing industry finding's `seen` now holds the donor filing and the borrowed industry, so a disposition reopens when
+  either changes.
+- A side observation is confirmed only by a query that returns identified rows, not a count.
+- Checks: pytests 796; selective build of the changed models and everything downstream PASS=46; CI fixture build passed. No
+  third full build: the selection covers every model the change reaches.

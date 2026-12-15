@@ -150,12 +150,16 @@ def test_raise_writes_one_line_and_its_hash(store):
         _raise(store)
 
 
-def test_confirmation_by_the_raiser_is_refused(store, tmp_path):
+@pytest.mark.parametrize("sql", [
+    "select n::varchar as match_id from t",
+    "select 'A' as accession, n::varchar as context_id from t order by n",
+])
+def test_confirmation_by_the_raiser_is_refused(store, tmp_path, sql):
     s, h = store
     oid = _raise(store)["observation_id"]
     db, query = tmp_path / "w.duckdb", tmp_path / "q.sql"
     make_db(db)
-    query.write_text("select n from t", encoding="utf-8")
+    query.write_text(sql, encoding="utf-8")
     with pytest.raises(ValueError, match="may not confirm"):
         ro.confirm(oid, "orchestrator", query, s, h, db)
     assert len(h.read_text(encoding="utf-8").split()) == 1
@@ -170,6 +174,23 @@ def test_confirmation_by_the_raiser_is_refused(store, tmp_path):
         ro.append(ro.rejected(oid, "owner", "no", at="2026-12-16"), s, h)
 
 
+@pytest.mark.parametrize("sql", [
+    "select count(*) from t where false",
+    "select count(*) as match_id from t",
+    "select 'duplicate' as match_id from t",
+    "select null::varchar as match_id",
+])
+def test_confirmation_needs_detail_rows(store, tmp_path, sql):
+    oid = _raise(store)["observation_id"]
+    db, query = tmp_path / "w.duckdb", tmp_path / "q.sql"
+    make_db(db)
+    query.write_text(sql, encoding="utf-8")
+    before = ro.read_store(*store)
+    with pytest.raises(ValueError, match="nothing recorded"):
+        ro.confirm(oid, "agent:r2", query, *store, db)
+    assert ro.read_store(*store) == before
+
+
 def test_confirmation_without_a_query_or_with_an_empty_result_is_refused(store, tmp_path):
     s, h = store
     oid = _raise(store)["observation_id"]
@@ -178,7 +199,7 @@ def test_confirmation_without_a_query_or_with_an_empty_result_is_refused(store, 
     with pytest.raises(ValueError, match="needs the confirming query"):
         ro.confirm(oid, "agent:r2", None, s, h, db)
     assert ro.main(["confirm", "--id", oid, "--by", "agent:r2", "--db", str(db), "--store", str(s), "--hashes", str(h)]) == 1
-    query.write_text("select n from t where n > 99", encoding="utf-8")
+    query.write_text("select n::varchar as match_id from t where n > 99", encoding="utf-8")
     with pytest.raises(ValueError, match="returned no row"):
         ro.confirm(oid, "agent:r2", query, s, h, db)
     # a hand-made confirmation line with no query fails validation too

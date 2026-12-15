@@ -180,10 +180,15 @@ def finding_from_db(finding_id: str, db: Path = DB) -> dict | None:
     import duckdb
     con = duckdb.connect(str(db), read_only=True)
     try:
-        row = con.execute('select "check", cik, seen from main.ledger_finding where finding_id = ?', [finding_id]).fetchone()
+        row = con.execute("""
+            select f."check", f.cik, f.seen, a.kind
+            from main.ledger_finding f
+            left join main.ledger_finding_attribute a using (finding_id)
+            where f.finding_id = ?
+        """, [finding_id]).fetchone()
     finally:
         con.close()
-    return None if row is None else {"check": row[0], "cik": row[1], "seen": row[2]}
+    return None if row is None else {"check": row[0], "cik": row[1], "seen": row[2], "kind": row[3]}
 
 
 def line_text(decision: dict) -> str:
@@ -231,6 +236,8 @@ def build(finding_id: str, kind: str, by: str, reason: str, finding: dict | None
     """A decision from the arguments and the finding as the last build produced it (check, cik, seen copied)."""
     if finding is None:
         raise ValueError("nothing recorded: finding %s is not in the last build's ledger_finding" % finding_id)
+    if kind == "disposition" and finding.get("kind") not in ("disposable", "disposable_citation", "owner"):
+        raise ValueError("nothing recorded: disposition not allowed for finding kind %s" % finding.get("kind"))
     return {"finding_id": finding_id, "check": finding["check"], "cik": finding["cik"], "kind": kind, "class": cls,
             "fix_ref": fix_ref, "by": by, "at": at or dt.date.today().isoformat(), "seen": finding["seen"],
             "evidence": evidence, "reason": reason}

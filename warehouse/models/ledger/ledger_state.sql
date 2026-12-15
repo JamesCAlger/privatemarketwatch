@@ -51,6 +51,15 @@ with finding as (
     group by finding_id
 )
 
+-- Keep lifetime counts for audit. Only current evidence after the last decision can await review.
+, pending as (
+    select distinct p.finding_id
+    from decision p
+    join finding f on f.finding_id = p.finding_id and f.seen = p.seen
+    left join deciding d on d.finding_id = p.finding_id
+    where p.kind = 'proposal' and (d.finding_id is null or p.seq > d.seq)
+)
+
 , produced as (
     select
         f.finding_id
@@ -61,11 +70,13 @@ with finding as (
         , f.seen
         , true as produced
         , case
-            when d.kind = 'disposition' and d.seen = f.seen then 'disposed'
-            when d.kind in ('disposition', 'fix_recorded') and d.seen is distinct from f.seen then 'reopened'
+            when d.kind = 'disposition' and d.seen = f.seen
+                and a.kind in ('disposable', 'disposable_citation', 'owner') then 'disposed'
+            when d.kind = 'disposition' then 'reopened'
+            when d.kind = 'fix_recorded' and d.seen is distinct from f.seen then 'reopened'
             when d.kind = 'check_repair_request' then 'check_repair_requested'
             when d.kind = 'fix_recorded' then 'fix_recorded'
-            when coalesce(p.proposals, 0) > 0 then 'proposed'
+            when pending.finding_id is not null then 'proposed'
             else 'open'
           end as state
         , cast(null as varchar) as resolved_reason
@@ -78,7 +89,10 @@ with finding as (
         , coalesce(p.decisions, 0) as decisions
         , coalesce(p.proposals, 0) as proposals
         , p.latest_proposal_id
+        , pending.finding_id is not null as proposal_pending
     from finding f
+    left join {{ ref('ledger_finding_attribute') }} a on a.finding_id = f.finding_id
+    left join pending on pending.finding_id = f.finding_id
     left join deciding d on d.finding_id = f.finding_id
     left join per_finding p on p.finding_id = f.finding_id
 )
@@ -120,6 +134,7 @@ select
     , p.decisions
     , p.proposals
     , p.latest_proposal_id
+    , false as proposal_pending
 from gone g
 left join deciding d on d.finding_id = g.finding_id
 left join per_finding p on p.finding_id = g.finding_id

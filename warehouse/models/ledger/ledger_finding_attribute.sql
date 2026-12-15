@@ -1,6 +1,6 @@
 -- Slice 6 S9 (2026-12-15): what the queue shows of each ledger finding besides its state and size, one row per finding_id of every
 -- entry of macro ledger_finding_sources, from the entry's optional display keys (macros/ledger.sql): field, reason_or_group, kind.
--- Display only: never part of seen, the id or the size, and ledger_finding is not changed. An entry without a key shows null.
+-- Kind controls disposition eligibility in ledger_state and the decision writer. An entry without a key shows null.
 -- Slice 6 close (2026-12-15, owner): the ten sources older than slice 6 (entry key kind_seed) take their kind from seed
 -- finding_kind_older by check and group; a group the seed does not list has no kind and the queue test fails. Read by ledger_queue.
 {%- set sources = ledger_finding_sources() %}
