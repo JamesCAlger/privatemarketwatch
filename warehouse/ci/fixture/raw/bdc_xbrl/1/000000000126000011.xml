@@ -219,7 +219,7 @@
     <us-gaap:InvestmentInterestRate contextRef="c-3" unitRef="pct" decimals="4" id="f-5">0.0900</us-gaap:InvestmentInterestRate>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-4" unitRef="usd" decimals="0" id="f-6">500</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedAtCost contextRef="c-4" unitRef="usd" decimals="0" id="f-7">510</us-gaap:InvestmentOwnedAtCost>
-    <us-gaap:InvestmentMaturityDate contextRef="c-4" id="t-1">2030-01-01</us-gaap:InvestmentMaturityDate>
+    <us-gaap:InvestmentMaturityDate contextRef="c-4" id="t-1">2025-06-30</us-gaap:InvestmentMaturityDate>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-5" unitRef="usd" decimals="0" id="f-8">4000</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-6" unitRef="usd" decimals="0" id="f-9">300</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedAtCost contextRef="c-6" unitRef="usd" decimals="0" id="f-10">300</us-gaap:InvestmentOwnedAtCost>
@@ -277,7 +277,7 @@
 
     <us-gaap:InvestmentInterestRatePaidInKind contextRef="c-3" unitRef="pct" decimals="4" id="f-49">0.0200</us-gaap:InvestmentInterestRatePaidInKind>
     <us-gaap:InvestmentBasisSpreadVariableRate contextRef="c-7" unitRef="pct" decimals="4" id="f-50">0.0500</us-gaap:InvestmentBasisSpreadVariableRate>
-    <us-gaap:InvestmentInterestRatePaidInKind contextRef="c-17" unitRef="pct" decimals="4" id="f-51">0.1250</us-gaap:InvestmentInterestRatePaidInKind>
+    <us-gaap:InvestmentInterestRatePaidInKind contextRef="c-17" unitRef="pct" decimals="4" id="f-51">0.4250</us-gaap:InvestmentInterestRatePaidInKind>
     <!-- slice 5 Task 6, corrections: c-27's principal (no fair-value fact) and c-91's cost -->
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-27" unitRef="usd" decimals="0" id="f-52">300</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtCost contextRef="c-91" unitRef="usd" decimals="0" id="f-53">100</us-gaap:InvestmentOwnedAtCost>
@@ -297,14 +297,18 @@
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-36" unitRef="usd" decimals="0" id="f-71">30</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-37" unitRef="usd" decimals="0" id="f-72">21</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-37" unitRef="usd" decimals="0" id="f-73">20</us-gaap:InvestmentOwnedAtFairValue>
-    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-38" unitRef="usd" decimals="0" id="f-74">11</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-38" unitRef="usd" decimals="0" id="f-74">-11</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-38" unitRef="usd" decimals="0" id="f-75">10</us-gaap:InvestmentOwnedAtFairValue>
-    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-40" unitRef="usd" decimals="0" id="f-76">91</us-gaap:InvestmentOwnedBalancePrincipalAmount>
+    <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-40" unitRef="usd" decimals="0" id="f-76">950</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-40" unitRef="usd" decimals="0" id="f-77">90</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-41" unitRef="usd" decimals="0" id="f-78">121</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-41" unitRef="usd" decimals="0" id="f-79">120</us-gaap:InvestmentOwnedAtFairValue>
     <us-gaap:InvestmentOwnedBalancePrincipalAmount contextRef="c-42" unitRef="usd" decimals="0" id="f-80">131</us-gaap:InvestmentOwnedBalancePrincipalAmount>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-42" unitRef="usd" decimals="0" id="f-81">130</us-gaap:InvestmentOwnedAtFairValue>
+    <!-- slice 6 check findings (2026-12-15; ci/README.md): four facts above were changed so that the S6 checks have a fixture
+         row each: c-4's maturity t-1 is 2025-06-30, before the report date, and c-4 is accruing (past_maturity_accruing);
+         c-17's PIK rate f-51 is 42.50, above 40 (rate_bound); c-38's principal f-74 is -11 (negative_value, both principal
+         groups); c-40's principal f-76 is 950, more than ten times its fair value 90 (value_ratio, X06). -->
     <!-- totals slice T3: the class subtotal c-43, its cost and fair value -->
     <us-gaap:InvestmentOwnedAtCost contextRef="c-43" unitRef="usd" decimals="0" id="f-82">61</us-gaap:InvestmentOwnedAtCost>
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-43" unitRef="usd" decimals="0" id="f-83">60</us-gaap:InvestmentOwnedAtFairValue>

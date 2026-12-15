@@ -74,7 +74,23 @@ with expected as (
         ('int_unresolved_row_finding:eec20661a6789428', 'open', null),
         -- Slice 6 S7 (2026-12-15): the former warning test baseline_int_label_unparsed is a finding source; fund 3's label c-3 is
         -- unparsed on purpose (head_brand_not_found, ci/README.md), so it is one finding
-        ('int_label_unparsed_finding:cc9a2ab13aa60955', 'open', null)
+        ('int_label_unparsed_finding:cc9a2ab13aa60955', 'open', null),
+        -- Slice 6 check findings (2026-12-15, ci/README.md): fixture rows for seven sources that had none. Fund 1: c-17's PIK
+        -- rate 42.5 (rate_bound), c-38's principal -11 (negative_value, its principal and dollar principal groups), c-40's
+        -- principal 950 against a fair value of 90 (value_ratio), c-4's maturity 2025-06-30, accruing (past_maturity_accruing).
+        -- Fund 2: c-2's cost filed in euros with no rule (foreign_unit; the cost and its currency are also two unexplained
+        -- unresolved values), its printed reference-rate code 'Kappa' that no rule maps (reference_rate_unread). The fixture's
+        -- side-observations store (ci/fixture/ledger/make_side_observation_store.py) holds one observation to confirm
+        ('int_rate_bound_finding:60b31b81d2d3cbc6', 'open', null),
+        ('int_negative_value_finding:92a29be2c2bd2621', 'open', null),
+        ('int_negative_value_finding:f1e3430828630030', 'open', null),
+        ('int_value_ratio_finding:cd6d390fc654d529', 'open', null),
+        ('int_past_maturity_accruing_finding:9c43710b7edbe4ed', 'open', null),
+        ('int_foreign_unit_finding:543ea4268a2782e6', 'open', null),
+        ('int_unresolved_value_finding:d130d74a33592283', 'open', null),
+        ('int_unresolved_value_finding:ee4b41b2f7d4a409', 'open', null),
+        ('int_reference_rate_unread_finding:fbdde733e12aa3c0', 'open', null),
+        ('int_side_observation_finding:377bd32641896558', 'open', null)
     ) as t(finding_id, state, resolved_reason)
 )
 

@@ -1,4 +1,7 @@
 {
   "cik": "0000000002",
-  "note": "Invented wrapper copy of the second CI fixture fund (warehouse/ci/README.md; slice 5 Task 1, item f). It declares nothing, so no rate reading (no filed_rate_reading): the rate tag of c-2 in ../raw/bdc_xbrl/2/000000000226000011.xml has no rule, so interest_rate and its cash leg are unresolved, rate_kind unresolved, no value."
+  "note": "Invented wrapper copy of the second CI fixture fund (warehouse/ci/README.md; slice 5 Task 1, item f). It declares no rate reading (no filed_rate_reading): the rate tag of c-2 in ../raw/bdc_xbrl/2/000000000226000011.xml has no rule, so interest_rate and its cash leg are unresolved, rate_kind unresolved, no value. Slice 6 check findings (2026-12-15): one reference_rate_columns entry, in this copy only (not in the production stand-in), so that the printed 'Ref. Rate' column is read; its code 'Kappa' has no map_code rule (code_not_mapped, int_reference_rate_unread_finding).",
+  "source_encodings": {
+    "reference_rate_columns": ["Ref. Rate"]
+  }
 }

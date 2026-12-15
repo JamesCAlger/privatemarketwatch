@@ -74,7 +74,7 @@ S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "
                      "int_industry_fill_other_filing_finding",
                      # slice 6 S7 (2026-12-15): two former warning tests made finding sources
                      "int_label_unparsed_finding", "int_reference_rate_unread_finding",
-                     # slice 6 S10c (2026-12-15): the side observations to confirm; the fixture has no store, so no row
+                     # slice 6 S10c (2026-12-15): the side observations to confirm; the fixture's own small store holds one
                      "int_side_observation_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
@@ -206,8 +206,8 @@ def main(argv=None):
         # written by fixture/ledger/make_fixture_store.py), in place of the project's store
         "ledger_decisions_dir": (FIXTURE / "ledger" / "decisions").as_posix(),
         "ledger_hashes_file": (FIXTURE / "ledger" / "decision_hashes.txt").as_posix(),
-        # slice 6 S10c: the side-observations store and its hash list. Neither exists in the fixture (paths that do not exist, on
-        # purpose): the staging models then have no row, so the project's real observations never enter the fixture's ledger
+        # slice 6 S10c: the side-observations store and its hash list: the fixture's own (written by
+        # fixture/ledger/make_side_observation_store.py: one observation to confirm, one rejected), never the project's real store
         "ledger_side_observations_file": (FIXTURE / "ledger" / "side_observations.jsonl").as_posix(),
         "ledger_side_observation_hashes_file": (FIXTURE / "ledger" / "side_observation_hashes.txt").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),

@@ -16481,3 +16481,14 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
   recorded "not signed" today); the bucket label stays; the no-heading rows stay an open finding.
 - Run: selective builds pass; pytests 786; CI fixture build passed (PASS=2045 WARN=1 ERROR=0; unit 210). No full build.
   Not pushed.
+
+## 2026-12-15: warehouse CI fixture, rows for the slice 6 finding sources (branch warehouse-slice-6)
+
+- The CI fixture now triggers eight finding sources that had no fixture rows (rate bound, negative value, value ratio, past
+  maturity accruing, foreign unit, reference rate unread, side observation through a fixture store, and two more unresolved-value
+  ids that come with the foreign-unit case), so the "ids identical across two builds" step compares real lists for them.
+- Left at zero, with the reason in `warehouse/ci/README.md`: rate legs (no final row can fail it), page against tag (needs an
+  accepted or proposed rate text rule), concept set changed and industry fill from another filing (need a second report date).
+- Changed: fixture files under `warehouse/ci/`, the three `ci_fixture_expected_*` tests for the moved values. No model, macro,
+  seed or threshold changed. Fixture ledger ids: 54 before, 64 after, the 54 unchanged.
+- Run: fixture build exit 0, `PASS=2045 WARN=1 ERROR=0` (the same warning, class_text_conditional_unfired), unit 210; pytests 786.

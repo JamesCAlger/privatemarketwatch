@@ -24,7 +24,9 @@
 --         xbrli:pure as a ratio (slice 5 Task 1), so the rate is all-in 8.0 and the cash leg 8.0 (cash_equals_all_in).
 --         Until slice 5 the unit kind knew only 'pure' and 'utr:Rate', and this row was unresolved, unit_not_pure. None
 --         of the five funds writes the prefix.
---   c-4   maturity date 2030-01-01, taken as filed (gd_maturity_date).
+--   c-4   maturity date 2025-06-30, taken as filed (gd_maturity_date). Before the report date on purpose (slice 6 check
+--         findings, 2026-12-15: c-4 is accruing, so int_past_maturity_accruing_finding has a row); it was 2030-01-01.
+--   c-17  (slice 6 check findings) its PIK rate is 42.50, above the bound 40 on purpose (int_rate_bound_finding); it was 12.50.
 --   fund 0000000002, c-2 (slice 5 Task 1): a rate tag 0.06 and no rate reading declared: the all-in rate and the cash
 --         leg are unresolved, reason no_rule, kind unresolved, no value. A missing rate here is not "no rate".
 {{ config(enabled=var('ci_fixture', false)) }}
@@ -41,12 +43,12 @@ with expected as (
         , ('0000000001', 'c-17', 'interest_rate', 'unresolved', 'text_not_read', null, null, 'unresolved', null, null)
         , ('0000000001', 'c-17', 'interest_rate_cash', 'unresolved', 'text_not_read', null, null, null, null, null)
         , ('0000000001', 'c-17', 'spread', 'unresolved', 'text_not_read', null, null, null, null, null)
-        , ('0000000001', 'c-17', 'pik_rate', 'normalised', 'applied', 12.5, null, null, 'fraction_to_percent', 'gd_pik_rate_pure')
+        , ('0000000001', 'c-17', 'pik_rate', 'normalised', 'applied', 42.5, null, null, 'fraction_to_percent', 'gd_pik_rate_pure')
         , ('0000000001', 'c-25', 'interest_rate', 'unresolved', 'scale_not_decided', null, null, 'unresolved', 'rate_is_all_in', 'fund:rate_is_all_in')
         , ('0000000001', 'c-25', 'interest_rate_cash', 'unresolved', 'scale_not_decided', null, null, null, 'rate_is_all_in', 'fund:rate_is_all_in')
         , ('0000000001', 'c-8', 'interest_rate', 'normalised', 'applied', 8.0, null, 'all_in', 'rate_is_all_in', 'fund:rate_is_all_in')
         , ('0000000001', 'c-8', 'interest_rate_cash', 'normalised', 'cash_equals_all_in', 8.0, null, null, 'rate_is_all_in', 'fund:rate_is_all_in')
-        , ('0000000001', 'c-4', 'maturity_date', 'normalised', 'applied', null, date '2030-01-01', null, 'as_filed', 'gd_maturity_date')
+        , ('0000000001', 'c-4', 'maturity_date', 'normalised', 'applied', null, date '2025-06-30', null, 'as_filed', 'gd_maturity_date')
         , ('0000000002', 'c-2', 'interest_rate', 'unresolved', 'no_rule', null, null, 'unresolved', null, null)
         , ('0000000002', 'c-2', 'interest_rate_cash', 'unresolved', 'no_rule', null, null, null, null, null)
     ) v(cik, context_id, field, status, reason, value, value_date, rate_kind, action, converted_by)

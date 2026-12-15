@@ -16,6 +16,9 @@
     <link:schemaRef xlink:href="sfx-20260331.xsd" xlink:type="simple"/>
     <unit id="usd"><measure>iso4217:USD</measure></unit>
     <unit id="pct"><measure>pure</measure></unit>
+    <!-- slice 6 check findings (2026-12-15): c-2's cost is filed in euros and the fund declares no foreign-unit rule, so the
+         cost is unresolved and int_foreign_unit_finding has a fixture row -->
+    <unit id="eur"><measure>iso4217:EUR</measure></unit>
     <!-- duration for dei: no member, rule 1 not_schedule -->
     <context id="c-1"><entity><identifier scheme="http://www.sec.gov/CIK">0000000002</identifier></entity>
         <period><startDate>2026-01-01</startDate><endDate>2026-03-31</endDate></period></context>
@@ -31,6 +34,6 @@
     <dei:EntityCentralIndexKey contextRef="c-1" id="d-5">0000000002</dei:EntityCentralIndexKey>
 
     <us-gaap:InvestmentOwnedAtFairValue contextRef="c-2" unitRef="usd" decimals="0" id="f-1">300</us-gaap:InvestmentOwnedAtFairValue>
-    <us-gaap:InvestmentOwnedAtCost contextRef="c-2" unitRef="usd" decimals="0" id="f-2">300</us-gaap:InvestmentOwnedAtCost>
+    <us-gaap:InvestmentOwnedAtCost contextRef="c-2" unitRef="eur" decimals="0" id="f-2">300</us-gaap:InvestmentOwnedAtCost>
     <us-gaap:InvestmentInterestRate contextRef="c-2" unitRef="pct" decimals="4" id="f-3">0.0600</us-gaap:InvestmentInterestRate>
 </xbrl>

@@ -477,3 +477,27 @@ bite: with c-38's expected grade, c-48's expected check status and fund 1's unma
 three rows on the fixture database (2026-12-07). Run: build `PASS=1598 WARN=6 ERROR=0 TOTAL=1604` (the six expected warnings), step 7
 `PASS=159`, step 8 `PASS=126`, finding ids identical across two builds (names 2, class 2, class constraints 2, total rows 4, blocks 3,
 row coverage 2, industry 1). The fixture now has 2 row coverage finding ids, not 3.
+
+### Slice 6 check findings (2026-12-15)
+
+Step 8 compares the ids of every ledger finding source across two builds; a source with no fixture row compared two empty lists.
+The fixture now gives seven of them a row (each stated in `tests/ci_fixture_expected_ledger.sql`):
+
+| Source | Fixture change |
+|---|---|
+| `int_rate_bound_finding` | fund 1 c-17's PIK rate 42.50 (was 12.50; xml f-51 and its printed cell), above the bound 40 |
+| `int_negative_value_finding` | fund 1 c-38's principal -11 (was 11; f-74, printed with `sign="-"`): two findings, principal and dollar principal |
+| `int_value_ratio_finding` | fund 1 c-40's principal 950 (was 91; f-76) against a fair value of 90 (X06, no unfunded word or status) |
+| `int_past_maturity_accruing_finding` | fund 1 c-4's maturity 2025-06-30 (was 2030-01-01; t-1, not printed); c-4 reads accruing |
+| `int_foreign_unit_finding` | fund 2 c-2's cost filed in a new unit `eur` with no foreign-unit rule; the cost and its currency also become two unexplained unresolved values (`int_unresolved_value_finding`, 22 -> 24 ids; the 22 earlier ids unchanged) |
+| `int_reference_rate_unread_finding` | fund 2's page gains a "Ref. Rate" column printing "Kappa (Q)", and its wrapper copy (not the production stand-in) a `reference_rate_columns` entry; no rule maps the code |
+| `int_side_observation_finding` | the fixture's own store `fixture/ledger/side_observations.jsonl` and hash list, written by `fixture/ledger/make_side_observation_store.py` through the record script's validation (one observation to confirm, one raised and rejected) |
+
+`ci_fixture_expected_amounts.sql` (c-38, c-40) and `ci_fixture_expected_rates.sql` (c-4, c-17) were updated for the moved values.
+Left at zero, and why:
+- `int_rate_legs_finding`: the reading derives the cash leg from the all-in and PIK rates, or leaves the legs unresolved when they
+  do not add (macro rate_reading), and corrections rerun the same reading; the fixture cannot reach a final row whose legs do not add.
+- `int_page_tag_differs_finding`: needs an accepted rate text rule (printed rate cells, a column legend, a reference-rate series) or
+  the proposed-rule seeds, which name real funds' column units; neither is a modest fixture change.
+- `int_concept_set_changed_finding`, `int_industry_fill_other_filing_finding`: need a second report date (or filing) with published
+  positions for one fund, which would move every per-fund ceiling and expected-values test of that fund.
