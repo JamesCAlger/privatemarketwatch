@@ -16466,3 +16466,18 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Counts at the close against the start (2026-12-11 build): positions with an unresolved field 2,433 -> 1,492; published positions with a maturity 7,800 -> 53,387; ledger findings 313 -> 488, every one with a size; data tests that warn 149 -> 2; values with no rule or correction named 0; no decision recorded. The 313 findings held at the start keep their ids.
 - Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download, any paid model call.
 - Limits: a finding closed is not a value proven right; the reasons rest on what our own reader saw; no page was read by a person; most of the build was done by subagents under written briefs and checked by counts, not re-read line by line.
+
+## 2026-12-15: warehouse slice 6, kinds for the ten older finding sources (branch warehouse-slice-6, local)
+
+- Owner ruling ("go with your suggestions"): each group of the ten finding sources older than slice 6 has a kind. New seed
+  `warehouse/seeds/finding_kind_older.csv` (35 rows: check_id, group_id, kind, version, note); `ledger_finding_attribute` reads it
+  for the entries marked `kind_seed` in macro `ledger_finding_sources`. Display only: no id, seen or size changed.
+- `tests/ledger_queue_one_per_finding.sql` now fails on a finding with no kind, so a new group needs a decision.
+- Counts: kinds fix_only 80 -> 107, disposable_citation 31 -> 317, none 313 -> 0. Three groups carry an "open doubt" note
+  (block gaps that may be rounding, two class groups, K1); the first slice 7 ledger run is to test them.
+- One side observation entered (an issuer subtotal tagged with the industry closes the industry section early; nine positions of
+  one filing lose their heading). Ledger 488 -> 489 findings; to_confirm 9 -> 10. Fix not built: it is shared totals-reader code.
+- Owner rulings the same day: the status queue stays sorted by fair value; the guard on unsigned rules is unchanged (nothing is
+  recorded "not signed" today); the bucket label stays; the no-heading rows stay an open finding.
+- Run: selective builds pass; pytests 786; CI fixture build passed (PASS=2045 WARN=1 ERROR=0; unit 210). No full build.
+  Not pushed.

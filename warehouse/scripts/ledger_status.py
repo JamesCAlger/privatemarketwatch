@@ -147,7 +147,7 @@ def render(build: dict, items: list[dict], names: dict[str, str]) -> str:
         "",
     ]
     lines += table(["State", "Findings"], [[s, sum(1 for q in queue if q["state"] == s)] for s in STATES])
-    lines += ["", "Findings by kind (`-`: the ten sources older than slice 6, which carry no kind):", ""]
+    lines += ["", "Findings by kind (`-`: no kind; none expected since the older sources took theirs from seed finding_kind_older):", ""]
     lines += table(["Kind", "All", "Open"], [[k or "-", sum(1 for q in queue if q["kind"] == k),
                                             sum(1 for q in open_rows if q["kind"] == k)] for k in KINDS])
     lines += ["", "Findings by next step (`owner`: kind owner or to_confirm, or a proposal waits; `agent`: fix_only, or no",

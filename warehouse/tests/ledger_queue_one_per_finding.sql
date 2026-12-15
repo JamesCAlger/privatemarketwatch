@@ -1,6 +1,6 @@
 -- Slice 6 S9 (2026-12-15): the queue covers the ledger exactly. Every ledger finding has exactly one row in
 -- ledger_finding_attribute and every attribute row is a ledger finding; ledger_queue has exactly one row per row of ledger_state; a
--- kind is one of the five the reason and group seeds use (or null, the older sources). One row per problem. Error.
+-- kind is one of the five the reason and group seeds use, never null. One row per problem. Error.
 with f as (select finding_id from {{ ref('ledger_finding') }})
 , a as (select finding_id, count(*) as n from {{ ref('ledger_finding_attribute') }} group by 1)
 , q as (select finding_id, count(*) as n from {{ ref('ledger_queue') }} group by 1)
@@ -21,3 +21,8 @@ union all
 select 'kind outside the list', finding_id
 from {{ ref('ledger_finding_attribute') }}
 where kind is not null and kind not in ('owner', 'fix_only', 'disposable', 'disposable_citation', 'to_confirm')
+union all
+-- Slice 6 close (2026-12-15, owner): every finding has a kind; the older sources take theirs from seed finding_kind_older.
+select 'finding with no kind', finding_id
+from {{ ref('ledger_finding_attribute') }}
+where kind is null

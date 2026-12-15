@@ -100,7 +100,7 @@ Rules of the work, all recorded in the plan:
 
 For the owner:
 1. **The go to push the branch and open the PR into `dev`.**
-2. The order of the status file's queue. Sorted by fair value, the top is "concept set changed" findings sized at a
+2. (Ruled 2026-12-15: keep the fair value order.) The order of the status file's queue. Sorted by fair value, the top is "concept set changed" findings sized at a
    whole fund. Proposed: sort by kind first, then fair value. Not done.
 3. The guard on unsigned rules fails if a pending rule is closed by a "not signed" disposition while it still has
    candidates. Proposed: the guard accepts a recorded "not signed". Not done.
@@ -129,3 +129,16 @@ Known and left:
 - Most of the build was done by subagents under a written brief. I checked the counts that matter after each build and
   re-ran the pytests; I did not re-read every model or every one of the 152 test treatments.
 - Counts are from one build of one day, five funds, 2022-09-30 to 2026-09-30.
+
+## 8. After the close, same day (owner rulings)
+
+- Point 2: the queue keeps its fair value order (a concept change is checked before fixes).
+- Point 3: no change to the guard. Nothing is recorded "not signed"; the case is noted for the slice 7 spec.
+- Point 4: done. Every finding has a kind (seed `finding_kind_older`, 35 groups); fix-only 107, citation 317, none blank.
+  Three groups carry an open doubt for the first slice 7 run.
+- Point 5: the rows stay an open finding. Cause found for nine of them: an issuer subtotal tagged with the industry closes the
+  industry section early. Entered as a side observation; the fix is in the totals reader and is not built.
+- Point 6: the label stays.
+- For the slice 7 spec: a "fix location" attribute beside the kind (per-fund rule or shared code).
+- Ledger: 489 findings (the observation). Still open: the go to push, the CI fixture rows for the eight sources with none,
+  the 65 earlier items.

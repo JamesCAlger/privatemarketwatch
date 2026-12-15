@@ -1236,6 +1236,35 @@ seeds:
       - name: description
         data_tests: [not_null]
 
+  - name: finding_kind_older
+    description: >
+      Slice 6 close (2026-12-15, owner: "go with your suggestions" on the orchestrator's table of the same day). The kind of each
+      group of the ten finding sources older than slice 6, one row per check and group: check_id (the finding model), group_id (the
+      value of the entry's `group` expression in macro ledger_finding_sources), kind (fix_only or disposable_citation), version and
+      note. Display only, as every kind: read by ledger_finding_attribute, never part of seen, an id or a size. A group not listed
+      here has no kind and tests/ledger_queue_one_per_finding.sql fails: a new group needs the owner's decision. The notes that say
+      "open doubt" are the groups the orchestrator was least sure of; the first ledger run of slice 7 is to test them.
+    config:
+      column_types:
+        check_id: varchar
+        group_id: varchar
+        kind: varchar
+        version: integer
+        note: varchar
+    columns:
+      - name: check_id
+        data_tests: [not_null]
+      - name: group_id
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable_citation']
+      - name: version
+        data_tests: [not_null]
+
   - name: absent_rate_group
     description: >
       Slice 6 S5 (2026-12-14; design note docs/s4_reasons_design.md Part C, owner rulings 2026-12-14). The groups of an absent all-in
