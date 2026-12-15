@@ -16343,3 +16343,185 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Fix for the review finding reproduced in `12ffdd56`: `scripts/model_map.py` judged only a model's direct reads, so a published model could reach a check through a finding, finding_detail or ledger model unseen. The guard now walks from each published model (a pipeline model, or any model outside the intermediate layer and the ledger) through diagnostics, stops at the next published model, and names the path.
 - Verification: `pytests/test_model_map.py` 7 passed (the three reproductions included); the real graph has no such path (problems 0, the map's bytes unchanged); full warehouse pytests in the commit message. No table changes; no build run.
 - Independent verification of the existing guard fix: all 7 model-map tests passed, then the full warehouse Python suite passed (742 tests in 82.99 seconds). The semantic diff was attempted with a 30-second bound and stopped without a result; no production drift conclusion. Production/root tests and dbt rebuild were not rerun for this Python guard change.
+
+## 2026-12-14 - warehouse/: slice 6 opened; S0 measurements; S1 maturity from the printed column; R2a and R2b signed
+
+- Where: branch `warehouse-slice-6` off `dev`, local commits, not pushed. Plan `warehouse/docs/2026-12-11-slice-6-plan.md` (section "Owner rulings after S0" governs where it differs from the spec); S0 account `warehouse/docs/baseline_slice6_s0_2026-12-14.md`; S1 account `warehouse/docs/s1_maturity_design.md` ("Built 2026-12-14").
+- S0 (no model changed): the 6,218 unresolved rate values are 2,428 PIK-tag positions waiting on printed text or on the owner's signature, not rows without a rate; 27,027 published positions have no all-in rate and no finding; 149 warning tests classed one by one (`s0_test_table.csv`); rule coverage against production batch b1116a, five funds: 56 rules, 488 findings, 21 rules with no warehouse check (`s0_rule_coverage_map.csv`). Both tables were made by subagents and not re-read line by line.
+- Owner rulings 2026-12-14: no ledger rule reads production's values, ids or files; absent rates on drawn loans enter the ledger and a "nothing printed" group is validated against the page; identity rules (lost-value guard, duplicates, the five `one_*` tests) go to slice 9; fund-financials rules later; a test's count is re-measured on the final value before it becomes a finding; new task S10a puts every unsigned rule and open owner question in the ledger.
+- Signed by the owner (seed `class_value_rule_signed`): R2b (303 spreads) and R2a (487 all-in rates, cash leg 0). `int_field_classed` now differs from `int_field_corrected` on those rows. R3a deferred to slice 8. Nothing published reads `int_field_classed` yet.
+- S1: new models `int_text_maturity_read`, `int_maturity_precision`, `int_maturity_page_differs`, `int_maturity_page_finding`; macros `rate_reading_input`, `rate_reading`, `rate_normalised` take the page date (the tag wins); seed rows `gd_maturity_date_printed` and action `read_printed_date`. Month-only cells store the last day of the month, precision month. Out-of-range years stay unresolved (7). A printed date before the report date is stored as printed (73; production withholds it).
+- Counts: published positions with a maturity 7,800 -> 53,387 (Ares 15,653, BCRED 14,464, Blue Owl 7,330, Apollo 7,793, HPS 8,147). `cmp_rate` maturity, published: 51,042 equal, 141 production empty, 0 differ. Page against tag: 0 findings. The 313 ledger finding ids are unchanged. Ceilings changed with dated reasons in `dbt_project.yml`; four rose because four funds now have a maturity, each predicted by the design note before the build.
+- Results: selective build `PASS=861 WARN=106 ERROR=0 TOTAL=967`; unit tests 163 of 163; CI fixture `PASS=1730 WARN=6 ERROR=0 TOTAL=1736` (the fixture has no maturity column, so the page read is not exercised there); `warehouse/pytests` 742 passed.
+- Not run: a full dbt build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download, any paid model call.
+- Limits: equal to production means both read the same cell, not that the date is right. No page was read by a person. 79 published and 2,384 unpublished rows where the warehouse holds a page date and production holds none are not explained.
+
+## 2026-12-14 (later) - warehouse/: slice 6 S2 and S3, the observation tables
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s2_s3_observation_built.md`.
+- New models: `int_observation_field` (published position x field: value, status, status class, reason, rule id, correction id, grade, source model; 31 fields, 1,977,304 rows), `int_observation` (one row per published position, 63,784, plus `fields_unresolved`), `wh_fact_observation` (folder `models/marts_warehouse/`; no column, id or value from production). New seed `observation_status`, macro `observation.sql`. The production-sourced marts are unchanged.
+- The value fields take their final value from `int_field_classed`, so the owner's signed R2a and R2b show: unresolved all-in rate 1,896 -> 1,409, cash rate 1,899 -> 1,412, spread 2,428 -> 2,125; 2,471 positions have an unresolved field.
+- Known gap, pinned to exact counts in `dbt_project.yml`: 11 field and source pairs carry a value with no rule id because their source model has no rule column (the six class fields, the rate kind, the two industry text fields, the maturity precision, the non-accrual status).
+- `pytests/test_text_models_no_production.py`: `int_observation_field` is now the one allowed reader of `int_field_classed` besides the candidates; a `cmp_` model or a production mart reading it still fails.
+- Results: selective build `PASS=31 WARN=0 ERROR=0 TOTAL=31`; 3 new unit tests pass; CI fixture `PASS=1764 WARN=6 ERROR=0 TOTAL=1770`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged (the ledger table was not rebuilt).
+- Not run: a full dbt build, production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed).
+- Limits: the tables bring existing values into one shape and decide nothing; the fair-value reconciliation shows the union loses nothing, not that a value is right. No value was checked against a filing.
+
+## 2026-12-14 (evening) - warehouse/: slice 6, rule ids carried to the observation table
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account: `warehouse/docs/s2_s3_observation_built.md`, section "Rule ids carried through, 2026-12-14".
+- New columns only (no existing column, value or row count changed; hashes compared before and after): the roll-up rule ids on `int_class_position` and `rule_id` on `int_class_corrected`; `industry_rule_id` and `industry_filled_rule_id` through `int_industry_read_ungraded`, `int_industry_read`, `int_industry_corrected`; `rule_id` and `correction_id` on `int_maturity_precision`; the footnote rule ids on `int_position_nonaccrual`. New seed `footnote_status_default` (one row, `gd_nonaccrual_accruing`: the named default for "no footnote says non-accrual").
+- Pins in `dbt_project.yml`: nine of the eleven "value with no rule" pins removed (0 rows); non-accrual 63,784 -> 1 (one `unknown`); rate kind 28,426 unchanged (the text `unresolved`, which no rule gives). No pin raised.
+- Results: selective build `PASS=269 WARN=6 ERROR=0 TOTAL=275`; unit tests 13; CI fixture `PASS=1777 WARN=6 ERROR=0 TOTAL=1783`; `warehouse/pytests` 745 passed; the 313 ledger finding ids unchanged after a ledger rebuild.
+- Also recorded today in the plan and spec (owner): past-dated maturities are kept as printed; footnote statuses other than non-accrual and non-qualifying are a slice of their own before slice 7; slice 9 builds the warehouse's own `entity_id`; which industry fills are kept and that each fill is traceable to its donor rows.
+- Not run: a full dbt build. Limits: a rule id says which rule gave a value, not that the value is right.
+
+## 2026-12-14 (night) - warehouse/: slice 6, the two spread reading rules
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s4a_spread_rule_built.md`; design `warehouse/docs/s4_reasons_design.md`; owner rulings in the slice 6 plan, section "Owner rulings on the S4 design note".
+- New models `int_spread_printed_total` and `int_spread_pik_only_absent` (folder `class`), applied in `int_field_classed` under a new column `rule_kind` (`class_rule` for an owner-signed rule, `reading_rule` for these two; no row added to `class_value_rule_signed`). `int_field_classed.published_reason` is new and `int_observation_field` reads it.
+- Rule 1 (owner approved): on a row with a spread tag and a PIK tag the spread is the tagged spread or the tagged spread plus the tagged PIK, whichever equals the printed total margin. 188 spreads gained a value (184 as the sum, 4 as the tagged spread). 345 stay unresolved (341 the printed total is not read yet, 4 the PIK exceeds the printed total).
+- Rule 2 (owner approved): the spread of a PIK-only coupon row with no printed reference rate is absent, reason `pik_only_no_margin`: 1,548 positions moved from unresolved to absent.
+- Unresolved spreads 2,125 -> 389; positions with any unresolved field 2,471 -> 1,796. No other field moved (every cell of `int_observation_field` compared before and after).
+- Measured and NOT applied: the owner's ruling that the page takes precedence over the tag unless the page number is read from the instrument name. All 47 differing pairs are read from a schedule column; 31 already publish the page number through a correction; 9 would change; 7 rest on unaccepted proposed rules and need a ruling.
+- Results: selective build `PASS=48 WARN=0 ERROR=0 TOTAL=48`; tests of the changed models 40; CI fixture `PASS=1798 WARN=6 ERROR=0 TOTAL=1804`; `warehouse/pytests` 745 passed. The ledger was not rebuilt (no ledger model reads the changed models).
+- Not run: a full dbt build. Limits: the rule chooses between two tagged numbers on the strength of our own read of the page; no page was read by a person.
+
+## 2026-12-14 (late night) - warehouse/: slice 6 S4 and S5, reasons and the first new findings
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s4_s5_findings_built.md`.
+- New: seed `unresolved_reason` (ordered reasons with kind owner, fix_only, disposable, disposable_citation) and seed `absent_rate_group`; a facts model and an assignment model (every unresolved value has exactly one reason); three finding models with detail models, listed in `ledger_finding_sources`: `int_unresolved_value_finding` (fund, field, reason), `int_owner_rule_pending_finding` (fund, unsigned class rule key), `int_absent_rate_finding` (fund, field, group); `ledger_finding_size` (positions, fair value on the latest date and over all dates, keyed by finding id, for the new findings only).
+- Ledger: 313 -> 383 findings (unresolved values 32, pending owner rules 20, absent rates 18). The 313 earlier ids are unchanged (per-source md5 identical; before list in `scripts/slice6/s5_ledger_ids_before.tsv`).
+- Unresolved values 4,689; `unexplained` 96 values on 24 positions (one fund's floating-rate preferred rows that print a reference rate and no margin the read holds). Out of the ledger by owner ruling: the rows with a reference rate and a spread and no printed all-in rate (slice 8).
+- `seen` of a reason finding is the reason id and version, not the row count: a disposition holds for whichever rows fit the reason.
+- Results: selective build `PASS=94 WARN=0 ERROR=0 TOTAL=94`; CI fixture `PASS=1876 WARN=6 ERROR=0 TOTAL=1882`, ids identical across two builds; `warehouse/pytests` 752 passed.
+- Not built yet from S5: unresolved rows, corrections not applied, the industry rulings and fill traceability, size on the older finding models. Not run: a full dbt build.
+- Limits: the facts are our own readers' output, so a "nothing printed" group can hold wrongly; the reason list was written against today's rows; a finding closed is not a value proven right.
+
+## 2026-12-15 - warehouse/: slice 6 S6a (page against tag) and S6 (nine checks as draft findings)
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s6_checks_built.md`.
+- S6a (owner approved): the page takes precedence over the tag where the page number is read from a schedule column by an accepted reading rule. A third reading rule in `int_field_classed`. 30 cells of `int_observation_field` moved, all rate fields on 10 positions: nine all-in rates of one fund at 2022-09-30 (the tagged values were the printed ones in a different row order) and one position whose two rate tags disagree. The 7 pairs read only by proposed rules are not applied.
+- Ledger 383 -> 380: the three `values_differ` unresolved-value findings of that one position closed because S6a resolved its values. The 380 other ids are unchanged; none is new.
+- S6: nine checks built as `int_<check>_finding_draft` with detail models and size, NOT in `ledger_finding_sources` (the owner sees the counts first): rate outside 0 to 40 (0 rows), printed against tagged number (7), concept set changed (16 fund-dates), cash plus PIK against all-in (0), negative value with the unfunded patterns excused (210 plus 2 principal), fair value over 10 times cost (53) and production's X06 (326), foreign unit with no rule (0; 162 decided), equity share count under 70 pct (12 fund-dates), past maturity and accruing (27 rows on 8 positions). 49 draft findings. The sum of pct of net assets is measured only.
+- `int_rate_legs_check` now calls a shared macro `rate_legs_failures` (same SQL). New pin `rate_page_over_tag_pin`.
+- Results: builds `PASS=116` and `PASS=55`, 0 warn, 0 error; unit tests 19; CI fixture passed (main build 1,952 pass, 6 standing warnings); `warehouse/pytests` 756 passed.
+- Not run: a full dbt build. The `cmp_*` models do not see values set in `int_field_classed`.
+- Limits: a check flags rows to look at, not errors; no page was read by a person.
+
+## 2026-12-15 (later) - warehouse/: slice 6, two reason changes; scope reset
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account: `warehouse/docs/s4_s5_findings_built.md`, section "Two reason changes, 2026-12-15".
+- Reason `read_input_unused` widened (version 2) to a row where the printed-rate read holds a reference rate and no margin: 24 positions leave `unexplained` (now 0) and join 13 others (37).
+- New reading rule `int_rate_margin_reading_absent`: where the signed R2b set the spread and no all-in rate is printed, the all-in rate, cash leg and rate kind are `absent`, reason `margin_reading_no_all_in` (303 positions, 909 cells; no value changed). They wait for slice 8 and sit in no finding.
+- Ledger 380 -> 376: four `unexplained` findings went, their rows joined four existing findings; no new id; every other id unchanged. Positions with an unresolved field 1,795 -> 1,492.
+- Results: selective build `PASS=169`, 0 warn, 0 error; unit tests 15; CI fixture passed; `warehouse/pytests` 757 passed. No full build.
+- Owner, 2026-12-15, scope reset (plan section "Scope reset", spec 1.1 item 4a): slice 6 finishes the ledger on the rules already built and starts no new check; the cost subtotal check (principal as a rider) and other rules not yet in the warehouse go to a later rule-coverage slice. Also recorded: the orchestrator of slice 7 may propose rule amendments to the owner (spec 3.2a); the pct of net assets range check is dropped.
+
+## 2026-12-15 (afternoon) - warehouse/: slice 6, the checks enter the ledger; three more finding sources; the owner-items inventory
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed (owner, 2026-12-15: nothing goes to `dev` without his go). Account `warehouse/docs/s5_s6_ledger_entry_built.md`.
+- The nine S6 checks are renamed from `_finding_draft` to `_finding` and listed in `ledger_finding_sources`. Spread bound 15 (one row flagged). X06 split by the unfunded-commitment footnote status: 276 rows with it (disposable), 50 without (fix-only); the status is unchecked and excuses no row.
+- New finding sources from existing data: unresolved rows (307 rows, 7 findings), corrections not applied (1,362 corrections, 16 findings; `seen` is the count and md5 of the correction ids), slice F tag-only status rows (240 rows, 15 findings). H5 and H6 of the slice F sheet are not built: both read production's fund financials file.
+- Ledger 376 -> 468 findings; the 376 earlier ids unchanged (per-source md5 identical).
+- S10a: `warehouse/docs/s10a_owner_items.md` and `.csv`, 139 items waiting on the owner read from the earlier slices' documents (49 open, 31 unclear, 33 answered, 26 scheduled); only the 9 unsigned rule keys are in the ledger.
+- Results: selective build `PASS=82`, 0 warn, 0 error; unit tests 16; CI fixture passed after 10 new fixture findings were added to its expectation; `warehouse/pytests` 758 passed. No full build.
+- Limits: 8 of the 12 new sources have no fixture rows, so the CI id comparison proves nothing for them yet. A check flags rows to look at, not errors.
+
+## 2026-12-15 (evening) - warehouse/: slice 6, industry fill rulings and fill traceability
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s5_industry_fill_built.md`.
+- New seed `industry_heading_kind_fill` (heading kind, may_fill, bucket label): a row under a `structured_finance` or `vehicle_or_financing` heading is no longer given an industry borrowed from the issuer (137 published positions lose `industry_filled` and the GICS that followed from it); a `commitments` row keeps its fill. New column `industry_bucket` on the industry models.
+- A fill now reads `filled_from_issuer` in the observation table (2,243 positions) and records its source filing on every fill (2,253, was 160). New `int_industry_fill_donor` lists the donor rows of each filled position (3,014 rows). New finding source for fills taken from another filing under a commitments heading (1 finding, 13 positions).
+- Ceilings moved with dated causes: `industry_filled_missing_max` for two funds (71 -> 194, 30 -> 44) and two `cmp_industry_max` cells for one fund (production still holds a sector on rows the warehouse no longer fills).
+- Ledger 468 -> 469; the 468 earlier ids unchanged. Not applied: the fill status on 10 rows with no heading at all, because it would close an existing finding; left for the owner.
+- Results: selective build `PASS=360 WARN=6 ERROR=0`; unit tests 26; CI fixture passed; `warehouse/pytests` 758 passed. No full build.
+- Limits: the fill matches the issuer's name until slice 9 builds an issuer id; a borrowed industry is not a printed one; `wh_fact_observation` has no column that says a value is borrowed.
+
+## 2026-12-15 (night) - warehouse/: slice 6 S7 (warning tests) and S8 (size on every finding)
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s7_s8_built.md`; per-test table `warehouse/docs/s7_test_treatment.csv`.
+- S7: 152 data tests warned. 140 are now pinned (new macro `pin_config`: a pinned test fails when its count moves in either direction and never warns; reasons in var `pin_reason`): comparison with production 62, bookkeeping 35, tests on an intermediate reader with the superseding model named 24, page and layout parsing 14, the five `one_*` tests 5. No recorded count changed. 15 pins carry a cause still open (`owner_review`, `not_yet_explained`) and say OPEN. 8 tests deleted as covered by a ledger finding (proof queries `q_s7_cov_*.sql`); 2 converted to finding sources and deleted: `int_label_unparsed_finding` and `int_reference_rate_unread_finding` (12 positions with no reference rate in the final read, in place of the 43,437 of the earlier reader). 2 tests left warning on purpose: two block layout counts that already exceeded their recorded count on 2026-12-11.
+- Data tests before: PASS 1,999, WARN 152. After: PASS 2,154, WARN 2, ERROR 0.
+- S8: `int_finding_size_older` sizes the ten older finding sources without editing them; every one of the 479 ledger findings has one size row, none null.
+- Ledger 469 -> 479; the 469 earlier ids and their `seen` unchanged.
+- Results: selective builds 103 and 40 pass; unit tests 30; CI fixture passed; `warehouse/pytests` 763 passed. No full build.
+- Limits: a pin holds an open item still, it does not settle it; the CI fixture now skips the pinned real-data tests.
+
+## 2026-12-15 (late) - warehouse/: slice 6 S9 status file, S10b signature hash guard, S10c side-observations store
+
+- Where: branch `warehouse-slice-6`, local commit, not pushed. Account `warehouse/docs/s9_s10_built.md`.
+- S10b: seed `class_value_rule_signed` is bound to `ledger/signature_hash.txt`; `ledger/record_signature.py` records a signature only with the owner's instruction quoted and has `--check`; a pytest fails on a mismatch. The seed keeps its two rows. dbt test `class_value_rule_signed_or_pending` fails when a rule key with candidates is neither signed nor behind an open pending-rule finding.
+- S10c: append-only store `ledger/side_observations.jsonl` with its hash list, written by `ledger/record_observation.py` (raise, confirm by a query and not by the raiser, reject with a reason). Finding source `int_side_observation_finding` (kind `to_confirm`, no size until confirmed). Ten observations of 2026-12-14 and 15 entered; one confirmed by query, nine to confirm.
+- S9: `scripts/ledger_status.py` writes `docs/ledger_status.md` from the last build (deterministic; `--check`; the pytest skips where there is no real-data database, so CI does not check the file). New ledger models `ledger_finding_attribute` and `ledger_queue` (display only: field, group, kind, next).
+- Ledger 479 -> 488 findings, all open; earlier ids and `seen` unchanged. By next: owner 29, agent 459. Unexplained 0. Positions with an unresolved field 1,492 of 63,784. No decision is recorded.
+- Also: `ledger/decisions/*.jsonl` and `ledger/decision_hashes.txt` marked `-text` in `.gitattributes` (they were not; no bytes changed).
+- Results: selective build `PASS=63`; unit tests 32; CI fixture passed; `warehouse/pytests` 786 passed. No full build yet.
+- Open for the owner: the guard fails if a pending rule is closed by a "not signed" disposition while it still has candidates; the ten older finding sources have no kind.
+
+## 2026-12-15 (close) - warehouse/: slice 6 closed on its branch; not pushed
+
+- Where: branch `warehouse-slice-6`, local commits, not pushed and no PR: the owner's go is needed first. Account `warehouse/docs/slice6_account_2026-12-15.md`; handoff section "State after slice 6".
+- One full build: `PASS=2711 WARN=2 ERROR=0 SKIP=0 TOTAL=2713`. `warehouse/pytests` 786 passed. CI fixture passed on the last change before the full build and was not re-run after it.
+- Counts at the close against the start (2026-12-11 build): positions with an unresolved field 2,433 -> 1,492; published positions with a maturity 7,800 -> 53,387; ledger findings 313 -> 488, every one with a size; data tests that warn 149 -> 2; values with no rule or correction named 0; no decision recorded. The 313 findings held at the start keep their ids.
+- Not run: production's test suite, `scripts/diff_outputs.py --semantic` (nothing under `pipeline/` or `data/output` changed), any SEC download, any paid model call.
+- Limits: a finding closed is not a value proven right; the reasons rest on what our own reader saw; no page was read by a person; most of the build was done by subagents under written briefs and checked by counts, not re-read line by line.
+
+## 2026-12-15: warehouse slice 6, kinds for the ten older finding sources (branch warehouse-slice-6, local)
+
+- Owner ruling ("go with your suggestions"): each group of the ten finding sources older than slice 6 has a kind. New seed
+  `warehouse/seeds/finding_kind_older.csv` (35 rows: check_id, group_id, kind, version, note); `ledger_finding_attribute` reads it
+  for the entries marked `kind_seed` in macro `ledger_finding_sources`. Display only: no id, seen or size changed.
+- `tests/ledger_queue_one_per_finding.sql` now fails on a finding with no kind, so a new group needs a decision.
+- Counts: kinds fix_only 80 -> 107, disposable_citation 31 -> 317, none 313 -> 0. Three groups carry an "open doubt" note
+  (block gaps that may be rounding, two class groups, K1); the first slice 7 ledger run is to test them.
+- One side observation entered (an issuer subtotal tagged with the industry closes the industry section early; nine positions of
+  one filing lose their heading). Ledger 488 -> 489 findings; to_confirm 9 -> 10. Fix not built: it is shared totals-reader code.
+- Owner rulings the same day: the status queue stays sorted by fair value; the guard on unsigned rules is unchanged (nothing is
+  recorded "not signed" today); the bucket label stays; the no-heading rows stay an open finding.
+- Run: selective builds pass; pytests 786; CI fixture build passed (PASS=2045 WARN=1 ERROR=0; unit 210). No full build.
+  Not pushed.
+
+## 2026-12-15: warehouse CI fixture, rows for the slice 6 finding sources (branch warehouse-slice-6)
+
+- The CI fixture now triggers eight finding sources that had no fixture rows (rate bound, negative value, value ratio, past
+  maturity accruing, foreign unit, reference rate unread, side observation through a fixture store, and two more unresolved-value
+  ids that come with the foreign-unit case), so the "ids identical across two builds" step compares real lists for them.
+- Left at zero, with the reason in `warehouse/ci/README.md`: rate legs (no final row can fail it), page against tag (needs an
+  accepted or proposed rate text rule), concept set changed and industry fill from another filing (need a second report date).
+- Changed: fixture files under `warehouse/ci/`, the three `ci_fixture_expected_*` tests for the moved values. No model, macro,
+  seed or threshold changed. Fixture ledger ids: 54 before, 64 after, the 54 unchanged.
+- Run: fixture build exit 0, `PASS=2045 WARN=1 ERROR=0` (the same warning, class_text_conditional_unfired), unit 210; pytests 786.
+
+## 2026-12-15: warehouse, owner signed class rule R1a (branch warehouse-slice-6)
+
+- R1a recorded in `warehouse/seeds/class_value_rule_signed.csv` through `ledger/record_signature.py` (hash rewritten): the
+  principal of an equity or fund position is emptied where it equals the share count on the row. 34 positions in two funds;
+  principal, dollar principal, currency and FX rate read absent with the rule named; cost unchanged.
+- Ledger 489 -> 487 (the two R1a pending findings closed). R4, R3b and the unsure-basis keys were not signed; the account
+  (`warehouse/docs/slice6_account_2026-12-15.md` section 9) holds the rulings and the R4 page read.
+- Run: `dbt build --select class_value_rule_signed+` PASS=245 ERROR=0; pytests 786; signature, status and model-map checks pass.
+  No full build since the close.
+
+## 2026-12-15: warehouse slice 6, second full build before the merge (PR 38)
+
+- Full build on branch warehouse-slice-6 after the kinds, the CI fixture rows and the R1a signature:
+  `PASS=2717 WARN=2 ERROR=0 TOTAL=2719`; the two warnings are the two block layout tests left on purpose. Pytests 786.
+- Ledger 487 findings. No production file, pipeline code or output changed; production's suite and the semantic diff not run.
+
+## 2026-12-15: PR 38 warehouse ledger review fixes
+
+- The decision writer and ledger_state enforce disposition eligibility. A matching disposition on a fix_only or
+  to_confirm finding reopens it and fails the dbt guard. Proposal history is preserved. Only a proposal matching
+  current evidence after the latest deciding decision sets proposal_pending and routes a disposable finding to the owner.
+- Cross-filing industry evidence now includes the donor accession and borrowed industry per recipient. Existing hashes
+  require fresh review. Confirmation queries must return unique nonempty accession/context_id pairs or text match_id
+  values. The writer counts these in DuckDB and rejects scalar counts.
+- Updated ledger docs, model map, dbt and Python tests. Warehouse pytest passed 796 tests. The local CI fixture passed
+  both builds with stable ids, 210 unit and drift checks, and one documented class_text_conditional_unfired warning.
+  Industry donor changes were tested in memory. No full five-fund rebuild or production pytest run.
+- Main checkout semantic diff blocked by read access denied on data/output/private_markets_holdings.csv.
+- Checked by the orchestrator before the push (same day): pytests 796; `dbt build` of everything downstream of the changed
+  models on the five funds PASS=46 ERROR=0; CI fixture build exit 0 (`PASS=2045 WARN=1 ERROR=0`, unit 210). On the five funds:
+  487 findings, all open, ids unchanged, 0 proposals pending; the one cross-filing industry finding keeps its id and has a new
+  `seen` (no decision existed on it). A finding's kind is no longer display only: it decides whether a disposition can close it.

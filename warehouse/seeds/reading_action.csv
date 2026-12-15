@@ -47,3 +47,4 @@ industry_heading,industry_heading,text,
 industry_member,industry_member,text,
 industry_gics,industry_gics,text,
 footnote_status,footnote_status,text,
+read_printed_date,maturity_date,6,maturity_date

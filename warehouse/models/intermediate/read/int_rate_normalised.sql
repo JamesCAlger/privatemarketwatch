@@ -23,6 +23,12 @@
 -- position reads int_field_rule, int_field_read, int_rate_scale and int_rate_tag_cell as before (rows unchanged). A
 -- taker that is not a filed position is not read here (int_field_reread does not apply the rule; tests/
 -- int_rate_adjacent_taker_is_filed_position.sql keeps it so).
+-- Slice 6 S1 (2026-12-14): the page fills the maturity date where no tagged date is read. The printed maturity of each
+-- position's row (int_text_maturity_read, the global default rule gd_maturity_date_printed of field_rule_default) is a
+-- fifth input of the reading; where no rule decides the maturity and the tag is absent, the page date is the value
+-- (action read_printed_date, rule_id the page rule; macro rate_reading says which page statuses decide what). The tag
+-- wins. int_field_rule still says no_rule for maturity on those rows: the rule that gave the value is on this row.
+-- A taker reads its own printed maturity (the maturity is not a moved field).
 with adjacent as (
     select * from {{ ref('int_rate_adjacent') }} where taker_is_position
 )
@@ -93,4 +99,4 @@ with adjacent as (
     select * from taker_cell
 )
 
-select * from ({{ rate_normalised('rule_all', 'read_all', 'scale_all', 'cell_all') }})
+select * from ({{ rate_normalised('rule_all', 'read_all', 'scale_all', 'cell_all', ref('int_text_maturity_read')) }})

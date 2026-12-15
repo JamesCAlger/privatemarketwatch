@@ -1,0 +1,30 @@
+version: 2
+
+models:
+
+  - name: wh_fact_observation
+    config:
+      meta:
+        kind: marts
+    description: >
+      The warehouse's own observation mart (slice 6 S3): one published position, one fund, one report date, from int_observation alone.
+      Columns take fact_observation's names where the meaning is the same (accession_number, src_context_id, fair_value, cost_reported,
+      principal_amount, principal_amount_currency, principal_amount_usd, shares_held, pct_of_net_assets_reported, interest_rate,
+      interest_rate_kind, interest_rate_cash, pik_rate, basis_spread, maturity_date, maturity_precision, nonaccrual_status,
+      issuer_name_as_filed, instrument_description, industry_as_filed, the six class columns, gics_sector_as_read,
+      gics_sub_industry_as_read); the warehouse's own extra fields keep their names (cost_currency, principal_fx_rate, industry_filled,
+      gics_industry_group_as_read, non_qualifying, fields_unresolved). No column comes from production and there is no position_id:
+      the key is accession_number and src_context_id until slice 9. The value vocabularies are the warehouse's (nonaccrual_status
+      nonaccrual, accruing, unknown; interest_rate_kind all_in, cash, unresolved), not always production's. fact_observation and the
+      other marts are not changed. A value here is the warehouse's reading; nothing here shows it is right.
+    columns:
+      - name: accession_number
+        data_tests: [not_null]
+      - name: src_context_id
+        data_tests: [not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: report_date
+        data_tests: [not_null]
+      - name: fields_unresolved
+        data_tests: [not_null]

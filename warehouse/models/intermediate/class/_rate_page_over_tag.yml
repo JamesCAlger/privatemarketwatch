@@ -1,0 +1,203 @@
+version: 2
+
+models:
+
+  - name: int_rate_page_over_tag
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Slice 6 S6a (2026-12-14; owner ruling "page against tag", docs/2026-12-11-slice-6-plan.md; measured in
+      docs/s4a_spread_rule_built.md section 4; built in docs/s6_checks_built.md Part 1). The page takes precedence over the tag where the
+      page number is read from a column of the schedule AND by an accepted reading rule: the all-in rate of a position where a
+      rate_printed_wins rule covers the printed row (case printed_wins), or where two interest-rate tags disagree and the page prints one
+      of them (case tags_differ). A reading rule with no signature key, beside the two spread rules; int_field_classed applies the
+      decided rows (decision page) to interest_rate (the page number) and interest_rate_cash (the page less the PIK rate, else the
+      page), rule_kind reading_rule. Rows the rule does not apply say why (page_in_name_column, page_is_pik_coupon, second_pik_figure,
+      pik_printed_not_tagged, scale_misprint, page_matches_no_tag, pik_above_page) and change nothing. A number only a proposed rule
+      reads never reaches this model. One row per position (test int_rate_page_over_tag_rules); decided rows pinned per fund and reason
+      (var rate_page_over_tag_pin, test int_rate_page_over_tag_pinned). The page agreeing with a number does not show the number is
+      right.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: reading_rule_id
+        data_tests: [not_null]
+      - name: case_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['printed_wins', 'tags_differ']
+      - name: decision
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page', 'not_applied']
+      - name: reason
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['printed_wins_over_tag', 'page_chooses_tag', 'page_in_name_column', 'page_is_pik_coupon', 'second_pik_figure',
+                         'pik_printed_not_tagged', 'scale_misprint', 'page_matches_no_tag', 'pik_above_page']
+
+unit_tests:
+
+  - name: int_rate_page_over_tag_cases
+    description: >
+      Slice 6 S6a. Every position's fund reads the interest-rate tag as all-in (rate_is_all_in) unless said. Decided: w1, a
+      rate_printed_wins row (read status printed_wins_over_tag, rule pw1), tag 8.74, page 8.88, no PIK: interest rate 8.88, cash 8.88.
+      w2, the same with a tagged PIK 2.00 and page 10.50: cash 8.50. d1, two interest-rate tags (9.75 and 10.05) disagree (corrected
+      status unresolved, values_differ); the accepted read holds 9.75 (read_no_tag, rule ra1) and a PIK tag of 3.00: page_chooses_tag,
+      9.75 and cash 6.75. MUST NOT (a row, not applied): n2, a scale misprint, printed 0.0725 against a tagged 7.25 (scale_misprint);
+      n3, a second PIK figure on the row (the read's PIK status conflict: second_pik_figure); n4, the page number read from the column
+      the fund's name rule takes the issuer from (page_in_name_column); n5, two tags 9.75 and 10.05 and a page 9.50 that is neither
+      (page_matches_no_tag). MUST NOT (no row): n1, a number only a proposed rule reads (the accepted read holds no all-in rate,
+      not_printed); n6, a correction set the interest rate; n7, the fund reads the tag as the cash leg; n8, an unpublished position; n9,
+      an accepted read that differs from the tag with no rate_printed_wins rule (differs_from_tag); n10, a cash-pay tag filed.
+    model: int_rate_page_over_tag
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'n8' as is_published
+          from (values ('w1'), ('w2'), ('d1'), ('n1'), ('n2'), ('n3'), ('n4'), ('n5'), ('n6'), ('n7'), ('n8'), ('n9'), ('n10')) t(ctx)
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '9' as cik, date '2022-09-30' as report_date, v as value, vf as value_filed,
+                 st as status, rs as reason, rk as rate_kind, act as action, cid as correction_id
+          from (values
+            ('w1', 'interest_rate', 8.74, 0.0874, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null::varchar),
+            ('w1', 'interest_rate_cash', 8.74, null, 'normalised', 'cash_equals_all_in', null, 'rate_is_all_in', null),
+            ('w2', 'interest_rate', 9.5, 0.095, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('w2', 'interest_rate_cash', 7.5, null, 'normalised', 'applied', null, 'rate_is_all_in', null),
+            ('w2', 'pik_rate', 2.0, 0.02, 'normalised', 'applied', null, 'fraction_to_percent', null),
+            ('d1', 'interest_rate', null, null, 'unresolved', 'values_differ', 'unresolved', 'rate_is_all_in', null),
+            ('d1', 'interest_rate_cash', null, null, 'unresolved', 'values_differ', null, 'rate_is_all_in', null),
+            ('d1', 'pik_rate', 3.0, 0.03, 'normalised', 'applied', null, 'fraction_to_percent', null),
+            ('n1', 'interest_rate', 7.25, 0.0725, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n2', 'interest_rate', 7.25, 0.0725, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n3', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n3', 'pik_rate', 2.75, 0.0275, 'normalised', 'applied', null, 'fraction_to_percent', null),
+            ('n4', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n5', 'interest_rate', null, null, 'unresolved', 'values_differ', 'unresolved', 'rate_is_all_in', null),
+            ('n6', 'interest_rate', 9.0, 0.08, 'corrected', 'correction_value', 'all_in', 'rate_is_all_in', 'c1'),
+            ('n7', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'cash', 'rate_is_cash_leg', null),
+            ('n8', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n9', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n10', 'interest_rate', 8.0, 0.08, 'normalised', 'applied', 'all_in', 'rate_is_all_in', null),
+            ('n10', 'interest_rate_cash', 8.0, 0.08, 'normalised', 'applied', null, 'rate_is_all_in', null)
+          ) t(ctx, field, v, vf, st, rs, rk, act, cid)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ar as all_in_rate, ast as all_in_rate_status, rid as all_in_rate_rule_id,
+                 src as all_in_source, ps as pik_rate_status
+          from (values
+            ('w1', 8.88, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('w2', 10.5, 'printed_wins_over_tag', 'pw1', 'all_in', 'read_equals_tag'),
+            ('d1', 9.75, 'read_no_tag', 'ra1', 'all_in', 'not_printed'),
+            ('n1', null::double, 'not_printed', null::varchar, null::varchar, 'not_printed'),
+            ('n2', 0.0725, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('n3', 10.75, 'printed_wins_over_tag', 'pw1', 'all_in', 'conflict'),
+            ('n4', 8.5, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('n5', 9.5, 'read_no_tag', 'ra1', 'all_in', 'not_printed'),
+            ('n6', 9.0, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('n7', 8.5, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('n8', 8.5, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed'),
+            ('n9', 8.5, 'differs_from_tag', null, 'all_in', 'not_printed'),
+            ('n10', 8.5, 'printed_wins_over_tag', 'pw1', 'all_in', 'not_printed')
+          ) t(ctx, ar, ast, rid, src, ps)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'InvestmentInterestRate' as concept_local, 'http://fasb.org/us-gaap/2024' as concept_namespace,
+                 v::decimal(38, 10) as value_numeric, false as is_nil
+          from (values ('w1', 0.0874), ('w2', 0.095), ('d1', 0.0975), ('d1', 0.1005), ('n2', 0.0725), ('n3', 0.08), ('n4', 0.08),
+                       ('n5', 0.0975), ('n5', 0.1005)) t(ctx, v)
+      - input: ref('concept_map')
+        format: sql
+        rows: |
+          select 'InvestmentInterestRate' as concept_local, 'http://fasb.org/us-gaap/*' as namespace_pattern, 'interest_rate_tag' as read_field
+      - input: ref('int_page_name_rule')
+        format: sql
+        rows: |
+          select '9' as cik, 'T1' as table_signature, 'H_ISSUER' as issuer_column, null::varchar as instrument_column
+      - input: ref('int_text_rate_read_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, uk as unit_key, 'read' as status, 'all_in_rate' as field, false as whole_coupon
+          from (values ('w1', 'U_RATE'), ('w2', 'U_RATE'), ('d1', 'U_RATE'), ('n2', 'U_RATE'), ('n3', 'U_RATE'), ('n4', 'U_ISSUER'),
+                       ('n5', 'U_RATE')) t(ctx, uk)
+      - input: ref('int_text_column_unit')
+        format: sql
+        rows: |
+          select uk as unit_key, '9' as cik, 'T1' as table_signature, hs as header_signature
+          from (values ('U_RATE', 'H_RATE'), ('U_ISSUER', 'H_ISSUER')) t(uk, hs)
+    expect:
+      rows:
+        - {context_id: w1, case_kind: printed_wins, page_value: 8.88, decision: page, reason: printed_wins_over_tag, interest_rate: 8.88, interest_rate_cash: 8.88, reading_rule_id: pw1}
+        - {context_id: w2, case_kind: printed_wins, page_value: 10.5, decision: page, reason: printed_wins_over_tag, interest_rate: 10.5, interest_rate_cash: 8.5, reading_rule_id: pw1}
+        - {context_id: d1, case_kind: tags_differ, page_value: 9.75, decision: page, reason: page_chooses_tag, interest_rate: 9.75, interest_rate_cash: 6.75, reading_rule_id: ra1}
+        - {context_id: n2, case_kind: printed_wins, page_value: 0.0725, decision: not_applied, reason: scale_misprint, interest_rate: null, interest_rate_cash: null, reading_rule_id: pw1}
+        - {context_id: n3, case_kind: printed_wins, page_value: 10.75, decision: not_applied, reason: second_pik_figure, interest_rate: null, interest_rate_cash: null, reading_rule_id: pw1}
+        - {context_id: n4, case_kind: printed_wins, page_value: 8.5, decision: not_applied, reason: page_in_name_column, interest_rate: null, interest_rate_cash: null, reading_rule_id: pw1}
+        - {context_id: n5, case_kind: tags_differ, page_value: 9.5, decision: not_applied, reason: page_matches_no_tag, interest_rate: null, interest_rate_cash: null, reading_rule_id: ra1}
+
+  - name: int_field_classed_page_over_tag
+    description: >
+      Slice 6 S6a. The page-over-tag rule's decided row p1 sets interest_rate (9.75) and interest_rate_cash (6.75), applied, rule ra1,
+      rule_kind reading_rule, reason and published_reason page_chooses_tag; its PIK rate is untouched. FALSE POSITIVE: p2, a row the rule
+      does not apply (scale_misprint), is not carried: the corrected value stands, no rule, no reason.
+    model: int_field_classed
+    given:
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as field, null::varchar as rule,
+                 null::double as value_after
+          where false
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '9' as cik, date '2025-06-30' as report_date, v as value
+          from (values ('p1', 'interest_rate', null::double), ('p1', 'interest_rate_cash', null::double), ('p1', 'pik_rate', 3.0),
+                       ('p2', 'interest_rate', 7.25)) t(ctx, field, v)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'Xa' as rule_key, 'owner' as signed_by, date '2026-11-29' as signed_on, 'test' as note
+      - input: ref('int_spread_printed_total')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::double as value,
+                 null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_spread_pik_only_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_page_over_tag')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, d as decision, rs as reason, ir as interest_rate, ic as interest_rate_cash,
+                 'ra1' as reading_rule_id
+          from (values ('p1', 'page', 'page_chooses_tag', 9.75, 6.75),
+                       ('p2', 'not_applied', 'scale_misprint', null::double, null::double)) t(ctx, d, rs, ir, ic)
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
+    expect:
+      rows:
+        - {context_id: p1, field: interest_rate, value: 9.75, value_before: null, rule: ra1, rule_kind: reading_rule, reason: page_chooses_tag, published_reason: page_chooses_tag, applied: true}
+        - {context_id: p1, field: interest_rate_cash, value: 6.75, value_before: null, rule: ra1, rule_kind: reading_rule, reason: page_chooses_tag, published_reason: page_chooses_tag, applied: true}
+        - {context_id: p1, field: pik_rate, value: 3.0, value_before: 3.0, rule: null, rule_kind: null, reason: null, published_reason: null, applied: false}
+        - {context_id: p2, field: interest_rate, value: 7.25, value_before: 7.25, rule: null, rule_kind: null, reason: null, published_reason: null, applied: false}

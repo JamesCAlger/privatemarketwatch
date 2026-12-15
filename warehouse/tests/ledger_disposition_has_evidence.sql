@@ -3,3 +3,10 @@
 select decision_id, finding_id
 from {{ ref('stg_ledger_decision') }}
 where kind = 'disposition' and trim(coalesce(evidence, '')) = ''
+union all
+-- Also catch a matching but ineligible disposition written outside the CLI.
+select s.deciding_decision_id, s.finding_id
+from {{ ref('ledger_state') }} s
+join {{ ref('ledger_finding_attribute') }} a using (finding_id)
+where s.deciding_kind = 'disposition' and s.deciding_seen = s.seen
+  and a.kind in ('fix_only', 'to_confirm')

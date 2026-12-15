@@ -446,6 +446,11 @@ models:
       - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: interest_rate_cash, cause: convention, detail: cash_equals_all_in_owner_ruling}, name: baseline_cmp_rate_unpublished_interest_rate_cash_convention_cash_equals_all_in_owner_ruling}
       - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: spread, cause: needs_store_not_loaded, detail: printed_reference_rate_column_not_read}, name: baseline_cmp_rate_unpublished_spread_nsnl_printed_reference_rate_column_not_read}
       - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: maturity_date, cause: needs_store_not_loaded, detail: printed_maturity_not_read}, name: baseline_cmp_rate_unpublished_maturity_date_nsnl_printed_maturity_not_read}
+      # Slice 6 S1 (2026-12-14): the printed maturity this layer reads where production holds none.
+      - baseline_cmp_rate_cause: {arguments: {basis: published, field: maturity_date, cause: convention, detail: past_dated_printed_maturity_withheld}, name: baseline_cmp_rate_published_maturity_date_convention_past_dated_printed_maturity_withheld}
+      - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: maturity_date, cause: convention, detail: past_dated_printed_maturity_withheld}, name: baseline_cmp_rate_unpublished_maturity_date_convention_past_dated_printed_maturity_withheld}
+      - baseline_cmp_rate_cause: {arguments: {basis: published, field: maturity_date, cause: not_yet_explained, detail: printed_maturity_production_empty}, name: baseline_cmp_rate_published_maturity_date_nye_printed_maturity_production_empty}
+      - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: maturity_date, cause: not_yet_explained, detail: printed_maturity_production_empty}, name: baseline_cmp_rate_unpublished_maturity_date_nye_printed_maturity_production_empty}
       - baseline_cmp_rate_cause: {arguments: {basis: unpublished, field: rate_kind, cause: needs_store_not_loaded, detail: printed_reference_rate_column_not_read}, name: baseline_cmp_rate_unpublished_rate_kind_nsnl_printed_reference_rate_column_not_read}
 unit_tests:
   - name: cmp_row_set_catch_all_causes
@@ -697,6 +702,85 @@ unit_tests:
     expect:
       rows:
         - {cik: "1", report_date: 2026-03-31, accessions: A3, published_rows: 1, unpublished_rows: 1}
+
+  - name: cmp_rate_printed_maturity_causes
+    description: >
+      Slice 6 S1 (2026-12-14). The maturity read from the printed column (action read_printed_date). Fund 1, filing A at
+      2026-03-31. m1 production empty, this layer's page date 2025-12-31 before the report date -> convention
+      past_dated_printed_maturity_withheld. m2 production empty, page date 2029-06-30 -> not_yet_explained
+      printed_maturity_production_empty. m3 production empty, a TAGGED date before the report date (action as_filed) ->
+      NOT the convention (not_yet_explained none). m4 production holds a printed date (source ixbrl_field_status) and this
+      layer's page date differs -> NOT printed_maturity_not_read (that cause now needs this side empty): not_yet_explained
+      none. m5 this side empty, production's printed date -> printed_maturity_not_read as before.
+    model: cmp_rate
+    given:
+      - input: ref('cmp_row_set')
+        rows:
+          - {basis: published, accession: A, context_id: m1, cik: "1", report_date: 2026-03-31, side: both}
+          - {basis: published, accession: A, context_id: m2, cik: "1", report_date: 2026-03-31, side: both}
+          - {basis: unpublished, accession: A, context_id: m3, cik: "1", report_date: 2026-03-31, side: both}
+          - {basis: published, accession: A, context_id: m4, cik: "1", report_date: 2026-03-31, side: both}
+          - {basis: published, accession: A, context_id: m5, cik: "1", report_date: 2026-03-31, side: both}
+      - input: ref('cmp_excluded_quarter')
+        rows: []
+      - input: ref('stg_holdings')
+        rows:
+          - {accession_number: A, src_context_id: m1}
+          - {accession_number: A, src_context_id: m2}
+          - {accession_number: A, src_context_id: m3}
+          - {accession_number: A, src_context_id: m4, maturity_date: 2030-01-31, maturity_date_source: ixbrl_field_status}
+          - {accession_number: A, src_context_id: m5, maturity_date: 2030-01-31, maturity_date_source: ixbrl_field_status}
+      - input: ref('int_field_corrected')
+        rows:
+          - {accession: A, context_id: m1, field: maturity_date, value_date: 2025-12-31, value_date_normalised: 2025-12-31, action: read_printed_date, rule_id: gmp, status: normalised, reason: applied}
+          - {accession: A, context_id: m2, field: maturity_date, value_date: 2029-06-30, value_date_normalised: 2029-06-30, action: read_printed_date, rule_id: gmp, status: normalised, reason: applied}
+          - {accession: A, context_id: m3, field: maturity_date, value_date: 2025-12-31, value_date_normalised: 2025-12-31, action: as_filed, rule_id: gd_maturity_date, status: normalised, reason: applied}
+          - {accession: A, context_id: m4, field: maturity_date, value_date: 2030-02-28, value_date_normalised: 2030-02-28, action: read_printed_date, rule_id: gmp, status: normalised, reason: applied}
+          - {accession: A, context_id: m5, field: maturity_date, value_date: null, status: absent, reason: no_fact}
+      - input: ref('int_correction_application')
+        rows: []
+      - input: ref('int_rate_adjacent')
+        rows: []
+      - input: ref('int_context_feature')
+        rows: []
+      - input: ref('stg_filed_fact')
+        rows: []
+      - input: ref('concept_map')
+        rows: []
+      - input: ref('int_field_read')
+        rows: []
+    expect:
+      rows:
+        - {context_id: m1, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m1, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m1, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m1, field: spread, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m1, field: maturity_date, outcome: production_empty, cause: convention, cause_detail: past_dated_printed_maturity_withheld}
+        - {context_id: m1, field: rate_kind, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m2, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m2, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m2, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m2, field: spread, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m2, field: maturity_date, outcome: production_empty, cause: not_yet_explained, cause_detail: printed_maturity_production_empty}
+        - {context_id: m2, field: rate_kind, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m3, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m3, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m3, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m3, field: spread, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m3, field: maturity_date, outcome: production_empty, cause: not_yet_explained, cause_detail: none}
+        - {context_id: m3, field: rate_kind, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m4, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m4, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m4, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m4, field: spread, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m4, field: maturity_date, outcome: differs, cause: not_yet_explained, cause_detail: none}
+        - {context_id: m4, field: rate_kind, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m5, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m5, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m5, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m5, field: spread, outcome: both_empty, cause: null, cause_detail: null}
+        - {context_id: m5, field: maturity_date, outcome: new_empty, cause: needs_store_not_loaded, cause_detail: printed_maturity_not_read}
+        - {context_id: m5, field: rate_kind, outcome: both_empty, cause: null, cause_detail: null}
 
   - name: cmp_rate_cause_rules
     description: >

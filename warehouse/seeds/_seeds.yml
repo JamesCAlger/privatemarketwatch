@@ -232,7 +232,8 @@ seeds:
           - not_null
           - accepted_values:
               arguments:
-                values: ['unit_usd', 'unit_foreign', 'unit_shares', 'unit_pure', 'principal_usd', 'date_read']
+                values: ['unit_usd', 'unit_foreign', 'unit_shares', 'unit_pure', 'principal_usd', 'date_read',
+                         'printed_column']
       - name: action
         data_tests:
           - not_null
@@ -1112,6 +1113,33 @@ seeds:
                 values: ['flag', 'amount', 'rate']
       - name: question_phrase
         data_tests: [not_null]
+  - name: footnote_status_default
+    description: >
+      Slice 6 S2 follow-up (2026-12-14; owner ruling: every value names the rule that gave it): the named global defaults of the footnote
+      status reads, as field_rule_default names the defaults of the amount reads. One row per default: the status code, the value it
+      gives, and what it means. Today one row, gd_nonaccrual_accruing: the accruing value of int_position_nonaccrual, an inference from
+      the absence of a non-accrual footnote. The SQL of the model decides the value; the row names it (int_position_nonaccrual.rule_id).
+      No fund appears here.
+    config:
+      column_types:
+        rule_id: varchar
+        status_code: varchar
+        value: varchar
+        note: varchar
+    columns:
+      - name: rule_id
+        data_tests: [unique, not_null]
+      - name: status_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('footnote_status')
+                field: status_code
+      - name: value
+        data_tests: [not_null]
+      - name: note
+        data_tests: [not_null]
   - name: stated_share_pattern
     description: >
       Text slice F tasks F4 and F6 (2026-12-10): the wordings by which a fund states, in the prose of a filing, the share of
@@ -1140,3 +1168,190 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['total_investments', 'debt_and_income_producing_ex_joint_ventures', 'total_assets']
+  - name: observation_status
+    description: >
+      Slice 6 S2 (2026-12-14): the class of every status a source model of int_observation_field writes, one row per (source_model,
+      status): has_value, absent, unresolved or withdrawn, with what the status means. The statuses keep each source's own vocabulary;
+      this seed only groups them, so that int_observation.fields_unresolved can list the unresolved fields of every source. no_source_row
+      is int_observation_field's own status for a position with no row in the field's source; it is listed only for the sources that do
+      not cover every published position. A status not listed here leaves status_class empty and fails the build (not_null on
+      int_observation_field.status_class). A source with no status column (int_class_corrected, int_maturity_precision,
+      int_position_status) has no row here.
+    config:
+      column_types:
+        source_model: varchar
+        status: varchar
+        status_class: varchar
+        meaning: varchar
+    columns:
+      - name: source_model
+        data_tests: [not_null]
+      - name: status
+        data_tests: [not_null]
+      - name: status_class
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['has_value', 'absent', 'unresolved', 'withdrawn']
+      - name: meaning
+        data_tests: [not_null]
+
+  - name: unresolved_reason
+    description: >
+      Slice 6 S4 (2026-12-14; spec 2.3, design note docs/s4_reasons_design.md B.3 as amended by the owner's rulings in the slice 6
+      plan). The ordered list of reasons an unresolved value can have, one row per reason: id, field scope (';' joined; '*' for
+      unexplained), rank (unique; the lowest rank whose condition holds is the value's reason), kind (owner, fix_only, disposable,
+      disposable_citation), version (raise it when a reason's condition changes: a disposition then reopens), in_ledger (false where
+      another finding model carries the rows or the owner deferred them; ledger_note says which), description. The conditions are code,
+      in int_unresolved_reason, one line per id (pytest test_s5_reasons.py keeps the two in step). equity_no_rate and undrawn_no_rate
+      are not in the list (owner after S0; design note B.3). A new reason is code: the owner approves it.
+    config:
+      column_types:
+        reason_id: varchar
+        fields: varchar
+        rank: integer
+        kind: varchar
+        version: integer
+        in_ledger: boolean
+        ledger_note: varchar
+        description: varchar
+    columns:
+      - name: reason_id
+        data_tests: [unique, not_null]
+      - name: fields
+        data_tests: [not_null]
+      - name: rank
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['owner', 'fix_only', 'disposable', 'disposable_citation']
+      - name: version
+        data_tests: [not_null]
+      - name: in_ledger
+        data_tests: [not_null]
+      - name: description
+        data_tests: [not_null]
+
+  - name: finding_kind_older
+    description: >
+      Slice 6 close (2026-12-15, owner: "go with your suggestions" on the orchestrator's table of the same day). The kind of each
+      group of the ten finding sources older than slice 6, one row per check and group: check_id (the finding model), group_id (the
+      value of the entry's `group` expression in macro ledger_finding_sources), kind (fix_only or disposable_citation), version and
+      note. Display only, as every kind: read by ledger_finding_attribute, never part of seen, an id or a size. A group not listed
+      here has no kind and tests/ledger_queue_one_per_finding.sql fails: a new group needs the owner's decision. The notes that say
+      "open doubt" are the groups the orchestrator was least sure of; the first ledger run of slice 7 is to test them.
+    config:
+      column_types:
+        check_id: varchar
+        group_id: varchar
+        kind: varchar
+        version: integer
+        note: varchar
+    columns:
+      - name: check_id
+        data_tests: [not_null]
+      - name: group_id
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable_citation']
+      - name: version
+        data_tests: [not_null]
+
+  - name: absent_rate_group
+    description: >
+      Slice 6 S5 (2026-12-14; design note docs/s4_reasons_design.md Part C, owner rulings 2026-12-14). The groups of an absent all-in
+      rate (field interest_rate, C1 to C9) or an absent spread (field spread, D1 to D9) on a drawn loan, one row per group: id, field,
+      rank (unique; the order of the conditions in int_absent_rate_group, pytest test_s5_reasons.py), kind (fix_only or disposable),
+      version, in_ledger (false for C2a and C2b, which wait for slice 8, C4, an unresolved value already, D3, a fixed-rate loan, and D4,
+      the same rows as C3a; ledger_note says why), description with the design note's group code.
+    config:
+      column_types:
+        group_id: varchar
+        field: varchar
+        rank: integer
+        kind: varchar
+        version: integer
+        in_ledger: boolean
+        ledger_note: varchar
+        description: varchar
+    columns:
+      - name: group_id
+        data_tests: [unique, not_null]
+      - name: field
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['interest_rate', 'spread']
+      - name: rank
+        data_tests: [unique, not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable']
+      - name: version
+        data_tests: [not_null]
+      - name: in_ledger
+        data_tests: [not_null]
+
+  - name: check_group
+    description: >
+      Slice 6 S6 (2026-12-14; plan S6 and the owner rulings after S0): the groups of the design checks and sanity bounds, one row per
+      check and group: check_id (the check's draft finding model is int_<check_id>_finding_draft), group_id, version (raise it when the
+      group's condition changes: a disposition would then reopen), kind (the suggested kind, for the owner at plan checkpoint 2:
+      fix_only, disposable or disposable_citation), source (where the condition and its threshold come from) and description. The
+      thresholds themselves are vars in dbt_project.yml. Test check_draft_findings_cover_detail fails on a detail group not listed here.
+    config:
+      column_types:
+        check_id: varchar
+        group_id: varchar
+        version: integer
+        kind: varchar
+        source: varchar
+        description: varchar
+    columns:
+      - name: check_id
+        data_tests: [not_null]
+      - name: group_id
+        data_tests: [unique, not_null]
+      - name: version
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable', 'disposable_citation']
+
+  - name: industry_heading_kind_fill
+    description: >
+      Slice 6 S5, owner rulings after S1 to S3 (2026-12-14, "Industry on rows under a heading that is not an industry"): which kinds of
+      non-industry heading (the not_industry entries of the fund's industry_heading rule, int_industry_read.not_industry_kind) may take
+      an industry borrowed from the same issuer (int_industry_read_ungraded's issuer fill), one row per kind. The rule follows the kind
+      of the HEADING, never the fund. may_fill false: the row under such a heading is not filled (industry_filled empty, fill_empty_reason
+      not_filled_<kind>) and is reported under the bucket bucket_label (column industry_bucket). may_fill true: the fill runs as before.
+      Kinds the owner has not ruled on keep the fill as before (true) and say so in note. Every kind the read writes must have a row
+      (relationships test on int_industry_read_ungraded.not_industry_kind).
+    config:
+      column_types:
+        kind: varchar
+        may_fill: boolean
+        bucket_label: varchar
+        note: varchar
+    columns:
+      - name: kind
+        data_tests: [unique, not_null]
+      - name: may_fill
+        data_tests: [not_null]
+      - name: bucket_label
+        description: The name a consumer shows for the bucket; set exactly where may_fill is false.

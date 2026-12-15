@@ -1,0 +1,994 @@
+version: 2
+
+# Slice 6 S6 (2026-12-14; plan S6, owner checkpoint 2; docs/s6_checks_built.md): the design checks and sanity bounds. Each check is a
+# detail model (the rows) and a finding model (int_<check>_finding). Built as drafts (int_<check>_finding_draft); renamed and entered
+# in the ledger on the owner's ruling at checkpoint 2 (2026-12-15; docs/s5_s6_ledger_entry_built.md). Slice 6 S5 and S10 (2026-12-15)
+# add three finding models over existing data in the same shape: unresolved rows, corrections not applied, tag-only statuses.
+# Macro check_draft_sources lists them; test check_draft_findings_cover_detail ties each finding to its detail; seed check_group holds
+# the groups, versions and kinds; the thresholds are vars in dbt_project.yml. All read the warehouse's own values and the filing (the
+# corrections through int_correction_application only); none reads production's values, ids or files (pytest
+# test_text_models_no_production.py).
+
+models:
+
+  - name: int_rate_bound_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, check rate outside 0 to 40. One row per published position and rate field (all-in, cash leg, PIK rate, spread) whose
+      final value is below var check_rate_min (0) or above its upper bound: var check_spread_max (15, production's spread bound C115,
+      owner checkpoint 2) for the spread, var check_rate_max (40) for the all-in rate, the cash leg and the PIK rate.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['rate_outside_bounds']
+
+  - name: int_rate_bound_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and rate field over int_rate_bound_detail (macro check_draft_finding).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_page_tag_differs_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, check printed number against tagged number. One row per published position and read rate field where an accepted or a
+      proposed printed-rate read differs from the tag and the published value is not the page number: the pairs neither S6a nor a
+      correction settled. Tag, page number, cell text and column header on each row.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['accepted_read', 'proposed_read']
+
+  - name: int_page_tag_differs_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund, published rate field and basis over int_page_tag_differs_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_concept_set_changed_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, check concept set changed against the prior quarter. One row per fund, report date and concept added to or removed
+      from the concepts filed on the fund's published positions, against the fund's prior report date. Reads the filed facts
+      (stg_filed_fact), which resolve only with the working directory warehouse.
+    columns:
+      - name: change
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['added', 'removed']
+
+  - name: int_concept_set_changed_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and report date whose concept set changed, with the concepts
+      added and removed; sized by every published position of the fund on that date.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_rate_legs_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, check cash plus PIK not equal to all-in. The legs check of int_rate_legs_check (macro rate_legs_failures) on the final
+      values of int_observation_field: one row per published position whose all-in rate, cash leg and PIK rate all hold a value and do
+      not add up within var rate_legs_tolerance.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['legs_do_not_add']
+
+  - name: int_rate_legs_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund over int_rate_legs_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_negative_value_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, check negative value (owner ruling 2026-12-14: the unfunded-commitment patterns are excused). One row per published
+      position and group: a negative fair value with a positive cost; a negative cost with a positive fair value; a principal out of
+      production's range (fmt_principal_amount); a principal in dollars out of range (fmt_principal_amount_usd).
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['fair_value_negative_cost_positive', 'cost_negative_fair_value_positive', 'principal_out_of_range',
+                         'principal_usd_out_of_range']
+
+  - name: int_negative_value_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and group over int_negative_value_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_value_ratio_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, checks fair value over 10 times cost and production's X06. One row per published position and group: a fair value
+      more than var check_value_ratio times a positive cost; a principal in dollars more than that times a positive fair value on a
+      position whose text names no unfunded line (X06, words of var check_unfunded_words). X06 is split in two by the unfunded-commitment
+      footnote status (int_position_status, owner checkpoint 2): principal_usd_over_fair_value_unfunded_status (with it) and
+      principal_usd_over_fair_value (without it). The status is unchecked: it sorts rows and excuses none.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['fair_value_over_cost', 'principal_usd_over_fair_value', 'principal_usd_over_fair_value_unfunded_status']
+
+  - name: int_value_ratio_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and group over int_value_ratio_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_foreign_unit_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, production's FX02 and FX03. One row per published position and field (fair value, cost) whose filed unit is not US
+      dollars and whose final value no rule or correction decided (a fund rule reported_in_usd decides most today).
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['foreign_unit_no_rule']
+
+  - name: int_foreign_unit_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and field over int_foreign_unit_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_equity_shares_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6, production's C04. One row per fund and report date where fewer than var check_equity_shares_min_share (0.70) of the
+      published equity positions have a share count. A fund-level row: positions and fair value are the equity positions with none.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['share_count_below_share']
+
+  - name: int_equity_shares_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund and report date over int_equity_shares_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_past_maturity_accruing_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S6 (owner ruling after S1 to S3). One row per published position whose maturity date is before its report date and whose
+      non-accrual status is accruing.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['maturity_before_report_date']
+
+  - name: int_past_maturity_accruing_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S6. In the ledger since owner checkpoint 2 (2026-12-15): one per fund over int_past_maturity_accruing_detail.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_unresolved_row_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5, unresolved rows (spec 2.4). One row per context the role reader left unresolved (int_source_row) that no correction
+      made a position (int_row_corrected), with the reader's reason as a group id (seed check_group, check unresolved_row) and the
+      context's filed fair value for the size.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['fair_value_facts_disagree', 'aggregate_label_with_term_fact', 'subtotal_with_term_fact', 'two_scopes',
+                         'position_rules_conflict', 'scope_no_term_fact', 'no_term_fact']
+
+  - name: int_unresolved_row_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5. In the ledger: one per fund and role reader's reason over int_unresolved_row_detail. seen group_id, group_version.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_correction_not_applied_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5, corrections not applied (spec 2.4). One row per correction and target of int_correction_application whose outcome is
+      deferred, failed or rejected, with the warehouse's final fair value of the target position (counted once per finding).
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['deferred', 'failed', 'rejected']
+      - name: correction_id
+        data_tests: [not_null]
+
+  - name: int_correction_not_applied_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5. In the ledger: one per fund, correction store, outcome and reason over int_correction_not_applied_detail. seen: the
+      count and the md5 of the sorted correction ids (reopens when the set of corrections changes).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_status_tag_only_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S10, slice F leftovers. One row per published position and footnote status that only the filer's tag supports
+      (int_position_status_tag_only; owner ruling 2026-12-11 gives no status for these), with the position's final fair value.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['nonaccrual', 'non_qualifying', 'restricted', 'unfunded', 'issuer_commitment', 'pik']
+
+  - name: int_status_tag_only_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S10. In the ledger: one per fund and status over int_status_tag_only_detail. seen: group_id, group_version and the md5 of
+      the finding's positions (reopens when a position joins or leaves).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_industry_fill_other_filing_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5, owner ruling 2026-12-14 (industry on rows under a heading that is not an industry). One row per published position
+      under a non-industry heading whose industry_filled was borrowed from the same issuer in another filing of the fund
+      (int_industry_corrected industry_fill_source issuer_other_filing), with the filing it came from and the position's final fair
+      value. A fill from the same filing is not here (owner). A fill on a row with no heading at the level is not here.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['not_industry_heading_other_filing']
+      - name: fill_from_accession
+        data_tests: [not_null]
+
+  - name: int_industry_fill_other_filing_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5. In the ledger: one per fund over int_industry_fill_other_filing_detail (positions under a non-industry heading that
+      borrow the issuer's industry from another filing). seen: group_id, group_version and the md5 of the finding's positions (reopens
+      when a position joins or leaves). Kind disposable_citation (seed check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_label_unparsed_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S7 (2026-12-15). The former warning test baseline_int_label_unparsed as a finding source: one row per published position
+      (int_observation) whose label a fund label_split rule covers and no rule could read (int_label_outcome outcome unparsed), with
+      the reader's reason (suffix _page_row_after_corrections or _no_page_row as the test had it) and the position's final fair value.
+      The published issuer and instrument text of these positions are graded untested.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['label_unparsed']
+      - name: unparsed_reason
+        data_tests: [not_null]
+
+  - name: int_label_unparsed_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S7. In the ledger: one per fund and unparsed reason over int_label_unparsed_detail. seen: group_id, group_version. Kind
+      fix_only (seed check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_reference_rate_unread_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S7 (2026-12-15), owner ruling after S0. The former warning test baseline_int_text_reference_rate_code_not_mapped as the
+      owner rewrote it: one row per published position (int_observation) whose printed reference-rate code no fund rule maps
+      (int_text_reference_rate_read code_not_mapped) and for which the final printed-rate read (int_text_rate_read) holds no reference
+      rate, with the code and the position's final fair value.
+    columns:
+      - name: group_id
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['code_not_mapped_no_reference_rate']
+
+  - name: int_reference_rate_unread_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S7. In the ledger: one per fund over int_reference_rate_unread_detail. seen: group_id, group_version. Kind fix_only (seed
+      check_group).
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+
+  - name: int_finding_size_older
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S8 (2026-12-15; spec 2.6). The size of every finding of the ten finding sources older than slice 6, one row per check and
+      finding: positions, the latest report date, fair_value_latest and fair_value_all, the size_basis (rows: the final fair value of
+      the finding's positions; gap: the block's absolute difference; printed_total: the total row's printed fair value;
+      largest_unchecked_total: the largest filed total of an undescribed layout's blocks per date) and size_null_reason where there is
+      no size. Reads the older finding models and their row lists and changes none of them. Read by ledger_finding_size (macro
+      ledger_finding_sources, key size_model).
+    columns:
+      - name: check
+        quote: true
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['int_block_finding', 'int_page_total_row_finding', 'int_text_name_finding', 'int_name_corrected_finding',
+                         'int_text_class_finding', 'int_text_class_constraint_finding', 'int_text_rate_finding', 'int_industry_finding',
+                         'int_maturity_page_finding', 'int_row_coverage_finding']
+      - name: finding_id
+        data_tests: [not_null]
+      - name: size_basis
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['rows', 'gap', 'printed_total', 'largest_unchecked_total']
+
+unit_tests:
+
+  - name: int_label_unparsed_detail_cases
+    description: >
+      Slice 6 S7. Fit: u1, an unparsed label on a published position with a printed name cell (reason no_fit, no suffix); u2, an
+      unparsed label whose row was found only after corrections (suffix _page_row_after_corrections); u3, no printed row at all (suffix
+      _no_page_row). MUST NOT: n1, a label read by a rule (outcome parsed); n2, an unparsed label on a position that is not published
+      (no int_observation row).
+    model: int_label_unparsed_detail
+    given:
+      - input: ref('int_label_outcome')
+        rows:
+          - {accession: a, context_id: u1, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+          - {accession: a, context_id: u2, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: head_not_cut}
+          - {accession: a, context_id: u3, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', outcome: parsed, unparsed_reason: null}
+          - {accession: a, context_id: n2, cik: '0000000001', report_date: '2025-03-31', outcome: unparsed, unparsed_reason: no_fit}
+      - input: ref('int_observation')
+        rows:
+          - {accession: a, context_id: u1, cik: '0000000001', report_date: '2025-03-31', fair_value: 10, issuer: Acme}
+          - {accession: a, context_id: u2, cik: '0000000001', report_date: '2025-03-31', fair_value: 20, issuer: Beta}
+          - {accession: a, context_id: u3, cik: '0000000001', report_date: '2025-03-31', fair_value: 30, issuer: Gamma}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', fair_value: 40, issuer: Delta}
+      - input: ref('int_page_name_cell')
+        rows:
+          - {accession: a, context_id: u1}
+          - {accession: a, context_id: n1}
+      - input: ref('int_name_corrected_page_cell')
+        rows:
+          - {accession: a, context_id: u2, placement_status: one_row}
+    expect:
+      rows:
+        - {context_id: u1, group_id: label_unparsed, unparsed_reason: no_fit, fair_value: 10}
+        - {context_id: u2, group_id: label_unparsed, unparsed_reason: head_not_cut_page_row_after_corrections, fair_value: 20}
+        - {context_id: u3, group_id: label_unparsed, unparsed_reason: no_fit_no_page_row, fair_value: 30}
+
+  - name: int_reference_rate_unread_detail_cases
+    description: >
+      Slice 6 S7. Fit: r1, a published position whose code no rule maps and whose final read holds no reference rate; r2, the same with
+      no row in the final read at all. MUST NOT: n1, a code no rule maps where the final read holds a reference rate (the 43,425 of
+      S0); n2, a mapped code; n3, a code not mapped on a position that is not published.
+    model: int_reference_rate_unread_detail
+    given:
+      - input: ref('int_text_reference_rate_read')
+        rows:
+          - {accession: a, context_id: r1, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: Variable}
+          - {accession: a, context_id: r2, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: N}
+          - {accession: a, context_id: n1, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: code_not_mapped, code: S}
+          - {accession: a, context_id: n2, cik: '0000000001', report_date: '2025-03-31', is_published: true, status: mapped, code: SOFR}
+          - {accession: a, context_id: n3, cik: '0000000001', report_date: '2025-03-31', is_published: false, status: code_not_mapped, code: X}
+      - input: ref('int_observation')
+        rows:
+          - {accession: a, context_id: r1, fair_value: 10, issuer: Acme}
+          - {accession: a, context_id: r2, fair_value: 20, issuer: Beta}
+          - {accession: a, context_id: n1, fair_value: 30, issuer: Gamma}
+          - {accession: a, context_id: n2, fair_value: 40, issuer: Delta}
+      - input: ref('int_text_rate_read')
+        rows:
+          - {accession: a, context_id: r1, reference_rate: null}
+          - {accession: a, context_id: n1, reference_rate: SOFR}
+          - {accession: a, context_id: n2, reference_rate: SOFR}
+    expect:
+      rows:
+        - {context_id: r1, group_id: code_not_mapped_no_reference_rate, code: Variable, fair_value: 10}
+        - {context_id: r2, group_id: code_not_mapped_no_reference_rate, code: N, fair_value: 20}
+
+  - name: int_rate_bound_detail_cases
+    description: >
+      Slice 6 S6. Flagged: a1, an all-in rate of 41 (above 40); a2, a spread of -0.5; a3, a spread of 16 (above the spread bound 15,
+      owner checkpoint 2; inside 40). MUST NOT: n1, a PIK rate of exactly 40; n2, an all-in rate of 45 whose status class is
+      unresolved (no final value); n3, a cash leg of 0; n4, a spread of exactly 15; n5, an all-in rate of 16 (the spread bound does not
+      apply to it).
+    model: int_rate_bound_detail
+    given:
+      - input: ref('int_observation_field')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, f as field, v as value_num,
+                 sc as status_class
+          from (values ('a1', 'interest_rate', 41.0, 'has_value'), ('a2', 'spread', -0.5, 'has_value'),
+                       ('a3', 'spread', 16.0, 'has_value'),
+                       ('n1', 'pik_rate', 40.0, 'has_value'), ('n2', 'interest_rate', 45.0, 'unresolved'),
+                       ('n3', 'interest_rate_cash', 0.0, 'has_value'), ('n4', 'spread', 15.0, 'has_value'),
+                       ('n5', 'interest_rate', 16.0, 'has_value')) t(ctx, f, v, sc)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 100.0 as fair_value
+          from (values ('a1'), ('a2'), ('a3'), ('n1'), ('n2'), ('n3'), ('n4'), ('n5')) t(ctx)
+    expect:
+      rows:
+        - {context_id: a1, field: interest_rate, group_id: rate_outside_bounds, value: 41.0, fair_value: 100.0}
+        - {context_id: a2, field: spread, group_id: rate_outside_bounds, value: -0.5, fair_value: 100.0}
+        - {context_id: a3, field: spread, group_id: rate_outside_bounds, value: 16.0, fair_value: 100.0}
+
+  - name: int_page_tag_differs_detail_cases
+    description: >
+      Slice 6 S6. Flagged: p1, the accepted read's all-in rate 9.00 differs from the tag 8.50 and the published value is the tag
+      (accepted_read; p1 is also in the proposed read and is listed once); p3, only a proposed rule reads "SR + 0.0725" (page 0.0725)
+      against a tagged spread 7.25, published 7.25 (proposed_read). MUST NOT: p2, a printed_wins_over_tag all-in rate whose published
+      value is now the page number (settled by S6a); p5, an accepted PIK rate that differs from the tag where a correction set the
+      published value to the page number; p6, an unpublished position.
+    model: int_page_tag_differs_detail
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'p6' as is_published
+          from (values ('p1'), ('p2'), ('p3'), ('p5'), ('p6')) t(ctx)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date,
+                 'not_printed' as spread_cash_status, null::double as spread_tag, 'not_printed' as pik_spread_status,
+                 a_st as all_in_rate_status, a_tag as all_in_rate_tag, p_st as pik_rate_status, p_tag as pik_rate_tag
+          from (values ('p1', 'differs_from_tag', 8.5, 'not_printed', null::double),
+                       ('p2', 'printed_wins_over_tag', 8.74, 'not_printed', null),
+                       ('p5', 'not_printed', null, 'differs_from_tag', 2.0),
+                       ('p6', 'differs_from_tag', 8.5, 'not_printed', null)) t(ctx, a_st, a_tag, p_st, p_tag)
+      - input: ref('int_text_rate_read_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'read' as status, f as field, v as value, txt as cell_text, 'U1' as unit_key,
+                 false as whole_coupon, null::varchar as pik_margin
+          from (values ('p1', 'all_in_rate', 9.0, '9.00%'), ('p2', 'all_in_rate', 8.88, '8.88%'), ('p5', 'pik_rate', 3.0, '3.00% PIK'),
+                       ('p6', 'all_in_rate', 9.0, '9.00%')) t(ctx, f, v, txt)
+      - input: ref('int_text_check_number_tag')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, f as field, tv as tag_value,
+                 v as value, txt as cell_text, 'U1' as unit_key, 'differs' as verdict
+          from (values ('p1', 'all_in_rate', 8.5, 9.0, '9.00%'), ('p3', 'spread_cash', 7.25, 0.0725, 'SR + 0.0725')) t(ctx, f, tv, v, txt)
+      - input: ref('int_observation_field')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, f as field, v as value_num, 'normalised' as status
+          from (values ('p1', 'interest_rate', 8.5), ('p2', 'interest_rate', 8.88), ('p3', 'spread', 7.25),
+                       ('p5', 'pik_rate', 3.0)) t(ctx, f, v)
+      - input: ref('int_text_column_unit')
+        format: sql
+        rows: |
+          select 'U1' as unit_key, 'Interest Rate' as header_text
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 10.0 as fair_value
+          from (values ('p1'), ('p2'), ('p3'), ('p5')) t(ctx)
+    expect:
+      rows:
+        - {context_id: p1, field: interest_rate, group_id: accepted_read, read_field: all_in_rate, tag_value: 8.5, page_value: 9.0, cell_text: '9.00%', header_text: Interest Rate, published_value: 8.5}
+        - {context_id: p3, field: spread, group_id: proposed_read, read_field: spread_cash, tag_value: 7.25, page_value: 0.0725, cell_text: 'SR + 0.0725', header_text: Interest Rate, published_value: 7.25}
+
+  - name: int_concept_set_changed_detail_cases
+    description: >
+      Slice 6 S6. Fund 1 files concepts A and B on its published positions at 2025-12-31 and 2026-03-31 (no change: no row), then A and C
+      at 2026-06-30: C added, B removed, against 2026-03-31; the fund-date's size (2 published positions, fair value 30) is on the first
+      row only. MUST NOT: fund 2 has one date only (no prior date); concept Z on an unpublished position of fund 1 at 2026-03-31 does
+      not count as filed.
+    model: int_concept_set_changed_detail
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d as report_date, pub as is_published
+          from (values ('A1', 'x', '1', date '2025-12-31', true), ('A2', 'x', '1', date '2026-03-31', true),
+                       ('A2', 'z', '1', date '2026-03-31', false), ('A3', 'x', '1', date '2026-06-30', true),
+                       ('A3', 'y', '1', date '2026-06-30', true), ('B1', 'x', '2', date '2026-06-30', true)) t(acc, ctx, cik, d, pub)
+      - input: ref('stg_filed_fact')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, c as concept_local
+          from (values ('A1', 'x', 'A'), ('A1', 'x', 'B'), ('A2', 'x', 'A'), ('A2', 'x', 'B'), ('A2', 'z', 'Z'),
+                       ('A3', 'x', 'A'), ('A3', 'y', 'C'), ('B1', 'x', 'Q')) t(acc, ctx, c)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, fv as fair_value
+          from (values ('A1', 'x', 5.0), ('A2', 'x', 5.0), ('A3', 'x', 10.0), ('A3', 'y', 20.0), ('B1', 'x', 1.0)) t(acc, ctx, fv)
+    expect:
+      rows:
+        - {cik: '1', report_date: 2026-06-30, prior_report_date: 2026-03-31, concept_local: C, change: added, concept_positions: 1, positions: 2, fair_value: 30.0}
+        - {cik: '1', report_date: 2026-06-30, prior_report_date: 2026-03-31, concept_local: B, change: removed, concept_positions: 1, positions: null, fair_value: null}
+
+  - name: int_rate_legs_detail_cases
+    description: >
+      Slice 6 S6. Flagged: l1, all-in 10, cash 7, PIK 2 (cash plus PIK is 9). MUST NOT: l2, all-in 10, cash 8, PIK 2; l3, all-in 10,
+      cash 7 and a PIK rate with no final value (unresolved): the check needs all three.
+    model: int_rate_legs_detail
+    given:
+      - input: ref('int_observation_field')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, f as field, v as value_num,
+                 sc as status_class
+          from (values ('l1', 'interest_rate', 10.0, 'has_value'), ('l1', 'interest_rate_cash', 7.0, 'has_value'),
+                       ('l1', 'pik_rate', 2.0, 'has_value'), ('l2', 'interest_rate', 10.0, 'has_value'),
+                       ('l2', 'interest_rate_cash', 8.0, 'has_value'), ('l2', 'pik_rate', 2.0, 'has_value'),
+                       ('l3', 'interest_rate', 10.0, 'has_value'), ('l3', 'interest_rate_cash', 7.0, 'has_value'),
+                       ('l3', 'pik_rate', null::double, 'unresolved')) t(ctx, f, v, sc)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 50.0 as fair_value from (values ('l1'), ('l2'), ('l3')) t(ctx)
+    expect:
+      rows:
+        - {context_id: l1, group_id: legs_do_not_add, all_in: 10.0, cash: 7.0, pik: 2.0, difference: -1.0, fair_value: 50.0}
+
+  - name: int_negative_value_detail_cases
+    description: >
+      Slice 6 S6 (owner ruling: the unfunded patterns are excused). Flagged: v1, fair value -5 and cost 10; v2, cost -3 and fair value
+      7; v6, a principal of -100; v7, a principal of 2e11 in dollars (both principal groups). MUST NOT (the unfunded patterns): v3, fair
+      value and cost both negative; v4, a negative fair value with no cost; v5, a small negative cost with a fair value of 0, as an
+      undrawn line prints it. MUST NOT: v8, a principal of 2e11 in Korean won (production's upper bound holds for dollars only; its
+      dollar value 1.5e8 is in range).
+    model: int_negative_value_detail
+    given:
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, fv as fair_value, c as cost,
+                 pa as principal_amount, pu as principal_amount_usd, cur as principal_amount_currency
+          from (values ('v1', -5.0, 10.0, 10.0, 10.0, 'USD'), ('v2', 7.0, -3.0, null::double, null::double, null::varchar),
+                       ('v3', -5.0, -4.0, 0.0, 0.0, 'USD'), ('v4', -2.0, null, null, null, null), ('v5', 0.0, -1.0, 100.0, 100.0, 'USD'),
+                       ('v6', 1.0, 1.0, -100.0, -100.0, 'USD'), ('v7', 1.0, 1.0, 2e11, 2e11, 'USD'),
+                       ('v8', 1.5e8, 1.5e8, 2e11, 1.5e8, 'KRW')) t(ctx, fv, c, pa, pu, cur)
+    expect:
+      rows:
+        - {context_id: v1, group_id: fair_value_negative_cost_positive}
+        - {context_id: v2, group_id: cost_negative_fair_value_positive}
+        - {context_id: v6, group_id: principal_out_of_range}
+        - {context_id: v6, group_id: principal_usd_out_of_range}
+        - {context_id: v7, group_id: principal_out_of_range}
+        - {context_id: v7, group_id: principal_usd_out_of_range}
+
+  - name: int_value_ratio_detail_cases
+    description: >
+      Slice 6 S6. Flagged: r1, fair value 110 on a cost of 10 (fair_value_over_cost); r3, a principal in dollars of 50 on a fair value
+      of 1, "Acme Corp", "First lien term loan" (X06). MUST NOT: r2, fair value exactly 10 times cost; r4, as r3 with the instrument
+      "Revolver"; r5, as r3 with the identifier label naming a "Delayed Draw Term Loan" (X06's exemption reads the label too); r6, a
+      fair value of 0 (X06 needs a positive fair value); r7, a cost of 0.
+    model: int_value_ratio_detail
+    given:
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, fv as fair_value, c as cost,
+                 pu as principal_amount_usd, iss as issuer, ins as instrument_text
+          from (values ('r1', 110.0, 10.0, 100.0, 'Beta LLC', 'Preferred units'), ('r2', 100.0, 10.0, 100.0, 'Beta LLC', 'Common'),
+                       ('r3', 1.0, 1.0, 50.0, 'Acme Corp', 'First lien term loan'), ('r4', 1.0, 1.0, 50.0, 'Acme Corp', 'Revolver'),
+                       ('r5', 1.0, 1.0, 50.0, 'Acme Corp', 'First lien'), ('r6', 0.0, 1.0, 50.0, 'Acme Corp', 'First lien'),
+                       ('r7', 5.0, 0.0, 5.0, 'Gamma', 'Warrants')) t(ctx, fv, c, pu, iss, ins)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select 'A' as accession, 'r5' as context_id, 'Acme Corp Delayed Draw Term Loan' as label
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as status_code where false
+    expect:
+      rows:
+        - {context_id: r1, group_id: fair_value_over_cost, ratio: 11.0, unfunded_text: false}
+        - {context_id: r3, group_id: principal_usd_over_fair_value, ratio: 50.0, unfunded_text: false}
+
+  - name: int_value_ratio_detail_x06_split
+    description: >
+      Slice 6, owner checkpoint 2 (2026-12-15): X06 split by the unfunded-commitment footnote status. s1, a principal in dollars of 50 on
+      a fair value of 1, the position carries status unfunded: group principal_usd_over_fair_value_unfunded_status (unfunded_status
+      true). s2, the same with no status (only a non_qualifying status): group principal_usd_over_fair_value. Both stay in the detail:
+      the status sorts rows and excuses none. MUST NOT: s3, unfunded status on a position whose principal is not over 10 times its fair
+      value (the status raises nothing by itself); s4, unfunded status and fair value 110 on a cost of 10: its fair_value_over_cost row
+      keeps its group (the split is on X06 only).
+    model: int_value_ratio_detail
+    given:
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, fv as fair_value, c as cost,
+                 pu as principal_amount_usd, 'Acme Corp' as issuer, 'First lien term loan' as instrument_text
+          from (values ('s1', 1.0, 1.0, 50.0), ('s2', 1.0, 1.0, 50.0), ('s3', 10.0, 10.0, 50.0), ('s4', 110.0, 10.0, 100.0))
+               t(ctx, fv, c, pu)
+      - input: ref('int_label')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as label where false
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, st as status_code
+          from (values ('s1', 'unfunded'), ('s2', 'non_qualifying'), ('s3', 'unfunded'), ('s4', 'unfunded')) t(ctx, st)
+    expect:
+      rows:
+        - {context_id: s1, group_id: principal_usd_over_fair_value_unfunded_status, unfunded_status: true, ratio: 50.0}
+        - {context_id: s2, group_id: principal_usd_over_fair_value, unfunded_status: false, ratio: 50.0}
+        - {context_id: s4, group_id: fair_value_over_cost, unfunded_status: true, ratio: 11.0}
+
+  - name: int_unresolved_row_detail_cases
+    description: >
+      Slice 6 S5. Listed with their reason id: u1 rule 9 with no term fact (no_term_fact); u2 rule 4, an aggregate label with a term
+      fact (aggregate_label_with_term_fact); u3 rule 7, two scopes (two_scopes); u4 rule 3, fair-value facts with no single number
+      (fair_value_facts_disagree); u5 rule 7, scope with no term fact (scope_no_term_fact). MUST NOT: u6, unresolved in the role reader
+      but made a position by a correction (int_row_corrected); u7, a position; u8, an aggregate.
+    model: int_unresolved_row_detail
+    given:
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, ro as role, rr as role_rule,
+                 null::varchar as rule_id, rs as reason, 'fund' as scope, ts as held_for_two_scopes
+          from (values ('u1', 'unresolved', 9, 'no rule removes it, but no term fact', false),
+                       ('u2', 'unresolved', 4, 'label pattern r1_total reads as an aggregate but the row carries a term fact', false),
+                       ('u3', 'unresolved', 7, 'two scopes: X, Y', true),
+                       ('u4', 'unresolved', 3, 'fair value facts carry no single number', false),
+                       ('u5', 'unresolved', 7, 'scope X by rule, but no term fact', false),
+                       ('u6', 'unresolved', 9, 'no rule removes it, but no term fact', false),
+                       ('u7', 'position', 9, 'position', false),
+                       ('u8', 'aggregate', 4, 'label pattern r1_total', false)) t(ctx, ro, rr, rs, ts)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id from (values ('u6'), ('u7')) t(ctx)
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'Label ' || ctx as identifier_label, 5.0 as fair_value
+          from (values ('u1'), ('u2'), ('u3'), ('u4'), ('u5'), ('u6'), ('u7'), ('u8')) t(ctx)
+    expect:
+      rows:
+        - {context_id: u1, group_id: no_term_fact, role_rule: 9, fair_value: 5.0}
+        - {context_id: u2, group_id: aggregate_label_with_term_fact, role_rule: 4, fair_value: 5.0}
+        - {context_id: u3, group_id: two_scopes, role_rule: 7, fair_value: 5.0}
+        - {context_id: u4, group_id: fair_value_facts_disagree, role_rule: 3, fair_value: 5.0}
+        - {context_id: u5, group_id: scope_no_term_fact, role_rule: 7, fair_value: 5.0}
+
+  - name: int_correction_not_applied_detail_cases
+    description: >
+      Slice 6 S5. Listed: k1 and k2, two deferred corrections of one store and reason on the same position (fair value 100 counted on
+      the first only, position_fair_value on both); k3, a failed correction; k4, a rejected correction whose target is not a position
+      (no fair value). MUST NOT: k5, an applied correction; k6, a no_op.
+    model: int_correction_not_applied_detail
+    given:
+      - input: ref('int_correction_application')
+        format: sql
+        rows: |
+          select cid as correction_id, 'row_corrections' as store, 'row' as kind, '1' as cik, 'A' as accession, ctx as context_id,
+                 date '2026-03-31' as report_date, 'cost' as field, 'cost' as field_row, 'filed' as step, oc as outcome, rs as reason
+          from (values ('k1', 'p1', 'deferred', 'field_not_held'), ('k2', 'p1', 'deferred', 'field_not_held'),
+                       ('k3', 'p2', 'failed', 'rate_reading_unresolved'), ('k4', 'x9', 'rejected', 'target_not_position'),
+                       ('k5', 'p1', 'applied', null::varchar), ('k6', 'p2', 'no_op', 'equal_to_normalised')) t(cid, ctx, oc, rs)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, fv as fair_value from (values ('p1', 100.0), ('p2', 7.0)) t(ctx, fv)
+    expect:
+      rows:
+        - {correction_id: k1, context_id: p1, group_id: deferred, reason: field_not_held, position_fair_value: 100.0, fair_value: 100.0}
+        - {correction_id: k2, context_id: p1, group_id: deferred, reason: field_not_held, position_fair_value: 100.0, fair_value: null}
+        - {correction_id: k3, context_id: p2, group_id: failed, reason: rate_reading_unresolved, position_fair_value: 7.0, fair_value: 7.0}
+        - {correction_id: k4, context_id: x9, group_id: rejected, reason: target_not_position, position_fair_value: null, fair_value: null}
+
+  - name: int_correction_not_applied_finding_sizes
+    description: >
+      Slice 6 S5. One finding per fund, store, outcome and reason: the two deferred corrections on one position give one finding with 2
+      corrections, 1 target and fair value 100 (not 200); the failed correction a second finding. correction_ids_md5 is the md5 of the
+      sorted ids joined by ','.
+    model: int_correction_not_applied_finding
+    given:
+      - input: ref('int_correction_not_applied_detail')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, 'row_corrections' as store,
+                 g as group_id, rs as reason, cid as correction_id, fv as fair_value, 'e' as example
+          from (values ('k1', 'p1', 'deferred', 'field_not_held', 100.0), ('k2', 'p1', 'deferred', 'field_not_held', null::double),
+                       ('k3', 'p2', 'failed', 'rate_reading_unresolved', 7.0)) t(cid, ctx, g, rs, fv)
+      - input: ref('check_group')
+        format: sql
+        rows: |
+          select 'correction_not_applied' as check_id, g as group_id, 1 as version, 'fix_only' as kind
+          from (values ('deferred'), ('failed'), ('rejected')) t(g)
+    expect:
+      rows:
+        - {group_id: deferred, reason: field_not_held, positions: 1, corrections: 2, fair_value_latest: 100.0, fair_value_all: 100.0, correction_ids_md5: 90aeeb04a5b51e8351611822b3f9aa53}
+        - {group_id: failed, reason: rate_reading_unresolved, positions: 1, corrections: 1, fair_value_latest: 7.0, fair_value_all: 7.0, correction_ids_md5: f7ab469d1dc79166fc874dadcc0dd854}
+
+  - name: int_status_tag_only_detail_cases
+    description: >
+      Slice 6 S10. Every row of int_position_status_tag_only is listed with its status as the group and the position's final fair value
+      (t1 non-accrual, t2 unfunded); a row with no observation row keeps a null fair value (t3). No row is added or dropped.
+    model: int_status_tag_only_detail
+    given:
+      - input: ref('int_position_status_tag_only')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, st as status_code, '1' as cik, date '2026-03-31' as report_date,
+                 ['f1'] as footnote_keys, 'tag_without_marker' as difference_cause
+          from (values ('t1', 'nonaccrual'), ('t2', 'unfunded'), ('t3', 'non_qualifying')) t(ctx, st)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, fv as fair_value, 'Acme' as issuer, 'Term loan' as instrument_text
+          from (values ('t1', 872.0), ('t2', 1.0)) t(ctx, fv)
+    expect:
+      rows:
+        - {context_id: t1, group_id: nonaccrual, fair_value: 872.0}
+        - {context_id: t2, group_id: unfunded, fair_value: 1.0}
+        - {context_id: t3, group_id: non_qualifying, fair_value: null}
+
+  - name: int_industry_fill_other_filing_detail_cases
+    description: >
+      Slice 6 S5 (2026-12-15), owner ruling 2026-12-14. Flagged: o1, a commitments row whose industry was borrowed from the same issuer
+      in another filing (A0). MUST NOT: s1 the same from the same filing (not a finding, owner); n1 a fill from another filing on a row
+      with no heading at the level (no kind: not the case ruled); x1 a structured finance row (not filled); p1 a printed industry.
+    model: int_industry_fill_other_filing_detail
+    given:
+      - input: ref('int_industry_corrected')
+        format: sql
+        rows: |
+          select 'A1' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, nk as not_industry_kind,
+                 f as industry_filled, src as industry_fill_source, ffa as fill_from_accession, 'Commitments' as heading_text_printed
+          from (values ('o1', 'commitments', 'Software', 'issuer_other_filing', 'A0'),
+                       ('s1', 'commitments', 'Software', 'issuer_same_filing', 'A1'),
+                       ('n1', null::varchar, 'Software', 'issuer_other_filing', 'A0'),
+                       ('x1', 'structured_finance', null::varchar, null::varchar, null::varchar),
+                       ('p1', null, 'Media', 'printed', null)) t(ctx, nk, f, src, ffa)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A1' as accession, ctx as context_id, fv as fair_value, 'Acme' as issuer
+          from (values ('o1', 5.0), ('s1', 6.0)) t(ctx, fv)
+    expect:
+      rows:
+        - {context_id: o1, group_id: not_industry_heading_other_filing, not_industry_kind: commitments, fill_from_accession: A0, fair_value: 5.0}
+
+  - name: int_foreign_unit_detail_cases
+    description: >
+      Slice 6 S6 (production FX02, FX03). Flagged: u1, a fair value filed in iso4217:EUR that no rule decided (unresolved, no_rule).
+      MUST NOT: u2, a cost in iso4217:GBP that a fund rule reported_in_usd decided (has_value); u3, a fair value in iso4217:USD; u4, a
+      fair value in U_USD (production's USD token test); u5, an unpublished position.
+    model: int_foreign_unit_detail
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'u5' as is_published
+          from (values ('u1'), ('u2'), ('u3'), ('u4'), ('u5')) t(ctx)
+      - input: ref('int_field_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, f as field, u as unit
+          from (values ('u1', 'fair_value', 'iso4217:EUR'), ('u2', 'cost', 'iso4217:GBP'), ('u3', 'fair_value', 'iso4217:USD'),
+                       ('u4', 'fair_value', 'U_USD'), ('u5', 'fair_value', 'iso4217:EUR')) t(ctx, f, u)
+      - input: ref('int_observation_field')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, f as field, st as status, rs as reason, sc as status_class
+          from (values ('u1', 'fair_value', 'unresolved', 'no_rule', 'unresolved'), ('u2', 'cost', 'normalised', 'applied', 'has_value'),
+                       ('u3', 'fair_value', 'unresolved', 'no_rule', 'unresolved'), ('u4', 'fair_value', 'unresolved', 'no_rule', 'unresolved'),
+                       ('u5', 'fair_value', 'unresolved', 'no_rule', 'unresolved')) t(ctx, f, st, rs, sc)
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, null::double as fair_value from (values ('u1'), ('u2'), ('u3'), ('u4')) t(ctx)
+    expect:
+      rows:
+        - {context_id: u1, field: fair_value, group_id: foreign_unit_no_rule, unit: 'iso4217:EUR', status: unresolved, reason: no_rule}
+
+  - name: int_equity_shares_detail_cases
+    description: >
+      Slice 6 S6 (production C04). Flagged: fund 1 at 2026-03-31, one of three equity positions (EQUITY_COMMON, EQUITY_PREFERRED) has a
+      share count (a share of 0 counts as none, as production reads it). MUST NOT: fund 2, seven of ten equity positions have one
+      (exactly 0.70 passes, as in production); loan rows of fund 1 with no shares are not equity.
+    model: int_equity_shares_detail
+    given:
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select cik, date '2026-03-31' as report_date, ac as asset_category, ic as index_classification, sh as shares, fv as fair_value
+          from (values ('1', 'EQUITY_COMMON', 'COMMON_EQUITY', 100.0, 1.0), ('1', 'EQUITY_COMMON', 'COMMON_EQUITY', 0.0, 2.0),
+                       ('1', 'EQUITY_PREFERRED', 'PREFERRED_EQUITY', null::double, 3.0), ('1', 'LOAN', 'DIRECT_LENDING', null, 9.0),
+                       ('1', 'LOAN', 'DIRECT_LENDING', null, 9.0)) t(cik, ac, ic, sh, fv)
+          union all
+          select '2', date '2026-03-31', 'EQUITY_COMMON', 'COMMON_EQUITY', case when i <= 7 then 5.0 end, 1.0 from range(1, 11) r(i)
+    expect:
+      rows:
+        - {cik: '1', report_date: 2026-03-31, group_id: share_count_below_share, equity_positions: 3, with_shares: 1, positions: 2, fair_value: 5.0}
+
+  - name: int_past_maturity_accruing_detail_cases
+    description: >
+      Slice 6 S6 (owner ruling after S1 to S3). Flagged: m1, a maturity of 2025-12-31 at report date 2026-03-31, accruing. MUST NOT: m2,
+      the same on non-accrual (what an unpaid loan past maturity should be); m3, a maturity on the report date; m4, a non-accrual status
+      not known (no value).
+    model: int_past_maturity_accruing_detail
+    given:
+      - input: ref('int_observation')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, md as maturity_date,
+                 'day' as maturity_precision, ns as nonaccrual_status, 10.0 as fair_value, 10.0 as cost, 'Acme' as issuer,
+                 'Term loan' as instrument_text
+          from (values ('m1', date '2025-12-31', 'accruing'), ('m2', date '2025-12-31', 'nonaccrual'),
+                       ('m3', date '2026-03-31', 'accruing'), ('m4', date '2025-12-31', null::varchar)) t(ctx, md, ns)
+    expect:
+      rows:
+        - {context_id: m1, group_id: maturity_before_report_date, maturity_date: 2025-12-31, nonaccrual_status: accruing}
+
+  - name: int_negative_value_finding_sizes
+    description: >
+      Slice 6 S6 (macro check_draft_finding). Fund 1's group fair_value_negative_cost_positive has rows at 2025-12-31 (two positions)
+      and 2026-03-31 (one): one finding, 3 positions, latest date 2026-03-31, fair_value_latest the latest row's -4, fair_value_all -10,
+      kind and version from seed check_group. Fund 1's principal_out_of_range is a second finding; fund 2's rows a third.
+    model: int_negative_value_finding
+    given:
+      - input: ref('int_negative_value_detail')
+        format: sql
+        rows: |
+          select acc as accession, ctx as context_id, cik, d as report_date, g as group_id, fv as fair_value, ex as example
+          from (values ('A1', 'x', '1', date '2025-12-31', 'fair_value_negative_cost_positive', -3.0, 'e1'),
+                       ('A1', 'y', '1', date '2025-12-31', 'fair_value_negative_cost_positive', -3.0, 'e2'),
+                       ('A2', 'x', '1', date '2026-03-31', 'fair_value_negative_cost_positive', -4.0, 'e3'),
+                       ('A2', 'x', '1', date '2026-03-31', 'principal_out_of_range', -4.0, 'e4'),
+                       ('B1', 'x', '2', date '2026-03-31', 'fair_value_negative_cost_positive', -1.0, 'e5')) t(acc, ctx, cik, d, g, fv, ex)
+      - input: ref('check_group')
+        format: sql
+        rows: |
+          select 'negative_value' as check_id, g as group_id, 1 as version, k as kind
+          from (values ('fair_value_negative_cost_positive', 'disposable_citation'), ('principal_out_of_range', 'fix_only')) t(g, k)
+    expect:
+      rows:
+        - {cik: '1', group_id: fair_value_negative_cost_positive, group_version: '1', group_kind: disposable_citation, positions: 3, first_report_date: 2025-12-31, latest_report_date: 2026-03-31, fair_value_latest: -4.0, fair_value_all: -10.0, example: e3}
+        - {cik: '1', group_id: principal_out_of_range, group_version: '1', group_kind: fix_only, positions: 1, first_report_date: 2026-03-31, latest_report_date: 2026-03-31, fair_value_latest: -4.0, fair_value_all: -4.0, example: e4}
+        - {cik: '2', group_id: fair_value_negative_cost_positive, group_version: '1', group_kind: disposable_citation, positions: 1, first_report_date: 2026-03-31, latest_report_date: 2026-03-31, fair_value_latest: -1.0, fair_value_all: -1.0, example: e5}

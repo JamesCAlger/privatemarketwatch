@@ -16,6 +16,8 @@
 --                        status read, reason filed_by_correction, read_rule_id the correction_id, no fact. Amount
 --                        fields only (the rate fields of this run are not computed: no correction at step filed sets a
 --                        rate; seed correction_field). A withdrawal at step filed is not replaced here.
+-- The rate reading takes the printed maturity (int_text_maturity_read) as int_rate_normalised does (slice 6 S1), so run
+-- raw equals int_field_normalised on a filed position; a context a correction makes a position has no printed row there.
 -- Rate fields are given for run raw only. A filed position's rate fields are not used from here (int_field_corrected
 -- takes them from int_field_normalised).
 -- (Join filters sit in subqueries, not in a join's ON clause: a filter there makes DuckDB plan a nested-loop join.)
@@ -56,7 +58,7 @@ with filed_screen as (
 )
 
 , rr_rate as (
-    {{ rate_normalised('rr_rule', 'rr_read', 'rr_scale', 'rr_cell') }}
+    {{ rate_normalised('rr_rule', 'rr_read', 'rr_scale', 'rr_cell', ref('int_text_maturity_read')) }}
 )
 
 , fc_filed as (

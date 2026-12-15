@@ -196,6 +196,15 @@ models:
           - accepted_values:
               arguments:
                 values: ['list_has_nonaccrual_note', 'list_has_none']
+      - name: rule_id
+        description: >
+          Slice 6 S2 follow-up (2026-12-14): the rule that gave nonaccrual_status. nonaccrual: the footnote rules that give the status
+          (int_position_status.rule_ids), sorted, joined with ';'. accruing: the named default gd_nonaccrual_accruing (seed
+          footnote_status_default). unknown: null (no value was decided).
+        data_tests:
+          - not_null:
+              config:
+                where: "nonaccrual_status <> 'unknown'"
   - name: int_footnote_position
     config:
       meta:
@@ -221,3 +230,60 @@ models:
         data_tests: [not_null]
       - name: status_code
         data_tests: [not_null]
+
+unit_tests:
+
+  - name: int_position_nonaccrual_rule_id
+    description: >
+      Slice 6 S2 follow-up (2026-12-14). rule_id names the rule that gave nonaccrual_status: n1 is nonaccrual through two footnote
+      rules, given unsorted (f9, f1): 'f1;f9'. a1's row was read and no footnote says non-accrual: accruing, the named default
+      gd_nonaccrual_accruing. FALSE POSITIVES: u1 has no single printed row and u2 a marker that resolves to two footnotes: unknown,
+      no rule (no value was decided); a status row of another code (n1's pik) adds no rule.
+    model: int_position_nonaccrual
+    given:
+      - input: ref('int_footnote_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, ps as placement_status, 1 as table_index
+          from (values ('n1', 'one_row'), ('a1', 'one_row'), ('u1', 'no_row'), ('u2', 'one_row')) t(ctx, ps)
+      - input: ref('int_footnote_table_list')
+        format: sql
+        rows: |
+          select 'A' as accession, 1 as table_index, 1 as list_seq
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select 'A' as accession, 'n1' as context_id, code as status_code, 'checked' as grade, 'both' as routes, ['k1'] as footnote_keys,
+                 ids as rule_ids
+          from (values ('nonaccrual', ['f9', 'f1']), ('pik', ['f5'])) t(code, ids)
+      - input: ref('int_footnote_mark')
+        format: sql
+        rows: |
+          select 'A' as accession, 'u2' as context_id, 2 as footnotes
+      - input: ref('int_position_footnote')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as footnote_key, null::varchar as difference_cause
+          where false
+      - input: ref('int_footnote_class')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as footnote_key, 'classified' as class_status, ['nonaccrual'] as statuses
+      - input: ref('int_footnote_printed')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as footnote_key, 1 as list_seq
+      - input: ref('int_position_status_tag_only')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as status_code where false
+      - input: ref('footnote_status_default')
+        format: sql
+        rows: |
+          select 'gd_nonaccrual_accruing' as rule_id, 'nonaccrual' as status_code, 'accruing' as value, 'n' as note
+    expect:
+      rows:
+        - {context_id: n1, nonaccrual_status: nonaccrual, unknown_reason: null, accruing_basis: null, rule_id: 'f1;f9'}
+        - {context_id: a1, nonaccrual_status: accruing, unknown_reason: null, accruing_basis: list_has_nonaccrual_note, rule_id: gd_nonaccrual_accruing}
+        - {context_id: u1, nonaccrual_status: unknown, unknown_reason: no_printed_row, accruing_basis: null, rule_id: null}
+        - {context_id: u2, nonaccrual_status: unknown, unknown_reason: unresolved_marker, accruing_basis: null, rule_id: null}

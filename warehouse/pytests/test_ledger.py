@@ -237,10 +237,23 @@ def test_a_held_lock_refuses_a_second_writer(store):
 def make_db(path):
     con = duckdb.connect(str(path))
     try:
+        con.execute("""create table ledger_finding_attribute as
+                       select 'int_block_finding:abc' as finding_id, 'disposable_citation' as kind""")
         con.execute('create table ledger_finding (finding_id varchar, "check" varchar, cik varchar, seen varchar)')
         con.execute("insert into ledger_finding values ('int_block_finding:abc', 'int_block_finding', '0000000001', ?)", [SEEN])
     finally:
         con.close()
+
+
+def test_fix_only_disposition_refused_by_writer(tmp_path):
+    db = tmp_path / "w.duckdb"
+    make_db(db)
+    with duckdb.connect(str(db)) as con:
+        con.execute("update ledger_finding_attribute set kind = 'fix_only'")
+    finding = rd.finding_from_db("int_block_finding:abc", db)
+    with pytest.raises(ValueError, match="fix_only"):
+        rd.build("int_block_finding:abc", "disposition", "owner", "reason", finding, cls="as_filed", evidence="p1")
+    assert rd.build("int_block_finding:abc", "proposal", "agent:a", "review", finding)["kind"] == "proposal"
 
 
 def test_command_line_records_with_seen_from_the_build(tmp_path, capsys):

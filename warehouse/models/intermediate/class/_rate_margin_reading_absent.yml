@@ -1,0 +1,143 @@
+version: 2
+
+models:
+
+  - name: int_rate_margin_reading_absent
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Slice 6 (2026-12-15; owner ruling of 2026-12-14 after the S4 and S5 build, docs/2026-12-11-slice-6-plan.md). The published
+      positions whose spread the signed class rule R2b set (the margin reading of a PIK-only row with a printed reference rate) and
+      whose page prints no all-in rate that the accepted read holds: the all-in rate and the cash leg are absent, not unresolved, reason
+      margin_reading_no_all_in. A status change, not a value. These rows wait for slice 8 (a derived all-in rate) and are not a finding.
+      A row where the read holds an all-in rate, a row whose spread R2b did not set, a row with a class candidate on a rate field, or a
+      rate field with a reader reason other than text_not_read is not here. A reading rule with no signature key of its own;
+      int_field_classed applies it (rule_kind reading_rule) to interest_rate and interest_rate_cash; int_observation_field gives the
+      rate kind no value. One row per position and no overlap with int_rate_page_over_tag (test int_rate_margin_reading_absent_rules);
+      pinned per fund (var rate_margin_reading_absent_pin, test int_rate_margin_reading_absent_pinned).
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: spread
+        data_tests: [not_null]
+      - name: reading_rule_id
+        data_tests: [not_null]
+      - name: reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['margin_reading_no_all_in']
+
+unit_tests:
+
+  - name: int_rate_margin_reading_absent_cases
+    description: >
+      Slice 6 (2026-12-15). Funds 7 and 8 declare the margin reading pik_only_is_margin (rules fm7, fm8); fund 9 declares only the
+      coupon reading. R2b is signed. Absent: b1, R2b set the spread (8.0), interest rate and cash leg unresolved text_not_read, the read
+      holds a reference rate and no all-in rate: reason margin_reading_no_all_in, rule fm7. b2, the same with no read row at all, fund
+      8. MUST NOT: n1, R2b set the spread and the page DOES print an all-in rate the read holds (10.5): the rate stays as it is; n2, the
+      spread was not set by R2b (no candidate; spread from its tag); n3, a candidate of R2b_unsure_basis (not signed); n4, the interest
+      rate is unresolved for another reader reason (values_differ); n5, a class candidate (R3a, not signed) on the interest rate; n6,
+      fund 9 (no margin reading); n7, an unpublished position; n8, the cash leg holds a value.
+    model: int_rate_margin_reading_absent
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ctx <> 'n7' as is_published
+          from (values ('b1'), ('b2'), ('n1'), ('n2'), ('n3'), ('n4'), ('n5'), ('n6'), ('n7'), ('n8')) t(ctx)
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, r as rule, va as value_after
+          from (values ('b1', 'spread', 'R2b', 8.0), ('b2', 'spread', 'R2b', 6.0), ('n1', 'spread', 'R2b', 8.0),
+                       ('n3', 'spread', 'R2b_unsure_basis', 8.0), ('n4', 'spread', 'R2b', 8.0), ('n5', 'spread', 'R2b', 8.0),
+                       ('n5', 'interest_rate', 'R3a', 8.0), ('n6', 'spread', 'R2b', 8.0), ('n7', 'spread', 'R2b', 8.0),
+                       ('n8', 'spread', 'R2b', 8.0)) t(ctx, field, r, va)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'R2b' as rule_key, 'owner' as signed_by, date '2026-12-14' as signed_on, 'test' as note
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, case when ctx = 'b2' then '8' when ctx = 'n6' then '9' else '7' end as cik,
+                 date '2026-03-31' as report_date, st as status, rs as reason
+          from (values ('b1'), ('b2'), ('n1'), ('n2'), ('n3'), ('n5'), ('n6'), ('n7')) p(ctx)
+          cross join (values ('interest_rate', 'unresolved', 'text_not_read'), ('interest_rate_cash', 'unresolved', 'text_not_read'))
+            t(field, st, rs)
+          union all
+          select 'A', 'n4', field, '7', date '2026-03-31', 'unresolved', 'values_differ'
+          from (values ('interest_rate'), ('interest_rate_cash')) t(field)
+          union all
+          select 'A', 'n8', field, '7', date '2026-03-31', st, rs
+          from (values ('interest_rate', 'unresolved', 'text_not_read'), ('interest_rate_cash', 'normalised', 'applied')) t(field, st, rs)
+      - input: ref('int_text_rate_read')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, ar as all_in_rate
+          from (values ('b1', null::double), ('n1', 10.5), ('n2', null), ('n3', null), ('n4', null), ('n5', null), ('n6', null),
+                       ('n7', null), ('n8', null)) t(ctx, ar)
+      - input: ref('stg_reading_rule')
+        format: sql
+        rows: |
+          select rid as rule_id, cik, act as action, null::date as valid_from, null::date as valid_to
+          from (values ('fm7', '7', 'pik_only_is_margin'), ('fc7', '7', 'pik_only_is_coupon'), ('fm8', '8', 'pik_only_is_margin'),
+                       ('fc9', '9', 'pik_only_is_coupon')) t(rid, cik, act)
+    expect:
+      rows:
+        - {context_id: b1, cik: '7', spread: 8.0, reason: margin_reading_no_all_in, reading_rule_id: fm7}
+        - {context_id: b2, cik: '8', spread: 6.0, reason: margin_reading_no_all_in, reading_rule_id: fm8}
+
+  - name: int_field_classed_margin_reading_absent
+    description: >
+      Slice 6 (2026-12-15). The R2b no-all-in rule's row m1 empties interest_rate and interest_rate_cash: applied, value null, rule fm7,
+      rule_kind reading_rule, reason and published_reason margin_reading_no_all_in. Its spread, set by the signed R2b, stays the class
+      rule's (8.0, candidate_signed). FALSE POSITIVE: m2, a position the rule does not list, keeps its corrected interest rate (9.0), no
+      rule, no reason.
+    model: int_field_classed
+    given:
+      - input: ref('int_class_value_candidate')
+        format: sql
+        rows: |
+          select 'A' as accession, 'm1' as context_id, 'spread' as field, 'R2b' as rule, 8.0 as value_after
+      - input: ref('int_field_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, '7' as cik, date '2026-03-31' as report_date, v as value
+          from (values ('m1', 'interest_rate', null::double), ('m1', 'interest_rate_cash', null::double), ('m1', 'spread', null::double),
+                       ('m2', 'interest_rate', 9.0)) t(ctx, field, v)
+      - input: ref('class_value_rule_signed')
+        format: sql
+        rows: |
+          select 'R2b' as rule_key, 'owner' as signed_by, date '2026-12-14' as signed_on, 'test' as note
+      - input: ref('int_spread_printed_total')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::double as value,
+                 null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_spread_pik_only_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_page_over_tag')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
+                 null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select 'A' as accession, 'm1' as context_id, 'margin_reading_no_all_in' as reason, 'fm7' as reading_rule_id
+    expect:
+      rows:
+        - {context_id: m1, field: interest_rate, value: null, value_before: null, rule: fm7, rule_kind: reading_rule, reason: margin_reading_no_all_in, published_reason: margin_reading_no_all_in, applied: true}
+        - {context_id: m1, field: interest_rate_cash, value: null, value_before: null, rule: fm7, rule_kind: reading_rule, reason: margin_reading_no_all_in, published_reason: margin_reading_no_all_in, applied: true}
+        - {context_id: m1, field: spread, value: 8.0, value_before: null, rule: R2b, rule_kind: class_rule, reason: candidate_signed, published_reason: candidate_signed, applied: true}
+        - {context_id: m2, field: interest_rate, value: 9.0, value_before: 9.0, rule: null, rule_kind: null, reason: null, published_reason: null, applied: false}

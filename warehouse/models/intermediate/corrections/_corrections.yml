@@ -219,6 +219,34 @@ models:
           - accepted_values:
               arguments:
                 values: [normalised, corrected, withdrawn, absent, unresolved]
+
+  # Slice 6 S1 (2026-12-14), design note docs/s1_maturity_design.md section 2.7.
+  - name: int_maturity_precision
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The precision of each corrected maturity date, one row per position whose maturity has a date: month or day from
+      the page (int_text_maturity_read) where the page rule gave the date and no correction set it; day where a
+      correction set it or the tag gave it. source says which (correction, printed_page, tag). Complete exactly where
+      the corrected maturity has a date: tests/int_maturity_precision_complete.sql.
+    columns:
+      - name: precision
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [day, month]
+      - name: source
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [correction, printed_page, tag]
+      - name: rule_id
+        description: Slice 6 S2 follow-up (2026-12-14). The rule of the int_field_corrected maturity_date row the precision is decided from, as that row holds it.
+      - name: correction_id
+        description: The correction of that row, as it holds it (not null exactly where source is correction).
 unit_tests:
 
   - name: int_correction_target_key_routes
@@ -932,6 +960,7 @@ unit_tests:
               , null::varchar as md_read_reason
               , null::varchar as it_scale_rule_id, null::varchar as ct_scale_rule_id, null::varchar as pk_scale_rule_id
               , null::varchar as sp_scale_rule_id, false as rate_cell_prints_pik
+              , null::varchar as md_page_rule_id, null::varchar as md_page_status, null::date as md_page_date
               , itc as it_correction_id, case when itc is not null then it::decimal(38, 10) end as it_number
               , case when itc is not null then false end as it_withdrawal
               , null::varchar as ct_correction_id, null::decimal(38, 10) as ct_number, null::boolean as ct_withdrawal

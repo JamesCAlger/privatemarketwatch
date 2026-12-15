@@ -3,7 +3,8 @@
 -- "Pikes Peak CLO 3"). Held beside the field (row_number_held), never dropped. Ceiling set to the measured count:
 -- 7 contexts of one fund (4 distinct labels), baseline_max.int_label_row_number_page_held. A rise means another
 -- name ends in a printed number; look at it. Detail: docs/baseline_text_label_2026-11-27.md.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_label_row_number_page_held']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_label_row_number_page_held'])) }}
 select accession, context_id, cik, report_date, label, row_number_held
 from {{ ref('int_label') }}
 where row_number_held is not null

@@ -14,7 +14,10 @@ This file is the contract. An agent that proposes decisions works to it (task T9
 | `ledger/decisions/<YYYY-MM>.jsonl` | The decisions store: one JSON line per decision, one file per month of the decision's date (`at`). Empty at the start (2026-11-30): no decision is invented. |
 | `ledger/decision_hashes.txt` | The recorded list of decision hashes, one per line, in the order decisions were recorded. |
 | `ledger/record_decision.py` | The record script: the only writer of the two above, through its command line. Its `append()` has no default store; a pytest fails when another script imports the module (allowed: the CI fixture generator and the CI runner). |
-| `models/ledger/` | `stg_ledger_decision_hash`, `stg_ledger_decision`, `ledger_finding`, `ledger_orphan_decision`, `ledger_state` |
+| `models/ledger/` | `stg_ledger_decision_hash`, `stg_ledger_decision`, `ledger_finding`, `ledger_orphan_decision`, `ledger_state`; slice 6: `ledger_finding_size`, `ledger_finding_attribute`, `ledger_queue`, `stg_ledger_side_observation_hash`, `stg_ledger_side_observation` |
+| `ledger/side_observations.jsonl`, `ledger/side_observation_hashes.txt` | Slice 6 S10c: the side-observations store and its recorded line hashes (section "Side observations") |
+| `ledger/record_observation.py` | The only writer of the two above |
+| `ledger/signature_hash.txt`, `ledger/record_signature.py` | Slice 6 S10b: the recorded sha256 of `seeds/class_value_rule_signed.csv` and the only writer of the seed and the hash (section "Signatures") |
 | `macros/ledger.sql` | The list of finding models (`ledger_finding_sources`), the seen object, the decision hash |
 | `seeds/ledger_decision_kind.csv`, `seeds/ledger_disposition_class.csv` | The closed lists of kinds and classes (the script reads them too) |
 
@@ -45,6 +48,9 @@ What `seen` holds per check (macro `ledger_finding_sources`):
 | `int_page_total_row_finding` | `printed_fair_value`, `printed_rows` |
 | the five text finding models | `positions` and `example` (the values that disagree on the group's first position) |
 | `int_row_coverage_finding` | `rows`, `fair_value`, `rows_without_value`, `rows_not_placed`, `report_date` |
+| slice 6 S7 sources `int_label_unparsed_finding`, `int_reference_rate_unread_finding` (two former warning tests) | `group_id`, `group_version`. Size of every finding, the ten older sources included (`int_finding_size_older`, slice 6 S8), in `ledger_finding_size`, never in `seen`. See `docs/s7_s8_built.md` |
+| slice 6 finding models by reason, group or check (S5, S6, S10) | the reason's or group's id and version, so a disposition holds while the condition is unchanged; exceptions: `int_owner_rule_pending_finding` (rule key and definition), `int_concept_set_changed_finding` (prior date, concepts added and removed), `int_correction_not_applied_finding` (count and md5 of the sorted correction ids), `int_status_tag_only_finding` and `int_industry_fill_other_filing_finding` (also the md5 of its rows). Size in `ledger_finding_size`, never in `seen`. See `docs/s4_s5_findings_built.md`, `docs/s5_s6_ledger_entry_built.md` and `docs/s5_industry_fill_built.md` |
+| `int_side_observation_finding` (slice 6 S10c) | `observation_id` only (the observation's text is in its id). No size (`not confirmed`) |
 
 Coverage dispositions reopen when a counted zero becomes missing or a position loses its printed placement, even if
 row count and net fair value stay unchanged. The period in `seen` also prevents the orphan matcher from treating a
@@ -97,7 +103,7 @@ One JSON line per decision, keys sorted, exactly these keys:
 The kinds:
 
 - `proposal`: a proposed cause, kind of fix or class. It decides nothing and changes no data.
-- `disposition`: closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
+- `disposition`: refused for `fix_only` and `to_confirm`. For eligible findings it closes the finding with a class and evidence, while the finding's numbers stay the ones it saw.
 - `fix_recorded`: a fix was made. The finding closes when a build no longer produces it.
 - `check_repair_request`: the check misfires on this finding. It is NOT a disposition and does not close the finding;
   it clears only when the repaired check stops producing it (production's rule of 2026-11-04). Then its state is `resolved`,
@@ -166,9 +172,48 @@ finding id. A decision never applies to another finding id, even one with equal 
 | `resolved` | no longer produced; listed in `ledger_orphan_decision` with `check_repaired` (the deciding decision is a check repair request) or `fixed` (a fix was recorded) | yes |
 | `not_produced` | no longer produced without a recorded repair or fix; orphan reason `not_produced` or `id_changed`. Equal-numbers candidates may be another block or quarter, so they do not establish resolution | no |
 
+The queue counts all proposals for audit. Only proposals matching current `seen` and recorded after the last deciding
+decision await review. A cross-filing industry citation must still match each recipient, donor filing and borrowed industry.
+
 **Carry-forward.** A disposition carries to every later build while the finding's `seen` text is unchanged: the same id
 and the same numbers give `disposed` again with no new review. When the numbers change, the state is `reopened` and the
 finding needs a new decision. Decisions for finding ids no build produced are listed, never dropped.
+
+## Signatures (slice 6 S10b, 2026-12-15)
+
+`seeds/class_value_rule_signed.csv` holds the owner's signatures of class rules: `int_field_classed` applies a candidate rule only
+where its key is there. Its bytes are bound to the sha256 in `ledger/signature_hash.txt`; both are `-text` in `.gitattributes`.
+`pytests/test_signature_and_observation_stores.py` fails when they differ. A signature is recorded only on the owner's word:
+
+    .venv\Scripts\python.exe ledger\record_signature.py --rule-key <key> --signed-on <YYYY-MM-DD> --instruction "<the owner's words>"
+    .venv\Scripts\python.exe ledger\record_signature.py --check
+
+The script refuses a key that is not in seed `class_value_rule`, a key already signed, an empty instruction, and an instruction
+that names a fund of the five; it appends one row and rewrites the hash. Like the decision store it guards against accidental
+edits, not forgery. dbt test `class_value_rule_signed_or_pending` fails when a rule key with candidates is neither signed nor
+behind an open pending-rule finding.
+
+## Side observations (slice 6 S10c, 2026-12-15)
+
+Something seen while working on something else. It is not a finding until confirmed. One JSON line per event in
+`ledger/side_observations.jsonl`, keys sorted: `observation_id`, `state` (`to_confirm`, `confirmed`, `rejected`), `at`, `by`
+(`orchestrator`, `owner`, `agent:<run id>`, `check:<name>`; self-declared), `cik` (a CIK, several joined by `;`, or `none`), `rows`,
+`what`, `evidence`, `query`, `count`, `reason`, and `line_id` (sha256 over those fields in that order joined by chr 31). The raising
+line holds cik, rows, what and evidence; `observation_id` is the first 16 hex characters of sha256 over its at, by and what. A
+confirmation or rejection is a new line naming the id; no line is ever edited. The hash list orders the lines.
+
+    .venv\Scripts\python.exe ledger\record_observation.py raise --by <who> --cik <cik> --what "<seen>" --evidence <path> [--rows "<rows>"]
+    .venv\Scripts\python.exe ledger\record_observation.py confirm --id <id> --by agent:<run id> --query <path.sql>
+    .venv\Scripts\python.exe ledger\record_observation.py reject --id <id> --by <who> --reason "<why>"
+    .venv\Scripts\python.exe ledger\record_observation.py verify
+
+Confirmation requires one row per match with a unique, nonblank `accession` and `context_id` pair or a unique
+nonblank text `match_id`. Return the matching rows directly. A scalar count cannot identify them.
+Confirmation is by a query only: the script runs it read-only on the last build and records its path and row count. It refuses a
+confirmation with no query, with no row returned, or by the raiser. In the ledger, `int_side_observation_finding` holds one finding
+per observation still `to_confirm` (kind `to_confirm`, no size: `ledger_finding_size.size_null_reason` = `not confirmed`). A
+confirmed observation leaves that source and needs a normal finding or a proposed check (not built in slice 6); a rejected one
+leaves it too. Both stay in the store. dbt test `ledger_side_observation_store_intact` checks the hashes and the contract.
 
 ## What is deliberately not here
 

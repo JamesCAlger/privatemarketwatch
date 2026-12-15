@@ -1,0 +1,112 @@
+version: 2
+
+# Slice 6 S5 and S10a (2026-12-14): three finding models of the ledger, each with its detail model. A finding's id is a hash of the fund
+# and the field and reason (or rule key, or group) only; its seen holds the reason (rule, group) and its version, never a count or a
+# fair value. positions, fair_value_latest and fair_value_all are the finding's size (spec 2.6; model ledger_finding_size). None reads a
+# production file, value or id.
+
+models:
+
+  - name: int_unresolved_value_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5. The unresolved values whose reason is a ledger finding (seed unresolved_reason.in_ledger), one row per
+      (accession, context_id, field), with the reason, its kind and version and the position's fair value. owner_rule_pending is left
+      out (its rows are int_owner_rule_pending_detail's) and so is margin_reading_no_all_in (a slice 8 item, owner 2026-12-14).
+    columns:
+      - name: reason_id
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['owner', 'fix_only', 'disposable', 'disposable_citation']
+
+  - name: int_unresolved_value_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5. One finding per (fund, field, reason) over int_unresolved_value_detail. finding_id is a hash of the fund, the field
+      and the reason only. seen is the reason id and its version, so a disposition holds for whichever rows fit the reason today. Every
+      detail row is in exactly one finding: tests/int_unresolved_value_finding_covers_detail.sql.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: reason_version
+        data_tests: [not_null]
+      - name: positions
+        data_tests: [not_null]
+
+  - name: int_owner_rule_pending_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S10a. Every candidate of an unsigned class rule key (int_class_value_candidate, key not in class_value_rule_signed), one
+      row per (accession, context_id, field, rule_key), with the rule's definition hash and the position's fair value. The rate rows
+      are also the values int_unresolved_reason gives owner_rule_pending; this model, not int_unresolved_value_detail, carries them in
+      the ledger. The principal rows (R1, R4) are not unresolved values: the rule would empty a value that is published today.
+    columns:
+      - name: rule_key
+        data_tests: [not_null]
+      - name: rule_definition
+        data_tests: [not_null]
+
+  - name: int_owner_rule_pending_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S10a. One finding per (fund, unsigned class rule key) with candidates, kind owner. finding_id is a hash of the fund and
+      the key only. seen is the key and the rule's definition hash. It closes when the key is signed, or when the owner records "not
+      signed" as a disposition with the reason. Every detail row is in exactly one finding:
+      tests/int_owner_rule_pending_finding_covers_detail.sql.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: positions
+        data_tests: [not_null]
+
+  - name: int_absent_rate_detail
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 6 S5 (design note Part C). The drawn loans whose all-in rate or spread is absent and whose group is a ledger finding (seed
+      absent_rate_group.in_ledger), one row per (accession, context_id, field), with the group, its kind and version, the row's printed
+      rate text and the position's fair value.
+    columns:
+      - name: group_id
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix_only', 'disposable']
+
+  - name: int_absent_rate_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Slice 6 S5 (design note Part C). One finding per (fund, field, group) over int_absent_rate_detail. finding_id is a hash of the
+      fund, the field and the group only; seen is the group id and its version. A disposable group (nothing printed) is validated
+      against the page before it closes. Every detail row is in exactly one finding: tests/int_absent_rate_finding_covers_detail.sql.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: group_version
+        data_tests: [not_null]
+      - name: positions
+        data_tests: [not_null]

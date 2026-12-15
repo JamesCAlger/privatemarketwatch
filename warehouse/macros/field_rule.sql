@@ -262,7 +262,9 @@ with read as (
         , 'global_default' as origin
         , field
         , applies_to
-        -- a global default reads only tagged values
+        -- a global default needs no unread input. Slice 6 S1 (2026-12-14): one global default reads a printed column,
+        -- gd_maturity_date_printed (applies_to printed_column); it is applied by int_text_maturity_read and macro
+        -- rate_reading, and never applies here (the applicable CTE gives false for applies_to printed_column)
         , cast(null as varchar) as unread_input
     from {{ ref('field_rule_default') }}
 )

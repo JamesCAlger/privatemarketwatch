@@ -1,0 +1,7 @@
+kind,may_fill,bucket_label,note
+cash,true,,"Not ruled. The issuer fill runs as before (no row of this kind is filled on 2026-12-15)."
+commitments,true,,"Owner ruling 2026-12-14: rows under a commitments heading keep the industry borrowed from the same issuer. A fill from another filing is a ledger finding (int_industry_fill_other_filing_finding)."
+joint_venture,true,,"Not ruled. The issuer fill runs as before (no row of this kind is filled on 2026-12-15)."
+section,true,,"Not ruled. The issuer fill runs as before."
+structured_finance,false,Structured finance,"Owner ruling 2026-12-14: rows under a structured finance heading are not filled; they are reported under a bucket of their own."
+vehicle_or_financing,false,Vehicles and financing,"Owner ruling 2026-12-14: rows under a fund, vehicle or financing heading are not filled; they are reported under a bucket of their own."

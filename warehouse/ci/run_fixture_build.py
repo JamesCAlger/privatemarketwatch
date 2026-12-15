@@ -48,6 +48,9 @@ BUILD_SELECT = [
     # (b) below), and the macro cases of the company key (a hand-written test that reads no model)
     "path:models/staging/stg_company_gics.sql", "path:tests/company_name_key_cases.sql",
     "resource_type:seed", "path:models/staging/stg_fx_rate.sql", "path:models/intermediate/*/int_*.sql",
+    # slice 6 S2 and S3: the observation tables and the warehouse's own mart read int_* models only (their pinned count test is
+    # tagged baseline_ceiling and left out below)
+    "path:models/observation", "path:models/marts_warehouse",
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
@@ -57,6 +60,22 @@ BUILD_SELECT = [
 # Generic baseline tests tagged baseline_ceiling (slice 5 Task 3: the correction counts) sit on int_* models, so their
 # path is the models' yml; the tag leaves them out as path:tests/baseline_*.sql leaves out the hand-written ones.
 BUILD_EXCLUDE = ["path:tests/baseline_*.sql", "tag:baseline_ceiling"]
+# Slice 6 S5 and S10a (2026-12-14): the finding models by reason, rule key and absent-rate group whose ids step (d) compares across
+# two builds, as it does the older finding models
+S5_FINDING_MODELS = ["int_unresolved_value_finding", "int_owner_rule_pending_finding", "int_absent_rate_finding"]
+# Slice 6 (2026-12-15, owner checkpoint 2): the nine S6 check findings (renamed from *_finding_draft when they entered the ledger) and
+# the S5/S10 findings over existing data. Their ids are compared across two builds like the others; a model with no fixture rows is
+# compared too (two empty lists are equal) and reported as such, since the fixture was not built to trip every check.
+S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "int_concept_set_changed_finding",
+                     "int_rate_legs_finding", "int_negative_value_finding", "int_value_ratio_finding", "int_foreign_unit_finding",
+                     "int_equity_shares_finding", "int_past_maturity_accruing_finding", "int_unresolved_row_finding",
+                     "int_correction_not_applied_finding", "int_status_tag_only_finding",
+                     # slice 6 S5 (2026-12-15, owner ruling 2026-12-14): industry fills from another filing under a non-industry heading
+                     "int_industry_fill_other_filing_finding",
+                     # slice 6 S7 (2026-12-15): two former warning tests made finding sources
+                     "int_label_unparsed_finding", "int_reference_rate_unread_finding",
+                     # slice 6 S10c (2026-12-15): the side observations to confirm; the fixture's own small store holds one
+                     "int_side_observation_finding"]
 # 2b. dbt run --empty: the two comparison models the cmp_amount and cmp_rate unit tests read (slice 3 Task 4 fix round
 #     1; cmp_rate since slice 4 Task 4), built with no rows over the stand-ins, only so the unit tests can read their
 #     column types. No test of theirs runs here; cmp_amount and cmp_rate themselves are not built in CI.
@@ -187,6 +206,10 @@ def main(argv=None):
         # written by fixture/ledger/make_fixture_store.py), in place of the project's store
         "ledger_decisions_dir": (FIXTURE / "ledger" / "decisions").as_posix(),
         "ledger_hashes_file": (FIXTURE / "ledger" / "decision_hashes.txt").as_posix(),
+        # slice 6 S10c: the side-observations store and its hash list: the fixture's own (written by
+        # fixture/ledger/make_side_observation_store.py: one observation to confirm, one rejected), never the project's real store
+        "ledger_side_observations_file": (FIXTURE / "ledger" / "side_observations.jsonl").as_posix(),
+        "ledger_side_observation_hashes_file": (FIXTURE / "ledger" / "side_observation_hashes.txt").as_posix(),
         # switches on tests/ci_fixture_expected_roles.sql (the role each fixture context must get),
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)
@@ -293,9 +316,14 @@ def main(argv=None):
     # text slice I task I9: and the industry finding ids (the fixture has one: fund 3's tied "Total Software" block names another
     # industry than the level-0 headings its positions read)
     industry_first = _finding_ids(work / "ci.duckdb", "int_industry_finding")
+    # slice 6 S5 and S10a (2026-12-14): and the ids of the three finding models by reason, rule key and absent-rate group (the
+    # fixture has 22 unresolved-value findings, 1 pending owner rule finding, fund 1 c-31 R1d, and 2 absent-rate findings)
+    reason_first = {m: _finding_ids(work / "ci.duckdb", m) for m in S5_FINDING_MODELS}
+    check_first = {m: _finding_ids(work / "ci.duckdb", m) for m in S6_FINDING_MODELS}
     _run("dbt build (second build of the name and class findings)",
          [dbt, "build", "--select", "+int_text_name_finding", "+int_text_class_finding", "+int_text_class_constraint_finding",
-          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding", "--exclude",
+          "+int_page_total_row_finding", "+int_block_finding", "+int_row_coverage_finding", "+int_industry_finding",
+          *("+" + m for m in S5_FINDING_MODELS), *("+" + m for m in S6_FINDING_MODELS), "--exclude",
           "resource_type:test", "resource_type:unit_test", *common2], WAREHOUSE, env2)
     ids_second = _finding_ids(second / "ci.duckdb")
     if not ids_first or ids_first != ids_second:
@@ -332,6 +360,19 @@ def main(argv=None):
         print(f"== industry finding ids differ across two builds: first {industry_first}, second {industry_second}", flush=True)
         sys.exit(1)
     print(f"== industry finding ids identical across two builds: {len(industry_first)} ids", flush=True)
+    for model in S5_FINDING_MODELS:
+        second_ids = _finding_ids(second / "ci.duckdb", model)
+        if not reason_first[model] or reason_first[model] != second_ids:
+            print(f"== {model} ids differ across two builds: first {reason_first[model]}, second {second_ids}", flush=True)
+            sys.exit(1)
+        print(f"== {model} ids identical across two builds: {len(second_ids)} ids", flush=True)
+    for model in S6_FINDING_MODELS:
+        second_ids = _finding_ids(second / "ci.duckdb", model)
+        if check_first[model] != second_ids:
+            print(f"== {model} ids differ across two builds: first {check_first[model]}, second {second_ids}", flush=True)
+            sys.exit(1)
+        note = "" if second_ids else " (no fixture rows)"
+        print(f"== {model} ids identical across two builds: {len(second_ids)} ids{note}", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

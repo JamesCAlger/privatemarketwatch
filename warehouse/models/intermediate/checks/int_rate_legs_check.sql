@@ -5,22 +5,7 @@
 -- test can feed it a hand-made row that must fail. The check cannot fail on today's code (the cash leg is computed as
 -- all-in less PIK, so the sum holds by construction): it is a regression guard on the arithmetic, not evidence about
 -- the data.
+-- Slice 6 S6 (2026-12-14): the body is macro rate_legs_failures (macros/check_draft.sql), shared with int_rate_legs_detail, which runs
+-- the same check on the final values (int_observation_field). Unchanged in what it decides.
 {{ config(materialized='view') }}
-with leg as (
-    select
-        accession
-        , context_id
-        , any_value(cik) as cik
-        , any_value(report_date) as report_date
-        , any_value(value) filter (where field = 'interest_rate' and status = 'normalised') as all_in
-        , any_value(value) filter (where field = 'interest_rate_cash' and status = 'normalised') as cash
-        , any_value(value) filter (where field = 'pik_rate' and status = 'normalised') as pik
-    from {{ ref('int_field_normalised') }}
-    where field in ('interest_rate', 'interest_rate_cash', 'pik_rate')
-    group by 1, 2
-)
-
-select accession, context_id, cik, report_date, all_in, cash, pik, cash + pik - all_in as difference
-from leg
-where all_in is not null and cash is not null and pik is not null
-  and abs(cash + pik - all_in) > {{ var('rate_legs_tolerance') }}
+{{ rate_legs_failures(ref('int_field_normalised'), 'value', "status = 'normalised'") }}

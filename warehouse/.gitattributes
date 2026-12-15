@@ -10,3 +10,19 @@ scripts/text/footnote_rules.json -text
 # The model map is generated and byte-compared by its generator's --check (scripts/model_map.py, run by
 # pytests/test_model_map.py); a CRLF checkout fails it.
 docs/MODEL_MAP.md -text
+# Slice 6 S10b: the owner's signatures seed is bound to the sha256 of its bytes (ledger/signature_hash.txt, written only by
+# ledger/record_signature.py, checked by pytests/test_signature_and_observation_stores.py); a line-ending conversion would
+# change its bytes and fail the check.
+seeds/class_value_rule_signed.csv -text
+ledger/signature_hash.txt -text
+# Slice 6 S10c: the side-observations store and its hash list (ledger/record_observation.py); each line's hash is over its
+# fields, the list orders the lines. Kept byte-exact like the decision store below.
+ledger/side_observations.jsonl -text
+ledger/side_observation_hashes.txt -text
+# Slice 6 S10b (2026-12-15): the decision store and its hash list were not marked here before, though the plan said they
+# were. Marked now; both hold no decision yet, so no byte changes.
+ledger/decisions/*.jsonl -text
+ledger/decision_hashes.txt -text
+# Slice 6 S9: the status file is generated and byte-compared by its generator's --check (scripts/ledger_status.py, run by
+# pytests/test_ledger_status.py when the build's database is present).
+docs/ledger_status.md -text

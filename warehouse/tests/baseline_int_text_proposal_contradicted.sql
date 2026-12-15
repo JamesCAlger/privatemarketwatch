@@ -7,7 +7,8 @@
 -- CDOR until 2025-03-31, CORRA from 2026): dated rules, not one name. Roles 2: the spread and floor of one
 -- "S+#, #% Floor" shape, failed by the floor identity on 5 rows whose all-in tag holds the spread or the floor.
 -- Listed in docs/baseline_text_rates_phase2_2026-11-26.md section 10.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_text_proposal_contradicted']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_text_proposal_contradicted'])) }}
 select proposal_kind, unit_key, shape, number_index, code, proposal, checks_contradicting
 from {{ ref('int_text_proposal_verdict') }}
 where verdict = 'contradicted' and proposal_kind <> 'shape'

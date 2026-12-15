@@ -194,14 +194,30 @@ models:
       applied is false everywhere and value equals the corrected value (tests int_field_classed_nothing_applied_unsigned and
       int_field_classed_equals_corrected, error, ceiling 0). Nothing reads it yet: when a rule is signed, the readers of
       int_field_corrected (cmp_amount, cmp_rate, cmp_row_set; no mart reads this layer's values yet) would have to read it instead.
+      Slice 6 S4a (2026-12-14): also applies the spread reading rules (int_spread_printed_total, int_spread_pik_only_absent), which the
+      owner approved as a design and which carry no signature key; rule_kind (class_rule, reading_rule) keeps them apart, and
+      int_field_classed_nothing_applied_unsigned still fails on any class rule applied without a signature. Test
+      int_field_classed_reading_rule_applied: the reading rows are exactly the models' rows and never meet a class candidate.
+      published_reason is the reason int_observation_field publishes where this layer gives one. Read by int_observation_field (S2).
+      Slice 6 S6a (2026-12-14): also applies the page-over-tag reading rule (int_rate_page_over_tag) on interest_rate and
+      interest_rate_cash, its decided rows only (reasons printed_wins_over_tag, page_chooses_tag).
+      Slice 6 (2026-12-15, owner ruling of 2026-12-14): also applies int_rate_margin_reading_absent on interest_rate and
+      interest_rate_cash: both empty (absent), reason margin_reading_no_all_in, where R2b set the spread and no all-in rate is printed.
     columns:
       - name: applied
         data_tests: [not_null]
+      - name: rule_kind
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['class_rule', 'reading_rule']
       - name: reason
         data_tests:
           - accepted_values:
               arguments:
-                values: ['candidate_signed', 'candidate_not_signed']
+                values: ['candidate_signed', 'candidate_not_signed', 'printed_total', 'pik_only_no_margin', 'printed_total_not_read',
+                         'pik_above_printed_total', 'printed_total_differs', 'not_debt', 'printed_wins_over_tag', 'page_chooses_tag',
+                         'margin_reading_no_all_in']
 
 unit_tests:
 
@@ -552,6 +568,28 @@ unit_tests:
         format: sql
         rows: |
           select 'Xa' as rule_key, 'owner' as signed_by, date '2026-11-29' as signed_on, 'test' as note
+      - input: ref('int_spread_printed_total')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::double as value,
+                 null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_spread_pik_only_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_page_over_tag')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as decision, null::varchar as reason,
+                 null::double as interest_rate, null::double as interest_rate_cash, null::varchar as reading_rule_id
+          where false
+      - input: ref('int_rate_margin_reading_absent')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as reason, null::varchar as reading_rule_id
+          where false
     expect:
       rows:
         - {context_id: q1, field: principal_amount, value: null, value_before: 7.0, rule: Xa, reason: candidate_signed, applied: true}

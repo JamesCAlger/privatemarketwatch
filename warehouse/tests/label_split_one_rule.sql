@@ -4,7 +4,8 @@
 -- label with the row number, affiliation segment and marker cut out by int_label; controller ruling 13), as int_label_read
 -- reads it. Where at least one fund rule covers the date, the core may fit only one of them: two fits is a failure here.
 -- A label a fund rule covers but no rule fits is NOT a failure: it is counted and listed by baseline_label_split_no_fit
--- (task L3 gives it the outcome unparsed). Where no fund rule covers the date, the global default (seed
+-- (task L3 gives it the outcome unparsed). Slice 6 S7 (2026-12-15): that test is deleted; the labels are rows of the ledger
+-- finding int_label_unparsed_finding (reason no_fit). Where no fund rule covers the date, the global default (seed
 -- label_split_default) applies and must fit exactly once.
 -- Ceiling 0: a label with two readings, or none, would be cut by whichever rule a later model happened to read first.
 with rule as (

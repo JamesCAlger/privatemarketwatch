@@ -451,10 +451,18 @@ def test_class_value_models_are_on_the_corrected_side():
 
 
 def test_nothing_reads_the_class_value_models_yet():
-    # C9: no mart and no cmp_ model is switched to int_field_classed in this task; only int_field_classed reads the candidates
+    # C9: no production-sourced mart and no cmp_ model is switched to int_field_classed; only int_field_classed reads the candidates.
+    # Slice 6 S2 (2026-12-14): the warehouse's own observation table reads int_field_classed, the final value after the owner's
+    # signed class rules. It is the one reader allowed; a cmp_ model or a production mart reading it still fails here.
+    # Slice 6 S10a (2026-12-14): the ledger lists the candidates of the UNSIGNED rule keys as owner findings; int_owner_rule_pending_detail
+    # (a finding_detail model, nothing published is built from it) reads the candidates for that and nothing else.
+    # Slice 6 (2026-12-15): int_rate_margin_reading_absent reads the candidates to see where the signed R2b set the spread (and that no
+    # class candidate sits on the rate fields); it is a reading rule that only int_field_classed reads (test below).
     graph = _graph()
     readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
-    assert readers == {"int_field_classed"}, sorted(readers)
+    assert readers == {"int_field_classed", "int_observation_field", "int_owner_rule_pending_detail",
+                       "int_rate_margin_reading_absent"}, sorted(readers)
+    assert "int_field_classed" not in graph["int_rate_margin_reading_absent"]
 
 
 def test_the_class_value_check_bites():
@@ -670,9 +678,10 @@ def test_only_the_fixture_runner_names_the_company_cache_in_python():
 # reads no name correction and no fill), and int_name_corrected takes only outcomes of step 'text' from the application, so a held (or any)
 # industry correction cannot change the issuer key industry_filled is matched on. Asserted below
 # (test_industry_corrections_cannot_change_the_fill_issuer_key).
+# Slice 6 S5 (2026-12-15, owner ruling 2026-12-14, fill traceability): the donor list of the issuer fill reads int_industry_read only.
 PRINTED_INDUSTRY_PATH = ("int_industry_read_ungraded", "int_industry_read", "int_industry_block", "int_industry_gics",
                          "int_industry_gics_rule", "int_industry_freshness", "int_industry_heading_match",
-                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding")
+                         "int_industry_corrected_page", "int_industry_held", "int_industry_finding", "int_industry_fill_donor")
 ACCEPTED_PRODUCTION_ROUTES = ("int_row_corrected", "int_field_corrected", "int_name_corrected")
 COMPANY_LISTING = ("stg_company_gics", "int_industry_company_gics", "int_industry_gics_differ")
 
@@ -762,3 +771,249 @@ def test_the_finding_company_path_check_bites():
            "fact_observation": {"int_industry_company_gics"}, "int_text_name_held": {"int_industry_gics"}}
     assert _company_path_in_findings(toy) == [("int_industry_finding", "int_industry_company_gics"),
                                               ("ledger_state", "int_industry_gics_differ")]
+
+
+# Slice 6 S2 and S3 (2026-12-14): the observation tables and the warehouse's own mart read the warehouse's values only. Owner rule: nothing
+# in them may read production's values, ids or files. The one accepted route to production's holdings is the correction key bridge
+# (int_correction_target), which uses production's row ids to locate the row a correction targets (README, "The production bridge is a
+# debt"); no production value travels on it. With that model cut out of the graph, none of the three reaches stg_holdings; and through
+# any route, none reaches another staging view of production's files, the company sector cache, a comparison model or a mart built from
+# production.
+OBSERVATION_MODELS = ("int_observation_field", "int_observation", "wh_fact_observation")
+OBSERVATION_SOURCES = {"int_row_corrected", "int_field_classed", "int_field_corrected", "int_maturity_precision", "int_name_corrected",
+                       "int_class_corrected", "int_industry_corrected", "int_industry_gics", "int_position_nonaccrual",
+                       "int_position_status", "observation_status"}
+PRODUCTION_FILE_VIEWS = {"stg_holdings", "stg_fund_financials", "stg_position_pik_status", "stg_entity_lookup", "stg_cost_donor_audit",
+                         "stg_filings_index", "stg_bdc_universe", "stg_cohort", "stg_company_gics"}
+
+
+def _observation_problems(graph, models=OBSERVATION_MODELS):
+    pruned = {k: (set() if k == "int_correction_target" else v) for k, v in graph.items()}
+    problems = []
+    for model in models:
+        for a in sorted(_ancestors(pruned, model) & PRODUCTION_FILE_VIEWS):
+            problems.append((model, a))
+        for a in sorted(_ancestors(graph, model)):
+            if a.startswith(("cmp_", "fact_", "dim_")) or a in {"stg_company_gics", "int_industry_company_gics"}:
+                problems.append((model, a))
+    return problems
+
+
+def test_observation_models_read_no_production():
+    graph = _graph()
+    assert set(OBSERVATION_MODELS) <= set(graph)
+    assert _observation_problems(graph) == []
+    # the long table reads exactly the source models of the spec, the wide table only the long one, the mart only the wide one
+    assert graph["int_observation_field"] == OBSERVATION_SOURCES
+    assert graph["int_observation"] == {"int_observation_field"}
+    assert graph["wh_fact_observation"] == {"int_observation"}
+    # the detector sees the accepted route: with it in place, stg_holdings IS an ancestor
+    assert "stg_holdings" in _ancestors(graph, "int_observation_field")
+    # no model of the warehouse's read side reads the observation tables
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(OBSERVATION_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_observation_fields_are_not_narrowed_in_the_project():
+    # var observation_fields_only narrows the field list for unit tests; set in dbt_project.yml it would drop fields from the build
+    assert "observation_fields_only" not in (WAREHOUSE / "dbt_project.yml").read_text(encoding="utf-8")
+
+
+def test_the_observation_check_bites():
+    # caught: stg_holdings through a model in between, a production file view behind the accepted route, a mart, a cmp_ model, the
+    # company path. FALSE POSITIVE: stg_holdings reached only through int_correction_target passes.
+    toy = {"int_observation_field": {"int_field_corrected", "x"}, "int_field_corrected": {"int_correction_target"},
+           "int_correction_target": {"stg_holdings", "stg_fund_financials"}, "x": {"stg_holdings"},
+           "int_observation": {"int_observation_field", "fact_observation"},
+           "wh_fact_observation": {"int_observation", "cmp_rate"}}
+    found = _observation_problems(toy)
+    assert ("int_observation_field", "stg_holdings") in found
+    assert ("int_observation", "fact_observation") in found
+    assert ("wh_fact_observation", "cmp_rate") in found
+    toy2 = {"int_observation_field": {"int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+            "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_observation_field",)) == []
+    toy3 = {"int_observation_field": {"int_industry_company_gics"}, "int_industry_company_gics": {"stg_company_gics"}}
+    assert ("int_observation_field", "stg_company_gics") in _observation_problems(toy3, ("int_observation_field",))
+
+# Slice 6 S4, S5 and S10a (2026-12-14): the facts, the reasons, the absent-rate groups, the three new finding models and their details,
+# and the ledger's size model. A ledger rule reads the filing and the warehouse's own values only, never production's values, ids or
+# files (owner ruling after S0). The same rule as the observation tables: with the accepted correction key bridge cut out, none of them
+# reaches a staging view of production's files; through any route, none reaches a comparison model, a mart or the company path.
+REASON_AND_FINDING_MODELS = ("int_reason_fact", "int_unresolved_reason", "int_absent_rate_group", "int_unresolved_value_detail",
+                             "int_unresolved_value_finding", "int_owner_rule_pending_detail", "int_owner_rule_pending_finding",
+                             "int_absent_rate_detail", "int_absent_rate_finding", "ledger_finding_size")
+
+
+def test_reason_and_finding_models_read_no_production():
+    graph = _graph()
+    assert set(REASON_AND_FINDING_MODELS) <= set(graph)
+    assert _observation_problems(graph, REASON_AND_FINDING_MODELS) == []
+    # the detector sees them: each reaches the observation table (or reads the finding models through the ledger macro)
+    for model in REASON_AND_FINDING_MODELS[:-1]:
+        assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
+    # no model of the read side reads them
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(REASON_AND_FINDING_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_the_reason_model_check_bites():
+    # caught: a reason model reading a production file view through a model in between, a fact model reading a mart.
+    # FALSE POSITIVE: the accepted correction bridge alone passes.
+    toy = {"int_reason_fact": {"x"}, "x": {"stg_fund_financials"}, "int_unresolved_reason": {"fact_observation"}}
+    found = _observation_problems(toy, ("int_reason_fact", "int_unresolved_reason"))
+    assert ("int_reason_fact", "stg_fund_financials") in found and ("int_unresolved_reason", "fact_observation") in found
+    toy2 = {"int_reason_fact": {"int_field_corrected"}, "int_field_corrected": {"int_correction_target"},
+            "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_reason_fact",)) == []
+
+
+# Slice 6 S6a and S6 (2026-12-14): the page-over-tag reading rule, and the design checks' detail and draft finding models. A ledger rule
+# (and a check that will become one) reads the filing and the warehouse's own values only, never production's values, ids or files
+# (owner ruling after S0). Same rule as the observation tables: with the accepted correction key bridge cut out, none reaches a staging
+# view of production's files; through any route, none reaches a comparison model, a mart or the company path.
+S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs", "negative_value", "value_ratio", "foreign_unit",
+             "equity_shares", "past_maturity_accruing")
+# Slice 6 S5 and S10 (2026-12-15): three finding models over existing data, built with the same macro: rows with no decided role,
+# corrections not applied, the slice F statuses only a tag supports. unresolved_row reads the role reader and the filed context
+# features, not the final values; correction_not_applied reads int_correction_application (the corrections' own outcomes; production is
+# reached only through the accepted key bridge int_correction_target).
+S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
+# Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): the industry fills taken from another filing under a non-industry heading. Reads
+# int_industry_corrected and int_observation; production is reached only through the accepted key bridge.
+S5_INDUSTRY_CHECKS = ("industry_fill_other_filing",)
+# Slice 6 S7 (2026-12-15): two former warning tests made finding sources with the same macro: published labels no rule could read
+# (int_label_unparsed_detail reads the label read, the page name cells and int_observation) and positions whose printed reference-rate
+# code no rule maps with no reference rate in the final read (int_reference_rate_unread_detail reads the two reference-rate reads
+# and int_observation).
+S7_CHECKS = ("label_unparsed", "reference_rate_unread")
+S6_CHECK_MODELS = tuple(m for c in S6_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
+S5_S10_CHECK_MODELS = tuple(m for c in S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS for m in ("int_%s_detail" % c, "int_%s_finding" % c))
+
+
+def test_s6_check_models_read_no_production():
+    graph = _graph()
+    assert set(S6_CHECK_MODELS) <= set(graph)
+    assert _observation_problems(graph, S6_CHECK_MODELS) == []
+    # the detector sees them: each reaches the final values
+    for model in S6_CHECK_MODELS:
+        assert "int_observation_field" in _ancestors(graph, model) or "int_observation" in _ancestors(graph, model), model
+    # each finding reads its own detail model; nothing reads a detail model but its finding, and no model names a finding in a ref
+    # (the ledger models read them through macro ledger_finding_sources, ref(s.check), which this file graph does not resolve)
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS:
+        assert "int_%s_detail" % check in graph["int_%s_finding" % check], check
+    details = {"int_%s_detail" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS}
+    findings = {"int_%s_finding" % c for c in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS}
+    assert {m for m, refs in graph.items() if refs & details} == findings
+    assert {m for m, refs in graph.items() if refs & findings} == set()
+
+
+def test_s5_s10_finding_models_read_no_production():
+    graph = _graph()
+    assert set(S5_S10_CHECK_MODELS) <= set(graph)
+    assert _observation_problems(graph, S5_S10_CHECK_MODELS) == []
+    # the detector sees them: the correction finding reaches stg_holdings only through the accepted bridge
+    assert "int_correction_application" in graph["int_correction_not_applied_detail"]
+    assert "stg_holdings" in _ancestors(graph, "int_correction_not_applied_detail")
+    assert "int_source_row" in graph["int_unresolved_row_detail"]
+    assert "int_position_status_tag_only" in graph["int_status_tag_only_detail"]
+    assert graph["int_industry_fill_other_filing_detail"] == {"int_industry_corrected", "int_observation"}
+    # no model of the read side reads them
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert not (set(S5_S10_CHECK_MODELS) & _ancestors(graph, path.stem)), path.stem
+
+
+def test_s6_checks_listed_once_and_in_the_ledger():
+    # macro check_draft_sources lists exactly the checks with model files, each once; no draft model is left; every finding of the
+    # list is a ledger source (owner checkpoint 2, 2026-12-15) and is sized
+    macro = (WAREHOUSE / "macros" / "check_draft.sql").read_text(encoding="utf-8")
+    listed = re.findall(r"'check': '(\w+)'", macro)
+    assert sorted(listed) == sorted(S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS) and len(listed) == len(set(listed))
+    assert not list((WAREHOUSE / "models").rglob("*_finding_draft.sql"))
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    for check in S6_CHECKS + S5_S10_CHECKS + S5_INDUSTRY_CHECKS + S7_CHECKS:
+        line = [x for x in ledger.splitlines() if "'check': 'int_%s_finding'" % check in x]
+        assert len(line) == 1 and "'size': true" in line[0], check
+
+
+def test_s6a_page_over_tag_reads_no_production():
+    graph = _graph()
+    assert _observation_problems(graph, ("int_rate_page_over_tag",)) == []
+    # it reads the accepted printed-rate read, never a proposed one
+    ancestors = _ancestors(graph, "int_rate_page_over_tag")
+    assert "int_text_rate_read" in ancestors
+    assert not ({"int_text_rate_proposed", "int_text_check_number_tag"} & set(graph["int_rate_page_over_tag"]))
+    # only int_field_classed (and the S6 checks through the observation table) build on it; no read-side model does
+    assert {m for m, refs in graph.items() if "int_rate_page_over_tag" in refs} == {"int_field_classed"}
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_rate_page_over_tag" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_margin_reading_absent_reads_no_production():
+    # Slice 6 (2026-12-15): the R2b no-all-in reading rule. Same rule as the page-over-tag rule: no production file view (the accepted
+    # correction bridge cut out), no comparison model or mart; it reads the accepted printed-rate read, never a proposed one; only
+    # int_field_classed builds on it; no read-side model reaches it.
+    graph = _graph()
+    assert _observation_problems(graph, ("int_rate_margin_reading_absent",)) == []
+    assert "int_text_rate_read" in graph["int_rate_margin_reading_absent"]
+    assert not ({"int_text_rate_proposed", "int_text_check_number_tag"} & _ancestors(graph, "int_rate_margin_reading_absent"))
+    assert {m for m, refs in graph.items() if "int_rate_margin_reading_absent" in refs} == {"int_field_classed"}
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_rate_margin_reading_absent" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_the_s6_check_bites():
+    # caught: a check reading a production file view through a model in between, a draft finding reading a comparison model.
+    # FALSE POSITIVE: the accepted correction bridge alone passes.
+    toy = {"int_rate_bound_detail": {"x"}, "x": {"stg_fund_financials"}, "int_rate_bound_finding": {"cmp_rate"}}
+    found = _observation_problems(toy, ("int_rate_bound_detail", "int_rate_bound_finding"))
+    assert ("int_rate_bound_detail", "stg_fund_financials") in found and ("int_rate_bound_finding", "cmp_rate") in found
+    # a finding reading the status check (it reads production's fund financials file, stg_fund_financials) is caught: the reason
+    # H5 and H6 of the slice F review are not findings (docs/s5_s6_ledger_entry_built.md)
+    toy3 = {"int_status_tag_only_detail": {"int_position_status_check"}, "int_position_status_check": {"stg_fund_financials"}}
+    assert ("int_status_tag_only_detail", "stg_fund_financials") in _observation_problems(toy3, ("int_status_tag_only_detail",))
+    toy2 = {"int_negative_value_detail": {"int_observation"}, "int_observation": {"int_field_corrected"},
+            "int_field_corrected": {"int_correction_target"}, "int_correction_target": {"stg_holdings"}}
+    assert _observation_problems(toy2, ("int_negative_value_detail",)) == []
+
+def test_older_finding_size_model_reads_no_production():
+    # Slice 6 S8 (2026-12-15): int_finding_size_older sizes the ten older finding sources. It reads those finding models and their row
+    # lists and the final values; the same rule as every ledger model: with the accepted correction key bridge cut out, no production
+    # file view; through any route, no comparison model, mart or company path. Nothing but the ledger (through macro
+    # ledger_finding_sources, key size_model) reads it.
+    graph = _graph()
+    assert _observation_problems(graph, ("int_finding_size_older",)) == []
+    assert "int_observation" in graph["int_finding_size_older"]
+    assert {"int_text_rate_finding", "int_block_finding", "int_row_coverage_finding"} <= graph["int_finding_size_older"]
+    assert {m for m, refs in graph.items() if "int_finding_size_older" in refs} == set()
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    assert ledger.count("'size_model': 'int_finding_size_older'") == 10
+
+
+# Slice 6 S9 and S10c (2026-12-15): the side-observation finding source and its staging, and the queue models of the status file.
+# Same rule as every ledger model: no production file view (the accepted correction key bridge cut out), and through any route no
+# comparison model, mart or company path. The side-observation finding reads the store's staging only, and nothing but the ledger
+# (through macro ledger_finding_sources) reads it.
+S9_S10C_MODELS = ("stg_ledger_side_observation_hash", "stg_ledger_side_observation", "int_side_observation_finding",
+                  "ledger_finding_attribute", "ledger_queue")
+
+
+def test_s9_s10c_models_read_no_production():
+    graph = _graph()
+    assert set(S9_S10C_MODELS) <= set(graph)
+    assert _observation_problems(graph, S9_S10C_MODELS) == []
+    assert graph["int_side_observation_finding"] == {"stg_ledger_side_observation"}
+    assert graph["stg_ledger_side_observation"] == {"stg_ledger_side_observation_hash"}
+    assert graph["ledger_queue"] == {"ledger_state", "ledger_finding_attribute", "ledger_finding_size"}
+    assert {m for m, refs in graph.items() if "int_side_observation_finding" in refs} == set()
+    ledger = (WAREHOUSE / "macros" / "ledger.sql").read_text(encoding="utf-8")
+    line = [x for x in ledger.splitlines() if "'check': 'int_side_observation_finding'" in x]
+    assert len(line) == 1 and "'size': true" in line[0] and "'size_null_reason': 'not confirmed'" in line[0]
+
+
+def test_the_s9_s10c_check_bites():
+    # caught: the side-observation finding reading the warehouse's mart or a production file view through a model in between
+    toy = {"int_side_observation_finding": {"stg_ledger_side_observation", "x"}, "x": {"stg_holdings"},
+           "ledger_queue": {"fact_observation"}}
+    found = _observation_problems(toy, ("int_side_observation_finding", "ledger_queue"))
+    assert ("int_side_observation_finding", "stg_holdings") in found and ("ledger_queue", "fact_observation") in found

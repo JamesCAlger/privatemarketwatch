@@ -21,6 +21,8 @@
 --              positions), then the lowest total row, then block_id.
 --              checked_member_rule_id is the industry_member rule where checked_by is member_rule, so rows checked only through a
 --              rule (docs/i3_industry_members.csv, owner_question) can be counted.
+-- Slice 6 S2 follow-up (2026-12-14): industry_rule_id and industry_filled_rule_id come in through r.* from
+-- int_industry_read_ungraded (the rules that gave the two values); nothing here changes them.
 -- A check is against the filer's own subtotal: it says the rows under the heading sum to what the filer printed, not that the
 -- heading names the company's industry.
 with block_position as (

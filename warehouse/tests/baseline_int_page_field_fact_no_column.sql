@@ -4,7 +4,8 @@
 -- ceiling set to the measured count (baseline_max.int_page_field_fact_no_column). Measured 2026-11-26: see the ceiling;
 -- all are on total rows of one fund's two-line-header tables (one filing, tables 22 to 27), whose cells are laid out
 -- unlike the position rows.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_page_field_fact_no_column']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_page_field_fact_no_column'])) }}
 with f as ({{ page_field_fact() }})
 select accession, table_index, row_index, cell_index, field, column_rule
 from f

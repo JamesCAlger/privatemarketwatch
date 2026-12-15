@@ -7,7 +7,8 @@
 -- a per-fund rule. Counted against a ceiling set to the measured count
 -- (baseline_max.int_position_heading_sibling_sections). Measured 2026-11-26: see the ceiling (one fund 10, a second 9,
 -- a third 4). The affiliation words are a test measure only; no model reads them.
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('baseline_max')['int_position_heading_sibling_sections']) }}
+-- Slice 6 S7 (2026-12-15): PINNED (macro pin_config): fails when the count differs from the recorded number in either direction; reason in var pin_reason.
+{{ config(**pin_config(var('baseline_max')['int_position_heading_sibling_sections'])) }}
 select a.accession, a.context_id, a.text as level_1_text, b.text as level_2_text
 from {{ ref('int_position_heading') }} a
 join {{ ref('int_position_heading') }} b

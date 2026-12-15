@@ -1,0 +1,51 @@
+version: 2
+
+# Slice 6 S10c (2026-12-15; plan "Owner rulings, 2026-12-14 night", S10c): the side observations still to confirm, as one finding
+# source of the ledger. The store is ledger/side_observations.jsonl, written only by ledger/record_observation.py.
+
+models:
+
+  - name: int_side_observation_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+          - scripts/ledger_status.py
+    description: >
+      Slice 6 S10c. One finding per side observation whose latest state is to_confirm (kind to_confirm): something seen while working
+      on something else, not yet confirmed by a query written by another agent than the raiser, nor rejected. finding_id is the
+      observation id (a hash of the raising line's date, raiser and text); seen is that id. No size: an unconfirmed observation has
+      no reliable row count (ledger_finding_size: size_basis none, size_null_reason 'not confirmed'). A confirmed or rejected
+      observation leaves this source and stays in the store; a confirmed one needs a normal finding or a proposed check, which
+      slice 6 does not build. Reads the store's staging only.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: cik
+        data_tests: [not_null]
+      - name: what
+        data_tests: [not_null]
+      - name: evidence
+        data_tests: [not_null]
+
+unit_tests:
+  - name: int_side_observation_finding_states
+    description: >
+      Slice 6 S10c. o1 raised only: a finding, kind to_confirm, no size. o2 raised then confirmed: no finding (FALSE POSITIVE, a
+      confirmed observation leaves). o3 raised then rejected: no finding (it stays in the store). o4 raised by an agent on two funds:
+      a finding with both CIKs as raised.
+    model: int_side_observation_finding
+    given:
+      - input: ref('stg_ledger_side_observation')
+        rows:
+          - {line_id: 'l1', observation_id: 'o1', state: 'to_confirm', at: '2026-12-14', by_who: 'orchestrator', cik: '0000000001', what: 'w1', evidence: 'e1', seq: 1, line_in_file: 1}
+          - {line_id: 'l2', observation_id: 'o2', state: 'to_confirm', at: '2026-12-14', by_who: 'orchestrator', cik: '0000000001', what: 'w2', evidence: 'e2', seq: 2, line_in_file: 2}
+          - {line_id: 'l3', observation_id: 'o3', state: 'to_confirm', at: '2026-12-14', by_who: 'orchestrator', cik: 'none', what: 'w3', evidence: 'e3', seq: 3, line_in_file: 3}
+          - {line_id: 'l4', observation_id: 'o2', state: 'confirmed', at: '2026-12-15', by_who: 'agent:r1', query: 'q.sql', row_count: '5', seq: 4, line_in_file: 4}
+          - {line_id: 'l5', observation_id: 'o3', state: 'rejected', at: '2026-12-15', by_who: 'owner', reason: 'not an error', seq: 5, line_in_file: 5}
+          - {line_id: 'l6', observation_id: 'o4', state: 'to_confirm', at: '2026-12-15', by_who: 'agent:r2', cik: '0000000002;0000000003', what: 'w4', evidence: 'e4', seq: 6, line_in_file: 6}
+    expect:
+      rows:
+        - {finding_id: 'o1', cik: '0000000001', group_kind: 'to_confirm', raised_by: 'orchestrator', what: 'w1', positions: null, fair_value_latest: null}
+        - {finding_id: 'o4', cik: '0000000002;0000000003', group_kind: 'to_confirm', raised_by: 'agent:r2', what: 'w4', positions: null, fair_value_latest: null}

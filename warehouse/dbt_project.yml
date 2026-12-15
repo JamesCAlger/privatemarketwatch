@@ -50,6 +50,11 @@ vars:
   # warehouse/. The CI fixture passes its own small store (ci/fixture/ledger/).
   ledger_decisions_dir: "ledger/decisions"
   ledger_hashes_file: "ledger/decision_hashes.txt"
+  # Slice 6 S10c: the side-observations store (append-only JSON Lines) and its recorded list of line hashes, both written only
+  # by ledger/record_observation.py. Relative to warehouse/. Either may be absent (no observation): stg_ledger_side_observation
+  # then has no row. The CI fixture passes paths that do not exist (no fixture observation).
+  ledger_side_observations_file: "ledger/side_observations.jsonl"
+  ledger_side_observation_hashes_file: "ledger/side_observation_hashes.txt"
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
@@ -175,6 +180,8 @@ vars:
   cmp_rate_tolerance: 1.0e-9
   # Baseline ceilings. Each baseline test warns while its count is above zero and FAILS the build if
   # the count rises above the ceiling. A count may fall freely. Raising a ceiling is a deliberate edit.
+  # Slice 6 S7 (2026-12-15): no longer true of the tests that warned: each is pinned (fails on any change, var pin_reason), deleted as
+  # covered, or turned into a ledger finding (var s7_removed_tests). The numbers below stay the recorded counts of the pins.
   # Text slice L task L3 (2026-11-27): published labels per fund that a fund label_split rule covers by date and does not read
   # (scripts/text/q_l3_outcome_fund.sql). Ares 35 (no comma, data dumps, issuer-only, instrument-only labels), BCRED 1 (a tab in
   # the label), Blue Owl 5 (affiliation phrase before the instrument, 2026-06-30: the core has no separator), Apollo 189 (was 95; L3 fix round 2) = 80 head_not_cut (the label's industry text is not the printed
@@ -407,11 +414,16 @@ vars:
     '0001812554': 15
     '0001837532': 122
     '0001838126': 289
+  # 2026-12-15 (slice 6 S5, owner ruling 2026-12-14 on rows under a heading that is not an industry; seed industry_heading_kind_fill):
+  #   rows under a structured_finance or vehicle_or_financing heading are not filled (fill_empty_reason not_filled_<kind>). BCRED 71 ->
+  #   194 (+123 structured finance rows that took the issuer's industry from another filing); Apollo 30 -> 44 (+14 "Financing" rows,
+  #   the same). Measured with scripts/slice6/q_ind_fills.sql. The other three funds are unchanged (their rows of these kinds were
+  #   already empty; their reason is now not_filled_<kind>).
   industry_filled_missing_max:
     '0001287750': 228
-    '0001803498': 71
+    '0001803498': 194
     '0001812554': 166
-    '0001837532': 30
+    '0001837532': 44
     '0001838126': 311
   # Totals slice T5 (2026-11-30): blocks with no membership per fund (tests/baseline_int_block_no_membership.sql), measured
   # by the acceptance run scripts/totals/q_t5_acceptance.sql (part no_membership), all in holdout filings; fix round 1
@@ -800,6 +812,11 @@ vars:
   # Owner rulings 2026-12-09 (GICS name rule 9 texts, 17 owner-accepted mappings, vehicle and financing texts not industries, 251 corrections
   # value_not_an_industry): 34 numbers rose, all under an explained cause (non_industry_section, correction, production_no_sector,
   # production_company_path, rule_names_no_sub_industry: texts mapped now are compared now); this_layer_unmapped fell; not_yet_explained 114, unchanged.
+  # 2026-12-15 (slice 6 S5, owner ruling 2026-12-14: rows under a structured_finance or vehicle_or_financing heading are not filled, and
+  #   their GICS fields follow): Apollo sector non_industry_section 0 -> 14 and industry_group 9 -> 14. The 14 "Financing" rows lost the
+  #   industry they took from another filing and with it their text GICS sector and group; production holds a sector for them, so 14
+  #   sector rows and 5 group rows went from agree to only_production (q_ind_cmp_moved.sql). No other number rose; BCRED's 123
+  #   structured finance rows and Apollo's industry_filled rows moved between statuses inside the same fund, field and cause.
   cmp_industry_max:
     '0001287750':
       industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 214, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 8, production_no_row: 1422, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 10, this_layer_unmapped: 0}
@@ -825,8 +842,8 @@ vars:
     '0001837532':
       industry_text: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
       industry_filled: {company_cache_other: 0, continued_suffix: 0, correction: 24, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 10, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
-      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 9, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      sector: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
+      industry_group: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
       sub_industry: {company_cache_other: 0, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 14, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 0, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 5783, this_layer_no_heading: 0, this_layer_unmapped: 0}
       company_sector: {company_cache_other: 5, continued_suffix: 0, correction: 0, draft_from_casefold_cache_row: 0, non_industry_section: 0, not_yet_explained: 0, production_company_path: 0, production_company_value_not_reproduced: 0, production_label_path: 4894, production_no_industry: 0, production_no_row: 786, production_no_sector: 0, production_value_not_a_fund_industry: 0, rule_names_no_sub_industry: 0, this_layer_no_heading: 0, this_layer_unmapped: 0}
     '0001838126':
@@ -876,7 +893,7 @@ vars:
     # other fund 1). Findings (int_page_total_row_finding). 2026-12-01 (read-layer defects 1b): 2. 155 of the one
     # fund's are aggregates by its fund rule; left: its 2023-09-30 row 559, a total printed on a loan's context (a
     # filer tagging error), and the other fund's 1.
-    int_page_total_row_context_unresolved: 2
+    # Slice 6 S7 (2026-12-15): int_page_total_row_context_unresolved (was 2) removed with its test; see var s7_removed_tests.
     # JV and subsidiary schedule totals on an entity axis, not in the first schedule and in a schedule with no published
     # position (ruling R7; controller ruling 14, fix round 1): 1,601 (was 1,641; 40 totals inside a fund schedule moved to
     # context_not_aggregate). A count. 2026-12-01 (read-layer defects 1c): 1,641 again. The 40 were one JV's own totals
@@ -888,7 +905,7 @@ vars:
     # any other non-aggregate context: 48 (was 8; fix round 1 adds 40 entity-axis totals inside a fund schedule; 7
     # JV-investment totals on the related-party axis, 1 equity-method row in the
     # fund schedule). Findings. 2026-12-01 (read-layer defects 1c): 8, the 40 are entity_schedule_total again.
-    int_page_total_row_context_not_aggregate: 8
+    # Slice 6 S7 (2026-12-15): int_page_total_row_context_not_aggregate (was 8) removed with its test; see var s7_removed_tests.
     # several fair-value contexts on one printed row: 0 measured; kept at 0 so the first one is looked at.
     int_page_total_row_several_contexts: 0
     # Totals slice T4 (2026-11-30, fix round 1 version 4; scripts/totals/q_t4_6_close_counts.sql). Printed total rows that
@@ -992,7 +1009,7 @@ vars:
     int_field_normalised_unresolved_principal_amount_usd_principal_unresolved: 1
     # 1 (2026-11-23): the rate file was refreshed to 2026-11-13, so the 129 principals at 2026-09-30 convert; the one
     # left is an Apollo principal tagged KPW, a currency the file does not hold.
-    int_field_normalised_unresolved_principal_amount_usd_no_fx_rate: 1
+    # Slice 6 S7 (2026-12-15): int_field_normalised_unresolved_principal_amount_usd_no_fx_rate (was 1) removed with its test; see var s7_removed_tests.
     int_field_normalised_unresolved_other: 0
     # Slice 4 Task 3 (rate fields), measured 2026-11-23 on all position rows of the five funds. scale_not_decided: a rate,
     # PIK rate or spread filed above 1 in a ratio unit (pure, utr:Rate), never rescaled by its size (controller ruling);
@@ -1032,6 +1049,10 @@ vars:
     int_field_normalised_unresolved_spread_values_differ: 5
     int_field_normalised_unresolved_spread_text_not_read: 2426
     int_field_normalised_unresolved_spread_rule_conflict: 0
+    # Slice 6 S1 (2026-12-14): printed maturities outside production's bounds (year below 1950 or 2099 and above), kept
+    # unresolved, not dropped: Ares McLaren warrants "8/2100" (4 rows), BCRED Sixth Street CLO XXII subordinated notes
+    # "4/22/2125" (3 rows). Design note docs/s1_maturity_design.md 4.4; whether 2125 is a misprint is not known.
+    # Slice 6 S7 (2026-12-15): int_field_normalised_unresolved_maturity_date_printed_date_out_of_range (was 7) removed with its test; see var s7_removed_tests.
     # Positions whose rate reading is a rule conflict (tests/baseline_int_field_rule_rate_conflict.sql): 0 since the ruling
     # of 2026-11-23 (was the 628 above, all
     # published). Rate bound 0 to 40 after conversion: 0 rows per field. Maturity before the report date: 6 Apollo rows,
@@ -1041,7 +1062,10 @@ vars:
     int_field_normalised_rate_bound_interest_rate_cash: 0
     int_field_normalised_rate_bound_pik_rate: 0
     int_field_normalised_rate_bound_spread: 0
-    int_field_normalised_maturity_before_report_date: 6
+    # 73 (2026-12-14, slice 6 S1): the maturity is now read from the printed column for four more funds, and a printed
+    # date before the report date is stored as printed (production withholds it). +67: Ares 62 (matured loans still
+    # held), BCRED 1, Blue Owl 1 unpublished, HPS 3; Apollo's 6 tagged rows unchanged. scripts/slice6/q_s1_expected.sql.
+    int_field_normalised_maturity_before_report_date: 73
     # The sum check (tests/baseline_int_field_normalised_sum_not_tied.sql), measured 2026-11-22 (fix round 1): fund-
     # quarters whose published normalised fair value misses the filed total investments on the step 1 basis
     # (fact_fund_period's A04 rule): Ares 3, BCRED 14 (it ties without cash rows, but its filed cash equivalents are
@@ -1113,17 +1137,17 @@ vars:
     int_text_reference_rate_column_not_found: 2272
     # Text slice L task L1 (2026-11-27): trailing numbers held because the page prints them (int_label), measured 7.
     int_label_row_number_page_held: 7
-    label_split_no_fit: 56
+    # Slice 6 S7 (2026-12-15): label_split_no_fit (was 56) removed with its test; see var s7_removed_tests.
     # Text slice L task L3 (2026-11-27): a trailing number int_label held (the page prints it as part of the name) is inside a name
     # part (issuer or instrument_text) of int_label_part. A guard: 0 since L2 fix round 1 (patterns on the core text); a rise is a
     # pattern that cuts a held number off its name.
     int_label_part_held_number_outside_name: 0
     # The head cut's known wrong issuers (tests/baseline_int_label_head_cut_over_cut.sql): the brand heading begins the legal name but the
     # remainder holds an unlisted word. Measured 6 (ODA LLC 4, Finco Germany GmbH 1, Parent Company LLC 1; scripts/text/q_l3f3_over_cut.sql).
-    int_label_head_cut_over_cut: 6
+    # Slice 6 S7 (2026-12-15): int_label_head_cut_over_cut (was 6) removed with its test; see var s7_removed_tests.
     # Published labels a fund rule covers and no rule reads, total over the five funds (per fund and reason: label_unparsed_max).
     # Final fix wave: on the published basis after corrections, 235 -> 285 (+50 positions with no printed row, see label_unparsed_max).
-    int_label_unparsed: 285
+    # Slice 6 S7 (2026-12-15): int_label_unparsed (was 285) removed with its test; see var s7_removed_tests.
     # Final fix wave (ruling 34): positions a correction made published, with no printed row, whose issuer is the whole label
     # (tests/baseline_int_name_corrected_whole_label_no_page_row.sql). Measured 50 (one fund, 28 labels, 2023-03-31 to 2026-06-30). An owner
     # question: publish the whole label, or leave the name empty until that fund's rule reads the label.
@@ -1151,7 +1175,7 @@ vars:
     int_page_name_cell_mark_inside_text: 0
     # Published positions whose rule-read reference-rate code no rule of the fund maps: 43,437 (Ares 13,116, BCRED 13,283,
     # Blue Owl 3,749, Apollo 7,329, HPS 5,960). The common codes the wrappers never list; the agent's work, not errors.
-    int_text_reference_rate_code_not_mapped: 43437
+    # Slice 6 S7 (2026-12-15): int_text_reference_rate_code_not_mapped (was 43437) removed with its test; see var s7_removed_tests.
     # map_code rules the legend contradicts or defines two ways in one filing: 4, all mixed (BCRED S=SONIA, Blue Owl
     # C=CORRA, HPS B=BBSY and C=CORRA). None contradicts.
     int_text_legend_rule_disagrees: 4
@@ -1178,14 +1202,14 @@ vars:
     int_text_rate_unread_groups: 41
     # Positions failing constraint 4 (legs) or 5 (base level) on the rule-read fields: 306, all c5 (section 6 lists them
     # by fund and rate). Rows are returned by the test, not hidden.
-    int_text_rate_constraint_fail: 306
+    # Slice 6 S7 (2026-12-15): int_text_rate_constraint_fail (was 306) removed with its test; see var s7_removed_tests.
     # Readings not applied because they break constraints 1 to 3: 102 position-fields (section 5). Fix round 1 (lowered,
     # rows named in the doc's fix round 1 section): 5 (Ares 1 spread with no code, Apollo 4 floors with no code); a
     # printed code that no rule resolves now counts as a reference rate, and Blue Owl's N/A rows and BCRED [7bedc6] are
     # read as fixed rates.
     # task L0 fix round 2 (rulings 6 and 9): 13 = the 5 above + 4 Apollo "(Includes #% PIK)" cash margins below the PIK
     # part, held, + the 4 PIK margins held with them (the PIK part is not a margin on those rows).
-    int_text_rate_constraint_dropped: 13
+    # Slice 6 S7 (2026-12-15): int_text_rate_constraint_dropped (was 13) removed with its test; see var s7_removed_tests.
     # Fix round 1: rows the fix 1a mechanism takes out of a check (leg d 8, base level 5, constraint 5 5), all Apollo: 18.
     int_text_all_in_tag_is_leg: 18
   # Comparison of amounts with production (cmp_amount, slice 3 Task 4), one ceiling per basis, field and cause
@@ -1367,9 +1391,16 @@ vars:
         "needs_store_not_loaded|printed_reference_rate_column_not_read": 413
         "needs_store_not_loaded|printed_total_margin_not_read": 478
         "needs_store_not_loaded|rate_only_context_not_adopted": 0
+      # Slice 6 S1 (2026-12-14; scripts/slice6/q_s1_after_cmp.sql): this layer reads the printed maturity
+      # (int_text_maturity_read). printed_maturity_not_read 44,000 -> 3 (falls; now only where this side is empty),
+      # identifier_text_not_read 7 -> 6 (falls). New: past_dated_printed_maturity_withheld (production withholds a printed
+      # date before the report date; this layer stores it) and printed_maturity_production_empty (production holds no date
+      # for a printed one; cause not examined, design note section 7), both rises from four funds now having a maturity.
       maturity_date:
-        "needs_store_not_loaded|identifier_text_not_read": 7
-        "needs_store_not_loaded|printed_maturity_not_read": 44000
+        "needs_store_not_loaded|identifier_text_not_read": 6
+        "needs_store_not_loaded|printed_maturity_not_read": 3
+        "convention|past_dated_printed_maturity_withheld": 62
+        "not_yet_explained|printed_maturity_production_empty": 79
       rate_kind:
         "needs_store_not_loaded|identifier_text_not_read": 77
         "needs_store_not_loaded|printed_rate_type_and_loan_class_not_read": 406
@@ -1386,8 +1417,14 @@ vars:
         "needs_store_not_loaded|printed_reference_rate_column_not_read": 8
       spread:
         "needs_store_not_loaded|printed_reference_rate_column_not_read": 23
+      # Slice 6 S1 (2026-12-14): printed_maturity_not_read 8,082 -> 0 (falls). New details, rises from the page read:
+      # past_dated_printed_maturity_withheld 1 (Blue Owl); printed_maturity_production_empty 2,384 (BCRED 970 in its two 2022
+      # filings, Blue Owl 1,414 in seven filings 2023-03-31 to 2024-09-30: whole tables production fills none of; inferred to
+      # be schedules its bridge does not overlay, not read in production code).
       maturity_date:
-        "needs_store_not_loaded|printed_maturity_not_read": 8082
+        "needs_store_not_loaded|printed_maturity_not_read": 0
+        "convention|past_dated_printed_maturity_withheld": 1
+        "not_yet_explained|printed_maturity_production_empty": 2384
       rate_kind:
         "needs_store_not_loaded|printed_reference_rate_column_not_read": 8
   # The fund-quarters cmp_excluded_quarter may leave out, as cik|report_date|accessions. The count ceiling above does
@@ -1401,6 +1438,8 @@ vars:
   # The (field, reason) pairs of unresolved amount fields that have their own baseline test (one generic test
   # baseline_normalised_unresolved each, in models/intermediate/read/_read.yml). Any other pair is counted by
   # tests/baseline_int_field_normalised_unresolved_other.sql, ceiling 0.
+  # Slice 6 S7 (2026-12-15): two pairs keep their line here with no test of their own, deleted as covered by the unresolved-value
+  # finding (principal_amount_usd|no_fx_rate, maturity_date|printed_date_out_of_range; var s7_removed_tests); the rest are pinned.
   normalised_unresolved_declared:
     - "principal_amount|values_differ"
     - "principal_amount_usd|principal_unresolved"
@@ -1421,6 +1460,7 @@ vars:
     - "spread|values_differ"
     - "spread|text_not_read"
     - "spread|rule_conflict"
+    - "maturity_date|printed_date_out_of_range"
   # Slice 5 Task 3: correction outcomes (int_correction_application, target rows), one ceiling per outcome|reason
   # (generic test baseline_correction_count), measured 2026-11-24 (docs/baseline_corrections_2026-11-24.md section 2).
   # The ceilings at 0 are rules: a correction refused for that reason fails the build until it is looked at.
@@ -1462,7 +1502,9 @@ vars:
   # no_op|held_for_owner 0 -> 227 (HPS, owner answer 5: listed, applied to nothing). 101 + 227 = 328.
   correction_outcome_max:
     # Thirteen name corrections are reproduced by the pages found after row corrections.
-    "applied|": 1752
+    # 1,741 (2026-12-14, slice 6 S1): the 11 maturity corrections (BCRED 9, Blue Owl 2) equal the printed date now read
+    # before corrections, so they are no_op|equal_to_normalised (126 -> 137). scripts/slice6/q_s1_corrections.sql.
+    "applied|": 1741
     "applied|instrument_withheld": 0
     "applied|rollup_undecided": 0
     "applied|read_has_no_value": 0
@@ -1485,7 +1527,9 @@ vars:
     "no_op|reproduced_by_read": 862
     "no_op|evidence_only": 16
     "no_op|procedure_not_built": 3
-    "no_op|equal_to_normalised": 126
+    # 137 (2026-12-14, slice 6 S1): +11 maturity corrections now equal to the printed date read before corrections (the
+    # same 11 leave applied|); a rise only because four funds now have a maturity.
+    "no_op|equal_to_normalised": 137
     "no_op|already_absent": 11
     "rejected|target_not_found": 0
     "rejected|bridge_ambiguous": 1
@@ -1517,7 +1561,9 @@ vars:
     interest_rate_cash: 154
     pik_rate: 160
     spread: 128
-    maturity_date: 9
+    # 0 (2026-12-14, slice 6 S1): the 9 published maturity corrections equal the printed date read before corrections,
+    # so they change nothing (no_op).
+    maturity_date: 0
   # Text slice L task L1 (2026-11-27): the relabel corrections int_label applies: exactly this many, on this many filings
   # (tests/int_label_relabels.sql). Measured: 202 relabels (one fund), one filing (0001812554-26-000027), docs/
   # baseline_text_label_2026-11-27.md section 1. Not a ceiling: a change is a different set of corrections.
@@ -1702,6 +1748,234 @@ vars:
     '0001812554': 964
     '0001837532': 3056
     '0001838126': 1805
+  # Slice 6 S2 (2026-12-14; tests/int_observation_field_value_names_rule.sql, error, fails on any difference in either direction):
+  # values of int_observation_field that name neither a rule nor a correction, per source model and field. A PIN, not a ceiling:
+  # each is a source model that holds no rule id for these values, measured on 2026-12-14 (scripts/slice6/q_s2_no_rule.sql). Change a
+  # pin only with the cause of the change.
+  # Owner ruling 2026-12-14 (rule ids carried through): the class, industry, maturity precision and non-accrual sources now name the
+  # rule of their values (docs/s2_s3_observation_built.md, "Rule ids carried through"); their nine pins went to 0 and were removed, and
+  # int_position_nonaccrual went from 63,784 to 1. What remains is not a value given by a rule:
+  #   int_field_classed|interest_rate_kind  the kind text 'unresolved' that int_field_corrected writes on interest_rate rows with no rate
+  #                                      (absent 27,027, unresolved 1,399); it says no kind was read, so no rule gave it. Whether it
+  #                                      should be no value at all is an owner point (it would change the observation's values).
+  #   int_position_nonaccrual|nonaccrual_status  the status text 'unknown' (the footnotes of the row could not all be read): no value
+  #                                      was decided, so no rule gave one. Same owner point.
+  # Owner ruling 2026-12-14 (later the same day): the two placeholder texts are not values. int_observation_field holds no value where
+  # the rate kind is 'unresolved' or the non-accrual status is 'unknown'; the status column still says so. Both pins went to 0 and were
+  # removed. No value in the observation table is without a rule or a correction.
+  observation_value_without_rule_pin: {}
+  # Slice 6 S4a (2026-12-14; tests/int_spread_reading_rule_pinned.sql, error, fails on any difference in either direction): the rows the
+  # two spread reading rules decide, per model, fund and decision (model|cik|decision), measured on the build of 2026-12-14
+  # (scripts/slice6/q_s4a_decided.sql). New on 2026-12-14, both approved by the owner that day (docs/s4a_spread_rule_built.md):
+  #   int_spread_printed_total  the spread of a spread-and-PIK row where the page prints the total margin as T or T + P (design note
+  #                             Part A; predicted 188: 164 of one fund, 24 of another).
+  #   int_spread_pik_only_absent  the spread of a PIK-only coupon row with no printed reference rate, set absent (B.6; predicted 1,548).
+  # A pin, not a ceiling: change it only with the cause (a new quarter, a new text rule that reads a printed total).
+  spread_reading_rule_pin:
+    "int_spread_printed_total|0001812554|tag_spread_plus_pik": 164
+    "int_spread_printed_total|0001837532|tag_spread_plus_pik": 20
+    "int_spread_printed_total|0001837532|tag_spread": 4
+    "int_spread_pik_only_absent|0001287750|absent": 1201
+    "int_spread_pik_only_absent|0001812554|absent": 208
+    "int_spread_pik_only_absent|0001837532|absent": 59
+    "int_spread_pik_only_absent|0001838126|absent": 80
+  # Slice 6 S6a (2026-12-14; tests/int_rate_page_over_tag_pinned.sql, error, fails on any difference in either direction): the positions
+  # the page-over-tag reading rule decides, per fund and reason (cik|reason), measured on the build of 2026-12-14
+  # (scripts/slice6/q_s6a_decided.sql). New on 2026-12-14, owner ruling "page against tag" (docs/s6_checks_built.md Part 1): predicted
+  # 9 all-in rates of one fund at 2022-09-30 (a rate_printed_wins rule covers them) and 1 position whose two rate tags disagree.
+  # A pin, not a ceiling: change it only with the cause.
+  rate_page_over_tag_pin:
+    "0001803498|printed_wins_over_tag": 9
+    "0001287750|page_chooses_tag": 1
+  # Slice 6 (2026-12-15; tests/int_rate_margin_reading_absent_pinned.sql, error, fails on any difference in either direction): the
+  # positions whose all-in rate and cash leg the R2b no-all-in reading rule sets absent, per fund (cik), measured on the build of
+  # 2026-12-15. New on 2026-12-15, cause: owner ruling of 2026-12-14 (docs/2026-12-11-slice-6-plan.md, "After the S4 and S5 build"):
+  # the 303 positions where the signed R2b set the spread and no all-in rate is printed wait for slice 8 as absent, not unresolved
+  # (docs/s4_s5_findings_built.md, "Two reason changes, 2026-12-15"). A pin, not a ceiling: change it only with the cause.
+  rate_margin_reading_absent_pin:
+    "0001812554": 215
+    "0001838126": 88
+  # Slice 6 S6 (2026-12-14; docs/s6_checks_built.md): the thresholds of the design checks and sanity bounds (seed check_group says
+  # which check and group uses which). Each is the plan's or production's number, not a fitted one.
+  #   check_rate_min, check_rate_max  int_rate_bound_detail: a rate field below / above these (percent). Plan S6: 0 to 40.
+  #   check_spread_max                int_rate_bound_detail: the spread's upper bound instead of check_rate_max. Owner checkpoint 2
+  #                                   (2026-12-15): production's bound, 15 (C115, fmt_basis_spread). All-in, cash and PIK stay 0 to 40.
+  check_rate_min: 0
+  check_rate_max: 40
+  check_spread_max: 15
+  #   check_value_ratio               int_value_ratio_detail: fair value over this times a positive cost (plan S6), and principal in
+  #                                   dollars over this times a positive fair value (production X06, pipeline/column_validation.py:421-423).
+  check_value_ratio: 10
+  #   check_unfunded_words            X06's unfunded-line exemption: a position whose issuer, instrument or label text (lower case)
+  #                                   contains one of these is excused (production _unfunded_position_sql, column_validation.py:211-225).
+  check_unfunded_words: ['revolv', 'delayed draw', 'unfunded', 'undrawn', 'commitment', 'letter of credit', 'credit facility']
+  #   check_principal_max             int_negative_value_detail: principal above this (US dollars or no currency) and principal in
+  #                                   dollars above this (production fmt_principal_amount, fmt_principal_amount_usd: 1e11,
+  #                                   scripts/shadow_weak_engine.py:81-83).
+  check_principal_max: 100000000000
+  #   check_equity_shares_min_share   int_equity_shares_detail: a fund and date whose equity positions with a share count are below this
+  #                                   share (production C04 min_rate 0.70, pipeline/oracle_checks.py:852).
+  check_equity_shares_min_share: 0.70
+  # Slice 6 S7 (2026-12-15; plan S7, spec 2.5): every warning test was given one treatment (docs/s7_test_treatment.csv,
+  # docs/s7_s8_built.md). A PINNED test (macro pin_config) fails when its count differs from the recorded number in either direction;
+  # the recorded number stays where it was (baseline_max, cmp_*_max, the correction vars); each pinned test's dated reason is here,
+  # keyed by the test's name. Every pin was set to the count measured on 2026-12-15, which equalled the recorded ceiling for all of
+  # them (scripts/slice6/q_s7_warning_ceilings.sql). A pin whose cause is owner_review or not_yet_explained holds an OPEN item still:
+  # it does not settle it. pytests/test_s7_test_treatment.py holds this list, the tests tagged pinned and the treatment table together.
+  pin_reason:
+    baseline_cmp_amount_published_principal_amount_currency_convention: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_published_principal_amount_currency_convention_untagged_principal_currency_blank: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_published_principal_amount_currency_old_wrong_filled_principal_currency_blank: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_published_principal_amount_currency_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_published_principal_amount_old_wrong_principal_emptied_before_section_reclass: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_published_principal_amount_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_published_principal_amount_usd_old_wrong_principal_emptied_before_section_reclass: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_published_principal_amount_usd_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_published_shares_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_unpublished_pct_of_net_assets_old_wrong: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_unpublished_principal_amount_currency_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_unpublished_principal_amount_old_wrong: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_unpublished_principal_amount_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_unpublished_principal_amount_usd_old_wrong: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_amount_unpublished_principal_amount_usd_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_amount_unpublished_shares_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_excluded_quarter: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_published_convention: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_published_not_yet_explained: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause not_yet_explained: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_published_interest_rate_cash_convention_cash_equals_all_in_owner_ruling: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_cash_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_cash_nsnl_printed_pik_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_cash_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_cash_nsnl_whole_coupon_pik_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_cash_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_published_interest_rate_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_nsnl_printed_rate_type_and_loan_class_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_nsnl_same_identifier_context_fill_not_built: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_interest_rate_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_published_maturity_date_convention_past_dated_printed_maturity_withheld: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_maturity_date_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_maturity_date_nsnl_printed_maturity_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_maturity_date_nye_printed_maturity_production_empty: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause not_yet_explained: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_published_pik_rate_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_pik_rate_nsnl_whole_coupon_pik_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_rate_kind_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_rate_kind_nsnl_printed_rate_type_and_loan_class_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_rate_kind_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_rate_kind_nsnl_same_identifier_context_fill_not_built: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_rate_kind_owner_review: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_published_spread_nsnl_identifier_text_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_spread_nsnl_printed_rate_type_and_loan_class_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_spread_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_spread_nsnl_printed_total_margin_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_published_spread_owner_review_pik_correction_leaves_spread_unread: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause owner_review: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_unpublished_interest_rate_cash_convention_cash_equals_all_in_owner_ruling: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_unpublished_interest_rate_cash_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_unpublished_interest_rate_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_unpublished_maturity_date_convention_past_dated_printed_maturity_withheld: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_unpublished_maturity_date_nye_printed_maturity_production_empty: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding). cause not_yet_explained: OPEN. The pin holds it still; it does not settle it"
+    baseline_cmp_rate_unpublished_rate_kind_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_rate_unpublished_spread_nsnl_printed_reference_rate_column_not_read: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_cmp_unpublished_convention: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_filed_fair_value_differs_corrected: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_filed_fair_value_no_fact: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_filed_position_fact_no_row: "2026-12-15 S7, page or layout parsing count. Filed facts placed on no table row; every published position's fair-value fact is placed (int_page_position_not_placed 0). S0 grouped it reader_coverage; pinned as page parsing"
+    baseline_filing_single_form_type: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_fund_quarter_without_positions: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_int_aggregate_fair_value_two_precisions: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Ruling R4 applied (the finer precision is taken); aggregates, not published positions"
+    baseline_int_aggregate_level_unknown: "2026-12-15 S7, page or layout parsing count. Aggregate rows (one fund's cash bucket), not published positions. S0 grouped it reader_coverage; pinned as layout parsing"
+    baseline_int_correction_applied: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_applied_page_rule_gives_no_instrument: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_deferred_field_not_held: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
+    baseline_int_correction_deferred_no_companion_column: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
+    baseline_int_correction_failed_rate_reading_unresolved: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
+    baseline_int_correction_identifier_production_context: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_int_correction_identifier_several: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_already_absent: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_equal_to_normalised: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_evidence_only: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_procedure_not_built: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_reproduced_by_read: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_no_op_value_not_an_industry: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_correction_rejected_bridge_ambiguous: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
+    baseline_int_correction_rejected_target_not_position: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
+    baseline_int_correction_target_production_bridge: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_int_field_corrected_published_cost_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_fair_value_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_interest_rate_cash_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_interest_rate_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_pik_rate_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_principal_amount_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_principal_amount_usd_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_shares_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_published_spread_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_field_corrected_sum_not_tied: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding); it also reads an intermediate reader, superseded by int_row_corrected and int_observation_field (it sums the corrected rows; the macro sum_not_tied_rows also names int_source_row and int_field_normalised, for the normalised basis)"
+    baseline_int_field_normalised_maturity_before_report_date: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (final maturity; the accruing past-dated ones are int_past_maturity_accruing_finding)"
+    baseline_int_field_normalised_sum_not_tied: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding); it also reads an intermediate reader, superseded by int_row_corrected and int_observation_field (baseline_int_field_corrected_sum_not_tied counts the same on the corrected basis)"
+    baseline_int_field_normalised_unresolved_interest_rate_cash_pik_above_rate: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_cash_pik_printed_not_tagged: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_cash_scale_not_decided: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_cash_text_not_read: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_cash_values_differ: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_pik_above_rate: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_scale_not_decided: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_text_not_read: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_interest_rate_values_differ: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_principal_amount_usd_principal_unresolved: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_principal_amount_values_differ: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_spread_text_not_read: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_normalised_unresolved_spread_values_differ: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_observation_field (unresolved values: int_unresolved_value_finding, int_owner_rule_pending_finding). Not covered: on the final value most rows have a value or are absent; the rows still unresolved are in int_unresolved_value_finding or int_owner_rule_pending_finding; q_s7_cov_normalised.sql"
+    baseline_int_field_read_cost_filer_concept: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_field_normalised, then int_observation_field"
+    baseline_int_field_read_unresolved_cost: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_field_normalised, then int_observation_field"
+    baseline_int_field_read_unresolved_interest_rate_tag: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_field_normalised, then int_observation_field"
+    baseline_int_field_read_unresolved_principal_amount: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_field_normalised, then int_observation_field"
+    baseline_int_field_read_unresolved_spread: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_field_normalised, then int_observation_field"
+    baseline_int_filing_new_only: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
+    baseline_int_filing_refused: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Two fund-dates with no candidate filing that has position facts (BCRED 2022-06-30, HPS 2022-12-31); nothing published there; q_s7_misc.sql"
+    baseline_int_label_row_number_page_held: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_cell_row_width: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_field_fact_no_column: "2026-12-15 S7, page or layout parsing count; it also reads an intermediate reader, superseded by int_field_normalised, then int_observation_field (int_field_read gives only the field of a placed fact here)"
+    baseline_int_page_field_split_columns: "2026-12-15 S7, page or layout parsing count; it also reads an intermediate reader, superseded by int_field_normalised, then int_observation_field (int_field_read gives only the field of a placed fact here)"
+    baseline_int_page_heading_close_unmatched: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_heading_with_facts: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_name_cell_cut_refused: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_position_no_column: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_table_no_header: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_total_row_entity_schedule_total: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_page_total_row_not_period_end: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_position_heading_sibling_sections: "2026-12-15 S7, page or layout parsing count"
+    baseline_int_rate_adjacent_pairs: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_repeated_commitment_value: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. All 24 rows are unpublished (JV schedule): no published value is in doubt; q_s7_misc.sql"
+    baseline_int_row_corrected_adds_row: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_row_corrected_supplies_fair_value: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_row_corrected_supplies_term: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_source_row_unresolved: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_row_corrected (int_unresolved_row_finding holds 307 of the 315; the 8 left were made positions by a correction). Not covered: 8 of the 315 are not in int_unresolved_row_detail (a correction made them positions); q_s7_cov_other.sql"
+    baseline_int_text_all_in_tag_is_leg: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value; it also reads an intermediate reader, superseded by int_rate_legs_detail (the legs check on the final values; this counts rows taken out of the checks of the proposed read)"
+    baseline_int_text_code_no_rule_no_legend: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_text_rate_read (int_reference_rate_unread_finding counts the positions with no reference rate there)"
+    baseline_int_text_leg_identity_fail: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_rate_legs_detail (the legs check on the final values; 0 rows)"
+    baseline_int_text_legend_rule_disagrees: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_text_proposal_contradicted: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_text_proposal_contradicted_small: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
+    baseline_int_text_rate_unread: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_unresolved_reason (unresolved values by reason on the final values: int_unresolved_value_finding)"
+    baseline_int_text_reference_rate_column_not_found: "2026-12-15 S7, bookkeeping on an intermediate reader, superseded by int_text_rate_read (absent rates of drawn loans: int_absent_rate_group)"
+    baseline_one_asset_category_per_position: "2026-12-15 S7, held for slice 9 (reads fact_observation: production values and ids; spec 2.5)"
+    baseline_one_borrower_per_position: "2026-12-15 S7, held for slice 9 (reads fact_observation: production values and ids; spec 2.5)"
+    baseline_one_instrument_type_per_position: "2026-12-15 S7, held for slice 9 (reads fact_observation: production values and ids; spec 2.5)"
+    baseline_one_lien_per_position: "2026-12-15 S7, held for slice 9 (reads fact_observation: production values and ids; spec 2.5)"
+    baseline_one_sector_per_borrower: "2026-12-15 S7, held for slice 9 (reads fact_observation: production values and ids; spec 2.5)"
+  # Slice 6 S7 (2026-12-15): warning tests deleted, with the finding source that covers their rows (covered) or that they became
+  # (finding). Their ceilings are removed above. The proofs are in docs/s7_s8_built.md and scripts/slice6/q_s7_*.sql.
+  s7_removed_tests:
+    baseline_int_field_normalised_unresolved_maturity_date_printed_date_out_of_range: "covered: int_unresolved_value_finding"
+    baseline_int_field_normalised_unresolved_principal_amount_usd_no_fx_rate: "covered: int_unresolved_value_finding"
+    baseline_int_label_head_cut_over_cut: "covered: int_text_name_finding"
+    baseline_int_label_unparsed: "finding: int_label_unparsed_finding"
+    baseline_int_page_total_row_context_not_aggregate: "covered: int_page_total_row_finding"
+    baseline_int_page_total_row_context_unresolved: "covered: int_page_total_row_finding"
+    baseline_int_text_rate_constraint_dropped: "covered: int_text_rate_finding"
+    baseline_int_text_rate_constraint_fail: "covered: int_text_rate_finding"
+    baseline_int_text_reference_rate_code_not_mapped: "finding: int_reference_rate_unread_finding"
+    baseline_label_split_no_fit: "covered: int_label_unparsed_finding"
 
 models:
   warehouse:
@@ -1710,6 +1984,11 @@ models:
     marts:
       +materialized: table
     intermediate:
+      +materialized: table
+    # Slice 6 S2 and S3: the observation tables and the warehouse's own mart (built from int_observation, never from production)
+    observation:
+      +materialized: table
+    marts_warehouse:
       +materialized: table
     # Totals slice T8: the warehouse ledger (ledger/README.md); tables, so the store is read once per build
     ledger:

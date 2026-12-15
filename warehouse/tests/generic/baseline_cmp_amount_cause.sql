@@ -3,16 +3,18 @@
     The ceiling is var('cmp_amount_max')[basis][field][cause].
     Slice 4 Task 1, item d: a cause detail with its own ceiling (var('cmp_amount_detail_max')[basis][field], keyed
     'cause|detail') is counted by a test of its own (argument detail) and left out of its cause's count, so the two
-    never share one ceiling. -#}
+    never share one ceiling.
+    Slice 6 S7 (2026-12-15): PINNED (macro pin_config): a comparison with production, never a ledger finding (owner ruling
+    after S0); the count must equal the recorded number in either direction. Reasons in var pin_reason. -#}
 {% test baseline_cmp_amount_cause(model, basis, field, cause, detail=none) %}
 {%- set own_details = [] -%}
 {%- for key in var('cmp_amount_detail_max', {}).get(basis, {}).get(field, {}).keys() -%}
     {%- if key.split('|')[0] == cause -%}{%- do own_details.append(key.split('|')[1]) -%}{%- endif -%}
 {%- endfor -%}
 {%- if detail is not none -%}
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('cmp_amount_detail_max')[basis][field][cause ~ '|' ~ detail]) }}
+{{ config(**pin_config(var('cmp_amount_detail_max')[basis][field][cause ~ '|' ~ detail])) }}
 {%- else -%}
-{{ config(severity='error', warn_if='>0', error_if='>' ~ var('cmp_amount_max')[basis][field][cause]) }}
+{{ config(**pin_config(var('cmp_amount_max')[basis][field][cause])) }}
 {%- endif %}
 select basis, cik, report_date, accession, context_id, field, value_new, value_production, difference, currency_new,
     currency_production, outcome, cause, cause_detail

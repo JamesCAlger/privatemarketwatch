@@ -1,0 +1,33 @@
+source_model,status,status_class,meaning
+int_field_classed,normalised,has_value,a value read and converted by a rule; or a signed class rule set it (reason candidate_signed)
+int_field_classed,corrected,has_value,a correction set the value
+int_field_classed,absent,absent,the filing gives no value for the field on this row (or a signed class rule emptied it)
+int_field_classed,unresolved,unresolved,the reader could not decide the value; the reason says why
+int_field_classed,withdrawn,withdrawn,a correction withdrew the value
+int_field_corrected,normalised,has_value,the companion of a value read and converted by a rule
+int_field_corrected,corrected,has_value,the companion of a value a correction set
+int_field_corrected,absent,absent,the companion of a field with no value
+int_field_corrected,unresolved,unresolved,the companion of a field the reader could not decide
+int_field_corrected,withdrawn,withdrawn,the companion of a value a correction withdrew
+int_maturity_precision,no_source_row,absent,the position has no maturity date so the source has no row
+int_name_corrected,read,has_value,the name as read (page first then label)
+int_name_corrected,corrected,has_value,a name correction set the text
+int_name_corrected,withdrawn,withdrawn,a name correction withdrew the text
+int_name_corrected,no_page_row,has_value,published with no printed row; the label's value or empty (reason no_page_row_no_value)
+int_name_corrected,page_row_after_corrections,has_value,the printed row was found after corrections
+int_name_corrected,no_source_row,absent,the read has no value for this field and no correction supplies one
+int_industry_corrected,read,has_value,an industry read from the heading the fund's rule names
+int_industry_corrected,not_industry,absent,the heading at the rule's level is not an industry
+int_industry_corrected,filled_from_issuer,has_value,industry_filled under a heading that is not an industry: borrowed from the same issuer's printed industry in this or another filing of the fund (int_industry_fill_donor lists the donors)
+int_industry_corrected,label_not_industry,absent,the label's heading is not an industry
+int_industry_corrected,no_heading_at_level,unresolved,no heading at the level the fund's rule names
+int_industry_corrected,no_rule,unresolved,no industry_heading rule in force for the fund at the date
+int_industry_corrected,several_rules,unresolved,more than one industry_heading rule in force
+int_industry_gics,mapped,has_value,exactly one industry_gics rule maps the industry text
+int_industry_gics,unmapped,unresolved,an industry text no industry_gics rule maps
+int_industry_gics,several_rules,unresolved,more than one industry_gics rule in force
+int_industry_gics,no_industry,absent,the position has no industry text to map
+int_position_nonaccrual,nonaccrual,has_value,a footnote marked on the row says non-accrual
+int_position_nonaccrual,accruing,has_value,an inference: every footnote of the row was read and none says non-accrual
+int_position_nonaccrual,unknown,unresolved,the footnotes of the row could not all be read
+int_position_status,no_source_row,absent,no footnote marked on the row gives the status

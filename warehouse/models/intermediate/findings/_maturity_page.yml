@@ -1,0 +1,74 @@
+version: 2
+
+# Slice 6 S1 (2026-12-14): page against tag for the maturity date (design note docs/s1_maturity_design.md section 5).
+# Neither model reads a production file, value or id. 0 rows on the five funds when built (section 5 of the note).
+
+models:
+
+  - name: int_maturity_page_differs
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Positions whose tagged maturity is read and whose printed maturity (int_text_maturity_read) contradicts it:
+      page_date_differs_from_tag (a day cell on another day, a month cell in another month) or page_not_a_date_beside_tag
+      (the cell is not a date, or a date out of range). The tag wins in the value chain; these rows only list the
+      disagreement.
+    columns:
+      - name: constraint_name
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [page_date_differs_from_tag, page_not_a_date_beside_tag]
+
+  - name: int_maturity_page_finding
+    config:
+      meta:
+        kind: finding
+    description: >
+      One finding per (fund, constraint) over int_maturity_page_differs; finding_id is a hash of the fund and the
+      constraint only, so it is the same in every build. Every detail row is in exactly one finding:
+      tests/int_maturity_page_finding_covers_detail.sql.
+    columns:
+      - name: finding_id
+        data_tests: [unique, not_null]
+      - name: positions
+        data_tests: [not_null]
+unit_tests:
+
+  - name: int_maturity_page_differs_rules
+    description: >
+      Slice 6 S1. d1 tag 2028-01-15, page "1/16/2028" (day cell, another day): flagged page_date_differs_from_tag. d2 tag
+      2028-10-15, page "10/2028" (month cell, read as 2028-10-31, the same month): NOT flagged. d3 tag and page equal: not
+      flagged. d4 tag 2028-09-15, page "10/2028": another month, flagged. d5 tag read, page "TBD" (not_a_date): flagged
+      page_not_a_date_beside_tag. d6 tag read, page "N/A": not flagged. d7 no tag (absent), page read: not flagged (the
+      page fills it in the chain; nothing to contradict). d8 a nil tag: not flagged.
+    model: int_maturity_page_differs
+    given:
+      - input: ref('int_field_read')
+        rows:
+          - {accession: A, context_id: d1, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-01-15}
+          - {accession: A, context_id: d2, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-10-15}
+          - {accession: A, context_id: d3, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-04-12}
+          - {accession: A, context_id: d4, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-09-15}
+          - {accession: A, context_id: d5, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-09-15}
+          - {accession: A, context_id: d6, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: false, value_date: 2028-09-15}
+          - {accession: A, context_id: d7, cik: "1", report_date: 2026-03-31, field: maturity_date, status: absent, is_nil: false, value_date: null}
+          - {accession: A, context_id: d8, cik: "1", report_date: 2026-03-31, field: maturity_date, status: read, is_nil: true, value_date: null}
+          - {accession: A, context_id: d1, cik: "1", report_date: 2026-03-31, field: spread, status: read, is_nil: false, value_date: null}
+      - input: ref('int_text_maturity_read')
+        rows:
+          - {accession: A, context_id: d1, rule_id: gmp, cell_text: "1/16/2028", value_date: 2028-01-16, precision: day, status: read}
+          - {accession: A, context_id: d2, rule_id: gmp, cell_text: "10/2028", value_date: 2028-10-31, precision: month, status: read}
+          - {accession: A, context_id: d3, rule_id: gmp, cell_text: "4/12/2028", value_date: 2028-04-12, precision: day, status: read}
+          - {accession: A, context_id: d4, rule_id: gmp, cell_text: "10/2028", value_date: 2028-10-31, precision: month, status: read}
+          - {accession: A, context_id: d5, rule_id: gmp, cell_text: "TBD", value_date: null, precision: null, status: not_a_date}
+          - {accession: A, context_id: d6, rule_id: gmp, cell_text: "N/A", value_date: null, precision: null, status: not_applicable}
+          - {accession: A, context_id: d7, rule_id: gmp, cell_text: "6/30/2029", value_date: 2029-06-30, precision: day, status: read}
+          - {accession: A, context_id: d8, rule_id: gmp, cell_text: "6/30/2029", value_date: 2029-06-30, precision: day, status: read}
+    expect:
+      rows:
+        - {context_id: d1, constraint_name: page_date_differs_from_tag, tag_date: 2028-01-15, page_date: 2028-01-16}
+        - {context_id: d4, constraint_name: page_date_differs_from_tag, tag_date: 2028-09-15, page_date: 2028-10-31}
+        - {context_id: d5, constraint_name: page_not_a_date_beside_tag, tag_date: 2028-09-15, page_date: null}
