@@ -83,5 +83,9 @@ with blocks as (
     where field = 'fair_value' and status in ('normalised', 'corrected')
 )
 
+-- rounding_only (owner ruling 2026-12-16): true on a not_tied block whose difference can be rounding alone (macro
+-- block_rounding_only: at most var block_rounding_units printing units and at most half a unit per member plus half for
+-- the total). The status stays not_tied; int_block_finding raises no finding for it. False on every other status.
 select * exclude (scenario_id)
+    , status = 'not_tied' and {{ block_rounding_only('difference_units', 'member_count') }} as rounding_only
 from ({{ block_check('blocks', 'scenarios', 'members', 'position_values') }})

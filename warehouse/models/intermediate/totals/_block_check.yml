@@ -265,7 +265,8 @@ unit_tests:
                mu::bigint as members_unpublished, ml::bigint as member_lines, mw::bigint as members_without_value,
                cast(us as decimal(38, 10)) as unpublished_sum, cast(ls as decimal(38, 10)) as line_sum,
                cast(df as decimal(38, 10)) as difference, pu::double as printing_unit, du::double as difference_units,
-               st as status, h::varchar[] as hints, hr::varchar[] as hint_rows, mids::varchar[] as member_context_ids
+               st as status, h::varchar[] as hints, hr::varchar[] as hint_rows, mids::varchar[] as member_context_ids,
+               coalesce(st = 'not_tied' and abs(du) <= 2 and abs(du) <= (mc + 1) / 2.0, false) as rounding_only
         from (values
           ('A', '1', '2026-03-31', 1, 'fund', 'fund', 3, null, 'subtotal', 'total', 'holdout', 'determined', 0, 30, 30, 2, 1, 1,
            0, 0, 20, 0, 0, 1, 0, 'ties', null, null, ['p1', 'p2']),

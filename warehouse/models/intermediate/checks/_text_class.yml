@@ -33,6 +33,23 @@ models:
               arguments:
                 values: ['debt', 'structured', 'equity', 'fund', 'derivative', 'cash', 'other']
 
+  - name: int_commitment_line
+    config:
+      meta:
+        kind: check
+    description: >
+      Owner ruling 2026-12-16. One row per position the page marks as a commitment line: a heading printed above its row
+      (int_position_heading) holds the word commitment or commitments (var commitment_heading_pattern). Page layer only, so the
+      text checks stay free of corrections and production; the footnote status unfunded is not used. Read by K1
+      (int_text_class_constraint) and N6 (int_text_name_constraint), which pass such a row when its fair value is not above zero.
+      A fair value at or below zero alone is not evidence. Changes no value.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: evidence
+        data_tests: [not_null]
   - name: int_text_class_agreement
     config:
       meta:
@@ -195,6 +212,9 @@ unit_tests:
       count: K1 not_applicable, K4 pass. p3 a
       position with no category: every constraint not_applicable with reason no_category, rule key none. An unpublished position
       (p4) has no row. FALSE POSITIVE: a tagged principal that is not normalised (p5, status unresolved) is not a fact, so K1 fails for p5.
+      Owner ruling 2026-12-16 (commitment lines): p6, a loan with no terms, fair value 0 and the commitment mark (int_commitment_line):
+      K1 PASSES with reason commitment_line. A REAL BREAK STILL FAILS: p7, the same row with no mark (a written-off loan looks the
+      same), fails no_terms; p8, marked but with a fair value above zero (a funded loan with no terms), fails no_terms.
     model: int_text_class_constraint
     given:
       - input: ref('class_category')
@@ -218,15 +238,24 @@ unit_tests:
             ('p2', true, 'category', 'preferred_equity', 'cell', 'r3', 'k3'), ('p2', true, 'lien', null, null, null, null),
             ('p3', true, 'category', null, null, null, null), ('p3', true, 'lien', null, null, null, null),
             ('p4', false, 'category', 'loan', 'cell', 'r1', 'k1'),
-            ('p5', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p5', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'))
+            ('p5', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p5', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'),
+            ('p6', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p6', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'),
+            ('p7', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p7', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'),
+            ('p8', true, 'category', 'loan', 'cell', 'r1', 'k1'), ('p8', true, 'lien', 'first_lien', 'cell', 'r2', 'k2'))
             t(ctx, pub, field, value, source, rid, rk)
+      - input: ref('int_commitment_line')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'Debt commitments' as evidence from (values ('p6'), ('p8')) t(ctx)
       - input: ref('int_field_normalised')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, field, status, v as value
           from (values ('p1', 'principal_amount', 'normalised', 100.0), ('p1', 'fair_value', 'normalised', 90.0),
                        ('p2', 'shares', 'normalised', 5.0), ('p2', 'fair_value', 'normalised', 7.0),
-                       ('p5', 'principal_amount', 'unresolved', 100.0), ('p5', 'fair_value', 'normalised', 50.0)) t(ctx, field, status, v)
+                       ('p5', 'principal_amount', 'unresolved', 100.0), ('p5', 'fair_value', 'normalised', 50.0),
+                       ('p6', 'fair_value', 'normalised', 0.0), ('p7', 'fair_value', 'normalised', 0.0),
+                       ('p8', 'fair_value', 'normalised', 40.0)) t(ctx, field, status, v)
       - input: ref('int_text_rate_read')
         format: sql
         rows: |
@@ -242,3 +271,9 @@ unit_tests:
         - {context_id: p3, constraint_name: K4, result: not_applicable, reason: no_category, category: null, family: null, lien: null, category_rule_key: none}
         - {context_id: p5, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
         - {context_id: p5, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p6, constraint_name: K1, result: pass, reason: commitment_line, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p6, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p7, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p7, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p8, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+        - {context_id: p8, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}

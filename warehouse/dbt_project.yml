@@ -453,6 +453,16 @@ vars:
   #   2026-12-07 (Blue Owl commitments): Blue Owl 4 (-3): the 2025-03-31 debt, affiliation and fund totals tie with the commitments
   #   schedule; the 2024-12-31 fund total stays not tied at 89 (one commitment row, KABAFUSION row 1729, is not a placed position).
   block_not_tied_max: {'0001287750': 7, '0001803498': 40, '0001812554': 4, '0001837532': 26}
+  # block_rounding_units (owner ruling 2026-12-16, macro block_rounding_only): a not_tied block whose difference is at most
+  #   this many printing units, and at most half a unit per member plus half for the total, raises no finding. The block
+  #   stays not_tied in int_block_check and in the ceiling above (int_block_check.rounding_only marks it). Measured on the
+  #   2026-12-15 build: 60 of the 74 not_tied blocks (BCRED 35, Apollo 23, Ares 2), all of 1 or 2 units. Not cleared: the
+  #   three Apollo blocks of 6 units (2023-09-30) and Blue Owl's 89 units (2024-12-31, a missing commitment row).
+  block_rounding_units: 2
+  # commitment_heading_pattern (owner ruling 2026-12-16, int_commitment_line): a position under a printed heading that
+  #   matches this (lower-cased heading text) is a commitment line; K1 and N6 pass it when its fair value is not above
+  #   zero. Measured 2026-12-16: 2,271 positions of one fund sit under such a heading, 2,240 of them failed K1 before.
+  commitment_heading_pattern: 'commitment'
   # block_layout_findings_max (tests/baseline_int_block_layout_not_described.sql): layout_not_described findings per fund (one
   #   per fund and layout over the no_membership blocks above, owner answer 1). Ares 1 (6 blocks), BCRED 3 (19), Blue Owl 2
   #   (7), Apollo 1 (869), HPS 3 (677). 2026-12-01 (read-layer defects 1b): Apollo 2 (953): a second layout, the fund

@@ -162,13 +162,18 @@ with pos as (
     left join ins i on i.accession = p.accession and i.context_id = p.context_id
 )
 
+{% set n6_result %}({{ name_n6_result('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact', 'f.fair_value_not_positive') }}){% endset %}
+{% set n6_reason %}({{ name_n6_reason('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact', 'f.fair_value_not_positive') }}){% endset %}
 , n6 as (
     select p.accession, p.context_id, p.cik, p.report_date, true as is_published
         , 'N6_debt_instrument_facts' as constraint_name, 'flag' as kind
-        , {{ name_n6_result('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact',
-                            'f.fair_value_not_positive') }} as result
-        , {{ name_n6_reason('x.has_debt_word', '(f.has_principal or f.has_rate or f.has_spread)', 'f.has_nonzero_fact',
-                            'f.fair_value_not_positive') }} as reason
+        -- owner ruling 2026-12-16: an N6 failure on a row whose fair value is not above zero passes with reason
+        -- commitment_line when the filing marks the row as a commitment line (int_commitment_line); without the mark
+        -- it fails as before (ruling 29a: a fair value at or below zero alone is not evidence)
+        , case when {{ commitment_line_passes('true', n6_result, 'f.fair_value_not_positive', 'cl.accession') }}
+               then 'pass' else {{ n6_result }} end as result
+        , case when {{ commitment_line_passes('true', n6_result, 'f.fair_value_not_positive', 'cl.accession') }}
+               then 'commitment_line' else {{ n6_reason }} end as reason
         , 'instrument_text' as part, x.value
         , x.source as value_source, x.rule_id as value_rule_id, null::varchar as other_rule_id
         , null::varchar as listed_in, f.fair_value_not_positive
@@ -176,6 +181,7 @@ with pos as (
     from pos p
     join facts f on f.accession = p.accession and f.context_id = p.context_id
     left join w x on x.accession = p.accession and x.context_id = p.context_id and x.part = 'instrument_text'
+    left join {{ ref('int_commitment_line') }} cl on cl.accession = p.accession and cl.context_id = p.context_id
 )
 
 , n7 as (

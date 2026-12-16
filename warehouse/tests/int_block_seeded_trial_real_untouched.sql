@@ -20,7 +20,8 @@ with seeded as (select distinct accession from {{ ref('stg_totals_seeded_error')
     select * exclude (scenario_id) from ({{ block_check('blocks', 'scenarios', 'members', 'position_values') }})
 )
 , real_rows as (
-    select c.* from {{ ref('int_block_check') }} c semi join seeded s on s.accession = c.accession
+    -- rounding_only (owner ruling 2026-12-16) is added by int_block_check outside the macro, from two columns compared here
+    select c.* exclude (rounding_only) from {{ ref('int_block_check') }} c semi join seeded s on s.accession = c.accession
 )
 select 'row counts differ' as problem, null as accession, null as row_index
 from (select (select count(*) from {{ ref('int_block_check') }}) as a, (select count(*) from {{ ref('int_block') }}) as b)
