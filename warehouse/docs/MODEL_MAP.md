@@ -36,7 +36,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `models/intermediate/rates_text/` | 7 |
 | `models/intermediate/read/` | 22 |
 | `models/intermediate/totals/` | 8 |
-| `models/ledger/` | 10 |
+| `models/ledger/` | 11 |
 | `models/marts/` | 8 |
 | `models/marts_warehouse/` | 1 |
 | `models/observation/` | 2 |
@@ -352,6 +352,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 
 | Model | Kind | What it is | Reads | Read by | Outside readers |
 |---|---|---|---|---|---|
+| `build_test_change` | ledger | The tests whose result changed between the last two full builds (spec section 11). | - | - | - |
 | `ledger_finding` | ledger | Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check \|\| ':' \|\| the model's own id. | - | ledger_orphan_decision, ledger_state | `ci/fixture/ledger/make_fixture_store.py`, `ledger/record_decision.py`, `scripts/totals/record_block_proposals.py` |
 | `ledger_finding_attribute` | ledger | What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional display keys of macro ledger_finding_sources. | finding_kind_older | ledger_queue, ledger_state | `ledger/record_decision.py` |
 | `ledger_finding_size` | ledger | Slice 6 S8 (2026-12-14 for the S5 finding models; | - | ledger_queue | - |

@@ -55,6 +55,11 @@ vars:
   # then has no row. The CI fixture passes paths that do not exist (no fixture observation).
   ledger_side_observations_file: "ledger/side_observations.jsonl"
   ledger_side_observation_hashes_file: "ledger/side_observation_hashes.txt"
+  # Slice 7 Task 6: the folder of history files scripts/record_build.py writes after a full build, and whether the view over it
+  # is built. Off until the folder holds a file (a view over an empty folder fails when opened). The CI fixture passes its own
+  # folder (ci/fixture/build_history) and true. Relative to warehouse/.
+  build_history_dir: "build_history"
+  build_history_enabled: false
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).

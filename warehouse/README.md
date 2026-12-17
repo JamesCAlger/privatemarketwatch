@@ -1120,3 +1120,28 @@ and prints when that build was written); `verify` checks the hash list and every
 mind is a new decision. Findings: `ledger_finding`; states: `ledger_state`; decisions whose finding is gone:
 `ledger_orphan_decision`. A text finding's `seen` holds its position count, so a disposition reopens when a quarter adds
 a position to the group (controller ruling 21; an owner question).
+
+## Before a batch (slice 7 Task 6)
+
+Three loops are not guarded by a test (the inputs from outside `warehouse/`, the manager brand seed, the rate text rules in the
+wrappers), and each build leaves a record. In order, from `warehouse/` unless stated:
+
+1. `.venv\Scripts\python.exe scripts\input_pins.py record target\pins.json` hashes every file outside `warehouse/` that the last
+   build read (the list comes from `target/manifest.json`, so run `.\dbt.ps1 compile` first if models were never compiled, as a
+   selective build leaves them without code). At the end of the batch, `input_pins.py check target\pins.json` prints what changed
+   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 on a change.
+2. `python scripts\make_manager_brand_seed.py --check` (the machine's python, from the repository root as
+   `python warehouse\scripts\make_manager_brand_seed.py --check`; it imports `pipeline/config.py`, read only). Writes nothing;
+   prints the CIKs on which `seeds/manager_brand.csv` differs from `CIK_TO_MANAGER_BRAND` and exits 1. It never rewrites the seed.
+3. `.venv\Scripts\python.exe scripts\text\accepted_rules_to_wrappers.py --check` (needs `target/warehouse.duckdb`): exits 1
+   when a wrapper copy would change.
+4. `.venv\Scripts\python.exe scripts\corrections_copy.py check`, run from the repository root as
+   `warehouse\.venv\Scripts\python.exe warehouse\scripts\corrections_copy.py check`: reports what production changed in its
+   corrections since the copy. Exit 1 when it changed.
+5. The loader: `.\load_readings.ps1`.
+
+After a FULL `.\dbt.ps1 build` (no `--select`, `--exclude` or other option that narrows it), `scripts\record_build.py` writes
+`build_history/<time>.json`: the totals, the commit, the readings manifest keys and every test that did not pass or holds a count.
+A partial build is refused. A build with errors, failures or skipped nodes is recorded with those counts in `totals` and the script
+exits 2. The view `build_test_change` (off while `build_history_enabled` is false) lists what moved between the last two files;
+it is read by no model and is not a ledger finding source.

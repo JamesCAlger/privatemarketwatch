@@ -54,6 +54,8 @@ BUILD_SELECT = [
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
+    # slice 7 Task 6: the build history view and its expectation (the expectation reads no model while the view is off)
+    "path:tests/ci_fixture_expected_build_change.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -207,6 +209,9 @@ def main(argv=None):
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)
         "ci_fixture": True,
+        # slice 7 Task 6: the build history view, over the fixture's two history files (tests/ci_fixture_expected_build_change.sql)
+        "build_history_enabled": True,
+        "build_history_dir": (FIXTURE / "build_history").as_posix(),
         # text slice L task L10: the unparsed-label ceiling per fund (tests/int_label_unparsed_fund_ceiling.sql). The project's var holds
         # the five funds' measured ceilings; the fixture's third fund has one label that is unparsed on purpose (head_brand_not_found:
         # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
