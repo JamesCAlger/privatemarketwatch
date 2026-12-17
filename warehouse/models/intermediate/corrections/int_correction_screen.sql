@@ -31,8 +31,6 @@
 --   no_op     procedure_not_built      kind exception (a whole-coupon exemption; its procedure is not built,
 --                                      slice 5 decision 5)
 --   rejected  target_not_found         no target (key not_found, or a context the filed layer lacks)
---   rejected  bridge_ambiguous         a production_bridge key whose production rows name several contexts (owner
---                                      answer 2026-11-24: the bridge must not pick one)
 --   rejected  expected_value_differs   a relabel whose expected label is not the context's identifier label
 --   deferred  field_not_held           step deferred (coupon and reference-rate text, maturity precision, the agent position metadata; names, classes and industry are held)
 --   deferred  no_companion_column      a companion this layer has no column for
@@ -102,7 +100,6 @@ with target as (
         , case
             when d.kind = 'evidence' then 'no_op|evidence_only'
             when d.kind = 'exception' then 'no_op|procedure_not_built'
-            when d.key_resolution = 'production_bridge' and d.context_id is null then 'rejected|bridge_ambiguous'
             when d.context_id is null or d.target_role is null then 'rejected|target_not_found'
             when d.kind = 'relabel' and d.expected_value is distinct from d.identifier_label
                 then 'rejected|expected_value_differs'

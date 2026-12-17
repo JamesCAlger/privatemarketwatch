@@ -59,8 +59,8 @@ def read_store(folder, ciks):
         for line, row in enumerate(_read(path, COLUMNS, CORRECTION_COLUMNS, "correction_id"), start=2):
             if row["cik"] != cik:
                 raise LoadError(f"{path.name} row {line}: another fund, {row['cik']}")
-            if not row["field"] or not (row["accession"] or row["row_id"]):
-                raise LoadError(f"{path.name} row {line}: empty field or filing")
+            if not row["field"] or not row["accession"] or not (row["context_id"] or row["identifier"]) or row["row_id"]:
+                raise LoadError(f"{path.name} row {line}: empty field, or no filing and row of its own")
             corrections.append(row)
     path = folder / RULES_FILE
     if path.exists():

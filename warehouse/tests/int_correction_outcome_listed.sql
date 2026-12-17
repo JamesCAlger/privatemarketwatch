@@ -11,7 +11,7 @@ with listed as (
         ('applied', ''),
         ('no_op', 'evidence_only'), ('no_op', 'procedure_not_built'), ('no_op', 'equal_to_normalised'),
         ('no_op', 'already_absent'),
-        ('rejected', 'target_not_found'), ('rejected', 'bridge_ambiguous'), ('rejected', 'target_not_position'),
+        ('rejected', 'target_not_found'), ('rejected', 'target_not_position'),
         ('rejected', 'conflict'), ('rejected', 'expected_value_differs'), ('rejected', 'printed_cell_not_found'),
         ('rejected', 'printed_cell_not_dash_or_zero'),
         ('failed', 'value_not_numeric'), ('failed', 'value_not_date'), ('failed', 'value_not_known'),

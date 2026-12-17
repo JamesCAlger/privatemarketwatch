@@ -8,7 +8,7 @@ import pytest
 import yaml
 from jinja2 import Environment
 
-from readings_loader import LoadError, agent_stores, cli, corrections_store, store
+from readings_loader import CORRECTION_COLUMNS, LoadError, agent_stores, cli, content_id, corrections_store, store
 
 FUND = "0000000001"
 WAREHOUSE = Path(__file__).resolve().parents[1]
@@ -291,6 +291,10 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     corrections = []
     for name, folder in (("agent_b2_corrections", b2), ("agent_investigate_rules", rules)):
         corrections += agent_stores.read_agent_store(name, folder, [FUND])[0]
+    # slice 7 Task 3: the store refuses a row keyed by a production row id, so the leaf's three rows get a filing and context
+    corrections = [dict(c, accession="0000000001-26-000001", context_id="c-9", row_id="") if c["row_id"] else c for c in corrections]
+    for c in corrections:
+        c["correction_id"] = content_id(c, CORRECTION_COLUMNS, "correction_id")
     folder = tmp_path / "corrections"
     folder.mkdir()
     corrections_store.write_fund(folder / f"{FUND}.csv", corrections)

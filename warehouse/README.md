@@ -322,7 +322,7 @@ and names the correction that set it. Spec: `docs/intermediate_spine.md` section
 
 | Model | What it decides | One row per |
 |---|---|---|
-| `int_correction_target` | Which row each correction acts on (a context id, a production row id, identifier text, or the production bridge) | correction and target |
+| `int_correction_target` | Which row each correction acts on (a context id, or identifier text in the same filing) | correction and target |
 | `int_correction_fair_value_cell` | What the printed fair-value cell shows, for a fair value a correction supplies on a row with no fair-value fact | such row |
 | `int_correction_screen` | The outcomes that need no value (deferred field, refused key, wrong type, conflict, printed cell) | correction and target |
 | `int_row_corrected` | The position set after corrections: every position, plus rows a correction makes positions | position row |
@@ -346,9 +346,11 @@ rule. A spread or maturity correction replaces the published value. A corrected 
 whose corrected value no rule can read, is `failed` and nothing is stored. `int_rate_adjacent` builds the Ares
 rule that gives a position the rate facts filed on its neighbouring rate-only context.
 
-**The production bridge is a debt.** 67 corrections keyed by identifier text find no position here by
-that text; they find their row through production's holdings file. They must be re-keyed by context
-before this layer can replace production.
+**The production bridge was a debt, and is paid (slice 7 Task 3).** 69 corrections found their row through
+production's holdings file. They now carry their own filing and context id (list: `docs/slice7_rekeyed_corrections.csv`),
+and no correction reads production to find its row. One exception: a Blue Owl correction whose text matched rows of
+two contexts in production stays keyed by text, finds no position, and is rejected `target_not_found`. A new correction
+must name a filing and a context id or identifier text (the store refuses a row id).
 
 Agreement with production is not correctness: applying production's corrections makes the two
 pipelines agree; no check here sees a wrong correction.
@@ -802,8 +804,8 @@ section "State after text slice I".
   label's industry part (not independent: slice L cuts Apollo's label at the printed headings).
 - The text sector: a rule per fund and text, drafted from production's label cache by a script, never in a build.
 - The company sector: production's `data/output/company_gics_cache.csv`, read only, by the exact normalised issuer name.
-- Production's holdings: the industry models reach `stg_holdings` only through the correction bridge (`int_correction_target`, by
-  way of `int_row_corrected`, `int_field_corrected` and `int_name_corrected`): which positions are published, the corrected fair
+- Production's holdings: the industry models no longer reach `stg_holdings` (slice 7 Task 3 removed the correction bridge, `int_correction_target`). Before it, they reached it by
+  way of `int_row_corrected`, `int_field_corrected` and `int_name_corrected`: which positions are published, the corrected fair
   values the block tie sums, and the corrected issuer names the fill matches on. No production industry, sector or GICS value
   reaches them (guard pytest `test_printed_industry_path_reads_production_only_through_the_corrections`, final fix wave
   2026-12-08). Production's industry is read only in `cmp_industry` (comparison), the company path (production's company cache)

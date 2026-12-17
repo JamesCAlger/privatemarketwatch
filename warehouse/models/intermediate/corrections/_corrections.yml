@@ -7,11 +7,13 @@ models:
     config:
       meta:
         kind: pipeline
+        outside_readers:
+          - scripts/corrections_rekey.py
     description: >
       Which row each loaded correction acts on. One row per (correction_id, target accession, target context_id); a
-      correction with no target has one row with context_id null. key_resolution: context, row_id, identifier_native,
-      production_bridge (owner decision 2, a NAMED DEBT: the row is found through production's holdings file and must
-      be re-keyed by context before this layer can replace production), not_found. Keys are unique
+      correction with no target has one row with context_id null. key_resolution: context, identifier_native,
+      not_found. No route reads production's holdings (slice 7 Task 3: the production bridge and the production row id
+      route are gone; one correction that names two rows in production stays unkeyed, not_found). Keys are unique
       (tests/int_correction_keys_unique.sql).
     columns:
       - name: correction_id
@@ -22,13 +24,12 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [context, row_id, identifier_native, production_bridge, not_found]
+                values: [context, identifier_native, not_found]
       - name: target_count
-        description: Contexts the key found (for an ambiguous bridge, the contexts production's rows name).
+        description: Contexts the key found.
         data_tests:
           - not_null
     data_tests:
-      - baseline_correction_count: {arguments: {column: key_resolution, key: production_bridge, ceiling_var: correction_target_max}, name: baseline_int_correction_target_production_bridge}
       - baseline_correction_count: {arguments: {column: key_resolution, key: not_found, ceiling_var: correction_target_max}, name: baseline_int_correction_target_not_found}
 
   - name: int_correction_fair_value_cell
@@ -131,7 +132,6 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|equal_to_normalised", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_equal_to_normalised}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|already_absent", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_already_absent}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|target_not_found", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_target_not_found}
-      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|bridge_ambiguous", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_bridge_ambiguous}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|target_not_position", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_target_not_position}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|conflict", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_conflict}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|expected_value_differs", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_expected_value_differs}
@@ -252,12 +252,11 @@ unit_tests:
   - name: int_correction_target_key_routes
     description: >
       Slice 5 Task 3. Each key route, in order. k1 names a context the filed layer has (context); k2 names a context it
-      lacks (not_found). b2 names a production row id (row_id: accession and context of that row). i1 names identifier
+      lacks (not_found). b2 names a production row id (not_found: no route reads production's rows any more). i1 names identifier
       text that matches one position (identifier_native, target_count 1); i2 text that matches two positions of the
-      filing (two rows, target_count 2) and one non-position context with the same label, which is not a target. i3 text
-      that matches no position here and one production row (production_bridge, its src_context_id). i4 text that
-      matches no position and production rows naming two contexts (one row, context null, target_count 2: the bridge
-      does not pick). i5 text found nowhere (not_found). layer_field and step come from the seed row whose store_pattern
+      filing (two rows, target_count 2) and one non-position context with the same label, which is not a target. i3 and
+      i4 text that matches no position (not_found, though production holds rows with that text: production is not read).
+      i5 text found nowhere (not_found). layer_field and step come from the seed row whose store_pattern
       matches; report_date is the target's when the correction has none (k1).
     model: int_correction_target
     given:
@@ -299,26 +298,16 @@ unit_tests:
             ('A', 'c5', 'Twin loan'), ('A', 'c6', 'Bridge Co | Non-Affiliated'), ('A', 'c7', 'Two Co 1'),
             ('A', 'c8', 'Two Co 2')
           ) t(acc, ctx, label)
-      - input: ref('stg_holdings')
-        format: sql
-        rows: |
-          select rid as row_id, acc as accession_number, ctx as src_context_id, ident as bdc_investment_identifier
-          from (values
-            ('ROW-1', 'A', 'c2', 'Acme loan'),
-            ('ROW-2', 'A', 'c6', 'Bridge Co '),
-            ('ROW-3', 'A', 'c7', 'Two Co'),
-            ('ROW-4', 'A', 'c8', 'Two Co')
-          ) t(rid, acc, ctx, ident)
     expect:
       rows:
         - {correction_id: k1, accession: A, context_id: c1, key_resolution: context, target_count: 1, target_role: not_schedule, layer_field: fair_value, step: filed, report_date: 2026-03-31}
         - {correction_id: k2, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: b2, accession: A, context_id: c2, key_resolution: row_id, target_count: 1, target_role: position, layer_field: pik_rate, step: reading_input, report_date: 2026-03-31}
+        - {correction_id: b2, accession: null, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: pik_rate, step: reading_input, report_date: 2026-03-31}
         - {correction_id: i1, accession: A, context_id: c2, key_resolution: identifier_native, target_count: 1, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
         - {correction_id: i2, accession: A, context_id: c3, key_resolution: identifier_native, target_count: 2, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
         - {correction_id: i2, accession: A, context_id: c4, key_resolution: identifier_native, target_count: 2, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: i3, accession: A, context_id: c6, key_resolution: production_bridge, target_count: 1, target_role: unresolved, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: i4, accession: A, context_id: null, key_resolution: production_bridge, target_count: 2, target_role: null, layer_field: shares, step: converted, report_date: 2026-03-31}
+        - {correction_id: i3, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: i4, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: shares, step: converted, report_date: 2026-03-31}
         - {correction_id: i5, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
 
   - name: int_correction_fair_value_cell_dash_or_zero
@@ -415,8 +404,8 @@ unit_tests:
   - name: int_correction_screen_outcomes
     description: >
       Slice 5 Task 3. One target per screen outcome, in the order the screen reads them: e1 evidence (no_op
-      evidence_only); x1 exception (no_op procedure_not_built); n1 no target (rejected target_not_found); b1 a bridge
-      with two contexts (rejected bridge_ambiguous); r1 a relabel whose expected label is not the context's (rejected
+      evidence_only); x1 exception (no_op procedure_not_built); n1 no target (rejected target_not_found); b1 a target
+      that production alone names (rejected target_not_found); r1 a relabel whose expected label is not the context's (rejected
       expected_value_differs) and r2 one whose expected label is (passes, step label since text slice L task L1; r3 and r4 two relabels of one context with different text: both rejected conflict); d1 a name field (deferred
       field_not_held); s1 the FX status companion (deferred no_companion_column); t1 a PIK rate (passes since slice
       5 Task 4; it was deferred rate_reading_not_rerun); v1 a cost that is not a number (failed value_not_numeric); u1
@@ -429,8 +418,8 @@ unit_tests:
       L8, step text (a name): y1 an issuer 'Acme Corp' (passes: a name is not tested as a number; field_row issuer); y2
       and y3 an instrument 'First lien  term loan' and 'First lien term loan' on one target (both pass: they differ in
       white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both rejected conflict);
-      y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text whose production
-      rows name several contexts (rejected bridge_ambiguous: never applied to one of them) and y8 one whose key finds no context
+      y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text that finds no position
+      (rejected target_not_found) and y8 one whose key finds no context
       (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: a conflict
       (the conflict key collapses white space but does not strip footnote marks; conservative, none in the data).
       Text slice C task C10, step class (a class value is text, not tested as a number): z1 and z2 'LOAN' and 'OTHER' on one target
@@ -448,7 +437,7 @@ unit_tests:
             ('e1', 'wrapper:rate_verification_anchors', 'evidence', 'k1', 'interest_rate', null, 'deferred', 'context', 'position'),
             ('x1', 'wrapper:pik_margin_reading', 'exception', 'k1', 'pik_margin_reading', null, 'deferred', 'context', 'position'),
             ('n1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'not_found', null),
-            ('b1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'production_bridge', null),
+            ('b1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'not_found', null),
             ('r1', 'wrapper:relabelled_contexts', 'relabel', 'k1', 'identifier', null, 'deferred', 'context', 'position'),
             ('r2', 'wrapper:relabelled_contexts', 'relabel', 'k2', 'identifier', 'label', 'label', 'context', 'position'),
             ('r3', 'wrapper:relabelled_contexts', 'relabel', 'k9', 'identifier', 'label', 'label', 'context', 'position'),
@@ -476,7 +465,7 @@ unit_tests:
             ('y4', 'row_corrections', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y5', 'row_corrections_by_context', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y6', 'row_corrections', 'value', 'k14', 'issuer_name', 'issuer', 'text', 'context', 'position'),
-            ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'production_bridge', null),
+            ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'not_found', null),
             ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null),
             ('y9', 'row_corrections', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y10', 'row_corrections_by_context', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
@@ -558,7 +547,7 @@ unit_tests:
         - {correction_id: e1, screen_outcome: no_op, screen_reason: evidence_only}
         - {correction_id: x1, screen_outcome: no_op, screen_reason: procedure_not_built}
         - {correction_id: n1, screen_outcome: rejected, screen_reason: target_not_found}
-        - {correction_id: b1, screen_outcome: rejected, screen_reason: bridge_ambiguous}
+        - {correction_id: b1, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: r1, screen_outcome: rejected, screen_reason: expected_value_differs}
         - {correction_id: r2, screen_outcome: null, screen_reason: null}
         - {correction_id: r3, screen_outcome: rejected, screen_reason: conflict}
@@ -586,7 +575,7 @@ unit_tests:
         - {correction_id: y4, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: y5, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: y6, screen_outcome: null, screen_reason: null}
-        - {correction_id: y7, screen_outcome: rejected, screen_reason: bridge_ambiguous}
+        - {correction_id: y7, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: y9, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: y10, screen_outcome: rejected, screen_reason: conflict}

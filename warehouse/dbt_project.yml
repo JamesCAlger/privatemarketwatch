@@ -1472,8 +1472,8 @@ vars:
   # deferred|no_companion_column: principal_fx_status (no FX status column). deferred|rate_reading_not_rerun: rate
   # fields, applied by Task 4. failed|conversion_unresolved 1: an Apollo untagged cost on a filing whose sign rule
   # (bracketed_unsigned) needs the printed brackets of a value that has no tag (feature_missing); not applied.
-  # no_op|already_absent: withdrawals of a field that holds no value. rejected|bridge_ambiguous 1: a Blue Owl
-  # identifier correction whose production rows name two contexts (owner answer 2026-11-24: the bridge does not pick).
+  # no_op|already_absent: withdrawals of a field that holds no value. (rejected|bridge_ambiguous is gone, slice 7 Task 3:
+  # that one Blue Owl correction, whose production rows name two contexts, is now rejected|target_not_found.)
   # rejected|printed_cell_*: the Apollo zero fair values whose printed cell is not a dash or a zero: 0 of 44.
   # Slice 5 Task 4, measured 2026-11-24 (docs/baseline_corrections_2026-11-24.md section 3): the 556 rate corrections
   # Task 3 held as deferred|rate_reading_not_rerun (that pair is gone from the closed list) now have outcomes: applied
@@ -1534,8 +1534,9 @@ vars:
     # same 11 leave applied|); a rise only because four funds now have a maturity.
     "no_op|equal_to_normalised": 137
     "no_op|already_absent": 11
-    "rejected|target_not_found": 0
-    "rejected|bridge_ambiguous": 1
+    # 1 (owner approved 2026-12-17, slice 7 Task 3): the one Blue Owl correction that names two production rows, formerly
+    # rejected|bridge_ambiguous 1; side observation 1a24f7835b3dcb41. No other ceiling moved.
+    "rejected|target_not_found": 1
     "rejected|target_not_position": 2
     "rejected|conflict": 0
     "rejected|expected_value_differs": 0
@@ -1672,13 +1673,12 @@ vars:
       '0001838126': {"no_op|value_not_an_industry": 227}
   label_relabels_applied: 202
   label_relabels_filings: 1
-  # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67
-  # (Ares 6, Blue Owl 21, Apollo 1, HPS 39; one Blue Owl key names two contexts and is rejected): owner decision 2, a
-  # NAMED DEBT, these corrections find their row through production's holdings file and must be re-keyed by context
-  # before this layer can replace production. not_found 0.
+  # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). Slice 7 Task 3: the 69
+  # corrections that found their row through production now carry their own filing and context id, and the production
+  # bridge and row id routes are gone. not_found 1 (owner approved with the slice 7 plan): the one Blue Owl correction
+  # that names two rows in production stays unkeyed; it was rejected|bridge_ambiguous.
   correction_target_max:
-    production_bridge: 67
-    not_found: 0
+    not_found: 1
   # Slice 5 Task 3: contexts corrections make positions, per row reason (int_row_corrected), measured 2026-11-24: the 44
   # Apollo zero fair values (rule 3), Ares 2 and Apollo 6 held for want of a term fact (rule 9), the 8 Ares row_add
   # positions (rule 1). Any other promotion fails the build.
@@ -1900,9 +1900,7 @@ vars:
     baseline_int_correction_no_op_procedure_not_built: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_correction_no_op_reproduced_by_read: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_correction_no_op_value_not_an_industry: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
-    baseline_int_correction_rejected_bridge_ambiguous: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
     baseline_int_correction_rejected_target_not_position: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
-    baseline_int_correction_target_production_bridge: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
     baseline_int_field_corrected_published_cost_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_field_corrected_published_fair_value_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_field_corrected_published_interest_rate_cash_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"

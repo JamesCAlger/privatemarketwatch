@@ -9,8 +9,7 @@
 --               filed cost, so it is no_op.
 --   no_op       c-7 cost 200 and c-3 cost 990 (equal to the filed cost, equal_to_normalised); the add_row cost on c-91
 --               (equal to c-91's filed cost 100).
---   rejected    target_not_found: c-99 (no such context); the B2 leaf's three values (keyed by a production row id;
---               the fixture's production holdings file has no rows); the second fund's identifier row (no such filing).
+--   rejected    target_not_found: c-99 (no such context); the second fund's identifier row (no such filing).
 --   deferred    field_not_held: the add_row metadata fields.
 --   text        (text slice L task L8) the name corrections are decided against the name read, at step text. They were deferred
 --               field_not_held before. Since text slice L task L10 the fixture's fund has page and label rules, so c-4 'Beta LLC' is
@@ -42,9 +41,6 @@ with expected_outcome as (
         , ('row_corrections', 'c-3', 'cost', 'no_op', 'equal_to_normalised', null, '990.0')
         , ('row_corrections_by_context', 'c-99', 'cost', 'rejected', 'target_not_found', null, null)
         , ('row_corrections', '', 'cost', 'rejected', 'target_not_found', null, null)
-        , ('agent_b2_corrections', '', 'interest_rate', 'rejected', 'target_not_found', null, null)
-        , ('agent_b2_corrections', '', 'interest_rate_kind', 'rejected', 'target_not_found', null, null)
-        , ('agent_b2_corrections', '', 'pik_rate', 'rejected', 'target_not_found', null, null)
         -- text slice L task L10: c-4's issuer correction is reproduced by the read (the page prints Beta LLC and the fund's page rule
         -- reads it), so it changes nothing (no_op); three name corrections the read does not reproduce are applied
         -- (tests/ci_fixture_expected_names.sql states the values and reasons)

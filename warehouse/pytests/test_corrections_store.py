@@ -46,6 +46,12 @@ def test_row_without_a_field_stops_the_load(tmp_path):
         cs.read_store(tmp_path, [FUND])
 
 
+def test_a_row_keyed_by_a_production_row_id_stops_the_load(tmp_path):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row(context_id="", row_id="r1")])
+    with pytest.raises(LoadError, match="row of its own"):
+        cs.read_store(tmp_path, [FUND])
+
+
 # The copy script (scripts/corrections_copy.py): small production files in tmp_path, invented fund.
 ROW_HEADER = ("cik,report_date,accession_number,bdc_investment_identifier,field,value,reason,source_evidence,author,"
               "date_added,src_context_id\n")

@@ -5,7 +5,7 @@ run `.venv\Scripts\python.exe scripts\ledger_status.py` from `warehouse/` after 
 runs `--check` and fails when this file is out of date; it skips when the database is absent (as in CI).
 
 Build read: 439 findings produced, 439 ledger state rows, latest report date 2026-09-30,
-md5 of the sorted finding ids 4c7ee3b11c2955e22897df8c74adf1ad.
+md5 of the sorted finding ids 53e77ac26fdf7a9233c517728edbb7b5.
 
 Fair value (USD millions, one decimal) orders the queue. It is not a measure of error. Zero open findings would not mean
 the data is correct: no check here sees a wrong value on the right row, or errors that offset each other.
@@ -1309,10 +1309,10 @@ warehouse's wrapper copies. A side observation may name several funds (CIKs join
       block_not_tied | - | int_block_finding:f2bc10e32e83fef1
   396       0.0        0.0  0001287750  commitment_table           disposable_citation     1  open         agent
       marked_not_in_table | commitment_status | int_commitment_table_finding:f540de354745ea98
-  397       0.0        0.0  0001812554  correction_not_applied     fix_only                0  open         agent
-      row_corrections rejected bridge_ambiguous | - | int_correction_not_applied_finding:22dcd69bc5bb534f
-  398       0.0        0.0  0001287750  correction_not_applied     fix_only                2  open         agent
+  397       0.0        0.0  0001287750  correction_not_applied     fix_only                2  open         agent
       row_corrections_by_context rejected target_not_position | - | int_correction_not_applied_finding:5d10a5f46b157a77
+  398       0.0        0.0  0001812554  correction_not_applied     fix_only                0  open         agent
+      row_corrections rejected target_not_found | - | int_correction_not_applied_finding:89d63707816651d9
   399       0.0        0.0  0001287750  correction_not_applied     fix_only                1  open         agent
       row_corrections deferred field_not_held | - | int_correction_not_applied_finding:a691076dfeb4476d
   400       0.0        0.0  0001812554  correction_not_applied     fix_only                2  open         agent
