@@ -884,7 +884,7 @@ S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs
 # corrections not applied, the slice F statuses only a tag supports. unresolved_row reads the role reader and the filed context
 # features, not the final values; correction_not_applied reads int_correction_application (the corrections' own outcomes; production is
 # reached only through the accepted key bridge int_correction_target).
-S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
+S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only", "commitment_table")
 # Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): the industry fills taken from another filing under a non-industry heading. Reads
 # int_industry_corrected and int_observation; production is reached only through the accepted key bridge.
 S5_INDUSTRY_CHECKS = ("industry_fill_other_filing",)

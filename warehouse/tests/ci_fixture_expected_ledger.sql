@@ -62,6 +62,8 @@ with expected as (
         -- fixture trips four of them: corrections not applied (fund 1's relabel on c-19, the agent and by-context rows whose target is
         -- not found, the deferred bdc_dimensions_raw rule; fund 2's row correction with no target), fund 1's equity share count, fund
         -- 1's c-40 tagged non-accrual with no marker, and fund 1's unresolved rows c-19, c-22 and c-26
+        -- c-41 (the unfunded marker, no commitments table in its filing): marked_not_in_table, one position
+        ('int_commitment_table_finding:3ae70d630252fc17', 'open', null),
         ('int_correction_not_applied_finding:4388f513423803b3', 'open', null),
         ('int_correction_not_applied_finding:66ba642204fa6dab', 'open', null),
         ('int_correction_not_applied_finding:b1b79d8c37669c50', 'open', null),

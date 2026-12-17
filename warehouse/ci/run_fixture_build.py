@@ -70,6 +70,7 @@ S6_FINDING_MODELS = ["int_rate_bound_finding", "int_page_tag_differs_finding", "
                      "int_rate_legs_finding", "int_negative_value_finding", "int_value_ratio_finding", "int_foreign_unit_finding",
                      "int_equity_shares_finding", "int_past_maturity_accruing_finding", "int_unresolved_row_finding",
                      "int_correction_not_applied_finding", "int_status_tag_only_finding",
+                     "int_commitment_table_finding",
                      # slice 6 S5 (2026-12-15, owner ruling 2026-12-14): industry fills from another filing under a non-industry heading
                      "int_industry_fill_other_filing_finding",
                      # slice 6 S7 (2026-12-15): two former warning tests made finding sources

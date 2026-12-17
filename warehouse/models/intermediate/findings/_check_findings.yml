@@ -339,6 +339,19 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_commitment_table_finding
+    config:
+      meta:
+        kind: finding
+        outside_readers:
+          - ci/run_fixture_build.py
+    description: >
+      Footnote statuses slice, 2026-12-17. In the ledger: one per fund, report date and group: commitment marks and the fund's commitments
+      table disagree. seen: group_id, group_version and the md5 of its rows.
+    columns:
+      - name: finding_id
+        data_tests: [not_null, unique]
+
   - name: int_industry_fill_other_filing_detail
     config:
       meta:
@@ -466,14 +479,14 @@ models:
       meta:
         kind: finding_detail
     description: >
-      Footnote statuses slice, 2026-12-17. Published positions whose commitment marks and the fund's own commitments table disagree, by
-      company name, in both directions; and rows whose note says nothing was drawn with a fair value above zero.
+      Footnote statuses slice, 2026-12-17. Published positions marked with a commitment status whose company the fund's own commitments table
+      does not list (by company name, strict key or loose key); and rows whose note says nothing was drawn with a fair value above zero.
     columns:
       - name: group_id
         data_tests:
           - accepted_values:
               arguments:
-                values: ['marked_not_in_table', 'in_table_not_marked', 'undrawn_note_positive_value']
+                values: ['marked_not_in_table', 'undrawn_note_positive_value']
 
 unit_tests:
 
@@ -1009,13 +1022,13 @@ unit_tests:
 
   - name: int_commitment_table_detail_cases
     description: >
-      b1 is partly drawn and its company is not in the table: marked_not_in_table. Beta is in the table and neither of its two
-      positions is marked: both listed, in_table_not_marked. FALSE POSITIVES: Acme is in the table and a1 is marked, so a2 of the same
-      company is not listed; g1 has only the issuer commitment note, so its company counts as marked; z1 is unmarked and not in the
-      table. n1's note says nothing was drawn and its fair value is positive: undrawn_note_positive_value. MORE FALSE POSITIVES: d1's note says
-      undrawn with fair value 0, it is marked and in the table: not listed. e2 (another filing, B) is marked, and its company key equals e1's
-      in filing A; a mark in one filing must not mark the company in another, so e1 stays listed (in_table_not_marked) and e2 is not. x1 has no
-      issuer and no mark: not listed.
+      b1 is partly drawn and its company is not in the table: marked_not_in_table. n1's note says nothing was drawn and its fair value is
+      positive: undrawn_note_positive_value. FALSE POSITIVES: Acme is in the table and a1 is marked, so a2 of the same company is not
+      listed; g1 has only the issuer commitment note and z1 is unmarked and not in the table; Beta is in the table with neither of its
+      positions marked (c1, c2), and e1 likewise: that is the listing outside the ledger (owner ruling 2026-12-17), so none of them is a
+      row. d1's note says undrawn with fair value 0, it is marked and in the table: not listed. e2 (another filing, B) is marked and its
+      company is in B's table: not listed. x1 has no issuer and no mark: not listed. The loose key: h1 is marked and the table's name
+      differs only by a trailing LLC: not listed; h2 is marked and the table's name differs by another word: marked_not_in_table.
     model: int_commitment_table_detail
     given:
       - input: ref('int_observation')
@@ -1025,7 +1038,8 @@ unit_tests:
               , i as issuer, 'Loan' as instrument_text, fv as fair_value
           from (values ('a1', 'partly_drawn', 'Acme, Inc.', 5.0), ('a2', null, 'Acme, Inc.', 6.0), ('b1', 'partly_drawn', 'Bolt LLC', 7.0)
                      , ('c1', null, 'Beta Corp', 8.0), ('c2', null, 'Beta Corp', 9.0), ('g1', null, 'Gamma LP', 1.0)
-                     , ('z1', null, 'Zeta', 2.0), ('n1', 'unclear', 'Nu Co', 3.0)) t(ctx, v, i, fv)
+                     , ('z1', null, 'Zeta', 2.0), ('n1', 'unclear', 'Nu Co', 3.0)
+                     , ('h1', 'partly_drawn', 'Kilo Partners', 2.5), ('h2', 'partly_drawn', 'Lima Partners', 3.5)) t(ctx, v, i, fv)
           union all
           select 'A', 'd1', '1', date '2026-03-31', 'undrawn', 'Delta Co', 'Loan', 0.0
           union all
@@ -1044,13 +1058,12 @@ unit_tests:
       - input: ref('int_commitment_company')
         format: sql
         rows: |
-          select 'A' as accession, k as company_key from (values ('acme inc'), ('beta corp'), ('gamma lp'), ('nu co'), ('delta co'), ('echo ltd')) t(k)
+          select 'A' as accession, k as company_key from (values ('acme inc'), ('beta corp'), ('gamma lp'), ('nu co'), ('delta co'), ('echo ltd')
+                     , ('kilo partners llc'), ('lima partners holdings')) t(k)
           union all
           select 'B', 'echo ltd'
     expect:
       rows:
         - {context_id: b1, group_id: marked_not_in_table, fair_value: 7.0}
-        - {context_id: e1, group_id: in_table_not_marked, fair_value: 4.0}
-        - {context_id: c1, group_id: in_table_not_marked, fair_value: 8.0}
-        - {context_id: c2, group_id: in_table_not_marked, fair_value: 9.0}
+        - {context_id: h2, group_id: marked_not_in_table, fair_value: 3.5}
         - {context_id: n1, group_id: undrawn_note_positive_value, fair_value: 3.0}

@@ -14,6 +14,14 @@ to spaces. Legal words are KEPT: dropping them would join two companies of one f
 nullif(trim(regexp_replace(regexp_replace(lower({{ expr }}), '\([^)]*\)|\*', ' ', 'g'), '[^a-z0-9]+', ' ', 'g')), '')
 {%- endmacro %}
 
+{#- A looser key for the COMPARISON of a marked position with the commitments table, never for identity. From the strict key: a leading "the" is
+dropped, then these words at the END of the name, repeatedly (inc, incorporated, llc, ltd, limited, corp, corporation, lp, l p, plc, s a r l,
+s r l, sarl, sas), then the spaces. Null when nothing is left. It can join two legal forms of one name (measured: 13 pairs, one of them L.P.
+against LLC), which can hide a disagreement and cannot create one. -#}
+{% macro commitment_company_loose_key(key) -%}
+nullif(replace(regexp_replace(regexp_replace({{ key }}, '^the ', ''), '(^| )(inc|incorporated|llc|ltd|limited|corp|corporation|lp|l p|plc|s a r l|s r l|sarl|sas)( (inc|incorporated|llc|ltd|limited|corp|corporation|lp|l p|plc|s a r l|s r l|sarl|sas))*$', ''), ' ', ''), '')
+{%- endmacro %}
+
 {#- Is this row a company of the CURRENT period? cells: the row's non-empty cells without currency signs. A row with one cell is a
 heading; totals, bracketed captions, deductions and amounts (a key with no letter) are not companies; in two_dates the first amount must hold a digit (a dash means
 the company has only a prior-period amount). -#}

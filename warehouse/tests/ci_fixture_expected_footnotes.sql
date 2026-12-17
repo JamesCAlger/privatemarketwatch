@@ -8,6 +8,8 @@
 --   (2) 'Position is an unfunded commitment.' is tagged to nothing: c-41 has it by its marker only (untested); c-42 does NOT
 --       get it from the issuer's row, because the rule says the note is about one position (about = position).
 --   (3) 'Reserved.' is printed without a tag and linked to nothing.
+--   (4) Commitment status (Task 5, 2026-12-17): c-41 prints the unfunded marker with no cost and a fair value above zero, so its status
+--       is unclear (the filing does not show how much is drawn); c-42 prints no marker and has none.
 --   Non-accrual, three-way: c-41, c-42 nonaccrual; c-40 and every other published position of the fund's two schedules accruing
 --   with basis list_has_nonaccrual_note; a position whose table has no list after it is unknown (no_footnote_list).
 -- Agreement on invented rows shows the rules run as stated; it says nothing about any fund's data.
@@ -56,6 +58,13 @@ with expected_status as (
     where l.difference_cause is distinct from e.cause
 )
 
+, commitment_diff as (
+    select 'commitment_status' as what, e.context_id, 'status' as detail, e.expected, a.commitment_status as actual
+    from (values ('c-41', 'unclear'), ('c-42', null)) e(context_id, expected)
+    left join {{ ref('int_position_commitment_status') }} a on a.cik = '0000000001' and a.context_id = e.context_id
+    where a.commitment_status is distinct from e.expected
+)
+
 , untagged as (
     select 'untagged' as what, null as context_id, 'block (3) Reserved.' as detail, '1 printed, 0 links' as expected
         , count(*) || ' printed' as actual
@@ -68,3 +77,4 @@ select * from status_diff
 union all select * from nonaccrual_diff
 union all select * from cause_diff
 union all select * from untagged
+union all select * from commitment_diff

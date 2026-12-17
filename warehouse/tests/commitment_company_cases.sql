@@ -20,6 +20,18 @@ with layout_case as (
     ) t(case_id, name, expected)
 )
 
+, loose_case as (
+    select * from (values
+          ('l1', 'acme holdings inc', 'acmeholdings')
+        , ('l2', 'acme inc holdings', 'acmeincholdings')
+        , ('l3', 'the acme holdings', 'acmeholdings')
+        , ('l4', 'inc llc', null)
+        , ('l5', 'acme holdings llc inc', 'acmeholdings')
+        , ('l6', 'acme holdings', 'acmeholdings')
+        , ('l7', 'bolt holdings llc', 'boltholdings')
+    ) t(case_id, name, expected)
+)
+
 , row_case as (
     select * from (values
           ('r1', 'by_facility', ['Accordion Partners, LLC', 'Revolver', '9,612'], true)
@@ -37,6 +49,9 @@ where {{ commitment_table_layout('header') }} is distinct from expected
 union all
 select case_id, expected, {{ commitment_company_key('name') }} from key_case
 where {{ commitment_company_key('name') }} is distinct from expected
+union all
+select case_id, expected, {{ commitment_company_loose_key('name') }} from loose_case
+where {{ commitment_company_loose_key('name') }} is distinct from expected
 union all
 select case_id, cast(expected as varchar), cast({{ commitment_company_row('layout', 'cells') }} as varchar) from row_case
 where {{ commitment_company_row('layout', 'cells') }} is distinct from expected
