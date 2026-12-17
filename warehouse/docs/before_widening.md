@@ -27,6 +27,8 @@ The list was built by a keyword search of `warehouse/docs`, so an item worded an
 | 9 | Commitment heading pattern (`commitment_heading_pattern`) | It rests on Blue Owl's wording; read the new fund's headings before relying on it | PROPOSED | `docs/agent_changelog.md`, 2026-12-16 |
 | 10 | Footnote numbers and markers: one global read, no per-filer rule | It reads all five funds; a sixth may print numbers another way (the unresolved-marker test would show it) | PROPOSED | `slice_f_owner_review.md` J1; `baseline_text_footnote_link_f1_2026-12-10.md` |
 | 11 | Class vocabulary and footnote wording rules for the fund | Always: both are per fund. New rows, not new code | PROPOSED | `2026-11-29-text-slice-c-plan.md`; `HANDOFF.md`, slice F |
+| 12 | Commitments table header layouts (macro `commitment_table_layout`: three layouts, read per layout) | A layout not seen before reads nothing: the fund's `commitment_status` check then has no table and raises nothing. Count the fund's tables read per filing (`int_commitment_company`) against its filings | PROPOSED | `footnote_statuses_account.md`, sections 4 and 9 |
+| 13 | A ruling per fund on its "undrawn" wording | A fund whose footnote says nothing was drawn gets `undrawn` only if the owner rules that wording so (one Ares wording today); a "position or portion thereof" wording gives `partly_drawn` or `unclear`, never `undrawn` | PROPOSED | `HANDOFF.md`, "State after the footnote statuses slice" |
 
 ## PIK by footnote: what was measured (2026-12-17)
 

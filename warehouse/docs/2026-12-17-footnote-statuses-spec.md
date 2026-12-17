@@ -41,13 +41,13 @@ How the value is given, first match wins:
 4. `unclear`: any other row that prints an unfunded marker.
 
 Rule 3 is an inference: an undrawn line has no positive cost, because only fees are booked on it. It is labelled as such.
+A negative value is not read as undrawn: fees explain it, and a lightly drawn loan can show it too.
 
-Wording corrected 2026-12-17 after the final review. The first wording ("some is drawn, and some is not"; "describes the row") claimed
+Correction note. Wording corrected 2026-12-17 after the final review. The first wording ("some is drawn, and some is not"; "describes the row") claimed
 more than the filings show. For BCRED, Blue Owl and Apollo the marked row prints only the drawn part, and the undrawn part is in the
 fund's commitments table (for Blue Owl often on a separate undrawn row of the same facility); only HPS prints the whole commitment as par.
 Measured: cost at least 95 percent of principal on 3,326 of BCRED's 3,801 partly_drawn rows, 1,120 of Blue Owl's 1,421, 819 of Apollo's
 1,312 and 12 of HPS's 857. A marker left on a loan that is now fully drawn reads as partly_drawn. No value changed, only its meaning.
-A negative value is not read as undrawn: fees explain it, and a lightly drawn loan can show it too.
 
 Expected from today's build:
 

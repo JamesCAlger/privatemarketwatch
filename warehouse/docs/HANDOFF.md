@@ -2463,3 +2463,35 @@ what that leaves out (8 non-accrual rows production still carries). 317 rules, 8
   open items a handful of global or per-filer rules would clear; then the footnote statuses slice; then slice 7.
 - Build-time items the owner wants before widening beyond five funds: tune the 40 heaviest nodes; incremental builds
   by filing.
+
+## State after the footnote statuses slice, 2026-12-17 - READ THIS FIRST FOR commitment_status
+
+- Branch `warehouse-footnote-statuses`, local commits, NOT pushed, no PR. **The owner's go is needed before a push or a PR into `dev`.**
+- The account is `docs/footnote_statuses_account.md`: the field and its corrected definitions, positions per fund, the Ares check repair,
+  the commitments-table check, the rulings, what was not run, the limits. Spec `docs/2026-12-17-footnote-statuses-spec.md`.
+- Final build: `PASS=2749 WARN=2 ERROR=0 TOTAL=2751` (the same two block layout warnings); pytests 796 passed. The ledger has 439
+  findings (410 before, 29 added: 27 `marked_not_in_table`, 2 `undrawn_note_positive_value`), all open.
+- `partly_drawn` does not say the row holds the undrawn part (true at HPS only). A blank is not "fully drawn". Read the limits section
+  of the account before quoting a number from this field. Fair value over principal is not a price at HPS (principal is the whole commitment).
+
+How a new quarter's wording gets its `undrawn` ruling (one Ares wording has it today; a wording that says nothing was drawn gets
+`undrawn` only by the owner's ruling, never by the drafting run):
+
+1. The new wording appears as a family row in `docs/f2_family_sheet.csv` (item id `F<fund>-<hash>`; see "How to take a new quarter"
+   in the slice F section above). The owner rules it in the sheet's `owner_ruling` column as `statuses=undrawn+unfunded; about=position`
+   (`undrawn` is always given together with `unfunded`). The sheet has `undrawn_proposed`, `undrawn_fwd` and `undrawn_rev` columns for the
+   drafting run's own answer; they are blank until that question is asked of the model (PAID, needs the owner's go).
+2. Put the same ruling on the same item id in `docs/f2_family_rulings.csv`, with the source ("owner <date>, live session: ...").
+   Do NOT run `scripts/text/f2_write_rulings.py`.
+3. From `warehouse/`: `.venv\Scripts\python.exe scripts\text\f2_draft_footnote_rules.py` (writes `scripts/text/footnote_rules.json`), then
+   `.venv\Scripts\python.exe scripts\text\footnote_rules_to_wrappers.py` (writes the fund's `wrappers/<cik>.json`), then
+   `.\load_readings.ps1`, then `.venv\Scripts\python.exe -m pytest pytests\test_footnote_rules.py -q`.
+4. Build: `.\dbt.ps1 build --select int_footnote_rule+ int_footnote_mark+ int_undrawn_note_line+`. Check that K1 and N6 of that fund
+   fall by the rows the note covers, and that a marked row with a positive fair value still fails.
+5. A fund that prints its commitments table in a layout not seen before reads nothing: count its tables per filing in
+   `int_commitment_company` (macro `commitment_table_layout`; `before_widening.md` item 12).
+
+What is next, in order (spec `2026-12-11-slices-6-7-spec.md` section 1.1): the owner's go on the push and the PR into `dev`; then slice 7
+(the reconciliation workflow; H5 and H6 of `slice_f_owner_review.md` stay open for it); item 4b there is the amounts work (the unfunded
+amount per loan and a per-fund label for what `principal` means). The listing `in_table_not_marked` (481 positions, 280 company-filings)
+is run by hand: `scripts/footnote_statuses/q_listing_in_table_not_marked.sql` with `scripts/slice5/run_sql_db.py`.
