@@ -1,0 +1,69 @@
+"""The warehouse's own corrections, warehouse/corrections/ (slice 7 spec section 4; owner decision 2026-12-17).
+
+One file per fund, <cik>.csv: one field of one row in one filing per line, every column of CORRECTION_COLUMNS except
+correction_id, which is computed from the others. _rules.csv: the row-selecting rules copied for the record; no model
+applies them. A scope fund with no corrections still has a file with the header alone.
+"""
+import csv
+from pathlib import Path
+
+from . import CORRECTION_COLUMNS, CORRECTION_RULE_COLUMNS, LoadError, content_id
+from .store import text_sha256
+
+COLUMNS = [c for c in CORRECTION_COLUMNS if c != "correction_id"]
+RULE_COLUMNS = [c for c in CORRECTION_RULE_COLUMNS if c != "rule_row_id"]
+RULES_FILE = "_rules.csv"
+
+
+def _write(path, columns, rows):
+    for row in rows:
+        bad = [c for c in columns if not isinstance(row[c], str)]
+        if bad:
+            raise LoadError(f"{Path(path).name}: {', '.join(bad)} is not text")
+    with open(path, "w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, columns, extrasaction="ignore", lineterminator="\n")
+        w.writeheader()
+        w.writerows(sorted(rows, key=lambda r: tuple(r[c] for c in columns)))
+
+
+def write_fund(path, rows):
+    _write(path, COLUMNS, rows)
+
+
+def write_rules(path, rows):
+    _write(path, RULE_COLUMNS, rows)
+
+
+def _read(path, columns, all_columns, id_column):
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        if reader.fieldnames != columns:
+            raise LoadError(f"{path.name}: the columns are not the store's")
+        rows = list(reader)
+    for line, row in enumerate(rows, start=2):
+        if None in row or None in row.values():
+            raise LoadError(f"{path.name} row {line}: wrong number of cells")
+        row[id_column] = content_id(row, all_columns, id_column)
+    return [{c: r[c] for c in all_columns} for r in rows]
+
+
+def read_store(folder, ciks):
+    """(corrections, rules, text hash by file name) of the scope funds."""
+    folder = Path(folder)
+    corrections, rules, hashes = [], [], {}
+    for cik in sorted(ciks):
+        path = folder / f"{cik}.csv"
+        if not path.exists():
+            raise LoadError(f"no corrections file for {cik} at {path.as_posix()}")
+        hashes[path.name] = text_sha256(path)
+        for line, row in enumerate(_read(path, COLUMNS, CORRECTION_COLUMNS, "correction_id"), start=2):
+            if row["cik"] != cik:
+                raise LoadError(f"{path.name} row {line}: another fund, {row['cik']}")
+            if not row["field"] or not (row["accession"] or row["row_id"]):
+                raise LoadError(f"{path.name} row {line}: empty field or filing")
+            corrections.append(row)
+    path = folder / RULES_FILE
+    if path.exists():
+        hashes[path.name] = text_sha256(path)
+        rules = [r for r in _read(path, RULE_COLUMNS, CORRECTION_RULE_COLUMNS, "rule_row_id") if r["cik"] in set(ciks)]
+    return corrections, rules, hashes

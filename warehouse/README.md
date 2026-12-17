@@ -56,12 +56,16 @@ A passing build means the tables are internally consistent and their row counts 
 
 How each filer is read, and the fixes made to single rows, as two tables. A loader
 (`warehouse/readings_loader/`) copies them from the new pipeline's wrappers (`warehouse/wrappers/<cik>.json`) and
-the two row-correction files into `warehouse/data/readings/`. dbt reads them as source `readings` (staging views
-`stg_reading_rule`, `stg_correction`, `stg_reading_not_loaded`, `stg_wrapper_drift`, `stg_row_store_drift`). Spec:
-`docs/intermediate_spine.md`. Since loader version 6 (slice 5 Task 2) it also reads production's two agent stores,
-`data/overrides/agent_b2_corrections` and `agent_investigate_rules` (`readings_loader/agent_stores.py`): their value
-entries become corrections (`stg_correction` kinds `value` keyed by a production `row_id`, and `add_row`), their
-row-removing rules become rows of `stg_correction_rule`, which no model applies. Seed `correction_field` maps each
+the warehouse's own corrections (`warehouse/corrections/`) into `warehouse/data/readings/`. dbt reads them as source
+`readings` (staging views `stg_reading_rule`, `stg_correction`, `stg_reading_not_loaded`, `stg_wrapper_drift`,
+`stg_correction_store_drift`). Spec: `docs/intermediate_spine.md`. Since slice 7 (loader version 20) the corrections
+are the warehouse's own: one file per fund, `warehouse/corrections/<cik>.csv`, and `_rules.csv` for the row-removing
+rules (`readings_loader/corrections_store.py`), copied once from production's two row stores and two agent stores by
+`scripts/corrections_copy.py copy` with no value changed (4126 corrections and 13 rules; `correction_id` is a hash of
+every other column, so equal ids prove an equal copy). From then on they are edited here. `scripts/corrections_copy.py
+check` reports what production changed since the copy and takes nothing over. The files are byte-exact (`-text` in
+`.gitattributes`). Value entries are `stg_correction` kinds `value` (keyed by a production `row_id` for the agent
+ones) and `add_row`; the rules are rows of `stg_correction_rule`, which no model applies. Seed `correction_field` maps each
 correction field, by store, to this layer's field and the step it acts at. Inventory:
 `docs/baseline_corrections_2026-11-24.md` section 1.
 
@@ -77,11 +81,10 @@ not seen here and must be carried into the copy by hand. dbt hashes the wrapper 
 the hash is of the text with CRLF line endings read as LF, so line endings alone are not a change):
 `baseline_production_wrapper_changed` (ceiling 0) fails the build until the copy is brought up to date and
 `_source.json` updated, and `baseline_wrapper_copy_changed_since_load` (ceiling 0) fails it when a copy was
-edited after the last load (run `load_readings.ps1` again). The two row-correction stores are checked the same
-way (`stg_row_store_drift`, var `row_store_files`): `baseline_row_store_changed_since_load` (ceiling 0) fails the
-build when a store changed after the last load. The agent stores likewise (`stg_agent_store_drift`, var
-`agent_store_dirs`): every file of a scope fund, loaded or skipped, is text-hashed; `baseline_agent_store_changed_since_load`
-(ceiling 0) fails the build on a file edited, added, removed or retired after the last load.
+edited after the last load (run `load_readings.ps1` again). The corrections store is checked the same way
+(`stg_correction_store_drift`, var `corrections_dir`): every file of a scope fund, and `_rules.csv`, is text-hashed;
+`baseline_correction_store_changed_since_load` (ceiling 0) fails the build on a file edited, added or removed after
+the last load.
 
 **Standard concepts.** The XBRL concepts every filer uses (fair value, cost, principal, shares, share of net
 assets, rate, spread, PIK rate, maturity, ownership percent) are defined once, in `seeds/concept_map.csv`: local

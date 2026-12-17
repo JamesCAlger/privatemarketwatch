@@ -8,7 +8,7 @@ import pytest
 import yaml
 from jinja2 import Environment
 
-from readings_loader import LoadError, agent_stores, cli, store
+from readings_loader import LoadError, agent_stores, cli, corrections_store, store
 
 FUND = "0000000001"
 WAREHOUSE = Path(__file__).resolve().parents[1]
@@ -287,13 +287,16 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     _write(b2, FUND, "all_pik_normalization.json", _pik_leaf())
     _write(rules, "1", "recover.json", _row_add())
     _write(rules, "1", "_retired_y.json", "{}")
-    tables, inputs = cli.load([FUND], wrappers, [], None, [("agent_b2_corrections", b2),
-                                                           ("agent_investigate_rules", rules)])
+    # slice 7: the loader reads the warehouse's own folder; the agent stores are read by the old readers only to fill it
+    corrections = []
+    for name, folder in (("agent_b2_corrections", b2), ("agent_investigate_rules", rules)):
+        corrections += agent_stores.read_agent_store(name, folder, [FUND])[0]
+    folder = tmp_path / "corrections"
+    folder.mkdir()
+    corrections_store.write_fund(folder / f"{FUND}.csv", corrections)
+    tables, inputs = cli.load([FUND], wrappers, folder)
     manifest = store.write(tmp_path / "out", tables, inputs)
-    assert manifest["loader_version"] == "19"
+    assert manifest["loader_version"] == "20"
     assert manifest["tables"]["correction"]["rows"] == 3 + 5
     assert manifest["tables"]["correction_rule"]["rows"] == 0
-    assert sorted(manifest["agent_store_sha256"]) == [
-        f"agent_b2_corrections/{FUND}/all_pik_normalization.json", "agent_investigate_rules/1/_retired_y.json",
-        "agent_investigate_rules/1/recover.json"]
-    assert list(manifest["agent_store_skipped"]) == ["agent_investigate_rules/1/_retired_y.json"]
+    assert list(manifest["correction_store_sha256"]) == [f"{FUND}.csv"]

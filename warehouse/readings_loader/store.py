@@ -94,11 +94,9 @@ def write(out_dir, tables, inputs):
         "production_wrappers_changed": sorted(r["cik"] for r in tables.get("wrapper_drift", []) if r["changed"]),
         # SHA-256 of each wrapper copy the loader parsed, by fund (final fix wave F1).
         "wrapper_copy_sha256": dict(sorted((tables.get("wrapper_copy_sha256") or {}).items())),
-        # Loader version 6: text hash (CRLF read as LF) of every file of a scope fund in the two agent stores, loaded or
-        # skipped, keyed <store>/<dir>/<file>; dbt hashes the same files at build time (stg_agent_store_drift).
-        "agent_store_sha256": dict(sorted((tables.get("agent_store_sha256") or {}).items())),
-        # The files of agent_store_sha256 that were not loaded, with the reason.
-        "agent_store_skipped": dict(sorted((tables.get("agent_store_skipped") or {}).items())),
+        # Loader version 20: text hash of every file read from warehouse/corrections, compared at build time
+        # (stg_correction_store_drift).
+        "correction_store_sha256": dict(sorted((tables.get("correction_store_sha256") or {}).items())),
     }
     tmp = Path(tempfile.mkdtemp(prefix=".readings_tmp_", dir=str(out_dir.parent)))
     try:

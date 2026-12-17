@@ -42,7 +42,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `models/observation/` | 2 |
 | `models/staging/` | 14 |
 | `models/staging/filed/` | 11 |
-| `models/staging/readings/` | 9 |
+| `models/staging/readings/` | 8 |
 
 ## models/intermediate/agent
 
@@ -331,7 +331,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `int_role_structure` | pipeline | Rules 0 to 3 of the row roles for every context of every parsed filing of the five funds (superseded, not_schedule, comparative, unresolved where fair-value facts carry no single number), and rule 10 (totals slice T1, ... | aggregate_axis, int_context_feature, int_filing_candidate, int_filing_selected, role_pattern, stg_filed_context_member | int_role_fund_aggregate, int_role_fund_position, int_role_scope, int_role_text, int_source_row | - |
 | `int_role_subtotal` | pipeline | Rule 6 (subtotal by label prefix and sums) for every open context that has direct children. | concept_map, int_context_feature, int_role_scope, int_role_text, stg_filed_fact, stg_reading_rule | int_source_row | - |
 | `int_role_text` | pipeline | Rules 4 and 5 (label patterns from seeds/role_pattern.csv) for the contexts rules 0 to 3 left open. | int_context_feature, int_role_structure | int_role_subtotal, int_source_row | - |
-| `int_source_row` | pipeline | One row per context of every parsed filing of the five funds with its role, the numbered rule that decided it (spec intermediate_spine.md 6.2), the rule-table or seed row used, a reason, the scope, is_cash, is_published ... | int_context_feature, int_role_fund_aggregate, int_role_fund_position, int_role_scope, int_role_structure, int_role_subtotal, int_role_text | cmp_excluded_quarter, cmp_row_set, int_aggregate, int_correction_target, int_field_read, int_page_heading, int_page_heading_total, int_page_position, int_page_total_row, int_page_trailing_table, int_rate_adjacent, int_repeated_commitment_value, int_row_corrected, int_unresolved_row_detail | - |
+| `int_source_row` | pipeline | One row per context of every parsed filing of the five funds with its role, the numbered rule that decided it (spec intermediate_spine.md 6.2), the rule-table or seed row used, a reason, the scope, is_cash, is_published ... | int_context_feature, int_role_fund_aggregate, int_role_fund_position, int_role_scope, int_role_structure, int_role_subtotal, int_role_text | cmp_excluded_quarter, cmp_row_set, int_aggregate, int_correction_target, int_field_read, int_page_heading, int_page_heading_total, int_page_position, int_page_total_row, int_page_trailing_table, int_rate_adjacent, int_repeated_commitment_value, int_row_corrected, int_unresolved_row_detail | `scripts/compare_builds.py` |
 
 ## models/intermediate/totals
 
@@ -404,7 +404,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `stg_totals_holdout` | staging | The holdout record of task T0 (scripts/totals/holdout_2026-11-30.csv, var totals_holdout_file), one row per filing with its role for the layout rules: fitted, seen, holdout. | - | - | `ci/run_fixture_build.py` |
 | `stg_totals_seeded_error` | staging | The seeded errors (scripts/totals/seeded_errors_2026-11-30.csv, var totals_seeded_error_file), one row per case: kind drop, duplicate, change or move; | - | int_block_seeded_trial | `ci/run_fixture_build.py` |
 | `stg_totals_seeded_error_expected` | staging | The expected result of every block a seeded case affects (scripts/totals/seeded_errors_expected_2026-11-30.csv, var totals_seeded_error_expected_file): status, difference in printing units, hints (sorted list; | - | int_block_seeded_trial | `ci/run_fixture_build.py` |
-| `stg_v05_scope` | staging | The funds in scope, read from the acceptance thresholds file. | - | dim_adviser, dim_fund, int_filing_candidate, stg_agent_store_drift, stg_bdc_universe, stg_fund_financials, stg_holdings, stg_position_pik_status, stg_wrapper_drift | `ci/run_fixture_build.py` |
+| `stg_v05_scope` | staging | The funds in scope, read from the acceptance thresholds file. | - | dim_adviser, dim_fund, int_filing_candidate, stg_bdc_universe, stg_correction_store_drift, stg_fund_financials, stg_holdings, stg_position_pik_status, stg_wrapper_drift | `ci/run_fixture_build.py` |
 
 ## models/staging/filed
 
@@ -426,12 +426,11 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 
 | Model | Kind | What it is | Reads | Read by | Outside readers |
 |---|---|---|---|---|---|
-| `stg_agent_store_drift` | staging | One row per file of a scope fund in the two agent stores (var agent_store_dirs), hashed when the view is read, against the text hash the readings loader recorded (manifest agent_store_sha256). | stg_v05_scope | - | `ci/run_fixture_build.py`, `readings_loader/cli.py`, `readings_loader/store.py` |
 | `stg_correction` | staging | One row per row-level fix, from the wrappers' row-level entries, the two row-correction files and (loader version 6, slice 5 Task 2) the two agent stores: kind add_row, one row per field of a position an agent rule ... | - | cmp_amount, cmp_row_set, int_correction_screen, int_correction_target, int_label, int_name_corrected | - |
 | `stg_correction_rule` | staging | One row per row-selecting rule of the two agent stores (an investigator row_exclusion, a B2 comparative_period_filter), loaded for the record (slice 5 decision 1). | - | - | - |
+| `stg_correction_store_drift` | staging | One row per file of the warehouse's corrections store (var corrections_dir), on either side: hashed when the view is read, and as the readings loader recorded it (manifest correction_store_sha256). | stg_v05_scope | - | `ci/run_fixture_build.py`, `readings_loader/cli.py`, `readings_loader/store.py` |
 | `stg_reading_not_loaded` | staging | Wrapper declarations that need a procedure and are not loaded as rules. | - | cmp_row_set | - |
 | `stg_reading_rule` | staging | One row per wrapper declaration entry (how a filer is read). | - | cmp_amount, cmp_row_set, int_aggregate, int_block_layout_rule, int_class_text_rule, int_class_value_candidate, int_context_feature, int_footnote_rule, int_industry_gics_rule, int_industry_heading_not_industry, int_industry_heading_rule, int_industry_member_rule, int_label, int_label_part, int_label_read, int_page_name_rule, int_rate_adjacent, int_rate_margin_reading_absent, int_reason_fact, int_role_fund_aggregate, int_role_fund_position, int_role_scope, int_role_subtotal, int_spread_pik_only_absent, int_spread_printed_total, int_text_check_legend_code, int_text_check_legend_read, int_text_check_legend_rule, int_text_column_unit, int_text_name_bundle, int_text_name_worklist, int_text_rate_rule, int_text_reference_rate_read | - |
 | `stg_readings_manifest` | staging | Row counts the loader recorded, for the count test. | - | - | - |
-| `stg_row_store_drift` | staging | One row per row-correction store the readings loader reads (var row_store_files), with the store file hashed when the view is read (build or test time), against the SHA-256 the loader recorded in its manifest. | - | - | `ci/run_fixture_build.py` |
 | `stg_rule_label_example` | staging | The label examples of the wrappers' fund rules, one row per rule and label, saying whether the rule's pattern must match it (tests/fund_rule_label_examples.sql applies them). | - | - | - |
 | `stg_wrapper_drift` | staging | One row per fund in scope, with the wrapper files hashed when the view is read (build or test time). | stg_v05_scope | - | `ci/run_fixture_build.py`, `readings_loader/cli.py`, `readings_loader/store.py` |

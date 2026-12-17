@@ -19,12 +19,12 @@ In CI: `python ci/run_fixture_build.py --work "$RUNNER_TEMP/warehouse_ci"` (from
 | Step | Command | Writes to the work folder |
 |---|---|---|
 | 1 | the filed parser on `fixture/raw/` (`--raw`, `--out`, `--scope-file`) | `filed/` |
-| 2 | the readings loader on `fixture/wrappers/`, `fixture/production_wrappers/`, the two fixture row stores and (slice 5 Task 2) the two fixture agent store folders | `readings/` |
+| 2 | the readings loader on `fixture/wrappers/`, `fixture/production_wrappers/` and `fixture/corrections/` | `readings/` |
 | 3 | an empty Parquet file with the column names and types in `fixture/output/private_markets_holdings.columns.csv`, and a header-only `fund_financials.csv` | `output/` |
 | 4 | `dbt run --select stg_v05_scope stg_holdings stg_fund_financials` | `ci.duckdb` |
 | 5 | `dbt build`, selection below, `--indirect-selection cautious` | `ci.duckdb`, `target/`, `logs/` |
 | 6 | `dbt run --empty --select cmp_row_set cmp_excluded_quarter` | same |
-| 7 | `dbt test --select test_type:unit path:tests/baseline_production_wrapper_changed.sql path:tests/baseline_wrapper_copy_changed_since_load.sql path:tests/baseline_row_store_changed_since_load.sql path:tests/baseline_agent_store_changed_since_load.sql` | same |
+| 7 | `dbt test --select test_type:unit path:tests/baseline_production_wrapper_changed.sql path:tests/baseline_wrapper_copy_changed_since_load.sql path:tests/baseline_correction_store_changed_since_load.sql` | same |
 | 8 | (text slice L task L10) a second build: the parser and the loader again into `second/`, then `dbt build --select +int_text_name_finding` without tests on a new database file; the script compares the sorted `finding_id` lists of the two databases and fails if they differ or are empty | `second/` |
 
 Step 8 (text slice L task L10): the name finding ids across two builds of the fixture. An id is the first 16 hex
@@ -81,7 +81,7 @@ of theirs runs. `cmp_amount` and `cmp_rate` themselves are not built in CI.
 dbt runs on its own profile target, `ci` (`warehouse/profiles.yml`), whose database file is set by the
 script (`WAREHOUSE_CI_DUCKDB`); it never touches `target/warehouse.duckdb`. Every path reaches dbt through
 `--vars` (`filed_dir`, `readings_dir`, `thresholds_file`, `output_dir`, `wrappers_dir`,
-`production_wrappers_dir`, `row_store_files`, `fx_rate_file`); no model is edited. The script
+`production_wrappers_dir`, `corrections_dir`, `fx_rate_file`); no model is edited. The script
 also passes `ci_fixture: true`, which switches on `tests/ci_fixture_expected_roles.sql`,
 `tests/ci_fixture_expected_amounts.sql`, `tests/ci_fixture_expected_rates.sql` and (slice 5 Task 6)
 `tests/ci_fixture_expected_corrections.sql` and (text slice L task L10) `tests/ci_fixture_expected_names.sql`, and sets
@@ -125,11 +125,13 @@ and have no printed row. The selection is written once, in
 - Step 7: all 32 unit tests (dbt build runs a unit test only when its model is built, so the five on
   `cmp_row_set`, `cmp_excluded_quarter`, `cmp_amount` and `cmp_rate` need this step; the int_* ones run twice) and
   the three drift baselines, whose ceilings 0 are rules, not measurements. All hash the files at build
-  time (`stg_wrapper_drift`, `stg_row_store_drift`). `baseline_production_wrapper_changed`: the fixture's copy record
+  time (`stg_wrapper_drift`, `stg_correction_store_drift`). `baseline_production_wrapper_changed`: the fixture's copy record
   (`fixture/wrappers/_source.json`) holds the hash of `fixture/production_wrappers/`, so the check reads
   a real file and finds no change. `baseline_wrapper_copy_changed_since_load`: the fixture's wrapper copy
-  against the hash the loader recorded in step 2. `baseline_row_store_changed_since_load` (slice 3): the
-  fixture's two row stores against the hashes the loader recorded in step 2 (`stg_row_store_drift`).
+  against the hash the loader recorded in step 2. `baseline_correction_store_changed_since_load` (slice 7, in place of
+  the row-store and agent-store checks of slices 3 and 5): the fixture's `corrections/` folder against the hashes the
+  loader recorded in step 2 (`stg_correction_store_drift`). The fixture's corrections were copied once from its old four
+  stores with `scripts/corrections_copy.py copy`; the old stores are deleted.
   Since slice 4 the two wrapper checks hash the text with CRLF read as LF. Last local run (rate rulings
   fix round 1, 2026-11-23): `PASS=35 TOTAL=35` (32 unit tests, 3 drift baselines; slice 4 Task 5: 33). Slice 5 Task 1
   (2026-11-24): `PASS=36` (33 unit tests: `int_field_rule_tie_break_unread_mix` added). Slice 5 Task 2: `PASS=37`
@@ -139,11 +141,11 @@ and have no printed row. The selection is written once, in
 
 ### The drift views and `dbt test --vars`
 
-The three drift checks read views (`stg_wrapper_drift`, `stg_row_store_drift`) whose file paths are
+The drift checks read views (`stg_wrapper_drift`, `stg_correction_store_drift`) whose file paths are
 written into the view when it is built. `dbt test --vars "{wrappers_dir: ...}"` alone does NOT repoint
 them: the test reads the view as last built, with the old paths, and can pass on files it never read. To
 check other files, rebuild the view with the same vars first (`dbt build --select stg_wrapper_drift
---vars ...`, or `stg_row_store_drift`). This script builds the views in step 5 with its vars before
+--vars ...`, or `stg_correction_store_drift`). This script builds the views in step 5 with its vars before
 step 7 tests them, and a full `dbt.ps1 build` rebuilds them with the project's vars.
 
 ### The four expected-values tests
@@ -258,9 +260,7 @@ Text slice L task L10 also changed four printed cells of the first fund's schedu
 | `fixture/raw/bdc_xbrl/1/000000000126000001.xml`, `...0002.xml` | Two 10-K originals for 2025-12-31: the quarter is refused (`two_originals_same_quarter`). |
 | `fixture/wrappers/0000000001.json` | The wrapper copy: old-style declarations (rate reading, dollar principal by `fred_h10` (slice 3), a legal-entity member, a label suffix, a cash identifier, a procedure the loader lists as not loaded, an untagged value, a relabel) and five `reading_rules` (fair value and term fact from the fund's own concepts, `subtotal_on_fair_value`, two `position_without_term_fact` with label examples, one dated with `fair_value_zero`). Since slice 4 also `pik_only_tag_reading: coupon`, in the copy only (not in the production stand-in). |
 | `fixture/wrappers/_source.json`, `fixture/production_wrappers/0000000001.json` | The copy record and the production wrapper the copy stands beside (the record also holds the second fund's). |
-| `fixture/row_corrections.csv`, `fixture/row_corrections_by_context.csv` | One row each for the fund, and one for the second fund naming a filing that does not exist (rejected, `target_not_found`). Slice 5 Task 6 adds four rows by context: c-7 cost (no_op), c-99 cost (rejected), c-3 PIK rate (the rate reading runs again), c-24 cost (applied). |
-| `fixture/agent_b2_corrections/0000000001/` | Slice 5 Task 2: one B2 leaf of each kind the loader reads, `all_pik_normalization` (keyed by an invented production row id) and `comparative_period_filter`. |
-| `fixture/agent_investigate_rules/1/` | Slice 5 Task 2: one `row_add` rule (one position, context c-91), one `row_exclusion` rule, and two files the loader skips and hashes (`_retired_*`, `*.proposed.json`). Since slice 5 Task 6 c-91 is in the fixture filing (an issuer-axis context with a cost only), so the rule adds the position. |
+| `fixture/corrections/` | Slice 7: the fixture's corrections store, copied once from its four old stores (`scripts/corrections_copy.py copy`, 27 corrections and 2 rules) with no value changed: `<cik>.csv` per fund and `_rules.csv`. Content as the old stores had it: rows for the fund and one for the second fund naming a filing that does not exist (rejected, `target_not_found`), the four rows by context of slice 5 Task 6 (c-7 cost no_op, c-99 cost rejected, c-3 PIK rate, c-24 cost applied), one B2 leaf of each kind the loader reads (`all_pik_normalization`, `comparative_period_filter`), and one `row_add` rule (position c-91) with one `row_exclusion` rule. `_production_ids.txt` records the ids at the copy. |
 | `fixture/scope.json` | `findings_scope.ciks`: the three funds. |
 | `fixture/raw/bdc_xbrl/2/000000000226000011.xml`, `fixture/wrappers/0000000002.json`, `fixture/production_wrappers/0000000002.json` | Slice 5 Task 1: a second invented fund (cik `0000000002`), one 10-Q at 2026-03-31 with one position (c-2) that carries a rate tag. Its wrapper copy and production stand-in declare nothing, so no rate reading: the rates test expects the rate unresolved `no_rule`. Its hash is in `fixture/wrappers/_source.json`. Its inline document is `fixture/raw/bdc_html/2/000000000226000011.html`. |
 | `fixture/output/` | Column names and types of the holdings file (the columns `stg_holdings` reads) and the header of `fund_financials.csv`. No rows. |

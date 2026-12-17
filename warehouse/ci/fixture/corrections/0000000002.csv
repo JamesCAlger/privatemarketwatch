@@ -1,0 +1,2 @@
+cik,report_date,accession,context_id,identifier,field,value,value_unit,expected_value,kind,store,reason,evidence,author,date_added,row_id,add_group_id,source_file
+0000000002,2026-03-31,0000000002-26-000001,,Another fund,cost,5,,,value,row_corrections,Invented CI fixture row for a fund out of scope: the loader drops it,fixture,ci,2026-11-19,,,row_corrections.csv
