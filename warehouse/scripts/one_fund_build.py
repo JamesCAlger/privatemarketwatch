@@ -34,6 +34,18 @@ def _unlink(target):
         os.unlink(target)
 
 
+def _finish(link, work, timing, failed):
+    # timing.json first, so it exists even when the link cannot be removed. An error from the unlink never hides an error already
+    # in flight; without one, it is raised.
+    (work / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
+    try:
+        _unlink(link)
+    except OSError as exc:
+        if not failed:
+            raise
+        print(f"warning: could not remove {link}: {exc}", file=sys.stderr)
+
+
 def _run(name, cmd, cwd, env, timing, may_fail=False):
     print(f"== {name}", flush=True)
     start = time.time()
@@ -48,6 +60,8 @@ def main(argv=None):
     p.add_argument("--cik", required=True)
     p.add_argument("--work", required=True)
     args = p.parse_args(argv)
+    if not (len(args.cik) == 10 and args.cik.isdigit()):
+        raise SystemExit("--cik must be 10 digits")
     work = Path(args.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if any(work.iterdir()):
@@ -73,6 +87,7 @@ def main(argv=None):
                 "--log-path", work / "logs", "--vars", dbt_vars, "--no-version-check"]
 
     _link(source, link)
+    failed = True
     try:
         _run("load", [sys.executable, "-m", "readings_loader", "--scope-file", scope, "--out", work / "readings"],
              REPO, env, timing)
@@ -81,9 +96,9 @@ def main(argv=None):
         _run("test", dbt_cmd("test"), WAREHOUSE, env, timing, may_fail=True)
         if not (work / "target_test" / "run_results.json").exists():
             raise SystemExit("the tests did not run")
+        failed = False
     finally:
-        _unlink(link)
-        (work / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
+        _finish(link, work, timing, failed)
     print(json.dumps(timing))
     return 0
 

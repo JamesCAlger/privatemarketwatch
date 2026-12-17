@@ -70,3 +70,19 @@ int_concept_set_changed_detail, int_text_proposal_verdict.
 
 A gate that compares two one-fund builds is sound: they are reproducible. A gate that compares a one-fund build with the full build must
 ignore group A and B models and the `example`, `summary` and list-order columns of group C.
+
+## Stale tables in the reference database
+
+`target/slice7_before.duckdb` holds 14 tables that no model or seed of the project builds (checked against the manifest of the one-fund
+runs). They are left over from earlier builds of models that were renamed or removed, and a build into a new database does not create
+them, so `compare_builds.py` reports them as "missing on the right". They are not differences in the current code.
+
+int_concept_set_changed_finding_draft, int_equity_shares_finding_draft, int_foreign_unit_finding_draft, int_negative_value_finding_draft,
+int_page_tag_differs_finding_draft, int_past_maturity_accruing_finding_draft, int_rate_bound_finding_draft, int_rate_legs_finding_draft,
+int_value_ratio_finding_draft, int_text_check_base_cluster, int_text_check_base_cluster_group, int_text_check_spread_base,
+int_text_check_spread_base_unit, int_text_class_position.
+
+## How far a one-fund build may be compared
+
+A one-fund build may be compared only with another build of the same fund. Against the full build it differs for the reasons above
+(groups A, B and C). The only repeatability check run is the Apollo double build (306 tables, 0 differ); the other four funds were built once.
