@@ -1129,7 +1129,9 @@ wrappers), and each build leaves a record. In order, from `warehouse/` unless st
 1. `.venv\Scripts\python.exe scripts\input_pins.py record target\pins.json` hashes every file outside `warehouse/` that the last
    build read (the list comes from `target/manifest.json`, so run `.\dbt.ps1 compile` first if models were never compiled, as a
    selective build leaves them without code). At the end of the batch, `input_pins.py check target\pins.json` prints what changed
-   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 on a change.
+   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 on a change. `record` prints the file count per pattern,
+   also pins the loader's inputs outside `warehouse/` (`data/readings/_manifest.json`) that no pattern covers and says so, and
+   fails (exit 2) on a pattern that matches no file or when an enabled model or test has no compiled code.
 2. `python scripts\make_manager_brand_seed.py --check` (the machine's python, from the repository root as
    `python warehouse\scripts\make_manager_brand_seed.py --check`; it imports `pipeline/config.py`, read only). Writes nothing;
    prints the CIKs on which `seeds/manager_brand.csv` differs from `CIK_TO_MANAGER_BRAND` and exits 1. It never rewrites the seed.
@@ -1142,6 +1144,9 @@ wrappers), and each build leaves a record. In order, from `warehouse/` unless st
 
 After a FULL `.\dbt.ps1 build` (no `--select`, `--exclude` or other option that narrows it), `scripts\record_build.py` writes
 `build_history/<time>.json`: the totals, the commit, the readings manifest keys and every test that did not pass or holds a count.
-A partial build is refused. A build with errors, failures or skipped nodes is recorded with those counts in `totals` and the script
-exits 2. The view `build_test_change` (off while `build_history_enabled` is false) lists what moved between the last two files;
-it is read by no model and is not a ledger finding source.
+A partial build is refused. A build with errors, failures or skipped nodes is recorded (those counts in `totals`, and each such model, seed or test in
+`tests` with its status) and the script exits 2. A build run with `--vars`, or whose readings were written after it started, is
+refused. The view `build_test_change` (off while `build_history_enabled` is false) lists what moved between the last two files;
+`change` is `started`, `stopped` or `moved`, and `not_run` (skipped in the later build: a failure above it kept it from
+running) or `run_again` (skipped before, not after), so a failed build does not read as tests that started failing or as
+nothing changed. It is read by no model and is not a ledger finding source.

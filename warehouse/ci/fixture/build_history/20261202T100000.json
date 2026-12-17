@@ -6,7 +6,10 @@
  "tests": [
   {"count": 8, "status": "pass", "test_id": "test.warehouse.t1"},
   {"count": 1, "status": "warn", "test_id": "test.warehouse.t3"},
-  {"count": 5, "status": "pass", "test_id": "test.warehouse.t4"}
+  {"count": 5, "status": "pass", "test_id": "test.warehouse.t4"},
+  {"count": 0, "status": "skipped", "test_id": "test.warehouse.t5"},
+  {"count": 3, "status": "pass", "test_id": "test.warehouse.t7"},
+  {"count": 0, "status": "skipped", "test_id": "test.warehouse.t8"}
  ],
  "totals": {"model success": 3, "test pass": 9, "test warn": 1}
 }

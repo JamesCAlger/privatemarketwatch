@@ -15,14 +15,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
-from pipeline.config import CIK_TO_MANAGER_BRAND  # noqa: E402
-
 OUT = ROOT / "warehouse" / "seeds" / "manager_brand.csv"
 
 
 def wanted_rows():
+    sys.path.insert(0, str(ROOT))
+    from pipeline.config import CIK_TO_MANAGER_BRAND  # the repository's own code, read only; imported here so differences() needs none
+
     return sorted((str(cik).zfill(10), brand) for cik, brand in CIK_TO_MANAGER_BRAND.items())
 
 

@@ -1,7 +1,9 @@
 -- What changed between one full build and the one before it, per test (slice 7; spec section 11). Read from the history files
 -- scripts/record_build.py writes after a full build (var build_history_dir). A VIEW on purpose: the file is written after the
 -- build, so a table would always be one build behind. A test missing from a build's file passed with no count: 'clean'.
--- change: started (clean before), stopped (clean after), moved (status or count differs).
+-- change: not_run (skipped after: a failure above it kept it from running), run_again (skipped before, not after), else
+-- started (clean before), stopped (clean after), moved (status or count differs). The rows are tests and also any model or seed
+-- whose status was error, fail or skipped. A failed build gives not_run rows, not tests that started failing or an empty view.
 -- Off in the project until the folder holds a file (var build_history_enabled); the CI fixture turns it on.
 {{ config(materialized='view', enabled=var('build_history_enabled', false)) }}
 with build as (
@@ -44,6 +46,6 @@ with build as (
 
 select
     *
-    , case when status_before = 'clean' then 'started' when status_after = 'clean' then 'stopped' else 'moved' end as change
+    , case when status_after = 'skipped' then 'not_run' when status_before = 'skipped' then 'run_again' when status_before = 'clean' then 'started' when status_after = 'clean' then 'stopped' else 'moved' end as change
 from compared
 where status_before <> status_after or count_before <> count_after
