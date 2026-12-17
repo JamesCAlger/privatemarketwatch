@@ -458,10 +458,12 @@ def test_nothing_reads_the_class_value_models_yet():
     # (a finding_detail model, nothing published is built from it) reads the candidates for that and nothing else.
     # Slice 6 (2026-12-15): int_rate_margin_reading_absent reads the candidates to see where the signed R2b set the spread (and that no
     # class candidate sits on the rate fields); it is a reading rule that only int_field_classed reads (test below).
+    # Footnote statuses slice (2026-12-17): int_position_commitment_status reads the final cost and fair value of int_field_classed to give the
+    # commitment status of a row; only int_observation_field reads it (test_observation_models_read_no_production).
     graph = _graph()
     readers = {m for m, refs in graph.items() if refs & set(CLASS_VALUE_MODELS)}
     assert readers == {"int_field_classed", "int_observation_field", "int_owner_rule_pending_detail",
-                       "int_rate_margin_reading_absent"}, sorted(readers)
+                       "int_position_commitment_status", "int_rate_margin_reading_absent"}, sorted(readers)
     assert "int_field_classed" not in graph["int_rate_margin_reading_absent"]
 
 
@@ -779,10 +781,12 @@ def test_the_finding_company_path_check_bites():
 # debt"); no production value travels on it. With that model cut out of the graph, none of the three reaches stg_holdings; and through
 # any route, none reaches another staging view of production's files, the company sector cache, a comparison model or a mart built from
 # production.
+# Footnote statuses slice (2026-12-17): int_position_commitment_status is a source of the long table (spec section 2); it reads the final cost
+# and fair value, and only int_observation_field reads it.
 OBSERVATION_MODELS = ("int_observation_field", "int_observation", "wh_fact_observation")
 OBSERVATION_SOURCES = {"int_row_corrected", "int_field_classed", "int_field_corrected", "int_maturity_precision", "int_name_corrected",
                        "int_class_corrected", "int_industry_corrected", "int_industry_gics", "int_position_nonaccrual",
-                       "int_position_status", "observation_status"}
+                       "int_position_status", "int_position_commitment_status", "observation_status"}
 PRODUCTION_FILE_VIEWS = {"stg_holdings", "stg_fund_financials", "stg_position_pik_status", "stg_entity_lookup", "stg_cost_donor_audit",
                          "stg_filings_index", "stg_bdc_universe", "stg_cohort", "stg_company_gics"}
 
@@ -803,6 +807,8 @@ def test_observation_models_read_no_production():
     graph = _graph()
     assert set(OBSERVATION_MODELS) <= set(graph)
     assert _observation_problems(graph) == []
+    assert _observation_problems(graph, ("int_position_commitment_status",)) == []
+    assert {m for m, refs in graph.items() if "int_position_commitment_status" in refs} == {"int_observation_field"}
     # the long table reads exactly the source models of the spec, the wide table only the long one, the mart only the wide one
     assert graph["int_observation_field"] == OBSERVATION_SOURCES
     assert graph["int_observation"] == {"int_observation_field"}
@@ -878,7 +884,7 @@ S6_CHECKS = ("rate_bound", "page_tag_differs", "concept_set_changed", "rate_legs
 # corrections not applied, the slice F statuses only a tag supports. unresolved_row reads the role reader and the filed context
 # features, not the final values; correction_not_applied reads int_correction_application (the corrections' own outcomes; production is
 # reached only through the accepted key bridge int_correction_target).
-S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only")
+S5_S10_CHECKS = ("unresolved_row", "correction_not_applied", "status_tag_only", "commitment_table")
 # Slice 6 S5 (2026-12-15, owner ruling 2026-12-14): the industry fills taken from another filing under a non-industry heading. Reads
 # int_industry_corrected and int_observation; production is reached only through the accepted key bridge.
 S5_INDUSTRY_CHECKS = ("industry_fill_other_filing",)

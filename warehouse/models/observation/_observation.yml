@@ -166,6 +166,11 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
                  null::varchar as grade
           where false
+      - input: ref('int_position_commitment_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as commitment_status, null::varchar as status
+               , null::varchar as basis, null::varchar as rule_id, null::varchar as grade where false
       - input: ref('observation_status')
         format: sql
         rows: |
@@ -267,6 +272,11 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
                  null::varchar as grade
           where false
+      - input: ref('int_position_commitment_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as commitment_status, null::varchar as status
+               , null::varchar as basis, null::varchar as rule_id, null::varchar as grade where false
       - input: ref('observation_status')
         format: sql
         rows: |
@@ -357,6 +367,11 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, code as status_code, ids as rule_ids, 'checked' as grade
           from (values ('q2', 'non_qualifying', ['f9', 'f1']), ('q3', 'non_qualifying', ['f1']), ('q1', 'unfunded', ['f2'])) t(ctx, code, ids)
+      - input: ref('int_position_commitment_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as commitment_status, null::varchar as status
+               , null::varchar as basis, null::varchar as rule_id, null::varchar as grade where false
       - input: ref('observation_status')
         format: sql
         rows: |
@@ -448,6 +463,11 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
                  null::varchar as grade
           where false
+      - input: ref('int_position_commitment_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as commitment_status, null::varchar as status
+               , null::varchar as basis, null::varchar as rule_id, null::varchar as grade where false
       - input: ref('observation_status')
         format: sql
         rows: |
@@ -552,6 +572,11 @@ unit_tests:
           select null::varchar as accession, null::varchar as context_id, null::varchar as status_code, null::varchar[] as rule_ids,
                  null::varchar as grade
           where false
+      - input: ref('int_position_commitment_status')
+        format: sql
+        rows: |
+          select null::varchar as accession, null::varchar as context_id, null::varchar as commitment_status, null::varchar as status
+               , null::varchar as basis, null::varchar as rule_id, null::varchar as grade where false
       - input: ref('observation_status')
         format: sql
         rows: |

@@ -231,6 +231,28 @@ models:
       - name: status_code
         data_tests: [not_null]
 
+  - name: int_position_commitment_status
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Footnote statuses slice, 2026-12-17. One row per published position: whether the filing marks it as an unfunded commitment, and a
+      category of the row (undrawn, partly_drawn, unclear); it does not say how much is drawn. partly_drawn: the filing marks the row as partly unfunded and the row shows a drawn amount; the undrawn amount may be outside the row: in the fund's commitments table, or on a separate undrawn row of the same facility. A
+      marker left on a loan that is now fully drawn also reads as partly_drawn. basis tells a stated value (note_says_undrawn,
+      commitment_heading: the filing says it) from an inferred one (marker_and_positive_value: cost and fair value above zero); the
+      observation table carries basis as the reason. No marker is null with status no_marker, which does not mean fully drawn.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['undrawn', 'partly_drawn', 'unclear', 'no_marker']
+
 unit_tests:
 
   - name: int_position_nonaccrual_rule_id
@@ -287,3 +309,43 @@ unit_tests:
         - {context_id: a1, nonaccrual_status: accruing, unknown_reason: null, accruing_basis: list_has_nonaccrual_note, rule_id: gd_nonaccrual_accruing}
         - {context_id: u1, nonaccrual_status: unknown, unknown_reason: no_printed_row, accruing_basis: null, rule_id: null}
         - {context_id: u2, nonaccrual_status: unknown, unknown_reason: unresolved_marker, accruing_basis: null, rule_id: null}
+
+  - name: int_position_commitment_status_values
+    description: >
+      Footnote statuses slice, final fix wave. One published position for each value. u1: the note says nothing was drawn, fair value 0:
+      undrawn (note_says_undrawn, stated). h1: printed under a commitments heading, fair value 0: undrawn (commitment_heading, stated).
+      p1: an unfunded marker, cost and fair value above zero: partly_drawn (marker_and_positive_value, inferred). c1: an unfunded marker
+      with no cost: unclear. FALSE POSITIVES: t1 has the unfunded status from the filer's tag only (no row in int_position_status, which
+      gives none for a tag alone): no commitment_status, status no_marker. n1 is under a heading that does not name a commitment: none.
+      An unpublished position has no row.
+    model: int_position_commitment_status
+    given:
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+          from (values ('u1', true), ('h1', true), ('p1', true), ('c1', true), ('t1', true), ('n1', true), ('x1', false)) t(ctx, pub)
+      - input: ref('int_field_classed')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, f as field, v as value
+          from (values ('u1', 'fair_value', 0.0), ('h1', 'fair_value', 0.0), ('p1', 'cost', 10.0), ('p1', 'fair_value', 10.0)
+                     , ('c1', 'fair_value', 8.0), ('t1', 'cost', 5.0), ('t1', 'fair_value', 5.0), ('n1', 'fair_value', 0.0)) t(ctx, f, v)
+      - input: ref('int_position_status')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, s as status_code, ['r1'] as rule_ids, 'checked' as grade
+          from (values ('u1', 'undrawn'), ('p1', 'unfunded'), ('c1', 'unfunded')) t(ctx, s)
+      - input: ref('int_position_heading')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, tx as text
+          from (values ('h1', 'Debt commitments'), ('n1', 'Software')) t(ctx, tx)
+    expect:
+      rows:
+        - {context_id: u1, commitment_status: undrawn, status: undrawn, basis: note_says_undrawn, is_stated: true}
+        - {context_id: h1, commitment_status: undrawn, status: undrawn, basis: commitment_heading, is_stated: true}
+        - {context_id: p1, commitment_status: partly_drawn, status: partly_drawn, basis: marker_and_positive_value, is_stated: false}
+        - {context_id: c1, commitment_status: unclear, status: unclear, basis: marker_extent_not_shown, is_stated: false}
+        - {context_id: t1, commitment_status: null, status: no_marker, basis: null, is_stated: null}
+        - {context_id: n1, commitment_status: null, status: no_marker, basis: null, is_stated: null}

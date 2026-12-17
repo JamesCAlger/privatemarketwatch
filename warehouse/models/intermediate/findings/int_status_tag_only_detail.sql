@@ -17,3 +17,4 @@ select
       || ' | ' || coalesce(o.instrument_text, '') || ' | ' || t.accession || ' ' || t.context_id as example
 from {{ ref('int_position_status_tag_only') }} t
 left join {{ ref('int_observation') }} o on o.accession = t.accession and o.context_id = t.context_id
+where t.status_code <> 'undrawn'  -- always given together with unfunded, which lists the same rows

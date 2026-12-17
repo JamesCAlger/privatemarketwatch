@@ -37,13 +37,13 @@ check covers, which need a person's eyes. Each item says where the evidence is. 
 | H7 | About 2,100 links where the filing's printed markers and its tags differ | 1.3 pct of marker links | `int_position_footnote.difference_cause` `marker_without_tag`, `tag_without_marker`, `neighbour_row` | Read a handful; which of the two the filer meant is not knowable from the filing |
 | H8 | 13 footnotes tagged to a position, sitting in the schedule's own list, whose number was found nowhere on the page | Apollo 12, Ares 1 | `scripts/text/q_f2_2_not_in_schedule.sql`, rows with `list_is_a_schedules` true | Where is the number printed? (a title outside the table is the guess) |
 | H9 | One HPS filing (2023-09-30) prints two footnotes numbered (18) and none numbered (17) | 6 markers, 2 positions `unknown` | `int_footnote_mark` where `footnotes <> 1` | A filer misprint as far as can be told; confirm on the page |
-| H10 | Restricted, unfunded and issuer commitment have no check beyond the link | 28,121 position rows | `int_position_status` | Unfunded totals are stated by four funds (F0 baseline section 5); a check like F4 was not built |
-| H11 | BCRED's schedule-wide restricted note, Blue Owl's section notes (affiliate and control definitions) and lock-up note are applied to no position | 7 + 2 + 2 families | `int_footnote_scope` where scope is `whole_schedule` or `section` | Decide whether these are wanted as statuses at all |
+| H10 | CLOSED 2026-12-17, see Part 5. Restricted, unfunded and issuer commitment have no check beyond the link | 28,121 position rows | `int_position_status` | Unfunded totals are stated by four funds (F0 baseline section 5); a check like F4 was not built |
+| H11 | CLOSED 2026-12-17 for restricted and lock-up notes, see Part 5. BCRED's schedule-wide restricted note, Blue Owl's section notes (affiliate and control definitions) and lock-up note are applied to no position | 7 + 2 + 2 families | `int_footnote_scope` where scope is `whole_schedule` or `section` | Decide whether these are wanted as statuses at all |
 | H12 | The reference set for the marker read was read by two Sonnet subagents, not a person; 8 of 200 rows have no marker | 200 rows | `docs/f1_reference_*.csv` | Read 20 rows of `f1_reference_rows.csv` against `f1_reference_reader_a.csv` |
 | H13 | A fund that rewords its non-accrual sentence silently loses its check for that filing | 3 wordings | seed `stated_share_pattern` | When a new quarter is loaded, compare the count of checked filings per fund |
 | H14 | "Who is the note about" was a new question, not in the model test; the two runs differed on one family in nine. It matters only for the 57 families with a status, all owner-ruled | 34 undecided, all with no status | sheet column `about_proposed` | None needed now |
 | H15 | No status was ever compared with a page read by a person; `accruing` is an inference | all | | A hand-read of one schedule page per fund would give the first accuracy figure |
-| H16 | PIK: no footnote family gives it; Jev (decision 19-T5) was left out of the drafting | | F2 baseline | Confirm 19-T5 can be closed as "not used" |
+| H16 | PIK part CLOSED 2026-12-17, 19-T5 part OPEN, see Part 5. PIK: no footnote family gives it; Jev (decision 19-T5) was left out of the drafting | | F2 baseline | Confirm 19-T5 can be closed as "not used" |
 
 ## Part 3. The agent's own reading of H1 to H16 (2026-12-10, at the owner's request)
 
@@ -84,3 +84,14 @@ Still open after this: H5 (two Apollo filings at cost), H6 (what BCRED's and HPS
 H10 (no check for unfunded, restricted, issuer commitment), H11 (schedule-wide and section notes), H13 (process), H15 (no
 page read by a person), H16 (close 19-T5). The 8 tag-only non-accrual rows are a production data question as well: production
 flags two large BCRED loans non-accrual that the page does not mark.
+
+## Part 5. Closed by the footnote statuses slice (2026-12-17)
+
+Account: `footnote_statuses_account.md`. Each item was read against what the slice did.
+
+| # | Result | What the slice did |
+|---|---|---|
+| H10 | Closed | Unfunded: one published field `commitment_status`, checked against the fund's commitments table by company (28 findings enter the ledger; 481 positions stay a listing). Restricted: skipped by the owner, no check. Issuer commitment: used in checks and the listing only, never published. The check is by company, not by loan |
+| H11 | Closed for restricted and lock-up notes | The owner skipped restricted entirely, so BCRED's schedule-wide note and the lock-up notes are applied to no position, by decision. Not decided: Blue Owl's affiliate and control definitions as statuses; nothing builds them and no ruling was asked |
+| H16 | PIK part closed, 19-T5 open | PIK: nothing for the five funds, kept in `before_widening.md`. Whether Jev is used (19-T5) was not ruled in this slice, so it is not closed here |
+| H5, H6 | Stay open | For slice 7, as the owner ruled 2026-12-17 (neither changes a status) |

@@ -992,8 +992,9 @@
         "draft_source": "owner_ruled",
         "example_text": "As of September 30, 2026, no amounts were funded by the Company under this first lien senior secured revolving loan; however, there were letters of credit issued and outstanding through a financial in",
         "family_key": "1acb3d6dd5c0efc9ba7d984d337c85a0",
-        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=unfunded; about=position",
+        "note": "Owner ruling on docs/f2_family_sheet.csv: statuses=undrawn+unfunded; about=position",
         "statuses": [
+          "undrawn",
           "unfunded"
         ]
       },

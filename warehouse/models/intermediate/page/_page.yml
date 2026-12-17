@@ -319,6 +319,23 @@ models:
         data_tests: [not_null]
       - name: shape
         data_tests: [not_null]
+  - name: int_commitment_company
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Footnote statuses slice, 2026-12-17. The companies in each filing's own commitments table, current period only. Names only; no
+      amount is read. A company here has a commitment, which does not say which of its positions is undrawn.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: company_key
+        data_tests: [not_null]
+      - name: layout
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['by_facility', 'by_company', 'two_dates']
 unit_tests:
 
   # Text slice P (page structure), 2026-11-26.
@@ -874,3 +891,30 @@ unit_tests:
         - {row_index: 13, col_start: 5, text: N/A, shape: N/A, shape_key_text: N/A, code: null, rate_text: false, fact_count: 0, positions: 1, is_published: true}
         - {row_index: 14, col_start: 5, text: Base Rate (Q), shape: Base Rate (Q), shape_key_text: BASE RATE (Q), code: Base Rate, rate_text: false, fact_count: 0, positions: 1, is_published: false}
         - {row_index: 15, col_start: 5, text: "1,250.5", shape: "#", shape_key_text: "#", code: null, rate_text: false, fact_count: 0, positions: 1, is_published: true}
+
+  - name: int_commitment_company_runs
+    description: >
+      Footnote statuses slice, B3. Filing A prints a commitments table (table 1), a second one within the gap (table 3, two tables
+      apart; var commitment_table_gap is 5) and a third far away (table 20, more than the gap). The first run is taken, that is tables
+      1 and 3: Alpha and Bravo. Charlie is in the second run (the prior period): not taken.
+    model: int_commitment_company
+    given:
+      - input: ref('stg_filed_document_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ti as table_index, ri as row_index, cells
+          from (values
+                (1, 1, ['Investments', 'Commitment Type', 'Commitment Expiration Date', 'Unfunded Commitment', 'Fair Value'])
+              , (1, 2, ['Alpha Partners, LLC', 'Revolver', '9,612'])
+              , (3, 3, ['Investments', 'Commitment Type', 'Commitment Expiration Date', 'Unfunded Commitment', 'Fair Value'])
+              , (3, 4, ['Bravo Holdings, Inc.', 'Revolver', '1,000'])
+              , (20, 5, ['Investments', 'Commitment Type', 'Commitment Expiration Date', 'Unfunded Commitment', 'Fair Value'])
+              , (20, 6, ['Charlie Corp', 'Revolver', '2,000'])) t(ti, ri, cells)
+      - input: ref('stg_filed_filing')
+        format: sql
+        rows: |
+          select 'A' as accession, '1' as cik, date '2026-03-31' as document_period_end_date
+    expect:
+      rows:
+        - {accession: A, company_key: alpha partners llc}
+        - {accession: A, company_key: bravo holdings inc}

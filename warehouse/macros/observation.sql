@@ -49,6 +49,7 @@
     {'field': 'gics_sub_industry', 'source_model': 'int_industry_gics', 'value_type': 'text'},
     {'field': 'nonaccrual_status', 'source_model': 'int_position_nonaccrual', 'value_type': 'text'},
     {'field': 'non_qualifying', 'source_model': 'int_position_status', 'value_type': 'bool'},
+    {'field': 'commitment_status', 'source_model': 'int_position_commitment_status', 'value_type': 'text'},
 ]) }}
 {%- endmacro %}
 

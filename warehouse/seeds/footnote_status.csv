@@ -5,3 +5,4 @@ restricted,Restricted security,flag,"are, or may be deemed, restricted securitie
 pik,Pays in kind,flag,pay or may pay some or all of their interest or dividends in kind (PIK) under their terms,false,
 unfunded,Unfunded commitment,flag,have an unfunded or undrawn commitment,false,
 issuer_commitment,Issuer has an unfunded commitment,flag,"are investments in a company that the footnote lists in a table of the fund's unfunded commitments to companies",false,
+undrawn,Nothing drawn,flag,have had no amount funded by the fund,false,

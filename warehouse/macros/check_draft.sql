@@ -31,6 +31,7 @@
   {'check': 'unresolved_row', 'keys': ['group_id'], 'fund_level': false},
   {'check': 'correction_not_applied', 'keys': ['store', 'group_id', 'reason'], 'fund_level': false},
   {'check': 'status_tag_only', 'keys': ['group_id'], 'fund_level': false},
+  {'check': 'commitment_table', 'keys': ['report_date', 'group_id'], 'fund_level': false},
   {'check': 'industry_fill_other_filing', 'keys': ['group_id'], 'fund_level': false},
   {'check': 'label_unparsed', 'keys': ['group_id', 'unparsed_reason'], 'fund_level': false},
   {'check': 'reference_rate_unread', 'keys': ['group_id'], 'fund_level': false},

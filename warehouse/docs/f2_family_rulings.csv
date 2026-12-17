@@ -70,7 +70,7 @@ F38126-ea6a7c2bf8,statuses=non_qualifying; about=position,"owner 2026-12-10, liv
 F38126-fa293919de,statuses=restricted; about=position,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: C, restricted, marked on individual positions"
 F87750-03c7e706a0,statuses=non_qualifying; about=issuer,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: B, not a qualifying asset"
 F87750-045a8c6052,statuses=non_qualifying; about=issuer,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: B, not a qualifying asset"
-F87750-1acb3d6dd5,statuses=unfunded; about=position,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: D, unfunded, stated of the position"
+F87750-1acb3d6dd5,statuses=undrawn+unfunded; about=position,"owner 2026-12-17, live session: nothing drawn under this note; one field with undrawn, partly_drawn, unclear"
 F87750-46261bd8dc,statuses=non_qualifying; about=issuer,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: B, not a qualifying asset"
 F87750-479b5a6e8e,statuses=nonaccrual; about=position,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: A, non-accrual (a partial non-accrual counts, owner ruling of the same day)"
 F87750-4a8dabca44,statuses=issuer_commitment; about=issuer,"owner 2026-12-10, live session, accepting the agent's recommendation for the group: F, commitments table marked beside the company: an issuer-level status of its own"
