@@ -97,3 +97,30 @@ def test_check_is_clean_after_the_copy_and_names_an_edited_correction(tmp_path, 
     assert script.main(["check", *args]) == 1
     out = capsys.readouterr().out
     assert "new in production: 0000000001 correction " in out and "gone from production: 0000000001 correction " in out
+
+
+NEW = dict(store="warehouse", expected_value="0.5", evidence="page 12", reason="tag scaled wrongly",
+           author="agent:r1", date_added="2026-12-20", source_file="corrections", identifier="Acme")
+
+
+def test_a_new_correction_with_everything_loads(tmp_path):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row(**NEW)])
+    assert len(cs.read_store(tmp_path, [FUND])[0]) == 1
+
+
+@pytest.mark.parametrize("missing", ["context_id", "expected_value", "evidence", "reason", "author", "date_added"])
+def test_a_new_correction_without_a_required_cell_stops_the_load(tmp_path, missing):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row(**{**NEW, missing: ""})])
+    with pytest.raises(LoadError, match=missing):
+        cs.read_store(tmp_path, [FUND])
+
+
+def test_a_new_correction_of_another_kind_stops_the_load(tmp_path):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row(**{**NEW, "kind": "evidence"})])
+    with pytest.raises(LoadError, match="kind value"):
+        cs.read_store(tmp_path, [FUND])
+
+
+def test_a_copied_correction_needs_no_old_value(tmp_path):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row()])
+    assert len(cs.read_store(tmp_path, [FUND])[0]) == 1

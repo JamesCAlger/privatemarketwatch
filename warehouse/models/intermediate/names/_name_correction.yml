@@ -30,7 +30,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'applied|page_rule_gives_no_instrument', 'applied|label_text_over_page', 'rejected|value_is_only_a_mark', 'no_op|already_absent']
+                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'applied|page_rule_gives_no_instrument', 'applied|label_text_over_page', 'rejected|value_is_only_a_mark', 'no_op|already_absent', 'rejected|expected_value_differs']
       - name: difference_kind
         data_tests:
           - accepted_values:
@@ -125,6 +125,9 @@ unit_tests:
       label_text_over_page. On newly placed rows n20 selects the label over a different printed issuer, n21 withdraws a
       newly read instrument, n22 agrees with a newly read issuer, and n23 withdraws an already withheld instrument.
       n24 has no unique printed row, so the original label still reproduces the correction.
+      Slice 7 task 4, a warehouse correction states the value it replaces: w1 an issuer whose expected value is the read's (applied), w2 one whose
+      expected value is not (rejected expected_value_differs), w3 an instrument with no read that expects '(empty)' (applied); x1 a copied
+      correction (another store) with a wrong expected value is not checked (applied).
     model: int_correction_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -134,8 +137,8 @@ unit_tests:
       - input: ref('int_correction_screen')
         format: sql
         rows: |
-          select id as correction_id, 'row_corrections' as store, '1' as cik, 'A' as accession, ctx as context_id, 'x' as field,
-                 fr as field_row, w as is_withdrawal, val as value, step, so as screen_outcome
+          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, '1' as cik, 'A' as accession, ctx as context_id, 'x' as field,
+                 case id when 'w1' then 'Old Co' when 'w2' then 'Wrong Co' when 'w3' then '(empty)' when 'x1' then 'Wrong Co' end as expected_value, fr as field_row, w as is_withdrawal, val as value, step, so as screen_outcome
           from (values
             ('n1', 'c1', 'issuer', false, 'Acme, Inc. (1)', 'text', null::varchar),
             ('n2', 'c2', 'issuer', false, 'Acme Inc', 'text', null),
@@ -161,7 +164,11 @@ unit_tests:
             ('n21', 'c21', 'instrument_text', true, '', 'text', null),
             ('n22', 'c22', 'issuer', false, 'Page Co', 'text', null),
             ('n23', 'c23', 'instrument_text', true, '', 'text', null),
-            ('n24', 'c24', 'issuer', false, 'Label Co', 'text', null)
+            ('n24', 'c24', 'issuer', false, 'Label Co', 'text', null),
+            ('w1', 'c6', 'issuer', false, 'New Co', 'text', null),
+            ('w2', 'c6', 'issuer', false, 'New Co', 'text', null),
+            ('w3', 'c5', 'instrument_text', false, 'First lien term loan', 'text', null),
+            ('x1', 'c6', 'issuer', false, 'New Co', 'text', null)
           ) t(id, ctx, fr, w, val, step, so)
       - input: ref('int_text_name_read')
         format: sql
@@ -228,6 +235,10 @@ unit_tests:
         - {correction_id: n22, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Page Co, value_after: Page Co, read_withheld: false}
         - {correction_id: n23, outcome_key: "no_op|already_absent", difference_kind: null, value_before: null, value_after: null, read_withheld: true}
         - {correction_id: n24, outcome_key: "no_op|reproduced_by_read", difference_kind: agree, value_before: Label Co, value_after: Label Co, read_withheld: false}
+        - {correction_id: w1, outcome_key: "applied|", difference_kind: different, value_before: Old Co, value_after: New Co, read_withheld: false}
+        - {correction_id: w2, outcome_key: "rejected|expected_value_differs", difference_kind: different, value_before: Old Co, value_after: New Co, read_withheld: false}
+        - {correction_id: w3, outcome_key: "applied|", difference_kind: null, value_before: null, value_after: First lien term loan, read_withheld: false}
+        - {correction_id: x1, outcome_key: "applied|", difference_kind: different, value_before: Old Co, value_after: New Co, read_withheld: false}
 
   - name: int_name_corrected_values
     description: >

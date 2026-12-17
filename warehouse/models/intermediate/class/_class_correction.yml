@@ -52,7 +52,7 @@ models:
               arguments:
                 values: ['no_op|reproduced_by_read', 'no_op|already_absent', 'applied|', 'applied|rollup_undecided', 'applied|read_has_no_value',
                          'applied|class_basis_label_only', 'applied|class_basis_unsure_rule', 'rejected|target_not_position',
-                         'no_op|target_not_published', 'failed|value_not_known']
+                         'no_op|target_not_published', 'failed|value_not_known', 'rejected|expected_value_differs']
       - name: class_basis
         data_tests:
           - accepted_values:
@@ -108,12 +108,14 @@ unit_tests:
       exposure type reproduced by the default issuer kind (rule keyed on the issuer kind only), u21 an issuer category CORPORATE equal to the default
       company (both reproduced BY THE DEFAULT, not by a reading: the page states no issuer kind), u4 FUND against the default (applied); FALSE POSITIVE
       u20 the same exposure rule where the issuer kind came from the page: basis page.
+      Slice 7 task 4, a warehouse correction states the value it replaces: w1 expects the roll-up's value (applied), w2 does not
+      (rejected expected_value_differs), w3 expects '(empty)' where the roll-up holds a value (rejected expected_value_differs).
     model: int_correction_class
     given:
       - input: ref('int_correction_screen')
         format: sql
         rows: |
-          select id as correction_id, 'row_corrections' as store, '1' as cik, 'A' as accession, ctx as context_id, fr as field, fr as field_row,
+          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, case id when 'w1' then 'LOAN' when 'w2' then 'MORTGAGE' when 'w3' then '(empty)' end as expected_value, '1' as cik, 'A' as accession, ctx as context_id, fr as field, fr as field_row,
                  w as is_withdrawal, val as value, step, so as screen_outcome
           from (values
             ('u1', 'p1', 'asset_category', false, 'LOAN', 'class', null::varchar),
@@ -136,7 +138,10 @@ unit_tests:
             ('u18', 'p18', 'asset_category', false, 'LOAN', 'class', null),
             ('u19', 'p19', 'exposure_type', false, 'DIRECT', 'class', null),
             ('u20', 'p20', 'exposure_type', false, 'DIRECT', 'class', null),
-            ('u21', 'p21', 'issuer_kind', false, 'CORPORATE', 'class', null)
+            ('u21', 'p21', 'issuer_kind', false, 'CORPORATE', 'class', null),
+            ('w1', 'p2', 'asset_category', false, 'OTHER', 'class', null),
+            ('w2', 'p2', 'asset_category', false, 'OTHER', 'class', null),
+            ('w3', 'p2', 'asset_category', false, 'OTHER', 'class', null)
           ) t(id, ctx, fr, w, val, step, so)
       - input: ref('class_prod_value')
         format: sql
@@ -221,6 +226,9 @@ unit_tests:
         - {correction_id: u19, outcome_key: "no_op|reproduced_by_read", value_before: DIRECT, value_after: DIRECT, read_status: value, read_category: first_lien_loan, class_basis: default}
         - {correction_id: u20, outcome_key: "no_op|reproduced_by_read", value_before: DIRECT, value_after: DIRECT, read_status: value, read_category: first_lien_loan, class_basis: page}
         - {correction_id: u21, outcome_key: "no_op|reproduced_by_read", value_before: company, value_after: company, read_status: value, read_category: first_lien_loan, class_basis: default}
+        - {correction_id: w1, outcome_key: "applied|", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
+        - {correction_id: w2, outcome_key: "rejected|expected_value_differs", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
+        - {correction_id: w3, outcome_key: "rejected|expected_value_differs", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
 
   - name: int_class_position_issuer_kind_correction
     description: >

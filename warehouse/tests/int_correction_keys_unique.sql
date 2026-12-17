@@ -23,3 +23,7 @@ from {{ ref('int_name_corrected') }} group by 2 having count(*) > 1
 union all
 select 'int_correction_name', correction_id || '|' || accession || '|' || context_id, count(*)
 from {{ ref('int_correction_name') }} group by 2 having count(*) > 1
+union all
+-- slice 7 task 4
+select 'int_correction_value_before', correction_id || '|' || accession || '|' || context_id, count(*)
+from {{ ref('int_correction_value_before') }} group by 2 having count(*) > 1

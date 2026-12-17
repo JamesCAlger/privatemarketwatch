@@ -32,7 +32,7 @@ models:
           - accepted_values:
               arguments:
                 values: ['no_op|reproduced_by_read', 'no_op|held_for_owner', 'no_op|value_not_an_industry', 'no_op|already_absent', 'rejected|target_not_position',
-                         'no_op|target_not_published']
+                         'no_op|target_not_published', 'rejected|expected_value_differs']
       - name: value_vs_heading
         data_tests:
           - accepted_values:
@@ -98,6 +98,8 @@ unit_tests:
       heading is printed at the level (held, value_vs_heading no_heading). FALSE POSITIVES: i5 'software (Continued)' and i6 'SOFTWARE'
       under Software, and i14 'Health Care' under Healthcare, are reproduced, not held (case, '(continued)' and spacing are not differences); i11 a correction the screen rejected and i12 a
       correction of another field (step class) on the same position have no row: they do not touch the industry.
+      Slice 7 task 4, a warehouse correction states the value it replaces: w1 expects the printed industry (held_for_owner: listed, not
+      applied), w2 does not (rejected expected_value_differs), w3 expects '(empty)' where an industry is printed (rejected).
     model: int_correction_industry
     given:
       - input: ref('page_name_mark_pattern')
@@ -107,7 +109,7 @@ unit_tests:
       - input: ref('int_correction_screen')
         format: sql
         rows: |
-          select id as correction_id, 'row_corrections' as store, '1' as cik, 'A' as accession, ctx as context_id,
+          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, case id when 'w1' then 'Software' when 'w2' then 'Hardware' when 'w3' then '(empty)' end as expected_value, '1' as cik, 'A' as accession, ctx as context_id,
                  date '2026-03-31' as report_date, f as field, fr as field_row, w as is_withdrawal, val as value, step, so as screen_outcome
           from (values
             ('i1', 'p1', 'extracted_industry', 'industry', false, 'Software', 'industry', null::varchar),
@@ -124,7 +126,10 @@ unit_tests:
             ('i12', 'p1', 'asset_category', 'asset_category', false, 'Software', 'class', null),
             ('i13', 'p13', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
             ('i14', 'p14', 'extracted_industry', 'industry', false, 'Health Care', 'industry', null),
-            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null)
+            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
+            ('w1', 'p10', 'extracted_industry', 'industry', false, 'Energy', 'industry', null),
+            ('w2', 'p10', 'extracted_industry', 'industry', false, 'Energy', 'industry', null),
+            ('w3', 'p10', 'extracted_industry', 'industry', false, 'Energy', 'industry', null)
           ) t(id, ctx, f, fr, w, val, step, so)
       - input: ref('int_row_corrected')
         format: sql
@@ -178,6 +183,9 @@ unit_tests:
         - {correction_id: i13, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: no_heading_at_level}
         - {correction_id: i14, outcome_key: "no_op|reproduced_by_read", value_before: Healthcare, value_after: Health Care, value_vs_heading: equal, heading_reading: industry}
         - {correction_id: i15, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: differs, heading_reading: not_industry}
+        - {correction_id: w1, outcome_key: "no_op|held_for_owner", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
+        - {correction_id: w2, outcome_key: "rejected|expected_value_differs", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
+        - {correction_id: w3, outcome_key: "rejected|expected_value_differs", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
 
   - name: int_industry_corrected_cases
     description: >

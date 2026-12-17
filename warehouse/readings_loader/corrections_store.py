@@ -13,6 +13,7 @@ from .store import text_sha256
 COLUMNS = [c for c in CORRECTION_COLUMNS if c != "correction_id"]
 RULE_COLUMNS = [c for c in CORRECTION_RULE_COLUMNS if c != "rule_row_id"]
 RULES_FILE = "_rules.csv"
+NEW_REQUIRED = ("context_id", "expected_value", "evidence", "reason", "author", "date_added")
 
 
 def _write(path, columns, rows):
@@ -61,6 +62,10 @@ def read_store(folder, ciks):
                 raise LoadError(f"{path.name} row {line}: another fund, {row['cik']}")
             if not row["field"] or not row["accession"] or not (row["context_id"] or row["identifier"]) or row["row_id"]:
                 raise LoadError(f"{path.name} row {line}: empty field, or no filing and row of its own")
+            if row["store"] == "warehouse":
+                empty = [c for c in NEW_REQUIRED if not row[c]]
+                if empty or row["kind"] != "value":
+                    raise LoadError(f"{path.name} row {line}: a new correction needs {', '.join(empty) or 'kind value'}")
             corrections.append(row)
     path = folder / RULES_FILE
     if path.exists():

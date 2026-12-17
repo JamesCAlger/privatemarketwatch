@@ -382,7 +382,9 @@ CLASS_READ_MODELS = {"int_text_class_source", "int_text_class_read", "int_text_c
 CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correction_application", "int_class_corrected_page",
                      "int_class_position", "int_class_value_candidate", "int_field_classed",
                      # C10: the class correction models and the read models they sit on
-                     "int_correction_class", "int_class_corrected", "int_class_position_read", "int_class_read_basis"} | NAME_CORRECTION_MODELS
+                     "int_correction_class", "int_class_corrected", "int_class_position_read", "int_class_read_basis",
+                     # slice 7 task 4: the value a new correction must state it replaces (read by the screen)
+                     "int_correction_value_before"} | NAME_CORRECTION_MODELS
 
 
 def test_class_read_has_no_path_to_production_or_corrections():
@@ -1022,3 +1024,28 @@ def test_the_s9_s10c_check_bites():
            "ledger_queue": {"fact_observation"}}
     found = _observation_problems(toy, ("int_side_observation_finding", "ledger_queue"))
     assert ("int_side_observation_finding", "stg_holdings") in found and ("ledger_queue", "fact_observation") in found
+
+
+# Slice 7 task 4 (2026-12-17): int_correction_value_before holds the normalised value a new correction must state it replaces. A correction
+# path reads no production: it has no ancestor among production's file views, a comparison model, a mart or the company path, and it is
+# read by the screen alone. int_field_normalised has no correction model above it, so reading it makes no loop.
+def test_correction_value_before_reads_no_production_and_makes_no_loop():
+    graph = _graph()
+    assert "int_correction_value_before" in graph
+    assert _observation_problems(graph, ("int_correction_value_before",)) == []
+    assert "stg_holdings" not in _ancestors(graph, "int_correction_value_before")
+    assert {"int_correction_target", "int_field_normalised"} <= set(graph["int_correction_value_before"])
+    assert {m for m, refs in graph.items() if "int_correction_value_before" in refs} == {"int_correction_screen"}
+    assert not (_ancestors(graph, "int_field_normalised") & ({"int_correction_screen", "int_correction_application"} | CORRECTION_MODELS))
+    # no model of the read side reaches it
+    for path in sorted(p for p in (WAREHOUSE / "models").rglob("*.sql") if _covered(p.stem)):
+        assert "int_correction_value_before" not in _ancestors(graph, path.stem), path.stem
+
+
+def test_the_value_before_check_bites():
+    # caught: the model reading a production file view through a model in between, and a loop through a correction model
+    toy = {"int_correction_value_before": {"x"}, "x": {"stg_holdings"}}
+    assert _observation_problems(toy, ("int_correction_value_before",)) == [("int_correction_value_before", "stg_holdings")]
+    loop = {"int_field_normalised": {"int_correction_screen"}, "int_correction_screen": {"int_correction_value_before"},
+            "int_correction_value_before": {"int_field_normalised"}}
+    assert _ancestors(loop, "int_field_normalised") & {"int_correction_screen"} == {"int_correction_screen"}

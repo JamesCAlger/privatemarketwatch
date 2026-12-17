@@ -67,6 +67,7 @@ with target as (
         , s.field
         , s.field_row
         , s.is_withdrawal
+        , s.expected_value
         , nullif(trim(s.value), '') as value_typed
         , nullif({{ name_norm('s.value', name_mark_pattern()) }}, '') as value_norm
     from {{ ref('int_correction_screen') }} s
@@ -134,6 +135,7 @@ select
     , read_value as value_before
     , case when is_withdrawal then null else value_norm end as value_after
     , value_typed
+    , expected_value
     , read_source
     , page_value
     , label_value
@@ -141,6 +143,8 @@ select
     , page_rule_no_instrument
     , difference_kind
     , case
+        when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
+            then 'rejected|expected_value_differs'
         when not is_withdrawal and value_norm is null then 'rejected|value_is_only_a_mark'
         when is_withdrawal and read_value is null then 'no_op|already_absent'
         when is_withdrawal then 'applied|'

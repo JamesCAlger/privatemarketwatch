@@ -32,6 +32,8 @@
 --                                      slice 5 decision 5)
 --   rejected  target_not_found         no target (key not_found, or a context the filed layer lacks)
 --   rejected  expected_value_differs   a relabel whose expected label is not the context's identifier label
+--   rejected  expected_value_differs   (slice 7) a warehouse correction at step filed, converted, reading_input or companion whose
+--                                      expected_value is not the normalised value before it (int_correction_value_before)
 --   deferred  field_not_held           step deferred (coupon and reference-rate text, maturity precision, the agent position metadata; names, classes and industry are held)
 --   deferred  no_companion_column      a companion this layer has no column for
 --   (slice 5 Task 4: rate corrections go on to the value stage; Task 3 held them as deferred rate_reading_not_rerun)
@@ -103,6 +105,14 @@ with target as (
             when d.context_id is null or d.target_role is null then 'rejected|target_not_found'
             when d.kind = 'relabel' and d.expected_value is distinct from d.identifier_label
                 then 'rejected|expected_value_differs'
+            -- slice 7: a new (warehouse) correction states the value it replaces and is rejected when the normalised read differs
+            -- (the same number written differently passes); '(empty)' states that nothing is read. Copied corrections are not checked.
+            when d.store = 'warehouse' and d.step in ('filed', 'converted', 'reading_input', 'companion')
+                 and d.value_column is not null
+                 and vb.value_before is distinct from d.expected_value
+                 and not coalesce(abs(try_cast(vb.value_before as double) - try_cast(d.expected_value as double))
+                     <= 1e-9 * greatest(1, abs(try_cast(d.expected_value as double))), false)
+                then 'rejected|expected_value_differs'
             when d.step = 'deferred' then 'deferred|field_not_held'
             when d.step = 'companion' and d.value_column is null then 'deferred|no_companion_column'
             when d.field_row = 'maturity_date' and d.value_column = 'value' and not d.is_withdrawal
@@ -124,6 +134,8 @@ with target as (
     from described d
     left join {{ ref('int_correction_fair_value_cell') }} fc
         on fc.accession = d.accession and fc.context_id = d.context_id
+    left join {{ ref('int_correction_value_before') }} vb
+        on vb.correction_id = d.correction_id and vb.accession = d.accession and vb.context_id = d.context_id
 )
 
 , surviving as (
@@ -207,6 +219,7 @@ select
     , value_column
     , value
     , value_unit
+    , expected_value
     , is_withdrawal
     , value_number
     , value_text

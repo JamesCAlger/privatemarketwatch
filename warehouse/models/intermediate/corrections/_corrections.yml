@@ -57,6 +57,24 @@ models:
         data_tests:
           - not_null
 
+  - name: int_correction_value_before
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The value each amount, rate, currency, rate kind or date correction would replace: the normalised read before any
+      correction (slice 7 task 4). One row per correction target (correction_id, accession, context_id) at step filed,
+      converted, reading_input or companion. value_before is text, '(empty)' where nothing is read. int_correction_screen
+      rejects a warehouse correction whose expected_value differs from it (expected_value_differs). Names, classes and
+      industries are compared in their own models. Reads int_field_normalised, which has no correction model upstream.
+    columns:
+      - name: correction_id
+        data_tests:
+          - not_null
+      - name: value_before
+        data_tests:
+          - not_null
+
   - name: int_row_corrected
     config:
       meta:
@@ -542,6 +560,10 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, cell as printed_cell, dz as prints_dash_or_zero
           from (values ('f1', null, false), ('f2', '12', false), ('f3', '-', true)) t(ctx, cell, dz)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select 'x' as correction_id, 'A' as accession, 'x' as context_id, 'x' as value_before where false
     expect:
       rows:
         - {correction_id: e1, screen_outcome: no_op, screen_reason: evidence_only}
@@ -593,6 +615,79 @@ unit_tests:
         - {correction_id: ir, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
         - {correction_id: ik, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
         - {correction_id: ip, screen_outcome: failed, screen_reason: value_not_numeric}
+
+  - name: int_correction_screen_old_value
+    description: >
+      Slice 7 task 4. A warehouse correction states the value it replaces (expected_value) and is rejected when the normalised read
+      before corrections (int_correction_value_before) differs. w1 a spread 0.5 where 0.5 is read (passes the screen); w2 expects 0.5 where
+      4.5 is read (rejected expected_value_differs); w3 a cost that expects '(empty)' where nothing is read (passes); w4 the same where 100.0 is
+      read (rejected); w5 a maturity date equal to the date read (passes); w6 a copied correction (store row_corrections) with no old value
+      where 100.0 is read (passes: copied corrections are not checked); w7 a cost expecting 100 where 100.0 is read (passes: the same
+      number in other text). w8 a companion with no column (principal_fx_status) is not compared with the dollar principal: it is deferred
+      no_companion_column. w9 a copied correction with a wrong old value is not checked either (passes).
+    model: int_correction_screen
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, store, 'value' as kind, '1' as cik, 'A' as accession, ctx as context_id, field, lf as layer_field,
+                 step, 'context' as key_resolution, 1 as target_count, 'position' as target_role, date '2026-03-31' as report_date
+          from (values
+            ('w1', 'warehouse', 'k1', 'basis_spread', 'spread', 'converted'),
+            ('w2', 'warehouse', 'k2', 'basis_spread', 'spread', 'converted'),
+            ('w3', 'warehouse', 'k3', 'cost', 'cost', 'converted'),
+            ('w4', 'warehouse', 'k4', 'cost', 'cost', 'converted'),
+            ('w5', 'warehouse', 'k5', 'maturity_date', 'maturity_date', 'converted'),
+            ('w6', 'row_corrections', 'k6', 'cost', 'cost', 'converted'),
+            ('w7', 'warehouse', 'k7', 'cost', 'cost', 'converted'),
+            ('w8', 'warehouse', 'k8', 'principal_fx_status', null, 'companion'),
+            ('w9', 'row_corrections', 'k9', 'cost', 'cost', 'converted')
+          ) t(id, store, ctx, field, lf, step)
+      - input: ref('stg_correction')
+        format: sql
+        rows: |
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          from (values
+            ('w1', '0.6', '0.5'), ('w2', '0.6', '0.5'), ('w3', '7', '(empty)'), ('w4', '7', '(empty)'),
+            ('w5', '2029-01-01', '2028-01-01'), ('w6', '7', null), ('w7', '7', '100'), ('w8', 'converted', 'converted'),
+            ('w9', '7', '999')
+          ) t(id, val, expv)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, vb as value_before
+          from (values
+            ('w1', 'k1', '0.5'), ('w2', 'k2', '4.5'), ('w3', 'k3', '(empty)'), ('w4', 'k4', '100.0'), ('w5', 'k5', '2028-01-01'),
+            ('w6', 'k6', '100.0'), ('w7', 'k7', '100.0'), ('w8', 'k8', '100.0'), ('w9', 'k9', '100.0')
+          ) t(id, ctx, vb)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: basis_spread, store_pattern: "row_corrections|warehouse", layer_field: spread, step: converted, companion_of: ""}
+          - {correction_field: cost, store_pattern: "row_corrections|warehouse", layer_field: cost, step: converted, companion_of: ""}
+          - {correction_field: maturity_date, store_pattern: "row_corrections|warehouse", layer_field: maturity_date, step: converted, companion_of: ""}
+          - {correction_field: principal_fx_status, store_pattern: "row_corrections|warehouse", layer_field: "", step: companion, companion_of: principal_amount_usd}
+      - input: ref('stg_fx_rate')
+        rows:
+          - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, 'Label k1' as identifier_label, 1 as fair_value_fact_count
+      - input: ref('int_correction_fair_value_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, '-' as printed_cell, true as prints_dash_or_zero
+    expect:
+      rows:
+        - {correction_id: w1, screen_outcome: null, screen_reason: null}
+        - {correction_id: w2, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w3, screen_outcome: null, screen_reason: null}
+        - {correction_id: w4, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w5, screen_outcome: null, screen_reason: null}
+        - {correction_id: w6, screen_outcome: null, screen_reason: null}
+        - {correction_id: w7, screen_outcome: null, screen_reason: null}
+        - {correction_id: w8, screen_outcome: deferred, screen_reason: no_companion_column}
+        - {correction_id: w9, screen_outcome: null, screen_reason: null}
 
   - name: int_row_corrected_row_rules
     description: >

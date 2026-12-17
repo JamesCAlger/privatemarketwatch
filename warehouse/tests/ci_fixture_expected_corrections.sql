@@ -6,10 +6,13 @@
 -- this list is updated.
 -- What each correction is there for (stores in ci/fixture/):
 --   applied     c-24 cost 240 (row store by context; filed 250), step converted. The older c-3 cost 990 equals the
---               filed cost, so it is no_op.
---   no_op       c-7 cost 200 and c-3 cost 990 (equal to the filed cost, equal_to_normalised); the add_row cost on c-91
+--               filed cost, so it is no_op. Slice 7 task 4: c-7 cost 210 is a new (warehouse) correction that states the filed
+--               cost it replaces (200): applied, step converted.
+--   no_op       c-3 cost 990 (equal to the filed cost, equal_to_normalised); the add_row cost on c-91
 --               (equal to c-91's filed cost 100).
---   rejected    target_not_found: c-99 (no such context); the second fund's identifier row (no such filing).
+--   rejected    target_not_found: c-99 (no such context); the second fund's identifier row (no such filing). Slice 7 task 4:
+--               expected_value_differs: a new (warehouse) correction on c-24 principal_amount states 999 where the read gives
+--               another value.
 --   deferred    field_not_held: the add_row metadata fields.
 --   text        (text slice L task L8) the name corrections are decided against the name read, at step text. They were deferred
 --               field_not_held before. Since text slice L task L10 the fixture's fund has page and label rules, so c-4 'Beta LLC' is
@@ -37,7 +40,8 @@
 with expected_outcome as (
     select * from (values
           ('row_corrections_by_context', 'c-24', 'cost', 'applied', null, 'converted', '240.0')
-        , ('row_corrections_by_context', 'c-7', 'cost', 'no_op', 'equal_to_normalised', null, '200.0')
+        , ('warehouse', 'c-7', 'cost', 'applied', null, 'converted', '210.0')
+        , ('warehouse', 'c-24', 'principal_amount', 'rejected', 'expected_value_differs', null, null)
         , ('row_corrections', 'c-3', 'cost', 'no_op', 'equal_to_normalised', null, '990.0')
         , ('row_corrections_by_context', 'c-99', 'cost', 'rejected', 'target_not_found', null, null)
         , ('row_corrections', '', 'cost', 'rejected', 'target_not_found', null, null)
@@ -106,6 +110,7 @@ with expected_outcome as (
     -- (context, field, value before corrections, corrected value, status, reason, set by a correction)
     select * from (values
           ('c-24', 'cost', 250.0, 240.0, 'corrected', 'correction_converted', true)
+        , ('c-7', 'cost', 200.0, 210.0, 'corrected', 'correction_converted', true)
         , ('c-3', 'pik_rate', 2.0, 3.0, 'corrected', 'correction_reading_input', true)
         , ('c-3', 'interest_rate_cash', 7.0, 6.0, 'corrected', 'applied', true)
         , ('c-3', 'interest_rate', 9.0, 9.0, 'normalised', 'applied', false)

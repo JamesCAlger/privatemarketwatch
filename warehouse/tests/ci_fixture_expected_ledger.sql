@@ -64,6 +64,8 @@ with expected as (
         -- 1's c-40 tagged non-accrual with no marker, and fund 1's unresolved rows c-19, c-22 and c-26
         -- c-41 (the unfunded marker, no commitments table in its filing): marked_not_in_table, one position
         ('int_commitment_table_finding:3ae70d630252fc17', 'open', null),
+        -- slice 7 task 4: 02309a8ec05f0498 is fund 1's new (warehouse) principal correction on c-24, rejected expected_value_differs
+        ('int_correction_not_applied_finding:02309a8ec05f0498', 'open', null),
         ('int_correction_not_applied_finding:4388f513423803b3', 'open', null),
         ('int_correction_not_applied_finding:b1b79d8c37669c50', 'open', null),
         ('int_correction_not_applied_finding:f5372b2a2ae35715', 'open', null),

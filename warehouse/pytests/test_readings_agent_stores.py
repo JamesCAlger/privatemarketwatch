@@ -94,6 +94,9 @@ def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_ra
             create table stg_fx_rate(currency varchar);
             create table int_correction_fair_value_cell(accession varchar, context_id varchar,
                                                        printed_cell varchar, prints_dash_or_zero boolean);
+            -- slice 7 task 4: the screen reads the value before; none of these corrections is a warehouse one, so it is empty
+            create table int_correction_value_before(correction_id varchar, accession varchar, context_id varchar,
+                                                     value_before varchar);
         """)
         con.executemany("insert into correction_field values (?, ?, ?, ?, ?)", [
             tuple(row[key] for key in ("correction_field", "store_pattern", "layer_field", "step", "companion_of"))

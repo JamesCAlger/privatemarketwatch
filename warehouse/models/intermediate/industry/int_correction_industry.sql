@@ -51,6 +51,7 @@ with target as (
         , s.field
         , s.field_row
         , s.is_withdrawal
+        , s.expected_value
         , case when not s.is_withdrawal then nullif(trim(regexp_replace(s.value, '\s+', ' ', 'g')), '') end as value_typed
     from {{ ref('int_correction_screen') }} s
     where s.step = 'industry' and s.screen_outcome is null
@@ -95,6 +96,7 @@ select
     , field_row
     , is_withdrawal
     , value_typed
+    , expected_value
     , industry_text as value_before
     , value_typed as value_after
     , industry_source
@@ -112,6 +114,8 @@ select
     , case
         when not is_position_after then 'rejected|target_not_position'
         when not is_published then 'no_op|target_not_published'
+        when store = 'warehouse' and coalesce(industry_text, '(empty)') is distinct from expected_value
+            then 'rejected|expected_value_differs'
         when is_withdrawal and industry_text is null then 'no_op|already_absent'
         when not is_withdrawal and value_key = industry_key then 'no_op|reproduced_by_read'
         when not is_withdrawal and heading_reading = 'not_industry' and value_names_not_industry then 'no_op|value_not_an_industry'

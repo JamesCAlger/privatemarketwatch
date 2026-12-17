@@ -62,6 +62,7 @@ with target as (
         , s.field
         , s.field_row
         , s.is_withdrawal
+        , s.expected_value
         , nullif(trim(regexp_replace(s.value, '\s+', ' ', 'g')), '') as value_typed
     from {{ ref('int_correction_screen') }} s
     where s.step = 'class' and s.screen_outcome is null
@@ -151,6 +152,7 @@ select
     , field_row
     , is_withdrawal
     , value_typed
+    , expected_value
     , read_value as value_before
     , set_value as value_after
     , read_status
@@ -163,6 +165,8 @@ select
     , case
         when not is_position_after then 'rejected|target_not_position'
         when not is_published then 'no_op|target_not_published'
+        when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
+            then 'rejected|expected_value_differs'
         when not (withdrawal_valid or set_value is not null) then 'failed|value_not_known'
         when is_withdrawal and coalesce(read_value, '(empty)') = '(empty)' and read_status is distinct from 'undecided'
             then 'no_op|already_absent'
