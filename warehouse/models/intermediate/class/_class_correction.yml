@@ -109,13 +109,14 @@ unit_tests:
       company (both reproduced BY THE DEFAULT, not by a reading: the page states no issuer kind), u4 FUND against the default (applied); FALSE POSITIVE
       u20 the same exposure rule where the issuer kind came from the page: basis page.
       Slice 7 task 4, a warehouse correction states the value it replaces: w1 expects the roll-up's value (applied), w2 does not
-      (rejected expected_value_differs), w3 expects '(empty)' where the roll-up holds a value (rejected expected_value_differs).
+      (rejected expected_value_differs), w3 expects '(empty)' where the roll-up holds a value (rejected expected_value_differs). w4 expects '(empty)' where the
+      roll-up is undecided (rejected: an undecided roll-up is stated as '(undecided)'), w5 expects '(undecided)' there (applied rollup_undecided).
     model: int_correction_class
     given:
       - input: ref('int_correction_screen')
         format: sql
         rows: |
-          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, case id when 'w1' then 'LOAN' when 'w2' then 'MORTGAGE' when 'w3' then '(empty)' end as expected_value, '1' as cik, 'A' as accession, ctx as context_id, fr as field, fr as field_row,
+          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, case id when 'w1' then 'LOAN' when 'w2' then 'MORTGAGE' when 'w3' then '(empty)' when 'w4' then '(empty)' when 'w5' then '(undecided)' end as expected_value, '1' as cik, 'A' as accession, ctx as context_id, fr as field, fr as field_row,
                  w as is_withdrawal, val as value, step, so as screen_outcome
           from (values
             ('u1', 'p1', 'asset_category', false, 'LOAN', 'class', null::varchar),
@@ -141,7 +142,9 @@ unit_tests:
             ('u21', 'p21', 'issuer_kind', false, 'CORPORATE', 'class', null),
             ('w1', 'p2', 'asset_category', false, 'OTHER', 'class', null),
             ('w2', 'p2', 'asset_category', false, 'OTHER', 'class', null),
-            ('w3', 'p2', 'asset_category', false, 'OTHER', 'class', null)
+            ('w3', 'p2', 'asset_category', false, 'OTHER', 'class', null),
+            ('w4', 'p3', 'index_classification', false, 'DIRECT_LENDING', 'class', null),
+            ('w5', 'p3', 'index_classification', false, 'DIRECT_LENDING', 'class', null)
           ) t(id, ctx, fr, w, val, step, so)
       - input: ref('class_prod_value')
         format: sql
@@ -229,6 +232,8 @@ unit_tests:
         - {correction_id: w1, outcome_key: "applied|", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
         - {correction_id: w2, outcome_key: "rejected|expected_value_differs", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
         - {correction_id: w3, outcome_key: "rejected|expected_value_differs", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
+        - {correction_id: w4, outcome_key: "rejected|expected_value_differs", value_before: null, value_after: DIRECT_LENDING, read_status: undecided, read_category: first_lien_loan, class_basis: page}
+        - {correction_id: w5, outcome_key: "applied|rollup_undecided", value_before: null, value_after: DIRECT_LENDING, read_status: undecided, read_category: first_lien_loan, class_basis: page}
 
   - name: int_class_position_issuer_kind_correction
     description: >

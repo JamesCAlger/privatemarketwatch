@@ -27,3 +27,6 @@ union all
 -- slice 7 task 4
 select 'int_correction_value_before', correction_id || '|' || accession || '|' || context_id, count(*)
 from {{ ref('int_correction_value_before') }} group by 2 having count(*) > 1
+union all
+select 'int_correction_value_before_read', accession || '|' || context_id || '|' || field, count(*)
+from {{ ref('int_correction_value_before_read') }} group by 2 having count(*) > 1

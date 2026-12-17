@@ -114,6 +114,7 @@ select
     , case
         when not is_position_after then 'rejected|target_not_position'
         when not is_published then 'no_op|target_not_published'
+        -- a null industry_text is the read's value: no printed industry (a fill from another filing is not the read, and an industry correction is never applied). No undecided state.
         when store = 'warehouse' and coalesce(industry_text, '(empty)') is distinct from expected_value
             then 'rejected|expected_value_differs'
         when is_withdrawal and industry_text is null then 'no_op|already_absent'

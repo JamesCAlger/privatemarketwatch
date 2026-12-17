@@ -165,7 +165,9 @@ select
     , case
         when not is_position_after then 'rejected|target_not_position'
         when not is_published then 'no_op|target_not_published'
-        when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
+        -- an undecided roll-up holds no value to replace: it is stated as '(undecided)', never as '(empty)' (which means the roll-up decides an empty value)
+        when store = 'warehouse'
+             and case when read_status = 'undecided' then '(undecided)' else coalesce(read_value, '(empty)') end is distinct from expected_value
             then 'rejected|expected_value_differs'
         when not (withdrawal_valid or set_value is not null) then 'failed|value_not_known'
         when is_withdrawal and coalesce(read_value, '(empty)') = '(empty)' and read_status is distinct from 'undecided'

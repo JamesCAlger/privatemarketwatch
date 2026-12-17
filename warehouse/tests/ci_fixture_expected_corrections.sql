@@ -42,6 +42,8 @@ with expected_outcome as (
           ('row_corrections_by_context', 'c-24', 'cost', 'applied', null, 'converted', '240.0')
         , ('warehouse', 'c-7', 'cost', 'applied', null, 'converted', '210.0')
         , ('warehouse', 'c-24', 'principal_amount', 'rejected', 'expected_value_differs', null, null)
+        -- fix round 1: a context that is not a filed position holds a principal; the correction states it and is the same value (no_op)
+        , ('warehouse', 'c-27', 'principal_amount', 'no_op', 'equal_to_normalised', null, '300.0')
         , ('row_corrections', 'c-3', 'cost', 'no_op', 'equal_to_normalised', null, '990.0')
         , ('row_corrections_by_context', 'c-99', 'cost', 'rejected', 'target_not_found', null, null)
         , ('row_corrections', '', 'cost', 'rejected', 'target_not_found', null, null)

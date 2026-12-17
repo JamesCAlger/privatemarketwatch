@@ -115,6 +115,13 @@ def test_a_new_correction_without_a_required_cell_stops_the_load(tmp_path, missi
         cs.read_store(tmp_path, [FUND])
 
 
+@pytest.mark.parametrize("missing", ["expected_value", "evidence", "reason"])
+def test_a_new_correction_with_a_cell_of_spaces_stops_the_load(tmp_path, missing):
+    cs.write_fund(tmp_path / f"{FUND}.csv", [_row(**{**NEW, missing: "   "})])
+    with pytest.raises(LoadError, match=missing):
+        cs.read_store(tmp_path, [FUND])
+
+
 def test_a_new_correction_of_another_kind_stops_the_load(tmp_path):
     cs.write_fund(tmp_path / f"{FUND}.csv", [_row(**{**NEW, "kind": "evidence"})])
     with pytest.raises(LoadError, match="kind value"):

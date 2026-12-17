@@ -143,6 +143,7 @@ select
     , page_rule_no_instrument
     , difference_kind
     , case
+        -- a null read_value (nothing read, or an instrument the page rule withholds) is the warehouse's value: no text. There is no undecided state to tell apart.
         when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
             then 'rejected|expected_value_differs'
         when not is_withdrawal and value_norm is null then 'rejected|value_is_only_a_mark'

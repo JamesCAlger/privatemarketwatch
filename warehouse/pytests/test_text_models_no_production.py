@@ -384,7 +384,7 @@ CORRECTION_MODELS = {"int_row_corrected", "int_correction_screen", "int_correcti
                      # C10: the class correction models and the read models they sit on
                      "int_correction_class", "int_class_corrected", "int_class_position_read", "int_class_read_basis",
                      # slice 7 task 4: the value a new correction must state it replaces (read by the screen)
-                     "int_correction_value_before"} | NAME_CORRECTION_MODELS
+                     "int_correction_value_before", "int_correction_value_before_read"} | NAME_CORRECTION_MODELS
 
 
 def test_class_read_has_no_path_to_production_or_corrections():
@@ -1031,8 +1031,11 @@ def test_the_s9_s10c_check_bites():
 # read by the screen alone. int_field_normalised has no correction model above it, so reading it makes no loop.
 def test_correction_value_before_reads_no_production_and_makes_no_loop():
     graph = _graph()
-    assert "int_correction_value_before" in graph
-    assert _observation_problems(graph, ("int_correction_value_before",)) == []
+    assert {"int_correction_value_before", "int_correction_value_before_read"} <= set(graph)
+    assert _observation_problems(graph, ("int_correction_value_before", "int_correction_value_before_read")) == []
+    # the read of the non-position contexts takes the macros of int_field_reread, never the model (which depends on the screen: a loop)
+    assert "int_field_reread" not in _ancestors(graph, "int_correction_value_before")
+    assert {m for m, refs in graph.items() if "int_correction_value_before_read" in refs} == {"int_correction_value_before"}
     assert "stg_holdings" not in _ancestors(graph, "int_correction_value_before")
     assert {"int_correction_target", "int_field_normalised"} <= set(graph["int_correction_value_before"])
     assert {m for m, refs in graph.items() if "int_correction_value_before" in refs} == {"int_correction_screen"}

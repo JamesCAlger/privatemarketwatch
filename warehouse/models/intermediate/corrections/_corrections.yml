@@ -64,14 +64,33 @@ models:
     description: >
       The value each amount, rate, currency, rate kind or date correction would replace: the normalised read before any
       correction (slice 7 task 4). One row per correction target (correction_id, accession, context_id) at step filed,
-      converted, reading_input or companion. value_before is text, '(empty)' where nothing is read. int_correction_screen
-      rejects a warehouse correction whose expected_value differs from it (expected_value_differs). Names, classes and
-      industries are compared in their own models. Reads int_field_normalised, which has no correction model upstream.
+      converted, reading_input or companion. value_before is text, '(empty)' where nothing is read, null where the target
+      context has no source row. int_correction_screen rejects a warehouse correction whose expected_value differs from it
+      (expected_value_differs). At step reading_input it is the warehouse's reading of the rate before corrections, the
+      value int_correction_application reports as value_before: expected_value is written the way that model shows it, not
+      the printed rate. Names, classes and industries are compared in their own models. A filed position is read from
+      int_field_normalised, a target context that is not a filed position from int_correction_value_before_read; neither
+      has a correction model upstream. The value equals the application's value_before
+      (tests/int_correction_value_before_equals_application.sql).
     columns:
       - name: correction_id
         data_tests:
           - not_null
       - name: value_before
+        data_tests:
+          - not_null
+
+  - name: int_correction_value_before_read
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The reading before corrections of the target contexts that are not filed positions (no row in int_field_normalised), with the
+      macros of int_field_reread's run raw over their source rows (slice 7 task 4, fix round 1). Not int_field_reread itself: that
+      depends on int_row_corrected, which depends on the screen, which reads int_correction_value_before (a loop). One row per
+      (accession, context_id, field).
+    columns:
+      - name: field
         data_tests:
           - not_null
 
@@ -624,7 +643,9 @@ unit_tests:
       read (rejected); w5 a maturity date equal to the date read (passes); w6 a copied correction (store row_corrections) with no old value
       where 100.0 is read (passes: copied corrections are not checked); w7 a cost expecting 100 where 100.0 is read (passes: the same
       number in other text). w8 a companion with no column (principal_fx_status) is not compared with the dollar principal: it is deferred
-      no_companion_column. w9 a copied correction with a wrong old value is not checked either (passes).
+      no_companion_column. w9 a copied correction with a wrong old value is not checked either (passes). w10 and w11 a rate correction at
+      step reading_input: the compared value is the warehouse's reading before corrections (2.0), so w10 expecting 2.0 passes and w11 expecting
+      9.0 (say, the printed rate) is rejected. w12 expects '(empty)' where the target context has no source row (value before null): rejected.
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
@@ -641,7 +662,10 @@ unit_tests:
             ('w6', 'row_corrections', 'k6', 'cost', 'cost', 'converted'),
             ('w7', 'warehouse', 'k7', 'cost', 'cost', 'converted'),
             ('w8', 'warehouse', 'k8', 'principal_fx_status', null, 'companion'),
-            ('w9', 'row_corrections', 'k9', 'cost', 'cost', 'converted')
+            ('w9', 'row_corrections', 'k9', 'cost', 'cost', 'converted'),
+            ('w10', 'warehouse', 'k10', 'pik_rate', 'pik_rate', 'reading_input'),
+            ('w11', 'warehouse', 'k11', 'pik_rate', 'pik_rate', 'reading_input'),
+            ('w12', 'warehouse', 'k12', 'cost', 'cost', 'converted')
           ) t(id, store, ctx, field, lf, step)
       - input: ref('stg_correction')
         format: sql
@@ -650,7 +674,7 @@ unit_tests:
           from (values
             ('w1', '0.6', '0.5'), ('w2', '0.6', '0.5'), ('w3', '7', '(empty)'), ('w4', '7', '(empty)'),
             ('w5', '2029-01-01', '2028-01-01'), ('w6', '7', null), ('w7', '7', '100'), ('w8', 'converted', 'converted'),
-            ('w9', '7', '999')
+            ('w9', '7', '999'), ('w10', '3', '2.0'), ('w11', '3', '9.0'), ('w12', '7', '(empty)')
           ) t(id, val, expv)
       - input: ref('int_correction_value_before')
         format: sql
@@ -658,7 +682,8 @@ unit_tests:
           select id as correction_id, 'A' as accession, ctx as context_id, vb as value_before
           from (values
             ('w1', 'k1', '0.5'), ('w2', 'k2', '4.5'), ('w3', 'k3', '(empty)'), ('w4', 'k4', '100.0'), ('w5', 'k5', '2028-01-01'),
-            ('w6', 'k6', '100.0'), ('w7', 'k7', '100.0'), ('w8', 'k8', '100.0'), ('w9', 'k9', '100.0')
+            ('w6', 'k6', '100.0'), ('w7', 'k7', '100.0'), ('w8', 'k8', '100.0'), ('w9', 'k9', '100.0'),
+            ('w10', 'k10', '2.0'), ('w11', 'k11', '2.0'), ('w12', 'k12', null::varchar)
           ) t(id, ctx, vb)
       - input: ref('correction_field')
         rows:
@@ -666,6 +691,7 @@ unit_tests:
           - {correction_field: cost, store_pattern: "row_corrections|warehouse", layer_field: cost, step: converted, companion_of: ""}
           - {correction_field: maturity_date, store_pattern: "row_corrections|warehouse", layer_field: maturity_date, step: converted, companion_of: ""}
           - {correction_field: principal_fx_status, store_pattern: "row_corrections|warehouse", layer_field: "", step: companion, companion_of: principal_amount_usd}
+          - {correction_field: pik_rate, store_pattern: "row_corrections|warehouse", layer_field: pik_rate, step: reading_input, companion_of: ""}
       - input: ref('stg_fx_rate')
         rows:
           - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
@@ -688,6 +714,79 @@ unit_tests:
         - {correction_id: w7, screen_outcome: null, screen_reason: null}
         - {correction_id: w8, screen_outcome: deferred, screen_reason: no_companion_column}
         - {correction_id: w9, screen_outcome: null, screen_reason: null}
+        - {correction_id: w10, screen_outcome: null, screen_reason: null}
+        - {correction_id: w11, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w12, screen_outcome: rejected, screen_reason: expected_value_differs}
+
+  - name: int_correction_value_before_cases
+    description: >
+      Slice 7 task 4, fix round 1. The value before of each kind of target. v1 a plain amount (cost 100.0); v2 a currency read from the
+      unit when the row holds none (EUR from iso4217:EUR); v3 a maturity date (as text); v4 a rate kind (read on the interest rate row);
+      v5 an FX rate companion (of the dollar principal); v6 a field with nothing read ('(empty)'); v7 a context that is not a filed
+      position but holds a value in another field (read by int_correction_value_before_read: 55.0); v8 a target context with no source
+      row (null, not '(empty)'); v9 a correction at step class and v10 one with no context have no row.
+    model: int_correction_value_before
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, 'warehouse' as store, 'A' as accession, ctx as context_id, field, lf as layer_field, step
+          from (values
+            ('v1', 'k1', 'cost', 'cost', 'converted'),
+            ('v2', 'k2', 'principal_amount_currency', 'currency', 'companion'),
+            ('v3', 'k3', 'maturity_date', 'maturity_date', 'converted'),
+            ('v4', 'k4', 'interest_rate_kind', 'rate_kind', 'reading_input'),
+            ('v5', 'k5', 'principal_fx_rate_to_usd', 'fx_rate', 'companion'),
+            ('v6', 'k6', 'cost', 'cost', 'converted'),
+            ('v7', 'k7', 'cost', 'cost', 'converted'),
+            ('v8', 'k8', 'cost', 'cost', 'converted'),
+            ('v9', 'k1', 'asset_category', 'asset_category', 'class'),
+            ('v10', null, 'cost', 'cost', 'converted')
+          ) t(id, ctx, field, lf, step)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: cost, store_pattern: "warehouse", layer_field: cost, step: converted, companion_of: ""}
+          - {correction_field: maturity_date, store_pattern: "warehouse", layer_field: maturity_date, step: converted, companion_of: ""}
+          - {correction_field: interest_rate_kind, store_pattern: "warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
+          - {correction_field: principal_amount_currency, store_pattern: "warehouse", layer_field: currency, step: companion, companion_of: principal_amount}
+          - {correction_field: principal_fx_rate_to_usd, store_pattern: "warehouse", layer_field: fx_rate, step: companion, companion_of: principal_amount_usd}
+          - {correction_field: asset_category, store_pattern: "warehouse", layer_field: asset_category, step: class, companion_of: ""}
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id
+          from (values ('k1'), ('k2'), ('k3'), ('k4'), ('k5'), ('k6'), ('k7')) t(ctx)
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, value, currency, fx_rate, status, value_date, rate_kind
+          from (values
+            ('k1', 'cost', 100.0, null::varchar, null::double, 'normalised', null::date, null::varchar),
+            ('k2', 'principal_amount', 10.0, null, null, 'normalised', null, null),
+            ('k3', 'maturity_date', null, null, null, 'normalised', date '2028-01-01', null),
+            ('k4', 'interest_rate', 9.0, null, null, 'normalised', null, 'all_in'),
+            ('k5', 'principal_amount_usd', 12.5, null, 1.25, 'normalised', null, null),
+            ('k6', 'cost', null, null, null, 'absent', null, null)
+          ) t(ctx, field, value, currency, fx_rate, status, value_date, rate_kind)
+      - input: ref('int_field_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k2' as context_id, 'principal_amount' as field, 'iso4217:EUR' as unit
+      - input: ref('int_correction_value_before_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k7' as context_id, 'cost' as field, 55.0 as value, null::varchar as currency, null::double as fx_rate,
+                 'normalised' as status, null::date as value_date, null::varchar as rate_kind, 'iso4217:USD' as read_unit
+    expect:
+      rows:
+        - {correction_id: v1, value_before: "100.0"}
+        - {correction_id: v2, value_before: EUR}
+        - {correction_id: v3, value_before: "2028-01-01"}
+        - {correction_id: v4, value_before: all_in}
+        - {correction_id: v5, value_before: "1.25"}
+        - {correction_id: v6, value_before: "(empty)"}
+        - {correction_id: v7, value_before: "55.0"}
+        - {correction_id: v8, value_before: null}
 
   - name: int_row_corrected_row_rules
     description: >
