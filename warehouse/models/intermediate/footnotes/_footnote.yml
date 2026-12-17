@@ -231,6 +231,25 @@ models:
       - name: status_code
         data_tests: [not_null]
 
+  - name: int_position_commitment_status
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Footnote statuses slice, 2026-12-17. One row per published position: whether the filing marks it as an unfunded commitment, and
+      how much is drawn (undrawn, partly_drawn, unclear). No marker is null with status no_marker, which does not mean fully drawn.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['undrawn', 'partly_drawn', 'unclear', 'no_marker']
+
 unit_tests:
 
   - name: int_position_nonaccrual_rule_id

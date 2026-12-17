@@ -30,6 +30,7 @@ with field_list as (
     select distinct 'int_class_corrected', field from {{ ref('int_class_corrected') }}
     union all
     select distinct 'int_name_corrected', field from {{ ref('int_name_corrected') }}
+    union all select 'int_position_commitment_status', 'commitment_status'
 )
 
 , published_status as (

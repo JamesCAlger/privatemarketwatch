@@ -31,3 +31,8 @@ int_position_nonaccrual,nonaccrual,has_value,a footnote marked on the row says n
 int_position_nonaccrual,accruing,has_value,an inference: every footnote of the row was read and none says non-accrual
 int_position_nonaccrual,unknown,unresolved,the footnotes of the row could not all be read
 int_position_status,no_source_row,absent,no footnote marked on the row gives the status
+int_position_commitment_status,undrawn,has_value,nothing is drawn on this row
+int_position_commitment_status,partly_drawn,has_value,some is drawn and some is not
+int_position_commitment_status,unclear,has_value,marked as unfunded and the filing does not show how much (a value by the owner's approval of the spec 2026-12-17)
+int_position_commitment_status,no_marker,absent,no unfunded marker or commitments heading on the row; not the same as fully drawn
+int_position_commitment_status,no_source_row,absent,the source has no row for the position

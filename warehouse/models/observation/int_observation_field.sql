@@ -44,6 +44,8 @@
 --                       for accruing; null for unknown).
 --   non_qualifying      int_position_status status_code non_qualifying (seed footnote_status is_published): value 'true', rule_id the
 --                       rule ids joined with ';', grade. Only the published statuses are carried.
+--   commitment_status   int_position_commitment_status (footnote statuses slice, 2026-12-17): value undrawn, partly_drawn or unclear, null
+--                       for no marker; status = its status (no_marker where null), reason = basis, rule_id, grade. Blank is not fully drawn.
 -- status_class        the seed observation_status class of the source's status: has_value, absent, unresolved, withdrawn. A source
 --                       with no status column (status null): has_value where a value is present, else absent.
 -- value is the text form of the value as the source holds it (a number or date cast to text); value_num the number; value_date the date.
@@ -180,6 +182,11 @@ with position as (
         , array_to_string(list_sort(rule_ids), ';'), null::varchar, grade
     from {{ ref('int_position_status') }}
     where status_code = 'non_qualifying'
+    union all
+    select
+        accession, context_id, 'commitment_status', commitment_status, null::double, null::date, status, basis, rule_id
+        , null::varchar, grade
+    from {{ ref('int_position_commitment_status') }}
 )
 
 , status_class as (

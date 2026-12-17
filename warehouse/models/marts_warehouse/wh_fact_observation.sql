@@ -27,6 +27,7 @@ select
     , maturity_precision
     , nonaccrual_status
     , non_qualifying
+    , commitment_status
     , issuer as issuer_name_as_filed
     , instrument_text as instrument_description
     , industry_text as industry_as_filed
