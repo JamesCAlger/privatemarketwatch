@@ -129,6 +129,10 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, fld as field, 'normalised' as status, v::double as value
           from (values ('q1', 'principal_amount', 100), ('q2', 'fair_value', -5), ('q3', 'spread', 4.5), ('q4', 'principal_amount', 50)) t(ctx, fld, v)
+      - input: ref('int_commitment_line')
+        format: sql
+        rows: |
+          select 'A' as accession, 'x' as context_id, 'Debt commitments' as evidence where false
       - input: ref('int_text_rate_read')
         format: sql
         rows: |
@@ -296,6 +300,10 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, 'x' as context_id, 'fair_value' as field, 'normalised' as status, 1.0::double as value where false
+      - input: ref('int_commitment_line')
+        format: sql
+        rows: |
+          select 'A' as accession, 'x' as context_id, 'Debt commitments' as evidence where false
       - input: ref('int_text_rate_read')
         format: sql
         rows: |

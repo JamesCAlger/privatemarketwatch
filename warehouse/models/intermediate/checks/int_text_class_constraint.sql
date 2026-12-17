@@ -27,6 +27,17 @@ with pos as (
     join ({{ name_row_facts('pos') }}) f on f.accession = p.accession and f.context_id = p.context_id
 )
 
-select * from (
+-- Owner ruling 2026-12-16 (commitment lines are positions): a 'require' constraint that fails (K1, debt carries debt
+-- terms) on a row whose fair value is not above zero PASSES with reason commitment_line when the filing marks the row
+-- as a commitment line (int_commitment_line: a commitments heading printed above the row; page layer only). The
+-- same failing row without that mark still fails: a fair value at or below zero alone is not evidence (ruling 29a).
+select e.* replace (
+        case when {{ commitment_line_passes('e.kind = \'require\'', 'e.result', 'e.fair_value_not_positive', 'c.accession') }}
+             then 'pass' else e.result end as result
+        , case when {{ commitment_line_passes('e.kind = \'require\'', 'e.result', 'e.fair_value_not_positive', 'c.accession') }}
+               then 'commitment_line' else e.reason end as reason
+    )
+from (
 {{ class_constraint_eval('base') }}
-)
+) e
+left join {{ ref('int_commitment_line') }} c on c.accession = e.accession and c.context_id = e.context_id

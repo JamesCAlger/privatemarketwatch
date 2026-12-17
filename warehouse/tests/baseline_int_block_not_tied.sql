@@ -1,7 +1,8 @@
 -- (baseline_ prefix: measured on the five funds, left out of the CI fixture build like the other baselines.)
 -- Totals slice T6: blocks of status not_tied (int_block_check, tolerance 0 printing units, printed basis) per fund, beside
 -- var block_not_tied_max (keyed by cik; a fund with no key has ceiling 0). Measured 2026-11-30 with
--- scripts/totals/q_t6_4_status.sql. Each block is a finding (int_block_finding, block_not_tied); the reasons known for them
+-- scripts/totals/q_t6_4_status.sql. Each block is a finding (int_block_finding, block_not_tied), except since 2026-12-16 a block off
+-- by rounding alone (int_block_check.rounding_only), which is still counted here; the reasons known for them
 -- are in docs/baseline_totals_2026-11-30.md, section T6. Severity warn while any row remains; over_ceiling marks a fund
 -- above its measured ceiling (a rise to look at), as tests/baseline_int_block_no_membership.sql does.
 -- Final fix wave (ruling 26, 2026-12-01): a row only ABOVE the ceiling (having), the pattern of

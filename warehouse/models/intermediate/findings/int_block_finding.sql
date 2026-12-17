@@ -1,5 +1,7 @@
 -- Totals slice T6 (2026-11-30): the findings of the block reconciliation (int_block_check). One row per finding_id.
 -- Every block that does not tie is a finding, explained or not (owner, 2026-11-30); all of them go to the ledger (T8).
+-- Changed by the owner on 2026-12-16: a block off by rounding alone (1 or 2 printing units, see macro
+-- block_rounding_only) raises no finding. A block off by more is a finding as before.
 -- Nothing is corrected from a total and no difference is plugged.
 --
 -- finding_kind
@@ -58,7 +60,10 @@ with block_finding as (
         , hint_rows
         , member_context_ids
     from {{ ref('int_block_check') }}
-    where status in ('not_tied', 'empty', 'partial')
+    -- owner ruling 2026-12-16: a not_tied block whose difference can be rounding alone raises no finding (macro
+    -- block_rounding_only, computed here from the block's own numbers; int_block_check.rounding_only is the same test)
+    where status in ('empty', 'partial')
+       or (status = 'not_tied' and not {{ block_rounding_only('difference_units', 'member_count') }})
 )
 
 , no_membership as (
