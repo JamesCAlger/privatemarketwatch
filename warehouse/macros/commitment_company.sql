@@ -1,0 +1,27 @@
+{#- Footnote statuses slice, spec section 3. The header layouts of the funds' commitments tables, from a header row's cells joined by
+' | '. Null: not a commitments table. two_dates is the older layout: one amount column for this period, one for the prior one. -#}
+{% macro commitment_table_layout(header) -%}
+case
+    when regexp_matches({{ header }}, '(?i)commitment type.*commitment') then 'by_facility'
+    when regexp_matches({{ header }}, '(?i)less: funded (equity )?commitments') then 'by_company'
+    when regexp_matches({{ header }}, '(?i)^portfolio company \| investment \| [a-z]+ \d+, \d{4} \| [a-z]+ \d+, \d{4}') then 'two_dates'
+end
+{%- endmacro %}
+
+{#- The key a company name is compared by: lower case; bracketed parts (dba, fka, footnote numbers) and asterisks dropped; punctuation
+to spaces. Legal words are KEPT: dropping them would join two companies of one family. -#}
+{% macro commitment_company_key(expr) -%}
+nullif(trim(regexp_replace(regexp_replace(lower({{ expr }}), '\([^)]*\)|\*', ' ', 'g'), '[^a-z0-9]+', ' ', 'g')), '')
+{%- endmacro %}
+
+{#- Is this row a company of the CURRENT period? cells: the row's non-empty cells without currency signs. A row with one cell is a
+heading; totals, bracketed captions and deductions are not companies; in two_dates the first amount must hold a digit (a dash means
+the company has only a prior-period amount). -#}
+{% macro commitment_company_row(layout, cells) -%}
+coalesce(
+    len({{ cells }}) >= 2
+    and not regexp_matches(lower({{ cells }}[1]), '^(total|less|\()')
+    and length({{ commitment_company_key(cells ~ '[1]') }}) > 2
+    and ({{ layout }} <> 'two_dates' or regexp_matches({{ cells }}[3], '\d'))
+    , false)
+{%- endmacro %}

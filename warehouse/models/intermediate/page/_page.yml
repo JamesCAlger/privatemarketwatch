@@ -319,6 +319,23 @@ models:
         data_tests: [not_null]
       - name: shape
         data_tests: [not_null]
+  - name: int_commitment_company
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      Footnote statuses slice, 2026-12-17. The companies in each filing's own commitments table, current period only. Names only; no
+      amount is read. A company here has a commitment, which does not say which of its positions is undrawn.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: company_key
+        data_tests: [not_null]
+      - name: layout
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['by_facility', 'by_company', 'two_dates']
 unit_tests:
 
   # Text slice P (page structure), 2026-11-26.
