@@ -86,3 +86,18 @@ int_text_check_spread_base_unit, int_text_class_position.
 
 A one-fund build may be compared only with another build of the same fund. Against the full build it differs for the reasons above
 (groups A, B and C). The only repeatability check run is the Apollo double build (306 tables, 0 differ); the other four funds were built once.
+
+## Re-run after Part 1 (2026-12-17, Task 7)
+
+Apollo built again with the Part 1 code (`apollo_new`: load 0.5 s, seed 33.2 s, run 175.7 s, test 193.3 s; 130 test errors and 5 warnings,
+the same counts as `apollo_base`). `data/filed` kept 198 files; the junction was removed.
+
+- Against `apollo_base` (the main test): the differences are the declared ones only. Correction ids changed on 1 correction that was re-keyed
+  (`int_correction_target`, `_application`, `_screen`: `correction_id`, `key_resolution`; `int_observation_field`: 2 rows, `correction_id`;
+  `int_industry_corrected` 1, `cmp_industry` 6, `int_correction_industry` 1). Four seed rows are the 28 `correction_field` rows that gained
+  `|warehouse`; `expected_value` is a new column in four tables (shared columns equal). 0 differing observation values outside correction ids;
+  published values (`wh_fact_observation`, `fact_observation`, `fact_fund_period`) identical; finding ids identical (101, all open).
+- Against the new full build (`compare_builds --cik 0001837532`): only dim_adviser, dim_date, dim_entity, fact_fund_period,
+  int_text_base_rate_window, int_text_check_shape_legs, int_text_name_proposal_break/case/fit/page, ledger_finding_attribute (groups A and B),
+  and int_concept_set_changed_finding, int_correction_not_applied_finding, int_text_proposal_verdict, ledger_finding, ledger_state, ledger_queue
+  (group C, text and order). Nothing else differs; the 14 stale tables show as missing as before.

@@ -59,7 +59,7 @@ vars:
   # is built. Off until the folder holds a file (a view over an empty folder fails when opened). The CI fixture passes its own
   # folder (ci/fixture/build_history) and true. Relative to warehouse/.
   build_history_dir: "build_history"
-  build_history_enabled: false
+  build_history_enabled: true
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).

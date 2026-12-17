@@ -1146,7 +1146,17 @@ After a FULL `.\dbt.ps1 build` (no `--select`, `--exclude` or other option that 
 `build_history/<time>.json`: the totals, the commit, the readings manifest keys and every test that did not pass or holds a count.
 A partial build is refused. A build with errors, failures or skipped nodes is recorded (those counts in `totals`, and each such model, seed or test in
 `tests` with its status) and the script exits 2. A build run with `--vars`, or whose readings were written after it started, is
-refused. The view `build_test_change` (off while `build_history_enabled` is false) lists what moved between the last two files;
+refused. The view `build_test_change` (on since 2026-12-17: `build_history_enabled` is true; the first file, `build_history/2026-12-17T223624.json`, is the full build of 1,598 s with 2 warnings, so the view has no rows until the second) lists what moved between the last two files;
 `change` is `started`, `stopped` or `moved`, and `not_run` (skipped in the later build: a failure above it kept it from
 running) or `run_again` (skipped before, not after), so a failed build does not read as tests that started failing or as
 nothing changed. It is read by no model and is not a ledger finding source.
+
+## One-fund build and before/after comparison (slice 7 Part 1)
+
+`scripts\one_fund_build.py --cik <10 digits> --work <empty folder>` builds one fund into its own database (about 6 to 11 minutes;
+Apollo 403 s on 2026-12-17). Failing tests are expected (counts pinned for five funds); compare them with the fund's earlier one-fund build.
+`scripts\compare_builds.py <left> <right> [--cik C]` lists differing rows per table. A one-fund build is compared only with a one-fund
+build of the same fund: against the full build the models named in `docs/slice7_one_fund_build.md` differ by design.
+`docs/slice7_before_after.py <before> <after>` explains each differing table (columns that changed) and runs the four checks
+(observation values outside correction-id columns, published values, finding ids, decisions); its output for Part 1 is
+`docs/slice7_before_after_output.txt`. The account is `docs/slice7_part1_account.md`.
