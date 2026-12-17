@@ -26,12 +26,13 @@ joined by the unit separator (chr 31), a missing field as the empty text; macro 
 dbt. Nothing is ever edited: a changed mind is a new decision. ASCII output only.
 
 --by is SELF-DECLARED. The script checks its form, and that an agent:<run id> records only proposals, but it cannot
-tell who is calling. judges:<run id> (two agreeing judges; the harness sets it) may record only a disposition or a
-fix_recorded, only for a check switched on in seed ledger_judge_check on the decision's date, and may not close a
-finding whose kind is not disposable or disposable_citation. Anyone who runs it can write --by owner. The store records judgement; it does not authenticate it.
+tell who is calling: anyone who runs it can write --by owner. The store records judgement; it does not authenticate it.
 An agent harness (task T9) must fix --by to agent:<run id> itself and never let the agent choose it; a deterministic
 check's check:<name> likewise comes from the harness that runs the check, not from an argument a person types.
 
+judges:<run id> (two agreeing judges; the harness sets it) may record only a disposition or a fix_recorded, only for a
+check switched on in seed ledger_judge_check on the decision's date, and may not close a finding whose kind is not
+disposable or disposable_citation (build() refuses it; tests/ledger_judge_disposition_kind.sql catches a line written by hand).
 append() takes the store folder and the hash list as required arguments (no defaults): the real store is reached only
 through main(). pytests/test_ledger.py fails when any other script imports this module, outside the CI fixture
 generator and the CI runner.
@@ -84,8 +85,22 @@ def content_hash(decision: dict) -> str:
 def judge_checks(at: str, seeds: Path = SEEDS) -> list[str]:
     """The checks whose findings two agreeing judges may close on a date (seed ledger_judge_check; the owner adds a line)."""
     with open(seeds / "ledger_judge_check.csv", encoding="utf-8", newline="") as fh:
-        return [r["check"] for r in csv.DictReader(fh)
-                if r["switched_on"] <= at and (not r["switched_off"] or at < r["switched_off"])]
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        for column in ("switched_on", "switched_off"):
+            value = r[column]
+            if column == "switched_off" and not value:
+                continue
+            try:
+                if not DATE.fullmatch(value):
+                    raise ValueError
+                dt.date.fromisoformat(value)
+            except ValueError:
+                raise ValueError("ledger_judge_check: %s of %s is not a date YYYY-MM-DD: %r" % (column, r["check"], value))
+        if r["switched_off"] and r["switched_off"] <= r["switched_on"]:
+            raise ValueError("ledger_judge_check: switched_off of %s must be after switched_on" % r["check"])
+    return [r["check"] for r in rows
+            if r["switched_on"] <= at and (not r["switched_off"] or at < r["switched_off"])]
 
 
 def validate(decision: dict, kind_list: list[str], class_list: list[str], judge_list: list[str] | None = None) -> list[str]:
@@ -173,7 +188,8 @@ def verify(store: Path = STORE, hashes: Path = HASHES, seeds: Path = SEEDS) -> l
         where = entry.pop("_where")
         if set(entry) != LINE_KEYS:
             problems.append("%s: keys are not the contract's" % where)
-        for err in validate(entry, kind_list, class_list):
+        judge_list = judge_checks(entry.get("at") or "", seeds) if str(entry.get("by")).startswith("judges:") else None
+        for err in validate(entry, kind_list, class_list, judge_list):
             problems.append("%s: %s" % (where, err))
         did = entry.get("decision_id")
         if did != content_hash(entry):
