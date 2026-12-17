@@ -10,7 +10,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Does the change touch anything outside warehouse/ and docs? A pull request that does not skips the production jobs below
+  # (owner ruling 2026-12-17, AGENTS.md "Test Selection Workflow"). A push to dev or main always runs them. No production test
+  # reads docs/ or a top-level .md file (checked 2026-12-17); one that starts to must be taken out of the pattern.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      production: ${{ steps.files.outputs.production }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the pull request's merge commit and its first parent, the base branch
+      - id: files
+        run: |
+          production=true
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            # an empty list does not match the pattern, so it runs the production jobs
+            if ! printf '%s\n' "$files" | grep -qvE '^(warehouse/|docs/|[^/]+\.md$)'; then production=false; fi
+          fi
+          echo "production=$production" | tee -a "$GITHUB_OUTPUT"
+
   python-tests:
+    needs: changes
+    if: needs.changes.outputs.production == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150  # cacheless full suite measured 1h46m locally (2026-09-02)
     steps:
@@ -53,6 +78,8 @@ jobs:
         run: python ci/run_fixture_build.py --work "$RUNNER_TEMP/warehouse_ci"
 
   frontend-build:
+    needs: changes
+    if: needs.changes.outputs.production == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
