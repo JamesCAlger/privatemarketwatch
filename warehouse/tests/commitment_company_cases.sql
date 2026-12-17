@@ -41,6 +41,9 @@ with layout_case as (
         , ('r5', 'two_dates', ['Crewline Buyer, Inc.', 'Revolving loan', '-', '17,226'], false)
         , ('r6', 'two_dates', ['($ in thousands)', 'x', '1'], false)
         , ('r7', 'by_company', ['148.1', '5,731.9'], false)
+        , ('r8', 'by_facility', ['Totalmed Holdings, LLC', 'Revolver', '9,612'], true)
+        , ('r9', 'by_company', ['Less: funded commitments', '1,200'], false)
+        , ('r10', 'by_facility', ['Total', '9,571,446'], false)
     ) t(case_id, layout, cells, expected)
 )
 

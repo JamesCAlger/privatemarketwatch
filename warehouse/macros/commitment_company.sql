@@ -28,7 +28,7 @@ the company has only a prior-period amount). -#}
 {% macro commitment_company_row(layout, cells) -%}
 coalesce(
     len({{ cells }}) >= 2
-    and not regexp_matches(lower({{ cells }}[1]), '^(total|less|\()')
+    and not regexp_matches(lower({{ cells }}[1]), '^((total|less)\b|\()')
     and length({{ commitment_company_key(cells ~ '[1]') }}) > 2
     and regexp_matches({{ commitment_company_key(cells ~ '[1]') }}, '[a-z]')
     and ({{ layout }} <> 'two_dates' or regexp_matches({{ cells }}[3], '\d'))
