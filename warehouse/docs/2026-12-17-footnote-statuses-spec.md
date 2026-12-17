@@ -1,6 +1,6 @@
 # Footnote statuses slice: spec
 
-DRAFT for the owner's review, 2026-12-17. Place in the order: `2026-12-11-slices-6-7-spec.md` section 1.1, item 3 (before
+APPROVED by the owner 2026-12-17, the three points of section 9 included. Place in the order: `2026-12-11-slices-6-7-spec.md` section 1.1, item 3 (before
 slice 7). Branch `warehouse-footnote-statuses`. Every count is from the full build of 2026-12-16 or the cached filings,
 five v0.5 funds, 77 filings. No page was read by a person.
 
@@ -13,7 +13,7 @@ Finish what slice F left: each status it reads but does not check is either chec
 | Unfunded | One published field with three values, checked against the fund's commitments table | OWNER 2026-12-17 |
 | PIK | Nothing for the five funds; kept in `before_widening.md` | OWNER 2026-12-17 |
 | Restricted | Skipped entirely. Not published, no check, BCRED's schedule-wide note not applied | OWNER 2026-12-17 |
-| Issuer commitment (Ares) | Used in checks only, never published on a position | Proposed; taken as agreed 2026-12-17, to confirm in this review |
+| Issuer commitment (Ares) | Used in checks only, never published on a position | OWNER 2026-12-17 |
 
 The rules already read for restricted stay where they are, unpublished. Deleting them gains nothing.
 
@@ -36,7 +36,8 @@ How the value is given, first match wins:
 1. `undrawn`: the footnote's rule says nothing was drawn (a new attribute on the wording rule; today one Ares wording), and
    fair value is not above zero.
 2. `undrawn`: the row is printed under a commitments heading (`int_commitment_line`), and fair value is not above zero.
-3. `partly_drawn`: the row prints an unfunded marker, and cost and fair value are both above zero.
+3. `partly_drawn`: the row prints an unfunded marker whose note does not say that nothing was drawn, and cost and fair value
+   are both above zero.
 4. `unclear`: any other row that prints an unfunded marker.
 
 Rule 3 is an inference: an undrawn line has no positive cost, because only fees are booked on it. It is labelled as such.
@@ -65,21 +66,20 @@ Every one of the 77 filings prints one, with the company in the first column. A 
 - In the table, not marked: a listed company with published positions, none of them marked. For Ares this side uses issuer
   commitment, because its unfunded note covers only revolvers with letters of credit.
 
-A first rough name match (latest layouts only):
+A trial of the reader on 2026-12-17, over all 77 filings and three header layouts:
 
-| Fund | Marked rows | Company found |
-|---|---:|---:|
-| Ares | 438 | 435 |
-| BCRED | 3,801 | 3,764 |
-| Apollo | 2,694 | 2,663 |
-| HPS | 2,338 | 2,336 |
-| Blue Owl | 2,215 | 460 |
+| Fund | Marked rows | Company found | Listed companies (per filing) with a published position | None of them marked |
+|---|---:|---:|---:|---:|
+| Ares | 438 | 435 | 5,685 | 80 |
+| BCRED | 3,801 | 3,773 | 3,415 | 24 |
+| Blue Owl | 2,215 | 2,192 | 2,581 | 5 |
+| Apollo | 2,694 | 2,642 | 2,030 | 168 |
+| HPS | 2,338 | 2,331 | 1,683 | 3 |
 
-Blue Owl's figure is a gap in the trial, not in the filing: its 11 filings before 2025-12-31 did not match the header wording
-the trial looked for. The reader must cover them.
+Blue Owl's 2,271 heading rows were not in the trial. Many of the misses looked at were one name spelled two ways.
 
-Each side is measured before it becomes a ledger finding, one finding per fund, date and side, with a size. The second
-side has not been measured at all. If it turns out to be mostly noise, it stays a listing and comes back to the owner.
+Each side is measured on the built model before it becomes a ledger finding, one finding per fund, date and side, with a size.
+If a side turns out to be mostly noise, it stays a listing and comes back to the owner.
 
 ## 4. The Ares check repair
 
@@ -112,7 +112,7 @@ value is stated or inferred. The production-sourced marts and the public site do
   company has several loans. It is the likely way to settle many `unclear` rows.
 - Letters of credit, commitments at the fund's discretion, amounts the borrower cannot draw.
 - H5 and H6 of `slice_f_owner_review.md` (small gaps in the non-accrual and non-qualifying ties). The slice 6 account sent
-  them here; I propose leaving them open, because neither changes a status.
+  them here; the owner leaves them open for slice 7 (2026-12-17), because neither changes a status.
 - Any paid model call or SEC download. None is needed.
 
 ## 8. Limits
@@ -121,7 +121,7 @@ value is stated or inferred. The production-sourced marts and the public site do
 - `partly_drawn` rests on cost and fair value, not on a statement by the filer.
 - A row the filer forgot to mark stays blank; only the second side of the check can show it.
 
-## 9. For the owner to confirm
+## 9. Confirmed by the owner, 2026-12-17
 
 1. Issuer commitment in checks only (section 1).
 2. Blue Owl's separate commitment lines count as `undrawn` (section 2, rule 2).
