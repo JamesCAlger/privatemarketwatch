@@ -1012,7 +1012,10 @@ unit_tests:
       b1 is partly drawn and its company is not in the table: marked_not_in_table. Beta is in the table and neither of its two
       positions is marked: both listed, in_table_not_marked. FALSE POSITIVES: Acme is in the table and a1 is marked, so a2 of the same
       company is not listed; g1 has only the issuer commitment note, so its company counts as marked; z1 is unmarked and not in the
-      table. n1's note says nothing was drawn and its fair value is positive: undrawn_note_positive_value.
+      table. n1's note says nothing was drawn and its fair value is positive: undrawn_note_positive_value. MORE FALSE POSITIVES: d1's note says
+      undrawn with fair value 0, it is marked and in the table: not listed. e2 (another filing, B) is marked, and its company key equals e1's
+      in filing A; a mark in one filing must not mark the company in another, so e1 stays listed (in_table_not_marked) and e2 is not. x1 has no
+      issuer and no mark: not listed.
     model: int_commitment_table_detail
     given:
       - input: ref('int_observation')
@@ -1023,18 +1026,31 @@ unit_tests:
           from (values ('a1', 'partly_drawn', 'Acme, Inc.', 5.0), ('a2', null, 'Acme, Inc.', 6.0), ('b1', 'partly_drawn', 'Bolt LLC', 7.0)
                      , ('c1', null, 'Beta Corp', 8.0), ('c2', null, 'Beta Corp', 9.0), ('g1', null, 'Gamma LP', 1.0)
                      , ('z1', null, 'Zeta', 2.0), ('n1', 'unclear', 'Nu Co', 3.0)) t(ctx, v, i, fv)
+          union all
+          select 'A', 'd1', '1', date '2026-03-31', 'undrawn', 'Delta Co', 'Loan', 0.0
+          union all
+          select 'A', 'e1', '1', date '2026-03-31', null, 'Echo Ltd', 'Loan', 4.0
+          union all
+          select 'B', 'e2', '1', date '2026-06-30', 'partly_drawn', 'Echo Ltd', 'Loan', 5.0
+          union all
+          select 'A', 'x1', '1', date '2026-03-31', null, null, 'Loan', 1.5
       - input: ref('int_position_status')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, s as status_code
           from (values ('a1', 'unfunded'), ('b1', 'unfunded'), ('g1', 'issuer_commitment'), ('n1', 'unfunded'), ('n1', 'undrawn')) t(ctx, s)
+          union all
+          select 'A', 'd1', 'undrawn'
       - input: ref('int_commitment_company')
         format: sql
         rows: |
-          select 'A' as accession, k as company_key from (values ('acme inc'), ('beta corp'), ('gamma lp'), ('nu co')) t(k)
+          select 'A' as accession, k as company_key from (values ('acme inc'), ('beta corp'), ('gamma lp'), ('nu co'), ('delta co'), ('echo ltd')) t(k)
+          union all
+          select 'B', 'echo ltd'
     expect:
       rows:
         - {context_id: b1, group_id: marked_not_in_table, fair_value: 7.0}
+        - {context_id: e1, group_id: in_table_not_marked, fair_value: 4.0}
         - {context_id: c1, group_id: in_table_not_marked, fair_value: 8.0}
         - {context_id: c2, group_id: in_table_not_marked, fair_value: 9.0}
         - {context_id: n1, group_id: undrawn_note_positive_value, fair_value: 3.0}
