@@ -28,6 +28,7 @@ with layout_case as (
         , ('r4', 'two_dates', ['Bamboo US BidCo LLC', 'Revolving loan', '20,128', '-'], true)
         , ('r5', 'two_dates', ['Crewline Buyer, Inc.', 'Revolving loan', '-', '17,226'], false)
         , ('r6', 'two_dates', ['($ in thousands)', 'x', '1'], false)
+        , ('r7', 'by_company', ['148.1', '5,731.9'], false)
     ) t(case_id, layout, cells, expected)
 )
 

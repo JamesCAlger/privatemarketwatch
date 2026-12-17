@@ -1117,8 +1117,9 @@ seeds:
     description: >
       Slice 6 S2 follow-up (2026-12-14; owner ruling: every value names the rule that gave it): the named global defaults of the footnote
       status reads, as field_rule_default names the defaults of the amount reads. One row per default: the status code, the value it
-      gives, and what it means. Today one row, gd_nonaccrual_accruing: the accruing value of int_position_nonaccrual, an inference from
-      the absence of a non-accrual footnote. The SQL of the model decides the value; the row names it (int_position_nonaccrual.rule_id).
+      gives, and what it means. Two rows. gd_nonaccrual_accruing: the accruing value of int_position_nonaccrual, an inference from
+      the absence of a non-accrual footnote (int_position_nonaccrual.rule_id). gd_commitment_heading: the undrawn value of a position under a
+      commitments heading, read by int_position_commitment_status (its rule_id). The SQL of each model decides the value; the row names it.
       No fund appears here.
     config:
       column_types:

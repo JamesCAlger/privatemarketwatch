@@ -6,6 +6,8 @@
 --   null          no marker (status no_marker). NOT the same as fully drawn.
 -- basis: macro commitment_status_basis. is_stated: the filing's words or heading say it; false where it is inferred or not shown.
 -- Cost and fair value are the final ones (int_field_classed), as int_observation holds them.
+-- The heading rule reads int_position_heading with var commitment_heading_pattern, NOT int_commitment_line: that is a check model, and
+-- published data must not be built from a check model. The pattern is applied here and there; the var stays its one definition.
 with position as (
     select accession, context_id, cik, report_date from {{ ref('int_row_corrected') }} where is_published
 )
@@ -30,7 +32,8 @@ with position as (
 )
 
 , heading as (
-    select accession, context_id from {{ ref('int_commitment_line') }} where evidence_kind = 'heading'
+    select distinct accession, context_id from {{ ref('int_position_heading') }}
+    where regexp_matches(lower(text), '{{ var("commitment_heading_pattern") }}')
 )
 
 , joined as (

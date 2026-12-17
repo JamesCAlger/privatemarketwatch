@@ -15,13 +15,14 @@ nullif(trim(regexp_replace(regexp_replace(lower({{ expr }}), '\([^)]*\)|\*', ' '
 {%- endmacro %}
 
 {#- Is this row a company of the CURRENT period? cells: the row's non-empty cells without currency signs. A row with one cell is a
-heading; totals, bracketed captions and deductions are not companies; in two_dates the first amount must hold a digit (a dash means
+heading; totals, bracketed captions, deductions and amounts (a key with no letter) are not companies; in two_dates the first amount must hold a digit (a dash means
 the company has only a prior-period amount). -#}
 {% macro commitment_company_row(layout, cells) -%}
 coalesce(
     len({{ cells }}) >= 2
     and not regexp_matches(lower({{ cells }}[1]), '^(total|less|\()')
     and length({{ commitment_company_key(cells ~ '[1]') }}) > 2
+    and regexp_matches({{ commitment_company_key(cells ~ '[1]') }}, '[a-z]')
     and ({{ layout }} <> 'two_dates' or regexp_matches({{ cells }}[3], '\d'))
     , false)
 {%- endmacro %}

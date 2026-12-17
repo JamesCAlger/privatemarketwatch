@@ -8,6 +8,8 @@
 --   c7 marker, cost unknown                                                 -> marker_extent_not_shown
 --   c8 FALSE POSITIVE: negative value, no marker, no heading                -> null
 --   c9 marker, positive cost, fair value 0                                  -> marker_extent_not_shown
+--   c10 marker, fair value null                                             -> marker_extent_not_shown
+--   c11 under the heading, fair value null, no marker                       -> null
 with cases as (
     select * from (values
           ('c1', true, false, true, 0.0, 0.0, 'note_says_undrawn')
@@ -19,6 +21,8 @@ with cases as (
         , ('c7', false, false, true, null, 5.0, 'marker_extent_not_shown')
         , ('c8', false, false, false, -1.0, -1.0, null)
         , ('c9', false, false, true, 5.0, 0.0, 'marker_extent_not_shown')
+        , ('c10', false, false, true, 5.0, null, 'marker_extent_not_shown')
+        , ('c11', false, true, false, 5.0, null, null)
     ) t(case_id, says_undrawn, under_heading, is_marked, cost, fair_value, expected)
 )
 select case_id, expected, got

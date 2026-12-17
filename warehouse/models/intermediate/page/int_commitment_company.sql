@@ -1,7 +1,9 @@
 -- Footnote statuses slice (2026-12-17; spec section 3): the companies in each filing's own commitments table, current period only. One
 -- row per (accession, company_key). NAMES ONLY: no amount is read (a later slice).
 -- A filing prints the table more than once (current period, prior period, joint ventures). Taken: the first run of commitments tables,
--- a run being tables at most var commitment_table_gap apart. Limit: a filing that printed the prior period first would be read wrong.
+-- a run being tables at most var commitment_table_gap apart. Evidence that the first run is the current period (checked 2026-12-17): in
+-- every filing with a filing for the previous December, the second run's companies equal that December filing's first run (98.5 to 100
+-- percent). Three filings of one fund, all of 2024, print the same table twice (same names).
 -- A company here has a commitment; that does not say which of its positions is the undrawn one.
 with line as (
     select accession, table_index, row_index
