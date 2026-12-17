@@ -1,7 +1,9 @@
 -- Footnote statuses slice (2026-12-17; spec section 2): one row per published position (int_row_corrected is_published).
--- commitment_status describes the ROW, not the whole loan:
+-- commitment_status is a category of the ROW, not a measure of the loan:
 --   undrawn       nothing is drawn on this row
---   partly_drawn  some is drawn and some is not (inferred from a marker with cost and fair value above zero)
+--   partly_drawn  the filing marks the row as partly unfunded and the row shows a drawn amount; the undrawn amount may be outside the row: in the fund's commitments table, or on a separate undrawn row of the same facility
+--                 (inferred from a marker with cost and fair value above zero). A marker left on a loan that is now fully drawn also reads
+--                 as partly_drawn.
 --   unclear       marked as unfunded or partly unfunded; the filing does not show how much
 --   null          no marker (status no_marker). NOT the same as fully drawn.
 -- basis: macro commitment_status_basis. is_stated: the filing's words or heading say it; false where it is inferred or not shown.

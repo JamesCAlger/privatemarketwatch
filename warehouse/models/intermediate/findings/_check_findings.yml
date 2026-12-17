@@ -480,7 +480,8 @@ models:
         kind: finding_detail
     description: >
       Footnote statuses slice, 2026-12-17. Published positions marked with a commitment status whose company the fund's own commitments table
-      does not list (by company name, strict key or loose key); and rows whose note says nothing was drawn with a fair value above zero.
+      does not list (by company name, strict key or loose key); and rows whose note says nothing was drawn with a fair value above zero. Rows read from a commitments heading come
+      from the fund's commitments table itself, so for them the comparison with that table proves nothing.
     columns:
       - name: group_id
         data_tests:

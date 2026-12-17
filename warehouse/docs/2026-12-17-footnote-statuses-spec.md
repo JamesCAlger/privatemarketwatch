@@ -19,12 +19,12 @@ The rules already read for restricted stay where they are, unpublished. Deleting
 
 ## 2. The field: `commitment_status`
 
-One value per published position. It describes the row, not the whole loan.
+One value per published position. It is a category of the row, not a measure of how much of the loan is drawn.
 
 | Value | Meaning |
 |---|---|
 | `undrawn` | Nothing is drawn on this row |
-| `partly_drawn` | Some is drawn, and some is not |
+| `partly_drawn` | The filing marks the row as partly unfunded and the row shows a drawn amount; the undrawn amount may be outside the row: in the fund's commitments table, or on a separate undrawn row of the same facility. A marker left on a loan that is now fully drawn also reads as partly_drawn |
 | `unclear` | The filing marks the row as unfunded, or partly, and does not show how much |
 | blank | No marker. This does NOT mean fully drawn |
 
@@ -41,6 +41,12 @@ How the value is given, first match wins:
 4. `unclear`: any other row that prints an unfunded marker.
 
 Rule 3 is an inference: an undrawn line has no positive cost, because only fees are booked on it. It is labelled as such.
+
+Wording corrected 2026-12-17 after the final review. The first wording ("some is drawn, and some is not"; "describes the row") claimed
+more than the filings show. For BCRED, Blue Owl and Apollo the marked row prints only the drawn part, and the undrawn part is in the
+fund's commitments table (for Blue Owl often on a separate undrawn row of the same facility); only HPS prints the whole commitment as par.
+Measured: cost at least 95 percent of principal on 3,326 of BCRED's 3,801 partly_drawn rows, 1,120 of Blue Owl's 1,421, 819 of Apollo's
+1,312 and 12 of HPS's 857. A marker left on a loan that is now fully drawn reads as partly_drawn. No value changed, only its meaning.
 A negative value is not read as undrawn: fees explain it, and a lightly drawn loan can show it too.
 
 Expected from today's build:

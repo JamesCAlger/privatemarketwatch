@@ -44,6 +44,7 @@ with layout_case as (
         , ('r8', 'by_facility', ['Totalmed Holdings, LLC', 'Revolver', '9,612'], true)
         , ('r9', 'by_company', ['Less: funded commitments', '1,200'], false)
         , ('r10', 'by_facility', ['Total', '9,571,446'], false)
+        , ('r11', 'by_facility', ['Totals', '9,571,446'], false)
     ) t(case_id, layout, cells, expected)
 )
 

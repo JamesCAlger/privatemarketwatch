@@ -16,7 +16,8 @@ models:
       gics_industry_group_as_read, non_qualifying, commitment_status, fields_unresolved). No column comes from production and there is no position_id:
       the key is accession_number and src_context_id until slice 9. The value vocabularies are the warehouse's (nonaccrual_status
       nonaccrual, accruing, unknown; interest_rate_kind all_in, cash, unresolved; commitment_status undrawn, partly_drawn, unclear,
-      and blank where no footnote or heading marks the row, which does not mean fully drawn), not always production's. fact_observation and the
+      and blank where no footnote or heading marks the row, which does not mean fully drawn; partly_drawn means the filing marks the row as partly
+      unfunded and the row shows a drawn amount, the undrawn amount may be outside the row, and a marker left on a fully drawn loan reads the same), not always production's. fact_observation and the
       other marts are not changed. A value here is the warehouse's reading; nothing here shows it is right.
     columns:
       - name: accession_number

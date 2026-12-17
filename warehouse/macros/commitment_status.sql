@@ -1,6 +1,8 @@
 {#- Footnote statuses slice, spec section 2 (owner 2026-12-17): why a position has a commitment status; first match wins, null is no
 marker. marker_and_positive_value is an INFERENCE: only fees are booked on an undrawn line, so a positive cost means something was
-drawn. A row whose note says nothing was drawn and whose fair value is positive is not resolved here: it is unclear, and is listed
+drawn. It says the filing marks the row as partly unfunded and the row shows a drawn amount; the undrawn amount may be outside the row
+(in the fund's commitments table, or on a separate undrawn row of the same facility). A marker left on a loan that is now fully drawn also
+reads as partly_drawn. A row whose note says nothing was drawn and whose fair value is positive is not resolved here: it is unclear, and is listed
 by int_commitment_table_detail. -#}
 {% macro commitment_status_basis(says_undrawn, under_heading, is_marked, cost, fair_value) -%}
 case
