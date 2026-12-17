@@ -31,19 +31,7 @@ with pos as (
 )
 
 , cell_mark as (
-    select
-        c.accession, c.row_index, c.header_signature
-        , case when c.shape = 'footnote_mark' then 'own_cell'
-               when regexp_matches(c.text, '\(\s*\d{1,3}\s*\)\s*$') then 'end_of_cell'
-               else 'inside_cell' end as cell_place
-        , regexp_extract_all(
-            case when c.shape = 'footnote_mark' then c.text
-                 when regexp_matches(c.text, '\(\s*\d{1,3}\s*\)\s*$')
-                     then regexp_extract(c.text, '((?:\s*\(\s*\d{1,3}\s*\))+)\s*$', 1)
-                 else c.text end
-            , '\(\s*(\d{1,3})\s*\)', 1) as labels
-    from {{ ref('int_page_cell_column') }} c
-    where c.shape in ('footnote_mark', 'text') and regexp_matches(c.text, '\(\s*\d{1,3}\s*\)')
+    {{ footnote_cell_mark(ref('int_page_cell_column')) }}
 )
 
 , own as (

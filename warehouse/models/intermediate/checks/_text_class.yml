@@ -40,7 +40,9 @@ models:
     description: >
       Owner ruling 2026-12-16. One row per position the page marks as a commitment line: a heading printed above its row
       (int_position_heading) holds the word commitment or commitments (var commitment_heading_pattern). Page layer only, so the
-      text checks stay free of corrections and production; the footnote status unfunded is not used. Read by K1
+      text checks stay free of corrections and production. Since 2026-12-17 a second kind of evidence is read from the page: the
+      row's own marker of a footnote that says nothing was drawn (int_undrawn_note_line); the footnote status unfunded of
+      int_position_status is still not used. One row per position, heading first. Read by K1
       (int_text_class_constraint) and N6 (int_text_name_constraint), which pass such a row when its fair value is not above zero.
       A fair value at or below zero alone is not evidence. Changes no value.
     columns:
@@ -49,6 +51,26 @@ models:
       - name: context_id
         data_tests: [not_null]
       - name: evidence
+        data_tests: [not_null]
+      - name: evidence_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['heading', 'undrawn_note']
+  - name: int_undrawn_note_line
+    config:
+      meta:
+        kind: check
+    description: >
+      Footnote statuses slice, 2026-12-17. One row per published position whose own printed row carries the marker of a footnote
+      that says nothing was drawn. Page layer only. Read by int_commitment_line.
+    columns:
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
+        data_tests: [not_null]
+      - name: rule_id
         data_tests: [not_null]
   - name: int_text_class_agreement
     config:
@@ -277,3 +299,40 @@ unit_tests:
         - {context_id: p7, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
         - {context_id: p8, constraint_name: K1, result: fail, reason: no_terms, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
         - {context_id: p8, constraint_name: K4, result: not_applicable, reason: null, category: loan, family: debt, lien: first_lien, category_rule_key: k1}
+
+  - name: int_undrawn_note_line_cases
+    description: >
+      m1 prints marker (9) and note 9 says nothing was drawn: listed. FALSE POSITIVES: m2 prints (8), an unfunded note that does
+      not say nothing was drawn; m3 prints no marker; m4 is not published; m5 prints (9) in a table whose own list gives 9 to
+      another note. None is listed.
+    model: int_undrawn_note_line
+    given:
+      - input: ref('int_page_position')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
+               , 'one_row' as placement_status, r as row_index, t as table_index
+          from (values ('m1', true, 1, 1), ('m2', true, 2, 1), ('m3', true, 3, 1), ('m4', false, 4, 1), ('m5', true, 5, 2)) v(ctx, pub, r, t)
+      - input: ref('int_page_cell_column')
+        format: sql
+        rows: |
+          select 'A' as accession, r as row_index, 'h' as header_signature, s as shape, x as text
+          from (values (1, 'footnote_mark', '(9)'), (2, 'text', 'Revolver (8)'), (3, 'text', 'Revolver'), (4, 'footnote_mark', '(9)')
+                     , (5, 'footnote_mark', '(9)')) v(r, s, x)
+      - input: ref('int_footnote_table_list')
+        format: sql
+        rows: |
+          select 'A' as accession, t as table_index, l as list_seq from (values (1, 1), (2, 2)) v(t, l)
+      - input: ref('int_footnote_printed')
+        format: sql
+        rows: |
+          select 'A' as accession, l as list_seq, n as label, k as family_key
+          from (values (1, 9, 'none_drawn'), (1, 8, 'portion'), (2, 9, 'other')) v(l, n, k)
+      - input: ref('int_footnote_rule')
+        format: sql
+        rows: |
+          select id as rule_id, '1' as cik, date '2022-01-01' as valid_from, null::date as valid_to, k as family_key, s as statuses
+          from (values ('r1', 'none_drawn', ['undrawn', 'unfunded']), ('r2', 'portion', ['unfunded']), ('r3', 'other', []::varchar[])) v(id, k, s)
+    expect:
+      rows:
+        - {context_id: m1, rule_id: r1}
