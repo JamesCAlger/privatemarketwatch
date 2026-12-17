@@ -20,6 +20,7 @@ This file is the contract. An agent that proposes decisions works to it (task T9
 | `ledger/signature_hash.txt`, `ledger/record_signature.py` | Slice 6 S10b: the recorded sha256 of `seeds/class_value_rule_signed.csv` and the only writer of the seed and the hash (section "Signatures") |
 | `macros/ledger.sql` | The list of finding models (`ledger_finding_sources`), the seen object, the decision hash |
 | `seeds/ledger_decision_kind.csv`, `seeds/ledger_disposition_class.csv` | The closed lists of kinds and classes (the script reads them too) |
+| `seeds/ledger_judge_check.csv` | The checks whose findings judges may close, with the dates they are on (header only today; the script reads it too) |
 
 No model, macro or seed here holds fund-specific logic.
 
@@ -94,7 +95,7 @@ One JSON line per decision, keys sorted, exactly these keys:
 | `kind` | `proposal`, `disposition`, `fix_recorded`, `check_repair_request` (seed `ledger_decision_kind`) |
 | `class` | a disposition's class: `as_filed`, `not_applicable`, `informational` (seed `ledger_disposition_class`, production's three). On a proposal, the class it proposes (optional). Nothing else. |
 | `fix_ref` | on a `fix_recorded` only: the commit or the rule id of the fix |
-| `by` | `agent:<run id>`, `owner` or `check:<name>` (a deterministic check) |
+| `by` | `agent:<run id>`, `owner`, `check:<name>` (a deterministic check) or `judges:<run id>` (two agreeing judges; the harness sets it) |
 | `at` | the date, `YYYY-MM-DD` |
 | `seen` | the finding's `seen` text when decided, copied by the script, never typed |
 | `evidence` | required on a disposition: a page citation (accession, page or row) or the name of a query that shows it. Optional otherwise (an agent's proposal lists the rows it relies on here). |
@@ -113,6 +114,13 @@ The kinds:
 Who may record what: an agent records proposals only. A person (`owner`) or a deterministic check (`check:<name>`) records
 dispositions, fixes and check repair requests. The script and the tests refuse a decision that DECLARES `agent:` and is
 not a proposal.
+
+`judges:<run id>` (slice 7) records only a `disposition` or a `fix_recorded`, only for a check switched on in seed
+`ledger_judge_check` on the decision's date (`switched_on` inclusive, `switched_off` exclusive), and never closes a finding
+whose kind is not `disposable` or `disposable_citation`. The seed starts with its header alone, so judges can record nothing
+today. A line is added only on the owner's word, per check, after the test of the slice 7 spec section 7. A line is never
+deleted: `verify` re-checks every stored decision against the dates, so a switched-off check gets a `switched_off` date and
+older decisions stay valid. The script and `tests/ledger_decision_fields_valid.sql` enforce the same rules.
 
 **`by` is self-declared.** Nothing checks who is calling: anyone who runs the record script can write `--by owner`. The
 store records judgement; it does not authenticate it. So the rule "an agent only proposes" holds only if the agent cannot

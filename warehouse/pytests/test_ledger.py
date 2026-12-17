@@ -408,3 +408,44 @@ def test_every_finding_model_file_is_listed():
     listed = set(re.findall(r"'check': '(\w+)'", macro))
     assert files == listed
     assert len(files) >= 7
+
+
+CHECK = "int_block_finding"
+
+
+def judged(judge_list, **over):
+    d = decision(by="judges:run-1", **{"kind": "disposition", "class": "as_filed", "evidence": "page 12", **over})
+    return rd.validate(d, rd.kinds(), rd.classes(), judge_list)
+
+
+def test_judges_may_close_a_finding_of_a_switched_on_check():
+    assert judged([CHECK]) == []
+    assert judged([CHECK], kind="fix_recorded", fix_ref="abc123", **{"class": None}) == []
+
+
+def test_judges_are_refused_for_a_check_not_switched_on():
+    assert judged([]) == ["judges are not switched on for this check"]
+
+
+def test_judges_may_not_request_a_check_repair():
+    errs = judged([CHECK], kind="check_repair_request", **{"class": None})
+    assert errs == ["judges may only record a disposition or a fix_recorded"]
+
+
+def test_judges_may_not_close_an_owner_finding():
+    finding = {"check": CHECK, "cik": "0000000001", "seen": SEEN, "kind": "owner"}
+    with pytest.raises(ValueError, match="judges may not close"):
+        rd.build("int_block_finding:abc", "disposition", "judges:run-1", "r", finding, cls="as_filed", evidence="page 12")
+    assert rd.build("int_block_finding:abc", "disposition", "owner", "r", finding, cls="as_filed", evidence="page 12")
+
+
+def test_switched_on_and_off_dates(tmp_path):
+    (tmp_path / "ledger_judge_check.csv").write_text(
+        "check,switched_on,switched_off,evidence\na,2026-12-20,,q\nb,2026-12-20,2027-01-10,q\n", encoding="utf-8")
+    assert rd.judge_checks("2026-12-19", tmp_path) == []
+    assert rd.judge_checks("2027-01-09", tmp_path) == ["a", "b"]
+    assert rd.judge_checks("2027-01-10", tmp_path) == ["a"]
+
+
+def test_no_check_is_switched_on_yet():
+    assert rd.judge_checks("2999-01-01") == []
