@@ -91,7 +91,7 @@ Account: `footnote_statuses_account.md`. Each item was read against what the sli
 
 | # | Result | What the slice did |
 |---|---|---|
-| H10 | Closed | Unfunded: one published field `commitment_status`, checked against the fund's commitments table by company (29 findings enter the ledger; 481 positions stay a listing). Restricted: skipped by the owner, no check. Issuer commitment: used in checks and the listing only, never published. The check is by company, not by loan |
+| H10 | Closed | Unfunded: one published field `commitment_status`, checked against the fund's commitments table by company (28 findings enter the ledger; 481 positions stay a listing). Restricted: skipped by the owner, no check. Issuer commitment: used in checks and the listing only, never published. The check is by company, not by loan |
 | H11 | Closed for restricted and lock-up notes | The owner skipped restricted entirely, so BCRED's schedule-wide note and the lock-up notes are applied to no position, by decision. Not decided: Blue Owl's affiliate and control definitions as statuses; nothing builds them and no ruling was asked |
 | H16 | PIK part closed, 19-T5 open | PIK: nothing for the five funds, kept in `before_widening.md`. Whether Jev is used (19-T5) was not ruled in this slice, so it is not closed here |
 | H5, H6 | Stay open | For slice 7, as the owner ruled 2026-12-17 (neither changes a status) |

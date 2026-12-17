@@ -45,6 +45,7 @@ with layout_case as (
         , ('r9', 'by_company', ['Less: funded commitments', '1,200'], false)
         , ('r10', 'by_facility', ['Total', '9,571,446'], false)
         , ('r11', 'by_facility', ['Totals', '9,571,446'], false)
+        , ('r12', 'by_company', ['CI', '16,098', '(671)', '15,427'], true)
     ) t(case_id, layout, cells, expected)
 )
 

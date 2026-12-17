@@ -1,7 +1,7 @@
 # Footnote statuses slice: account (2026-12-17)
 
 Branch `warehouse-footnote-statuses`, built on `dev`. Spec: `2026-12-17-footnote-statuses-spec.md`. Plan: `2026-12-17-footnote-statuses-plan.md`.
-Five v0.5 funds, 77 filings. The full build of the final code: `PASS=2749 WARN=2 ERROR=0`, 1,785 seconds. The two warnings are the known
+Five v0.5 funds, 77 filings. The full build before the PR #40 fix: `PASS=2749 WARN=2 ERROR=0`, 1,785 seconds. The two warnings are the known
 block layout counts (`baseline_int_block_no_membership`, `baseline_int_block_layout_not_described`). `warehouse/pytests`: 796 passed.
 Agents read the filings, not a person. A passing build shows the models agree with each other, not that the data is right.
 
@@ -52,17 +52,21 @@ positive fair value, or an unmarked one, still fails (unit cases).
 ## 4. The check against the fund's commitments table
 
 Every one of the 77 filings prints a table with the company in the first column. `int_commitment_company` reads the company names only
-(15,801 rows; three header layouts; a company needs a letter in its key; total, less and bracketed rows are dropped).
+(15,802 rows; three header layouts; a company needs a letter in its key; total, less and bracketed rows are dropped).
 `int_commitment_table_detail` compares marked positions with it.
 
 | Group | Positions | Result |
 |---|---:|---|
-| `marked_not_in_table` | 80 (Ares 2, BCRED 24, Blue Owl 21, Apollo 31, HPS 2) | Enters the ledger: 27 findings (one per fund, report date and group: Ares 2, BCRED 13, Blue Owl 3, Apollo 8, HPS 1) |
+| `marked_not_in_table` | 76 (Ares 2, BCRED 24, Blue Owl 21, Apollo 27, HPS 2) | Enters the ledger: 26 findings (one per fund, report date and group: Ares 2, BCRED 13, Blue Owl 3, Apollo 7, HPS 1) |
 | `undrawn_note_positive_value` | 2 (Ares) | Enters the ledger: 2 findings |
 | `in_table_not_marked` | 481 positions, 280 company-filings | Stays a listing, outside the ledger |
 
-The ledger went from 410 to 439 findings: 29 added, none removed, no id changed. Both kinds are `disposable_citation`. Of the 80 positions,
-64 are `partly_drawn`, 15 `unclear`, 1 `undrawn`.
+The ledger went from 410 to 438 findings: 28 added, none removed, no id changed. Both kinds are `disposable_citation`. Of the 76 positions,
+61 are `partly_drawn`, 14 `unclear`, 1 `undrawn`.
+
+PR #40 review found that Apollo lists CI in accession 0001193125-26-449955, table 65, row 1940. Removing the minimum key
+length recovered that row and cleared four positions in one September 2026 finding. Earlier CI matches remain unresolved.
+The targeted rebuild passed all 55 steps. The status and basis hash across 63,784 positions was unchanged.
 
 Why the third group stays a listing (owner ruling): 213 of its 280 company-filings are explained and are not a disagreement.
 
@@ -83,7 +87,7 @@ A position counts as listed when its company key equals a table key, or the two 
 these words at the END of the name, repeatedly (inc, incorporated, llc, ltd, limited, corp, corporation, lp, l p, plc, s a r l, s r l, sarl,
 sas), then spaces. The loose key is for this comparison only, never for identity. Risk: it can join two legal forms of one name (13 pairs
 measured; one is L.P. against LLC at Ares). That can hide a disagreement and cannot create one. A name spelled another way (a former name in
-"fka", a bracket that carries a word) reads as a disagreement. An agent read 17 of the 29 company-filings with no trace of the company: about 20 of
+"fka", a bracket that carries a word) reads as a disagreement. Before the PR #40 fix, an agent read 17 of the 29 company-filings with no trace of the company: about 20 of
 them look like a marker with no table row, the rest equity or JV commitments, renames and Apollo's "CI" (unresolved). Approximate.
 
 ## 6. Owner rulings, 2026-12-17
@@ -117,7 +121,7 @@ call; any SEC download. No page was read by a person. 17 positions were read on 
 
 - Blank does not mean fully drawn. A row the filer forgot to mark stays blank.
 - `partly_drawn` is inferred from cost and fair value, not stated by the filer. A leftover marker on a loan now fully drawn reads as
-  `partly_drawn`. 64 `partly_drawn` positions belong to a company missing from the table; whether a loan is still partly drawn cannot be
+  `partly_drawn`. 61 `partly_drawn` positions belong to a company missing from the table; whether a loan is still partly drawn cannot be
   measured per loan until the amounts are read.
 - The check is by company, not by loan. A listed company shows a commitment exists, not that this row carries it.
 - Blue Owl prints many facilities as two rows (drawn and undrawn).

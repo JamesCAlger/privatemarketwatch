@@ -2466,11 +2466,11 @@ what that leaves out (8 non-accrual rows production still carries). 317 rules, 8
 
 ## State after the footnote statuses slice, 2026-12-17 - READ THIS FIRST FOR commitment_status
 
-- Branch `warehouse-footnote-statuses`, local commits, NOT pushed, no PR. **The owner's go is needed before a push or a PR into `dev`.**
+- Branch `warehouse-footnote-statuses`, PR #40 into `dev`.
 - The account is `docs/footnote_statuses_account.md`: the field and its corrected definitions, positions per fund, the Ares check repair,
   the commitments-table check, the rulings, what was not run, the limits. Spec `docs/2026-12-17-footnote-statuses-spec.md`.
-- Final build: `PASS=2749 WARN=2 ERROR=0 TOTAL=2751` (the same two block layout warnings); pytests 796 passed. The ledger has 439
-  findings (410 before, 29 added: 27 `marked_not_in_table`, 2 `undrawn_note_positive_value`), all open.
+- Full build before the PR #40 fix: `PASS=2749 WARN=2 ERROR=0 TOTAL=2751` (the same two block layout warnings); pytests 796 passed. After the fix, 55 targeted dbt steps passed. The ledger has 438
+  findings (410 before, 28 added: 26 `marked_not_in_table`, 2 `undrawn_note_positive_value`), all open.
 - `partly_drawn` does not say the row holds the undrawn part (true at HPS only). A blank is not "fully drawn". Read the limits section
   of the account before quoting a number from this field. Fair value over principal is not a price at HPS (principal is the whole commitment).
 
