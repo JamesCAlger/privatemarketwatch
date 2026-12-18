@@ -91,7 +91,8 @@ unit_tests:
       "Health Care (continued)"); cs2 FALSE POSITIVE of not_yet_explained: a difference in case only ("SOFTWARE") is continued_suffix. co1
       correction: production holds the correction's value on a not_industry position; CAUSE ORDER: non_industry_section and
       production_value_not_a_fund_industry also hold, correction is earlier. co2 FALSE POSITIVE of correction: the correction's value is
-      not production's: non_industry_section. ni1 non_industry_section on industry_filled (filled from the issuer, production has no text;
+      not production's: non_industry_section. co3 FALSE POSITIVE of correction (Part 2 Task 3, notes item 8): the correction's value is
+      production's but the correction is rejected (correction_outcome rejected), so it explains nothing: non_industry_section. ni1 non_industry_section on industry_filled (filled from the issuer, production has no text;
       CAUSE ORDER: before production_no_industry) and on the three text GICS fields (CAUSE ORDER: before rule_names_no_sub_industry and
       production_company_path); its company sector agrees. pv1 production_value_not_a_fund_industry (a cash row with no heading, production
       holds "Swissport"); CAUSE ORDER: before this_layer_no_heading. nh1 this_layer_no_heading (production's value IS a fund industry: FALSE
@@ -118,13 +119,15 @@ unit_tests:
           select 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
                  case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
                  txt as industry_text, fil as industry_filled, st as status, kind as not_industry_kind,
-                 corr as correction_id, cval as correction_value
+                 corr as correction_id, cval as correction_value,
+                 case when ctx = 'co3' then 'rejected' when corr is not null then 'held' end as correction_outcome
           from (values
             ('e1', 'Software', 'Software', 'read', null::varchar, null::varchar, null::varchar),
             ('cs1', 'Health Care', 'Health Care', 'read', null, null, null),
             ('cs2', 'Software', 'Software', 'read', null, null, null),
             ('co1', null, null, 'not_industry', 'structured_finance', 'k1', 'Structured Finance'),
             ('co2', null, null, 'not_industry', 'structured_finance', 'k2', 'Structured Finance'),
+            ('co3', null, null, 'not_industry', 'structured_finance', 'k3', 'Structured Finance'),
             ('ni1', null, 'Software', 'not_industry', 'commitments', null, null),
             ('pv1', null, null, 'no_heading_at_level', null, null, null),
             ('nh1', null, 'Software', 'no_heading_at_level', null, null, null),
@@ -150,7 +153,7 @@ unit_tests:
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, src as industry_fill_source
-          from (values ('e1', 'printed'), ('cs1', 'printed'), ('cs2', 'printed'), ('co1', null::varchar), ('co2', null),
+          from (values ('e1', 'printed'), ('cs1', 'printed'), ('cs2', 'printed'), ('co1', null::varchar), ('co2', null), ('co3', null),
                        ('ni1', 'issuer_same_filing'), ('pv1', null), ('nh1', 'issuer_other_filing'), ('pn1', 'printed'), ('um1', 'printed'),
                        ('rs1', 'printed'), ('cf1', 'printed'), ('lp1', 'printed'), ('cp1', 'printed'), ('cc1', 'printed'), ('cc2', 'printed'),
                        ('n1', 'printed'), ('n2', 'printed'), ('b1', null), ('d1', 'printed'),
@@ -161,7 +164,7 @@ unit_tests:
           select 'published' as basis, 'A' as accession, ctx as context_id, case when ctx = 'n1' then '2' else '1' end as cik,
                  case when ctx = 'n1' then date '2026-06-30' else date '2026-03-31' end as report_date,
                  case when ctx = 'n2' then 'new_only' else 'both' end as side, null::varchar as production_context_id
-          from (values ('e1'), ('cs1'), ('cs2'), ('co1'), ('co2'), ('ni1'), ('pv1'), ('nh1'), ('pn1'), ('um1'), ('rs1'), ('cf1'), ('lp1'),
+          from (values ('e1'), ('cs1'), ('cs2'), ('co1'), ('co2'), ('co3'), ('ni1'), ('pv1'), ('nh1'), ('pn1'), ('um1'), ('rs1'), ('cf1'), ('lp1'),
                        ('cp1'), ('cc1'), ('cc2'), ('n1'), ('n2'), ('b1'), ('d1'), ('gn1'), ('ed1'), ('ec1'), ('cn1'), ('cv1')) t(ctx)
       - input: ref('cmp_excluded_quarter')
         format: sql
@@ -178,6 +181,7 @@ unit_tests:
             ('A', 'cs2', 'SOFTWARE', null, null),
             ('A', 'co1', 'Structured Finance', null, null),
             ('A', 'co2', 'Software', null, null),
+            ('A', 'co3', 'Structured Finance', null, null),
             ('A', 'ni1', null, 'Industrials', 'Diversified Support Services'),
             ('A', 'pv1', 'Swissport', null, null),
             ('A', 'nh1', 'Health Care', null, null),
@@ -222,6 +226,7 @@ unit_tests:
             ('e1', 'mapped', null::varchar, 'Information Technology', 'Software & Services', 'Application Software'),
             ('cs1', 'unmapped', null, null, null, null), ('cs2', 'unmapped', null, null, null, null),
             ('co1', 'no_industry', null, null, null, null), ('co2', 'no_industry', null, null, null, null),
+            ('co3', 'no_industry', null, null, null, null),
             ('ni1', 'mapped', null, 'Information Technology', 'Software & Services', null),
             ('pv1', 'no_industry', null, null, null, null), ('nh1', 'unmapped', null, null, null, null),
             ('pn1', 'mapped', null, 'Information Technology', 'Software & Services', 'Application Software'),
@@ -249,7 +254,7 @@ unit_tests:
           from (values
             ('e1', 'hit', 'Information Technology', 'Application Software'),
             ('cs1', 'no_cache_entry', null::varchar, null::varchar), ('cs2', 'no_cache_entry', null, null),
-            ('co1', 'no_cache_entry', null, null), ('co2', 'no_cache_entry', null, null),
+            ('co1', 'no_cache_entry', null, null), ('co2', 'no_cache_entry', null, null), ('co3', 'no_cache_entry', null, null),
             ('ni1', 'hit', 'Industrials', 'Diversified Support Services'),
             ('pv1', 'no_cache_entry', null, null), ('nh1', 'no_cache_entry', null, null),
             ('pn1', 'hit', 'Information Technology', 'Application Software'),
@@ -300,6 +305,12 @@ unit_tests:
         co2,industry_group,both_empty,
         co2,sub_industry,both_empty,
         co2,company_sector,both_empty,
+        co3,industry_text,only_production,non_industry_section
+        co3,industry_filled,only_production,non_industry_section
+        co3,sector,both_empty,
+        co3,industry_group,both_empty,
+        co3,sub_industry,both_empty,
+        co3,company_sector,both_empty,
         ni1,industry_text,both_empty,
         ni1,industry_filled,only_here,non_industry_section
         ni1,sector,differ,non_industry_section

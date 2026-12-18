@@ -50,7 +50,8 @@
 -- fields" are sector, industry_group and sub_industry.
 --   continued_suffix          text fields: the two values differ but their keys are equal.
 --   correction                text fields: the position has an industry correction (int_industry_corrected.correction_id) whose value has
---                             the same key as production's value, and this layer's value has another key or none.
+--                             the same key as production's value, and this layer's value has another key or none. A rejected correction
+--                             (correction_outcome rejected) explains nothing (Part 2 Task 3, notes item 8).
 --   non_industry_section      text and text GICS fields: the read's status is not_industry (the heading at the fund's industry level is
 --                             a section the fund's industry_heading rule names not an industry: commitments, joint venture, structured
 --                             finance, cash), so this layer's industry_text is empty and industry_filled, if any, comes from the issuer.
@@ -97,6 +98,7 @@ with base as (
         , k.not_industry_kind
         , k.correction_id
         , nullif(trim(k.correction_value), '') as correction_value
+        , k.correction_outcome
         , r.industry_fill_source
     from {{ ref('int_industry_corrected') }} k
     join {{ ref('int_industry_read') }} r on r.accession = k.accession and r.context_id = k.context_id
@@ -259,7 +261,7 @@ with base as (
     select
         p.*
         , coalesce(is_text_field and status = 'differ' and key_here = key_production, false) as t_continued_suffix
-        , coalesce(is_text_field and status in ('differ', 'only_production') and correction_id is not null
+        , coalesce(is_text_field and status in ('differ', 'only_production') and correction_id is not null and correction_outcome is distinct from 'rejected'
                    and correction_key = key_production and key_here is distinct from key_production, false) as t_correction
         , coalesce((is_text_field or is_text_gics_field) and read_status = 'not_industry', false) as t_non_industry_section
         , coalesce(is_text_field and status in ('differ', 'only_production') and production_value_not_a_fund_industry, false)

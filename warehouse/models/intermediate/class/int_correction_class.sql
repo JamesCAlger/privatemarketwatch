@@ -188,7 +188,7 @@ from joined
 )
 
 , conflicted as (
-    {{ text_correction_conflict('decided') }}
+    {{ text_correction_conflict('decided', "(select accession, context_id from " ~ ref('int_row_corrected') ~ ")") }}
 )
 
 select * exclude (conflict_key) from conflicted

@@ -16,7 +16,8 @@
 --   correction_count       how many industry corrections of the position reach int_correction_industry (0 where none)
 --   correction_value       the correction's typed value
 --   correction_outcome     reproduced (no_op reproduced_by_read), held (no_op held_for_owner), absent (no_op already_absent),
---                          applied (none today); null where the position has no correction
+--                          rejected (a rejected correction: a conflict or an old value that is not the read's), applied (none today);
+--                          null where the position has no correction
 --   differs_from_read      industry_text is distinct from industry_text_read (false on every row today)
 --   industry_rule_id, industry_filled_rule_id  slice 6 S2 follow-up (2026-12-14): the rule that gave industry_text and industry_filled
 --                          (int_industry_read, same names); null where an applied correction sets the value (correction_id names it).
@@ -71,6 +72,8 @@ with rd as (
             when c.outcome_key = 'no_op|held_for_owner' then 'held'
             when c.outcome_key = 'no_op|value_not_an_industry' then 'not_an_industry'
             when c.outcome_key = 'no_op|already_absent' then 'absent'
+            -- Part 2 Task 3 (notes item 8): a rejected correction (conflict, expected_value_differs) is not a held one
+            when split_part(c.outcome_key, '|', 1) = 'rejected' then 'rejected'
           end as correction_outcome
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_rule_id end as industry_rule_id
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_filled_rule_id end

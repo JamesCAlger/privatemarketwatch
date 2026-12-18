@@ -170,6 +170,10 @@ unit_tests:
             ('w3', 'c5', 'instrument_text', false, 'First lien term loan', 'text', null),
             ('x1', 'c6', 'issuer', false, 'New Co', 'text', null)
           ) t(id, ctx, fr, w, val, step, so)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, 'c' || i as context_id from range(1, 31) t(i)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
@@ -249,7 +253,10 @@ unit_tests:
       issuers that disagree: both rejected conflict. c1 and c2 two copied corrections that disagree: both rejected conflict (as the
       screen decided before). FALSE POSITIVES: d1 and d2 differ in white space only (no conflict, both applied); e1 and e2 an issuer and
       an instrument on one position (different fields, no conflict). f1 'Acme X' and f2 'Acme X (1)' on one position: a conflict (the
-      key collapses white space but does not strip footnote marks; conservative, moved from the screen's test).
+      key collapses white space but does not strip footnote marks; conservative, moved from the screen's test). Part 2 Task 3 (notes item 7):
+      g1 and g2 two warehouse issuers that disagree on a context int_row_corrected does not hold as a position: both rejected
+      target_not_position, not conflict (the label of a correction on a non-position is the application's, which decides it first). FALSE POSITIVE h1: a single
+      warehouse issuer on another non-position context, no conflict: it keeps its own label (applied), only a conflict is relabelled.
     model: int_correction_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -273,14 +280,22 @@ unit_tests:
             ('e1', 'row_corrections', 'c5', 'issuer', 'Five Co', null),
             ('e2', 'row_corrections', 'c5', 'instrument_text', 'Term loan', null),
             ('f1', 'row_corrections', 'c6', 'issuer', 'Acme X', null),
-            ('f2', 'row_corrections_by_context', 'c6', 'issuer', 'Acme X (1)', null)
+            ('f2', 'row_corrections_by_context', 'c6', 'issuer', 'Acme X (1)', null),
+            ('g1', 'warehouse', 'c-np', 'issuer', 'One Co', 'Old Np'),
+            ('g2', 'warehouse', 'c-np', 'issuer', 'Two Co', 'Old Np'),
+            ('h1', 'warehouse', 'c-np2', 'issuer', 'Solo Co', 'Old Np2')
           ) t(id, st, ctx, fr, val, ev)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id from (values ('c1'), ('c2'), ('c3'), ('c4'), ('c5'), ('c6')) t(ctx)
       - input: ref('int_text_name_read')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, part, null::integer as level, value, 'page' as source, null::varchar as other_value
           from (values ('c1', 'issuer', 'Old Co'), ('c2', 'issuer', 'Old Two'), ('c3', 'issuer', 'Old Three'),
-                       ('c4', 'issuer', 'Old Four'), ('c5', 'issuer', 'Old Five'), ('c6', 'issuer', 'Old Six')) t(ctx, part, value)
+                       ('c4', 'issuer', 'Old Four'), ('c5', 'issuer', 'Old Five'), ('c6', 'issuer', 'Old Six'),
+                       ('c-np', 'issuer', 'Old Np'), ('c-np2', 'issuer', 'Old Np2')) t(ctx, part, value)
       - input: ref('int_text_name_withheld')
         format: sql
         rows: |
@@ -313,6 +328,9 @@ unit_tests:
         - {correction_id: e2, outcome_key: "applied|"}
         - {correction_id: f1, outcome_key: "rejected|conflict"}
         - {correction_id: f2, outcome_key: "rejected|conflict"}
+        - {correction_id: g1, outcome_key: "rejected|target_not_position"}
+        - {correction_id: g2, outcome_key: "rejected|target_not_position"}
+        - {correction_id: h1, outcome_key: "applied|"}
 
   - name: int_name_corrected_values
     description: >

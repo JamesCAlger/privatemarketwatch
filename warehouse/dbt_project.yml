@@ -1548,6 +1548,8 @@ vars:
     # PR 42 review fix 2 (2026-12-18): a new (warehouse) rate or kind correction whose other half on the same row failed the screen.
     # 0: the store holds no warehouse correction today.
     "rejected|rate_replacement_incomplete": 0
+    # Part 2 Task 3, notes item 9: named, ceiling 0 (a tightening)
+    "rejected|b2_rate_replacement_incomplete": 0
     "rejected|printed_cell_not_found": 0
     "rejected|printed_cell_not_dash_or_zero": 0
     "failed|value_not_numeric": 0

@@ -173,6 +173,7 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|conflict", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_conflict}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|expected_value_differs", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_expected_value_differs}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|rate_replacement_incomplete", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_rate_replacement_incomplete}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|b2_rate_replacement_incomplete", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_b2_rate_replacement_incomplete}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_found", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_found}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_dash_or_zero", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_dash_or_zero}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|value_not_numeric", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_value_not_numeric}
@@ -541,7 +542,7 @@ unit_tests:
                    when 'ir' then 'invalid.json'
                    when 'ik' then 'invalid.json'
                    when 'ip' then 'invalid.json'
-                 end as source_file
+                 end as source_file, null::varchar as accession, null::varchar as context_id
           from (values
             ('e1', '', null::varchar, null::varchar), ('x1', 'not A c', null, null), ('n1', '5', null, null), ('b1', '5', null, null),
             ('r1', 'New label', null, 'Old label'), ('r2', 'New label', null, 'Label k2'), ('r3', 'Name one', null, 'Label k9'),
@@ -677,7 +678,8 @@ unit_tests:
       - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file,
+                 null::varchar as accession, null::varchar as context_id
           from (values
             ('w1', '0.6', '0.5'), ('w2', '0.6', '0.5'), ('w3', '7', '(empty)'), ('w4', '7', '(empty)'),
             ('w5', '2029-01-01', '2028-01-01'), ('w6', '7', null), ('w7', '7', '100'), ('w8', 'converted', 'converted'),
@@ -737,14 +739,18 @@ unit_tests:
       one row that disagree (both conflict) and f3 their kind (rejected rate_replacement_incomplete). A pik_rate correction is part
       of the group when a kind is: g3 a stale PIK rate (expected_value_differs) with g1 a rate and g2 a kind, both fine, on the
       same row (both rejected rate_replacement_incomplete). FALSE POSITIVE: h1 a stale PIK rate and h2 a rate on one row with no
-      kind (h1 rejected, h2 passes: nothing is reinterpreted without a kind).
+      kind (h1 rejected, h2 passes: nothing is reinterpreted without a kind). Part 2 Task 3 (notes item 6): j1 a rate whose target
+      is not found (target context null) but whose stored row names accession A and context c-j, and j2 a kind on target (A, c-j): the
+      pair is grouped by the context the store names, so j1 is rejected target_not_found and j2 rate_replacement_incomplete.
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
         format: sql
         rows: |
-          select id as correction_id, store, 'value' as kind, '1' as cik, 'A' as accession, ctx as context_id, field, lf as layer_field,
-                 'reading_input' as step, 'context' as key_resolution, 1 as target_count, 'position' as target_role,
+          select id as correction_id, store, 'value' as kind, '1' as cik, case when id = 'j1' then null else 'A' end as accession,
+                 ctx as context_id, field, lf as layer_field,
+                 'reading_input' as step, case when id = 'j1' then 'not_found' else 'context' end as key_resolution, 1 as target_count,
+                 case when id = 'j1' then null else 'position' end as target_role,
                  date '2026-03-31' as report_date
           from (values
             ('a1', 'warehouse', 'k1', 'interest_rate', 'interest_rate'),
@@ -763,17 +769,21 @@ unit_tests:
             ('g2', 'warehouse', 'k8', 'interest_rate_kind', 'rate_kind'),
             ('g3', 'warehouse', 'k8', 'pik_rate', 'pik_rate'),
             ('h1', 'warehouse', 'k9', 'pik_rate', 'pik_rate'),
-            ('h2', 'warehouse', 'k9', 'interest_rate', 'interest_rate')
+            ('h2', 'warehouse', 'k9', 'interest_rate', 'interest_rate'),
+            ('j1', 'warehouse', null, 'interest_rate', 'interest_rate'),
+            ('j2', 'warehouse', 'c-j', 'interest_rate_kind', 'rate_kind')
           ) t(id, store, ctx, field, lf)
       - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file,
+                 case when id = 'j1' then 'A' end as accession, case when id = 'j1' then 'c-j' end as context_id
           from (values
             ('a1', '7.5', '9.0'), ('a2', 'cash', 'all_in'), ('b1', '7.5', '9.0'), ('b2', 'cash', 'all_in'), ('c1', 'cash', 'all_in'),
             ('d1', '7.5', '9.0'), ('d2', 'cash', 'all_in'), ('e1', 'abc', null), ('e2', 'cash', 'all_in'),
             ('f1', '7.5', '9.0'), ('f2', '7.0', '9.0'), ('f3', 'cash', 'all_in'),
-            ('g1', '7.5', '9.0'), ('g2', 'cash', 'all_in'), ('g3', '2.0', '1.0'), ('h1', '2.0', '1.0'), ('h2', '7.5', '9.0')
+            ('g1', '7.5', '9.0'), ('g2', 'cash', 'all_in'), ('g3', '2.0', '1.0'), ('h1', '2.0', '1.0'), ('h2', '7.5', '9.0'),
+            ('j1', '7.5', '9.0'), ('j2', 'cash', 'all_in')
           ) t(id, val, expv)
       - input: ref('int_correction_value_before')
         format: sql
@@ -783,7 +793,8 @@ unit_tests:
             ('a1', 'k1', '8.0'), ('a2', 'k1', 'all_in'), ('b1', 'k2', '9.0'), ('b2', 'k2', 'all_in'), ('c1', 'k3', 'all_in'),
             ('d1', 'k4', '8.0'), ('d2', 'k5', 'all_in'), ('e1', 'k6', '9.0'), ('e2', 'k6', 'all_in'),
             ('f1', 'k7', '9.0'), ('f2', 'k7', '9.0'), ('f3', 'k7', 'all_in'),
-            ('g1', 'k8', '9.0'), ('g2', 'k8', 'all_in'), ('g3', 'k8', '1.5'), ('h1', 'k9', '1.5'), ('h2', 'k9', '9.0')
+            ('g1', 'k8', '9.0'), ('g2', 'k8', 'all_in'), ('g3', 'k8', '1.5'), ('h1', 'k9', '1.5'), ('h2', 'k9', '9.0'),
+            ('j2', 'c-j', 'all_in')
           ) t(id, ctx, vb)
       - input: ref('correction_field')
         rows:
@@ -820,6 +831,8 @@ unit_tests:
         - {correction_id: g3, screen_outcome: rejected, screen_reason: expected_value_differs}
         - {correction_id: h1, screen_outcome: rejected, screen_reason: expected_value_differs}
         - {correction_id: h2, screen_outcome: null, screen_reason: null}
+        - {correction_id: j1, screen_outcome: rejected, screen_reason: target_not_found}
+        - {correction_id: j2, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
 
   - name: int_correction_value_before_cases
     description: >
