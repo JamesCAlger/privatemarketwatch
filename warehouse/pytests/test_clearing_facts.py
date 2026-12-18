@@ -9,18 +9,7 @@ F = "int_rate_bound_finding:aaaa"
 
 
 def _base(path, value="5.0"):
-    return clearing_db.make(
-        path,
-        ledger_finding=[(F, "int_rate_bound_finding", "0000000001", None, "s", "seen")],
-        ledger_finding_attribute=[(F, "int_rate_bound_finding", "spread", "g", "disposable_citation")],
-        ledger_finding_row=[(F, "int_rate_bound_finding", "0000000001", "A", "c-1", "2026-03-31")],
-        int_observation_field=[("A", "c-1", "0000000001", "2026-03-31", "spread", value, float(value), None, "normalised",
-                                None, None, None)],
-        int_page_position=[("A", "c-1", 3, 40)],
-        stg_filed_document_row=[("A", 40, 3, ["Acme Corp", "First lien", "S+450", "1,000"])],
-        int_position_footnote=[("A", "c-1", "A|7")],
-        int_footnote_printed=[("A", "A|7", 7, "Non-accrual")],
-    )
+    return clearing_db.example_db(path, value=value)
 
 
 def test_finding_rows_and_attributes(tmp_path):

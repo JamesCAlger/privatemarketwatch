@@ -14,7 +14,7 @@ from pathlib import Path
 import duckdb
 
 # --- the queries --------------------------------------------------------------------------------------------------------------
-# PARAMS gives each query's parameter kinds, for check_schema: text, number or list (of text).
+# PARAMS gives each query's parameter kinds, for check_schema: text, number, limit (a row cap, run with 1) or list (of text).
 
 Q_FINDING = """
 select f.finding_id, f."check", f.cik, cast(f.report_date as varchar) as report_date, f.summary, f.seen,
@@ -164,6 +164,48 @@ union
 select rule_id from int_class_text_rule where nullif(unsure_other, '') is not null and list_contains(?, rule_id)
 """
 
+Q_OBSERVATION_FULL = """
+select *
+from int_observation
+where cik = ? and list_contains(?, accession || '|' || context_id)
+order by accession, context_id
+"""
+
+Q_FUND_ROWS = """
+select *
+from int_observation
+where cik = ? and report_date = cast(? as date)
+  and (? = '' or contains(lower(coalesce(issuer, '')), lower(?)))
+order by accession, context_id
+limit ?
+"""
+
+Q_FILING_TEXT_BLOCKS = """
+select block_index, text
+from stg_filed_text_block
+where accession = ? and contains(lower(text), lower(?))
+order by block_index
+limit ?
+"""
+
+Q_FILING_FOOTNOTES = """
+select distinct footnote_key, label, text
+from int_footnote_printed
+where accession = ? and contains(lower(text), lower(?))
+order by footnote_key, label, text
+limit ?
+"""
+
+# Read from a filed-layer parquet file, not a build database: check_schema does not run it (the fixture has no such file); a pytest
+# runs it on a small file.
+SQL_FILED_ROWS = """
+select row_index, table_index, cells
+from read_parquet(?)
+where row_index between ? and ?
+order by row_index
+limit ?
+"""
+
 PARAMS = {
     "Q_FINDING": ("text",),
     "Q_FINDING_IDS": ("text",),
@@ -186,6 +228,10 @@ PARAMS = {
     "Q_LOCATION_TEXT_BLOCK": ("text", "text"),
     "Q_FINDING_LOCATIONS": ("text",),
     "Q_UNSURE_RULES": ("list", "list"),
+    "Q_OBSERVATION_FULL": ("text", "list"),
+    "Q_FUND_ROWS": ("text", "text", "text", "text", "limit"),
+    "Q_FILING_TEXT_BLOCKS": ("text", "text", "limit"),
+    "Q_FILING_FOOTNOTES": ("text", "text", "limit"),
 }
 
 WHERE = {"row": Q_LOCATION_ROW, "footnote": Q_LOCATION_FOOTNOTE, "text_block": Q_LOCATION_TEXT_BLOCK}
@@ -344,6 +390,59 @@ def unsure_rules(con, rule_ids) -> set[str]:
     return {r[0] for r in con.execute(Q_UNSURE_RULES, [ids, ids]).fetchall()}
 
 
+def _plain(value):
+    """A value of a result row as JSON-safe plain Python: dates as YYYY-MM-DD text, other non-JSON types as text."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    if hasattr(value, "isoformat"):
+        return value.isoformat()[:10] if type(value).__name__ == "date" else str(value)
+    if isinstance(value, (list, tuple)):
+        return [_plain(v) for v in value]
+    return str(value)
+
+
+def _plain_rows(cur) -> list[dict]:
+    return [{k: _plain(v) for k, v in r.items()} for r in _dicts(cur)]
+
+
+def observation_full(con, cik, keys) -> list[dict]:
+    """Every column of int_observation for the fund's (accession, context_id) keys, sorted; dates as YYYY-MM-DD text."""
+    wanted = sorted({f"{a}|{c}" for a, c in keys})
+    if not wanted:
+        return []
+    return _plain_rows(con.execute(Q_OBSERVATION_FULL, [cik, wanted]))
+
+
+def fund_rows(con, cik, report_date, issuer_contains="", limit=200) -> list[dict]:
+    """The fund's int_observation rows at one report date (YYYY-MM-DD), every column, optionally only issuers containing the text
+    (case ignored); at most limit rows."""
+    text = issuer_contains or ""
+    return _plain_rows(con.execute(Q_FUND_ROWS, [cik, report_date, text, text, int(limit)]))
+
+
+def filing_text(con, accession, contains, limit=20) -> list[dict]:
+    """Text blocks, then printed footnotes, of the filing whose text contains the given text (case ignored): at most limit in all.
+    Each: where ('text_block' or 'footnote'), index (text), label (footnotes only, else None), text."""
+    out = []
+    for i, t in con.execute(Q_FILING_TEXT_BLOCKS, [accession, contains, int(limit)]).fetchall():
+        out.append({"where": "text_block", "index": str(i), "label": None, "text": t})
+    room = int(limit) - len(out)
+    if room > 0:
+        for k, label, t in con.execute(Q_FILING_FOOTNOTES, [accession, contains, room]).fetchall():
+            out.append({"where": "footnote", "index": str(k), "label": label, "text": t})
+    return out
+
+
+def filed_document_rows(parquet_path, row_from, row_to, limit=200) -> list[dict]:
+    """Rows row_from..row_to of a filed-layer document_row parquet file: row_index, table_index, cells (list of text)."""
+    con = duckdb.connect()
+    try:
+        cur = con.execute(SQL_FILED_ROWS, [Path(parquet_path).as_posix(), int(row_from), int(row_to), int(limit)])
+        return _plain_rows(cur)
+    finally:
+        con.close()
+
+
 # --- the contract check -------------------------------------------------------------------------------------------------------
 
 def queries() -> dict[str, str]:
@@ -367,7 +466,7 @@ def check_schema(db_path) -> list[str]:
         open_db(db_path).close()
     except Exception as exc:  # noqa: BLE001 - reported, not raised
         return [f"database: {db_path} cannot be opened read-only: {type(exc).__name__}: {exc}".replace("\n", " ")]
-    texts = {"text": "~none~", "number": -1, "list": ["~none~"]}
+    texts = {"text": "~none~", "number": -1, "limit": 1, "list": ["~none~"]}
     missing = sorted(set(queries()) - set(PARAMS))
     for name in missing:
         errors.append(f"{name}: no entry in PARAMS")

@@ -4,6 +4,8 @@ fixture build checks those columns against the real models (facts.check_schema).
 Column types follow the full build of 2026-12-18 where facts.py depends on them: stg_filed_document_row.cells is varchar[],
 stg_filed_fact.decimals varchar, int_page_position.row_index integer, int_footnote_printed.label integer and
 stg_filed_fact_placement.scale varchar (the real models; the plan had label varchar and scale integer)."""
+from pathlib import Path
+
 import duckdb
 
 TABLES = {
@@ -43,3 +45,48 @@ def make(path, **rows):
             con.executemany(f'insert into "{name}" values ({marks})', rows[name])
     con.close()
     return path
+
+
+F_ID = "int_rate_bound_finding:aaaa"
+
+
+def example_db(path, value="5.0", rows=1, value_before=True, other_fund=False):
+    """The one-finding database of the clearing pytests: finding F_ID of fund 0000000001 with `rows` position rows c-1..c-<rows>
+    (fair values 1..rows), their printed rows 40.., a footnote, a tag and a read for each. other_fund adds a second fund's row.
+    value_before=False leaves int_position_value_before empty (a position whose value cannot be known)."""
+    idx = range(1, rows + 1)
+    data = dict(
+        ledger_finding=[(F_ID, "int_rate_bound_finding", "0000000001", None, "s", "seen")],
+        ledger_finding_attribute=[(F_ID, "int_rate_bound_finding", "basis_spread", "g", "disposable_citation")],
+        ledger_finding_row=[(F_ID, "int_rate_bound_finding", "0000000001", "A", f"c-{i}", "2026-03-31") for i in idx],
+        int_observation_field=[("A", f"c-{i}", "0000000001", "2026-03-31", "spread", value, float(value), None, "normalised",
+                                None, None, None) for i in idx],
+        int_observation=[("A", f"c-{i}", "0000000001", "2026-03-31", float(i), "Acme Corp") for i in idx],
+        int_page_position=[("A", f"c-{i}", 3, 39 + i) for i in idx],
+        stg_filed_document_row=[("A", 39 + i, 3, ["Acme Corp", "First lien", "S+450", "1,000"]) for i in idx],
+        int_position_footnote=[("A", f"c-{i}", "A|7") for i in idx],
+        int_footnote_printed=[("A", "A|7", 7, "Non-accrual")],
+        stg_filed_text_block=[("A", 1, "Loans on non-accrual status are listed in note 7.")],
+        stg_filed_fact=[("A", f"f{i}", "us-gaap:Spread", f"c-{i}", "pure", "0.045", 0.045, "4") for i in idx],
+        stg_filed_fact_placement=[("A", f"f{i}", "S+450", "0") for i in idx],
+        int_field_read=[("A", f"c-{i}", "spread", "0.0450", "S+450", "pure", "4") for i in idx],
+        int_position_value_before=[("A", f"c-{i}", "basis_spread", value) for i in idx] if value_before else [],
+    )
+    if other_fund:
+        data["int_observation"].append(("Z", "z-1", "0000000002", "2026-03-31", 99.0, "Other Fund Issuer"))
+    return make(path, **data)
+
+
+def example_filed(folder):
+    """A filed-layer folder with one filing of fund 0000000001: cik=0000000001/accession=A/document_row.parquet (rows 40..), and
+    another fund's filing cik=0000000002/accession=Z/."""
+    folder = Path(folder)
+    for cik, acc in (("0000000001", "A"), ("0000000002", "Z")):
+        d = folder / f"cik={cik}" / f"accession={acc}"
+        d.mkdir(parents=True)
+        con = duckdb.connect()
+        con.execute("create table t as select * from (values (40, 3, ['Acme Corp', 'First lien', 'S+450', '1,000']), "
+                    "(41, 3, ['Beta Inc', 'Second lien', 'S+600', '500'])) v(row_index, table_index, cells)")
+        con.execute(f"copy t to '{(d / 'document_row.parquet').as_posix()}' (format parquet)")
+        con.close()
+    return folder
