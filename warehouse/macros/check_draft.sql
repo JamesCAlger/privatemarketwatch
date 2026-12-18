@@ -55,7 +55,8 @@
 --   first_report_date, latest_report_date  the first and latest report date with a detail row
 --   fair_value_latest   fair value of the detail rows on latest_report_date; fair_value_all summed over every date. Size orders the
 --                       queue; it is not a measure of error and would never be part of seen or of the id.
---   example             the detail's example text on its latest row
+--   example             the detail's example text on its latest row; on a tie of date and row the largest example text (slice 7 Part 2:
+--                       a one-fund build gives the same text as the full build)
 -- detail: the check's detail model, passed as ref('int_<check>_detail') by the caller so that the model's own text names what it reads.
 {% macro check_draft_finding(check, detail) -%}
 {%- set e = check_draft_entry(check) -%}
@@ -91,7 +92,8 @@ select
     , any_value(l.latest_report_date) as latest_report_date
     , coalesce(sum(d.fair_value) filter (where d.report_date = l.latest_report_date), 0) as fair_value_latest
     , coalesce(sum(d.fair_value), 0) as fair_value_all
-    , max_by(d.example, cast(d.report_date as varchar) || '|' || coalesce(d.accession, '') || '|' || coalesce(d.context_id, '')) as example
+    , max_by(d.example, cast(d.report_date as varchar) || '|' || coalesce(d.accession, '') || '|' || coalesce(d.context_id, '')
+             || '|' || coalesce(d.example, '')) as example
 from d
 join latest l on l.cik = d.cik{% for k in keys %} and l.{{ k }} is not distinct from d.{{ k }}{% endfor %}
 left join grp g on g.group_id = d.group_id

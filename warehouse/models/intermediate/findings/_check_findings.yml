@@ -1068,3 +1068,23 @@ unit_tests:
         - {context_id: b1, group_id: marked_not_in_table, fair_value: 7.0}
         - {context_id: h2, group_id: marked_not_in_table, fair_value: 3.5}
         - {context_id: n1, group_id: undrawn_note_positive_value, fair_value: 3.0}
+
+  - name: check_draft_finding_example_tie
+    description: >
+      Slice 7 Part 2 Task 1. Two detail rows of one finding share report date, accession and context (null): the example is the larger
+      text, whatever the row order. FALSE POSITIVE: a later report date still wins over a larger text.
+    model: int_concept_set_changed_finding
+    given:
+      - input: ref('int_concept_set_changed_detail')
+        rows:
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: g, concept_local: B, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'b example'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: g, concept_local: A, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'a example'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-06-30', prior_report_date: '2025-03-31', group_id: h, concept_local: A, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'a later'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: h, concept_local: Z, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'z earlier'}
+      - input: ref('check_group')
+        rows: []
+    expect:
+      rows:
+        - {group_id: g, report_date: '2025-03-31', example: 'b example'}
+        - {group_id: h, report_date: '2025-06-30', example: 'a later'}
+        - {group_id: h, report_date: '2025-03-31', example: 'z earlier'}

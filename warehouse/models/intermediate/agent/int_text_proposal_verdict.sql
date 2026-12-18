@@ -236,12 +236,12 @@ with column_tag_map as (
             filter (where rv.verdict = 'accepted_by_check') as roles_accepted
         , string_agg(rv.number_index || ':' || rv.role || ' (' || case when rv.verdict = 'needs_owner' then rv.reason_if_open else rv.verdict end || ')', ','
                      order by rv.number_index) filter (where rv.verdict <> 'accepted_by_check') as roles_not_accepted
-        , nullif(string_agg(distinct rv.confirming, ','), '') as confirming
-        , nullif(string_agg(distinct rv.contradicting, ','), '') as contradicting
-        , nullif(string_agg(distinct rv.contradicting_small, ','), '') as contradicting_small
+        , nullif(string_agg(distinct rv.confirming, ',' order by rv.confirming), '') as confirming
+        , nullif(string_agg(distinct rv.contradicting, ',' order by rv.contradicting), '') as contradicting
+        , nullif(string_agg(distinct rv.contradicting_small, ',' order by rv.contradicting_small), '') as contradicting_small
         , sum(rv.nt_compared) as nt_compared, sum(rv.nt_equal) as nt_equal, sum(rv.nt_differs) as nt_differs
         , sum(rv.leg_rows) as leg_rows, sum(rv.leg_fail) as leg_fail
-        , string_agg(distinct rv.label_changed_by, ',') as label_changed_by
+        , string_agg(distinct rv.label_changed_by, ',' order by rv.label_changed_by) as label_changed_by
     from shape_role sr
     left join role_verdict rv
         on rv.unit_key = sr.unit_key and rv.shape = sr.shape and rv.number_index = sr.number_index
