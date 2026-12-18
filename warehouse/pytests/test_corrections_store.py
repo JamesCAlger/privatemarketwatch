@@ -18,6 +18,7 @@ def _row(**over):
 def test_round_trip_keeps_every_column_and_id(tmp_path):
     rows = [_row(), _row(context_id="c-2", value="")]
     cs.write_fund(tmp_path / f"{FUND}.csv", rows)
+    cs.write_copied_ids(tmp_path, [FUND])
     got, rules, hashes = cs.read_store(tmp_path, [FUND])
     assert sorted(got, key=lambda r: r["context_id"]) == rows
     assert rules == [] and list(hashes) == [f"{FUND}.csv"]
@@ -130,4 +131,5 @@ def test_a_new_correction_of_another_kind_stops_the_load(tmp_path):
 
 def test_a_copied_correction_needs_no_old_value(tmp_path):
     cs.write_fund(tmp_path / f"{FUND}.csv", [_row()])
+    cs.write_copied_ids(tmp_path, [FUND])
     assert len(cs.read_store(tmp_path, [FUND])[0]) == 1

@@ -62,6 +62,7 @@ def _corrections(tmp_path, lines, name="corrections"):
     folder = tmp_path / name
     folder.mkdir()
     corrections_store.write_fund(folder / "0000000001.csv", rows)
+    corrections_store.write_copied_ids(folder, ["0000000001"])
     return folder
 
 

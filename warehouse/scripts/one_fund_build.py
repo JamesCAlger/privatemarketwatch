@@ -35,15 +35,21 @@ def _unlink(target):
 
 
 def _finish(link, work, timing, failed):
-    # timing.json first, so it exists even when the link cannot be removed. An error from the unlink never hides an error already
-    # in flight; without one, it is raised.
-    (work / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
+    # The junction is removed first and always; then timing.json is written. An error from either never hides an error already
+    # in flight (failed): it is printed as a warning. Without one in flight, the first of them is raised.
+    errors = []
     try:
         _unlink(link)
     except OSError as exc:
+        errors.append((f"could not remove {link}", exc))
+    try:
+        (work / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
+    except OSError as exc:
+        errors.append((f"could not write timing.json in {work}", exc))
+    for what, exc in errors:
         if not failed:
-            raise
-        print(f"warning: could not remove {link}: {exc}", file=sys.stderr)
+            raise exc
+        print(f"warning: {what}: {exc}", file=sys.stderr)
 
 
 def _run(name, cmd, cwd, env, timing, may_fail=False):

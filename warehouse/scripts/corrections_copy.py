@@ -2,6 +2,8 @@
 
   copy   reads production's two row stores and two agent stores with the old readers and writes the store. Refuses to
          overwrite: after the copy the store is the warehouse's own, edited here.
+  freeze writes _copied_ids.txt (the frozen list of copied ids that the loader requires) from the store as it is. Used once
+         for the real store and the CI fixture store; after that the list changes only with a change to its pinned hash.
   check  reads production again and compares the correction ids with those recorded at the copy. It reports; it takes
          nothing over. Exit 1 when production changed.
 
@@ -44,11 +46,19 @@ def copy(overrides, folder, ciks):
         corrections_store.write_fund(folder / f"{cik}.csv", [r for r in corrections if r["cik"] == cik])
     corrections_store.write_rules(folder / corrections_store.RULES_FILE, rules)
     lines = id_lines(corrections, rules)
+    corrections_store.write_copied_ids(folder, ciks)
     (folder / IDS_FILE).write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     got_corrections, got_rules, _ = corrections_store.read_store(folder, ciks)
     if id_lines(got_corrections, got_rules) != lines:
         raise SystemExit("the store does not give production's ids back: do not use this copy")
     print(f"copied {len(corrections)} corrections and {len(rules)} rules")
+    return 0
+
+
+def freeze(overrides, folder, ciks):
+    corrections_store.write_copied_ids(folder, ciks)
+    text = (Path(folder) / corrections_store.COPIED_FILE).read_text(encoding="utf-8")
+    print(f"wrote {corrections_store.COPIED_FILE}: {len(text.split())} ids")
     return 0
 
 
@@ -65,12 +75,12 @@ def check(overrides, folder, ciks):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=("copy", "check"))
+    p.add_argument("command", choices=("copy", "freeze", "check"))
     p.add_argument("--overrides", default=str(OVERRIDES))
     p.add_argument("--store", default="warehouse/corrections")
     p.add_argument("--scope-file", default=str(cli.SCOPE_FILE))
     args = p.parse_args(argv)
-    return {"copy": copy, "check": check}[args.command](args.overrides, args.store, cli.load_scope(args.scope_file))
+    return {"copy": copy, "freeze": freeze, "check": check}[args.command](args.overrides, args.store, cli.load_scope(args.scope_file))
 
 
 if __name__ == "__main__":

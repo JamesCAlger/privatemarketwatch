@@ -46,3 +46,26 @@ def test_an_unlink_error_is_raised_when_nothing_else_failed(tmp_path):
         ofb._finish(link, tmp_path, {}, failed=False)
     assert (tmp_path / "timing.json").exists()
     assert (link / "keep.txt").exists()
+
+
+def _junction(tmp_path):
+    filings = tmp_path / "filings"
+    filings.mkdir()
+    link = tmp_path / "link"
+    ofb._link(filings, link)
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "timing.json").mkdir()  # makes the timing write fail
+    return link, tmp_path / "work"
+
+
+def test_a_failed_timing_write_still_removes_the_junction_and_keeps_the_first_error(tmp_path):
+    link, work = _junction(tmp_path)
+    ofb._finish(link, work, {}, failed=True)  # no raise: the error already in flight stays the first
+    assert not link.exists()
+
+
+def test_a_failed_timing_write_is_raised_when_nothing_else_failed(tmp_path):
+    link, work = _junction(tmp_path)
+    with pytest.raises(OSError):
+        ofb._finish(link, work, {}, failed=False)
+    assert not link.exists()

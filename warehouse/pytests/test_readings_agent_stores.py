@@ -301,6 +301,7 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     folder = tmp_path / "corrections"
     folder.mkdir()
     corrections_store.write_fund(folder / f"{FUND}.csv", corrections)
+    corrections_store.write_copied_ids(folder, [FUND])
     tables, inputs = cli.load([FUND], wrappers, folder)
     manifest = store.write(tmp_path / "out", tables, inputs)
     assert manifest["loader_version"] == "20"

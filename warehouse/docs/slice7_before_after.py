@@ -4,7 +4,7 @@ Kept in docs/ (not scripts/) because it names many models and is a one-off recor
 Usage: .venv\\Scripts\\python.exe docs\\slice7_before_after.py <before.duckdb> <after.duckdb>
 For each table that differs (compare_builds rules: EXCEPT ALL both ways, shared columns only), it prints the columns whose
 values changed (a column whose own values, as a multiset, differ) and the row counts.
-Then the four required checks. ASCII output only.
+Then the four required checks and the correction outcome counts. ASCII output only.
 """
 import sys
 
@@ -78,6 +78,10 @@ def main(before, after):
         ro = [r[0] for r in con.execute(f"select finding_id from r.main.{t} except select finding_id from l.main.{t}").fetchall()]
         n = con.execute(f"select count(*) from r.main.{t}").fetchone()[0]
         print(t, "rows", n, "only before:", lo, "only after:", ro, "as planned:", lo == [OLD_ID] and ro == [NEW_ID])
+    print("== correction outcomes (int_correction_application, rows by outcome)")
+    for side, name in (("l", "before"), ("r", "after")):
+        rows = con.execute(f"select outcome, count(*) from {side}.main.int_correction_application group by 1 order by 1").fetchall()
+        print(name, rows, "total", sum(n for _, n in rows))
     print("== required check 4: decisions")
     print("ledger_state rows with a deciding decision:", con.execute("select count(*) from r.main.ledger_state where deciding_decision_id is not null").fetchone()[0])
     print("ledger_state by state:", con.execute("select state, count(*) from r.main.ledger_state group by 1 order by 1").fetchall())

@@ -37,6 +37,9 @@ fact_fund_period all columns, differing rows left/right: (0, 0)
 ledger_finding rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
 ledger_state rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
 ledger_queue rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
+== correction outcomes (int_correction_application, rows by outcome)
+before [('applied', 1766), ('deferred', 1352), ('failed', 7), ('no_op', 1286), ('rejected', 3)] total 4414
+after [('applied', 1766), ('deferred', 1352), ('failed', 7), ('no_op', 1286), ('rejected', 3)] total 4414
 == required check 4: decisions
 ledger_state rows with a deciding decision: 0
 ledger_state by state: [('open', 439)]

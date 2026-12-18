@@ -13,6 +13,10 @@ from .store import text_sha256
 COLUMNS = [c for c in CORRECTION_COLUMNS if c != "correction_id"]
 RULE_COLUMNS = [c for c in CORRECTION_RULE_COLUMNS if c != "rule_row_id"]
 RULES_FILE = "_rules.csv"
+# The ids of the rows copied from production, frozen at the copy (slice 7 final fix wave). A row whose store is not "warehouse" loads
+# only if its id is listed. The id is computed here from the cells, so an added row and an edited row both fail. A removed row loads;
+# the drift view reports it.
+COPIED_FILE = "_copied_ids.txt"
 # A new (warehouse) correction states the value it replaces: expected_value, which the build compares with the warehouse's reading before
 # any correction ('(empty)' where nothing is read). At step reading_input that is the warehouse's reading of the rate, the value
 # the corrections application model shows as value_before, so expected_value is written the way that model shows it. A cell of spaces is empty.
@@ -51,9 +55,30 @@ def _read(path, columns, all_columns, id_column):
     return [{c: r[c] for c in all_columns} for r in rows]
 
 
+def copied_ids_text(folder, ciks):
+    """The text of the frozen list for the store as it is now: the sorted id of every row whose store is not warehouse."""
+    ids = []
+    for cik in sorted(ciks):
+        ids += [r["correction_id"] for r in _read(Path(folder) / f"{cik}.csv", COLUMNS, CORRECTION_COLUMNS, "correction_id")
+                if r["store"] != "warehouse"]
+    return "".join(f"{i}\n" for i in sorted(ids))
+
+
+def write_copied_ids(folder, ciks):
+    (Path(folder) / COPIED_FILE).write_text(copied_ids_text(folder, ciks), encoding="utf-8", newline="\n")
+
+
+def _read_copied(folder):
+    path = folder / COPIED_FILE
+    if not path.exists():
+        return None
+    return set(path.read_text(encoding="utf-8").split())
+
+
 def read_store(folder, ciks):
     """(corrections, rules, text hash by file name) of the scope funds."""
     folder = Path(folder)
+    copied = _read_copied(folder)
     corrections, rules, hashes = [], [], {}
     for cik in sorted(ciks):
         path = folder / f"{cik}.csv"
@@ -65,6 +90,9 @@ def read_store(folder, ciks):
                 raise LoadError(f"{path.name} row {line}: another fund, {row['cik']}")
             if not row["field"] or not row["accession"] or not (row["context_id"] or row["identifier"]) or row["row_id"]:
                 raise LoadError(f"{path.name} row {line}: empty field, or no filing and row of its own")
+            if row["store"] != "warehouse" and (copied is None or row["correction_id"] not in copied):
+                why = "there is no " + COPIED_FILE if copied is None else "its id is not in " + COPIED_FILE
+                raise LoadError(f"{path.name} row {line}: id {row['correction_id']} is not a warehouse correction and {why}")
             if row["store"] == "warehouse":
                 empty = [c for c in NEW_REQUIRED if not row[c].strip()]
                 if empty or row["kind"] != "value":

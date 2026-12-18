@@ -1129,7 +1129,7 @@ wrappers), and each build leaves a record. In order, from `warehouse/` unless st
 1. `.venv\Scripts\python.exe scripts\input_pins.py record target\pins.json` hashes every file outside `warehouse/` that the last
    build read (the list comes from `target/manifest.json`, so run `.\dbt.ps1 compile` first if models were never compiled, as a
    selective build leaves them without code). At the end of the batch, `input_pins.py check target\pins.json` prints what changed
-   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 on a change. `record` prints the file count per pattern,
+   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 when an input changed and 2 when a pattern is empty or a node is not compiled. `record` prints the file count per pattern,
    also pins the loader's inputs outside `warehouse/` (`data/readings/_manifest.json`) that no pattern covers and says so, and
    fails (exit 2) on a pattern that matches no file or when an enabled model or test has no compiled code.
 2. `python scripts\make_manager_brand_seed.py --check` (the machine's python, from the repository root as
