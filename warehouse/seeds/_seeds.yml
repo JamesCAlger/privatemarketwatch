@@ -1063,8 +1063,8 @@ seeds:
         data_tests: [unique, not_null]
   - name: ledger_judge_check
     description: >
-      Slice 7 task 5 (2026-12-17): the checks whose findings two agreeing judges (decided_by judges:<run id>) may close, one
-      line per check, from switched_on (inclusive) to switched_off (exclusive, empty while still on). It starts with the header
+      Slice 7 task 5 (2026-12-17): the checks whose findings two agreeing judges (decided_by judges:<run id>) may record, one
+      line per check and outcome (close = a disposition, fix = a fix_recorded; slice 7 Part 2 task 2), from switched_on (inclusive) to switched_off (exclusive, empty while still on). It starts with the header
       alone: judges may record nothing until the owner adds a line, per check, after the test of the slice 7 spec section 7. A
       line is never deleted (verify re-checks every stored decision against the dates, so a check that is switched off gets a
       date and older decisions stay valid). Read by ledger/record_decision.py (judge_checks) and by
@@ -1072,6 +1072,7 @@ seeds:
     config:
       column_types:
         check: varchar
+        outcome: varchar
         switched_on: date
         switched_off: date
         evidence: varchar
@@ -1079,7 +1080,14 @@ seeds:
       - name: check
         quote: true
         description: The check (a reserved word in DuckDB, so quoted).
-        data_tests: [unique, not_null]
+        data_tests: [not_null]
+      - name: outcome
+        description: close (judges may record a disposition for the check) or fix (judges may record a fix_recorded).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['fix', 'close']
       - name: switched_on
         data_tests: [not_null]
       - name: evidence
