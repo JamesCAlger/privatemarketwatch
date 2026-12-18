@@ -170,7 +170,7 @@ models:
     description: >
       Slice 7 Task 6. The tests whose result changed between the last two full builds (spec section 11). One row per test whose
       status or count differs, with the two build times, status and count before and after, and change (started: clean before;
-      stopped: clean after; moved: otherwise; not_run: skipped after, as a failure above it kept it from running; run_again: skipped before, not after). The rows are tests and any model or seed whose status was error, fail or skipped. Read from the history files scripts/record_build.py writes after a full build (var
+      stopped: clean after; removed: clean after and listed in the later build's removed list (the test no longer exists, it was not fixed); moved: otherwise; not_run: skipped after, as a failure above it kept it from running; run_again: skipped before, not after). The rows are tests and any model or seed whose status was error, fail or skipped. Read from the history files scripts/record_build.py writes after a full build (var
       build_history_dir). A view, so it shows the last build as soon as its file is written. Switched off in the project (var
       build_history_enabled false) until the folder holds a file; on in the CI fixture (tests/ci_fixture_expected_build_change.sql).
       Read by no model and not a ledger finding source.
@@ -182,7 +182,7 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['started', 'stopped', 'moved', 'not_run', 'run_again']
+                values: ['started', 'stopped', 'moved', 'not_run', 'run_again', 'removed']
 
 unit_tests:
   - name: ledger_queue_next_step

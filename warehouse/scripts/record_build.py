@@ -2,6 +2,7 @@
 
 Kept per test: only those that did not pass or that hold a count (a pinned test passes at its count). The others are a
 number. Every other node (model, seed) whose status is error, fail or skipped is kept in the same list with its status.
+"removed" lists the tests kept by the newest earlier history file that are not in this run at all (deleted or renamed).
 Run from warehouse/ right after .\\dbt.ps1 build: .venv\\Scripts\\python.exe scripts\\record_build.py
 
 A build that had errors, failures or skipped nodes is still recorded (a failing test is what the view is for); its
@@ -41,7 +42,15 @@ def refuse_readings(run, readings_manifest):
     return None
 
 
-def summary(run, commit, readings):
+def removed(run, previous):
+    """Kept tests of the previous history file that are not in this run at all (deleted or renamed)."""
+    if not previous:
+        return []
+    ids = {r["unique_id"] for r in run["results"]}
+    return sorted(t["test_id"] for t in previous.get("tests", []) if t["test_id"] not in ids)
+
+
+def summary(run, commit, readings, previous=None):
     kept = {}
     for r in run["results"]:
         kind = r["unique_id"].split(".")[0]
@@ -52,7 +61,7 @@ def summary(run, commit, readings):
             kept[r["unique_id"]] = [r["status"], 0]
     totals = Counter(r["unique_id"].split(".")[0] + " " + r["status"] for r in run["results"])
     return {"built_at": run["metadata"]["generated_at"], "commit": commit, "seconds": round(run["elapsed_time"]),
-            "totals": dict(totals), "readings": readings,
+            "totals": dict(totals), "readings": readings, "removed": removed(run, previous),
             "tests": [{"test_id": k, "status": s, "count": n} for k, (s, n) in sorted(kept.items())]}
 
 
@@ -72,9 +81,11 @@ def main(warehouse=WAREHOUSE, commit=None):
     if commit is None:
         commit = _git(warehouse, "rev-parse", "HEAD") + ("+uncommitted" if _git(warehouse, "status", "--porcelain", "-uno", "--", ".") else "")
     manifest = json.loads(readings_file.read_text(encoding="utf-8"))
-    current = summary(run, commit, {k: manifest[k] for k in ("loader_version", "inputs", "tables")})
     history = warehouse / "build_history"
     history.mkdir(exist_ok=True)
+    files = sorted(history.glob("*.json"), key=lambda p: p.name)
+    previous = json.loads(files[-1].read_text(encoding="utf-8")) if files else None
+    current = summary(run, commit, {k: manifest[k] for k in ("loader_version", "inputs", "tables")}, previous)
     path = history / (current["built_at"][:19].replace(":", "") + ".json")
     if path.exists():
         print("nothing recorded: this build is already recorded")
