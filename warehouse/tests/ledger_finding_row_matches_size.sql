@@ -7,6 +7,8 @@
 -- findings in the full build, every one sized 'rows' with positions and no row).
 {%- set fund_level = [] %}
 {%- for e in check_draft_sources() %}{% if e.fund_level %}{% do fund_level.append("'int_" ~ e.check ~ "_finding'") %}{% endif %}{% endfor %}
+{#- an empty list would give "not in ()": a list of one empty name matches no check instead -#}
+{%- set fund_level_list = fund_level | join(', ') if fund_level else "''" %}
 select r.finding_id, 'row of a finding that is not produced' as problem
 from {{ ref('ledger_finding_row') }} r
 anti join {{ ref('ledger_finding') }} f on f.finding_id = r.finding_id
@@ -16,8 +18,8 @@ from {{ ref('ledger_finding_size') }} s
 left join (select finding_id, count(distinct accession || '|' || context_id) as positions
            from {{ ref('ledger_finding_row') }} group by 1) n on n.finding_id = s.finding_id
 where s.size_basis = 'rows' and s.positions is not null and coalesce(n.positions, 0) <> s.positions
-  and s."check" not in ({{ fund_level | join(', ') }})
+  and s."check" not in ({{ fund_level_list }})
 union all
 select distinct r.finding_id, 'row of a fund-level finding'
 from {{ ref('ledger_finding_row') }} r
-where r."check" in ({{ fund_level | join(', ') }})
+where r."check" in ({{ fund_level_list }})

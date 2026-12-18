@@ -203,10 +203,20 @@ def _dicts(cur) -> list[dict]:
     return [dict(zip(names, row)) for row in cur.fetchall()]
 
 
+def sql_text(value) -> str:
+    """value as a SQL string literal: in single quotes, a single quote doubled. ATTACH takes no parameter, so a path goes into
+    the SQL text through this."""
+    return "'" + str(value).replace("'", "''") + "'"
+
+
 def _attach_both(base_db, trial_db) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect()
-    con.execute(f"attach '{Path(base_db).as_posix()}' as b (read_only)")
-    con.execute(f"attach '{Path(trial_db).as_posix()}' as t (read_only)")
+    try:
+        con.execute(f"attach {sql_text(Path(base_db).as_posix())} as b (read_only)")
+        con.execute(f"attach {sql_text(Path(trial_db).as_posix())} as t (read_only)")
+    except Exception:
+        con.close()
+        raise
     return con
 
 
@@ -306,7 +316,9 @@ def field_read(con, accession, context_id) -> dict[str, dict]:
 
 
 def value_before(con, accession, context_id) -> dict[str, str]:
-    """correction_field to the value a warehouse correction would replace (int_position_value_before)."""
+    """correction_field to the value a warehouse correction would replace (int_position_value_before). '(empty)' where the position
+    is read but nothing is read for the field. A position whose value is not known (published, not a filed position, not yet a
+    correction target) has no key at all: the result is empty, and no field of it can be corrected by a warehouse correction yet."""
     return {f: v for f, v in con.execute(Q_VALUE_BEFORE, [accession, context_id]).fetchall()}
 
 
@@ -346,8 +358,15 @@ def _tables(sql) -> list[str]:
 
 def check_schema(db_path) -> list[str]:
     """Runs every query against the database at db_path with arguments that match nothing ('~none~' for text, -1 for numbers,
-    ['~none~'] for lists). Returns one error per failing query, "<query name> [tables]: <error>"; empty when all run."""
+    ['~none~'] for lists). Returns one error per failing query, "<query name> [tables]: <error>"; empty when all run. A database
+    file that is missing or cannot be opened read-only is one error entry ("database: ..."), never an exception."""
     errors = []
+    if not Path(db_path).is_file():
+        return [f"database: {db_path} is not a file"]
+    try:
+        open_db(db_path).close()
+    except Exception as exc:  # noqa: BLE001 - reported, not raised
+        return [f"database: {db_path} cannot be opened read-only: {type(exc).__name__}: {exc}".replace("\n", " ")]
     texts = {"text": "~none~", "number": -1, "list": ["~none~"]}
     missing = sorted(set(queries()) - set(PARAMS))
     for name in missing:
@@ -356,10 +375,11 @@ def check_schema(db_path) -> list[str]:
         if name in missing:
             continue
         args = [texts[k] for k in PARAMS[name]]
-        if name == "Q_CHANGED_FIELDS":
-            con = _attach_both(db_path, db_path)
-        else:
-            con = open_db(db_path)
+        try:
+            con = _attach_both(db_path, db_path) if name == "Q_CHANGED_FIELDS" else open_db(db_path)
+        except Exception as exc:  # noqa: BLE001 - reported, not raised
+            errors.append(f"{name}: cannot open the database: {type(exc).__name__}: {exc}".replace("\n", " "))
+            continue
         try:
             con.execute(sql, args).fetchall()
         except Exception as exc:  # noqa: BLE001 - every failure is reported, none raised

@@ -85,3 +85,33 @@ def test_settings_load_refuses_a_missing_or_unknown_key(tmp_path):
     (tmp_path / "unknown.json").write_text(json.dumps(dict(data, extra=1)), encoding="ascii")
     with pytest.raises(ValueError):
         settings.load(tmp_path / "unknown.json")
+
+
+def test_value_before_of_an_unknown_position_is_a_missing_key(tmp_path):
+    # Task 4 fix round 1: int_position_value_before has no row for a position whose value is not known; never '(empty)'
+    con = facts.open_db(clearing_db.make(tmp_path / "v.duckdb",
+                                         int_position_value_before=[("A", "c-1", "fair_value", "(empty)")]))
+    assert facts.value_before(con, "A", "c-2") == {}
+    assert facts.value_before(con, "A", "c-1") == {"fair_value": "(empty)"}
+
+
+def test_changed_fields_with_a_quote_in_the_path(tmp_path):
+    folder = tmp_path / "o'brien"
+    folder.mkdir()
+    base, trial = _base(folder / "b.duckdb"), _base(folder / "t.duckdb", value="4.5")
+    (row,) = facts.changed_fields(base, trial, "0000000001")
+    assert row["after"]["value"] == "4.5"
+    assert facts.check_schema(base) == []
+
+
+def test_sql_text_doubles_a_quote():
+    assert facts.sql_text("C:/a/o'b.duckdb") == "'C:/a/o''b.duckdb'"
+
+
+def test_check_schema_reports_a_missing_or_unopenable_database(tmp_path):
+    (missing,) = facts.check_schema(tmp_path / "nope.duckdb")
+    assert missing.startswith("database:")
+    bad = tmp_path / "bad.duckdb"
+    bad.write_bytes(b"not a database")
+    errors = facts.check_schema(bad)
+    assert len(errors) == 1 and errors[0].startswith("database:")
