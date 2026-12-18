@@ -4,6 +4,8 @@ models:
   - name: int_footnote_printed
     config:
       meta:
+        outside_readers:
+          - scripts/clearing/facts.py
         kind: pipeline
     description: The printed footnotes of a filing, tagged or not, with the number printed in front of each and the list each belongs to (text slice F task F1). One row per (accession, footnote_key); key tested in tests/int_footnote_printed_key_unique.sql.
     columns:
@@ -47,6 +49,8 @@ models:
   - name: int_position_footnote
     config:
       meta:
+        outside_readers:
+          - scripts/clearing/facts.py
         kind: pipeline
     description: The link between a published position and a printed footnote by two routes, the printed marker and the filer's tag (text slice F task F1). One row per (accession, context_id, footnote_key); key tested in tests/int_position_footnote_key_unique.sql. Holds no status.
     columns:

@@ -47,6 +47,15 @@
 {%- endmacro %}
 
 
+-- The finding id of one check, over a relation alias holding cik and the entry's keys: the first 16 hex characters of
+-- md5(check | cik | each key as text). check_draft_finding and ledger_finding_row (slice 7 Part 2 Task 4) both use it, so the
+-- rows of a finding carry the finding's own id.
+{% macro check_draft_finding_id(check, alias) -%}
+{%- set keys = check_draft_entry(check)['keys'] -%}
+left(md5('{{ check }}|' || {{ alias }}.cik{% for k in keys %} || '|' || coalesce(cast({{ alias }}.{{ k }} as varchar), ''){% endfor %}), 16)
+{%- endmacro %}
+
+
 -- The finding of one check over its detail model (int_<check>_finding): one row per cik and keys.
 --   finding_id          the first 16 hex characters of md5(check | cik | each key as text). No accession, row number or count enters
 --                       it; a date key enters as YYYY-MM-DD (a DATE cast to text).
@@ -76,7 +85,7 @@ with d as (
 )
 
 select
-    left(md5('{{ check }}|' || d.cik{% for k in keys %} || '|' || coalesce(cast(d.{{ k }} as varchar), ''){% endfor %}), 16) as finding_id
+    {{ check_draft_finding_id(check, 'd') }} as finding_id
     , d.cik
     {%- for k in keys %}
     , d.{{ k }}

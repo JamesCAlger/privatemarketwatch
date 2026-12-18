@@ -1035,7 +1035,15 @@ def test_correction_value_before_reads_no_production_and_makes_no_loop():
     assert _observation_problems(graph, ("int_correction_value_before", "int_correction_value_before_read")) == []
     # the read of the non-position contexts takes the macros of int_field_reread, never the model (which depends on the screen: a loop)
     assert "int_field_reread" not in _ancestors(graph, "int_correction_value_before")
-    assert {m for m, refs in graph.items() if "int_correction_value_before_read" in refs} == {"int_correction_value_before"}
+    # Slice 7 Part 2 Task 4 (2026-12-18): int_position_value_before (kind agent) states the same value for every published position
+    # and reads the same base, so it is the second reader. It is a dead end: no model reads it, it reads no production, and it is
+    # no ancestor of the screen or of any correction model, so it makes no loop.
+    assert {m for m, refs in graph.items() if "int_correction_value_before_read" in refs} == {"int_correction_value_before",
+                                                                                              "int_position_value_before"}
+    assert {m for m, refs in graph.items() if "int_position_value_before" in refs} == set()
+    assert _observation_problems(graph, ("int_position_value_before",)) == []
+    assert "int_field_reread" not in _ancestors(graph, "int_position_value_before")
+    assert "stg_holdings" not in _ancestors(graph, "int_position_value_before")
     assert "stg_holdings" not in _ancestors(graph, "int_correction_value_before")
     assert {"int_correction_target", "int_field_normalised"} <= set(graph["int_correction_value_before"])
     assert {m for m, refs in graph.items() if "int_correction_value_before" in refs} == {"int_correction_screen"}

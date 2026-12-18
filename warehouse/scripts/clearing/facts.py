@@ -1,0 +1,369 @@
+"""Every query the clearing loop makes against a build database (slice 7 Part 2, plan decision 2). Gates, the signature test and the
+case folder read build databases only through these functions; none of them names a model.
+
+Each query is a module-level constant Q_<NAME>, so check_schema can run them all against a database (the CI fixture build does, on
+the fixture's real models: a renamed column fails CI). Every function takes a read-only connection (open_db) or two database paths
+and returns plain Python. Dates are returned as YYYY-MM-DD text everywhere (cast in SQL: a timestamp cast to text has broken id
+inputs three times, AGENTS.md). Nothing here writes to a database.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import duckdb
+
+# --- the queries --------------------------------------------------------------------------------------------------------------
+# PARAMS gives each query's parameter kinds, for check_schema: text, number or list (of text).
+
+Q_FINDING = """
+select f.finding_id, f."check", f.cik, cast(f.report_date as varchar) as report_date, f.summary, f.seen,
+       a.field, a.reason_or_group, a.kind
+from ledger_finding f
+left join ledger_finding_attribute a on a.finding_id = f.finding_id
+where f.finding_id = ?
+"""
+
+Q_FINDING_IDS = """
+select finding_id from ledger_finding where cik = ?
+"""
+
+Q_FINDING_ROWS = """
+select distinct accession, context_id, cast(report_date as varchar) as report_date
+from ledger_finding_row
+where finding_id = ?
+order by 1, 2, 3
+"""
+
+Q_OBSERVATION_ROWS = """
+select accession, context_id, cik, cast(report_date as varchar) as report_date, fair_value, issuer
+from int_observation
+where cik = ? and list_contains(?, accession || '|' || context_id)
+order by 1, 2
+"""
+
+Q_CHANGED_FIELDS = """
+select coalesce(b.accession, t.accession) as accession, coalesce(b.context_id, t.context_id) as context_id,
+       cast(coalesce(b.report_date, t.report_date) as varchar) as report_date, coalesce(b.field, t.field) as field,
+       b.value as b_value, b.value_num as b_num, cast(b.value_date as varchar) as b_date, b.status as b_status,
+       t.value as t_value, t.value_num as t_num, cast(t.value_date as varchar) as t_date, t.status as t_status
+from (select * from b.main.int_observation_field where cik = ?) b
+full join (select * from t.main.int_observation_field where cik = ?) t
+  on t.accession = b.accession and t.context_id = b.context_id and t.field = b.field
+where b.value is distinct from t.value or b.value_num is distinct from t.value_num
+   or b.value_date is distinct from t.value_date or b.status is distinct from t.status
+order by 1, 2, 4
+"""
+
+Q_PUBLISHED_KEYS = """
+select accession_number, src_context_id from wh_fact_observation where cik = ?
+"""
+
+Q_PUBLISHED_FAIR_VALUE = """
+select cast(report_date as varchar) as report_date, sum(fair_value) as fair_value
+from wh_fact_observation
+where cik = ?
+group by 1
+order by 1
+"""
+
+Q_FIELD_AVERAGES = """
+select cast(report_date as varchar) as report_date, avg(value_num) as average
+from int_observation_field
+where cik = ? and field = ?
+group by 1
+having avg(value_num) is not null
+order by 1
+"""
+
+Q_TIED_BLOCKS = """
+select accession, schedule_seq, row_index, block_key
+from int_block_check
+where cik = ? and status = 'ties'
+"""
+
+Q_ROW_POSITION = """
+select table_index, row_index
+from int_page_position
+where accession = ? and context_id = ? and row_index is not null
+order by row_index
+limit 1
+"""
+
+Q_ROW_CELLS = """
+select cells from stg_filed_document_row where accession = ? and row_index = ?
+"""
+
+Q_ROW_HEADINGS = """
+select distinct heading_row_index, text
+from int_position_heading
+where accession = ? and context_id = ?
+order by 1, 2
+"""
+
+Q_ROW_FOOTNOTES = """
+select distinct pf.footnote_key, fp.label, fp.text
+from int_position_footnote pf
+left join int_footnote_printed fp on fp.accession = pf.accession and fp.footnote_key = pf.footnote_key
+where pf.accession = ? and pf.context_id = ?
+order by 1, 2, 3
+"""
+
+Q_ROW_TAGS = """
+select distinct f.concept, f.value_text, cast(f.value_numeric as double) as value_numeric, f.unit_id, f.decimals,
+       p.displayed_text, cast(p.scale as varchar) as scale
+from stg_filed_fact f
+left join stg_filed_fact_placement p on p.accession = f.accession and p.fact_id = f.fact_id
+where f.accession = ? and f.context_id = ?
+order by 1, 2, 6
+"""
+
+Q_FIELD_READ = """
+select field, cast(value_filed as varchar) as value_filed, printed_text, unit, decimals
+from int_field_read
+where accession = ? and context_id = ?
+order by 1
+"""
+
+Q_VALUE_BEFORE = """
+select correction_field, value_before
+from int_position_value_before
+where accession = ? and context_id = ?
+order by 1
+"""
+
+Q_LOCATION_ROW = """
+select array_to_string(cells, ' | ') from stg_filed_document_row where accession = ? and row_index = try_cast(? as integer)
+"""
+
+Q_LOCATION_FOOTNOTE = """
+select text from int_footnote_printed where accession = ? and footnote_key = ? order by text limit 1
+"""
+
+Q_LOCATION_TEXT_BLOCK = """
+select text from stg_filed_text_block where accession = ? and block_index = try_cast(? as integer)
+"""
+
+Q_FINDING_LOCATIONS = """
+with r as (select distinct accession, context_id from ledger_finding_row where finding_id = ?)
+select p.accession, 'row' as place, cast(p.row_index as varchar) as idx
+from r join int_page_position p on p.accession = r.accession and p.context_id = r.context_id
+where p.row_index is not null
+union
+select h.accession, 'row', cast(h.heading_row_index as varchar)
+from r join int_position_heading h on h.accession = r.accession and h.context_id = r.context_id
+where h.heading_row_index is not null
+union
+select f.accession, 'footnote', f.footnote_key
+from r join int_position_footnote f on f.accession = r.accession and f.context_id = r.context_id
+"""
+
+Q_UNSURE_RULES = """
+select rule_key from class_value_rule where basis = 'unsure' and list_contains(?, rule_key)
+union
+select rule_id from int_class_text_rule where nullif(unsure_other, '') is not null and list_contains(?, rule_id)
+"""
+
+PARAMS = {
+    "Q_FINDING": ("text",),
+    "Q_FINDING_IDS": ("text",),
+    "Q_FINDING_ROWS": ("text",),
+    "Q_OBSERVATION_ROWS": ("text", "list"),
+    "Q_CHANGED_FIELDS": ("text", "text"),
+    "Q_PUBLISHED_KEYS": ("text",),
+    "Q_PUBLISHED_FAIR_VALUE": ("text",),
+    "Q_FIELD_AVERAGES": ("text", "text"),
+    "Q_TIED_BLOCKS": ("text",),
+    "Q_ROW_POSITION": ("text", "text"),
+    "Q_ROW_CELLS": ("text", "number"),
+    "Q_ROW_HEADINGS": ("text", "text"),
+    "Q_ROW_FOOTNOTES": ("text", "text"),
+    "Q_ROW_TAGS": ("text", "text"),
+    "Q_FIELD_READ": ("text", "text"),
+    "Q_VALUE_BEFORE": ("text", "text"),
+    "Q_LOCATION_ROW": ("text", "text"),
+    "Q_LOCATION_FOOTNOTE": ("text", "text"),
+    "Q_LOCATION_TEXT_BLOCK": ("text", "text"),
+    "Q_FINDING_LOCATIONS": ("text",),
+    "Q_UNSURE_RULES": ("list", "list"),
+}
+
+WHERE = {"row": Q_LOCATION_ROW, "footnote": Q_LOCATION_FOOTNOTE, "text_block": Q_LOCATION_TEXT_BLOCK}
+
+
+# --- helpers ------------------------------------------------------------------------------------------------------------------
+
+def open_db(path) -> duckdb.DuckDBPyConnection:
+    """A read-only connection to the build database at path."""
+    return duckdb.connect(str(path), read_only=True)
+
+
+def _dicts(cur) -> list[dict]:
+    names = [d[0] for d in cur.description]
+    return [dict(zip(names, row)) for row in cur.fetchall()]
+
+
+def _attach_both(base_db, trial_db) -> duckdb.DuckDBPyConnection:
+    con = duckdb.connect()
+    con.execute(f"attach '{Path(base_db).as_posix()}' as b (read_only)")
+    con.execute(f"attach '{Path(trial_db).as_posix()}' as t (read_only)")
+    return con
+
+
+# --- the facts ----------------------------------------------------------------------------------------------------------------
+
+def finding(con, finding_id) -> dict | None:
+    """The ledger finding and its attributes: finding_id, check, cik, report_date, summary, seen, field, reason_or_group, kind."""
+    rows = _dicts(con.execute(Q_FINDING, [finding_id]))
+    return rows[0] if rows else None
+
+
+def finding_ids(con, cik) -> set[str]:
+    """The ids of every ledger finding of the fund."""
+    return {r[0] for r in con.execute(Q_FINDING_IDS, [cik]).fetchall()}
+
+
+def finding_rows(con, finding_id) -> list[dict]:
+    """The finding's position rows (ledger_finding_row): accession, context_id, report_date, sorted."""
+    return _dicts(con.execute(Q_FINDING_ROWS, [finding_id]))
+
+
+def observation_rows(con, cik, keys) -> list[dict]:
+    """int_observation rows of the fund for the (accession, context_id) keys: accession, context_id, cik, report_date, fair_value,
+    issuer."""
+    wanted = sorted({f"{a}|{c}" for a, c in keys})
+    if not wanted:
+        return []
+    return _dicts(con.execute(Q_OBSERVATION_ROWS, [cik, wanted]))
+
+
+def changed_fields(base_db, trial_db, cik) -> list[dict]:
+    """Every (row, field) of int_observation_field whose value, number, date or status differs between the two builds, a row on one
+    side only included: accession, context_id, report_date, field, before, after (each a dict of value, value_num, value_date,
+    status; all None on the side that has no row)."""
+    con = _attach_both(base_db, trial_db)
+    try:
+        rows = _dicts(con.execute(Q_CHANGED_FIELDS, [cik, cik]))
+    finally:
+        con.close()
+    out = []
+    for r in rows:
+        out.append({
+            "accession": r["accession"], "context_id": r["context_id"], "report_date": r["report_date"], "field": r["field"],
+            "before": {"value": r["b_value"], "value_num": r["b_num"], "value_date": r["b_date"], "status": r["b_status"]},
+            "after": {"value": r["t_value"], "value_num": r["t_num"], "value_date": r["t_date"], "status": r["t_status"]},
+        })
+    return out
+
+
+def published_keys(con, cik) -> set[tuple]:
+    """The (accession, context_id) of every published position of the fund (wh_fact_observation)."""
+    return {(a, c) for a, c in con.execute(Q_PUBLISHED_KEYS, [cik]).fetchall()}
+
+
+def published_fair_value(con, cik) -> dict[str, float]:
+    """Report date (YYYY-MM-DD) to the fund's published fair value summed (wh_fact_observation)."""
+    return {d: (float(v) if v is not None else None) for d, v in con.execute(Q_PUBLISHED_FAIR_VALUE, [cik]).fetchall()}
+
+
+def field_averages(con, cik, field) -> dict[str, float]:
+    """Report date (YYYY-MM-DD) to avg(value_num) of the field over the fund's rows of int_observation_field. Dates with no number
+    are left out (a text field gives an empty dict)."""
+    return {d: float(v) for d, v in con.execute(Q_FIELD_AVERAGES, [cik, field]).fetchall()}
+
+
+def tied_blocks(con, cik) -> set[tuple]:
+    """(accession, schedule_seq, row_index, block_key) of the fund's blocks of int_block_check with status 'ties'."""
+    return {(a, int(s) if s is not None else None, r, k) for a, s, r, k in con.execute(Q_TIED_BLOCKS, [cik]).fetchall()}
+
+
+def row_page(con, accession, context_id) -> dict:
+    """The printed row of a position: table_index, row_index, cells (list of text), headings (row_index, text) and linked
+    footnotes (footnote_key, label, text). A position not placed on the page has table_index and row_index None and no cells."""
+    pos = con.execute(Q_ROW_POSITION, [accession, context_id]).fetchone()
+    table_index, row_index = pos if pos else (None, None)
+    cells = []
+    if row_index is not None:
+        got = con.execute(Q_ROW_CELLS, [accession, row_index]).fetchone()
+        cells = list(got[0]) if got and got[0] is not None else []
+    headings = [{"row_index": i, "text": t} for i, t in con.execute(Q_ROW_HEADINGS, [accession, context_id]).fetchall()]
+    footnotes = _dicts(con.execute(Q_ROW_FOOTNOTES, [accession, context_id]))
+    return {"table_index": table_index, "row_index": row_index, "cells": cells, "headings": headings, "footnotes": footnotes}
+
+
+def row_tags(con, accession, context_id) -> list[dict]:
+    """The filed tags of the context: concept, value_text, value_numeric, unit_id, decimals, displayed_text, scale (one row per
+    placement; a tag with no placement has displayed_text and scale None)."""
+    return _dicts(con.execute(Q_ROW_TAGS, [accession, context_id]))
+
+
+def field_read(con, accession, context_id) -> dict[str, dict]:
+    """Field to its read (int_field_read): value_filed (exact decimal text), printed_text, unit, decimals."""
+    out = {}
+    for r in _dicts(con.execute(Q_FIELD_READ, [accession, context_id])):
+        out[r.pop("field")] = r
+    return out
+
+
+def value_before(con, accession, context_id) -> dict[str, str]:
+    """correction_field to the value a warehouse correction would replace (int_position_value_before)."""
+    return {f: v for f, v in con.execute(Q_VALUE_BEFORE, [accession, context_id]).fetchall()}
+
+
+def location_text(con, accession, where, index) -> str | None:
+    """The text at one place of the filing: a schedule row (cells joined by ' | '), a printed footnote or a text block. index is
+    text (a row_index, a footnote_key or a block_index). None where the place does not exist."""
+    if where not in WHERE:
+        raise ValueError("location_text: where must be one of %s, not %r" % (sorted(WHERE), where))
+    got = con.execute(WHERE[where], [accession, str(index)]).fetchone()
+    return got[0] if got else None
+
+
+def finding_locations(con, finding_id) -> set[tuple]:
+    """(accession, where, index) of the printed rows, headings (as rows) and linked footnotes of the finding's position rows."""
+    return {(a, w, i) for a, w, i in con.execute(Q_FINDING_LOCATIONS, [finding_id]).fetchall()}
+
+
+def unsure_rules(con, rule_ids) -> set[str]:
+    """The ids among rule_ids that are a class_value_rule key with basis 'unsure' or a class text rule with an unsure_other."""
+    ids = sorted({str(r) for r in rule_ids if r is not None})
+    if not ids:
+        return set()
+    return {r[0] for r in con.execute(Q_UNSURE_RULES, [ids, ids]).fetchall()}
+
+
+# --- the contract check -------------------------------------------------------------------------------------------------------
+
+def queries() -> dict[str, str]:
+    """Every Q_* constant of this module, by name."""
+    return {k: v for k, v in globals().items() if k.startswith("Q_") and isinstance(v, str)}
+
+
+def _tables(sql) -> list[str]:
+    names = re.findall(r"\b(?:from|join)\s+(?:[bt]\.main\.)?\"?([a-z_][a-z0-9_]*)", sql)
+    return sorted({n for n in names if n not in ("r",)})
+
+
+def check_schema(db_path) -> list[str]:
+    """Runs every query against the database at db_path with arguments that match nothing ('~none~' for text, -1 for numbers,
+    ['~none~'] for lists). Returns one error per failing query, "<query name> [tables]: <error>"; empty when all run."""
+    errors = []
+    texts = {"text": "~none~", "number": -1, "list": ["~none~"]}
+    missing = sorted(set(queries()) - set(PARAMS))
+    for name in missing:
+        errors.append(f"{name}: no entry in PARAMS")
+    for name, sql in sorted(queries().items()):
+        if name in missing:
+            continue
+        args = [texts[k] for k in PARAMS[name]]
+        if name == "Q_CHANGED_FIELDS":
+            con = _attach_both(db_path, db_path)
+        else:
+            con = open_db(db_path)
+        try:
+            con.execute(sql, args).fetchall()
+        except Exception as exc:  # noqa: BLE001 - every failure is reported, none raised
+            errors.append(f"{name} [{', '.join(_tables(sql))}]: {type(exc).__name__}: {exc}".replace("\n", " "))
+        finally:
+            con.close()
+    return errors

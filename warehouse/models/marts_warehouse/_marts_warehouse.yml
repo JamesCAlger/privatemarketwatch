@@ -5,6 +5,8 @@ models:
   - name: wh_fact_observation
     config:
       meta:
+        outside_readers:
+          - scripts/clearing/facts.py
         kind: marts
     description: >
       The warehouse's own observation mart (slice 6 S3): one published position, one fund, one report date, from int_observation alone.

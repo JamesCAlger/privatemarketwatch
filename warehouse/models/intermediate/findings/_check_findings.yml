@@ -444,6 +444,29 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_finding_row_older
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 7 Part 2 Task 4 (2026-12-18). The position rows of every finding of the eight older finding sources sized on their rows
+      (text rate, text class, class constraints, text name, names after corrections, industry, maturity page, row coverage), one row
+      per check, finding and position row. The row lists moved verbatim out of int_finding_size_older, which reads them from here;
+      ledger_finding_row lists them under the ledger's finding id. Block and printed total row findings are not here.
+    columns:
+      - name: check
+        quote: true
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['int_text_name_finding', 'int_name_corrected_finding', 'int_text_class_finding', 'int_text_class_constraint_finding',
+                         'int_text_rate_finding', 'int_industry_finding', 'int_maturity_page_finding', 'int_row_coverage_finding']
+      - name: finding_id
+        data_tests: [not_null]
+      - name: accession
+        data_tests: [not_null]
+
   - name: int_finding_size_older
     config:
       meta:

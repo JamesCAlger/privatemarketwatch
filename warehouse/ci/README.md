@@ -26,6 +26,7 @@ In CI: `python ci/run_fixture_build.py --work "$RUNNER_TEMP/warehouse_ci"` (from
 | 6 | `dbt run --empty --select cmp_row_set cmp_excluded_quarter` | same |
 | 7 | `dbt test --select test_type:unit path:tests/baseline_production_wrapper_changed.sql path:tests/baseline_wrapper_copy_changed_since_load.sql path:tests/baseline_correction_store_changed_since_load.sql` | same |
 | 8 | (text slice L task L10) a second build: the parser and the loader again into `second/`, then `dbt build --select +int_text_name_finding` without tests on a new database file; the script compares the sorted `finding_id` lists of the two databases and fails if they differ or are empty | `second/` |
+| 9 | (slice 7 Part 2 Task 4) clearing facts: every query of `scripts/clearing/facts.py` (`facts.check_schema`) runs against the first build's `ci.duckdb` with arguments that match nothing; the step fails on any error, printing each. It checks that the models and columns the clearing loop reads exist, not what they mean | nothing |
 
 Step 8 (text slice L task L10): the name finding ids across two builds of the fixture. An id is the first 16 hex
 characters of the md5 of the fund, the constraint and the keys of the page rule and the label rule, and a rule key

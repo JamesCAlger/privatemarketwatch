@@ -29,6 +29,7 @@ models:
         outside_readers:
           - ci/fixture/ledger/make_fixture_store.py
           - ledger/record_decision.py
+          - scripts/clearing/facts.py
           - scripts/totals/record_block_proposals.py
     description: >
       Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check || ':' || the
@@ -45,6 +46,34 @@ models:
       - name: cik
         data_tests: [not_null]
       - name: seen
+        data_tests: [not_null]
+
+  - name: ledger_finding_row
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
+    description: >
+      Slice 7 Part 2 Task 4 (2026-12-18). The position rows of every ledger finding, one row per (finding_id, accession, context_id),
+      under the ledger's finding id (check || ':' || the model's own id). Restated from the same detail models and keys as the finding
+      models (macro check_draft_finding_id, the S5 id expressions, int_finding_row_older). A finding with no position rows has no row:
+      block findings (their keys do not identify one block), layouts, printed total rows, fund-level concept changes and side
+      observations. Read by scripts/clearing/facts.py (case folder, closure gates, signature test). Test
+      ledger_finding_row_matches_size: every row names a produced finding and a finding sized on its rows lists as many positions.
+    columns:
+      - name: finding_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('ledger_finding')
+                field: finding_id
+      - name: check
+        quote: true
+        data_tests: [not_null]
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
         data_tests: [not_null]
 
   - name: ledger_finding_size
@@ -139,7 +168,7 @@ models:
   - name: ledger_finding_attribute
     config:
       meta:
-        outside_readers: [ledger/record_decision.py]
+        outside_readers: [ledger/record_decision.py, scripts/clearing/facts.py]
     description: >
       Slice 6 S9. What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional
       display keys of macro ledger_finding_sources. One row per ledger finding (tests/ledger_queue_one_per_finding.sql). Kind controls disposition eligibility.

@@ -10,6 +10,7 @@ models:
       meta:
         kind: pipeline
         outside_readers:
+          - scripts/clearing/facts.py
           - scripts/totals/export_block_bundles.py
     description: >
       One row per int_block row: the printed total (filed_value), the sum of its members after corrections (our_sum),

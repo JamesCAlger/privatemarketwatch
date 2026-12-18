@@ -260,6 +260,8 @@ models:
   - name: int_field_read
     config:
       meta:
+        outside_readers:
+          - scripts/clearing/facts.py
         kind: pipeline
     description: >
       One row per position row of int_source_row (published or not) and tagged field: the five amounts (fair_value,

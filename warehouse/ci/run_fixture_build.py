@@ -368,6 +368,17 @@ def main(argv=None):
             sys.exit(1)
         note = "" if second_ids else " (no fixture rows)"
         print(f"== {model} ids identical across two builds: {len(second_ids)} ids{note}", flush=True)
+    # (f) slice 7 Part 2 Task 4: clearing facts. Every query of scripts/clearing/facts.py runs against the first build's database
+    # with arguments that match nothing (facts.check_schema), so a model or column the clearing loop reads that is renamed or
+    # dropped fails here. It checks that the columns exist, not what they mean.
+    sys.path.insert(0, str(WAREHOUSE / "scripts"))
+    from clearing import facts
+    errors = facts.check_schema(work / "ci.duckdb")
+    for error in errors:
+        print(f"== clearing facts: {error}", flush=True)
+    if errors:
+        sys.exit(1)
+    print(f"== clearing facts: {len(facts.queries())} queries run against the fixture database", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

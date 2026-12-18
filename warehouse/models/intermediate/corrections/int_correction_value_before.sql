@@ -13,6 +13,8 @@
 -- it depends on int_row_corrected, which depends on int_correction_screen, which reads this model, a loop). int_field_normalised,
 -- int_source_row and that model have no correction model above them. tests/int_correction_value_before_equals_application.sql
 -- shows the value equals int_correction_application's value_before wherever a correction is applied or a no_op at these steps.
+-- Slice 7 Part 2 Task 4 (2026-12-18): the text of the value is macro value_before_text, shared with int_position_value_before
+-- (the value before for every published position and field; tests/int_position_value_before_equals_correction.sql).
 with target as (
     select t.correction_id, t.store, t.accession, t.context_id, t.field, t.layer_field, t.step
     from {{ ref('int_correction_target') }} t
@@ -34,15 +36,7 @@ select
     t.correction_id
     , t.accession
     , t.context_id
-    , case when s.accession is null then null else coalesce(
-        case
-            when t.layer_field = 'currency' then coalesce(n.currency, case when n.status = 'normalised'
-                then nullif(regexp_extract(n.read_unit, '^iso4217:([A-Z]{3})$', 1), '') end)
-            when t.layer_field = 'fx_rate' then cast(n.fx_rate as varchar)
-            when t.layer_field = 'rate_kind' then n.rate_kind
-            when t.layer_field = 'maturity_date' then cast(n.value_date as varchar)
-            else cast(n.value as varchar)
-          end, '(empty)') end as value_before
+    , case when s.accession is null then null else {{ value_before_text('t.layer_field', 'n') }} end as value_before
 from target t
 left join {{ ref('correction_field') }} m
     on m.correction_field = t.field and regexp_full_match(t.store, m.store_pattern)
