@@ -37,7 +37,9 @@
 --                                   the owner reads the list. Releasing it later is a change of this outcome to applied (int_industry_corrected
 --                                   already takes the correction's value on an applied outcome), or a change of the fund's industry_heading
 --                                   rule, never a rewrite.
--- Two corrections of one position with different keys are a conflict at the screen (rejected, neither decided here).
+-- Conflict (PR 42 review fix 3, 2026-12-18; decided at the screen before): after the outcomes above, the corrections of one position
+-- that are not rejected expected_value_differs and have different page keys are all rejected conflict (macro text_correction_conflict).
+-- A stale warehouse correction does not count, so it cannot reject a valid one.
 -- Agreement with the page is consistency, not correctness: the page and a typed correction can both be wrong, and no page was read by a
 -- person.
 with target as (
@@ -53,6 +55,7 @@ with target as (
         , s.is_withdrawal
         , s.expected_value
         , case when not s.is_withdrawal then nullif(trim(regexp_replace(s.value, '\s+', ' ', 'g')), '') end as value_typed
+        , {{ text_correction_conflict_key('industry') }} as conflict_key
     from {{ ref('int_correction_screen') }} s
     where s.step = 'industry' and s.screen_outcome is null
 )
@@ -85,6 +88,7 @@ with target as (
     left join printed p on p.accession = t.accession and p.context_id = t.context_id
 )
 
+, decided as (
 select
     correction_id
     , store
@@ -122,4 +126,12 @@ select
         when not is_withdrawal and heading_reading = 'not_industry' and value_names_not_industry then 'no_op|value_not_an_industry'
         else 'no_op|held_for_owner'
       end as outcome_key
+    , conflict_key
 from joined
+)
+
+, conflicted as (
+    {{ text_correction_conflict('decided') }}
+)
+
+select * exclude (conflict_key) from conflicted

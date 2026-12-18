@@ -47,7 +47,9 @@
 --                                   an unsure page rule
 --   applied   (reason empty)        any other: the correction differs from the roll-up (a vocabulary line, a roll-up choice, a read of the
 --                                   page that differs)
--- Two corrections of one position and field with different values are a conflict at the screen (rejected, neither decided here).
+-- Conflict (PR 42 review fix 3, 2026-12-18; decided at the screen before): after the outcomes above, the corrections of one position and
+-- field that are not rejected expected_value_differs and set different values (white space made one space) are all rejected conflict
+-- (macro text_correction_conflict). A stale warehouse correction does not count, so it cannot reject a valid one.
 -- The outcome 'applied' sets the corrected value in int_class_corrected; an applied issuer_category also sets the issuer kind of the position
 -- in int_class_position (issuer_kind_from correction) and the roll-up is looked up again. A reproduced issuer correction also takes
 -- effect there when the name-corrected read disagrees. Its outcome here continues to describe the printed-text comparison.
@@ -64,6 +66,7 @@ with target as (
         , s.is_withdrawal
         , s.expected_value
         , nullif(trim(regexp_replace(s.value, '\s+', ' ', 'g')), '') as value_typed
+        , {{ text_correction_conflict_key('class') }} as conflict_key
     from {{ ref('int_correction_screen') }} s
     where s.step = 'class' and s.screen_outcome is null
 )
@@ -142,6 +145,7 @@ with target as (
           end
 )
 
+, decided as (
 select
     correction_id
     , store
@@ -179,4 +183,12 @@ select
         when class_basis = 'unsure_rule' then 'applied|class_basis_unsure_rule'
         else 'applied|'
       end as outcome_key
+    , conflict_key
 from joined
+)
+
+, conflicted as (
+    {{ text_correction_conflict('decided') }}
+)
+
+select * exclude (conflict_key) from conflicted

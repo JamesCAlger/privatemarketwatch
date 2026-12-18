@@ -309,12 +309,24 @@ reading runs again on the corrected inputs (Task 4, below); `deferred`: fields t
 Outcomes, closed list (`tests/int_correction_outcome_listed.sql`): `applied`; `no_op`
 (`evidence_only`, `procedure_not_built`, `equal_to_normalised`, `already_absent`); `rejected`
 (`target_not_found`, `bridge_ambiguous` (removed in slice 7 Task 3, 2026-12-17: now `target_not_found`), `target_not_position`, `conflict`,
-`expected_value_differs`, `printed_cell_not_found`, `printed_cell_not_dash_or_zero`); `failed`
+`expected_value_differs`, `printed_cell_not_found`, `printed_cell_not_dash_or_zero`,
+`rate_replacement_incomplete`); `failed`
 (`value_not_numeric`, `value_not_date`, `value_not_known`, `unit_not_known`, `no_fx_rate`,
 `conversion_unresolved`, `legs_do_not_add`, `pik_above_rate`, `kind_not_decidable`,
 `rate_reading_unresolved`); `deferred` (`field_not_held`, `no_companion_column`). Two corrections that
 set one column of one target to different values are both rejected (`conflict`, decision 7); the
 same value twice is not a conflict, and the one production reads last is named.
+
+PR 42 review fixes (2026-12-18). Conflict order: the screen decides the conflict of numeric, date,
+currency, kind and label corrections after its own checks (the old-value check included). For steps
+text, class and industry the old-value check needs the read, which the screen cannot see without a
+loop, so the screen no longer conflict-checks them: `int_correction_name`, `int_correction_class` and
+`int_correction_industry` decide their outcomes first, then mark as `conflict` every correction of a
+position and field that is not `expected_value_differs` when those carry different values (macro
+`text_correction_conflict`). A stale new correction therefore cannot reject a valid one. Rate pairs:
+new (warehouse) corrections of `interest_rate` and `interest_rate_kind` on one target are all or
+nothing; if either fails the screen the other is rejected `rate_replacement_incomplete` (the B2
+store's own rule, `b2_rate_replacement_incomplete`, groups by source file and is unchanged). Ceiling 0.
 
 Row rule (mirrors `cmp_row_set`'s `needs_correction`): a context becomes a position when a correction
 that passes the screen supplies what its role lacked: a fair value on a context rule 3 left out for no

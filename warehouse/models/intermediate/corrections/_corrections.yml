@@ -172,6 +172,7 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|target_not_position", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_target_not_position}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|conflict", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_conflict}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|expected_value_differs", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_expected_value_differs}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|rate_replacement_incomplete", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_rate_replacement_incomplete}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_found", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_found}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_dash_or_zero", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_dash_or_zero}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|value_not_numeric", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_value_not_numeric}
@@ -459,13 +460,14 @@ unit_tests:
       and q3 kinds cash and all_in on one target (both rejected conflict: a kind is compared as text). Text slice L task
       L8, step text (a name): y1 an issuer 'Acme Corp' (passes: a name is not tested as a number; field_row issuer); y2
       and y3 an instrument 'First lien  term loan' and 'First lien term loan' on one target (both pass: they differ in
-      white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both rejected conflict);
+      white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both pass the screen: since PR 42
+      review fix 3 a name conflict is decided in int_correction_name, after the old-value check; tested there);
       y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text that finds no position
       (rejected target_not_found) and y8 one whose key finds no context
-      (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: a conflict
-      (the conflict key collapses white space but does not strip footnote marks; conservative, none in the data).
+      (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: pass the screen
+      (the conflict, by a key that collapses white space but does not strip footnote marks, is int_correction_name's, fix 3).
       Text slice C task C10, step class (a class value is text, not tested as a number): z1 and z2 'LOAN' and 'OTHER' on one target
-      (both rejected conflict: a conflicting pair is decided at the screen, neither reaches the class model); z3 a lien 'First Lien' (passes:
+      (both pass the screen: since fix 3 the class conflict is decided in int_correction_class; tested there); z3 a lien 'First Lien' (passes:
       not tested as a number); z4 and z5 'First  Lien' and 'First Lien' on one target (both pass: white space only, no conflict); z6 an empty
       instrument type (passes, a withdrawal).
     model: int_correction_screen
@@ -618,15 +620,15 @@ unit_tests:
         - {correction_id: y1, screen_outcome: null, screen_reason: null}
         - {correction_id: y2, screen_outcome: null, screen_reason: null}
         - {correction_id: y3, screen_outcome: null, screen_reason: null}
-        - {correction_id: y4, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: y5, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y4, screen_outcome: null, screen_reason: null}
+        - {correction_id: y5, screen_outcome: null, screen_reason: null}
         - {correction_id: y6, screen_outcome: null, screen_reason: null}
         - {correction_id: y7, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
-        - {correction_id: y9, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: y10, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: z1, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: z2, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y9, screen_outcome: null, screen_reason: null}
+        - {correction_id: y10, screen_outcome: null, screen_reason: null}
+        - {correction_id: z1, screen_outcome: null, screen_reason: null}
+        - {correction_id: z2, screen_outcome: null, screen_reason: null}
         - {correction_id: z3, screen_outcome: null, screen_reason: null}
         - {correction_id: z4, screen_outcome: null, screen_reason: null}
         - {correction_id: z5, screen_outcome: null, screen_reason: null}
@@ -722,6 +724,86 @@ unit_tests:
         - {correction_id: w10, screen_outcome: null, screen_reason: null}
         - {correction_id: w11, screen_outcome: rejected, screen_reason: expected_value_differs}
         - {correction_id: w12, screen_outcome: rejected, screen_reason: expected_value_differs}
+
+  - name: int_correction_screen_rate_pair
+    description: >
+      PR 42 review fix 2 (2026-12-18). A new rate fix is two warehouse corrections on one row: interest_rate (the value) and
+      interest_rate_kind (how to read it). All or nothing: if either fails the screen the other is rejected rate_replacement_incomplete,
+      so a kind cash never reinterprets an all-in rate that was not replaced. a1 a rate whose expected value is stale (rejected
+      expected_value_differs) and a2 its kind on the same row, fine on its own (rejected rate_replacement_incomplete). b1 and b2 a rate and
+      kind both fine (both pass). FALSE POSITIVES: c1 a warehouse kind alone on its row, no rate correction (passes); d1 a stale rate on
+      one row and d2 a kind on another row (d1 rejected, d2 passes: the pair is per row). e1 a copied rate (row_corrections) that is not
+      a number and e2 a warehouse kind on that row (e2 passes: only warehouse corrections form a pair). f1 and f2 two warehouse rates of
+      one row that disagree (both conflict) and f3 their kind (rejected rate_replacement_incomplete).
+    model: int_correction_screen
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, store, 'value' as kind, '1' as cik, 'A' as accession, ctx as context_id, field, lf as layer_field,
+                 'reading_input' as step, 'context' as key_resolution, 1 as target_count, 'position' as target_role,
+                 date '2026-03-31' as report_date
+          from (values
+            ('a1', 'warehouse', 'k1', 'interest_rate', 'interest_rate'),
+            ('a2', 'warehouse', 'k1', 'interest_rate_kind', 'rate_kind'),
+            ('b1', 'warehouse', 'k2', 'interest_rate', 'interest_rate'),
+            ('b2', 'warehouse', 'k2', 'interest_rate_kind', 'rate_kind'),
+            ('c1', 'warehouse', 'k3', 'interest_rate_kind', 'rate_kind'),
+            ('d1', 'warehouse', 'k4', 'interest_rate', 'interest_rate'),
+            ('d2', 'warehouse', 'k5', 'interest_rate_kind', 'rate_kind'),
+            ('e1', 'row_corrections', 'k6', 'interest_rate', 'interest_rate'),
+            ('e2', 'warehouse', 'k6', 'interest_rate_kind', 'rate_kind'),
+            ('f1', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
+            ('f2', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
+            ('f3', 'warehouse', 'k7', 'interest_rate_kind', 'rate_kind')
+          ) t(id, store, ctx, field, lf)
+      - input: ref('stg_correction')
+        format: sql
+        rows: |
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          from (values
+            ('a1', '7.5', '9.0'), ('a2', 'cash', 'all_in'), ('b1', '7.5', '9.0'), ('b2', 'cash', 'all_in'), ('c1', 'cash', 'all_in'),
+            ('d1', '7.5', '9.0'), ('d2', 'cash', 'all_in'), ('e1', 'abc', null), ('e2', 'cash', 'all_in'),
+            ('f1', '7.5', '9.0'), ('f2', '7.0', '9.0'), ('f3', 'cash', 'all_in')
+          ) t(id, val, expv)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, vb as value_before
+          from (values
+            ('a1', 'k1', '8.0'), ('a2', 'k1', 'all_in'), ('b1', 'k2', '9.0'), ('b2', 'k2', 'all_in'), ('c1', 'k3', 'all_in'),
+            ('d1', 'k4', '8.0'), ('d2', 'k5', 'all_in'), ('e1', 'k6', '9.0'), ('e2', 'k6', 'all_in'),
+            ('f1', 'k7', '9.0'), ('f2', 'k7', '9.0'), ('f3', 'k7', 'all_in')
+          ) t(id, ctx, vb)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: interest_rate, store_pattern: "row_corrections|warehouse", layer_field: interest_rate, step: reading_input, companion_of: ""}
+          - {correction_field: interest_rate_kind, store_pattern: "row_corrections|warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
+      - input: ref('stg_fx_rate')
+        rows:
+          - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, 'Label k1' as identifier_label, 1 as fair_value_fact_count
+      - input: ref('int_correction_fair_value_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, '-' as printed_cell, true as prints_dash_or_zero
+    expect:
+      rows:
+        - {correction_id: a1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: a2, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: b1, screen_outcome: null, screen_reason: null}
+        - {correction_id: b2, screen_outcome: null, screen_reason: null}
+        - {correction_id: c1, screen_outcome: null, screen_reason: null}
+        - {correction_id: d1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: d2, screen_outcome: null, screen_reason: null}
+        - {correction_id: e1, screen_outcome: failed, screen_reason: value_not_numeric}
+        - {correction_id: e2, screen_outcome: null, screen_reason: null}
+        - {correction_id: f1, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: f2, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: f3, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
 
   - name: int_correction_value_before_cases
     description: >

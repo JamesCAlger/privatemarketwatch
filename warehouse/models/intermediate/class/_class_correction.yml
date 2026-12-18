@@ -52,7 +52,7 @@ models:
               arguments:
                 values: ['no_op|reproduced_by_read', 'no_op|already_absent', 'applied|', 'applied|rollup_undecided', 'applied|read_has_no_value',
                          'applied|class_basis_label_only', 'applied|class_basis_unsure_rule', 'rejected|target_not_position',
-                         'no_op|target_not_published', 'failed|value_not_known', 'rejected|expected_value_differs']
+                         'no_op|target_not_published', 'failed|value_not_known', 'rejected|expected_value_differs', 'rejected|conflict']
       - name: class_basis
         data_tests:
           - accepted_values:
@@ -234,6 +234,77 @@ unit_tests:
         - {correction_id: w3, outcome_key: "rejected|expected_value_differs", value_before: LOAN, value_after: OTHER, read_status: value, read_category: first_lien_loan, class_basis: page}
         - {correction_id: w4, outcome_key: "rejected|expected_value_differs", value_before: null, value_after: DIRECT_LENDING, read_status: undecided, read_category: first_lien_loan, class_basis: page}
         - {correction_id: w5, outcome_key: "applied|rollup_undecided", value_before: null, value_after: DIRECT_LENDING, read_status: undecided, read_category: first_lien_loan, class_basis: page}
+
+  - name: int_correction_class_conflict
+    description: >
+      PR 42 review fix 3 (2026-12-18): two class corrections of one position and field with different values are a conflict (both
+      rejected), decided HERE after the old-value check, not at the screen. a1 a stale warehouse asset category (expects MORTGAGE, the
+      roll-up is LOAN) and a2 a valid one on the same field: a1 rejected expected_value_differs, a2 applied. b1 and b2 two valid warehouse
+      corrections that disagree: both rejected conflict. c1 'LOAN' and c2 'OTHER', two copied corrections on one field: both rejected
+      conflict (moved from the screen's test). FALSE POSITIVE: d1 'First  Lien' and d2 'First Lien' differ in white space only (no
+      conflict, both decided on their own: reproduced).
+    model: int_correction_class
+    given:
+      - input: ref('int_correction_screen')
+        format: sql
+        rows: |
+          select id as correction_id, st as store, ev as expected_value, '1' as cik, 'A' as accession, ctx as context_id, fr as field,
+                 fr as field_row, false as is_withdrawal, val as value, 'class' as step, null::varchar as screen_outcome
+          from (values
+            ('a1', 'warehouse', 'p1', 'asset_category', 'OTHER', 'MORTGAGE'),
+            ('a2', 'warehouse', 'p1', 'asset_category', 'OTHER', 'LOAN'),
+            ('b1', 'warehouse', 'p2', 'asset_category', 'OTHER', 'LOAN'),
+            ('b2', 'warehouse', 'p2', 'asset_category', 'EQUITY', 'LOAN'),
+            ('c1', 'row_corrections', 'p3', 'asset_category', 'LOAN', null::varchar),
+            ('c2', 'row_corrections_by_context', 'p3', 'asset_category', 'OTHER', null),
+            ('d1', 'row_corrections', 'p4', 'lien_position', 'First  Lien', null),
+            ('d2', 'row_corrections_by_context', 'p4', 'lien_position', 'First Lien', null)
+          ) t(id, st, ctx, fr, val, ev)
+      - input: ref('class_prod_value')
+        format: sql
+        rows: |
+          select f as field, v as value from (values
+            ('asset_category', 'LOAN'), ('asset_category', 'OTHER'), ('asset_category', 'EQUITY'), ('lien_position', 'First Lien'),
+            ('lien_position', '(empty)')) t(f, v)
+      - input: ref('class_issuer_category')
+        format: sql
+        rows: |
+          select 'CORPORATE' as issuer_category, 'company' as issuer_kind
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, true as is_published from (values ('p1'), ('p2'), ('p3'), ('p4')) t(ctx)
+      - input: ref('int_class_text_rule')
+        format: sql
+        rows: |
+          select 'r_unsure' as rule_id, 'c_other' as unsure_other where false
+      - input: ref('int_class_rollup')
+        format: sql
+        rows: |
+          select 'x' as rule_id, 'x' as target_field, '*' as category, '*' as lien, '*' as instrument_type, '*' as issuer_kind where false
+      - input: ref('int_class_read_basis')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'read' as read_by, 'first_lien_loan' as category, 'cell' as category_source,
+                 'r1' as category_rule_id, null::varchar as lien, null::varchar as lien_status, null::varchar as instrument_type,
+                 'page' as instrument_type_status, null::varchar as issuer_kind, 'company' as issuer_kind_rollup, 'page' as issuer_kind_from,
+                 null::varchar as rule_asset_category, null::varchar as rule_lien_position, null::varchar as rule_instrument_type,
+                 null::varchar as rule_asset_class, null::varchar as rule_exposure_type, null::varchar as rule_index_classification,
+                 'LOAN' as prod_asset_category, 'First Lien' as prod_lien_position, '(empty)' as prod_instrument_type,
+                 'PRIVATE_CREDIT' as prod_asset_class, 'DIRECT' as prod_exposure_type, 'DIRECT_LENDING' as prod_index_classification,
+                 'value' as status_asset_category, 'value' as status_lien_position, 'value' as status_instrument_type,
+                 'value' as status_asset_class, 'value' as status_exposure_type, 'value' as status_index_classification
+          from (values ('p1'), ('p2'), ('p3'), ('p4')) t(ctx)
+    expect:
+      rows:
+        - {correction_id: a1, outcome_key: "rejected|expected_value_differs"}
+        - {correction_id: a2, outcome_key: "applied|"}
+        - {correction_id: b1, outcome_key: "rejected|conflict"}
+        - {correction_id: b2, outcome_key: "rejected|conflict"}
+        - {correction_id: c1, outcome_key: "rejected|conflict"}
+        - {correction_id: c2, outcome_key: "rejected|conflict"}
+        - {correction_id: d1, outcome_key: "no_op|reproduced_by_read"}
+        - {correction_id: d2, outcome_key: "no_op|reproduced_by_read"}
 
   - name: int_class_position_issuer_kind_correction
     description: >

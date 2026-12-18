@@ -48,9 +48,23 @@
 --                                      2026-11-24 on decision 4)
 --   rejected  conflict                 two corrections that pass the above set the same column of the same field row
 --                                      of one target to different values (a withdrawal differs from any value);
---                                      neither applies (decision 7)
+--                                      neither applies (decision 7). NOT for steps text, class and industry (PR 42 review
+--                                      fix 3, 2026-12-18): their old-value check needs the read, which this model cannot see
+--                                      (int_correction_name, _class and _industry read int_row_corrected, which reads this
+--                                      model), so those three decide their own conflict after that check (macro
+--                                      text_correction_conflict): a stale warehouse correction ends expected_value_differs and
+--                                      does not count; the rest conflict among themselves. Such rows leave this screen with
+--                                      a null outcome. Step label keeps its conflict here (its old-value check is above).
 --   rejected  b2_rate_replacement_incomplete  another field of the same B2 cash-replacement leaf failed this
 --                                      screen. The cash kind must not reinterpret an unreplaced filed rate.
+--   rejected  rate_replacement_incomplete  (PR 42 review fix 2, 2026-12-18) the warehouse counterpart: on one target
+--                                      (accession, context_id), warehouse corrections include an interest_rate and an
+--                                      interest_rate_kind correction and one of them failed this screen (any reason above,
+--                                      conflict included); every other rate or kind correction of the pair is rejected, so a
+--                                      kind cash never reinterprets an all-in rate that was not replaced. Evidence notes and
+--                                      exceptions are no part of a pair. After the screen the pair cannot split: both are
+--                                      reading_input on one row, and target_not_position and int_rate_corrected's row_failure
+--                                      are per row.
 with target as (
     select
         t.*
@@ -147,21 +161,14 @@ with target as (
             when value_column = 'currency' then value_text
             when value_column = 'rate_kind' then lower(trim(value))
             when step = 'label' then value
-            -- text slice L task L8: a name is compared as text with white space made one space (the mark removal and the
-            -- comparison with the read are int_correction_name's)
-            -- (white space only: footnote marks are NOT stripped here, so "X" and "X (1)" set on one position and field are a
-            -- conflict and neither is decided; conservative, none in the data. int_correction_name strips marks before it compares.)
-            when step = 'text' then trim(regexp_replace(value, '\s+', ' ', 'g'))
-            -- text slice C task C10: a class value is text too, white space made one space (the vocabulary check and the
-            -- comparison with the roll-up are int_correction_class's)
-            when step = 'class' then trim(regexp_replace(value, '\s+', ' ', 'g'))
-            -- text slice I task I6: an industry is compared by its page key, as int_correction_industry compares it with the read
-            when step = 'industry' then {{ page_heading_key('value') }}
             when field_row = 'maturity_date' then cast(value_date as varchar)
             else cast(value_number as varchar)
           end as value_key
     from first_screen
-    where first_key is null
+    -- PR 42 review fix 3: steps text, class and industry are not conflict-checked here. Their old-value check needs the read, which
+    -- this screen cannot see (a loop), so their conflict is decided in their own models after that check (macro
+    -- text_correction_conflict): a stale warehouse correction must not reject a valid one as a conflict.
+    where first_key is null and step not in ('text', 'class', 'industry')
 )
 
 , conflict as (
@@ -192,13 +199,32 @@ with target as (
        and count(*) filter (where coalesce(first_key, conflict_key) is not null) > 0
 )
 
+, incomplete_warehouse_rate_pair as (
+    -- PR 42 review fix 2: a new (warehouse) rate fix is a rate and its kind on one row (target accession, context_id). If either of
+    -- that pair fails this screen, every other rate or kind correction of the pair is rejected, so a kind cash cannot reinterpret an
+    -- all-in rate that was not replaced. Corrections with no target context (target_not_found) cannot be on a row and are not grouped;
+    -- an evidence note or exception sets no value and is no part of a pair.
+    select accession, context_id
+    from conflicted
+    where store = 'warehouse' and field in ('interest_rate', 'interest_rate_kind') and context_id is not null
+      and kind not in ('evidence', 'exception')
+    group by accession, context_id
+    having count(*) filter (where field = 'interest_rate') > 0
+       and count(*) filter (where field = 'interest_rate_kind') > 0
+       and count(*) filter (where coalesce(first_key, conflict_key) is not null) > 0
+)
+
 , screened as (
     select c.*
         , coalesce(c.first_key, c.conflict_key,
-            case when b.source_file is not null then 'rejected|b2_rate_replacement_incomplete' end) as outcome_key
+            case when b.source_file is not null then 'rejected|b2_rate_replacement_incomplete' end,
+            case when w.accession is not null then 'rejected|rate_replacement_incomplete' end) as outcome_key
     from conflicted c
     left join incomplete_b2_replacement b
         on c.store = 'agent_b2_corrections' and b.cik = c.cik and b.source_file = c.source_file
+    left join incomplete_warehouse_rate_pair w
+        on c.store = 'warehouse' and c.field in ('interest_rate', 'interest_rate_kind') and c.kind not in ('evidence', 'exception')
+        and w.accession = c.accession and w.context_id = c.context_id
 )
 
 select
