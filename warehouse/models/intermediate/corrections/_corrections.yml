@@ -293,14 +293,15 @@ unit_tests:
       text that matches one position (identifier_native, target_count 1); i2 text that matches two positions of the
       filing (two rows, target_count 2) and one non-position context with the same label, which is not a target. i3 and
       i4 text that matches no position (not_found, though production holds rows with that text: production is not read).
-      i5 text found nowhere (not_found). layer_field and step come from the seed row whose store_pattern
+      i5 text found nowhere (not_found). x1 and x2 sit in fund 2's file but name fund 1's filing, by context and by
+      identifier text: not_found, a correction never reaches another fund's row. layer_field and step come from the seed row whose store_pattern
       matches; report_date is the target's when the correction has none (k1).
     model: int_correction_target
     given:
       - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, store, kind, '1' as cik, acc as accession, ctx as context_id, ident as identifier,
+          select id as correction_id, store, kind, case when id like 'x%' then '2' else '1' end as cik, acc as accession, ctx as context_id, ident as identifier,
                  rid as row_id, field, rd::date as report_date
           from (values
             ('k1', 'wrapper:untagged_values', 'value', 'A', 'c1', null, null, 'fair_value', null),
@@ -310,7 +311,9 @@ unit_tests:
             ('i2', 'row_corrections', 'value', 'A', null, 'Twin loan', null, 'cost', '2026-03-31'),
             ('i3', 'row_corrections', 'value', 'A', null, 'Bridge Co', null, 'cost', '2026-03-31'),
             ('i4', 'row_corrections', 'value', 'A', null, 'Two Co', null, 'shares_held', '2026-03-31'),
-            ('i5', 'row_corrections', 'value', 'A', null, 'Nowhere', null, 'cost', '2026-03-31')
+            ('i5', 'row_corrections', 'value', 'A', null, 'Nowhere', null, 'cost', '2026-03-31'),
+            ('x1', 'row_corrections_by_context', 'value', 'A', 'c2', null, null, 'cost', '2026-03-31'),
+            ('x2', 'row_corrections', 'value', 'A', null, 'Acme loan', null, 'cost', '2026-03-31')
           ) t(id, store, kind, acc, ctx, ident, rid, field, rd)
       - input: ref('correction_field')
         rows:
@@ -321,7 +324,7 @@ unit_tests:
       - input: ref('int_source_row')
         format: sql
         rows: |
-          select acc as accession, ctx as context_id, role, date '2026-03-31' as report_date
+          select acc as accession, ctx as context_id, role, date '2026-03-31' as report_date, '1' as cik
           from (values
             ('A', 'c1', 'not_schedule'), ('A', 'c2', 'position'), ('A', 'c3', 'position'), ('A', 'c4', 'position'),
             ('A', 'c5', 'unresolved'), ('A', 'c6', 'unresolved'), ('A', 'c7', 'position'), ('A', 'c8', 'position')
@@ -346,6 +349,8 @@ unit_tests:
         - {correction_id: i3, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
         - {correction_id: i4, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: shares, step: converted, report_date: 2026-03-31}
         - {correction_id: i5, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: x1, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: x2, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
 
   - name: int_correction_fair_value_cell_dash_or_zero
     description: >

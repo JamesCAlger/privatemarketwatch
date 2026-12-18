@@ -10,6 +10,8 @@
 --                      several positions acts on each (production sets every matching row), target_count says how many
 --   not_found          none of the above (slice 7: a correction can no longer find its row through production; the old routes
 --                      row_id and production_bridge are gone. One correction that names two rows in production stays unkeyed)
+-- Both routes also need the filing to be the correction's own fund's (int_source_row.cik = the correction's cik): a
+-- correction in one fund's file that names another fund's filing is not_found (PR 42 review; none in the data).
 -- target_role is the context's role in int_source_row (null when there is no target). report_date is the
 -- correction's, or the target's when the store gives none (wrapper entries). layer_field and step come from seed
 -- correction_field (the row whose store_pattern matches the store).
@@ -34,7 +36,8 @@ with correction as (
 , by_context as (
     select c.correction_id, c.accession, c.context_id, 'context' as key_resolution, 1 as target_count
     from correction c
-    semi join {{ ref('int_source_row') }} s on s.accession = c.accession and s.context_id = c.context_id
+    semi join {{ ref('int_source_row') }} s
+        on s.accession = c.accession and s.context_id = c.context_id and s.cik = c.cik
     where c.context_id is not null
 )
 
@@ -52,7 +55,7 @@ with correction as (
     from by_identifier i
     join {{ ref('int_context_feature') }} f on f.accession = i.accession and f.identifier_label = i.identifier
     join {{ ref('int_source_row') }} s
-        on s.accession = f.accession and s.context_id = f.context_id and s.role = 'position'
+        on s.accession = f.accession and s.context_id = f.context_id and s.role = 'position' and s.cik = i.cik
 )
 
 , resolved as (
