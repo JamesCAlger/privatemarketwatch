@@ -269,7 +269,9 @@ unit_tests:
       industry_text and industry_filled comes from the issuer: both kept as read. p4 shows that releasing a correction is a change of its
       outcome only: an outcome applied (none exists today) sets industry_text and industry_filled to the correction's value, differs_from_read
       true. FALSE POSITIVE: a correction on z9, which is not a published position, has no row. Part 2 Task 3 (notes item 8): p7 a
-      correction rejected conflict (two corrections of one position with different keys): correction_outcome rejected, the read stands.
+      correction rejected conflict (two corrections of one position with different keys): correction_outcome rejected, the read stands. Fix round 1: p8 a rejected expected_value_differs correction (k8a, lower id) and a
+      held one (k8b) on one position: the row shows the held one (a rejected correction is picked last), count 2. p9 two rejected
+      corrections (k9a, k9b): rejected, the lowest id.
     model: int_industry_corrected
     given:
       - input: ref('int_industry_read')
@@ -282,7 +284,7 @@ unit_tests:
           from (values
             ('p1', 'Software', 'Software', 'read'), ('p2', 'Healthcare', 'Healthcare', 'read'), ('p3', 'Media', 'Media', 'read'),
             ('p4', 'Power', 'Power', 'read'), ('p5', 'Software', 'Software', 'read'), ('p6', null, 'Software', 'not_industry'),
-            ('p7', 'Media', 'Media', 'read')
+            ('p7', 'Media', 'Media', 'read'), ('p8', 'Power', 'Power', 'read'), ('p9', 'Gas', 'Gas', 'read')
           ) t(ctx, it, f, st)
       - input: ref('int_correction_industry')
         format: sql
@@ -292,7 +294,9 @@ unit_tests:
             ('k1', 'p1', 'Software', 'no_op|reproduced_by_read'), ('k2', 'p2', 'Health Care Services', 'no_op|held_for_owner'),
             ('k4', 'p4', 'Energy', 'applied|'), ('k5b', 'p5', 'software', 'no_op|reproduced_by_read'),
             ('k5a', 'p5', 'Software', 'no_op|reproduced_by_read'), ('k6', 'p6', 'Structured Finance', 'no_op|held_for_owner'),
-            ('k9', 'z9', 'Software', 'no_op|target_not_published'), ('k7', 'p7', 'Energy', 'rejected|conflict')
+            ('k9', 'z9', 'Software', 'no_op|target_not_published'), ('k7', 'p7', 'Energy', 'rejected|conflict'),
+            ('k8a', 'p8', 'Coal', 'rejected|expected_value_differs'), ('k8b', 'p8', 'Solar', 'no_op|held_for_owner'),
+            ('k9b', 'p9', 'Oil', 'rejected|conflict'), ('k9a', 'p9', 'Wind', 'rejected|expected_value_differs')
           ) t(id, ctx, va, ok)
     expect:
       rows:
@@ -303,6 +307,8 @@ unit_tests:
         - {context_id: p5, industry_text: Software, industry_filled: Software, correction_id: k5a, correction_count: 2, correction_value: Software, correction_outcome: reproduced, differs_from_read: false}
         - {context_id: p6, industry_text: null, industry_filled: Software, correction_id: k6, correction_count: 1, correction_value: Structured Finance, correction_outcome: held, differs_from_read: false}
         - {context_id: p7, industry_text: Media, industry_filled: Media, correction_id: k7, correction_count: 1, correction_value: Energy, correction_outcome: rejected, differs_from_read: false}
+        - {context_id: p8, industry_text: Power, industry_filled: Power, correction_id: k8b, correction_count: 2, correction_value: Solar, correction_outcome: held, differs_from_read: false}
+        - {context_id: p9, industry_text: Gas, industry_filled: Gas, correction_id: k9a, correction_count: 2, correction_value: Wind, correction_outcome: rejected, differs_from_read: false}
 
   - name: int_industry_corrected_rule_id
     description: >
