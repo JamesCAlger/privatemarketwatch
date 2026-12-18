@@ -734,7 +734,10 @@ unit_tests:
       kind both fine (both pass). FALSE POSITIVES: c1 a warehouse kind alone on its row, no rate correction (passes); d1 a stale rate on
       one row and d2 a kind on another row (d1 rejected, d2 passes: the pair is per row). e1 a copied rate (row_corrections) that is not
       a number and e2 a warehouse kind on that row (e2 passes: only warehouse corrections form a pair). f1 and f2 two warehouse rates of
-      one row that disagree (both conflict) and f3 their kind (rejected rate_replacement_incomplete).
+      one row that disagree (both conflict) and f3 their kind (rejected rate_replacement_incomplete). A pik_rate correction is part
+      of the group when a kind is: g3 a stale PIK rate (expected_value_differs) with g1 a rate and g2 a kind, both fine, on the
+      same row (both rejected rate_replacement_incomplete). FALSE POSITIVE: h1 a stale PIK rate and h2 a rate on one row with no
+      kind (h1 rejected, h2 passes: nothing is reinterpreted without a kind).
     model: int_correction_screen
     given:
       - input: ref('int_correction_target')
@@ -755,7 +758,12 @@ unit_tests:
             ('e2', 'warehouse', 'k6', 'interest_rate_kind', 'rate_kind'),
             ('f1', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
             ('f2', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
-            ('f3', 'warehouse', 'k7', 'interest_rate_kind', 'rate_kind')
+            ('f3', 'warehouse', 'k7', 'interest_rate_kind', 'rate_kind'),
+            ('g1', 'warehouse', 'k8', 'interest_rate', 'interest_rate'),
+            ('g2', 'warehouse', 'k8', 'interest_rate_kind', 'rate_kind'),
+            ('g3', 'warehouse', 'k8', 'pik_rate', 'pik_rate'),
+            ('h1', 'warehouse', 'k9', 'pik_rate', 'pik_rate'),
+            ('h2', 'warehouse', 'k9', 'interest_rate', 'interest_rate')
           ) t(id, store, ctx, field, lf)
       - input: ref('stg_correction')
         format: sql
@@ -764,7 +772,8 @@ unit_tests:
           from (values
             ('a1', '7.5', '9.0'), ('a2', 'cash', 'all_in'), ('b1', '7.5', '9.0'), ('b2', 'cash', 'all_in'), ('c1', 'cash', 'all_in'),
             ('d1', '7.5', '9.0'), ('d2', 'cash', 'all_in'), ('e1', 'abc', null), ('e2', 'cash', 'all_in'),
-            ('f1', '7.5', '9.0'), ('f2', '7.0', '9.0'), ('f3', 'cash', 'all_in')
+            ('f1', '7.5', '9.0'), ('f2', '7.0', '9.0'), ('f3', 'cash', 'all_in'),
+            ('g1', '7.5', '9.0'), ('g2', 'cash', 'all_in'), ('g3', '2.0', '1.0'), ('h1', '2.0', '1.0'), ('h2', '7.5', '9.0')
           ) t(id, val, expv)
       - input: ref('int_correction_value_before')
         format: sql
@@ -773,12 +782,14 @@ unit_tests:
           from (values
             ('a1', 'k1', '8.0'), ('a2', 'k1', 'all_in'), ('b1', 'k2', '9.0'), ('b2', 'k2', 'all_in'), ('c1', 'k3', 'all_in'),
             ('d1', 'k4', '8.0'), ('d2', 'k5', 'all_in'), ('e1', 'k6', '9.0'), ('e2', 'k6', 'all_in'),
-            ('f1', 'k7', '9.0'), ('f2', 'k7', '9.0'), ('f3', 'k7', 'all_in')
+            ('f1', 'k7', '9.0'), ('f2', 'k7', '9.0'), ('f3', 'k7', 'all_in'),
+            ('g1', 'k8', '9.0'), ('g2', 'k8', 'all_in'), ('g3', 'k8', '1.5'), ('h1', 'k9', '1.5'), ('h2', 'k9', '9.0')
           ) t(id, ctx, vb)
       - input: ref('correction_field')
         rows:
           - {correction_field: interest_rate, store_pattern: "row_corrections|warehouse", layer_field: interest_rate, step: reading_input, companion_of: ""}
           - {correction_field: interest_rate_kind, store_pattern: "row_corrections|warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
+          - {correction_field: pik_rate, store_pattern: "row_corrections|warehouse", layer_field: pik_rate, step: reading_input, companion_of: ""}
       - input: ref('stg_fx_rate')
         rows:
           - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
@@ -804,6 +815,11 @@ unit_tests:
         - {correction_id: f1, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: f2, screen_outcome: rejected, screen_reason: conflict}
         - {correction_id: f3, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g1, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g2, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g3, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: h1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: h2, screen_outcome: null, screen_reason: null}
 
   - name: int_correction_value_before_cases
     description: >

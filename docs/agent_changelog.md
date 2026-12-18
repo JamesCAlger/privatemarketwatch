@@ -16570,3 +16570,12 @@ Saved unreviewed_2026-10-21/0001989817.json: 13 selected findings, 285 row-findi
 - Tests: new unit tests `int_correction_screen_rate_pair`, `int_correction_name_conflict`, `int_correction_class_conflict`, `int_correction_industry_conflict` (each failed before the fix, passes after). Six screen-test conflict expectations moved to the step-model tests. Selective build `int_correction_screen+` `PASS=1236 WARN=2 ERROR=0` (the two usual block warnings). `scripts/compare_builds.py` against the build before: 323 tables, 0 differ. `warehouse/pytests` 875 passed. CI fixture build passed (`PASS=2093 WARN=1 ERROR=0`, the known `class_text_conditional_unfired`; no fixture expectation changed).
 - Not run: a full build; any production test, rebuild, `scripts/diff_outputs.py` or frontend build (warehouse-only rule).
 - Open: a warehouse `pik_rate` or `interest_rate_cash` correction can still fail while its row's rate and kind apply (outside the pair). `b2_rate_replacement_incomplete` has no named ceiling (any such outcome fails the closed-list test).
+
+### 2026-12-18 - warehouse: PR 42 review, PIK rate joins the all-or-nothing rate rule
+
+- `int_correction_screen`: a new (warehouse) `pik_rate` correction is now part of the rate group on its row. If a row has a kind correction
+  and a rate or PIK rate correction, and any of them fails the screen, the others are rejected `rate_replacement_incomplete`.
+- Unit test `int_correction_screen_rate_pair`: cases g1 to g3 (failed before the change, pass after) and false positive h1, h2.
+- Three smaller review points are recorded in `warehouse/docs/slice7_part1_notes.md` (items 6 to 9) for Part 2.
+- Run: screen build with its tests, `warehouse/pytests`, CI fixture build. Not run: a full build. No value moves: the store holds no
+  warehouse corrections.

@@ -202,14 +202,16 @@ with target as (
 , incomplete_warehouse_rate_pair as (
     -- PR 42 review fix 2: a new (warehouse) rate fix is a rate and its kind on one row (target accession, context_id). If either of
     -- that pair fails this screen, every other rate or kind correction of the pair is rejected, so a kind cash cannot reinterpret an
-    -- all-in rate that was not replaced. Corrections with no target context (target_not_found) cannot be on a row and are not grouped;
+    -- all-in rate that was not replaced. A pik_rate correction on that row is part of the group (PR 42 re-review): a stale PIK leg
+    -- must not leave the rate and kind applied. Corrections with no target context (target_not_found) cannot be on a row and are not grouped;
     -- an evidence note or exception sets no value and is no part of a pair.
     select accession, context_id
     from conflicted
-    where store = 'warehouse' and field in ('interest_rate', 'interest_rate_kind') and context_id is not null
+    where store = 'warehouse' and field in ('interest_rate', 'interest_rate_kind', 'pik_rate') and context_id is not null
       and kind not in ('evidence', 'exception')
     group by accession, context_id
-    having count(*) filter (where field = 'interest_rate') > 0
+    -- a kind and at least one rate leg (the rate or the PIK rate): without a kind nothing is reinterpreted
+    having count(*) filter (where field in ('interest_rate', 'pik_rate')) > 0
        and count(*) filter (where field = 'interest_rate_kind') > 0
        and count(*) filter (where coalesce(first_key, conflict_key) is not null) > 0
 )
@@ -223,7 +225,8 @@ with target as (
     left join incomplete_b2_replacement b
         on c.store = 'agent_b2_corrections' and b.cik = c.cik and b.source_file = c.source_file
     left join incomplete_warehouse_rate_pair w
-        on c.store = 'warehouse' and c.field in ('interest_rate', 'interest_rate_kind') and c.kind not in ('evidence', 'exception')
+        on c.store = 'warehouse' and c.field in ('interest_rate', 'interest_rate_kind', 'pik_rate')
+        and c.kind not in ('evidence', 'exception')
         and w.accession = c.accession and w.context_id = c.context_id
 )
 

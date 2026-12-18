@@ -34,3 +34,13 @@
 4. Agents must state the old value the way `int_correction_application.value_before` shows it.
 5. Tie-break repair for the models that read across funds (`check_draft_finding`, `int_concept_set_changed_detail`, an order in
    `int_text_proposal_verdict`), so a one-fund build equals the same fund in a full build.
+
+## From the PR 42 review (2026-12-18), for Part 2
+
+6. Pair rule edge: a warehouse rate correction that finds no row (`target_not_found`) is not grouped with a kind correction keyed by
+   context on the row it meant. The kind then stands alone, with its own old-value check.
+7. Two conflicting text, class or industry corrections on a context that is not a position end `rejected|target_not_position` in
+   `int_correction_application`, where the step model says `rejected|conflict`. Both are rejected and become findings; only the label differs.
+8. `int_industry_corrected` shows the correction ids of a conflicted position with no outcome, so `cmp_industry` can name a rejected
+   correction as the cause. The same already holds for `expected_value_differs`. No rows today.
+9. `b2_rate_replacement_incomplete` has no named ceiling; any occurrence fails the closed outcome list instead.
