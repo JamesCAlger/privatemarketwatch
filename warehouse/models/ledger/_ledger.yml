@@ -217,7 +217,8 @@ models:
     description: >
       Slice 7 Part 2 Task 5. The event log of the clearing loop (spec 3.2): one row per segment per attempt, read from the files
       scripts/clearing/events.py writes (<clearing_events_dir>/<batch>/events.jsonl). A view, so a batch's rows show as soon as
-      written. Switched off in the project (var clearing_events_enabled false) until a batch has written a file; on in the CI
+      written. A broken line is skipped (see clearing_event_bad_line). seconds_waiting is null when not measured: unknown, not 0.
+      Switched off in the project (var clearing_events_enabled false) until a batch has written a file; on in the CI
       fixture (tests/ci_fixture_expected_clearing_events.sql). Read by no model and not a ledger finding source.
     columns:
       - name: event_id
@@ -227,9 +228,15 @@ models:
       - name: outcome
         data_tests: [not_null]
 
+  - name: clearing_event_bad_line
+    description: >
+      Slice 7 Part 2 Task 5 fix round 1. Per event file: lines, the rows clearing_event read from it and the difference (bad_lines).
+      A writer killed mid-line leaves a broken line; clearing_event skips it and this view makes the skip visible
+      (tests/clearing_event_no_bad_lines.sql warns when bad_lines > 0). Off with clearing_event; read by no model; not a ledger finding source.
+
   - name: clearing_event_segment_summary
     description: >
-      Slice 7 Part 2 Task 5. Per segment and name: event count, working and waiting seconds, cost and token sums, failure rate
+      Slice 7 Part 2 Task 5. Per segment and name: event count, working and waiting seconds (waiting sums the events where it was measured; events_waiting_measured counts them), cost and token sums, failure rate
       (fail or error) and error count. Off with clearing_event; read by no model; not a ledger finding source.
 
   - name: clearing_event_finding_summary

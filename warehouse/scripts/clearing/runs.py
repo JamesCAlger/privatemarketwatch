@@ -17,6 +17,14 @@ RUNS = WAREHOUSE / "runs"
 SCRATCH = WAREHOUSE / "target" / "scratch"
 _FINDING = re.compile(r"[A-Za-z0-9_.\-:]+")
 _KINDS = ("baseline", "rebuild", "trial")
+_RESERVED = {"CON", "PRN", "AUX", "NUL"} | {"COM%d" % i for i in range(1, 10)} | {"LPT%d" % i for i in range(1, 10)}
+
+
+def _windows_safe(name, what):
+    """A folder name Windows can create: no reserved device name (with or without an extension), no trailing dot or space."""
+    if name.endswith((".", " ")) or name.split(".")[0].upper() in _RESERVED:
+        raise ValueError("%s %r is a reserved Windows name or ends in a dot or space" % (what, name))
+    return name
 
 
 def finding_dir_name(finding_id) -> str:
@@ -28,14 +36,14 @@ def finding_dir_name(finding_id) -> str:
     name = s.replace(":", "__")
     if ".." in name:
         raise ValueError("finding id %r holds '..'" % s)
-    return name
+    return _windows_safe(name, "finding id")
 
 
 def _part(value, what) -> str:
     s = str(value)
     if not re.fullmatch(r"[A-Za-z0-9_.\-]+", s) or ".." in s or set(s) <= {"."}:
         raise ValueError("%s %r is not a plain folder name" % (what, s))
-    return s
+    return _windows_safe(s, what)
 
 
 def batch_dir(batch_id, root=RUNS) -> Path:

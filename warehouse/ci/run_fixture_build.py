@@ -112,6 +112,20 @@ def _run(name, cmd, cwd, env):
         sys.exit(result.returncode)
 
 
+# Tests that must appear in the build's run_results with status pass. dbt only WARNS about a test whose ref names a model that does not
+# exist and drops the test from the build, so a deleted or renamed model would leave the build green with the test unrun.
+MUST_RUN = ["test.warehouse.ci_fixture_expected_clearing_events"]
+
+
+def assert_tests_ran(run_results_path, unique_ids=MUST_RUN):
+    """Exit with a message unless every unique_id is in the run_results file with status pass."""
+    results = {r["unique_id"]: r["status"] for r in json.loads(Path(run_results_path).read_text(encoding="utf-8"))["results"]}
+    bad = {u: results.get(u, "not run") for u in unique_ids if results.get(u) != "pass"}
+    if bad:
+        print(f"== tests that must run and pass did not: {bad}", flush=True)
+        sys.exit(1)
+
+
 def _dbt():
     folder = Path(sys.executable).parent
     for name in ("dbt.exe", "dbt"):
@@ -279,6 +293,7 @@ def main(argv=None):
     _run("dbt run (unit-test input views)", [dbt, "run", "--select", *UNIT_TEST_INPUTS, *common], WAREHOUSE, env)
     _run("dbt build (fixture selection)", [dbt, "build", "--select", *BUILD_SELECT, "--exclude", *BUILD_EXCLUDE,
                                            "--indirect-selection", "cautious", *common], WAREHOUSE, env)
+    assert_tests_ran(work / "target" / "run_results.json")
     _run("dbt run --empty (inputs of the cmp_amount unit test)", [dbt, "run", "--empty", "--select",
                                                                    *EMPTY_UNIT_TEST_INPUTS, *common], WAREHOUSE, env)
     _run("dbt test (unit tests, wrapper drift)", [dbt, "test", "--select", *TEST_SELECT, *common], WAREHOUSE, env)
