@@ -56,12 +56,16 @@ A passing build means the tables are internally consistent and their row counts 
 
 How each filer is read, and the fixes made to single rows, as two tables. A loader
 (`warehouse/readings_loader/`) copies them from the new pipeline's wrappers (`warehouse/wrappers/<cik>.json`) and
-the two row-correction files into `warehouse/data/readings/`. dbt reads them as source `readings` (staging views
-`stg_reading_rule`, `stg_correction`, `stg_reading_not_loaded`, `stg_wrapper_drift`, `stg_row_store_drift`). Spec:
-`docs/intermediate_spine.md`. Since loader version 6 (slice 5 Task 2) it also reads production's two agent stores,
-`data/overrides/agent_b2_corrections` and `agent_investigate_rules` (`readings_loader/agent_stores.py`): their value
-entries become corrections (`stg_correction` kinds `value` keyed by a production `row_id`, and `add_row`), their
-row-removing rules become rows of `stg_correction_rule`, which no model applies. Seed `correction_field` maps each
+the warehouse's own corrections (`warehouse/corrections/`) into `warehouse/data/readings/`. dbt reads them as source
+`readings` (staging views `stg_reading_rule`, `stg_correction`, `stg_reading_not_loaded`, `stg_wrapper_drift`,
+`stg_correction_store_drift`). Spec: `docs/intermediate_spine.md`. Since slice 7 (loader version 20) the corrections
+are the warehouse's own: one file per fund, `warehouse/corrections/<cik>.csv`, and `_rules.csv` for the row-removing
+rules (`readings_loader/corrections_store.py`), copied once from production's two row stores and two agent stores by
+`scripts/corrections_copy.py copy` with no value changed (4126 corrections and 13 rules; `correction_id` is a hash of
+every other column, so equal ids prove an equal copy). From then on they are edited here. `scripts/corrections_copy.py
+check` reports what production changed since the copy and takes nothing over. The files are byte-exact (`-text` in
+`.gitattributes`). Value entries are `stg_correction` kinds `value` (keyed by a production `row_id` for the agent
+ones) and `add_row`; the rules are rows of `stg_correction_rule`, which no model applies. Seed `correction_field` maps each
 correction field, by store, to this layer's field and the step it acts at. Inventory:
 `docs/baseline_corrections_2026-11-24.md` section 1.
 
@@ -77,11 +81,10 @@ not seen here and must be carried into the copy by hand. dbt hashes the wrapper 
 the hash is of the text with CRLF line endings read as LF, so line endings alone are not a change):
 `baseline_production_wrapper_changed` (ceiling 0) fails the build until the copy is brought up to date and
 `_source.json` updated, and `baseline_wrapper_copy_changed_since_load` (ceiling 0) fails it when a copy was
-edited after the last load (run `load_readings.ps1` again). The two row-correction stores are checked the same
-way (`stg_row_store_drift`, var `row_store_files`): `baseline_row_store_changed_since_load` (ceiling 0) fails the
-build when a store changed after the last load. The agent stores likewise (`stg_agent_store_drift`, var
-`agent_store_dirs`): every file of a scope fund, loaded or skipped, is text-hashed; `baseline_agent_store_changed_since_load`
-(ceiling 0) fails the build on a file edited, added, removed or retired after the last load.
+edited after the last load (run `load_readings.ps1` again). The corrections store is checked the same way
+(`stg_correction_store_drift`, var `corrections_dir`): every file of a scope fund, and `_rules.csv`, is text-hashed;
+`baseline_correction_store_changed_since_load` (ceiling 0) fails the build on a file edited, added or removed after
+the last load.
 
 **Standard concepts.** The XBRL concepts every filer uses (fair value, cost, principal, shares, share of net
 assets, rate, spread, PIK rate, maturity, ownership percent) are defined once, in `seeds/concept_map.csv`: local
@@ -319,7 +322,7 @@ and names the correction that set it. Spec: `docs/intermediate_spine.md` section
 
 | Model | What it decides | One row per |
 |---|---|---|
-| `int_correction_target` | Which row each correction acts on (a context id, a production row id, identifier text, or the production bridge) | correction and target |
+| `int_correction_target` | Which row each correction acts on (a context id, or identifier text in the same filing) | correction and target |
 | `int_correction_fair_value_cell` | What the printed fair-value cell shows, for a fair value a correction supplies on a row with no fair-value fact | such row |
 | `int_correction_screen` | The outcomes that need no value (deferred field, refused key, wrong type, conflict, printed cell) | correction and target |
 | `int_row_corrected` | The position set after corrections: every position, plus rows a correction makes positions | position row |
@@ -343,9 +346,11 @@ rule. A spread or maturity correction replaces the published value. A corrected 
 whose corrected value no rule can read, is `failed` and nothing is stored. `int_rate_adjacent` builds the Ares
 rule that gives a position the rate facts filed on its neighbouring rate-only context.
 
-**The production bridge is a debt.** 67 corrections keyed by identifier text find no position here by
-that text; they find their row through production's holdings file. They must be re-keyed by context
-before this layer can replace production.
+**The production bridge was a debt, and is paid (slice 7 Task 3).** 69 corrections found their row through
+production's holdings file. They now carry their own filing and context id (list: `docs/slice7_rekeyed_corrections.csv`),
+and no correction reads production to find its row. One exception: a Blue Owl correction whose text matched rows of
+two contexts in production stays keyed by text, finds no position, and is rejected `target_not_found`. A new correction
+must name a filing and a context id or identifier text (the store refuses a row id).
 
 Agreement with production is not correctness: applying production's corrections makes the two
 pipelines agree; no check here sees a wrong correction.
@@ -799,8 +804,8 @@ section "State after text slice I".
   label's industry part (not independent: slice L cuts Apollo's label at the printed headings).
 - The text sector: a rule per fund and text, drafted from production's label cache by a script, never in a build.
 - The company sector: production's `data/output/company_gics_cache.csv`, read only, by the exact normalised issuer name.
-- Production's holdings: the industry models reach `stg_holdings` only through the correction bridge (`int_correction_target`, by
-  way of `int_row_corrected`, `int_field_corrected` and `int_name_corrected`): which positions are published, the corrected fair
+- Production's holdings: the industry models no longer reach `stg_holdings` (slice 7 Task 3 removed the correction bridge, `int_correction_target`). Before it, they reached it by
+  way of `int_row_corrected`, `int_field_corrected` and `int_name_corrected`: which positions are published, the corrected fair
   values the block tie sums, and the corrected issuer names the fill matches on. No production industry, sector or GICS value
   reaches them (guard pytest `test_printed_industry_path_reads_production_only_through_the_corrections`, final fix wave
   2026-12-08). Production's industry is read only in `cmp_industry` (comparison), the company path (production's company cache)
@@ -1115,3 +1120,43 @@ and prints when that build was written); `verify` checks the hash list and every
 mind is a new decision. Findings: `ledger_finding`; states: `ledger_state`; decisions whose finding is gone:
 `ledger_orphan_decision`. A text finding's `seen` holds its position count, so a disposition reopens when a quarter adds
 a position to the group (controller ruling 21; an owner question).
+
+## Before a batch (slice 7 Task 6)
+
+Three loops are not guarded by a test (the inputs from outside `warehouse/`, the manager brand seed, the rate text rules in the
+wrappers), and each build leaves a record. In order, from `warehouse/` unless stated:
+
+1. `.venv\Scripts\python.exe scripts\input_pins.py record target\pins.json` hashes every file outside `warehouse/` that the last
+   build read (the list comes from `target/manifest.json`, so run `.\dbt.ps1 compile` first if models were never compiled, as a
+   selective build leaves them without code). At the end of the batch, `input_pins.py check target\pins.json` prints what changed
+   (`changed:`, `added:`, `removed:`) or `no input changed`, and exits 1 when an input changed and 2 when a pattern is empty or a node is not compiled. `record` prints the file count per pattern,
+   also pins the loader's inputs outside `warehouse/` (`data/readings/_manifest.json`) that no pattern covers and says so, and
+   fails (exit 2) on a pattern that matches no file or when an enabled model or test has no compiled code.
+2. `python scripts\make_manager_brand_seed.py --check` (the machine's python, from the repository root as
+   `python warehouse\scripts\make_manager_brand_seed.py --check`; it imports `pipeline/config.py`, read only). Writes nothing;
+   prints the CIKs on which `seeds/manager_brand.csv` differs from `CIK_TO_MANAGER_BRAND` and exits 1. It never rewrites the seed.
+3. `.venv\Scripts\python.exe scripts\text\accepted_rules_to_wrappers.py --check` (needs `target/warehouse.duckdb`): exits 1
+   when a wrapper copy would change.
+4. `.venv\Scripts\python.exe scripts\corrections_copy.py check`, run from the repository root as
+   `warehouse\.venv\Scripts\python.exe warehouse\scripts\corrections_copy.py check`: reports what production changed in its
+   corrections since the copy. Exit 1 when it changed.
+5. The loader: `.\load_readings.ps1`.
+
+After a FULL `.\dbt.ps1 build` (no `--select`, `--exclude` or other option that narrows it), `scripts\record_build.py` writes
+`build_history/<time>.json`: the totals, the commit, the readings manifest keys and every test that did not pass or holds a count.
+A partial build is refused. A build with errors, failures or skipped nodes is recorded (those counts in `totals`, and each such model, seed or test in
+`tests` with its status) and the script exits 2. A build run with `--vars`, or whose readings were written after it started, is
+refused. The view `build_test_change` (on since 2026-12-17: `build_history_enabled` is true; the first file, `build_history/2026-12-17T223624.json`, is the full build of 1,598 s with 2 warnings, so the view has no rows until the second) lists what moved between the last two files;
+`change` is `started`, `stopped` or `moved`, and `not_run` (skipped in the later build: a failure above it kept it from
+running) or `run_again` (skipped before, not after), so a failed build does not read as tests that started failing or as
+nothing changed. It is read by no model and is not a ledger finding source.
+
+## One-fund build and before/after comparison (slice 7 Part 1)
+
+`scripts\one_fund_build.py --cik <10 digits> --work <empty folder>` builds one fund into its own database (about 6 to 11 minutes;
+Apollo 403 s on 2026-12-17). Failing tests are expected (counts pinned for five funds); compare them with the fund's earlier one-fund build.
+`scripts\compare_builds.py <left> <right> [--cik C]` lists differing rows per table. A one-fund build is compared only with a one-fund
+build of the same fund: against the full build the models named in `docs/slice7_one_fund_build.md` differ by design.
+`docs/slice7_before_after.py <before> <after>` explains each differing table (columns that changed) and runs the four checks
+(observation values outside correction-id columns, published values, finding ids, decisions); its output for Part 1 is
+`docs/slice7_before_after_output.txt`. The account is `docs/slice7_part1_account.md`.

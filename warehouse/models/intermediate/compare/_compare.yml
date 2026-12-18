@@ -923,7 +923,7 @@ unit_tests:
         rows:
           - {kind: value, field: interest_rate, accession: A, context_id: r3, outcome: applied, reason: null}
           - {kind: value, field: pik_rate, accession: A, context_id: r21, outcome: applied, reason: null}
-          - {kind: value, field: interest_rate, accession: A, context_id: r22, outcome: rejected, reason: bridge_ambiguous}
+          - {kind: value, field: interest_rate, accession: A, context_id: r22, outcome: rejected, reason: target_not_found}
           - {kind: value, field: pik_rate, accession: A, context_id: r23, outcome: applied, reason: null}
           - {kind: value, field: basis_spread, accession: A, context_id: r25, outcome: applied, reason: null}
       - input: ref('int_rate_adjacent')
@@ -1061,12 +1061,12 @@ unit_tests:
         - {context_id: r21, field: spread, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r21, field: maturity_date, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r21, field: rate_kind, outcome: equal, cause: null, cause_detail: null}
-        - {context_id: r22, field: interest_rate, outcome: new_empty, cause: needs_correction, cause_detail: correction_rejected_bridge_ambiguous}
+        - {context_id: r22, field: interest_rate, outcome: new_empty, cause: needs_correction, cause_detail: correction_rejected_target_not_found}
         - {context_id: r22, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r22, field: pik_rate, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r22, field: spread, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r22, field: maturity_date, outcome: both_empty, cause: null, cause_detail: null}
-        - {context_id: r22, field: rate_kind, outcome: differs, cause: needs_correction, cause_detail: correction_rejected_bridge_ambiguous}
+        - {context_id: r22, field: rate_kind, outcome: differs, cause: needs_correction, cause_detail: correction_rejected_target_not_found}
         - {context_id: r23, field: interest_rate, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r23, field: interest_rate_cash, outcome: both_empty, cause: null, cause_detail: null}
         - {context_id: r23, field: pik_rate, outcome: equal, cause: null, cause_detail: null}

@@ -17,3 +17,6 @@ warehouse/seeds/base_rate_series.csv -text
 warehouse/scripts/totals/layout_rules.json -text
 # Text slice C: the vocabulary generator compares the CSV with its canonical LF form.
 warehouse/scripts/text/class_vocabulary.csv text eol=lf
+# Slice 7: the warehouse's corrections. correction_id is a hash of the cells, so a line end changed inside a cell changes it.
+warehouse/corrections/** -text
+warehouse/ci/fixture/corrections/** -text

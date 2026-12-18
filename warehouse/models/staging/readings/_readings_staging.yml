@@ -95,7 +95,7 @@ models:
           - accepted_values:
               arguments:
                 values: [sql, template]
-  - name: stg_agent_store_drift
+  - name: stg_correction_store_drift
     config:
       meta:
         outside_readers:
@@ -103,11 +103,12 @@ models:
           - readings_loader/cli.py
           - readings_loader/store.py
     description: >
-      One row per file of a scope fund in the two agent stores (var agent_store_dirs), hashed when the view is read,
-      against the text hash the readings loader recorded (manifest agent_store_sha256). changed: the loaded agent
-      corrections and rules are stale, run load_readings.ps1 again (tests/baseline_agent_store_changed_since_load.sql).
+      One row per file of the warehouse's corrections store (var corrections_dir), on either side: hashed when the view
+      is read, and as the readings loader recorded it (manifest correction_store_sha256). changed: edited, added or
+      removed since the load, so the loaded corrections are stale, run load_readings.ps1 again
+      (tests/baseline_correction_store_changed_since_load.sql).
     columns:
-      - name: source_file
+      - name: file_name
         data_tests: [unique, not_null]
       - name: changed
         data_tests: [not_null]
@@ -142,20 +143,3 @@ models:
       - name: copy_changed
         data_tests: [not_null]
 
-  - name: stg_row_store_drift
-    config:
-      meta:
-        outside_readers:
-          - ci/run_fixture_build.py
-    description: >
-      One row per row-correction store the readings loader reads (var row_store_files), with the store file hashed
-      when the view is read (build or test time), against the SHA-256 the loader recorded in its manifest. changed:
-      the loaded corrections are stale, run load_readings.ps1 again (tests/baseline_row_store_changed_since_load.sql).
-      The store is matched to its manifest entry by file name, because the loader records the path it was given.
-    columns:
-      - name: store
-        data_tests: [unique, not_null]
-      - name: current_sha256
-        data_tests: [not_null]
-      - name: changed
-        data_tests: [not_null]

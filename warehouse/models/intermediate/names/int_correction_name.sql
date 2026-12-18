@@ -12,9 +12,11 @@
 -- A typed correction is NORMALISED before it is stored or compared (fix round 1): trailing footnote marks removed, white space made one
 -- space, nothing else (macro name_norm, the way the read writes a name). value_after is that text, so it can differ from what was typed
 -- (a trailing "(1)" is dropped; a run of spaces becomes one). A correction whose value is only a mark normalises to nothing: it is
--- rejected (value_is_only_a_mark), never applied with an empty value. The screen's conflict key (int_correction_screen) collapses white
--- space but does not strip marks, so "X" and "X (1)" set on one position and field are a conflict and neither is decided here
--- (conservative; none today).
+-- rejected (value_is_only_a_mark), never applied with an empty value. The conflict key (macro text_correction_conflict_key) collapses
+-- white space but does not strip marks, so "X" and "X (1)" set on one position and field are a conflict (conservative; none today).
+-- Conflict (PR 42 review fix 3, 2026-12-18; decided at the screen before): after every outcome below, the corrections of one position
+-- and field that are not rejected expected_value_differs and set different text are all rejected conflict (macro
+-- text_correction_conflict). A stale warehouse correction does not count, so it cannot reject a valid one.
 --
 -- value_before     the same baseline int_name_corrected uses: the newly placed page value, null if that page withholds the
 --                  instrument, else the original read value
@@ -67,8 +69,10 @@ with target as (
         , s.field
         , s.field_row
         , s.is_withdrawal
+        , s.expected_value
         , nullif(trim(s.value), '') as value_typed
         , nullif({{ name_norm('s.value', name_mark_pattern()) }}, '') as value_norm
+        , {{ text_correction_conflict_key('text') }} as conflict_key
     from {{ ref('int_correction_screen') }} s
     where s.step = 'text' and s.screen_outcome is null
 )
@@ -122,6 +126,7 @@ with target as (
     from joined
 )
 
+, decided as (
 select
     correction_id
     , store
@@ -134,6 +139,7 @@ select
     , read_value as value_before
     , case when is_withdrawal then null else value_norm end as value_after
     , value_typed
+    , expected_value
     , read_source
     , page_value
     , label_value
@@ -141,6 +147,9 @@ select
     , page_rule_no_instrument
     , difference_kind
     , case
+        -- a null read_value (nothing read, or an instrument the page rule withholds) is the warehouse's value: no text. There is no undecided state to tell apart.
+        when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
+            then 'rejected|expected_value_differs'
         when not is_withdrawal and value_norm is null then 'rejected|value_is_only_a_mark'
         when is_withdrawal and read_value is null then 'no_op|already_absent'
         when is_withdrawal then 'applied|'
@@ -150,4 +159,12 @@ select
         when page_value is not null and agrees_with_label then 'applied|label_text_over_page'
         else 'applied|'
       end as outcome_key
+    , conflict_key
 from compared
+)
+
+, conflicted as (
+    {{ text_correction_conflict('decided') }}
+)
+
+select * exclude (conflict_key) from conflicted

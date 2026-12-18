@@ -7,11 +7,13 @@ models:
     config:
       meta:
         kind: pipeline
+        outside_readers:
+          - scripts/corrections_rekey.py
     description: >
       Which row each loaded correction acts on. One row per (correction_id, target accession, target context_id); a
-      correction with no target has one row with context_id null. key_resolution: context, row_id, identifier_native,
-      production_bridge (owner decision 2, a NAMED DEBT: the row is found through production's holdings file and must
-      be re-keyed by context before this layer can replace production), not_found. Keys are unique
+      correction with no target has one row with context_id null. key_resolution: context, identifier_native,
+      not_found. No route reads production's holdings (slice 7 Task 3: the production bridge and the production row id
+      route are gone; one correction that names two rows in production stays unkeyed, not_found). Keys are unique
       (tests/int_correction_keys_unique.sql).
     columns:
       - name: correction_id
@@ -22,13 +24,12 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [context, row_id, identifier_native, production_bridge, not_found]
+                values: [context, identifier_native, not_found]
       - name: target_count
-        description: Contexts the key found (for an ambiguous bridge, the contexts production's rows name).
+        description: Contexts the key found.
         data_tests:
           - not_null
     data_tests:
-      - baseline_correction_count: {arguments: {column: key_resolution, key: production_bridge, ceiling_var: correction_target_max}, name: baseline_int_correction_target_production_bridge}
       - baseline_correction_count: {arguments: {column: key_resolution, key: not_found, ceiling_var: correction_target_max}, name: baseline_int_correction_target_not_found}
 
   - name: int_correction_fair_value_cell
@@ -53,6 +54,43 @@ models:
       target goes on to the value stage), and what the correction sets (field_row, value_column).
     columns:
       - name: correction_id
+        data_tests:
+          - not_null
+
+  - name: int_correction_value_before
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The value each amount, rate, currency, rate kind or date correction would replace: the normalised read before any
+      correction (slice 7 task 4). One row per correction target (correction_id, accession, context_id) at step filed,
+      converted, reading_input or companion. value_before is text, '(empty)' where nothing is read, null where the target
+      context has no source row. int_correction_screen rejects a warehouse correction whose expected_value differs from it
+      (expected_value_differs). At step reading_input it is the warehouse's reading of the rate before corrections, the
+      value int_correction_application reports as value_before: expected_value is written the way that model shows it, not
+      the printed rate. Names, classes and industries are compared in their own models. A filed position is read from
+      int_field_normalised, a target context that is not a filed position from int_correction_value_before_read; neither
+      has a correction model upstream. The value equals the application's value_before
+      (tests/int_correction_value_before_equals_application.sql).
+    columns:
+      - name: correction_id
+        data_tests:
+          - not_null
+      - name: value_before
+        data_tests:
+          - not_null
+
+  - name: int_correction_value_before_read
+    config:
+      meta:
+        kind: pipeline
+    description: >
+      The reading before corrections of the target contexts that are not filed positions (no row in int_field_normalised), with the
+      macros of int_field_reread's run raw over their source rows (slice 7 task 4, fix round 1). Not int_field_reread itself: that
+      depends on int_row_corrected, which depends on the screen, which reads int_correction_value_before (a loop). One row per
+      (accession, context_id, field).
+    columns:
+      - name: field
         data_tests:
           - not_null
 
@@ -131,10 +169,10 @@ models:
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|equal_to_normalised", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_equal_to_normalised}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "no_op|already_absent", ceiling_var: correction_outcome_max}, name: baseline_int_correction_no_op_already_absent}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|target_not_found", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_target_not_found}
-      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|bridge_ambiguous", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_bridge_ambiguous}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|target_not_position", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_target_not_position}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|conflict", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_conflict}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|expected_value_differs", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_expected_value_differs}
+      - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|rate_replacement_incomplete", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_rate_replacement_incomplete}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_found", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_found}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "rejected|printed_cell_not_dash_or_zero", ceiling_var: correction_outcome_max}, name: baseline_int_correction_rejected_printed_cell_not_dash_or_zero}
       - baseline_correction_count: {arguments: {column: "outcome || '|' || coalesce(reason, '')", key: "failed|value_not_numeric", ceiling_var: correction_outcome_max}, name: baseline_int_correction_failed_value_not_numeric}
@@ -252,19 +290,19 @@ unit_tests:
   - name: int_correction_target_key_routes
     description: >
       Slice 5 Task 3. Each key route, in order. k1 names a context the filed layer has (context); k2 names a context it
-      lacks (not_found). b2 names a production row id (row_id: accession and context of that row). i1 names identifier
+      lacks (not_found). b2 names a production row id (not_found: no route reads production's rows any more). i1 names identifier
       text that matches one position (identifier_native, target_count 1); i2 text that matches two positions of the
-      filing (two rows, target_count 2) and one non-position context with the same label, which is not a target. i3 text
-      that matches no position here and one production row (production_bridge, its src_context_id). i4 text that
-      matches no position and production rows naming two contexts (one row, context null, target_count 2: the bridge
-      does not pick). i5 text found nowhere (not_found). layer_field and step come from the seed row whose store_pattern
+      filing (two rows, target_count 2) and one non-position context with the same label, which is not a target. i3 and
+      i4 text that matches no position (not_found, though production holds rows with that text: production is not read).
+      i5 text found nowhere (not_found). x1 and x2 sit in fund 2's file but name fund 1's filing, by context and by
+      identifier text: not_found, a correction never reaches another fund's row. layer_field and step come from the seed row whose store_pattern
       matches; report_date is the target's when the correction has none (k1).
     model: int_correction_target
     given:
       - input: ref('stg_correction')
         format: sql
         rows: |
-          select id as correction_id, store, kind, '1' as cik, acc as accession, ctx as context_id, ident as identifier,
+          select id as correction_id, store, kind, case when id like 'x%' then '2' else '1' end as cik, acc as accession, ctx as context_id, ident as identifier,
                  rid as row_id, field, rd::date as report_date
           from (values
             ('k1', 'wrapper:untagged_values', 'value', 'A', 'c1', null, null, 'fair_value', null),
@@ -274,7 +312,9 @@ unit_tests:
             ('i2', 'row_corrections', 'value', 'A', null, 'Twin loan', null, 'cost', '2026-03-31'),
             ('i3', 'row_corrections', 'value', 'A', null, 'Bridge Co', null, 'cost', '2026-03-31'),
             ('i4', 'row_corrections', 'value', 'A', null, 'Two Co', null, 'shares_held', '2026-03-31'),
-            ('i5', 'row_corrections', 'value', 'A', null, 'Nowhere', null, 'cost', '2026-03-31')
+            ('i5', 'row_corrections', 'value', 'A', null, 'Nowhere', null, 'cost', '2026-03-31'),
+            ('x1', 'row_corrections_by_context', 'value', 'A', 'c2', null, null, 'cost', '2026-03-31'),
+            ('x2', 'row_corrections', 'value', 'A', null, 'Acme loan', null, 'cost', '2026-03-31')
           ) t(id, store, kind, acc, ctx, ident, rid, field, rd)
       - input: ref('correction_field')
         rows:
@@ -285,7 +325,7 @@ unit_tests:
       - input: ref('int_source_row')
         format: sql
         rows: |
-          select acc as accession, ctx as context_id, role, date '2026-03-31' as report_date
+          select acc as accession, ctx as context_id, role, date '2026-03-31' as report_date, '1' as cik
           from (values
             ('A', 'c1', 'not_schedule'), ('A', 'c2', 'position'), ('A', 'c3', 'position'), ('A', 'c4', 'position'),
             ('A', 'c5', 'unresolved'), ('A', 'c6', 'unresolved'), ('A', 'c7', 'position'), ('A', 'c8', 'position')
@@ -299,27 +339,19 @@ unit_tests:
             ('A', 'c5', 'Twin loan'), ('A', 'c6', 'Bridge Co | Non-Affiliated'), ('A', 'c7', 'Two Co 1'),
             ('A', 'c8', 'Two Co 2')
           ) t(acc, ctx, label)
-      - input: ref('stg_holdings')
-        format: sql
-        rows: |
-          select rid as row_id, acc as accession_number, ctx as src_context_id, ident as bdc_investment_identifier
-          from (values
-            ('ROW-1', 'A', 'c2', 'Acme loan'),
-            ('ROW-2', 'A', 'c6', 'Bridge Co '),
-            ('ROW-3', 'A', 'c7', 'Two Co'),
-            ('ROW-4', 'A', 'c8', 'Two Co')
-          ) t(rid, acc, ctx, ident)
     expect:
       rows:
         - {correction_id: k1, accession: A, context_id: c1, key_resolution: context, target_count: 1, target_role: not_schedule, layer_field: fair_value, step: filed, report_date: 2026-03-31}
         - {correction_id: k2, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: b2, accession: A, context_id: c2, key_resolution: row_id, target_count: 1, target_role: position, layer_field: pik_rate, step: reading_input, report_date: 2026-03-31}
+        - {correction_id: b2, accession: null, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: pik_rate, step: reading_input, report_date: 2026-03-31}
         - {correction_id: i1, accession: A, context_id: c2, key_resolution: identifier_native, target_count: 1, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
         - {correction_id: i2, accession: A, context_id: c3, key_resolution: identifier_native, target_count: 2, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
         - {correction_id: i2, accession: A, context_id: c4, key_resolution: identifier_native, target_count: 2, target_role: position, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: i3, accession: A, context_id: c6, key_resolution: production_bridge, target_count: 1, target_role: unresolved, layer_field: cost, step: converted, report_date: 2026-03-31}
-        - {correction_id: i4, accession: A, context_id: null, key_resolution: production_bridge, target_count: 2, target_role: null, layer_field: shares, step: converted, report_date: 2026-03-31}
+        - {correction_id: i3, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: i4, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: shares, step: converted, report_date: 2026-03-31}
         - {correction_id: i5, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: x1, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
+        - {correction_id: x2, accession: A, context_id: null, key_resolution: not_found, target_count: 0, target_role: null, layer_field: cost, step: converted, report_date: 2026-03-31}
 
   - name: int_correction_fair_value_cell_dash_or_zero
     description: >
@@ -415,8 +447,8 @@ unit_tests:
   - name: int_correction_screen_outcomes
     description: >
       Slice 5 Task 3. One target per screen outcome, in the order the screen reads them: e1 evidence (no_op
-      evidence_only); x1 exception (no_op procedure_not_built); n1 no target (rejected target_not_found); b1 a bridge
-      with two contexts (rejected bridge_ambiguous); r1 a relabel whose expected label is not the context's (rejected
+      evidence_only); x1 exception (no_op procedure_not_built); n1 no target (rejected target_not_found); b1 a target
+      that production alone names (rejected target_not_found); r1 a relabel whose expected label is not the context's (rejected
       expected_value_differs) and r2 one whose expected label is (passes, step label since text slice L task L1; r3 and r4 two relabels of one context with different text: both rejected conflict); d1 a name field (deferred
       field_not_held); s1 the FX status companion (deferred no_companion_column); t1 a PIK rate (passes since slice
       5 Task 4; it was deferred rate_reading_not_rerun); v1 a cost that is not a number (failed value_not_numeric); u1
@@ -428,13 +460,14 @@ unit_tests:
       and q3 kinds cash and all_in on one target (both rejected conflict: a kind is compared as text). Text slice L task
       L8, step text (a name): y1 an issuer 'Acme Corp' (passes: a name is not tested as a number; field_row issuer); y2
       and y3 an instrument 'First lien  term loan' and 'First lien term loan' on one target (both pass: they differ in
-      white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both rejected conflict);
-      y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text whose production
-      rows name several contexts (rejected bridge_ambiguous: never applied to one of them) and y8 one whose key finds no context
-      (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: a conflict
-      (the conflict key collapses white space but does not strip footnote marks; conservative, none in the data).
+      white space only, so no conflict); y4 and y5 'Acme One' and 'Acme Two' on one target (both pass the screen: since PR 42
+      review fix 3 a name conflict is decided in int_correction_name, after the old-value check; tested there);
+      y6 an empty issuer (passes, a withdrawal). False-positive guards: y7 a name correction keyed by label text that finds no position
+      (rejected target_not_found) and y8 one whose key finds no context
+      (rejected target_not_found): neither reaches the name model. y9 and y10 'Acme X' and 'Acme X (1)' on one target: pass the screen
+      (the conflict, by a key that collapses white space but does not strip footnote marks, is int_correction_name's, fix 3).
       Text slice C task C10, step class (a class value is text, not tested as a number): z1 and z2 'LOAN' and 'OTHER' on one target
-      (both rejected conflict: a conflicting pair is decided at the screen, neither reaches the class model); z3 a lien 'First Lien' (passes:
+      (both pass the screen: since fix 3 the class conflict is decided in int_correction_class; tested there); z3 a lien 'First Lien' (passes:
       not tested as a number); z4 and z5 'First  Lien' and 'First Lien' on one target (both pass: white space only, no conflict); z6 an empty
       instrument type (passes, a withdrawal).
     model: int_correction_screen
@@ -448,7 +481,7 @@ unit_tests:
             ('e1', 'wrapper:rate_verification_anchors', 'evidence', 'k1', 'interest_rate', null, 'deferred', 'context', 'position'),
             ('x1', 'wrapper:pik_margin_reading', 'exception', 'k1', 'pik_margin_reading', null, 'deferred', 'context', 'position'),
             ('n1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'not_found', null),
-            ('b1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'production_bridge', null),
+            ('b1', 'row_corrections', 'value', null, 'cost', 'cost', 'converted', 'not_found', null),
             ('r1', 'wrapper:relabelled_contexts', 'relabel', 'k1', 'identifier', null, 'deferred', 'context', 'position'),
             ('r2', 'wrapper:relabelled_contexts', 'relabel', 'k2', 'identifier', 'label', 'label', 'context', 'position'),
             ('r3', 'wrapper:relabelled_contexts', 'relabel', 'k9', 'identifier', 'label', 'label', 'context', 'position'),
@@ -476,7 +509,7 @@ unit_tests:
             ('y4', 'row_corrections', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y5', 'row_corrections_by_context', 'value', 'k13', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y6', 'row_corrections', 'value', 'k14', 'issuer_name', 'issuer', 'text', 'context', 'position'),
-            ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'production_bridge', null),
+            ('y7', 'row_corrections', 'value', null, 'issuer_name', 'issuer', 'text', 'not_found', null),
             ('y8', 'row_corrections', 'value', null, 'instrument_description', 'instrument_text', 'text', 'not_found', null),
             ('y9', 'row_corrections', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
             ('y10', 'row_corrections_by_context', 'value', 'k15', 'issuer_name', 'issuer', 'text', 'context', 'position'),
@@ -553,12 +586,16 @@ unit_tests:
         rows: |
           select 'A' as accession, ctx as context_id, cell as printed_cell, dz as prints_dash_or_zero
           from (values ('f1', null, false), ('f2', '12', false), ('f3', '-', true)) t(ctx, cell, dz)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select 'x' as correction_id, 'A' as accession, 'x' as context_id, 'x' as value_before where false
     expect:
       rows:
         - {correction_id: e1, screen_outcome: no_op, screen_reason: evidence_only}
         - {correction_id: x1, screen_outcome: no_op, screen_reason: procedure_not_built}
         - {correction_id: n1, screen_outcome: rejected, screen_reason: target_not_found}
-        - {correction_id: b1, screen_outcome: rejected, screen_reason: bridge_ambiguous}
+        - {correction_id: b1, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: r1, screen_outcome: rejected, screen_reason: expected_value_differs}
         - {correction_id: r2, screen_outcome: null, screen_reason: null}
         - {correction_id: r3, screen_outcome: rejected, screen_reason: conflict}
@@ -583,15 +620,15 @@ unit_tests:
         - {correction_id: y1, screen_outcome: null, screen_reason: null}
         - {correction_id: y2, screen_outcome: null, screen_reason: null}
         - {correction_id: y3, screen_outcome: null, screen_reason: null}
-        - {correction_id: y4, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: y5, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y4, screen_outcome: null, screen_reason: null}
+        - {correction_id: y5, screen_outcome: null, screen_reason: null}
         - {correction_id: y6, screen_outcome: null, screen_reason: null}
-        - {correction_id: y7, screen_outcome: rejected, screen_reason: bridge_ambiguous}
+        - {correction_id: y7, screen_outcome: rejected, screen_reason: target_not_found}
         - {correction_id: y8, screen_outcome: rejected, screen_reason: target_not_found}
-        - {correction_id: y9, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: y10, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: z1, screen_outcome: rejected, screen_reason: conflict}
-        - {correction_id: z2, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: y9, screen_outcome: null, screen_reason: null}
+        - {correction_id: y10, screen_outcome: null, screen_reason: null}
+        - {correction_id: z1, screen_outcome: null, screen_reason: null}
+        - {correction_id: z2, screen_outcome: null, screen_reason: null}
         - {correction_id: z3, screen_outcome: null, screen_reason: null}
         - {correction_id: z4, screen_outcome: null, screen_reason: null}
         - {correction_id: z5, screen_outcome: null, screen_reason: null}
@@ -604,6 +641,255 @@ unit_tests:
         - {correction_id: ir, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
         - {correction_id: ik, screen_outcome: rejected, screen_reason: b2_rate_replacement_incomplete}
         - {correction_id: ip, screen_outcome: failed, screen_reason: value_not_numeric}
+
+  - name: int_correction_screen_old_value
+    description: >
+      Slice 7 task 4. A warehouse correction states the value it replaces (expected_value) and is rejected when the normalised read
+      before corrections (int_correction_value_before) differs. w1 a spread 0.5 where 0.5 is read (passes the screen); w2 expects 0.5 where
+      4.5 is read (rejected expected_value_differs); w3 a cost that expects '(empty)' where nothing is read (passes); w4 the same where 100.0 is
+      read (rejected); w5 a maturity date equal to the date read (passes); w6 a copied correction (store row_corrections) with no old value
+      where 100.0 is read (passes: copied corrections are not checked); w7 a cost expecting 100 where 100.0 is read (passes: the same
+      number in other text). w8 a companion with no column (principal_fx_status) is not compared with the dollar principal: it is deferred
+      no_companion_column. w9 a copied correction with a wrong old value is not checked either (passes). w10 and w11 a rate correction at
+      step reading_input: the compared value is the warehouse's reading before corrections (2.0), so w10 expecting 2.0 passes and w11 expecting
+      9.0 (say, the printed rate) is rejected. w12 expects '(empty)' where the target context has no source row (value before null): rejected.
+    model: int_correction_screen
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, store, 'value' as kind, '1' as cik, 'A' as accession, ctx as context_id, field, lf as layer_field,
+                 step, 'context' as key_resolution, 1 as target_count, 'position' as target_role, date '2026-03-31' as report_date
+          from (values
+            ('w1', 'warehouse', 'k1', 'basis_spread', 'spread', 'converted'),
+            ('w2', 'warehouse', 'k2', 'basis_spread', 'spread', 'converted'),
+            ('w3', 'warehouse', 'k3', 'cost', 'cost', 'converted'),
+            ('w4', 'warehouse', 'k4', 'cost', 'cost', 'converted'),
+            ('w5', 'warehouse', 'k5', 'maturity_date', 'maturity_date', 'converted'),
+            ('w6', 'row_corrections', 'k6', 'cost', 'cost', 'converted'),
+            ('w7', 'warehouse', 'k7', 'cost', 'cost', 'converted'),
+            ('w8', 'warehouse', 'k8', 'principal_fx_status', null, 'companion'),
+            ('w9', 'row_corrections', 'k9', 'cost', 'cost', 'converted'),
+            ('w10', 'warehouse', 'k10', 'pik_rate', 'pik_rate', 'reading_input'),
+            ('w11', 'warehouse', 'k11', 'pik_rate', 'pik_rate', 'reading_input'),
+            ('w12', 'warehouse', 'k12', 'cost', 'cost', 'converted')
+          ) t(id, store, ctx, field, lf, step)
+      - input: ref('stg_correction')
+        format: sql
+        rows: |
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          from (values
+            ('w1', '0.6', '0.5'), ('w2', '0.6', '0.5'), ('w3', '7', '(empty)'), ('w4', '7', '(empty)'),
+            ('w5', '2029-01-01', '2028-01-01'), ('w6', '7', null), ('w7', '7', '100'), ('w8', 'converted', 'converted'),
+            ('w9', '7', '999'), ('w10', '3', '2.0'), ('w11', '3', '9.0'), ('w12', '7', '(empty)')
+          ) t(id, val, expv)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, vb as value_before
+          from (values
+            ('w1', 'k1', '0.5'), ('w2', 'k2', '4.5'), ('w3', 'k3', '(empty)'), ('w4', 'k4', '100.0'), ('w5', 'k5', '2028-01-01'),
+            ('w6', 'k6', '100.0'), ('w7', 'k7', '100.0'), ('w8', 'k8', '100.0'), ('w9', 'k9', '100.0'),
+            ('w10', 'k10', '2.0'), ('w11', 'k11', '2.0'), ('w12', 'k12', null::varchar)
+          ) t(id, ctx, vb)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: basis_spread, store_pattern: "row_corrections|warehouse", layer_field: spread, step: converted, companion_of: ""}
+          - {correction_field: cost, store_pattern: "row_corrections|warehouse", layer_field: cost, step: converted, companion_of: ""}
+          - {correction_field: maturity_date, store_pattern: "row_corrections|warehouse", layer_field: maturity_date, step: converted, companion_of: ""}
+          - {correction_field: principal_fx_status, store_pattern: "row_corrections|warehouse", layer_field: "", step: companion, companion_of: principal_amount_usd}
+          - {correction_field: pik_rate, store_pattern: "row_corrections|warehouse", layer_field: pik_rate, step: reading_input, companion_of: ""}
+      - input: ref('stg_fx_rate')
+        rows:
+          - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, 'Label k1' as identifier_label, 1 as fair_value_fact_count
+      - input: ref('int_correction_fair_value_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, '-' as printed_cell, true as prints_dash_or_zero
+    expect:
+      rows:
+        - {correction_id: w1, screen_outcome: null, screen_reason: null}
+        - {correction_id: w2, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w3, screen_outcome: null, screen_reason: null}
+        - {correction_id: w4, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w5, screen_outcome: null, screen_reason: null}
+        - {correction_id: w6, screen_outcome: null, screen_reason: null}
+        - {correction_id: w7, screen_outcome: null, screen_reason: null}
+        - {correction_id: w8, screen_outcome: deferred, screen_reason: no_companion_column}
+        - {correction_id: w9, screen_outcome: null, screen_reason: null}
+        - {correction_id: w10, screen_outcome: null, screen_reason: null}
+        - {correction_id: w11, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: w12, screen_outcome: rejected, screen_reason: expected_value_differs}
+
+  - name: int_correction_screen_rate_pair
+    description: >
+      PR 42 review fix 2 (2026-12-18). A new rate fix is two warehouse corrections on one row: interest_rate (the value) and
+      interest_rate_kind (how to read it). All or nothing: if either fails the screen the other is rejected rate_replacement_incomplete,
+      so a kind cash never reinterprets an all-in rate that was not replaced. a1 a rate whose expected value is stale (rejected
+      expected_value_differs) and a2 its kind on the same row, fine on its own (rejected rate_replacement_incomplete). b1 and b2 a rate and
+      kind both fine (both pass). FALSE POSITIVES: c1 a warehouse kind alone on its row, no rate correction (passes); d1 a stale rate on
+      one row and d2 a kind on another row (d1 rejected, d2 passes: the pair is per row). e1 a copied rate (row_corrections) that is not
+      a number and e2 a warehouse kind on that row (e2 passes: only warehouse corrections form a pair). f1 and f2 two warehouse rates of
+      one row that disagree (both conflict) and f3 their kind (rejected rate_replacement_incomplete). A pik_rate correction is part
+      of the group when a kind is: g3 a stale PIK rate (expected_value_differs) with g1 a rate and g2 a kind, both fine, on the
+      same row (both rejected rate_replacement_incomplete). FALSE POSITIVE: h1 a stale PIK rate and h2 a rate on one row with no
+      kind (h1 rejected, h2 passes: nothing is reinterpreted without a kind).
+    model: int_correction_screen
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, store, 'value' as kind, '1' as cik, 'A' as accession, ctx as context_id, field, lf as layer_field,
+                 'reading_input' as step, 'context' as key_resolution, 1 as target_count, 'position' as target_role,
+                 date '2026-03-31' as report_date
+          from (values
+            ('a1', 'warehouse', 'k1', 'interest_rate', 'interest_rate'),
+            ('a2', 'warehouse', 'k1', 'interest_rate_kind', 'rate_kind'),
+            ('b1', 'warehouse', 'k2', 'interest_rate', 'interest_rate'),
+            ('b2', 'warehouse', 'k2', 'interest_rate_kind', 'rate_kind'),
+            ('c1', 'warehouse', 'k3', 'interest_rate_kind', 'rate_kind'),
+            ('d1', 'warehouse', 'k4', 'interest_rate', 'interest_rate'),
+            ('d2', 'warehouse', 'k5', 'interest_rate_kind', 'rate_kind'),
+            ('e1', 'row_corrections', 'k6', 'interest_rate', 'interest_rate'),
+            ('e2', 'warehouse', 'k6', 'interest_rate_kind', 'rate_kind'),
+            ('f1', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
+            ('f2', 'warehouse', 'k7', 'interest_rate', 'interest_rate'),
+            ('f3', 'warehouse', 'k7', 'interest_rate_kind', 'rate_kind'),
+            ('g1', 'warehouse', 'k8', 'interest_rate', 'interest_rate'),
+            ('g2', 'warehouse', 'k8', 'interest_rate_kind', 'rate_kind'),
+            ('g3', 'warehouse', 'k8', 'pik_rate', 'pik_rate'),
+            ('h1', 'warehouse', 'k9', 'pik_rate', 'pik_rate'),
+            ('h2', 'warehouse', 'k9', 'interest_rate', 'interest_rate')
+          ) t(id, store, ctx, field, lf)
+      - input: ref('stg_correction')
+        format: sql
+        rows: |
+          select id as correction_id, val as value, null::varchar as value_unit, expv as expected_value, null::varchar as source_file
+          from (values
+            ('a1', '7.5', '9.0'), ('a2', 'cash', 'all_in'), ('b1', '7.5', '9.0'), ('b2', 'cash', 'all_in'), ('c1', 'cash', 'all_in'),
+            ('d1', '7.5', '9.0'), ('d2', 'cash', 'all_in'), ('e1', 'abc', null), ('e2', 'cash', 'all_in'),
+            ('f1', '7.5', '9.0'), ('f2', '7.0', '9.0'), ('f3', 'cash', 'all_in'),
+            ('g1', '7.5', '9.0'), ('g2', 'cash', 'all_in'), ('g3', '2.0', '1.0'), ('h1', '2.0', '1.0'), ('h2', '7.5', '9.0')
+          ) t(id, val, expv)
+      - input: ref('int_correction_value_before')
+        format: sql
+        rows: |
+          select id as correction_id, 'A' as accession, ctx as context_id, vb as value_before
+          from (values
+            ('a1', 'k1', '8.0'), ('a2', 'k1', 'all_in'), ('b1', 'k2', '9.0'), ('b2', 'k2', 'all_in'), ('c1', 'k3', 'all_in'),
+            ('d1', 'k4', '8.0'), ('d2', 'k5', 'all_in'), ('e1', 'k6', '9.0'), ('e2', 'k6', 'all_in'),
+            ('f1', 'k7', '9.0'), ('f2', 'k7', '9.0'), ('f3', 'k7', 'all_in'),
+            ('g1', 'k8', '9.0'), ('g2', 'k8', 'all_in'), ('g3', 'k8', '1.5'), ('h1', 'k9', '1.5'), ('h2', 'k9', '9.0')
+          ) t(id, ctx, vb)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: interest_rate, store_pattern: "row_corrections|warehouse", layer_field: interest_rate, step: reading_input, companion_of: ""}
+          - {correction_field: interest_rate_kind, store_pattern: "row_corrections|warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
+          - {correction_field: pik_rate, store_pattern: "row_corrections|warehouse", layer_field: pik_rate, step: reading_input, companion_of: ""}
+      - input: ref('stg_fx_rate')
+        rows:
+          - {currency: EUR, rate_date: 2026-03-27, usd_per_unit: 1.25}
+      - input: ref('int_context_feature')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, 'Label k1' as identifier_label, 1 as fair_value_fact_count
+      - input: ref('int_correction_fair_value_cell')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k1' as context_id, '-' as printed_cell, true as prints_dash_or_zero
+    expect:
+      rows:
+        - {correction_id: a1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: a2, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: b1, screen_outcome: null, screen_reason: null}
+        - {correction_id: b2, screen_outcome: null, screen_reason: null}
+        - {correction_id: c1, screen_outcome: null, screen_reason: null}
+        - {correction_id: d1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: d2, screen_outcome: null, screen_reason: null}
+        - {correction_id: e1, screen_outcome: failed, screen_reason: value_not_numeric}
+        - {correction_id: e2, screen_outcome: null, screen_reason: null}
+        - {correction_id: f1, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: f2, screen_outcome: rejected, screen_reason: conflict}
+        - {correction_id: f3, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g1, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g2, screen_outcome: rejected, screen_reason: rate_replacement_incomplete}
+        - {correction_id: g3, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: h1, screen_outcome: rejected, screen_reason: expected_value_differs}
+        - {correction_id: h2, screen_outcome: null, screen_reason: null}
+
+  - name: int_correction_value_before_cases
+    description: >
+      Slice 7 task 4, fix round 1. The value before of each kind of target. v1 a plain amount (cost 100.0); v2 a currency read from the
+      unit when the row holds none (EUR from iso4217:EUR); v3 a maturity date (as text); v4 a rate kind (read on the interest rate row);
+      v5 an FX rate companion (of the dollar principal); v6 a field with nothing read ('(empty)'); v7 a context that is not a filed
+      position but holds a value in another field (read by int_correction_value_before_read: 55.0); v8 a target context with no source
+      row (null, not '(empty)'); v9 a correction at step class and v10 one with no context have no row.
+    model: int_correction_value_before
+    given:
+      - input: ref('int_correction_target')
+        format: sql
+        rows: |
+          select id as correction_id, 'warehouse' as store, 'A' as accession, ctx as context_id, field, lf as layer_field, step
+          from (values
+            ('v1', 'k1', 'cost', 'cost', 'converted'),
+            ('v2', 'k2', 'principal_amount_currency', 'currency', 'companion'),
+            ('v3', 'k3', 'maturity_date', 'maturity_date', 'converted'),
+            ('v4', 'k4', 'interest_rate_kind', 'rate_kind', 'reading_input'),
+            ('v5', 'k5', 'principal_fx_rate_to_usd', 'fx_rate', 'companion'),
+            ('v6', 'k6', 'cost', 'cost', 'converted'),
+            ('v7', 'k7', 'cost', 'cost', 'converted'),
+            ('v8', 'k8', 'cost', 'cost', 'converted'),
+            ('v9', 'k1', 'asset_category', 'asset_category', 'class'),
+            ('v10', null, 'cost', 'cost', 'converted')
+          ) t(id, ctx, field, lf, step)
+      - input: ref('correction_field')
+        rows:
+          - {correction_field: cost, store_pattern: "warehouse", layer_field: cost, step: converted, companion_of: ""}
+          - {correction_field: maturity_date, store_pattern: "warehouse", layer_field: maturity_date, step: converted, companion_of: ""}
+          - {correction_field: interest_rate_kind, store_pattern: "warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
+          - {correction_field: principal_amount_currency, store_pattern: "warehouse", layer_field: currency, step: companion, companion_of: principal_amount}
+          - {correction_field: principal_fx_rate_to_usd, store_pattern: "warehouse", layer_field: fx_rate, step: companion, companion_of: principal_amount_usd}
+          - {correction_field: asset_category, store_pattern: "warehouse", layer_field: asset_category, step: class, companion_of: ""}
+      - input: ref('int_source_row')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id
+          from (values ('k1'), ('k2'), ('k3'), ('k4'), ('k5'), ('k6'), ('k7')) t(ctx)
+      - input: ref('int_field_normalised')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, field, value, currency, fx_rate, status, value_date, rate_kind
+          from (values
+            ('k1', 'cost', 100.0, null::varchar, null::double, 'normalised', null::date, null::varchar),
+            ('k2', 'principal_amount', 10.0, null, null, 'normalised', null, null),
+            ('k3', 'maturity_date', null, null, null, 'normalised', date '2028-01-01', null),
+            ('k4', 'interest_rate', 9.0, null, null, 'normalised', null, 'all_in'),
+            ('k5', 'principal_amount_usd', 12.5, null, 1.25, 'normalised', null, null),
+            ('k6', 'cost', null, null, null, 'absent', null, null)
+          ) t(ctx, field, value, currency, fx_rate, status, value_date, rate_kind)
+      - input: ref('int_field_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k2' as context_id, 'principal_amount' as field, 'iso4217:EUR' as unit
+      - input: ref('int_correction_value_before_read')
+        format: sql
+        rows: |
+          select 'A' as accession, 'k7' as context_id, 'cost' as field, 55.0 as value, null::varchar as currency, null::double as fx_rate,
+                 'normalised' as status, null::date as value_date, null::varchar as rate_kind, 'iso4217:USD' as read_unit
+    expect:
+      rows:
+        - {correction_id: v1, value_before: "100.0"}
+        - {correction_id: v2, value_before: EUR}
+        - {correction_id: v3, value_before: "2028-01-01"}
+        - {correction_id: v4, value_before: all_in}
+        - {correction_id: v5, value_before: "1.25"}
+        - {correction_id: v6, value_before: "(empty)"}
+        - {correction_id: v7, value_before: "55.0"}
+        - {correction_id: v8, value_before: null}
 
   - name: int_row_corrected_row_rules
     description: >

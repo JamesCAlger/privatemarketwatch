@@ -5,19 +5,13 @@
 -- Key resolution, the first route that holds (key_resolution):
 --   context            the correction names a context id (row store by context, wrapper entries, agent add_row): that
 --                      context, when the filed layer has it; otherwise not_found
---   row_id             the correction names a production holdings row id (agent B2 leaf): the accession and context of
---                      that row in stg_holdings (and the correction's accession, when it names one, must equal it)
 --   identifier_native  the correction names identifier text (row_corrections.csv): every position of the same filing
 --                      whose identifier label (int_context_feature.identifier_label) equals the text. A text matching
 --                      several positions acts on each (production sets every matching row), target_count says how many
---   production_bridge  identifier text that matches no position here: production's holdings rows of the same filing
---                      with the same identifier (trimmed) give the context (src_context_id). Owner decision 2,
---                      2026-11-24: approved as a NAMED DEBT. These corrections locate their row through production's
---                      holdings file and must be re-keyed by context before this layer can replace production. When
---                      production's rows name more than one context the bridge does not pick one: one row with
---                      context_id null, target_count the number of contexts named (int_correction_application rejects
---                      it, reason bridge_ambiguous)
---   not_found          none of the above
+--   not_found          none of the above (slice 7: a correction can no longer find its row through production; the old routes
+--                      row_id and production_bridge are gone. One correction that names two rows in production stays unkeyed)
+-- Both routes also need the filing to be the correction's own fund's (int_source_row.cik = the correction's cik): a
+-- correction in one fund's file that names another fund's filing is not_found (PR 42 review; none in the data).
 -- target_role is the context's role in int_source_row (null when there is no target). report_date is the
 -- correction's, or the target's when the store gives none (wrapper entries). layer_field and step come from seed
 -- correction_field (the row whose store_pattern matches the store).
@@ -30,7 +24,6 @@ with correction as (
         , c.accession
         , c.context_id
         , c.identifier
-        , c.row_id
         , c.field
         , c.report_date
         , nullif(m.layer_field, '') as layer_field
@@ -43,25 +36,13 @@ with correction as (
 , by_context as (
     select c.correction_id, c.accession, c.context_id, 'context' as key_resolution, 1 as target_count
     from correction c
-    semi join {{ ref('int_source_row') }} s on s.accession = c.accession and s.context_id = c.context_id
+    semi join {{ ref('int_source_row') }} s
+        on s.accession = c.accession and s.context_id = c.context_id and s.cik = c.cik
     where c.context_id is not null
 )
 
-, by_row_id as (
-    select
-        c.correction_id
-        , h.accession_number as accession
-        , h.src_context_id as context_id
-        , 'row_id' as key_resolution
-        , count(*) over (partition by c.correction_id) as target_count
-    from correction c
-    join {{ ref('stg_holdings') }} h
-        on h.row_id = c.row_id and (c.accession is null or c.accession = h.accession_number)
-    where c.context_id is null and c.row_id is not null and h.src_context_id is not null
-)
-
 , by_identifier as (
-    select * from correction where context_id is null and row_id is null and identifier is not null
+    select * from correction where context_id is null and identifier is not null
 )
 
 , native as (
@@ -74,39 +55,13 @@ with correction as (
     from by_identifier i
     join {{ ref('int_context_feature') }} f on f.accession = i.accession and f.identifier_label = i.identifier
     join {{ ref('int_source_row') }} s
-        on s.accession = f.accession and s.context_id = f.context_id and s.role = 'position'
-)
-
-, bridge_context as (
-    -- the distinct contexts production's rows of the same filing and identifier name, for corrections with no native
-    -- position
-    select distinct i.correction_id, i.accession, h.src_context_id as context_id
-    from by_identifier i
-    join {{ ref('stg_holdings') }} h
-        on h.accession_number = i.accession and trim(h.bdc_investment_identifier) = i.identifier
-    where h.src_context_id is not null
-      and i.correction_id not in (select correction_id from native)
-)
-
-, bridge as (
-    select
-        correction_id
-        , any_value(accession) as accession
-        , case when count(*) = 1 then any_value(context_id) end as context_id
-        , 'production_bridge' as key_resolution
-        , count(*) as target_count
-    from bridge_context
-    group by correction_id
+        on s.accession = f.accession and s.context_id = f.context_id and s.role = 'position' and s.cik = i.cik
 )
 
 , resolved as (
     select * from by_context
     union all
-    select * from by_row_id
-    union all
     select * from native
-    union all
-    select * from bridge
 )
 
 , targeted as (

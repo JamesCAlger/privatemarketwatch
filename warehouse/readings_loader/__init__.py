@@ -70,7 +70,8 @@ import hashlib
 # force at once. The parameter is an object, stored as canonical JSON. Rows and ids of every existing rule are unchanged.
 # 19: PR #22 review fix. B2 cash replacement is an interest_rate input correction with kind cash, not an independent
 # interest_rate_cash observation. Reload readings: the affected correction's field and content-derived id change.
-LOADER_VERSION = "19"
+# 20: slice 7. Corrections come from warehouse/corrections, copied once from production's stores. Rows and ids are unchanged.
+LOADER_VERSION = "20"
 
 RULE_COLUMNS = [
     "rule_id", "cik", "valid_from", "valid_to", "validity_basis", "sel_accession", "sel_axis",

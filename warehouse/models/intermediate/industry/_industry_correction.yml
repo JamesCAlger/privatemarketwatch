@@ -32,7 +32,7 @@ models:
           - accepted_values:
               arguments:
                 values: ['no_op|reproduced_by_read', 'no_op|held_for_owner', 'no_op|value_not_an_industry', 'no_op|already_absent', 'rejected|target_not_position',
-                         'no_op|target_not_published']
+                         'no_op|target_not_published', 'rejected|expected_value_differs', 'rejected|conflict']
       - name: value_vs_heading
         data_tests:
           - accepted_values:
@@ -98,6 +98,8 @@ unit_tests:
       heading is printed at the level (held, value_vs_heading no_heading). FALSE POSITIVES: i5 'software (Continued)' and i6 'SOFTWARE'
       under Software, and i14 'Health Care' under Healthcare, are reproduced, not held (case, '(continued)' and spacing are not differences); i11 a correction the screen rejected and i12 a
       correction of another field (step class) on the same position have no row: they do not touch the industry.
+      Slice 7 task 4, a warehouse correction states the value it replaces: w1 expects the printed industry (held_for_owner: listed, not
+      applied), w2 does not (rejected expected_value_differs), w3 expects '(empty)' where an industry is printed (rejected).
     model: int_correction_industry
     given:
       - input: ref('page_name_mark_pattern')
@@ -107,7 +109,7 @@ unit_tests:
       - input: ref('int_correction_screen')
         format: sql
         rows: |
-          select id as correction_id, 'row_corrections' as store, '1' as cik, 'A' as accession, ctx as context_id,
+          select id as correction_id, case when id like 'w%' then 'warehouse' else 'row_corrections' end as store, case id when 'w1' then 'Software' when 'w2' then 'Hardware' when 'w3' then '(empty)' end as expected_value, '1' as cik, 'A' as accession, ctx as context_id,
                  date '2026-03-31' as report_date, f as field, fr as field_row, w as is_withdrawal, val as value, step, so as screen_outcome
           from (values
             ('i1', 'p1', 'extracted_industry', 'industry', false, 'Software', 'industry', null::varchar),
@@ -124,14 +126,17 @@ unit_tests:
             ('i12', 'p1', 'asset_category', 'asset_category', false, 'Software', 'class', null),
             ('i13', 'p13', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
             ('i14', 'p14', 'extracted_industry', 'industry', false, 'Health Care', 'industry', null),
-            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null)
+            ('i15', 'p15', 'extracted_industry', 'industry', false, 'Software', 'industry', null),
+            ('w1', 'p16', 'extracted_industry', 'industry', false, 'Energy', 'industry', null),
+            ('w2', 'p16', 'extracted_industry', 'industry', false, 'Energy', 'industry', null),
+            ('w3', 'p16', 'extracted_industry', 'industry', false, 'Energy', 'industry', null)
           ) t(id, ctx, f, fr, w, val, step, so)
       - input: ref('int_row_corrected')
         format: sql
         rows: |
           select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, pub as is_published
           from (values ('p1', true), ('p2', true), ('p3', true), ('p4', true), ('p5', true), ('p6', true), ('p8', false), ('p9', true),
-                       ('p10', true), ('p13', true), ('p14', true), ('p15', true)) t(ctx, pub)
+                       ('p10', true), ('p13', true), ('p14', true), ('p15', true), ('p16', true)) t(ctx, pub)
       - input: ref('int_industry_heading_match')
         format: sql
         rows: |
@@ -145,7 +150,7 @@ unit_tests:
             ('p5', 'industry', null, 'Software'), ('p6', 'industry', null, 'Software'), ('p8', 'industry', null, 'Software'),
             ('p9', 'no_heading_at_level', null, null), ('p10', 'industry', null, 'Software'),
             ('p13', 'no_heading_at_level', null, null), ('p14', 'industry', null, 'Healthcare'),
-            ('p15', 'not_industry', 'structured_finance', 'Structured Finance')
+            ('p15', 'not_industry', 'structured_finance', 'Structured Finance'), ('p16', 'industry', null, 'Software')
           ) t(ctx, rd, nk, txt)
       - input: ref('int_industry_corrected_page')
         format: sql
@@ -178,6 +183,78 @@ unit_tests:
         - {correction_id: i13, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: no_heading, heading_reading: no_heading_at_level}
         - {correction_id: i14, outcome_key: "no_op|reproduced_by_read", value_before: Healthcare, value_after: Health Care, value_vs_heading: equal, heading_reading: industry}
         - {correction_id: i15, outcome_key: "no_op|held_for_owner", value_before: null, value_after: Software, value_vs_heading: differs, heading_reading: not_industry}
+        - {correction_id: w1, outcome_key: "no_op|held_for_owner", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
+        - {correction_id: w2, outcome_key: "rejected|expected_value_differs", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
+        - {correction_id: w3, outcome_key: "rejected|expected_value_differs", value_before: Software, value_after: Energy, value_vs_heading: differs, heading_reading: industry}
+
+  - name: int_correction_industry_conflict
+    description: >
+      PR 42 review fix 3 (2026-12-18): two industry corrections of one position with different page keys are a conflict (both rejected),
+      decided HERE after the old-value check, not at the screen. a1 a stale warehouse industry (expects 'Hardware', the read prints
+      Software) and a2 a valid one: a1 rejected expected_value_differs, a2 decided on its own (held_for_owner). b1 and b2 two valid
+      warehouse corrections with different keys: both rejected conflict. c1 and c2 two copied corrections with different keys: both
+      rejected conflict, as at the screen before. FALSE POSITIVE: d1 'software (Continued)' and d2 'SOFTWARE' have one page key (no
+      conflict, both reproduced).
+    model: int_correction_industry
+    given:
+      - input: ref('page_name_mark_pattern')
+        format: sql
+        rows: |
+          select 'footnote_digit_mark_trailing' as pattern_id, '(?:\s*(?:\(\s*\d{1,3}\s*\)|\*+))+\s*$' as pattern
+      - input: ref('int_correction_screen')
+        format: sql
+        rows: |
+          select id as correction_id, st as store, ev as expected_value, '1' as cik, 'A' as accession, ctx as context_id,
+                 date '2026-03-31' as report_date, 'extracted_industry' as field, 'industry' as field_row, false as is_withdrawal, val as value,
+                 'industry' as step, null::varchar as screen_outcome
+          from (values
+            ('a1', 'warehouse', 'p1', 'Energy', 'Hardware'),
+            ('a2', 'warehouse', 'p1', 'Energy', 'Software'),
+            ('b1', 'warehouse', 'p2', 'Energy', 'Software'),
+            ('b2', 'warehouse', 'p2', 'Utilities', 'Software'),
+            ('c1', 'row_corrections', 'p3', 'Energy', null::varchar),
+            ('c2', 'row_corrections_by_context', 'p3', 'Utilities', null),
+            ('d1', 'row_corrections', 'p4', 'software (Continued)', null),
+            ('d2', 'row_corrections_by_context', 'p4', 'SOFTWARE', null)
+          ) t(id, st, ctx, val, ev)
+      - input: ref('int_row_corrected')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, '1' as cik, date '2026-03-31' as report_date, true as is_published
+          from (values ('p1'), ('p2'), ('p3'), ('p4')) t(ctx)
+      - input: ref('int_industry_heading_match')
+        format: sql
+        rows: |
+          select 'A' as accession, ctx as context_id, 'r1' as rule_id, 0 as heading_level, 'industry' as heading_reading,
+                 null::varchar as not_industry_kind, 'Software' as heading_text_printed, 'Software' as heading_text, 'software' as heading_key,
+                 'Software' as industry_text
+          from (values ('p1'), ('p2'), ('p3'), ('p4')) t(ctx)
+      - input: ref('int_industry_corrected_page')
+        format: sql
+        rows: |
+          select 'A' as accession, 'none' as context_id, 'r1' as rule_id, 0 as heading_level, 'industry' as heading_reading
+              , null::varchar as not_industry_kind, null::varchar as heading_text_printed, null::varchar as heading_text
+              , null::varchar as heading_key, null::varchar as industry_text
+          where false
+      - input: ref('int_label_part')
+        format: sql
+        rows: |
+          select 'A' as accession, 'none' as context_id, 'heading_text' as part, 0 as level, 'x' as text, 'L1' as rule_id
+          where false
+      - input: ref('int_industry_heading_not_industry')
+        format: sql
+        rows: |
+          select 'r1' as rule_id, '1' as cik, 'structuredfinance' as heading_key, 'structured_finance' as kind
+    expect:
+      rows:
+        - {correction_id: a1, outcome_key: "rejected|expected_value_differs"}
+        - {correction_id: a2, outcome_key: "no_op|held_for_owner"}
+        - {correction_id: b1, outcome_key: "rejected|conflict"}
+        - {correction_id: b2, outcome_key: "rejected|conflict"}
+        - {correction_id: c1, outcome_key: "rejected|conflict"}
+        - {correction_id: c2, outcome_key: "rejected|conflict"}
+        - {correction_id: d1, outcome_key: "no_op|reproduced_by_read"}
+        - {correction_id: d2, outcome_key: "no_op|reproduced_by_read"}
 
   - name: int_industry_corrected_cases
     description: >

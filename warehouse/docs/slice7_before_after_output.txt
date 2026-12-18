@@ -1,0 +1,46 @@
+only in after: ['int_correction_value_before', 'int_correction_value_before_read', 'ledger_judge_check']
+only in before (stale tables of earlier builds, if any): []
+== per table: rows differing (left_only/right_only), columns whose values changed
+cmp_amount: rows=500339 left_only=20 right_only=20 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0)
+cmp_class: rows=382704 left_only=15 right_only=15 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0)
+cmp_industry: rows=382704 left_only=6 right_only=6 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0)
+cmp_rate: rows=428862 left_only=36 right_only=36 changed_columns=['correction_id', 'new_rule_id'] rows still differing with those ignored=(0, 0)
+cmp_row_set: rows=71540 left_only=2 right_only=2 changed_columns=['row_correction_ids'] rows still differing with those ignored=(0, 0)
+correction_field: rows=50 left_only=28 right_only=28 changed_columns=['store_pattern'] rows still differing with those ignored=(0, 0)
+int_class_corrected: rows=382704 left_only=15 right_only=15 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0)
+int_correction_application: rows=4414 left_only=70 right_only=70 changed_columns=['correction_id', 'key_resolution', 'target_count', 'reason'] rows still differing with those ignored=(0, 0)
+int_correction_class: rows=232 left_only=18 right_only=18 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0) [columns differ: expected_value; compared on the 19 shared]
+int_correction_industry: rows=328 left_only=1 right_only=1 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0) [columns differ: expected_value; compared on the 20 shared]
+int_correction_name: rows=629 left_only=1 right_only=1 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0) [columns differ: expected_value; compared on the 18 shared]
+int_correction_not_applied_detail: rows=1362 left_only=3 right_only=3 changed_columns=['reason', 'correction_id', 'example'] rows still differing with those ignored=(0, 0)
+int_correction_not_applied_finding: rows=16 left_only=2 right_only=2 changed_columns=['finding_id', 'reason', 'example', 'correction_ids_md5'] rows still differing with those ignored=(0, 0)
+int_correction_screen: rows=4414 left_only=70 right_only=70 changed_columns=['correction_id', 'key_resolution', 'target_count', 'screen_reason'] rows still differing with those ignored=(0, 0) [columns differ: expected_value; compared on the 25 shared]
+int_correction_target: rows=4414 left_only=70 right_only=70 changed_columns=['correction_id', 'key_resolution', 'target_count'] rows still differing with those ignored=(0, 0)
+int_field_corrected: rows=820105 left_only=52 right_only=52 changed_columns=['rule_id', 'correction_id'] rows still differing with those ignored=(0, 0)
+int_industry_corrected: rows=63784 left_only=1 right_only=1 changed_columns=['correction_id'] rows still differing with those ignored=(0, 0)
+int_observation_field: rows=2041088 left_only=74 right_only=74 changed_columns=['rule_id', 'correction_id'] rows still differing with those ignored=(0, 0)
+int_rate_corrected: rows=2020 left_only=4 right_only=4 changed_columns=['rule_id'] rows still differing with those ignored=(0, 0)
+int_rate_corrected_input: rows=404 left_only=12 right_only=12 changed_columns=['ir_rule_id', 'it_correction_id', 'pk_correction_id', 'kind_correction_id'] rows still differing with those ignored=(0, 0)
+int_row_corrected: rows=74555 left_only=2 right_only=2 changed_columns=['row_correction_ids'] rows still differing with those ignored=(0, 0)
+ledger_finding: rows=439 left_only=2 right_only=2 changed_columns=['finding_id', 'source_finding_id', 'summary', 'seen'] rows still differing with those ignored=(0, 0)
+ledger_finding_attribute: rows=439 left_only=1 right_only=1 changed_columns=['finding_id', 'reason_or_group'] rows still differing with those ignored=(0, 0)
+ledger_finding_size: rows=439 left_only=1 right_only=1 changed_columns=['finding_id'] rows still differing with those ignored=(0, 0)
+ledger_queue: rows=439 left_only=2 right_only=2 changed_columns=['finding_id', 'reason_or_group', 'summary'] rows still differing with those ignored=(0, 0)
+ledger_state: rows=439 left_only=2 right_only=2 changed_columns=['finding_id', 'summary', 'seen'] rows still differing with those ignored=(0, 0)
+== required check 1: int_observation_field, ignoring correction id columns
+ignored: ['rule_id', 'correction_id'] differing rows left/right: (0, 0) of 2041088
+== required check 2: published values
+wh_fact_observation all columns, differing rows left/right: (0, 0)
+fact_observation all columns, differing rows left/right: (0, 0)
+fact_fund_period all columns, differing rows left/right: (0, 0)
+== required check 3: finding ids
+ledger_finding rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
+ledger_state rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
+ledger_queue rows 439 only before: ['int_correction_not_applied_finding:22dcd69bc5bb534f'] only after: ['int_correction_not_applied_finding:89d63707816651d9'] as planned: True
+== correction outcomes (int_correction_application, rows by outcome)
+before [('applied', 1766), ('deferred', 1352), ('failed', 7), ('no_op', 1286), ('rejected', 3)] total 4414
+after [('applied', 1766), ('deferred', 1352), ('failed', 7), ('no_op', 1286), ('rejected', 3)] total 4414
+== required check 4: decisions
+ledger_state rows with a deciding decision: 0
+ledger_state by state: [('open', 439)]
+ledger_orphan_decision rows: 0

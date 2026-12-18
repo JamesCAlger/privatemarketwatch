@@ -64,8 +64,8 @@ and trace the 14 BCRED structured-credit principals once (D27).
 
 | # | Decision |
 |---|---|
-| D20 | Load the two agent stores. Their value entries are corrections: the 8 Ares positions an investigator `row_add` rule adds (kind `add_row`) and the one B2 rate fix (kind `value`, keyed by a production `row_id`). Their row-removing rules (12 investigator exclusions, the B2 comparative filter) are recorded in `stg_correction_rule` and applied by no model: they are written in production's column names, and this layer's row roles reproduce what they remove. |
-| D21 | An identifier-keyed correction that matches no position here finds its row through production's holdings row of the same filing and identifier (`production_bridge`), with its own ceiling (67). Addition: this is a NAMED DEBT. These corrections locate their row through production's holdings file and must be re-keyed by context before this layer can replace production. |
+| D20 | Load the two agent stores. Their value entries are corrections: the 8 Ares positions an investigator `row_add` rule adds (kind `add_row`) and the one B2 rate fix (kind `value`, keyed by a production `row_id`). Their row-removing rules (12 investigator exclusions, the B2 comparative filter) are recorded in `stg_correction_rule` and applied by no model: they are written in production's column names, and this layer's row roles reproduce what they remove. Slice 7 Task 3 (2026-12-17): a correction keyed by a production `row_id` is no longer loaded; the B2 leaf's three rows carry their own filing and context id. |
+| D21 | An identifier-keyed correction that matches no position here finds its row through production's holdings row of the same filing and identifier (`production_bridge`), with its own ceiling (67). Addition: this is a NAMED DEBT. These corrections locate their row through production's holdings file and must be re-keyed by context before this layer can replace production. Slice 7 Task 3 (2026-12-17): paid. The `production_bridge` route and its ceiling are removed; the 67 corrections (and the 3 `row_id` ones) were re-keyed by filing and context id (`docs/slice7_rekeyed_corrections.csv`). |
 | D22 | A correction on a field this layer does not hold yet (names, classes, industry, reference-rate text, relabels) gets a fifth outcome, `deferred`, beside applied, no_op, rejected and failed. |
 | D23 | The Apollo wrapper's 44 zero fair values are applied as one store, one mechanism (no row list). Addition: only where the printed fair-value cell prints a dash or a zero (the printed-cell test in 6.5); the others are rejected, listed row by row, under their own reason and ceiling. Measured: all 44 print an em dash. |
 | D24 | Ares `rate_only_contexts adopt_adjacent` is built as a general rule (`adopt_adjacent_rate_context`, from structure only). HPS whole-coupon PIK stays a named difference: it needs the printed coupon grammar and production's loan class. |
@@ -292,7 +292,7 @@ Key resolution, the first that holds: a context id as given (`context`); a produ
 production's holdings row (`row_id`, the agent B2 leaf); identifier text equal to the identifier label
 of a position of the same filing (`identifier_native`; several positions: each, as production does);
 production's holdings row of the same filing and identifier, which gives the context
-(`production_bridge`); else `not_found`. **The bridge is a named debt (owner decision 2,
+(`production_bridge`); else `not_found`. **Slice 7 Task 3 (2026-12-17): the `row_id` and `production_bridge` routes are removed; 69 corrections were re-keyed by context and the one correction whose production rows name two contexts is now `target_not_found`. What follows is the history.** **The bridge is a named debt (owner decision 2,
 2026-11-24): 67 corrections (Ares 6, Blue Owl 21, Apollo 1, HPS 39) locate their row through
 production's holdings file and must be re-keyed by context before this layer can replace production.**
 Where production's rows name two contexts the bridge does not pick one: the correction is rejected,
@@ -308,13 +308,25 @@ reading runs again on the corrected inputs (Task 4, below); `deferred`: fields t
 
 Outcomes, closed list (`tests/int_correction_outcome_listed.sql`): `applied`; `no_op`
 (`evidence_only`, `procedure_not_built`, `equal_to_normalised`, `already_absent`); `rejected`
-(`target_not_found`, `bridge_ambiguous`, `target_not_position`, `conflict`,
-`expected_value_differs`, `printed_cell_not_found`, `printed_cell_not_dash_or_zero`); `failed`
+(`target_not_found`, `bridge_ambiguous` (removed in slice 7 Task 3, 2026-12-17: now `target_not_found`), `target_not_position`, `conflict`,
+`expected_value_differs`, `printed_cell_not_found`, `printed_cell_not_dash_or_zero`,
+`rate_replacement_incomplete`); `failed`
 (`value_not_numeric`, `value_not_date`, `value_not_known`, `unit_not_known`, `no_fx_rate`,
 `conversion_unresolved`, `legs_do_not_add`, `pik_above_rate`, `kind_not_decidable`,
 `rate_reading_unresolved`); `deferred` (`field_not_held`, `no_companion_column`). Two corrections that
 set one column of one target to different values are both rejected (`conflict`, decision 7); the
 same value twice is not a conflict, and the one production reads last is named.
+
+PR 42 review fixes (2026-12-18). Conflict order: the screen decides the conflict of numeric, date,
+currency, kind and label corrections after its own checks (the old-value check included). For steps
+text, class and industry the old-value check needs the read, which the screen cannot see without a
+loop, so the screen no longer conflict-checks them: `int_correction_name`, `int_correction_class` and
+`int_correction_industry` decide their outcomes first, then mark as `conflict` every correction of a
+position and field that is not `expected_value_differs` when those carry different values (macro
+`text_correction_conflict`). A stale new correction therefore cannot reject a valid one. Rate pairs:
+new (warehouse) corrections of `interest_rate` and `interest_rate_kind` on one target are all or
+nothing; if either fails the screen the other is rejected `rate_replacement_incomplete` (the B2
+store's own rule, `b2_rate_replacement_incomplete`, groups by source file and is unchanged). Ceiling 0.
 
 Row rule (mirrors `cmp_row_set`'s `needs_correction`): a context becomes a position when a correction
 that passes the screen supplies what its role lacked: a fair value on a context rule 3 left out for no
@@ -370,7 +382,7 @@ grammar and production's loan class): a named difference.
 As built at the end of slice 5 (2026-11-25; counts in `baseline_corrections_2026-11-24.md`):
 
 - Keys: `context`, `row_id`, `identifier_native`, `production_bridge` (67 corrections, a named debt, D21), else
-  `not_found`.
+  `not_found`. (Slice 7 Task 3, 2026-12-17: `row_id` and `production_bridge` removed; keys are now `context`, `identifier_native`, `not_found`.)
 - Steps: `filed`, `converted`, `companion`, `reading_input`, `deferred` (seed `correction_field`).
 - Outcomes on 4,414 correction targets (4,411 corrections): applied 1,508; no_op 154; rejected 1
   (`bridge_ambiguous`); failed 8 (1 `conversion_unresolved`, 7 `rate_reading_unresolved`); deferred 2,743. Each

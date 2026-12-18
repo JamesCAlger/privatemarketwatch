@@ -3,7 +3,7 @@ import json
 import duckdb
 import pytest
 
-from readings_loader import LoadError, cli, row_stores, store
+from readings_loader import LoadError, cli, corrections_store, row_stores, store
 
 HEADER = "cik,report_date,accession_number,bdc_investment_identifier,field,value,reason,source_evidence,author,date_added,src_context_id\n"
 
@@ -53,8 +53,17 @@ def _inputs(tmp_path):
         "gics_industry_carry_back": ["through 2025-09-30"],  # a procedure key (not_loaded)
         "untagged_values": ["0000000001-26-000001 c-9 cost 7"],
     }}), encoding="utf-8")
-    rows = _csv(tmp_path, "c.csv", ["1,2026-03-31,0000000001-26-000001,Acme,cost,100,why,where,me,2026-11-01,c-1"])
-    return wrappers, [("row_corrections", rows)]
+    return wrappers, _corrections(tmp_path, ["1,2026-03-31,0000000001-26-000001,Acme,cost,100,why,where,me,2026-11-01,c-1"])
+
+
+def _corrections(tmp_path, lines, name="corrections"):
+    """A corrections folder (slice 7) holding the rows production's row-store reader gives for these lines."""
+    rows = row_stores.read_row_corrections(_csv(tmp_path, name + ".csv", lines), "row_corrections", ["0000000001"])
+    folder = tmp_path / name
+    folder.mkdir()
+    corrections_store.write_fund(folder / "0000000001.csv", rows)
+    corrections_store.write_copied_ids(folder, ["0000000001"])
+    return folder
 
 
 def test_load_and_write_round_trip(tmp_path):
@@ -220,35 +229,29 @@ def test_wrapper_reading_rules_load_end_to_end(tmp_path):
 def test_command_line_reads_the_stores_and_folders_it_is_given(tmp_path, capsys):
     # The CI fixture build (warehouse/ci) passes every input by option; nothing is read from the default paths.
     wrappers, stores, production, _ = _copies(tmp_path, '{"a": 1}\n')
-    by_context = _csv(tmp_path, "by_context.csv", ["1,2026-03-31,0000000001-26-000001,Acme,cost,5,why,where,me,2026-11-01,c-2"])
     scope = tmp_path / "scope.json"
     scope.write_text(json.dumps({"findings_scope": {"ciks": ["0000000001"]}}), encoding="utf-8")
     out = tmp_path / "out"
     code = cli.main(["--out", str(out), "--scope-file", str(scope), "--wrappers", str(wrappers),
-                     "--production-wrappers", str(production), "--row-corrections", str(stores[0][1]),
-                     "--row-corrections-by-context", str(by_context),
-                     # loader version 6: the two agent store folders, empty here
-                     "--agent-b2-corrections", str(_empty(tmp_path, "b2")),
-                     "--agent-investigate-rules", str(_empty(tmp_path, "rules"))])
+                     "--production-wrappers", str(production), "--corrections", str(stores)])
     assert code == 0
     manifest = json.loads((out / "_manifest.json").read_text(encoding="utf-8"))
     assert manifest["production_wrappers_changed"] == []
     assert manifest["tables"]["wrapper_drift"]["rows"] == 1
-    assert by_context.as_posix() in manifest["inputs"] and stores[0][1].as_posix() in manifest["inputs"]
+    assert (stores / "0000000001.csv").as_posix() in manifest["inputs"]
     con = duckdb.connect()
     got = con.execute(f"select store, context_id from read_parquet('{(out / 'correction.parquet').as_posix()}') order by 1").fetchall()
-    assert got == [("row_corrections", "c-1"), ("row_corrections_by_context", "c-2"), ("wrapper:untagged_values", "c-9")]
+    assert got == [("row_corrections", "c-1"), ("wrapper:untagged_values", "c-9")]
     assert "production wrappers changed since the copy: none" in capsys.readouterr().out
 
 
-def test_command_line_missing_row_store_is_an_error_not_an_empty_table(tmp_path):
+def test_command_line_missing_corrections_folder_is_an_error_not_an_empty_table(tmp_path):
     wrappers, stores, production, _ = _copies(tmp_path, '{"a": 1}\n')
     scope = tmp_path / "scope.json"
     scope.write_text(json.dumps({"findings_scope": {"ciks": ["0000000001"]}}), encoding="utf-8")
-    with pytest.raises(FileNotFoundError):
-        cli.main(["--out", str(tmp_path / "out"), "--scope-file", str(scope), "--wrappers", str(wrappers),
-                  "--production-wrappers", str(production), "--row-corrections", str(stores[0][1]),
-                  "--row-corrections-by-context", str(tmp_path / "missing.csv")])
+    assert cli.main(["--out", str(tmp_path / "out"), "--scope-file", str(scope), "--wrappers", str(wrappers),
+                     "--production-wrappers", str(production), "--corrections", str(tmp_path / "missing")]) == 1
+    assert not (tmp_path / "out").exists()
 
 
 def _one_row(rows):
@@ -282,9 +285,3 @@ def test_one_label_listed_as_match_and_no_match_stops_the_write(tmp_path):
     tables, inputs = cli.load(["0000000001"], wrappers, stores)
     with pytest.raises(LoadError, match="duplicate key"):
         store.write(tmp_path / "out", tables, inputs)
-
-
-def _empty(tmp_path, name):
-    folder = tmp_path / name
-    folder.mkdir()
-    return folder

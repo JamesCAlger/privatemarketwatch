@@ -11,3 +11,9 @@ warehouse:
       type: duckdb
       path: "{{ env_var('WAREHOUSE_CI_DUCKDB', 'target/ci_fixture.duckdb') }}"
       threads: 4
+
+    # One-fund builds (scripts/one_fund_build.py): a database file in the run's work folder. Never target/warehouse.duckdb.
+    scratch:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_SCRATCH_DUCKDB', 'target/scratch_unset.duckdb') }}"
+      threads: 4

@@ -8,7 +8,7 @@ import pytest
 import yaml
 from jinja2 import Environment
 
-from readings_loader import LoadError, agent_stores, cli, store
+from readings_loader import CORRECTION_COLUMNS, LoadError, agent_stores, cli, content_id, corrections_store, store
 
 FUND = "0000000001"
 WAREHOUSE = Path(__file__).resolve().parents[1]
@@ -94,6 +94,9 @@ def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_ra
             create table stg_fx_rate(currency varchar);
             create table int_correction_fair_value_cell(accession varchar, context_id varchar,
                                                        printed_cell varchar, prints_dash_or_zero boolean);
+            -- slice 7 task 4: the screen reads the value before; none of these corrections is a warehouse one, so it is empty
+            create table int_correction_value_before(correction_id varchar, accession varchar, context_id varchar,
+                                                     value_before varchar);
         """)
         con.executemany("insert into correction_field values (?, ?, ?, ?, ?)", [
             tuple(row[key] for key in ("correction_field", "store_pattern", "layer_field", "step", "companion_of"))
@@ -287,13 +290,21 @@ def test_cli_load_writes_rules_corrections_and_manifest_hashes(tmp_path):
     _write(b2, FUND, "all_pik_normalization.json", _pik_leaf())
     _write(rules, "1", "recover.json", _row_add())
     _write(rules, "1", "_retired_y.json", "{}")
-    tables, inputs = cli.load([FUND], wrappers, [], None, [("agent_b2_corrections", b2),
-                                                           ("agent_investigate_rules", rules)])
+    # slice 7: the loader reads the warehouse's own folder; the agent stores are read by the old readers only to fill it
+    corrections = []
+    for name, folder in (("agent_b2_corrections", b2), ("agent_investigate_rules", rules)):
+        corrections += agent_stores.read_agent_store(name, folder, [FUND])[0]
+    # slice 7 Task 3: the store refuses a row keyed by a production row id, so the leaf's three rows get a filing and context
+    corrections = [dict(c, accession="0000000001-26-000001", context_id="c-9", row_id="") if c["row_id"] else c for c in corrections]
+    for c in corrections:
+        c["correction_id"] = content_id(c, CORRECTION_COLUMNS, "correction_id")
+    folder = tmp_path / "corrections"
+    folder.mkdir()
+    corrections_store.write_fund(folder / f"{FUND}.csv", corrections)
+    corrections_store.write_copied_ids(folder, [FUND])
+    tables, inputs = cli.load([FUND], wrappers, folder)
     manifest = store.write(tmp_path / "out", tables, inputs)
-    assert manifest["loader_version"] == "19"
+    assert manifest["loader_version"] == "20"
     assert manifest["tables"]["correction"]["rows"] == 3 + 5
     assert manifest["tables"]["correction_rule"]["rows"] == 0
-    assert sorted(manifest["agent_store_sha256"]) == [
-        f"agent_b2_corrections/{FUND}/all_pik_normalization.json", "agent_investigate_rules/1/_retired_y.json",
-        "agent_investigate_rules/1/recover.json"]
-    assert list(manifest["agent_store_skipped"]) == ["agent_investigate_rules/1/_retired_y.json"]
+    assert list(manifest["correction_store_sha256"]) == [f"{FUND}.csv"]

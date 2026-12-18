@@ -55,6 +55,11 @@ vars:
   # then has no row. The CI fixture passes paths that do not exist (no fixture observation).
   ledger_side_observations_file: "ledger/side_observations.jsonl"
   ledger_side_observation_hashes_file: "ledger/side_observation_hashes.txt"
+  # Slice 7 Task 6: the folder of history files scripts/record_build.py writes after a full build, and whether the view over it
+  # is built. Off until the folder holds a file (a view over an empty folder fails when opened). The CI fixture passes its own
+  # folder (ci/fixture/build_history) and true. Relative to warehouse/.
+  build_history_dir: "build_history"
+  build_history_enabled: true
   # Slice 4 Task 3. The legs check (cash leg plus PIK equals all-in, spec section 7) and the comparison of two filed
   # rate tags, in percentage points. Float rounding only: the legs are fractions times 100 in double precision (error
   # near 1e-15); 1e-9 is far above that and far below the smallest printed rate step (0.01).
@@ -146,17 +151,9 @@ vars:
   # A PIK rate above the all-in rate tag by more than this (percentage points) contradicts rate_is_all_in: production's
   # own margin (pipeline/financial_conventions.py prepare: pik > reported_rate + 0.01).
   pik_above_rate_margin: 0.01
-  # Row-correction store drift (stg_row_store_drift, slice 3 Task 1): the stores the readings loader reads, hashed at
-  # build time against the loader's manifest. Same files as readings_loader/cli.py ROW_STORES. Relative to warehouse/.
-  row_store_files:
-    row_corrections: "../data/overrides/row_corrections.csv"
-    row_corrections_by_context: "../data/overrides/row_corrections_by_context.csv"
-  # Agent store drift (stg_agent_store_drift, slice 5 Task 2): the two agent stores the readings loader reads (loader
-  # version 6), their scope funds' files hashed at build time against the loader's manifest. Same folders as
-  # readings_loader/cli.py AGENT_STORES. Relative to warehouse/.
-  agent_store_dirs:
-    agent_b2_corrections: "../data/overrides/agent_b2_corrections"
-    agent_investigate_rules: "../data/overrides/agent_investigate_rules"
+  # The warehouse's own corrections (stg_correction_store_drift, slice 7): the folder the readings loader reads, hashed at
+  # build time against the loader's manifest. Same folder as readings_loader/cli.py CORRECTIONS_DIR. Relative to warehouse/.
+  corrections_dir: "corrections"
   # Filing selection (int_filing_selected): a candidate filing is full when it has at least this percent of the
   # position facts of the fullest candidate for the same fund and date. A placeholder from the pilot: every
   # amendment seen so far was empty or at least 98 pct full (spec intermediate_spine.md 6.1).
@@ -978,12 +975,9 @@ vars:
     production_wrapper_changed: 0
     # Final fix wave F1: a wrapper copy changed since the readings loader read it (the loaded rules are stale).
     wrapper_copy_changed_since_load: 0
-    # Slice 3 Task 1, item b: a row-correction store changed since the readings loader read it (the loaded
-    # corrections are stale). A rule, not a measurement.
-    row_store_changed_since_load: 0
-    # Slice 5 Task 2: a file of a scope fund in the two agent stores changed, appeared or went since the readings loader
-    # read it (the loaded agent corrections and rules are stale). A rule, not a measurement.
-    agent_store_changed_since_load: 0
+    # Slice 7: a file of the warehouse's corrections store changed, appeared or went since the readings loader read it
+    # (the loaded corrections and rules are stale). A rule, not a measurement.
+    correction_store_changed_since_load: 0
     # Slice 3 Task 1, item c: rows a fund rule position_without_term_fact made positions in a fund-quarter production
     # lacks (cmp_excluded_quarter). Measured 2026-11-22: 0.
     fund_rule_release_in_excluded_quarter: 0
@@ -1483,8 +1477,8 @@ vars:
   # deferred|no_companion_column: principal_fx_status (no FX status column). deferred|rate_reading_not_rerun: rate
   # fields, applied by Task 4. failed|conversion_unresolved 1: an Apollo untagged cost on a filing whose sign rule
   # (bracketed_unsigned) needs the printed brackets of a value that has no tag (feature_missing); not applied.
-  # no_op|already_absent: withdrawals of a field that holds no value. rejected|bridge_ambiguous 1: a Blue Owl
-  # identifier correction whose production rows name two contexts (owner answer 2026-11-24: the bridge does not pick).
+  # no_op|already_absent: withdrawals of a field that holds no value. (rejected|bridge_ambiguous is gone, slice 7 Task 3:
+  # that one Blue Owl correction, whose production rows name two contexts, is now rejected|target_not_found.)
   # rejected|printed_cell_*: the Apollo zero fair values whose printed cell is not a dash or a zero: 0 of 44.
   # Slice 5 Task 4, measured 2026-11-24 (docs/baseline_corrections_2026-11-24.md section 3): the 556 rate corrections
   # Task 3 held as deferred|rate_reading_not_rerun (that pair is gone from the closed list) now have outcomes: applied
@@ -1545,11 +1539,15 @@ vars:
     # same 11 leave applied|); a rise only because four funds now have a maturity.
     "no_op|equal_to_normalised": 137
     "no_op|already_absent": 11
-    "rejected|target_not_found": 0
-    "rejected|bridge_ambiguous": 1
+    # 1 (owner approved 2026-12-17, slice 7 Task 3): the one Blue Owl correction that names two production rows, formerly
+    # rejected|bridge_ambiguous 1; side observation 1a24f7835b3dcb41. No other ceiling moved.
+    "rejected|target_not_found": 1
     "rejected|target_not_position": 2
     "rejected|conflict": 0
     "rejected|expected_value_differs": 0
+    # PR 42 review fix 2 (2026-12-18): a new (warehouse) rate or kind correction whose other half on the same row failed the screen.
+    # 0: the store holds no warehouse correction today.
+    "rejected|rate_replacement_incomplete": 0
     "rejected|printed_cell_not_found": 0
     "rejected|printed_cell_not_dash_or_zero": 0
     "failed|value_not_numeric": 0
@@ -1683,13 +1681,12 @@ vars:
       '0001838126': {"no_op|value_not_an_industry": 227}
   label_relabels_applied: 202
   label_relabels_filings: 1
-  # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). production_bridge 67
-  # (Ares 6, Blue Owl 21, Apollo 1, HPS 39; one Blue Owl key names two contexts and is rejected): owner decision 2, a
-  # NAMED DEBT, these corrections find their row through production's holdings file and must be re-keyed by context
-  # before this layer can replace production. not_found 0.
+  # Slice 5 Task 3: key resolutions with a ceiling of their own (int_correction_target rows). Slice 7 Task 3: the 69
+  # corrections that found their row through production now carry their own filing and context id, and the production
+  # bridge and row id routes are gone. not_found 1 (owner approved with the slice 7 plan): the one Blue Owl correction
+  # that names two rows in production stays unkeyed; it was rejected|bridge_ambiguous.
   correction_target_max:
-    production_bridge: 67
-    not_found: 0
+    not_found: 1
   # Slice 5 Task 3: contexts corrections make positions, per row reason (int_row_corrected), measured 2026-11-24: the 44
   # Apollo zero fair values (rule 3), Ares 2 and Apollo 6 held for want of a term fact (rule 9), the 8 Ares row_add
   # positions (rule 1). Any other promotion fails the build.
@@ -1911,9 +1908,7 @@ vars:
     baseline_int_correction_no_op_procedure_not_built: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_correction_no_op_reproduced_by_read: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_correction_no_op_value_not_an_industry: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
-    baseline_int_correction_rejected_bridge_ambiguous: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
     baseline_int_correction_rejected_target_not_position: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value. Its rows are also in int_correction_not_applied_finding (slice 6 S5)"
-    baseline_int_correction_target_production_bridge: "2026-12-15 S7, comparison with production (owner ruling after S0: never a ledger finding)"
     baseline_int_field_corrected_published_cost_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_field_corrected_published_fair_value_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"
     baseline_int_field_corrected_published_interest_rate_cash_changed: "2026-12-15 S7, bookkeeping (corrections, loader, rules applied or checks of proposed reads), not a doubt about a published value"

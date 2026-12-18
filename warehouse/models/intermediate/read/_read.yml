@@ -195,6 +195,8 @@ models:
     config:
       meta:
         kind: pipeline
+        outside_readers:
+          - scripts/compare_builds.py
     description: >
       One row per context of every parsed filing of the five funds with its role, the numbered rule that decided it
       (spec intermediate_spine.md 6.2), the rule-table or seed row used, a reason, the scope, is_cash, is_published

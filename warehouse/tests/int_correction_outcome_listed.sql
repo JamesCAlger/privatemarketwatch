@@ -6,12 +6,13 @@
 -- rate_reading_unresolved (int_rate_corrected row_failure).
 -- Text slice I task I6: added no_op held_for_owner (an industry correction the printed industry does not reproduce: owner answer 5,
 -- listed with both values and applied to nothing until the owner reads the list).
+-- PR 42 review fix 2 (2026-12-18): added rejected rate_replacement_incomplete (ceiling 0; no warehouse rate correction exists today).
 with listed as (
     select * from (values
         ('applied', ''),
         ('no_op', 'evidence_only'), ('no_op', 'procedure_not_built'), ('no_op', 'equal_to_normalised'),
         ('no_op', 'already_absent'),
-        ('rejected', 'target_not_found'), ('rejected', 'bridge_ambiguous'), ('rejected', 'target_not_position'),
+        ('rejected', 'target_not_found'), ('rejected', 'target_not_position'),
         ('rejected', 'conflict'), ('rejected', 'expected_value_differs'), ('rejected', 'printed_cell_not_found'),
         ('rejected', 'printed_cell_not_dash_or_zero'),
         ('failed', 'value_not_numeric'), ('failed', 'value_not_date'), ('failed', 'value_not_known'),
@@ -28,7 +29,9 @@ with listed as (
         -- text slice I task I6: an industry correction the printed industry does not reproduce, held for the owner (owner answer 5)
         ('no_op', 'held_for_owner'),
         -- owner rulings 2026-12-09: an industry correction whose value is a text the fund's rules list as not an industry
-        ('no_op', 'value_not_an_industry')
+        ('no_op', 'value_not_an_industry'),
+        -- PR 42 review fix 2 (2026-12-18): the other half of a new (warehouse) rate and kind pair on one row failed the screen
+        ('rejected', 'rate_replacement_incomplete')
     ) t(outcome, reason)
 )
 

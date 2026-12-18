@@ -30,6 +30,9 @@ tell who is calling: anyone who runs it can write --by owner. The store records 
 An agent harness (task T9) must fix --by to agent:<run id> itself and never let the agent choose it; a deterministic
 check's check:<name> likewise comes from the harness that runs the check, not from an argument a person types.
 
+judges:<run id> (two agreeing judges; the harness sets it) may record only a disposition or a fix_recorded, only for a
+check switched on in seed ledger_judge_check on the decision's date, and may not close a finding whose kind is not
+disposable or disposable_citation (build() refuses it; tests/ledger_judge_disposition_kind.sql catches a line written by hand).
 append() takes the store folder and the hash list as required arguments (no defaults): the real store is reached only
 through main(). pytests/test_ledger.py fails when any other script imports this module, outside the CI fixture
 generator and the CI runner.
@@ -56,7 +59,7 @@ SEEDS = WAREHOUSE / "seeds"
 # The hashed fields, in hash order. A line holds exactly these keys plus decision_id.
 FIELDS = ("finding_id", "check", "cik", "kind", "class", "fix_ref", "by", "at", "seen", "evidence", "reason")
 LINE_KEYS = frozenset(FIELDS) | {"decision_id"}
-BY = re.compile(r"owner|(agent|check):[A-Za-z0-9._-]+")
+BY = re.compile(r"owner|(agent|check|judges):[A-Za-z0-9._-]+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -79,8 +82,30 @@ def content_hash(decision: dict) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def validate(decision: dict, kind_list: list[str], class_list: list[str]) -> list[str]:
-    """The contract's rules on one decision (without the finding lookup). An empty list means valid."""
+def judge_checks(at: str, seeds: Path = SEEDS) -> list[str]:
+    """The checks whose findings two agreeing judges may close on a date (seed ledger_judge_check; the owner adds a line)."""
+    with open(seeds / "ledger_judge_check.csv", encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    for r in rows:
+        for column in ("switched_on", "switched_off"):
+            value = r[column]
+            if column == "switched_off" and not value:
+                continue
+            try:
+                if not DATE.fullmatch(value):
+                    raise ValueError
+                dt.date.fromisoformat(value)
+            except ValueError:
+                raise ValueError("ledger_judge_check: %s of %s is not a date YYYY-MM-DD: %r" % (column, r["check"], value))
+        if r["switched_off"] and r["switched_off"] <= r["switched_on"]:
+            raise ValueError("ledger_judge_check: switched_off of %s must be after switched_on" % r["check"])
+    return [r["check"] for r in rows
+            if r["switched_on"] <= at and (not r["switched_off"] or at < r["switched_off"])]
+
+
+def validate(decision: dict, kind_list: list[str], class_list: list[str], judge_list: list[str] | None = None) -> list[str]:
+    """The contract's rules on one decision (without the finding lookup). An empty list means valid. judge_list is the
+    checks judges may close on the decision's date; None reads it from the seed."""
     errs = []
     kind = decision.get("kind")
     cls = decision.get("class")
@@ -100,9 +125,14 @@ def validate(decision: dict, kind_list: list[str], class_list: list[str]) -> lis
     if kind != "fix_recorded" and decision.get("fix_ref") is not None:
         errs.append("fix_ref is allowed only on a fix_recorded")
     if not BY.fullmatch(by):
-        errs.append("by must be owner, agent:<run id> or check:<name>")
+        errs.append("by must be owner, agent:<run id>, check:<name> or judges:<run id>")
     if by.startswith("agent:") and kind != "proposal":
         errs.append("an agent may only record a proposal")
+    if by.startswith("judges:"):
+        if kind not in ("disposition", "fix_recorded"):
+            errs.append("judges may only record a disposition or a fix_recorded")
+        if decision.get("check") not in (judge_checks(decision.get("at") or "") if judge_list is None else judge_list):
+            errs.append("judges are not switched on for this check")
     at = decision.get("at") or ""
     try:
         if not DATE.fullmatch(at):
@@ -158,7 +188,8 @@ def verify(store: Path = STORE, hashes: Path = HASHES, seeds: Path = SEEDS) -> l
         where = entry.pop("_where")
         if set(entry) != LINE_KEYS:
             problems.append("%s: keys are not the contract's" % where)
-        for err in validate(entry, kind_list, class_list):
+        judge_list = judge_checks(entry.get("at") or "", seeds) if str(entry.get("by")).startswith("judges:") else None
+        for err in validate(entry, kind_list, class_list, judge_list):
             problems.append("%s: %s" % (where, err))
         did = entry.get("decision_id")
         if did != content_hash(entry):
@@ -236,6 +267,8 @@ def build(finding_id: str, kind: str, by: str, reason: str, finding: dict | None
     """A decision from the arguments and the finding as the last build produced it (check, cik, seen copied)."""
     if finding is None:
         raise ValueError("nothing recorded: finding %s is not in the last build's ledger_finding" % finding_id)
+    if by.startswith("judges:") and kind == "disposition" and finding.get("kind") not in ("disposable", "disposable_citation"):
+        raise ValueError("nothing recorded: judges may not close a finding of kind %s" % finding.get("kind"))
     if kind == "disposition" and finding.get("kind") not in ("disposable", "disposable_citation", "owner"):
         raise ValueError("nothing recorded: disposition not allowed for finding kind %s" % finding.get("kind"))
     return {"finding_id": finding_id, "check": finding["check"], "cik": finding["cik"], "kind": kind, "class": cls,
@@ -250,8 +283,8 @@ def main(argv=None) -> int:
     rec.add_argument("--finding-id", required=True)
     rec.add_argument("--kind", required=True)
     rec.add_argument("--by", required=True,
-                     help="owner, agent:<run id> or check:<name>. SELF-DECLARED, not authenticated: an agent harness must "
-                          "set it to agent:<run id> itself")
+                     help="owner, agent:<run id>, check:<name> or judges:<run id>. SELF-DECLARED, not authenticated: the harness "
+                          "sets agent:<run id> and judges:<run id> itself")
     rec.add_argument("--reason", required=True)
     rec.add_argument("--class", dest="cls")
     rec.add_argument("--evidence")

@@ -59,13 +59,14 @@ with expected as (
         ('int_unresolved_value_finding:fb905e925741e846', 'open', null),
         ('int_unresolved_value_finding:ffb30cf5c141d509', 'open', null),
         -- Slice 6 (2026-12-15, owner checkpoint 2): the S6 checks and the S5/S10 findings over existing data entered the ledger. The
-        -- fixture trips four of them: corrections not applied (fund 1's relabel on c-19, the agent and by-context rows whose target is
-        -- not found, the deferred bdc_dimensions_raw rule; fund 2's row correction with no target), fund 1's equity share count, fund
+        -- fixture trips four of them: corrections not applied (fund 1's relabel on c-19, the by-context row whose target is
+        -- not found (slice 7 Task 3: the agent leaf keyed by a production row id left the fixture), the deferred bdc_dimensions_raw rule; fund 2's row correction with no target), fund 1's equity share count, fund
         -- 1's c-40 tagged non-accrual with no marker, and fund 1's unresolved rows c-19, c-22 and c-26
         -- c-41 (the unfunded marker, no commitments table in its filing): marked_not_in_table, one position
         ('int_commitment_table_finding:3ae70d630252fc17', 'open', null),
+        -- slice 7 task 4: 02309a8ec05f0498 is fund 1's new (warehouse) principal correction on c-24, rejected expected_value_differs
+        ('int_correction_not_applied_finding:02309a8ec05f0498', 'open', null),
         ('int_correction_not_applied_finding:4388f513423803b3', 'open', null),
-        ('int_correction_not_applied_finding:66ba642204fa6dab', 'open', null),
         ('int_correction_not_applied_finding:b1b79d8c37669c50', 'open', null),
         ('int_correction_not_applied_finding:f5372b2a2ae35715', 'open', null),
         ('int_correction_not_applied_finding:fd690497980c4eee', 'open', null),

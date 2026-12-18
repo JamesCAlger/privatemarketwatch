@@ -1,0 +1,16 @@
+{
+ "built_at": "2026-12-01T10:00:00.000000Z",
+ "commit": "fixture",
+ "readings": {"inputs": {}, "loader_version": "fixture", "tables": {}},
+ "seconds": 60,
+ "tests": [
+  {"count": 7, "status": "pass", "test_id": "test.warehouse.t1"},
+  {"count": 1, "status": "fail", "test_id": "test.warehouse.t2"},
+  {"count": 5, "status": "pass", "test_id": "test.warehouse.t4"},
+  {"count": 0, "status": "skipped", "test_id": "test.warehouse.t6"},
+  {"count": 0, "status": "skipped", "test_id": "test.warehouse.t7"},
+  {"count": 1, "status": "fail", "test_id": "test.warehouse.t8"},
+  {"count": 0, "status": "error", "test_id": "seed.warehouse.s1"}
+ ],
+ "totals": {"model success": 3, "test fail": 1, "test pass": 9}
+}

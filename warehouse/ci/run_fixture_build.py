@@ -54,6 +54,8 @@ BUILD_SELECT = [
     # totals slice T8: the ledger over the fixture's findings and the fixture's own decisions store (vars below), and the
     # test that every finding model is listed (it reads the graph, no model)
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
+    # slice 7 Task 6: the build history view and its expectation (the expectation reads no model while the view is off)
+    "path:tests/ci_fixture_expected_build_change.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -85,12 +87,11 @@ EMPTY_UNIT_TEST_INPUTS = ["cmp_row_set", "cmp_excluded_quarter"]
 #    models need this step; the int_* ones run again, which costs seconds) and the one baseline whose ceiling is a
 #    rule, not a measurement: production_wrapper_changed (0), here on the fixture's wrapper copy and its stand-in, and
 #    wrapper_copy_changed_since_load (0), the fixture's copy against the hash the loader recorded in step (b), and
-#    row_store_changed_since_load (0), the fixture's two row stores against the hashes recorded in step (b), and
-#    agent_store_changed_since_load (0), the fixture's two agent store folders likewise (slice 5 Task 2).
+#    correction_store_changed_since_load (0), the fixture's corrections folder against the hashes recorded in step (b)
+#    (slice 7).
 TEST_SELECT = ["test_type:unit", "path:tests/baseline_production_wrapper_changed.sql",
                "path:tests/baseline_wrapper_copy_changed_since_load.sql",
-               "path:tests/baseline_row_store_changed_since_load.sql",
-               "path:tests/baseline_agent_store_changed_since_load.sql"]
+               "path:tests/baseline_correction_store_changed_since_load.sql"]
 
 
 def _inside(path, folder):
@@ -168,10 +169,7 @@ def main(argv=None):
     # (b) the fixture wrapper copy, its production stand-in and row stores into readings
     _run("load readings", [sys.executable, "-m", "readings_loader", "--out", work / "readings", "--scope-file", scope,
                            "--wrappers", FIXTURE / "wrappers", "--production-wrappers", FIXTURE / "production_wrappers",
-                           "--row-corrections", FIXTURE / "row_corrections.csv",
-                           "--row-corrections-by-context", FIXTURE / "row_corrections_by_context.csv",
-                           "--agent-b2-corrections", FIXTURE / "agent_b2_corrections",
-                           "--agent-investigate-rules", FIXTURE / "agent_investigate_rules"], WAREHOUSE, env)
+                           "--corrections", FIXTURE / "corrections"], WAREHOUSE, env)
     # Schema-only stand-ins for data/output: read only to give the unit tests' input views their column types.
     output = work / "output"
     output.mkdir()
@@ -190,13 +188,9 @@ def main(argv=None):
         # the wrapper drift view hashes these files at build time (stg_wrapper_drift)
         "wrappers_dir": (FIXTURE / "wrappers").as_posix(),
         "production_wrappers_dir": (FIXTURE / "production_wrappers").as_posix(),
-        # the row-store drift view hashes these files at build time (stg_row_store_drift); the same files step (b) loads
-        "row_store_files": {"row_corrections": (FIXTURE / "row_corrections.csv").as_posix(),
-                            "row_corrections_by_context": (FIXTURE / "row_corrections_by_context.csv").as_posix()},
-        # the agent-store drift view hashes these folders' files at build time (stg_agent_store_drift); the same folders
+        # the corrections drift view hashes this folder's files at build time (stg_correction_store_drift); the same folder
         # step (b) loads
-        "agent_store_dirs": {"agent_b2_corrections": (FIXTURE / "agent_b2_corrections").as_posix(),
-                             "agent_investigate_rules": (FIXTURE / "agent_investigate_rules").as_posix()},
+        "corrections_dir": (FIXTURE / "corrections").as_posix(),
         # stg_fx_rate reads this small committed rate file (same columns as the FRED H.10 file production uses)
         "fx_rate_file": (FIXTURE / "fx_rates.csv").as_posix(),
         # totals slice T7: the seeded errors of the fixture (int_block_seeded_trial): one case of each kind on invented rows,
@@ -215,6 +209,9 @@ def main(argv=None):
         # tests/ci_fixture_expected_amounts.sql (the amount each fixture position field must get) and
         # tests/ci_fixture_expected_rates.sql (the rate fields and maturity date, slice 4 Task 5)
         "ci_fixture": True,
+        # slice 7 Task 6: the build history view, over the fixture's two history files (tests/ci_fixture_expected_build_change.sql)
+        "build_history_enabled": True,
+        "build_history_dir": (FIXTURE / "build_history").as_posix(),
         # text slice L task L10: the unparsed-label ceiling per fund (tests/int_label_unparsed_fund_ceiling.sql). The project's var holds
         # the five funds' measured ceilings; the fixture's third fund has one label that is unparsed on purpose (head_brand_not_found:
         # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
@@ -295,10 +292,7 @@ def main(argv=None):
     _run("second load readings", [sys.executable, "-m", "readings_loader", "--out", second / "readings",
                                   "--scope-file", scope, "--wrappers", FIXTURE / "wrappers",
                                   "--production-wrappers", FIXTURE / "production_wrappers",
-                                  "--row-corrections", FIXTURE / "row_corrections.csv",
-                                  "--row-corrections-by-context", FIXTURE / "row_corrections_by_context.csv",
-                                  "--agent-b2-corrections", FIXTURE / "agent_b2_corrections",
-                                  "--agent-investigate-rules", FIXTURE / "agent_investigate_rules"], WAREHOUSE, env2)
+                                  "--corrections", FIXTURE / "corrections"], WAREHOUSE, env2)
     vars2 = json.loads(dbt_vars)
     vars2["filed_dir"] = (second / "filed").as_posix()
     vars2["readings_dir"] = (second / "readings").as_posix()

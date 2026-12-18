@@ -61,6 +61,9 @@
 -- after the correction, as text: step filed, the value the conversion rules give on the corrected read
 -- (int_field_reread run filed_corrected); step converted, the number as corrected; a companion, its value. Empty
 -- (null) for a withdrawal. Both are null on a target that stops at the screen or at target_not_position.
+-- PR 42 review fix 3 (2026-12-18): a conflict at step text, class or industry is decided in that step's model (int_correction_name,
+-- _class, _industry), not at the screen, so its rejected conflict row carries that model's value_before and value_after, as an
+-- expected_value_differs row there does.
 -- applied_at_step: the step of an applied correction (filed, converted, companion, label, text), else null.
 -- Agreement with production is not correctness: applying production's corrections makes the two pipelines agree, it
 -- does not check a correction against the filing.
