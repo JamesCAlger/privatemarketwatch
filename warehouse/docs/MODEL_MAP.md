@@ -36,7 +36,7 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | `models/intermediate/rates_text/` | 7 |
 | `models/intermediate/read/` | 22 |
 | `models/intermediate/totals/` | 8 |
-| `models/ledger/` | 12 |
+| `models/ledger/` | 15 |
 | `models/marts/` | 8 |
 | `models/marts_warehouse/` | 1 |
 | `models/observation/` | 2 |
@@ -355,6 +355,9 @@ readers are the `.py` and `.ps1` files under `scripts/`, `ci/`, `ledger/`, `read
 | Model | Kind | What it is | Reads | Read by | Outside readers |
 |---|---|---|---|---|---|
 | `build_test_change` | ledger | The tests whose result changed between the last two full builds (spec section 11). | - | - | - |
+| `clearing_event` | ledger | The event log of the clearing loop (spec 3.2): one row per segment per attempt, read from the files scripts/clearing/events.py writes (<clearing_events_dir>/<batch>/events.jsonl). | - | clearing_event_finding_summary, clearing_event_segment_summary | - |
+| `clearing_event_finding_summary` | ledger | Per batch and finding: working and waiting seconds, cost, attempts, and the last segment and outcome by end time. | clearing_event | - | - |
+| `clearing_event_segment_summary` | ledger | Per segment and name: event count, working and waiting seconds, cost and token sums, failure rate (fail or error) and error count. | clearing_event | - | - |
 | `ledger_finding` | ledger | Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check \|\| ':' \|\| the model's own id. | - | ledger_orphan_decision, ledger_state | `ci/fixture/ledger/make_fixture_store.py`, `ledger/record_decision.py`, `scripts/clearing/facts.py`, `scripts/totals/record_block_proposals.py` |
 | `ledger_finding_attribute` | ledger | What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional display keys of macro ledger_finding_sources. | finding_kind_older | ledger_queue, ledger_state | `ledger/record_decision.py`, `scripts/clearing/facts.py` |
 | `ledger_finding_row` | ledger | The position rows of every ledger finding, one row per (finding_id, accession, context_id), under the ledger's finding id (check \|\| ':' \|\| the model's own id). | int_absent_rate_detail, int_finding_row_older, int_owner_rule_pending_detail, int_source_row, int_unresolved_value_detail | - | `scripts/clearing/facts.py` |

@@ -181,6 +181,10 @@ step 7 tests them, and a full `dbt.ps1 build` rebuilds them with the project's v
 
   Shown to bite: with c-3's expected cash leg changed from 7.0 to 7.1, step 5 ends
   `FAIL 1 ci_fixture_expected_rates`.
+- `tests/ci_fixture_expected_clearing_events.sql` (slice 7 Part 2 Task 5): the clearing event log views over the fixture's one batch
+  folder `fixture/runs/b-fixture/events.jsonl` (8 lines written by `scripts/clearing/events.py`; vars `clearing_events_enabled` true and
+  `clearing_events_dir`): 8 event rows, the `trial_build` summary (2 events, failure rate 0.5, 120 s waiting) and the two findings summaries.
+  Fails on purpose if the views are off.
 - `tests/ci_fixture_expected_corrections.sql` (slice 5 Task 6): the outcome of every fixture correction
   (`int_correction_application`: outcome, reason, step, value after), the two contexts corrections make
   positions (`int_row_corrected`) and the corrected values that show each mechanism (`int_field_corrected`).

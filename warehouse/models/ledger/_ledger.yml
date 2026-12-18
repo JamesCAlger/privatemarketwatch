@@ -213,6 +213,30 @@ models:
               arguments:
                 values: ['started', 'stopped', 'moved', 'not_run', 'run_again', 'removed']
 
+  - name: clearing_event
+    description: >
+      Slice 7 Part 2 Task 5. The event log of the clearing loop (spec 3.2): one row per segment per attempt, read from the files
+      scripts/clearing/events.py writes (<clearing_events_dir>/<batch>/events.jsonl). A view, so a batch's rows show as soon as
+      written. Switched off in the project (var clearing_events_enabled false) until a batch has written a file; on in the CI
+      fixture (tests/ci_fixture_expected_clearing_events.sql). Read by no model and not a ledger finding source.
+    columns:
+      - name: event_id
+        data_tests: [not_null]
+      - name: segment
+        data_tests: [not_null]
+      - name: outcome
+        data_tests: [not_null]
+
+  - name: clearing_event_segment_summary
+    description: >
+      Slice 7 Part 2 Task 5. Per segment and name: event count, working and waiting seconds, cost and token sums, failure rate
+      (fail or error) and error count. Off with clearing_event; read by no model; not a ledger finding source.
+
+  - name: clearing_event_finding_summary
+    description: >
+      Slice 7 Part 2 Task 5. Per batch and finding: working and waiting seconds, cost, attempts, and the last segment and outcome
+      by end time. Events with no finding are not here. Off with clearing_event; read by no model; not a ledger finding source.
+
 unit_tests:
   - name: ledger_queue_next_step
     description: >

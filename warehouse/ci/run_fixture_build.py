@@ -56,6 +56,8 @@ BUILD_SELECT = [
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
     # slice 7 Task 6: the build history view and its expectation (the expectation reads no model while the view is off)
     "path:tests/ci_fixture_expected_build_change.sql",
+    # slice 7 Part 2 Task 5: the clearing event log views (path:models/ledger above) and their expectation (reads no model while off)
+    "path:tests/ci_fixture_expected_clearing_events.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -212,6 +214,9 @@ def main(argv=None):
         # slice 7 Task 6: the build history view, over the fixture's two history files (tests/ci_fixture_expected_build_change.sql)
         "build_history_enabled": True,
         "build_history_dir": (FIXTURE / "build_history").as_posix(),
+        # slice 7 Part 2 Task 5: the clearing event log views, over the fixture's one batch folder (tests/ci_fixture_expected_clearing_events.sql)
+        "clearing_events_enabled": True,
+        "clearing_events_dir": (FIXTURE / "runs").as_posix(),
         # text slice L task L10: the unparsed-label ceiling per fund (tests/int_label_unparsed_fund_ceiling.sql). The project's var holds
         # the five funds' measured ceilings; the fixture's third fund has one label that is unparsed on purpose (head_brand_not_found:
         # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
