@@ -6,7 +6,8 @@ Each gate is a function of a FixContext returning a gates.GateResult; gates.run_
     F1 allowed_edits    the package changes only the finding's fund's corrections file and wrapper, as warehouse corrections, with
                         no generator rule kind and no code change
     F2 locked_files     the locked files of the repository (LOCKED_GLOBS) are unchanged over the trial, and every input file other
-                        than the two of F1 is byte for byte the baseline's
+                        than the two of F1 is byte for byte the baseline's; fails when the baseline's hash record is unreadable or
+                        its two copies (in memory, on disk) differ (locked_record_error)
     F3 build_and_tests  load, seed and run exited 0 and no test that passed in the baseline has another status in the trial
     F4 finding_gone     the finding is not in the trial's ledger (new findings are listed, never failed: spec 2.5)
     F5 declared_changes the changed fields are the declared ones (scope F5_ALL_CHANGES) or each declared one changed
@@ -71,6 +72,9 @@ class FixContext:
     locked_before: dict | None = None  # None: not measured (a fund rebuild); F2 is then not_applicable, never pass
     locked_after: dict | None = None
     f5_scope: str = F5_ALL_CHANGES
+    # Set when the baseline's record of locked hashes is unreadable, wrongly shaped, or differs from the in-memory record
+    # (trial.locked_record): F2 then fails with this reason, whatever locked_before holds.
+    locked_record_error: str | None = None
 
     def __post_init__(self):
         if self.f5_scope not in F5_SCOPES:
@@ -244,7 +248,10 @@ def f1_allowed_edits(ctx) -> GateResult:
 
 @gate("F2")
 def f2_locked_files(ctx) -> GateResult:
-    missing = [n for n in ("locked_before", "locked_after") if getattr(ctx, n) is None]
+    if ctx.locked_record_error:
+        return GateResult("F2", "fail", {"errors": [ctx.locked_record_error],
+                                         "why": "the baseline's record of locked hashes cannot be trusted"})
+    missing =[n for n in ("locked_before", "locked_after") if getattr(ctx, n) is None]
     if missing:
         return GateResult("F2", "not_applicable", {"why": "not measured: " + ", ".join(missing) + " missing"})
     errors = []
@@ -304,6 +311,9 @@ def f3_build_and_tests(ctx) -> GateResult:
     return GateResult("F3", "fail" if (errors or regressed) else "pass", evidence)
 
 
+F4_ROWS_CAP = 20  # F4's evidence lists at most this many shared rows per new finding (with the total)
+
+
 @gate("F4")
 def f4_finding_gone(ctx) -> GateResult:
     if _trial_failed(ctx):
@@ -336,6 +346,12 @@ def f4_finding_gone(ctx) -> GateResult:
     if target_rows:
         again = sorted(f for f, rows in new_same.items() if rows & target_rows)
         evidence["same_check_same_rows"] = again
+        # evidence only: which of the finding's rows each such new finding shares (at most F4_ROWS_CAP, with the total)
+        evidence["same_check_same_rows_overlap"] = [
+            {"new_finding_id": f, "rows": _sorted_keys(new_same[f] & target_rows)[:F4_ROWS_CAP],
+             "rows_total": len(new_same[f] & target_rows)} for f in again]
+        # evidence only, never a failure: new findings of the check on other rows of the fund
+        evidence["same_check_other_rows"] = sorted(f for f, rows in new_same.items() if not rows & target_rows)
     else:  # a finding with no rows: any new finding of its check for the fund may be it under a new id
         again = sorted(new_same)
         evidence["same_check_new"] = again

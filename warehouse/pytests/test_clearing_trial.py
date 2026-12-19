@@ -234,8 +234,13 @@ def test_a_close_attempt_builds_nothing_and_records_its_gates(tmp_path):
     (case / "rows_to_read.csv").write_text("accession,context_id\nA,c-1\n", encoding="utf-8")
     out = trial.run_close_attempt("b1", CIK, "c:x", 1, path, base, runs_root=tmp_path / "runs", case_dir=case)
     record = tmp_path / "runs" / "b1" / "c__x" / "attempt_1"
-    assert json.loads((record / "gates.json").read_text(encoding="utf-8")) == {"form_errors": [], "gates": []}
-    assert out == {"gates": []}
+    written = json.loads((record / "gates.json").read_text(encoding="utf-8"))
+    assert written == {"form_errors": [], "gates": out["gates"], "all_passed": False}
+    # c:x has no position rows and no kind in fake_build's database: C1 to C4 and C6 do not apply, C5 fails; nothing passes
+    assert {g["gate"]: g["result"] for g in out["gates"]} == {
+        "C1": "not_applicable", "C2": "not_applicable", "C3": "not_applicable", "C4": "not_applicable", "C5": "fail",
+        "C6": "not_applicable"}
+    assert out["all_passed"] is False
     assert not (tmp_path / "scratch" / "b1" / CIK / "trial").exists()
 
 
@@ -684,7 +689,116 @@ def test_a_close_attempt_checks_before_writing_and_a_retry_succeeds(tmp_path):
     assert _attempt_files(tmp_path) == []
     out = trial.run_close_attempt("b1", CIK, "c:x", 1, _close_package(tmp_path), base, runs_root=tmp_path / "runs",
                                   case_dir=case)
-    assert out == {"gates": []}
+    assert [g["gate"] for g in out["gates"]] == ["C1", "C2", "C3", "C4", "C5", "C6"] and out["all_passed"] is False
+
+
+# --- Task 10: the closure gates in a close attempt ------------------------------------------------------------------------------
+
+F_ID = clearing_db.F_ID
+F_DIR = F_ID.replace(":", "__")
+
+
+def _close_of_f_id(tmp_path, rows_read=None, cls="as_filed"):
+    pkg = package.template(F_ID)
+    pkg.update(outcome="close", close={"class": cls,
+                                       "quote": {"accession": "A", "where": "row", "index": "40", "text": "S+450"},
+                                       "rows_read": rows_read or [{"accession": "A", "context_id": "c-1", "fits": True,
+                                                                   "note": ""}]})
+    return _package(tmp_path, pkg)
+
+
+def _case(tmp_path, base, name="case"):
+    from clearing import case_folder, settings
+    return case_folder.build(base["db"], F_ID, tmp_path / name, batch_id="b1", settings=settings.load())
+
+
+def test_a_good_close_attempt_passes_all_six_gates_on_the_case_folders_draw(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    case = _case(tmp_path, base)
+    out = trial.run_close_attempt("b1", CIK, F_ID, 1, _close_of_f_id(tmp_path), base, runs_root=tmp_path / "runs", case_dir=case)
+    assert [(g["gate"], g["result"]) for g in out["gates"]] == [(g, "pass") for g in ("C1", "C2", "C3", "C4", "C5", "C6")]
+    assert out["all_passed"] is True
+    written = json.loads((tmp_path / "runs" / "b1" / F_DIR / "attempt_1" / "gates.json").read_text(encoding="utf-8"))
+    assert written == {"form_errors": [], "gates": out["gates"], "all_passed": True}
+    rows = events.read_events(tmp_path / "runs" / "b1")
+    assert events.missing(rows, [("gate", g, F_ID, 1) for g in ("C1", "C2", "C3", "C4", "C5", "C6")]) == []
+
+
+def test_a_close_attempt_reads_the_draw_from_the_case_folder_not_the_package(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    case = _case(tmp_path, base)
+    # a draw file that names a row the finding does not have (edited after the case folder was written)
+    (case / "rows_to_read.csv").write_text("accession,context_id,report_date\nA,c-1,2026-03-31\nA,c-9,2026-03-31\n",
+                                           encoding="utf-8")
+    out = trial.run_close_attempt("b1", CIK, F_ID, 1, _close_of_f_id(tmp_path), base, runs_root=tmp_path / "runs", case_dir=case)
+    c3 = {g["gate"]: g for g in out["gates"]}["C3"]
+    assert c3["result"] == "fail" and c3["evidence"]["drawn_not_finding_rows"] == [["A", "c-9"]]
+    assert out["all_passed"] is False
+
+
+@pytest.mark.parametrize("text", ["context_id\nc-1\n", "accession,context_id\nA,\n", ""])
+def test_a_draw_file_that_does_not_read_refuses_the_close_attempt_before_writing(tmp_path, text):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    case = tmp_path / "case"
+    case.mkdir()
+    (case / "rows_to_read.csv").write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="rows_to_read.csv"):
+        trial.run_close_attempt("b1", CIK, F_ID, 1, _close_of_f_id(tmp_path), base, runs_root=tmp_path / "runs", case_dir=case)
+    assert _files(tmp_path / "runs" / "b1" / F_DIR) == []
+
+
+def test_an_invalid_close_form_records_no_gate_and_is_not_passed(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    case = _case(tmp_path, base)
+    out = trial.run_close_attempt("b1", CIK, F_ID, 1, _close_of_f_id(tmp_path, cls="wrong_class"), base,
+                                  runs_root=tmp_path / "runs", case_dir=case)
+    assert out == {"gates": [], "all_passed": False}
+    written = json.loads((tmp_path / "runs" / "b1" / F_DIR / "attempt_1" / "gates.json").read_text(encoding="utf-8"))
+    assert written["all_passed"] is False and written["form_errors"]
+
+
+# --- Task 10, amendment 7(a): the baseline's two records of locked hashes -------------------------------------------------------
+
+def _record(tmp_path):
+    return tmp_path / "scratch" / "b1" / CIK / "baseline" / trial.LOCKED_RECORD
+
+
+def test_f2_uses_the_records_when_both_are_equal(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    assert trial.locked_record(base) == (base["locked"], None)
+    assert _f2_of_attempt(tmp_path, base)["result"] == "pass"
+
+
+def test_f2_fails_when_the_in_memory_and_disk_records_differ(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    disk = json.loads(_record(tmp_path).read_text(encoding="ascii"))
+    first = sorted(disk)[0]
+    disk[first] = "0" * 64  # the file was edited after the baseline was built
+    _record(tmp_path).write_text(json.dumps(disk), encoding="ascii")
+    data, error = trial.locked_record(base)
+    assert data == base["locked"] and "differ" in error and first in error  # the in-memory record is preferred
+    f2 = _f2_of_attempt(tmp_path, base)
+    assert f2["result"] == "fail" and "differ" in f2["evidence"]["errors"][0]
+
+
+def test_f2_uses_the_disk_record_when_there_is_no_in_memory_one(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    without = {k: v for k, v in base.items() if k != "locked"}
+    assert trial.locked_record(without) == (base["locked"], None)
+    assert _f2_of_attempt(tmp_path, without)["result"] == "pass"
+
+
+@pytest.mark.parametrize("text", ["{not json", '["a", "b"]', '{"models/a.sql": 5}'])
+@pytest.mark.parametrize("in_memory", [True, False])
+def test_f2_fails_an_unreadable_or_wrongly_shaped_disk_record(tmp_path, text, in_memory):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    _record(tmp_path).write_text(text, encoding="ascii")
+    if not in_memory:
+        base = {k: v for k, v in base.items() if k != "locked"}
+    _, error = trial.locked_record(base)  # never raises
+    assert error and trial.baseline_locked(base) is None
+    f2 = _f2_of_attempt(tmp_path, base)  # the attempt is not aborted: F2 has a fail row with the reason
+    assert f2["result"] == "fail" and str(_record(tmp_path)) in f2["evidence"]["errors"][0]
 
 
 # --- builds ---------------------------------------------------------------------------------------------------------------------

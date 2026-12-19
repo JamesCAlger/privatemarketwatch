@@ -190,6 +190,12 @@ def test_f2_with_a_locked_measurement_missing_is_not_applicable_never_pass(tmp_p
         assert (name in res.evidence["why"]) == (missing in (name, "both"))
 
 
+@pytest.mark.parametrize("before", [dict(LOCKED), None])
+def test_f2_fails_an_untrusted_hash_record_whatever_locked_before_holds(tmp_path, before):
+    res = _r(gates_fix.f2_locked_files, ctx(tmp_path, locked_before=before, locked_record_error="the two records differ"))
+    assert res.result == "fail" and res.evidence["errors"] == ["the two records differ"]
+
+
 def test_f2_fails_an_empty_measurement_or_missing_inputs(tmp_path):
     assert _r(gates_fix.f2_locked_files, ctx(tmp_path / "a", locked_before={}, locked_after={})).result == "fail"
     assert _r(gates_fix.f2_locked_files, ctx(tmp_path / "b", trial_inputs=tmp_path / "nowhere")).result == "fail"
@@ -457,6 +463,29 @@ def test_f4_fails_a_new_finding_of_the_same_check_on_one_of_the_findings_rows(tm
              "finding_rows": [("int_rate_bound_finding:bbbb", "int_rate_bound_finding", "A", "c-2")]}
     res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, trial=trial))
     assert res.result == "fail" and res.evidence["same_check_same_rows"] == ["int_rate_bound_finding:bbbb"]
+    assert res.evidence["finding_id"] == F_ID
+    assert res.evidence["same_check_same_rows_overlap"] == [
+        {"new_finding_id": "int_rate_bound_finding:bbbb", "rows": [["A", "c-2"]], "rows_total": 1}]
+
+
+def test_f4_evidence_caps_the_shared_rows_and_lists_new_findings_on_other_rows(tmp_path):
+    check = "int_rate_bound_finding"
+    trial = {"rows": 25, "findings": [("n:1", check), ("n:2", check)],
+             "finding_rows": [("n:1", check, "A", f"c-{i}") for i in range(1, 26)] + [("n:2", check, "A", "c-99")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, base={"rows": 25}, trial=trial))
+    assert res.result == "fail" and res.evidence["same_check_same_rows"] == ["n:1"]
+    (overlap,) = res.evidence["same_check_same_rows_overlap"]
+    assert overlap["new_finding_id"] == "n:1" and overlap["rows_total"] == 25 and len(overlap["rows"]) == gates_fix.F4_ROWS_CAP
+    assert overlap["rows"] == sorted(overlap["rows"])
+    assert res.evidence["same_check_other_rows"] == ["n:2"]  # evidence only
+
+
+def test_f4_still_passes_with_a_new_finding_of_the_check_on_other_rows_only(tmp_path):
+    check = "int_rate_bound_finding"
+    trial = {"findings": [("n:2", check)], "finding_rows": [("n:2", check, "A", "c-99")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, trial=trial))
+    assert res.result == "pass" and res.evidence["same_check_other_rows"] == ["n:2"]
+    assert res.evidence["same_check_same_rows_overlap"] == []
 
 
 @pytest.mark.parametrize("new", ["other_check_same_row", "same_check_other_row"])

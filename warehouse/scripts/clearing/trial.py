@@ -15,10 +15,9 @@ scripts/one_fund_build.py in a subprocess with the .venv's Python (several minut
 tree after BUILD_TIMEOUT_S (events.ClearingError("timeout")). A timing dict whose load, seed or run is missing or did not exit 0 is
 build_failed too, whichever Build returned it.
 
-The fix gates (Task 9) are gates_fix.ALL, run by gates.run_gates. The closure gates (Task 10) and the signature test (Task 11) do not
-exist yet: they are reached only through the stubs at the end of this file, which those tasks replace. A stub never pretends a check
-passed: a stubbed gate run gives no results, the stubbed signature test says needs_owner None, and a fund rebuild reads a gate with
-no result as not passed.
+The fix gates (Task 9) are gates_fix.ALL and the closure gates (Task 10) gates_close.ALL, both run by gates.run_gates. The signature
+test (Task 11) does not exist yet: it is reached only through the stub at the end of this file, which that task replaces. The stub
+never pretends a check passed: it says needs_owner None, and a fund rebuild reads a gate with no result as not passed.
 
 Gate contexts (gates_fix.FixContext), beyond the plan's list:
     f5_scope   F5_ALL_CHANGES in a trial: every changed field of the fund must be declared by the package's lines.
@@ -40,7 +39,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import WAREHOUSE, events, facts, gates, gates_fix, package, runs, settings
+from . import WAREHOUSE, events, facts, gates, gates_close, gates_fix, package, runs, settings
 from .gates_fix import BUILD_STEPS, F5_ALL_CHANGES, F5_DECLARED_KEYS
 
 Build = Callable[[str, Path, Path, Path], dict]
@@ -291,17 +290,45 @@ def run_baseline(batch_id, cik, *, build: Build = one_fund_build, root=None, run
     return {"work": work, "inputs": inputs, "db": work / "scratch.duckdb", "timing": timing, "locked": locked}
 
 
-def baseline_locked(baseline) -> dict | None:
-    """The locked-file hashes recorded when the baseline was built: <baseline>/LOCKED_RECORD (the folder above its build), else the
-    baseline dict's "locked". None when neither holds a record: F2 is then not_applicable, never pass."""
-    data = None
+def _hash_record(data) -> bool:
+    """A record of locked hashes: an object of text to text."""
+    return isinstance(data, dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in data.items())
+
+
+def locked_record(baseline) -> tuple[dict | None, str | None]:
+    """(the locked-file hashes recorded when the baseline was built, an error). Two records may exist: the baseline dict's "locked"
+    (in memory, from run_baseline) and <baseline>/LOCKED_RECORD on disk (the folder above its build, for a later process). The
+    in-memory record is preferred. The error (gate F2 then fails with it) is set when the file exists but cannot be read or is not
+    an object of text to text, when the in-memory record is not that shape, or when both exist and differ. Neither: (None, None),
+    and F2 is not_applicable, never pass. Never raises for a bad record."""
+    memory = baseline.get("locked")
+    disk, error = None, None
+    if memory is not None and not _hash_record(memory):
+        return None, "the baseline's in-memory record of locked hashes is not an object of text to text"
     if baseline.get("work") is not None:
         path = Path(baseline["work"]).parent / LOCKED_RECORD
-        if path.is_file():
-            data = json.loads(path.read_text(encoding="ascii"))
-    if data is None:
-        data = baseline.get("locked")
-    return dict(data) if isinstance(data, dict) else None
+        if path.exists():
+            try:
+                disk = json.loads(path.read_text(encoding="ascii"))
+            except (OSError, ValueError) as exc:
+                return (dict(memory) if memory is not None else None), "the record %s cannot be read: %s: %s" % (
+                    path, type(exc).__name__, exc)
+            if not _hash_record(disk):
+                return (dict(memory) if memory is not None else None), (
+                    "the record %s is not an object of text to text" % path)
+            if memory is not None and disk != memory:
+                changed = sorted(set(disk) ^ set(memory) | {k for k in set(disk) & set(memory) if disk[k] != memory[k]})
+                error = "the in-memory record and the record %s differ (%d file(s), first: %s)" % (
+                    path, len(changed), ", ".join(changed[:5]))
+    data = memory if memory is not None else disk
+    return (dict(data) if data is not None else None), error
+
+
+def baseline_locked(baseline) -> dict | None:
+    """The locked-file hashes of the baseline (locked_record), or None when there is none or the record cannot be trusted. Gate F2
+    is given locked_record's error too, so an untrusted record fails F2 instead of reading as not measured."""
+    data, error = locked_record(baseline)
+    return None if error else data
 
 
 def _run_trial(batch_id, cik, finding_id, attempt, pkg, baseline, *, build, root, runs_root, today) -> dict:
@@ -386,7 +413,7 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
     found, _ = _baseline_facts(baseline, cik, [finding_id])
     finding = found[finding_id]
     gate_settings = settings.load()
-    locked_before = baseline_locked(baseline)  # measured when the baseline was built, not now (gate F2's window)
+    locked_before, locked_error = locked_record(baseline)  # measured when the baseline was built, not now (gate F2's window)
 
     _start_record(record, package_path)
     pkg, form_errors = _load_package(package_path, finding)
@@ -399,7 +426,7 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
                        base_db=Path(baseline["db"]), trial_db=out["db"], base_work=Path(baseline["work"]),
                        trial_work=out["work"] if out["db"] is not None else None, base_inputs=Path(baseline["inputs"]),
                        trial_inputs=out["inputs"], locked_before=locked_before, locked_after=locked_after,
-                       settings=gate_settings, f5_scope=F5_ALL_CHANGES)
+                       settings=gate_settings, f5_scope=F5_ALL_CHANGES, locked_record_error=locked_error)
     bdir = runs.batch_dir(batch_id, rroot)
     results = [_plain(r) for r in _run_gates(_fix_gates(), ctx, batch_dir=bdir, batch_id=batch_id, cik=cik,
                                               finding_id=finding_id, attempt=attempt)]
@@ -414,16 +441,36 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
     return {"gates": results, "signature": sig}
 
 
+DRAW_COLUMNS = ("accession", "context_id")
+
+
 def _drawn(case_dir) -> list[tuple[str, str]]:
-    with open(Path(case_dir) / "rows_to_read.csv", encoding="utf-8", newline="") as fh:
-        return [(r["accession"], r["context_id"]) for r in csv.DictReader(fh)]
+    """C3's draw: (accession, context_id) of the case folder's rows_to_read.csv (UTF-8, written by case_folder.build before the
+    agent started), exactly as written. A missing file is the OSError of open; a file without the two columns, or with a row whose
+    accession or context_id is empty, is a ValueError. Both are raised before the attempt writes anything."""
+    path = Path(case_dir) / "rows_to_read.csv"
+    with open(path, encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        missing = [c for c in DRAW_COLUMNS if c not in (reader.fieldnames or [])]
+        if missing:
+            raise ValueError(f"{path}: no column {', '.join(missing)}")
+        out = []
+        for n, r in enumerate(reader, start=2):
+            if not r.get("accession") or not r.get("context_id"):
+                raise ValueError(f"{path}: line {n} has no accession or context_id")
+            out.append((r["accession"], r["context_id"]))
+    return out
 
 
 def run_close_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, *, runs_root=None, case_dir) -> dict:
     """One closure attempt: no build. First, before anything is written: the run record folder is free, the package file exists,
-    the case folder's rows_to_read.csv reads, and the baseline database opens and holds the finding. Then validates the package (an
-    invalid form writes gates.json with the validator's errors) and runs the closure gates on the baseline database with C3's draw.
-    Writes package.json and gates.json under runs.attempt_dir. Returns {"gates": [...]}."""
+    the case folder's rows_to_read.csv reads (_drawn), the baseline database opens and holds the finding, and the settings load.
+    Then validates the package (an invalid form writes gates.json with the validator's errors and no gate) and runs the closure
+    gates C1 to C6 (gates_close.ALL) on the baseline database, with the case folder's draw for C3 (never anything the package
+    says) and batch_id, so C3 also draws again and compares. Writes package.json and gates.json under runs.attempt_dir.
+
+    Returns {"gates": [each gate's result as written], "all_passed": gates.all_passed(...)}; gates.json holds the same two keys
+    and form_errors. all_passed is False when any gate is fail or not_applicable (plan decision 5) and when no gate ran."""
     rroot = _runs_root(runs_root)
     record = _free(runs.attempt_dir(batch_id, finding_id, attempt, rroot), "an attempt record")
     if not Path(package_path).is_file():
@@ -431,17 +478,20 @@ def run_close_attempt(batch_id, cik, finding_id, attempt, package_path, baseline
     drawn = _drawn(case_dir)
     found, _ = _baseline_facts(baseline, cik, [finding_id])
     finding = found[finding_id]
+    gate_settings = settings.load()
 
     _start_record(record, package_path)
     pkg, form_errors = _load_package(package_path, finding)
     if form_errors:
-        _write_json(record / "gates.json", {"form_errors": form_errors, "gates": []})
-        return {"gates": []}
-    ctx = _close_context(finding=finding, pkg=pkg, base_db=Path(baseline["db"]), drawn=drawn, settings=settings.load())
+        _write_json(record / "gates.json", {"form_errors": form_errors, "gates": [], "all_passed": False})
+        return {"gates": [], "all_passed": False}
+    ctx = _close_context(finding=finding, pkg=pkg, base_db=Path(baseline["db"]), drawn=drawn, settings=gate_settings,
+                         batch_id=batch_id)
     results = [_plain(r) for r in _run_gates(_close_gates(), ctx, batch_dir=runs.batch_dir(batch_id, rroot), batch_id=batch_id,
                                               cik=cik, finding_id=finding_id, attempt=attempt)]
-    _write_json(record / "gates.json", {"form_errors": [], "gates": results})
-    return {"gates": results}
+    passed = gates.all_passed(results)
+    _write_json(record / "gates.json", {"form_errors": [], "gates": results, "all_passed": passed})
+    return {"gates": results, "all_passed": passed}
 
 
 # --- fund rebuild -------------------------------------------------------------------------------------------------------------
@@ -625,8 +675,8 @@ def assert_event_log_clean(batch_id, *, runs_root=None) -> None:
             bdir / events.FILE_NAME, ", ".join("line %d" % b for b in bad)))
 
 
-# --- the gates (Task 9) and the stubs Tasks 10 and 11 replace ----------------------------------------------------------------------
-# No stub may claim a pass. A stubbed gate run has no results; the stubbed signature test answers needs_owner None.
+# --- the gates (Tasks 9 and 10) and the stub Task 11 replaces -------------------------------------------------------------------
+# No stub may claim a pass: the stubbed signature test answers needs_owner None.
 
 def _fix_gates(only=None) -> tuple:
     """gates_fix.ALL, in order; with only, the gates whose id is in only (the fund rebuild asks for F3, then F4 and F5)."""
@@ -634,8 +684,8 @@ def _fix_gates(only=None) -> tuple:
 
 
 def _close_gates() -> tuple:
-    """gates_close.ALL (Task 10)."""
-    return ()
+    """gates_close.ALL: C1 to C6, in order."""
+    return gates_close.ALL
 
 
 def _fix_context(**fields):
@@ -645,8 +695,8 @@ def _fix_context(**fields):
 
 
 def _close_context(**fields):
-    """gates_close.CloseContext(**fields) (Task 10)."""
-    return dict(fields)
+    """gates_close.CloseContext(**fields)."""
+    return gates_close.CloseContext(**fields)
 
 
 def _locked_hashes():

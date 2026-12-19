@@ -3,6 +3,7 @@
     GateResult(gate, result, evidence)        result is pass, fail or not_applicable; evidence a JSON-safe dict
     gate(gate_id)                             decorator: names a gate function (fn.gate_id)
     run_gates(gate_functions, ctx, *, batch_dir, batch_id, cik, finding_id, attempt, name_prefix="") -> list[GateResult]
+    all_passed(results) -> bool               True only when every result is pass (not_applicable is not a pass)
 
 run_gates runs every gate in order, also after a failure, and writes one event row per gate (segment "gate", name name_prefix +
 the gate id, outcome the result). A gate that raises, or returns anything but a GateResult with one of RESULTS, is a fail with
@@ -77,3 +78,16 @@ def run_gates(gate_functions, ctx, *, batch_dir, batch_id, cik, finding_id, atte
 
 def as_dict(result: GateResult) -> dict:
     return dataclasses.asdict(result)
+
+
+def all_passed(results) -> bool:
+    """True only when results is not empty and every result (a GateResult or its dict) is 'pass'. not_applicable is not a pass
+    (plan decision 5): a closure or fix with one not_applicable gate is not passed."""
+    results = list(results or [])
+    if not results:
+        return False
+    for r in results:
+        value = r.result if isinstance(r, GateResult) else (r.get("result") if isinstance(r, dict) else None)
+        if value != "pass":
+            return False
+    return True
