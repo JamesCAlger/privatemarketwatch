@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 
+import duckdb
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -13,6 +14,7 @@ import clearing_db  # noqa: E402
 WAREHOUSE = Path(__file__).resolve().parents[1]
 FIXTURE = WAREHOUSE / "ci" / "fixture"
 CIK = "0000000001"
+FINDINGS = ("c:x", "c:a", "c:b", "c:c")  # the findings fake_build's database holds
 LINE = {"accession": "A", "context_id": "c-1", "field": "basis_spread", "old": "5.0", "new": "4.5",
         "quote": {"accession": "A", "where": "row", "index": "40", "text": "S+450"}, "via": None}
 
@@ -45,6 +47,10 @@ def fake_build(cik, work, corrections_dir, wrappers_dir):
     work.mkdir(parents=True)
     value = "4.5" if _clearing_rows(corrections_dir) else "5.0"
     clearing_db.example_db(work / "scratch.duckdb", value=value)
+    con = duckdb.connect(str(work / "scratch.duckdb"))
+    for fid in FINDINGS:
+        con.execute("insert into ledger_finding values (?, 'c', ?, date '2026-03-31', 's', 'seen')", [fid, CIK])
+    con.close()
     timing = {s: {"seconds": 0.1, "exit": 0} for s in ("load", "seed", "run", "test")}
     (work / "timing.json").write_text(json.dumps(timing), encoding="utf-8")
     (work / "target_test").mkdir()
@@ -76,13 +82,21 @@ def test_a_second_baseline_is_refused(tmp_path):
         trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
 
 
+def _snapshot(*folders):
+    return {p: p.read_bytes() for f in folders for p in sorted(Path(f).rglob("*")) if p.is_file()}
+
+
 def test_a_trial_never_touches_the_repositorys_files(tmp_path, monkeypatch):
-    before = {p: p.read_bytes() for p in (WAREHOUSE / "corrections").iterdir() if p.is_file()}
+    sources = (WAREHOUSE / "corrections", WAREHOUSE / "wrappers", FIXTURE / "corrections", FIXTURE / "wrappers")
+    before = _snapshot(*sources)
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    base_inputs = _snapshot(base["inputs"])
+    assert len(base_inputs) == len(_snapshot(FIXTURE / "corrections", FIXTURE / "wrappers"))
     out = trial.run_trial("b1", CIK, "c:x", 1, _fix(), base, build=fake_build, root=tmp_path / "scratch",
                           today="2026-12-18")
     assert out["changed_files"] == ["corrections/0000000001.csv"]
-    assert {p: p.read_bytes() for p in (WAREHOUSE / "corrections").iterdir() if p.is_file()} == before
+    assert _snapshot(*sources) == before
+    assert _snapshot(base["inputs"]) == base_inputs  # the trial copies the baseline's inputs and never writes them
     assert "warehouse.duckdb" not in str(out["db"])
     # the trial built from its own copy, with the line applied; the baseline's copy is unchanged
     assert out["inputs"] == tmp_path / "scratch" / "b1" / CIK / "trial" / "c__x" / "attempt_1" / "inputs"
@@ -233,10 +247,10 @@ def _accepted(tmp_path, ids):
 
 
 def _verdicts(table):
-    """A stand-in for the rebuild's gate reading: table[build number] = (F3, {finding_id: (F4, F5)})."""
+    """A stand-in for the rebuild's gate reading: table[call number] = (F3, {finding_id: (F4, F5)})."""
     calls = []
 
-    def read(batch_id, cik, items, baseline, out, runs_root):
+    def read(batch_id, cik, n, items, baseline, out, runs_root):
         calls.append([i["finding_id"] for i in items])
         f3, own = table[len(calls)]
         return {"F3": f3, "own": {fid: {"F4": own.get(fid, ("pass", "pass"))[0], "F5": own.get(fid, ("pass", "pass"))[1]}
@@ -244,68 +258,229 @@ def _verdicts(table):
     return read, calls
 
 
+def _rebuild(tmp_path, ids, **kw):
+    base = kw.pop("base", None) or trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    kw.setdefault("build", fake_build)
+    accepted = kw.pop("accepted", None) or _accepted(tmp_path, ids)
+    return trial.run_fund_rebuild("b1", CIK, accepted, base, root=tmp_path / "scratch", today="2026-12-18", **kw)
+
+
+def _rebuild_rows(tmp_path):
+    return [r for r in events.read_events(tmp_path / "runs" / "b1") if r["segment"] == "fund_rebuild"]
+
+
 def test_a_fund_rebuild_keeps_every_package_when_all_pass(tmp_path, monkeypatch):
-    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     read, calls = _verdicts({1: ("pass", {})})
     monkeypatch.setattr(trial, "_rebuild_verdicts", read)
-    out = trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a", "c:b"]), base, build=fake_build,
-                                 root=tmp_path / "scratch", today="2026-12-18")
+    out = _rebuild(tmp_path, ["c:a", "c:b"])
     assert out == {"kept": ["c:a", "c:b"], "taken_out": [], "builds": 1}
     inputs = tmp_path / "scratch" / "b1" / CIK / "rebuild" / "1" / "inputs"
     assert len(_clearing_rows(inputs / "corrections")) == 2
-    rows = [r for r in events.read_events(tmp_path / "runs" / "b1") if r["segment"] == "fund_rebuild"]
-    assert [r["name"] for r in rows] == ["rebuild_1"]
+    assert [r["name"] for r in _rebuild_rows(tmp_path)] == ["rebuild_1"]
 
 
 def test_a_fund_rebuild_takes_out_a_package_whose_own_gate_fails(tmp_path, monkeypatch):
-    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     read, calls = _verdicts({1: ("fail", {"c:a": ("pass", "fail")}), 2: ("pass", {})})
     monkeypatch.setattr(trial, "_rebuild_verdicts", read)
-    out = trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a", "c:b", "c:c"]), base, build=fake_build,
-                                 root=tmp_path / "scratch", today="2026-12-18")
+    out = _rebuild(tmp_path, ["c:a", "c:b", "c:c"])
     assert out["kept"] == ["c:b", "c:c"] and out["builds"] == 2
     assert out["taken_out"] == [{"finding_id": "c:a", "why": "F5 fail in rebuild 1"}]
     assert calls == [["c:a", "c:b", "c:c"], ["c:b", "c:c"]]
 
 
 def test_a_fund_rebuild_failing_only_f3_takes_out_the_last_accepted(tmp_path, monkeypatch):
-    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     read, calls = _verdicts({1: ("fail", {}), 2: ("fail", {}), 3: ("pass", {})})
     monkeypatch.setattr(trial, "_rebuild_verdicts", read)
-    out = trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a", "c:b", "c:c"]), base, build=fake_build,
-                                 root=tmp_path / "scratch", today="2026-12-18")
+    out = _rebuild(tmp_path, ["c:a", "c:b", "c:c"])
     assert out["kept"] == ["c:a"] and out["builds"] == 3
     assert [t["finding_id"] for t in out["taken_out"]] == ["c:c", "c:b"]
     assert all(t["why"].startswith("F3") for t in out["taken_out"])
-    rows = [r for r in events.read_events(tmp_path / "runs" / "b1") if r["segment"] == "fund_rebuild"]
-    assert [r["name"] for r in rows] == ["rebuild_1", "rebuild_2", "rebuild_3"]
+    assert [r["name"] for r in _rebuild_rows(tmp_path)] == ["rebuild_1", "rebuild_2", "rebuild_3"]
 
 
 def test_a_failed_rebuild_counts_as_f3_failing(tmp_path, monkeypatch):
-    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     builds = iter([failing_build, fake_build])
     seen = []
 
-    def read(batch_id, cik, items, baseline, out, runs_root):
+    def read(batch_id, cik, n, items, baseline, out, runs_root):
         seen.append(out["db"])
         return {"F3": "pass", "own": {i["finding_id"]: {"F4": "pass", "F5": "pass"} for i in items}}
     monkeypatch.setattr(trial, "_rebuild_verdicts", read)
-    out = trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a", "c:b"]), base,
-                                 build=lambda *a: next(builds)(*a), root=tmp_path / "scratch", today="2026-12-18")
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    out = _rebuild(tmp_path, ["c:a", "c:b"], base=base, build=lambda *a: next(builds)(*a))
     assert out["kept"] == ["c:a"] and out["builds"] == 2
     assert out["taken_out"][0]["finding_id"] == "c:b" and "build_failed" in out["taken_out"][0]["why"]
     assert len(seen) == 1  # a failed build is not read
-    rows = [r for r in events.read_events(tmp_path / "runs" / "b1") if r["segment"] == "fund_rebuild"]
-    assert [(r["name"], r["outcome"]) for r in rows] == [("rebuild_1", "error"), ("rebuild_2", "built")]
+    assert [(r["name"], r["outcome"]) for r in _rebuild_rows(tmp_path)] == [("rebuild_1", "error"), ("rebuild_2", "built")]
 
 
 def test_with_the_gate_stubs_a_rebuild_keeps_nothing(tmp_path):
     # no gate has run: no package may count as passing
-    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
-    out = trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a"]), base, build=fake_build,
-                                 root=tmp_path / "scratch", today="2026-12-18")
+    out = _rebuild(tmp_path, ["c:a"])
     assert out["kept"] == [] and out["taken_out"][0]["why"].startswith("F4 not run")
 
+
+# --- fix round 1, item 2: conflicts, apply failures, restart, the log check on every path ---------------------------------------
+
+def test_a_package_conflicting_with_an_earlier_one_is_taken_out_before_the_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
+    accepted = _accepted(tmp_path, ["c:a", "c:b", "c:c"])
+    pkg = json.loads(Path(accepted[1]["package_path"]).read_text(encoding="utf-8"))
+    pkg["fix"]["lines"][0]["context_id"] = "c-1"  # the key c:a sets
+    Path(accepted[1]["package_path"]).write_text(json.dumps(pkg), encoding="utf-8")
+    out = _rebuild(tmp_path, None, accepted=accepted)
+    assert out == {"kept": ["c:a", "c:c"], "taken_out": [{"finding_id": "c:b", "why": "conflicts_with c:a"}], "builds": 1}
+    inputs = tmp_path / "scratch" / "b1" / CIK / "rebuild" / "1" / "inputs"
+    assert sorted(r["context_id"] for r in _clearing_rows(inputs / "corrections")) == ["c-1", "c-3"]
+
+
+def test_a_package_that_does_not_apply_is_taken_out_and_never_escapes(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
+    accepted = _accepted(tmp_path, ["c:a", "c:b"])
+    pkg = json.loads(Path(accepted[0]["package_path"]).read_text(encoding="utf-8"))
+    pkg["fix"]["code_change"] = "change macros/observation.sql"
+    Path(accepted[0]["package_path"]).write_text(json.dumps(pkg), encoding="utf-8")
+    out = _rebuild(tmp_path, None, accepted=accepted)
+    assert out["kept"] == ["c:b"] and out["builds"] == 1
+    (gone,) = out["taken_out"]
+    assert gone["finding_id"] == "c:a" and gone["why"].startswith("apply_failed: code_change")
+
+
+def test_a_rebuild_where_every_package_is_taken_out_before_building_builds_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({})[0])
+    accepted = _accepted(tmp_path, ["c:a"])
+    pkg = json.loads(Path(accepted[0]["package_path"]).read_text(encoding="utf-8"))
+    pkg["fix"]["code_change"] = "x"
+    Path(accepted[0]["package_path"]).write_text(json.dumps(pkg), encoding="utf-8")
+    out = _rebuild(tmp_path, None, accepted=accepted)
+    assert out["kept"] == [] and out["builds"] == 0
+    assert [(r["name"], r["outcome"]) for r in _rebuild_rows(tmp_path)] == [("rebuild_1", "nothing_to_build")]
+
+
+def test_a_crashed_rebuild_restarts_after_the_highest_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    (tmp_path / "scratch" / "b1" / CIK / "rebuild" / "1" / "inputs").mkdir(parents=True)  # left by a crash
+    (tmp_path / "scratch" / "b1" / CIK / "rebuild" / "3").mkdir()
+    out = _rebuild(tmp_path, ["c:a"], base=base)
+    assert out["kept"] == ["c:a"] and out["builds"] == 1
+    assert [r["name"] for r in _rebuild_rows(tmp_path)] == ["rebuild_4"]
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
+    _rebuild(tmp_path, ["c:a"], base=base)  # a repeated rebuild goes on too
+    assert [r["name"] for r in _rebuild_rows(tmp_path)] == ["rebuild_4", "rebuild_5"]
+
+
+def test_the_event_log_is_checked_when_the_rebuild_fails(tmp_path, monkeypatch):
+    checked = []
+    monkeypatch.setattr(trial, "assert_event_log_clean", lambda batch_id, runs_root=None: checked.append(batch_id))
+
+    def boom(*a):
+        raise RuntimeError("gate reading crashed")
+    monkeypatch.setattr(trial, "_rebuild_verdicts", boom)
+    with pytest.raises(RuntimeError, match="gate reading crashed"):
+        _rebuild(tmp_path, ["c:a"])
+    assert checked == ["b1"]
+
+
+def test_a_broken_log_is_reported_on_the_exception_of_a_failed_rebuild(tmp_path, monkeypatch):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    with open(tmp_path / "runs" / "b1" / "events.jsonl", "ab") as fh:
+        fh.write(b'{"broken\n')
+
+    def boom(*a):
+        raise RuntimeError("gate reading crashed")
+    monkeypatch.setattr(trial, "_rebuild_verdicts", boom)
+    with pytest.raises(RuntimeError) as info:
+        _rebuild(tmp_path, ["c:a"], base=base)
+    assert any("event_log_broken" in n for n in getattr(info.value, "__notes__", []))
+
+
+# --- fix round 1, item 3: the rebuild's gates -----------------------------------------------------------------------------------
+
+def _fake_gates(monkeypatch, log):
+    """Stand-ins for gates_fix.ALL and gates.run_gates that behave as Task 9's will: one event row per gate, named
+    name_prefix + gate id, every result pass."""
+    monkeypatch.setattr(trial, "_fix_gates", lambda only=None: tuple(
+        g for g in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9") if only is None or g in only))
+
+    def run(gate_functions, ctx, *, batch_dir, batch_id, cik, finding_id, attempt, name_prefix=""):
+        log.append({"gates": tuple(gate_functions), "ctx": ctx, "finding_id": finding_id, "attempt": attempt})
+        for g in gate_functions:
+            events.write_event(batch_dir, batch_id=batch_id, segment="gate", name=name_prefix + g, cik=cik,
+                               finding_id=finding_id, attempt=attempt, outcome="pass", started_at="2026-12-18T00:00:00.000Z",
+                               ended_at="2026-12-18T00:00:00.000Z")
+        return [{"gate": g, "result": "pass", "evidence": {}} for g in gate_functions]
+    monkeypatch.setattr(trial, "_run_gates", run)
+
+
+def test_a_rebuild_runs_only_f3_f4_f5_and_scopes_f5_to_the_packages_own_keys(tmp_path, monkeypatch):
+    log = []
+    _fake_gates(monkeypatch, log)
+    out = _rebuild(tmp_path, ["c:a", "c:b"])
+    assert out["kept"] == ["c:a", "c:b"]
+    assert [(c["gates"], c["finding_id"], c["attempt"]) for c in log] == [
+        (("F3",), None, None), (("F4", "F5"), "c:a", None), (("F4", "F5"), "c:b", None)]
+    for c in log:
+        assert c["ctx"]["f5_scope"] == trial.F5_DECLARED_KEYS
+        assert "locked_before" not in c["ctx"] and "locked_after" not in c["ctx"]  # F2 does not run: nothing to compare
+
+
+def test_a_trial_scopes_f5_to_every_change_and_measures_the_locked_files(tmp_path, monkeypatch):
+    log = []
+    _fake_gates(monkeypatch, log)
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    path = tmp_path / "package.json"
+    path.write_text(json.dumps(_fix()), encoding="utf-8")
+    trial.run_fix_attempt("b1", CIK, "c:x", 1, path, base, build=fake_build, root=tmp_path / "scratch",
+                          runs_root=tmp_path / "runs", today="2026-12-18")
+    (call,) = log
+    assert call["ctx"]["f5_scope"] == trial.F5_ALL_CHANGES and "locked_before" in call["ctx"]
+    assert len(call["gates"]) == 9
+
+
+def test_rebuild_gate_rows_are_told_apart_from_the_trials(tmp_path, monkeypatch):
+    log = []
+    _fake_gates(monkeypatch, log)
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    path = tmp_path / "package.json"
+    path.write_text(json.dumps(_fix(finding_id="c:a")), encoding="utf-8")
+    trial.run_fix_attempt("b1", CIK, "c:a", 1, path, base, build=fake_build, root=tmp_path / "scratch",
+                          runs_root=tmp_path / "runs", today="2026-12-18")
+    rows = events.read_events(tmp_path / "runs" / "b1")
+    rebuild_rows = [("gate", "rebuild_1:F3", None, None), ("gate", "rebuild_1:F4", "c:a", None),
+                    ("gate", "rebuild_1:F5", "c:a", None)]
+    assert events.missing(rows, rebuild_rows) == rebuild_rows  # the trial's rows do not count as the rebuild's
+    _rebuild(tmp_path, ["c:a"], base=base)
+    rows = events.read_events(tmp_path / "runs" / "b1")
+    assert events.missing(rows, rebuild_rows) == []
+    trial_rows = [("gate", g, "c:a", 1) for g in ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9")]
+    assert events.missing(rows, trial_rows) == []
+    assert sum(1 for r in rows if r["segment"] == "gate" and r["name"] == "F4") == 1  # the rebuild added none of these
+
+
+# --- fix round 1, items 7 and 8 -------------------------------------------------------------------------------------------------
+
+def test_a_finding_given_twice_is_refused(tmp_path):
+    accepted = _accepted(tmp_path, ["c:a", "c:b"])
+    accepted.append(dict(accepted[0]))
+    with pytest.raises(ValueError, match="twice"):
+        _rebuild(tmp_path, None, accepted=accepted)
+    assert not (tmp_path / "scratch" / "b1" / CIK / "rebuild").exists()
+
+
+def test_a_rebuild_needs_the_batch_date(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    with pytest.raises(TypeError, match="today"):
+        trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a"]), base, build=fake_build, root=tmp_path / "scratch")
+
+
+def test_a_rebuild_of_a_finding_the_baseline_does_not_hold_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="not in the baseline"):
+        _rebuild(tmp_path, ["c:zz"])
+    assert not (tmp_path / "scratch" / "b1" / CIK / "rebuild").exists()
+
+
+# --- event log check ------------------------------------------------------------------------------------------------------------
 
 def test_a_clean_event_log_passes(tmp_path):
     trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
@@ -313,7 +488,10 @@ def test_a_clean_event_log_passes(tmp_path):
     trial.assert_event_log_clean("b-none", runs_root=tmp_path / "runs")  # no log yet: nothing broken
 
 
-def test_a_broken_event_line_is_raised(tmp_path):
+def test_a_broken_event_line_is_raised_outside_any_segment(tmp_path):
+    # assert_event_log_clean is never called inside events.segment: its class is not one of events.ERROR_CLASSES, so a segment
+    # would write it as 'exception'. Called on its own it raises its own class.
+    assert "event_log_broken" not in events.ERROR_CLASSES
     trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     with open(tmp_path / "runs" / "b1" / "events.jsonl", "ab") as fh:
         fh.write(b'{"segment": "trial_bu')
@@ -328,21 +506,123 @@ def test_a_rebuild_checks_the_event_log_last(tmp_path, monkeypatch):
         fh.write(b'{"broken\n')
     monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
     with pytest.raises(events.ClearingError, match="event_log_broken"):
-        trial.run_fund_rebuild("b1", CIK, _accepted(tmp_path, ["c:a"]), base, build=fake_build,
-                               root=tmp_path / "scratch", today="2026-12-18")
+        _rebuild(tmp_path, ["c:a"], base=base)
+
+
+# --- fix round 1, item 4: every check before anything is written ----------------------------------------------------------------
+
+def _files(folder):
+    return sorted(p for p in Path(folder).rglob("*") if p.is_file()) if Path(folder).exists() else []
+
+
+def _attempt_files(tmp_path):
+    return _files(tmp_path / "runs" / "b1" / "c__x") + _files(tmp_path / "scratch" / "b1" / CIK / "trial")
+
+
+def _package(tmp_path, pkg=None):
+    path = tmp_path / "package.json"
+    path.write_text(json.dumps(pkg or _fix()), encoding="utf-8")
+    return path
+
+
+def _fix_attempt(tmp_path, base, **kw):
+    return trial.run_fix_attempt("b1", CIK, "c:x", 1, _package(tmp_path), base, build=fake_build, root=tmp_path / "scratch",
+                                 runs_root=tmp_path / "runs", today="2026-12-18", **kw)
+
+
+def test_a_used_scratch_attempt_folder_refuses_before_writing_and_a_retry_succeeds(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    used = tmp_path / "scratch" / "b1" / CIK / "trial" / "c__x" / "attempt_1"
+    used.mkdir(parents=True)
+    with pytest.raises(ValueError, match="exists"):
+        _fix_attempt(tmp_path, base)
+    assert not (tmp_path / "runs" / "b1" / "c__x").exists()
+    assert [r["segment"] for r in events.read_events(tmp_path / "runs" / "b1")] == ["baseline_build"]
+    used.rmdir()
+    _fix_attempt(tmp_path, base)
+    assert (tmp_path / "runs" / "b1" / "c__x" / "attempt_1" / "signature.json").exists()
+
+
+def test_an_unreadable_baseline_refuses_before_writing_and_a_retry_succeeds(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    broken = dict(base, db=tmp_path / "not_a_database.duckdb")
+    broken["db"].write_text("not a database", encoding="ascii")
+    with pytest.raises(Exception):
+        _fix_attempt(tmp_path, broken)
+    assert _attempt_files(tmp_path) == []
+    _fix_attempt(tmp_path, base)
+    assert (tmp_path / "runs" / "b1" / "c__x" / "attempt_1" / "gates.json").exists()
+
+
+def test_a_finding_the_baseline_does_not_hold_refuses_before_writing(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    with pytest.raises(ValueError, match="not in the baseline"):
+        trial.run_fix_attempt("b1", CIK, "c:zz", 1, _package(tmp_path, _fix(finding_id="c:zz")), base, build=fake_build,
+                              root=tmp_path / "scratch", runs_root=tmp_path / "runs", today="2026-12-18")
+    assert _files(tmp_path / "runs" / "b1" / "c__zz") == [] and _attempt_files(tmp_path) == []
+
+
+def test_a_used_record_folder_refuses_before_building(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    (tmp_path / "runs" / "b1" / "c__x" / "attempt_1").mkdir(parents=True)
+    with pytest.raises(ValueError, match="exists"):
+        _fix_attempt(tmp_path, base)
+    assert _attempt_files(tmp_path) == []
+
+
+def _close_package(tmp_path):
+    pkg = package.template("c:x")
+    pkg.update(outcome="close", close={"class": sorted(package.DISPOSITION_CLASSES)[0],
+                                       "quote": {"accession": "A", "where": "row", "index": "40", "text": "S+450"},
+                                       "rows_read": [{"accession": "A", "context_id": "c-1", "fits": True, "note": ""}]})
+    return _package(tmp_path, pkg)
+
+
+def test_a_close_attempt_checks_before_writing_and_a_retry_succeeds(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    case = tmp_path / "case"
+    case.mkdir()
+    with pytest.raises(OSError):  # no rows_to_read.csv yet
+        trial.run_close_attempt("b1", CIK, "c:x", 1, _close_package(tmp_path), base, runs_root=tmp_path / "runs",
+                                case_dir=case)
+    broken = dict(base, db=tmp_path / "not_a_database.duckdb")
+    broken["db"].write_text("not a database", encoding="ascii")
+    (case / "rows_to_read.csv").write_text("accession,context_id,report_date\nA,c-1,2026-03-31\n", encoding="utf-8")
+    with pytest.raises(Exception):
+        trial.run_close_attempt("b1", CIK, "c:x", 1, _close_package(tmp_path), broken, runs_root=tmp_path / "runs",
+                                case_dir=case)
+    assert _attempt_files(tmp_path) == []
+    out = trial.run_close_attempt("b1", CIK, "c:x", 1, _close_package(tmp_path), base, runs_root=tmp_path / "runs",
+                                  case_dir=case)
+    assert out == {"gates": []}
+
+
+# --- builds ---------------------------------------------------------------------------------------------------------------------
+
+class _FakeProc:
+    def __init__(self, code, on_start):
+        self.code, self.pid = code, 0
+        on_start()
+
+    def wait(self, timeout=None):
+        return self.code
+
+
+def _fake_popen(monkeypatch, work, timing, code, seen=None):
+    def popen(cmd, **kw):
+        if seen is not None:
+            seen["cmd"] = [str(c) for c in cmd]
+
+        def start():
+            work.mkdir()
+            (work / "timing.json").write_text(json.dumps(timing), encoding="utf-8")
+        return _FakeProc(code, start)
+    monkeypatch.setattr(trial.subprocess, "Popen", popen)
 
 
 def test_the_default_build_reports_a_failed_step(tmp_path, monkeypatch):
     work = tmp_path / "w"
-
-    class Done:
-        returncode = 1
-
-    def run(cmd, **kw):
-        work.mkdir()
-        (work / "timing.json").write_text(json.dumps({"load": {"seconds": 1.0, "exit": 3}}), encoding="utf-8")
-        return Done()
-    monkeypatch.setattr(trial.subprocess, "run", run)
+    _fake_popen(monkeypatch, work, {"load": {"seconds": 1.0, "exit": 3}}, 1)
     with pytest.raises(events.ClearingError, match="load exit 3") as info:
         trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
     assert info.value.error_class == "build_failed"
@@ -351,19 +631,59 @@ def test_the_default_build_reports_a_failed_step(tmp_path, monkeypatch):
 def test_the_default_build_command(tmp_path, monkeypatch):
     work = tmp_path / "w"
     seen = {}
-
-    class Done:
-        returncode = 0
-
-    def run(cmd, **kw):
-        seen["cmd"] = [str(c) for c in cmd]
-        work.mkdir()
-        (work / "timing.json").write_text(json.dumps({"load": {"seconds": 1.0, "exit": 0}}), encoding="utf-8")
-        return Done()
-    monkeypatch.setattr(trial.subprocess, "run", run)
+    _fake_popen(monkeypatch, work, {"load": {"seconds": 1.0, "exit": 0}}, 0, seen)
     assert trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r") == {"load": {"seconds": 1.0, "exit": 0}}
     cmd = seen["cmd"]
     assert cmd[0] == str(trial.VENV_PYTHON) and cmd[1].endswith("one_fund_build.py")
     assert cmd[cmd.index("--corrections-dir") + 1] == str(tmp_path / "c")
     assert cmd[cmd.index("--wrappers-dir") + 1] == str(tmp_path / "r")
     assert cmd[cmd.index("--work") + 1] == str(work)
+
+
+def test_a_build_whose_timing_lacks_a_step_is_build_failed(tmp_path):
+    def quiet_build(cik, work, corrections_dir, wrappers_dir):
+        timing = fake_build(cik, work, corrections_dir, wrappers_dir)
+        timing.pop("seed")
+        return timing
+    with pytest.raises(events.ClearingError, match="seed") as info:
+        trial.run_baseline("b1", CIK, build=quiet_build, root=tmp_path / "scratch")
+    assert info.value.error_class == "build_failed"
+    (row,) = events.read_events(tmp_path / "runs" / "b1")
+    assert (row["outcome"], row["error_class"]) == ("error", "build_failed")
+
+
+# A stand-in for scripts/one_fund_build.py that starts a grandchild and never ends; both write their pid.
+_HANGING_BUILD = '''import os, subprocess, sys, time
+from pathlib import Path
+if "--grandchild" in sys.argv:
+    Path(sys.argv[-1]).write_text(str(os.getpid()))
+    time.sleep(600)
+work = Path(sys.argv[sys.argv.index("--work") + 1])
+pids = work.parent
+subprocess.Popen([sys.executable, __file__, "--grandchild", str(pids / "grandchild.pid")])
+(pids / "child.pid").write_text(str(os.getpid()))
+time.sleep(600)
+'''
+
+
+def _alive(pid):
+    return events._pid_alive(pid)
+
+
+def test_a_build_that_runs_too_long_is_killed_with_its_whole_tree(tmp_path, monkeypatch):
+    import time
+    script = tmp_path / "hanging_build.py"
+    script.write_text(_HANGING_BUILD, encoding="ascii")
+    monkeypatch.setattr(trial, "ONE_FUND_BUILD", script)
+    monkeypatch.setattr(trial, "BUILD_TIMEOUT_S", 8)
+    work = tmp_path / "w" / "build"
+    t0 = time.monotonic()
+    with pytest.raises(events.ClearingError, match="timeout") as info:
+        trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
+    assert info.value.error_class == "timeout"
+    assert time.monotonic() - t0 < 60
+    pids = [int((tmp_path / "w" / name).read_text()) for name in ("child.pid", "grandchild.pid")]
+    deadline = time.monotonic() + 15
+    while any(_alive(p) for p in pids) and time.monotonic() < deadline:
+        time.sleep(0.2)
+    assert [p for p in pids if _alive(p)] == []
