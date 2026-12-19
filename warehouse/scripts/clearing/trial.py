@@ -60,25 +60,80 @@ _OWN_GATES = ("F4", "F5")
 # --- builds -------------------------------------------------------------------------------------------------------------------
 
 def _kill_tree(proc) -> None:
-    """Kills proc and every process it started (dbt.exe is a grandchild of one_fund_build.py)."""
-    if os.name == "nt":
-        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    else:
-        try:
+    """Kills proc and every process it started (dbt.exe is a grandchild of one_fund_build.py). Never raises: when the tree kill
+    (taskkill on Windows, killpg elsewhere) is missing or fails, proc itself is killed, so the caller's error stays the one raised."""
+    tree_killed = False
+    try:
+        if os.name == "nt":
+            done = subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], stdout=subprocess.DEVNULL,
+                                  stderr=subprocess.DEVNULL)
+            tree_killed = done.returncode == 0
+        else:
             os.killpg(proc.pid, signal.SIGKILL)
-        except ProcessLookupError:
+            tree_killed = True
+    except (OSError, subprocess.SubprocessError):  # taskkill missing, killpg refused or the group gone
+        pass
+    if not tree_killed:
+        try:
+            proc.kill()
+        except OSError:
             pass
     try:
         proc.wait(timeout=30)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait()
+    except (subprocess.TimeoutExpired, OSError):
+        try:
+            proc.kill()
+            proc.wait(timeout=30)
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+
+
+def _is_link(path) -> bool:
+    path = Path(path)
+    return path.is_symlink() or path.is_junction()
+
+
+def _remove_link(path) -> None:
+    """Removes the link at path itself (a junction or a symbolic link), never what it points to and never by walking it. A path that
+    is not a link is a ValueError and is left as it is."""
+    path = Path(path)
+    if not _is_link(path):
+        raise ValueError(f"{path} is not a link; only a link is removed here")
+    if os.name == "nt" and (path.is_junction() or path.is_dir()):
+        os.rmdir(path)  # removes a directory junction or link itself; refuses a real folder
+    else:
+        os.unlink(path)
+
+
+def _remove_links(work) -> None:
+    """Removes every link directly under <work>/filed (one_fund_build links the fund's filed folder there and removes it in its own
+    _finish, which a killed build never reaches). Real folders and files are left alone."""
+    filed = Path(work) / "filed"
+    if not filed.is_dir() or _is_link(filed):
+        return
+    for entry in filed.iterdir():
+        if _is_link(entry):
+            _remove_link(entry)
+
+
+def _end_killed(proc, work) -> str | None:
+    """Kills the build's tree and removes the links one_fund_build left under <work>/filed. Never raises (the caller's error stays
+    the one raised); a link that could not be removed is returned as a note to add to that error."""
+    _kill_tree(proc)
+    try:
+        _remove_links(work)
+    except (OSError, ValueError) as exc:
+        return "WARNING: a link under %s may still point at the filings; remove the link itself (rmdir), never its contents: %s" % (
+            Path(work) / "filed", exc)
+    return None
 
 
 def one_fund_build(cik, work, corrections_dir, wrappers_dir) -> dict:
     """Runs scripts/one_fund_build.py for cik into work (which must not exist or be empty) on the given input folders; its output
     goes to <work>.log beside work. Returns timing.json. Raises events.ClearingError("build_failed") when the script fails and
-    events.ClearingError("timeout") after BUILD_TIMEOUT_S, when the script and every process it started have been killed."""
+    events.ClearingError("timeout") after BUILD_TIMEOUT_S, when the script and every process it started have been killed. Whenever
+    the build ends, the link to the fund's filed folder under <work>/filed is removed (the link only, by _remove_links): a killed
+    build never reaches one_fund_build's own clean-up, and a live link left in scratch would let a folder delete reach the filings."""
     work = Path(work)
     work.parent.mkdir(parents=True, exist_ok=True)
     log = work.parent / (work.name + ".log")
@@ -90,12 +145,18 @@ def one_fund_build(cik, work, corrections_dir, wrappers_dir) -> dict:
         try:
             code = proc.wait(timeout=BUILD_TIMEOUT_S)
         except subprocess.TimeoutExpired:
-            _kill_tree(proc)
-            raise events.ClearingError("timeout", "one_fund_build ran longer than %s s and was killed with its process tree; "
-                                       "log %s" % (BUILD_TIMEOUT_S, log)) from None
-        except BaseException:
-            _kill_tree(proc)
+            note = _end_killed(proc, work)
+            err = events.ClearingError("timeout", "one_fund_build ran longer than %s s and was killed with its process tree; "
+                                       "log %s" % (BUILD_TIMEOUT_S, log))
+            if note:
+                err.add_note(note)
+            raise err from None
+        except BaseException as exc:
+            note = _end_killed(proc, work)
+            if note:
+                exc.add_note(note)
             raise
+    _remove_links(work)  # normally already removed by one_fund_build itself
     timing = _timing(work)
     if code:
         failed = [f"{k} exit {v.get('exit')}" for k, v in timing.items() if isinstance(v, dict) and v.get("exit")]
@@ -264,11 +325,14 @@ def _start_record(record: Path, package_path) -> None:
 def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, *, build: Build = one_fund_build, root=None,
                     runs_root=None, today) -> dict:
     """One fix attempt. First, before anything is written, every check that can refuse it: the run record folder and the scratch
-    attempt folder are free, the package file exists, the baseline database opens and holds the finding (ValueError, or the
-    database's own error). Then: validates the package (an invalid form writes gates.json with the validator's errors, and nothing
-    is built), runs the trial, the fix gates and the signature test. Writes package.json, gates.json and signature.json under
-    runs.attempt_dir. A failed apply or build does not stop the gates: it is gates.json's trial_error and the gates see no trial
-    database. Returns {"gates": [...], "signature": {...}}."""
+    attempt folder are free, the package file exists, the baseline database opens and holds the finding, the settings load
+    (ValueError, or the database's own error). Then: validates the package (an invalid form writes gates.json with the
+    validator's errors, and nothing is built), runs the trial, the fix gates and the signature test. Writes package.json,
+    gates.json and signature.json under runs.attempt_dir. A failed apply or build does not stop the gates: it is gates.json's trial_error and the gates see no trial
+    database. Returns {"gates": [...], "signature": {...}}.
+
+    For Part 3's batch runner: a finding the baseline database does not hold is a ValueError ("not in the baseline database"). The
+    runner must record that finding as not in baseline and go on with the batch, not abort it."""
     rroot = _runs_root(runs_root)
     record = _free(runs.attempt_dir(batch_id, finding_id, attempt, rroot), "an attempt record")
     _free(_scratch(root, batch_id, cik, "trial", finding_id, attempt), "an attempt")
@@ -276,6 +340,7 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
         raise ValueError(f"package {package_path} is not a file")
     found, _ = _baseline_facts(baseline, cik, [finding_id])
     finding = found[finding_id]
+    gate_settings = settings.load()
 
     _start_record(record, package_path)
     pkg, form_errors = _load_package(package_path, finding)
@@ -289,7 +354,7 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
                        base_db=Path(baseline["db"]), trial_db=out["db"], base_work=Path(baseline["work"]),
                        trial_work=out["work"] if out["db"] is not None else None, base_inputs=Path(baseline["inputs"]),
                        trial_inputs=out["inputs"], locked_before=locked_before, locked_after=locked_after,
-                       settings=settings.load(), f5_scope=F5_ALL_CHANGES)
+                       settings=gate_settings, f5_scope=F5_ALL_CHANGES)
     bdir = runs.batch_dir(batch_id, rroot)
     results = [_plain(r) for r in _run_gates(_fix_gates(), ctx, batch_dir=bdir, batch_id=batch_id, cik=cik,
                                               finding_id=finding_id, attempt=attempt)]
@@ -378,8 +443,9 @@ def _next_rebuild(root, batch_id, cik) -> int:
 def _rebuild_once(batch_id, cik, n, items, baseline, dates, *, build, root, runs_root, today, taken_out) -> dict:
     """Applies the items in order to a copy of the baseline's inputs and builds rebuild n. A package that does not convert or apply
     is taken out before the build: conflicts_with <earlier finding> when one of its correction keys is already set by an earlier
-    package of this rebuild, else apply_failed: <message>. It removes those from items and appends them to taken_out. A failed
-    build is out["error"]."""
+    package of this rebuild, else apply_failed: <message> (a ValueError of to_changes or apply). It removes those from items and
+    appends them to taken_out. Run-wide errors are not a package's: an OSError (a locked file, a full disk) and a build timeout are
+    raised after the event row is written. Any other failed build is out["error"]."""
     home = _free(_scratch(root, batch_id, cik, "rebuild") / str(n), "a rebuild")
     out = {"work": home / "build", "inputs": home / "inputs", "db": None, "changed_files": [], "error": None}
     bdir = runs.batch_dir(batch_id, runs_root)
@@ -400,7 +466,7 @@ def _rebuild_once(batch_id, cik, n, items, baseline, dates, *, build, root, runs
                         changed += [f for f in package.apply(item["changes"], out["inputs"], cik) if f not in changed]
                         owner.update({k: item["finding_id"] for k in keys})
                         continue
-                except (ValueError, OSError) as exc:
+                except ValueError as exc:
                     why = f"apply_failed: {exc}"
                 items.remove(item)
                 taken_out.append({"finding_id": item["finding_id"], "why": why})
@@ -412,6 +478,8 @@ def _rebuild_once(batch_id, cik, n, items, baseline, dates, *, build, root, runs
             out["db"] = out["work"] / "scratch.duckdb"
             ev["outcome"] = "built"
     except events.ClearingError as exc:
+        if exc.error_class == "timeout":
+            raise
         out["error"] = exc
     return out
 
@@ -426,21 +494,40 @@ def run_fund_rebuild(batch_id, cik, accepted: list[dict], baseline, *, build: Bu
     conflicts_with <earlier finding_id> (the earlier stays); one that otherwise fails to convert or apply, with apply_failed. After
     a build, plan decision 22: a package whose own F4 or F5 does not pass is taken out; if only F3 does not pass (a failed build
     included), the package accepted last is taken out. The fund is rebuilt after each taking out, so a package is taken out at most
-    once. Only F3, F4 and F5 run. Event row fund_rebuild per rebuild folder.
+    once. Only F3, F4 and F5 run. Event row fund_rebuild per rebuild folder. A package file that does not load is taken out with
+    apply_failed before any build.
+
+    Run-wide errors are raised, never turned into a package's removal: a today that is not YYYY-MM-DD or a cik that is not ten
+    digits (ValueError, before any folder), an OSError while copying or applying, and a build TIMEOUT (events.ClearingError
+    "timeout", after its event row): a hung build aborts the rebuild instead of costing one more 45-minute build per package.
+
+    Known limits: a package taken out as conflicts_with A stays out even if A is later taken out by F4 or F5. Conflicts are found on
+    correction keys (accession, context_id, field) only; two packages whose rule entries clash surface as apply_failed for the later
+    one (the loader's check on the wrapper), not as conflicts_with.
 
     The batch's event log is checked last (assert_event_log_clean), also when the rebuild raises (its finding is then added as a
     note to the exception in flight). Refuses (ValueError) a finding id given twice and a finding the baseline database does not
     hold. Returns {"kept": [finding ids], "taken_out": [{"finding_id", "why"}], "builds": builds started by this call}."""
     rroot = _runs_root(runs_root)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(today)):
+        raise ValueError(f"today {today!r} must read YYYY-MM-DD (the batch date)")
+    if not re.fullmatch(r"\d{10}", str(cik)):
+        raise ValueError(f"cik {cik!r} is not ten digits")
     ids = [a["finding_id"] for a in accepted]
     twice = sorted({f for f in ids if ids.count(f) > 1})
     if twice:
         raise ValueError("finding id(s) given twice in accepted: %s" % ", ".join(twice))
     try:
         found, dates = _baseline_facts(baseline, cik, ids)
-        items = [{"finding_id": a["finding_id"], "attempt": a["attempt"], "pkg": package.load(a["package_path"]),
-                  "finding": found[a["finding_id"]], "changes": None} for a in accepted]
-        taken_out, builds = [], 0
+        items, taken_out, builds = [], [], 0
+        for a in accepted:
+            try:
+                pkg = package.load(a["package_path"])
+            except ValueError as exc:
+                taken_out.append({"finding_id": a["finding_id"], "why": f"apply_failed: {exc}"})
+                continue
+            items.append({"finding_id": a["finding_id"], "attempt": a["attempt"], "pkg": pkg, "finding": found[a["finding_id"]],
+                          "changes": None})
         n = _next_rebuild(root, batch_id, cik)
         while items:
             out = _rebuild_once(batch_id, cik, n, items, baseline, dates, build=build, root=root, runs_root=rroot, today=today,

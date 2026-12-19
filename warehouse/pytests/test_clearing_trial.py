@@ -1,6 +1,8 @@
 import copy
 import csv
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -687,3 +689,173 @@ def test_a_build_that_runs_too_long_is_killed_with_its_whole_tree(tmp_path, monk
     while any(_alive(p) for p in pids) and time.monotonic() < deadline:
         time.sleep(0.2)
     assert [p for p in pids if _alive(p)] == []
+
+
+# --- fix round 2 --------------------------------------------------------------------------------------------------------------
+
+# A stand-in for scripts/one_fund_build.py that links <work>/filed/cik=<cik> to a folder as one_fund_build does, then hangs.
+_HANGING_LINKED_BUILD = '''import os, sys, time
+from pathlib import Path
+work = Path(sys.argv[sys.argv.index("--work") + 1])
+cik = sys.argv[sys.argv.index("--cik") + 1]
+source = Path(os.environ["CLEARING_TEST_FILINGS"])
+(work / "filed").mkdir(parents=True)
+link = work / "filed" / ("cik=" + cik)
+if os.name == "nt":
+    import _winapi
+    _winapi.CreateJunction(str(source), str(link))
+else:
+    os.symlink(source, link, target_is_directory=True)
+(work.parent / "linked.txt").write_text("yes")
+time.sleep(600)
+'''
+
+
+def _is_link(path):
+    return os.path.islink(path) or Path(path).is_junction()
+
+
+def test_a_killed_build_leaves_no_junction_and_the_filings_stay(tmp_path, monkeypatch):
+    filings = tmp_path / "filings"
+    filings.mkdir()
+    (filings / "marker.txt").write_text("keep", encoding="ascii")
+    script = tmp_path / "hanging_linked_build.py"
+    script.write_text(_HANGING_LINKED_BUILD, encoding="ascii")
+    monkeypatch.setenv("CLEARING_TEST_FILINGS", str(filings))
+    monkeypatch.setattr(trial, "ONE_FUND_BUILD", script)
+    monkeypatch.setattr(trial, "BUILD_TIMEOUT_S", 8)
+    work = tmp_path / "w" / "build"
+    try:
+        with pytest.raises(events.ClearingError, match="timeout"):
+            trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
+        assert (tmp_path / "w" / "linked.txt").exists()  # the link was made before the kill
+        link = work / "filed" / f"cik={CIK}"
+        assert not os.path.lexists(link)
+        assert (filings / "marker.txt").read_text(encoding="ascii") == "keep"
+    finally:
+        link = work / "filed" / f"cik={CIK}"
+        if os.path.lexists(link) and _is_link(link):  # never leave a junction behind, even when the test fails
+            os.rmdir(link) if os.name == "nt" else os.unlink(link)
+
+
+def test_the_link_remover_refuses_a_real_folder(tmp_path):
+    real = tmp_path / "filed" / "cik=0000000001"
+    real.mkdir(parents=True)
+    (real / "a.txt").write_text("x", encoding="ascii")
+    with pytest.raises(ValueError, match="not a link"):
+        trial._remove_link(real)
+    assert (real / "a.txt").exists()
+    trial._remove_links(tmp_path)  # leaves a real folder alone
+    assert (real / "a.txt").exists()
+
+
+def test_the_link_remover_removes_a_link_and_keeps_its_target(tmp_path):
+    target = tmp_path / "filings"
+    target.mkdir()
+    (target / "marker.txt").write_text("keep", encoding="ascii")
+    (tmp_path / "w" / "filed").mkdir(parents=True)
+    link = tmp_path / "w" / "filed" / "cik=0000000001"
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+    else:
+        os.symlink(target, link, target_is_directory=True)
+    try:
+        trial._remove_links(tmp_path / "w")
+        assert not os.path.lexists(link)
+        assert (target / "marker.txt").read_text(encoding="ascii") == "keep"
+    finally:
+        if os.path.lexists(link) and _is_link(link):  # never leave a junction behind, even when the test fails
+            os.rmdir(link) if os.name == "nt" else os.unlink(link)
+
+
+class _HungProc:
+    """A process whose first wait times out; records kill()."""
+
+    def __init__(self):
+        self.pid, self.killed, self.waits = 999999, 0, 0
+
+    def wait(self, timeout=None):
+        self.waits += 1
+        if self.waits == 1:
+            raise subprocess.TimeoutExpired("build", timeout)
+        return -9
+
+    def kill(self):
+        self.killed += 1
+
+
+def test_a_missing_taskkill_falls_back_and_the_timeout_is_still_raised(tmp_path, monkeypatch):
+    proc = _HungProc()
+    monkeypatch.setattr(trial.subprocess, "Popen", lambda cmd, **kw: proc)
+
+    def no_taskkill(*a, **kw):
+        raise FileNotFoundError("taskkill")
+    monkeypatch.setattr(trial.subprocess, "run", no_taskkill)
+    if os.name != "nt":
+        monkeypatch.setattr(trial.os, "killpg", lambda *a: (_ for _ in ()).throw(PermissionError("no")))
+    with pytest.raises(events.ClearingError) as info:
+        trial.one_fund_build(CIK, tmp_path / "w" / "build", tmp_path / "c", tmp_path / "r")
+    assert info.value.error_class == "timeout"
+    assert proc.killed == 1
+
+
+def test_a_bad_batch_date_or_cik_is_refused_before_any_rebuild(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    accepted = _accepted(tmp_path, ["c:a"])
+    with pytest.raises(ValueError, match="today"):
+        trial.run_fund_rebuild("b1", CIK, accepted, base, build=fake_build, root=tmp_path / "scratch", today="18-12-2026")
+    with pytest.raises(ValueError, match="cik"):
+        trial.run_fund_rebuild("b1", "1", accepted, base, build=fake_build, root=tmp_path / "scratch", today="2026-12-18")
+    assert not (tmp_path / "scratch" / "b1" / CIK / "rebuild").exists()
+    assert _rebuild_rows(tmp_path) == []
+
+
+def test_an_os_error_while_applying_propagates_and_takes_out_nothing(tmp_path, monkeypatch):
+    checked = []
+    real_check = trial.assert_event_log_clean
+    monkeypatch.setattr(trial, "assert_event_log_clean",
+                        lambda batch_id, runs_root=None: (checked.append(batch_id), real_check(batch_id, runs_root=runs_root)))
+
+    def locked(*a, **kw):
+        raise PermissionError("the corrections file is locked")
+    monkeypatch.setattr(trial.package, "apply", locked)
+    with pytest.raises(PermissionError, match="locked"):
+        _rebuild(tmp_path, ["c:a", "c:b"])
+    assert checked == ["b1"]
+    (row,) = _rebuild_rows(tmp_path)
+    assert (row["outcome"], row["error_class"]) == ("error", "exception")
+
+
+def test_a_timeout_aborts_the_rebuild_and_takes_out_nothing(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({})[0])
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+
+    def hung(cik, work, corrections_dir, wrappers_dir):
+        raise events.ClearingError("timeout", "killed after 2700 s")
+    with pytest.raises(events.ClearingError) as info:
+        _rebuild(tmp_path, ["c:a", "c:b"], base=base, build=hung)
+    assert info.value.error_class == "timeout"
+    (row,) = _rebuild_rows(tmp_path)  # one build, not one per package
+    assert (row["outcome"], row["error_class"]) == ("error", "timeout")
+
+
+def test_a_package_that_does_not_load_is_taken_out(tmp_path, monkeypatch):
+    monkeypatch.setattr(trial, "_rebuild_verdicts", _verdicts({1: ("pass", {})})[0])
+    accepted = _accepted(tmp_path, ["c:a", "c:b"])
+    Path(accepted[0]["package_path"]).write_text("{not json", encoding="utf-8")
+    out = _rebuild(tmp_path, None, accepted=accepted)
+    assert out["kept"] == ["c:b"] and out["builds"] == 1
+    (gone,) = out["taken_out"]
+    assert gone["finding_id"] == "c:a" and gone["why"].startswith("apply_failed: package: not JSON")
+
+
+def test_settings_are_read_before_anything_is_written(tmp_path, monkeypatch):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+
+    def broken():
+        raise ValueError("settings: missing keys")
+    monkeypatch.setattr(trial.settings, "load", broken)
+    with pytest.raises(ValueError, match="settings"):
+        _fix_attempt(tmp_path, base)
+    assert _attempt_files(tmp_path) == []
