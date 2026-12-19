@@ -1,5 +1,7 @@
+import ast
 import copy
 import json
+import os
 import re
 import shutil
 import sys
@@ -9,7 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from clearing import package  # noqa: E402
-from readings_loader import corrections_store  # noqa: E402
+from readings_loader import LoadError, corrections_store  # noqa: E402
 
 WAREHOUSE = Path(__file__).resolve().parents[1]
 FINDING = {"finding_id": "c:x", "cik": "0000000001", "kind": "disposable_citation"}
@@ -418,11 +420,36 @@ def test_warehouse_fields_as_built():
         "principal_amount_usd": "principal_amount_usd", "shares_held": "shares", "maturity_date": "maturity_date",
         "interest_rate": "interest_rate", "pik_rate": "pik_rate", "basis_spread": "spread",
         "interest_rate_kind": "interest_rate_kind", "principal_amount_currency": "principal_amount_currency",
-        "principal_fx_rate_to_usd": "principal_fx_rate", "cost_currency": "cost_currency",
-        "asset_category": "asset_category", "asset_class": "asset_class", "exposure_type": "exposure_type",
-        "index_classification": "index_classification", "instrument_type": "instrument_type",
-        "lien_position": "lien_position", "extracted_industry": "industry_text", "issuer_name": "issuer",
-        "instrument_description": "instrument_text"}
+        "principal_fx_rate_to_usd": "principal_fx_rate", "cost_currency": "cost_currency"}
+
+
+# Fix round 1 ruling: a line sets only a field whose step int_position_value_before states a value before for.
+EXCLUDED_BY_STEP = ["asset_category", "asset_class", "exposure_type", "index_classification", "issuer_category",
+                    "instrument_type", "lien_position", "extracted_industry", "issuer_name", "instrument_description"]
+
+
+def test_excluded_fields_are_the_steps_without_a_value_before():
+    assert sorted(package.EXCLUDED_FIELDS) == sorted(EXCLUDED_BY_STEP)
+    assert set(package.EXCLUDED_FIELDS.values()) == {
+        "no value before is given for this step; the build checks the expected value in the step's own model"}
+
+
+@pytest.mark.parametrize("field", EXCLUDED_BY_STEP)
+def test_a_line_on_an_excluded_field_names_it_and_points_to_code_change(field):
+    pkg = _fix()
+    pkg["fix"]["lines"][0]["field"] = field
+    errors = _errors(pkg)
+    assert any(field in e and "code_change" in e for e in errors), errors
+
+
+def test_the_correctable_steps_are_the_value_before_models():
+    # the model's field CTE and this module's step set cannot drift apart
+    text = (WAREHOUSE / "models" / "intermediate" / "agent" / "int_position_value_before.sql").read_text(encoding="utf-8")
+    cte = re.search(r"with field as \((.*?)\n\)", text, re.S).group(1)
+    steps = re.search(r"step in \(([^)]*)\)", cte).group(1)
+    assert tuple(re.findall(r"'([a-z_]+)'", steps)) == package.VALUE_BEFORE_STEPS
+    assert "layer_field <> ''" in cte
+    assert "regexp_full_match('warehouse', store_pattern)" in cte
 
 
 def test_every_qualifying_seed_row_is_mapped_or_excluded_with_a_reason():
@@ -481,7 +508,7 @@ def test_printed_non_ascii_survives_into_the_row_and_the_files(tmp_path):
     inputs = _inputs(tmp_path)
     text = "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale \u2013 S+450"
     pkg = _fix()
-    pkg["fix"]["lines"][0].update(context_id="c-24", field="issuer_name", old="Soci\u00e9t\u00e9", new="Soci\u00e9t\u00e9 SA")
+    pkg["fix"]["lines"][0].update(context_id="c-24", field="cost_currency", old="Soci\u00e9t\u00e9", new="Soci\u00e9t\u00e9 SA")
     pkg["fix"]["lines"][0]["quote"]["text"] = text
     pkg["fix"]["rule_entries"] = [dict(RULE, evidence="Row 40 prints " + text)]
     changes = package.to_changes(pkg, cik="0000000001", report_dates={"A": "2026-03-31"}, batch_id="b1",
@@ -530,7 +557,7 @@ def test_apply_with_nothing_changes_nothing(tmp_path):
 def test_apply_refuses_a_wrapper_the_loader_would_refuse(tmp_path):
     inputs = _inputs(tmp_path)
     before = (inputs / "wrappers" / "0000000001.json").read_bytes()
-    with pytest.raises(Exception, match="concept_namespace"):
+    with pytest.raises(LoadError, match="concept_namespace"):
         package.apply({"corrections": [], "rule_entries": [dict(RULE, concept_namespace="x")]}, inputs, "0000000001")
     assert (inputs / "wrappers" / "0000000001.json").read_bytes() == before
 
@@ -586,9 +613,136 @@ def test_apply_refuses_a_second_warehouse_correction_of_the_same_field(tmp_path)
 def test_apply_refuses_a_row_the_store_would_refuse_and_leaves_the_file(tmp_path):
     inputs = _inputs(tmp_path)
     before = (inputs / "corrections" / "0000000001.csv").read_bytes()
-    with pytest.raises(Exception):
+    with pytest.raises(LoadError, match="a new correction needs expected_value"):
         package.apply(_changes(expected_value=""), inputs, "0000000001")
     assert (inputs / "corrections" / "0000000001.csv").read_bytes() == before
+
+
+def test_apply_restores_the_corrections_file_when_the_write_fails(tmp_path, monkeypatch):
+    inputs = _inputs(tmp_path)
+    path = inputs / "corrections" / "0000000001.csv"
+    before = path.read_bytes()
+
+    def half_write(p, rows):
+        Path(p).write_text("cik,report_date\n0000", encoding="utf-8")   # truncated part way
+        raise OSError("disk full")
+    monkeypatch.setattr(corrections_store, "write_fund", half_write)
+    with pytest.raises(OSError, match="disk full"):
+        package.apply(_changes(), inputs, "0000000001")
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("name, sub", [("0000000001.csv", "corrections"), ("0000000001.json", "wrappers")])
+def test_apply_refuses_a_file_that_leads_into_the_repository(tmp_path, monkeypatch, name, sub):
+    inputs = _inputs(tmp_path)
+    link = inputs / sub / name
+    target = WAREHOUSE / sub / name
+    link.unlink()
+    try:
+        os.symlink(target, link)
+    except (OSError, NotImplementedError):   # no symlink right on this machine: make realpath say what a link would
+        real = os.path.realpath
+
+        def fake(p, *a, **k):
+            return str(target) if os.path.normcase(os.path.abspath(p)) == os.path.normcase(str(link)) else real(p, *a, **k)
+        monkeypatch.setattr(package.os.path, "realpath", fake)
+    with pytest.raises(ValueError, match="repository"):
+        package.apply({"corrections": [], "rule_entries": []}, inputs, "0000000001")
+
+
+# fix round 1: ASCII digits, to_changes checks its input, size limits, whitespace, controls without load, finding_id
+
+@pytest.mark.parametrize("cik", ["\u0660" * 10, "000000000\u0661"])
+def test_a_cik_of_non_ascii_digits_is_refused(tmp_path, cik):
+    with pytest.raises(ValueError, match="ten digits"):
+        package.apply({"corrections": [], "rule_entries": []}, _inputs(tmp_path), cik)
+    with pytest.raises(ValueError, match="ten digits"):
+        package.to_changes(_fix(), cik=cik, report_dates={"A": "2026-03-31"}, batch_id="b1", finding_id="c:x",
+                           today="2026-12-18")
+
+
+def test_dates_of_non_ascii_digits_are_refused():
+    pkg = _fix()
+    pkg["fix"]["rule_entries"] = [dict(RULE, valid_from="\u0662\u0660\u0662\u0666-01-01")]
+    _refused(pkg, "valid_from")
+    with pytest.raises(ValueError, match="today"):
+        package.to_changes(_fix(), cik="0000000001", report_dates={"A": "2026-03-31"}, batch_id="b1", finding_id="c:x",
+                           today="\u0662\u0660\u0662\u0666-12-18")
+
+
+def test_to_changes_validates_first_and_lists_the_errors():
+    pkg = _fix()
+    pkg["fix"]["lines"][0].update(field="coupon_type", old="")
+    with pytest.raises(ValueError, match="package refused: .*field.*old"):
+        package.to_changes(pkg, cik="0000000001", report_dates={"A": "2026-03-31"}, batch_id="b1", finding_id="c:x",
+                           today="2026-12-18")
+
+
+def test_to_changes_refuses_a_quote_of_another_filing():
+    pkg = _fix()
+    pkg["fix"]["lines"][0]["quote"]["accession"] = "Z"
+    with pytest.raises(ValueError, match="quote accession Z"):
+        package.to_changes(pkg, cik="0000000001", report_dates={"A": "2026-03-31"}, batch_id="b1", finding_id="c:x",
+                           today="2026-12-18")
+    # false positive: a quote from another filing of the same fund is fine
+    changes = package.to_changes(pkg, cik="0000000001", report_dates={"A": "2026-03-31", "Z": "2025-12-31"}, batch_id="b1",
+                                 finding_id="c:x", today="2026-12-18")
+    assert changes["corrections"][0]["evidence"].startswith("Z row 40")
+
+
+@pytest.mark.parametrize("date", ["2026-3-31", "", None, "2026-03-31 00:00:00"])
+def test_to_changes_refuses_a_report_date_not_read_as_a_date(date):
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        package.to_changes(_fix(), cik="0000000001", report_dates={"A": date}, batch_id="b1", finding_id="c:x",
+                           today="2026-12-18")
+
+
+@pytest.mark.parametrize("path, limit", [
+    (("fix", "lines", 0, "new"), 2000), (("fix", "lines", 0, "old"), 2000), (("fix", "lines", 0, "quote", "index"), 40),
+    (("notes",), 20000), (("fix", "code_change"), 20000)])
+def test_text_size_limits(path, limit):
+    def put(n):
+        pkg = _fix()
+        node = pkg
+        for k in path[:-1]:
+            node = node[k]
+        node[path[-1]] = "x" * n
+        return pkg
+    assert _errors(put(limit)) == []          # at the limit: accepted
+    _refused(put(limit + 1), path[-1])
+
+
+@pytest.mark.parametrize("key", ["accession", "context_id", "field"])
+@pytest.mark.parametrize("pad", [" A", "A ", "\u00a0A"])
+def test_leading_or_trailing_whitespace_is_refused(key, pad):
+    pkg = _fix()
+    value = pkg["fix"]["lines"][0][key]
+    pkg["fix"]["lines"][0][key] = pad.replace("A", value)
+    _refused(pkg, "whitespace")
+
+
+def test_inner_spaces_are_not_whitespace_errors():
+    pkg = _fix()
+    pkg["fix"]["lines"][0]["context_id"] = "c 1"
+    assert _errors(pkg) == []
+
+
+@pytest.mark.parametrize("bad", ["\u0000", "\u007f", "\u0085", "a\nb"])
+def test_validate_refuses_control_characters_without_load(bad):
+    pkg = _fix()
+    pkg["fix"]["lines"][0]["quote"]["text"] = "S+450" + bad
+    _refused(pkg, "control character")
+
+
+def test_validate_allows_a_line_break_in_notes():
+    assert _errors(_fix(notes="one\ntwo")) == []
+
+
+@pytest.mark.parametrize("finding", [{}, {"finding_id": None}, {"finding_id": ""}, None])
+def test_a_finding_without_finding_id_is_refused(finding):
+    pkg = _fix(finding_id=None)
+    errors = package.validate(pkg, finding)
+    assert any("finding_id" in e for e in errors), errors
 
 
 @pytest.mark.parametrize("sub", ["corrections", "wrappers"])
@@ -603,9 +757,41 @@ def test_apply_accepts_an_inputs_folder_elsewhere_with_the_same_names(tmp_path):
     assert package.apply(_changes(), inputs, "0000000001") == ["corrections/0000000001.csv"]
 
 
+MODEL_LIBRARIES = {"claude_agent_sdk", "anthropic", "openai"}
+
+
+def _model_imports(source):
+    """Top-level names of model libraries that source imports: import statements (every name of a list), from-imports, and
+    importlib.import_module / __import__ calls with a literal name."""
+    found = set()
+    for node in ast.walk(ast.parse(source)):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            names = [node.module]
+        elif isinstance(node, ast.Call):
+            func = node.func
+            called = func.attr if isinstance(func, ast.Attribute) else func.id if isinstance(func, ast.Name) else ""
+            if called in ("import_module", "__import__") and node.args and isinstance(node.args[0], ast.Constant) \
+                    and isinstance(node.args[0].value, str):
+                names = [node.args[0].value]
+        found |= {n.split(".")[0] for n in names} & MODEL_LIBRARIES
+    return found
+
+
+@pytest.mark.parametrize("source, expected", [
+    ("import os, anthropic", {"anthropic"}),
+    ("from openai.types import x", {"openai"}),
+    ("import importlib\nm = importlib.import_module('anthropic')", {"anthropic"}),
+    ("__import__('claude_agent_sdk')", {"claude_agent_sdk"}),
+    ("import os\n# anthropic is not imported\ntext = 'openai'", set()),   # false positive: a name in text is no import
+])
+def test_the_import_check_catches_every_form(source, expected):
+    assert _model_imports(source) == expected
+
+
 def test_nothing_in_clearing_imports_a_model_library():
     # the ledger's record script is guarded repo-wide by test_ledger.py::test_no_other_file_writes_the_store
     for path in (WAREHOUSE / "scripts" / "clearing").glob("*.py"):
-        text = path.read_text(encoding="utf-8")
-        for name in ("claude_agent_sdk", "anthropic", "openai"):
-            assert not re.search(r"^\s*(from|import)\s+[\w.]*%s" % name, text, re.M), (path.name, name)
+        assert _model_imports(path.read_text(encoding="utf-8")) == set(), path.name

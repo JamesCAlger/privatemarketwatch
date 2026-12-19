@@ -5,11 +5,15 @@
 -- published positions (int_row_corrected.is_published) and whose field a warehouse correction may set (seed correction_field: the
 -- store_pattern admits 'warehouse', step filed, converted, reading_input or companion), the fields int_position_value_before states.
 -- A target of another field (2026-12-18: 8 targets of fair_value_currency, a field only agent_investigate_rules sets) has no row
--- there by definition and is not compared. One row per correction target that differs. Ceiling 0, error.
+-- there by definition and is not compared. Task 7 fix round 1 (2026-12-19): the field set follows the model's, which now also needs a
+-- layer field; principal_fx_status (202 targets on 2026-12-18) has none, and both models had stated the dollar principal under it, so
+-- the two agreed on a wrong value. Those targets are no longer compared (the model gives them no row). One row per correction target
+-- that differs. Ceiling 0, error.
 with warehouse_field as (
     select distinct correction_field
     from {{ ref('correction_field') }}
     where regexp_full_match('warehouse', store_pattern) and step in ('filed', 'converted', 'reading_input', 'companion')
+        and layer_field <> ''
 )
 
 select

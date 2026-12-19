@@ -16,10 +16,14 @@
 --   position cannot be corrected by a warehouse correction yet. 0 such positions on 2026-12-18 (all 60 published positions with no
 --   filed row are correction targets).
 -- Kind agent: it feeds no published value; it is material for the case folder.
+-- layer_field not empty (Task 7 fix round 1, 2026-12-19): a seed row with no layer field (principal_fx_status) names no value of this
+--   layer; without this condition the macro fell to its else branch and stated the dollar principal under principal_fx_status for
+--   every position (63,784 of 63,784 rows on 2026-12-18). tests/int_position_value_before_fields_have_a_layer_field.sql holds it.
 with field as (
     select correction_field, nullif(layer_field, '') as layer_field, step, nullif(companion_of, '') as companion_of
     from {{ ref('correction_field') }}
     where regexp_full_match('warehouse', store_pattern) and step in ('filed', 'converted', 'reading_input', 'companion')
+        and layer_field <> ''
 )
 
 , position as (

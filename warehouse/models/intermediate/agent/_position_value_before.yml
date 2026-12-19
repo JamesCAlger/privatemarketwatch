@@ -10,7 +10,8 @@ models:
     description: >
       Slice 7 Part 2 Task 4 (2026-12-18; plan decision 6). The value before for every published position (int_row_corrected) and
       every correction_field of seed correction_field whose store_pattern admits the store warehouse at step filed, converted,
-      reading_input or companion: one row per (accession, context_id, correction_field). Stated with macro value_before_text over the
+      reading_input or companion and whose layer_field is not empty (Task 7 fix round 1; test
+      int_position_value_before_fields_have_a_layer_field): one row per (accession, context_id, correction_field). Stated with macro value_before_text over the
       same base rows as int_correction_value_before ('(empty)' where nothing is read, null where the context has no source row). The
       case folder copies it (scripts/clearing/facts.py value_before); it feeds no published value. A published position with no
       base row (not a filed position, not yet a correction target) has NO row: its value is not known here, and for the case folder a
@@ -38,6 +39,8 @@ unit_tests:
           - {correction_field: fair_value, store_pattern: 'row_corrections|warehouse', layer_field: fair_value, step: converted, companion_of: null}
           - {correction_field: cost, store_pattern: 'row_corrections|warehouse', layer_field: cost, step: converted, companion_of: null}
           - {correction_field: fair_value, store_pattern: 'wrapper:untagged_values', layer_field: fair_value, step: filed, companion_of: null}
+          # Task 7 fix round 1: a warehouse field with no layer field (principal_fx_status) gets no row, never another field's value
+          - {correction_field: principal_fx_status, store_pattern: 'row_corrections|warehouse', layer_field: '', step: companion, companion_of: fair_value}
       - input: ref('int_row_corrected')
         rows:
           - {accession: A, context_id: p1, cik: '0000000001', report_date: '2026-03-31', is_published: true}

@@ -65,28 +65,36 @@ GENERATOR_ACTIONS = frozenset({
     "label_source", "block_layout", "footnote_status", "industry_heading", "industry_member", "industry_gics"})
 
 SEEDS = WAREHOUSE / "seeds"
-_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
-_CIK = re.compile(r"\d{10}")
+_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_CIK = re.compile(r"[0-9]{10}")
 # Control characters (Unicode category Cc: U+0000 to U+001F, U+007F, U+0080 to U+009F) are refused in every key and text of a
 # package; notes alone may hold a line break or a tab.
 _NOTES_ALLOWED = {"\n", "\t"}
+# Size limits of the form's texts (fix round 1). They bound the shape of the form, like QUOTE_MAX; they are not loop thresholds, so
+# they live here and not in settings.json (the gate-locked thresholds of the loop).
+OLD_NEW_MAX = 2000
+INDEX_MAX = 40
+LONG_TEXT_MAX = 20000   # notes, code_change
+
+# The steps whose fields the case folder's value-before model states a value before for (that model's field CTE; a pytest
+# reads the model text and fails if the two differ). A line can set only a field the case folder can state a value before for.
+VALUE_BEFORE_STEPS = ("filed", "converted", "reading_input", "companion")
+_NO_VALUE_BEFORE = ("no value before is given for this step; the build checks the expected value in the step's own model")
 
 # layer field of seed correction_field -> the field of macros/observation.sql that shows it. Every other layer field is shown under
-# its own name (the class fields, fair_value, cost, ...). 'currency' depends on the value it travels with (companion_of).
+# its own name (fair_value, cost, ...). 'currency' depends on the value it travels with (companion_of).
 _LAYER_TO_OBSERVATION = {
     "shares": "shares",
     "spread": "spread",
     "rate_kind": "interest_rate_kind",
     "fx_rate": "principal_fx_rate",
-    "industry": "industry_text",
-    "issuer": "issuer",
-    "instrument_text": "instrument_text",
 }
-# Seed rows that admit the store 'warehouse', are not deferred and name a layer field, but that no observation field shows.
-EXCLUDED_FIELDS = {
-    "issuer_category": "its layer field issuer_kind is not an observation field (the observation shows the roll-up classes, "
-                       "not the issuer kind)",
-}
+# Seed rows that admit the store 'warehouse', are not deferred and name a layer field, but that a line may not set (ruling, Task 7
+# fix round 1): their step is not one of VALUE_BEFORE_STEPS. A fix for one of them goes in code_change. A new seed row of that kind
+# that is not listed here stops the import.
+EXCLUDED_FIELDS = {name: _NO_VALUE_BEFORE for name in (
+    "asset_category", "asset_class", "exposure_type", "index_classification", "issuer_category", "instrument_type",
+    "lien_position", "extracted_industry", "issuer_name", "instrument_description")}
 
 
 def _warehouse_fields() -> dict[str, str]:
@@ -97,8 +105,12 @@ def _warehouse_fields() -> dict[str, str]:
         if "warehouse" not in r["store_pattern"].split("|") or r["step"] == "deferred" or not r["layer_field"]:
             continue
         name = r["correction_field"]
-        if name in EXCLUDED_FIELDS:
+        if r["step"] not in VALUE_BEFORE_STEPS:
+            if name not in EXCLUDED_FIELDS:
+                raise ValueError(f"seed correction_field: {name} (step {r['step']}) is neither correctable by a line nor excluded")
             continue
+        if name in EXCLUDED_FIELDS:
+            raise ValueError(f"seed correction_field: {name} is excluded but its step {r['step']} states a value before")
         layer = r["layer_field"]
         if layer == "currency":
             field = f"{r['companion_of']}_currency"
@@ -128,19 +140,22 @@ def template(finding_id: str) -> dict:
     return {"form_version": FORM_VERSION, "finding_id": finding_id, "outcome": None, "fix": None, "close": None, "notes": ""}
 
 
-def _check_controls(value, where: str) -> None:
+def _controls(value, where: str = "$") -> list[str]:
+    """One error per key or text of value that holds a control character (notes, at $.notes, may hold a line break or a tab)."""
+    errors = []
     if isinstance(value, dict):
         for k, v in value.items():
-            _check_controls(k, where)
-            _check_controls(v, f"{where}.{k}")
+            errors += _controls(k, where)
+            errors += _controls(v, f"{where}.{k}")
     elif isinstance(value, list):
         for i, v in enumerate(value):
-            _check_controls(v, f"{where}[{i}]")
+            errors += _controls(v, f"{where}[{i}]")
     elif isinstance(value, str):
         allowed = _NOTES_ALLOWED if where == "$.notes" else set()
-        for ch in value:
-            if ch not in allowed and unicodedata.category(ch) == "Cc":
-                raise ValueError(f"package: a control character U+{ord(ch):04X} in {where}")
+        bad = next((ch for ch in value if ch not in allowed and unicodedata.category(ch) == "Cc"), None)
+        if bad is not None:
+            errors.append(f"{where}: a control character U+{ord(bad):04X}")
+    return errors
 
 
 def _no_duplicate_keys(pairs):
@@ -170,7 +185,9 @@ def load(path) -> dict:
         raise ValueError(f"package: not JSON: {exc}") from None
     if not isinstance(pkg, dict):
         raise ValueError("package: not a JSON object")
-    _check_controls(pkg, "$")
+    errors = _controls(pkg)
+    if errors:
+        raise ValueError(f"package: {errors[0]}")
     return pkg
 
 
@@ -199,8 +216,8 @@ def _quote(q, where, errors) -> None:
         errors.append(f"{where}.accession: must be text")
     if q.get("where") not in QUOTE_PLACES:
         errors.append(f"{where}.where: {q.get('where')!r} is not one of {', '.join(QUOTE_PLACES)}")
-    if not _text(q.get("index")):
-        errors.append(f"{where}.index: must be text")
+    if not _text(q.get("index")) or len(q["index"]) > INDEX_MAX:
+        errors.append(f"{where}.index: must be text of at most {INDEX_MAX} characters")
     t = q.get("text")
     if not isinstance(t, str) or not 1 <= len(t) <= QUOTE_MAX:
         errors.append(f"{where}.text: must be text of 1 to {QUOTE_MAX} characters")
@@ -234,13 +251,20 @@ def _line(line, where, n_rules, errors) -> None:
     for k in ("accession", "context_id"):
         if not _text(line.get(k)):
             errors.append(f"{where}.{k}: must be text")
-    if line.get("field") not in WAREHOUSE_FIELDS:
-        errors.append(f"{where}.field: {line.get('field')!r} is not a warehouse correction field")
-    if not _text(line.get("old")):
-        errors.append(f"{where}.old: must be the value value_before.csv shows ('(empty)' where nothing is read); a position "
-                      "with no value_before line cannot be fixed by a correction line")
-    if not isinstance(line.get("new"), str):
-        errors.append(f"{where}.new: must be text (empty text withdraws the value)")
+    for k in ("accession", "context_id", "field"):
+        if isinstance(line.get(k), str) and line[k] != line[k].strip():
+            errors.append(f"{where}.{k}: has leading or trailing whitespace")
+    field = line.get("field")
+    if field in EXCLUDED_FIELDS:
+        errors.append(f"{where}.field: {field} cannot be set by a line ({EXCLUDED_FIELDS[field]}); a fix for it goes in "
+                      "code_change")
+    elif field not in WAREHOUSE_FIELDS:
+        errors.append(f"{where}.field: {field!r} is not a warehouse correction field")
+    if not _text(line.get("old")) or len(line["old"]) > OLD_NEW_MAX:
+        errors.append(f"{where}.old: must be the value value_before.csv shows ('(empty)' where nothing is read), at most "
+                      f"{OLD_NEW_MAX} characters; a position with no value_before line cannot be fixed by a correction line")
+    if not isinstance(line.get("new"), str) or len(line["new"]) > OLD_NEW_MAX:
+        errors.append(f"{where}.new: must be text of at most {OLD_NEW_MAX} characters (empty text withdraws the value)")
     if "quote" in line:
         _quote(line["quote"], f"{where}.quote", errors)
     via = line.get("via")
@@ -270,8 +294,8 @@ def _fix(fix, errors) -> None:
                     errors.append(f"fix.lines[{i}]: {key[0]} {key[1]} {key[2]} is set twice")
                 seen.add(key)
     cc = fix.get("code_change")
-    if cc is not None and not _text(cc):
-        errors.append("fix.code_change: must be null or text")
+    if cc is not None and (not _text(cc) or len(cc) > LONG_TEXT_MAX):
+        errors.append(f"fix.code_change: must be null or text of at most {LONG_TEXT_MAX} characters")
 
 
 def _close(close, errors) -> None:
@@ -301,14 +325,18 @@ def _close(close, errors) -> None:
 def validate(pkg, finding: dict) -> list[str]:
     """Every reason the package is refused for finding (a dict with finding_id); empty when it is a valid form."""
     errors: list[str] = []
+    if not isinstance(finding, dict) or not _text(finding.get("finding_id")):
+        errors.append("finding: has no finding_id; the package cannot be checked against it")
+        return errors
     if not _keys(pkg, TOP_KEYS, "package", errors):
         return errors
+    errors += _controls(pkg)
     if pkg.get("form_version") != FORM_VERSION or type(pkg.get("form_version")) is not int:
         errors.append(f"form_version: must be {FORM_VERSION}")
-    if pkg.get("finding_id") != finding.get("finding_id"):
-        errors.append(f"finding_id: {pkg.get('finding_id')!r} is not the finding's {finding.get('finding_id')!r}")
-    if "notes" in pkg and not isinstance(pkg["notes"], str):
-        errors.append("notes: must be text")
+    if pkg.get("finding_id") != finding["finding_id"]:
+        errors.append(f"finding_id: {pkg.get('finding_id')!r} is not the finding's {finding['finding_id']!r}")
+    if "notes" in pkg and (not isinstance(pkg["notes"], str) or len(pkg["notes"]) > LONG_TEXT_MAX):
+        errors.append(f"notes: must be text of at most {LONG_TEXT_MAX} characters")
     outcome = pkg.get("outcome")
     if outcome not in OUTCOMES:
         errors.append(f"outcome: {outcome!r} is not one of {', '.join(OUTCOMES)}")
@@ -335,17 +363,25 @@ def validate(pkg, finding: dict) -> list[str]:
 
 def to_changes(pkg, *, cik, report_dates: dict[str, str], batch_id, finding_id, today) -> dict:
     """The changes of a valid fix package: corrections (store rows, every column of corrections_store.COLUMNS, one per line
-    without via), rule_entries (copied) and code_change (null or text; apply refuses it). Raises ValueError for a package that is
-    not a fix of finding_id or names an accession with no report date."""
-    if pkg.get("outcome") != "fix" or not isinstance(pkg.get("fix"), dict):
-        raise ValueError(f"package: outcome {pkg.get('outcome')!r} is not fix; nothing to convert")
-    if pkg.get("finding_id") != finding_id:
-        raise ValueError(f"package: finding_id {pkg.get('finding_id')!r} is not {finding_id!r}")
+    without via), rule_entries (copied) and code_change (null or text; apply refuses it). Raises ValueError for a package that
+    validate refuses (the errors listed), that is not a fix of finding_id, whose line or quote names an accession that is not a key
+    of report_dates, or when a report date does not read YYYY-MM-DD."""
+    errors = validate(pkg, {"finding_id": finding_id})
+    if errors:
+        raise ValueError("package refused: " + "; ".join(errors))
+    if pkg["outcome"] != "fix":
+        raise ValueError(f"package: outcome {pkg['outcome']!r} is not fix; nothing to convert")
     if not _CIK.fullmatch(str(cik)):
         raise ValueError(f"cik {cik!r} is not ten digits")
     if not _DATE.fullmatch(str(today)):
         raise ValueError(f"today {today!r} must read YYYY-MM-DD")
+    bad = sorted(f"{a}: {d!r}" for a, d in report_dates.items() if not isinstance(d, str) or not _DATE.fullmatch(d))
+    if bad:
+        raise ValueError(f"report dates must read YYYY-MM-DD: {', '.join(bad)}")
     fix = pkg["fix"]
+    for line in fix["lines"]:
+        if line["quote"]["accession"] not in report_dates:
+            raise ValueError(f"no report date for quote accession {line['quote']['accession']}: not a filing of this fund")
     rows = []
     for line in fix["lines"]:
         if line.get("via") is not None:
@@ -386,10 +422,13 @@ def apply(changes: dict, inputs_dir, cik) -> list[str]:
     if not _CIK.fullmatch(cik):
         raise ValueError(f"cik {cik!r} is not ten digits")
     inputs = Path(inputs_dir)
+    # the folders and the two files apply writes (a file may be a link into the repository inside a clean folder)
+    targets = (inputs, inputs / "corrections", inputs / "wrappers", inputs / "corrections" / f"{cik}.csv",
+               inputs / "wrappers" / f"{cik}.json")
     for own in (WAREHOUSE / "corrections", WAREHOUSE / "wrappers"):
-        for target in (inputs, inputs / "corrections", inputs / "wrappers"):
+        for target in targets:
             if _inside(target, own):
-                raise ValueError(f"inputs folder {inputs} reaches the repository's own {own.name} folder {own}")
+                raise ValueError(f"{target} reaches the repository's own {own.name} folder {own}")
     new_rows = [dict(r) for r in changes.get("corrections") or []]
     entries = copy.deepcopy(changes.get("rule_entries") or [])
     for r in new_rows:
@@ -429,8 +468,8 @@ def apply(changes: dict, inputs_dir, cik) -> list[str]:
                 raise ValueError(f"{path.name}: {' '.join(key)} already has a warehouse correction")
             taken.add(key)
         before = path.read_bytes()
-        corrections_store.write_fund(path, existing + new_rows)
-        try:
+        try:  # a write that fails part way is restored too
+            corrections_store.write_fund(path, existing + new_rows)
             corrections_store.read_store(folder, [cik])
         except BaseException:
             path.write_bytes(before)
