@@ -258,6 +258,45 @@ def test_the_view_reads_nulls_and_models_in_the_right_columns(tmp_path):
     assert got == [("m", None, None, None, None, None), ("n", 0.0, "served", "asked", 7, 3)]
 
 
+def test_many_processes_lose_no_row_and_corrupt_none(tmp_path):
+    script = tmp_path / "writer.py"
+    script.write_text(
+        "import sys\n"
+        "sys.path.insert(0, %r)\n"
+        "from clearing import events\n"
+        "k = sys.argv[2]\n"
+        "for i in range(40):\n"
+        "    events.write_event(sys.argv[1], batch_id='b1', segment='gate', outcome='ok', name='p%%s_%%d' %% (k, i),\n"
+        "                       started_at='2026-12-18T10:00:00Z', ended_at='2026-12-18T10:00:01Z')\n"
+        % str(WAREHOUSE / "scripts"), encoding="ascii")
+    d = tmp_path / "b1"
+    procs = [subprocess.Popen([sys.executable, str(script), str(d), str(k)]) for k in range(4)]
+    codes = [p.wait(timeout=120) for p in procs]
+    assert codes == [0, 0, 0, 0]
+    rows, bad = events.read_events_report(d)
+    assert bad == [] and len(rows) == 160
+    assert {r["name"] for r in rows} == {"p%d_%d" % (k, i) for k in range(4) for i in range(40)}
+    assert all(r["event_id"] == events._event_id(r) and set(r) == set(events.FIELDS) for r in rows)
+    assert not (d / "events.jsonl.lock").exists()
+
+
+@pytest.mark.parametrize("later_first", [True, False])
+def test_the_finding_summary_breaks_ties_on_ended_at_by_attempt_then_event_id(tmp_path, later_first):
+    # two events of one finding end at the same moment: the later attempt is the last event, whatever the file order
+    rows = [dict(attempt=2, segment="trial_build", outcome="error", error_class="timeout"),
+            dict(attempt=1, segment="gate", outcome="pass")]
+    for r in (rows if later_first else rows[::-1]):
+        _w(tmp_path / "b1", finding_id="c:t", **r)
+    inner = _view_sql("clearing_event", tmp_path)
+    import jinja2
+    body = (WAREHOUSE / "models" / "ledger" / "clearing_event_finding_summary.sql").read_text(encoding="ascii")
+    sql = jinja2.Environment().from_string(body).render(var=lambda k, d=None: d, config=lambda **k: "",
+                                                         ref=lambda n: "(%s)" % inner)
+    con = duckdb.connect()
+    got = con.sql("select last_segment, last_outcome, attempts from (%s)" % sql).fetchall()
+    assert got == [("trial_build", "error", 2)]
+
+
 
 
 def test_the_fixture_build_fails_when_the_event_test_did_not_run(tmp_path):

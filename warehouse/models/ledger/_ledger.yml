@@ -232,7 +232,7 @@ models:
     description: >
       Slice 7 Part 2 Task 5 fix round 1. Per event file: lines, the rows clearing_event read from it and the difference (bad_lines).
       A writer killed mid-line leaves a broken line; clearing_event skips it and this view makes the skip visible
-      (tests/clearing_event_no_bad_lines.sql warns when bad_lines > 0). Off with clearing_event; read by no model; not a ledger finding source.
+      (query bad_lines > 0; the CI fixture expects exactly one, in ci/fixture/runs/b-broken). Off with clearing_event; read by no model; not a ledger finding source.
 
   - name: clearing_event_segment_summary
     description: >
