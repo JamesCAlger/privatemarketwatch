@@ -4,16 +4,45 @@ place the agent may read, and package.json in it the only file it may write.
     check(tool_name, tool_input, case_dir, cwd) -> None | str       None allows, a text refuses (the reason)
 
 Paths are resolved as Path(cwd, p) and then os.path.realpath (which follows links and junctions), and must lie inside
-realpath(case_dir). Bash, PowerShell and every tool not named below are refused outright.
+realpath(case_dir). Bash, PowerShell and every tool not named below are refused outright. The guard fails closed: an unexpected
+error inside it is a refusal, never an exception.
+
+Refused before any resolution (so nothing is ever opened on the network or through a device path):
+- a control character (\\x00 to \\x1f) anywhere in a path or a Glob pattern;
+- a path starting with two slashes or backslashes (UNC shares, \\\\?\\ and \\\\.\\ device paths);
+- a ':' anywhere but as a drive letter followed by a slash ('C:foo' is relative to the drive's own working folder; 'a:b' is an
+  alternate data stream);
+- a path part ending in '.' or ' ' other than '.' and '..' (Windows drops those characters, so the part names another file).
+A Glob pattern is refused when it holds '..', '{', ':' or '~', a '/' or '\\' right after ',', starts with a slash or a backslash,
+or has a part made only of '.', '*', '?', '[' and ']' that holds a '.' (such a part can match '..').
 """
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 
 OUTPUT_FILE = "package.json"
 READ_TOOLS = {"Read": "file_path", "Grep": "path", "Glob": "path"}
 WRITE_TOOLS = ("Write", "Edit")
+_CONTROL = re.compile(r"[\x00-\x1f]")
+_DOT_PART = re.compile(r"^[.*?\[\]]*\.[.*?\[\]]*$")
+
+
+def _bad_path(path: str) -> str | None:
+    """Why the path text is refused before it is resolved, or None."""
+    if _CONTROL.search(path):
+        return "a control character"
+    p = path.replace("\\", "/")
+    if p.startswith("//"):
+        return "a share or device path"
+    colon = p.find(":")
+    if colon != -1 and not (colon == 1 and p[0].isalpha() and p[2:3] == "/" and ":" not in p[2:]):
+        return "a ':' other than a drive letter followed by a slash"
+    for part in p.split("/"):
+        if part not in (".", "..") and part[-1:] in (".", " "):
+            return "a path part ending in a dot or a space"
+    return None
 
 
 def _inside(path: str, case_dir: Path, cwd: Path) -> tuple[bool, str]:
@@ -28,15 +57,16 @@ def _inside(path: str, case_dir: Path, cwd: Path) -> tuple[bool, str]:
 
 
 def _bad_glob(pattern: str) -> bool:
-    """A Glob pattern that could leave the folder: contains '..', or starts with a drive, a slash, a backslash or '~'."""
-    if ".." in pattern:
+    """A Glob pattern that could leave the folder (see the module text)."""
+    if _CONTROL.search(pattern) or ".." in pattern or any(ch in pattern for ch in "{:~"):
         return True
     p = pattern.replace("\\", "/")
-    return p.startswith("/") or (len(p) > 1 and p[1] == ":") or p.startswith("~")
+    if p.startswith("/") or ",/" in p:
+        return True
+    return any(part != "**" and _DOT_PART.match(part) and part != "." for part in p.split("/"))
 
 
-def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | None:
-    """None when the tool use is allowed, else the reason it is refused."""
+def _check(tool_name, tool_input, case_dir, cwd) -> str | None:
     if not isinstance(tool_input, dict):
         return "refused: the tool input is not an object"
     if tool_name in READ_TOOLS:
@@ -46,6 +76,9 @@ def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | 
             value = str(cwd)  # the default is the working folder
         if not isinstance(value, str) or not value:
             return f"refused: {tool_name} needs a text {key}"
+        why = _bad_path(value)
+        if why:
+            return f"refused: the {key} {value!r} holds {why}"
         if tool_name == "Glob":
             pattern = tool_input.get("pattern")
             if not isinstance(pattern, str) or _bad_glob(pattern):
@@ -58,6 +91,9 @@ def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | 
         value = tool_input.get("file_path")
         if not isinstance(value, str) or not value:
             return f"refused: {tool_name} needs a text file_path"
+        why = _bad_path(value)
+        if why:
+            return f"refused: the file_path {value!r} holds {why}"
         resolved = os.path.realpath(Path(cwd, value))
         # The folder is resolved, the file name is not: a package.json that is itself a link to a file outside resolves elsewhere
         # and is refused.
@@ -66,3 +102,11 @@ def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | 
             return f"refused: {tool_name} may write only {OUTPUT_FILE} in the case folder, not {resolved}"
         return None
     return f"refused: the tool {tool_name} is not allowed (use Read, Grep, Glob, Write or Edit inside the case folder)"
+
+
+def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | None:
+    """None when the tool use is allowed, else the reason it is refused. Fails closed."""
+    try:
+        return _check(tool_name, tool_input, case_dir, cwd)
+    except Exception as exc:  # noqa: BLE001 - any error is a refusal, never an allowance
+        return f"refused: the guard could not check this use ({type(exc).__name__})"

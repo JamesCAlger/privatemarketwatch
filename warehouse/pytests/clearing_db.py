@@ -41,8 +41,13 @@ def make(path, **rows):
     for name, columns in TABLES.items():
         con.execute(f'create table "{name}" ({columns})')
         if rows.get(name):
-            marks = ", ".join("?" for _ in columns.split(", "))
-            con.executemany(f'insert into "{name}" values ({marks})', rows[name])
+            # one insert per 200 rows (executemany takes seconds per hundred rows)
+            marks = "(" + ", ".join("?" for _ in columns.split(", ")) + ")"
+            data = list(rows[name])
+            for start in range(0, len(data), 200):
+                chunk = data[start:start + 200]
+                con.execute(f'insert into "{name}" values ' + ", ".join(marks for _ in chunk),
+                            [v for row in chunk for v in row])
     con.close()
     return path
 

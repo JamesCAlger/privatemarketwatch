@@ -37,9 +37,10 @@ order by 1, 2, 3
 """
 
 Q_OBSERVATION_ROWS = """
-select accession, context_id, cik, cast(report_date as varchar) as report_date, fair_value, issuer
-from int_observation
-where cik = ? and list_contains(?, accession || '|' || context_id)
+with k as (select unnest(?::varchar[]) as accession, unnest(?::varchar[]) as context_id)
+select o.accession, o.context_id, o.cik, cast(o.report_date as varchar) as report_date, o.fair_value, o.issuer
+from k join int_observation o on o.accession = k.accession and o.context_id = k.context_id
+where o.cik = ?
 order by 1, 2
 """
 
@@ -87,12 +88,12 @@ Q_ROW_POSITION = """
 select table_index, row_index
 from int_page_position
 where accession = ? and context_id = ? and row_index is not null
-order by row_index
+order by row_index, table_index
 limit 1
 """
 
 Q_ROW_CELLS = """
-select cells from stg_filed_document_row where accession = ? and row_index = ?
+select cells from stg_filed_document_row where accession = ? and row_index = ? order by cells
 """
 
 Q_ROW_HEADINGS = """
@@ -116,21 +117,21 @@ select distinct f.concept, f.value_text, cast(f.value_numeric as double) as valu
 from stg_filed_fact f
 left join stg_filed_fact_placement p on p.accession = f.accession and p.fact_id = f.fact_id
 where f.accession = ? and f.context_id = ?
-order by 1, 2, 6
+order by 1, 2, 6, 3, 4, 5, 7
 """
 
 Q_FIELD_READ = """
 select field, cast(value_filed as varchar) as value_filed, printed_text, unit, decimals
 from int_field_read
 where accession = ? and context_id = ?
-order by 1
+order by 1, 2, 3, 4, 5
 """
 
 Q_VALUE_BEFORE = """
 select correction_field, value_before
 from int_position_value_before
 where accession = ? and context_id = ?
-order by 1
+order by 1, 2
 """
 
 Q_LOCATION_ROW = """
@@ -166,10 +167,11 @@ select rule_id from int_class_text_rule where nullif(unsure_other, '') is not nu
 """
 
 Q_OBSERVATION_FULL = """
-select *
-from int_observation
-where cik = ? and list_contains(?, accession || '|' || context_id)
-order by accession, context_id
+with k as (select unnest(?::varchar[]) as accession, unnest(?::varchar[]) as context_id)
+select o.*
+from k join int_observation o on o.accession = k.accession and o.context_id = k.context_id
+where o.cik = ?
+order by o.accession, o.context_id
 """
 
 Q_FUND_ROWS = """
@@ -217,6 +219,7 @@ Q_ROWS_CELLS = """
 with k as (select unnest(?::varchar[]) as accession, unnest(?::integer[]) as row_index)
 select d.accession, d.row_index, d.cells
 from k join stg_filed_document_row d on d.accession = k.accession and d.row_index = k.row_index
+order by 1, 2, 3
 """
 
 Q_ROWS_HEADINGS = _KEYS + """
@@ -243,13 +246,13 @@ order by 1, 2, 3, 4, 8, 5, 6, 7, 9
 Q_ROWS_FIELD_READ = _KEYS + """
 select r.accession, r.context_id, r.field, cast(r.value_filed as varchar) as value_filed, r.printed_text, r.unit, r.decimals
 from k join int_field_read r on r.accession = k.accession and r.context_id = k.context_id
-order by 1, 2, 3
+order by 1, 2, 3, 4, 5, 6, 7
 """
 
 Q_ROWS_VALUE_BEFORE = _KEYS + """
 select v.accession, v.context_id, v.correction_field, v.value_before
 from k join int_position_value_before v on v.accession = k.accession and v.context_id = k.context_id
-order by 1, 2, 3
+order by 1, 2, 3, 4
 """
 
 # Read from a filed-layer parquet file, not a build database: check_schema does not run it (the fixture has no such file); a pytest
@@ -266,7 +269,7 @@ PARAMS = {
     "Q_FINDING": ("text",),
     "Q_FINDING_IDS": ("text",),
     "Q_FINDING_ROWS": ("text",),
-    "Q_OBSERVATION_ROWS": ("text", "list"),
+    "Q_OBSERVATION_ROWS": ("list", "list", "text"),
     "Q_CHANGED_FIELDS": ("text", "text"),
     "Q_PUBLISHED_KEYS": ("text",),
     "Q_PUBLISHED_FAIR_VALUE": ("text",),
@@ -284,7 +287,7 @@ PARAMS = {
     "Q_LOCATION_TEXT_BLOCK": ("text", "text"),
     "Q_FINDING_LOCATIONS": ("text",),
     "Q_UNSURE_RULES": ("list", "list"),
-    "Q_OBSERVATION_FULL": ("text", "list"),
+    "Q_OBSERVATION_FULL": ("list", "list", "text"),
     "Q_FUND_ROWS": ("text", "text", "text", "text", "limit"),
     "Q_FILING_TEXT_BLOCKS": ("text", "text", "limit"),
     "Q_FILING_FOOTNOTES": ("text", "text", "limit"),
@@ -351,10 +354,10 @@ def finding_rows(con, finding_id) -> list[dict]:
 def observation_rows(con, cik, keys) -> list[dict]:
     """int_observation rows of the fund for the (accession, context_id) keys: accession, context_id, cik, report_date, fair_value,
     issuer."""
-    wanted = sorted({f"{a}|{c}" for a, c in keys})
-    if not wanted:
+    accessions, contexts = _pairs(keys)
+    if not accessions:
         return []
-    return _dicts(con.execute(Q_OBSERVATION_ROWS, [cik, wanted]))
+    return _dicts(con.execute(Q_OBSERVATION_ROWS, [accessions, contexts, cik]))
 
 
 def changed_fields(base_db, trial_db, cik) -> list[dict]:
@@ -471,10 +474,10 @@ def _plain_rows(cur) -> list[dict]:
 
 def observation_full(con, cik, keys) -> list[dict]:
     """Every column of int_observation for the fund's (accession, context_id) keys, sorted; dates as YYYY-MM-DD text."""
-    wanted = sorted({f"{a}|{c}" for a, c in keys})
-    if not wanted:
+    accessions, contexts = _pairs(keys)
+    if not accessions:
         return []
-    return _plain_rows(con.execute(Q_OBSERVATION_FULL, [cik, wanted]))
+    return _plain_rows(con.execute(Q_OBSERVATION_FULL, [accessions, contexts, cik]))
 
 
 def fund_rows(con, cik, report_date, issuer_contains="", limit=200) -> list[dict]:

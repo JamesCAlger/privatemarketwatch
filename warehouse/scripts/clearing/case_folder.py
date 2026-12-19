@@ -35,6 +35,12 @@ KEY_COLUMNS = ("accession", "context_id", "report_date")
 FILES = ("finding.json", "rows.csv", "value_before.csv", "page.json", "tags.json", "rows_to_read.csv", "form.json", "README.txt")
 FINDING_KEYS = ("finding_id", "check", "cik", "report_date", "summary", "field", "reason_or_group", "kind")
 
+# Encoding (ruling, Task 6 fix round 1): the three CSV files (rows.csv, value_before.csv, rows_to_read.csv) are written UTF-8, not
+# ASCII. They copy printed text from filings (non-ASCII in 314 observation rows, 69,584 document rows and 3,415 footnotes of the
+# 2026-12-18 build), and the agent must quote or match that text byte for byte; escaping it would change it. Every other file of the
+# folder is ASCII (JSON escapes non-ASCII as \uXXXX, which a JSON reader turns back into the same text).
+CSV_ENCODING = "utf-8"
+
 
 def _inside(path: Path, root: Path) -> bool:
     a, b = os.path.normcase(os.path.realpath(path)), os.path.normcase(os.path.realpath(root))
@@ -76,7 +82,9 @@ def _form(finding_id: str) -> dict:
     return package.template(finding_id)
 
 
-def _readme(finding_id: str, n_rows: int) -> str:
+def _readme(finding_id: str, n_keys: int, n_no_before: int, n_unobserved: int) -> str:
+    """n_keys: the finding's positions; n_no_before: those with no line in value_before.csv; n_unobserved: those of them that are
+    not among the fund's observation rows (rows.csv shows only their keys)."""
     text = (
         "Case folder for finding %s. finding.json: the finding. rows.csv: its position rows from the fund's baseline build, one "
         "line each, with every column of the observation. value_before.csv: the value a warehouse correction would replace, per "
@@ -86,10 +94,19 @@ def _readme(finding_id: str, n_rows: int) -> str:
         "rows_to_read.csv: the rows you must read in the filing. form.json: the empty fix package; write your answer to "
         "package.json in this folder, the only file you may write. Read only inside this folder. `request` is the only way to "
         "more material: more rows of a filing of this fund, text of its filings, or its other rows in the baseline build."
+        " The three .csv files are UTF-8 (printed text is copied exactly); the .json files are ASCII with \\uXXXX escapes."
         % finding_id)
-    if n_rows == 0:
+    if n_keys == 0:
         text += (" This finding has no position rows: rows.csv, value_before.csv and rows_to_read.csv hold their header only, and "
                  "page.json and tags.json are empty.")
+    elif n_no_before:
+        text += (" %d of the %d positions of this finding have no line in value_before.csv, so none of their fields can be set "
+                 "by a warehouse correction" % (n_no_before, n_keys))
+        if n_unobserved:
+            text += ("; %d of those are not among the fund's observation rows, and rows.csv shows only their keys"
+                     % n_unobserved)
+        text += (". The value before is stated only for published positions; an empty value_before.csv is not a sign that "
+                 "nothing was read, and a fix for these positions cannot be a correction line.")
     return text + "\n"
 
 
@@ -98,7 +115,7 @@ def _write_json(path: Path, value) -> None:
 
 
 def _write_csv(path: Path, columns: list[str], rows: list[dict]) -> None:
-    with open(path, "w", newline="", encoding="utf-8") as fh:
+    with open(path, "w", newline="", encoding=CSV_ENCODING) as fh:
         w = csv.DictWriter(fh, fieldnames=columns, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
@@ -149,7 +166,9 @@ def build(baseline_db, finding_id, out_dir, *, batch_id, settings) -> Path:
         _write_json(temp / "tags.json", {f"{a}|{c}": {"tags": tags[(a, c)], "field_read": reads[(a, c)]} for a, c in keys})
         _write_csv(temp / "rows_to_read.csv", list(KEY_COLUMNS), drawn)
         _write_json(temp / "form.json", _form(finding_id))
-        (temp / "README.txt").write_text(_readme(finding_id, len(rows)), encoding="ascii")
+        no_before = [k for k in keys if not known[k]]
+        readme = _readme(finding_id, len(keys), len(no_before), sum(1 for k in no_before if k not in observed))
+        (temp / "README.txt").write_text(readme, encoding="ascii")
         temp.rename(out)
     except BaseException:
         shutil.rmtree(temp, ignore_errors=True)

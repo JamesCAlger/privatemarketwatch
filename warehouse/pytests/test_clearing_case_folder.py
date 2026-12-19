@@ -148,6 +148,41 @@ def test_non_ascii_text_survives_exactly(tmp_path):
     assert raw.isascii() and json.loads(raw)["A|c-1"]["cells"] == ["Soci\u00e9t\u00e9 \u2013 A"]
 
 
+def test_non_ascii_printed_text_round_trips_byte_exact_in_the_csv_files(tmp_path):
+    # ruling (fix round 1): the three CSV files are UTF-8 so printed text reaches the agent byte for byte
+    db = clearing_db.example_db(tmp_path / "b.duckdb")
+    issuer = "Soci\u00e9t\u00e9 G\u00e9n\u00e9rale \u2013 Tranche\u00a0B \u20ac"
+    before = "\u00e9\u2013\u00a0x"
+    con = __import__("duckdb").connect(str(db))
+    con.execute("update int_observation set issuer = ?", [issuer])
+    con.execute("update int_position_value_before set value_before = ?", [before])
+    con.close()
+    out = case_folder.build(db, F, tmp_path / "case", batch_id="b1", settings=settings.load())
+    assert issuer.encode("utf-8") in (out / "rows.csv").read_bytes()
+    assert ("A,c-1,basis_spread," + before + "\n").encode("utf-8") in (out / "value_before.csv").read_bytes()
+    assert case_folder.CSV_ENCODING == "utf-8"
+    readme = (out / "README.txt").read_text(encoding="ascii")
+    assert "The three .csv files are UTF-8" in readme
+    for name in ("finding.json", "page.json", "tags.json", "form.json", "README.txt"):
+        assert (out / name).read_bytes().isascii(), name
+
+
+def test_the_readme_says_why_positions_have_no_value_before(tmp_path):
+    db = clearing_db.example_db(tmp_path / "b.duckdb", rows=3)
+    con = __import__("duckdb").connect(str(db))
+    con.execute("delete from int_position_value_before where context_id in ('c-2', 'c-3')")
+    con.execute("delete from int_observation where context_id = 'c-3'")
+    con.close()
+    out = case_folder.build(db, F, tmp_path / "case", batch_id="b1", settings=settings.load())
+    readme = (out / "README.txt").read_text()
+    assert "2 of the 3 positions of this finding have no line in value_before.csv" in readme
+    assert "1 of those are not among the fund's observation rows" in readme
+    assert readme.count("\n") == 1
+    full = case_folder.build(clearing_db.example_db(tmp_path / "f.duckdb"), F, tmp_path / "full", batch_id="b1",
+                             settings=settings.load())
+    assert "have no line in value_before.csv" not in (full / "README.txt").read_text()
+
+
 # --- the draw -----------------------------------------------------------------------------------------------------------------
 
 def test_the_draw_takes_the_ten_largest_at_the_latest_date(tmp_path):
