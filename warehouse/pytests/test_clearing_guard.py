@@ -212,3 +212,26 @@ def test_an_8_3_short_name_resolves_like_the_long_name(tmp_path):
     assert guard.check("Read", {"file_path": os.path.join(short_case, "rows.csv")}, long_case, long_case) is None
     assert guard.check("Read", {"file_path": os.path.join(short_out, "secret.txt")}, long_case, long_case)
     assert guard.check("Read", {"file_path": os.path.join(str(long_out), "secret.txt")}, Path(short_case), Path(short_case))
+
+
+# --- fix round 2 ----------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("pattern", ["sub/\\.\\./\\.\\./*", "?\\.", "\\.\\./*.txt", "a\\*", "sub\\*.csv"])
+def test_a_backslash_in_a_glob_pattern_is_refused(case, pattern):
+    # an engine that reads '\' as an escape turns '\.\.' into a literal '..'; patterns use '/' only
+    reason = guard.check("Glob", {"pattern": pattern}, case, case)
+    assert reason and "'/'" in reason
+
+
+def test_a_slash_glob_pattern_is_still_allowed(case):
+    assert guard.check("Glob", {"pattern": "sub/*.csv"}, case, case) is None
+
+
+@pytest.mark.parametrize("glob", ["../*.txt", "{/etc/*,x}", "sub/\\.\\./*", "C:/Users/*", "*\x00", 7])
+def test_a_bad_grep_glob_is_refused(case, glob):
+    assert guard.check("Grep", {"pattern": "a", "path": str(case), "glob": glob}, case, case)
+
+
+@pytest.mark.parametrize("glob", ["*.csv", "**/*.json"])
+def test_an_ordinary_grep_glob_is_allowed(case, glob):
+    assert guard.check("Grep", {"pattern": "a", "path": str(case), "glob": glob}, case, case) is None

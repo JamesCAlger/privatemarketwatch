@@ -104,14 +104,14 @@ def test_the_many_row_facts_equal_the_one_row_facts(tmp_path):
     con.execute("delete from int_position_value_before where context_id = 'c-4'")
     con.execute("insert into int_position_heading values ('A', 'c-1', 38, 'First lien'), ('A', 'c-1', 37, 'Software')")
     con.execute("insert into stg_filed_fact values ('A', 'g1', 'us-gaap:Other', 'c-1', 'usd', null, 5.0, '0')")
-    # ties (fix round 1): the same row index in two tables, two printed rows at one index, two tags equal on concept, value
-    # text and displayed text but not on unit, decimals or scale, two reads of one field
-    con.execute("insert into int_page_position values ('A', 'c-3', 1, 42), ('A', 'c-3', 9, 42)")
-    con.execute("insert into stg_filed_document_row values ('A', 42, 1, ['Zeta']), ('A', 42, 9, ['Alpha'])")
+    # cases that exist in production (fix round 2: no duplicate (accession, row_index) of the document rows, tests
+    # filed_document_row_key_unique, and no duplicate (accession, context_id, field) read, int_field_read_key_unique):
+    # a position placed on several rows (baseline_int_page_position_several_rows), and three tags equal on concept, value
+    # text and displayed text but not on unit, decimals or scale
+    con.execute("insert into int_page_position values ('A', 'c-3', 3, 44), ('A', 'c-3', 3, 41)")
     con.execute("insert into stg_filed_fact values ('A', 't1', 'us-gaap:Tie', 'c-4', 'usd', 'x', 1.0, '2'), "
                 "('A', 't2', 'us-gaap:Tie', 'c-4', 'eur', 'x', 1.0, '0'), ('A', 't3', 'us-gaap:Tie', 'c-4', 'usd', 'x', 1.0, '0')")
     con.execute("insert into stg_filed_fact_placement values ('A', 't1', 'X', '3'), ('A', 't2', 'X', '0'), ('A', 't3', 'X', '6')")
-    con.execute("insert into int_field_read values ('A', 'c-4', 'rate', '2', 'b', 'pure', '0'), ('A', 'c-4', 'rate', '1', 'a', 'pure', '0')")
     con.close()
     con = facts.open_db(path)
     keys = [("A", f"c-{i}") for i in range(1, 6)]   # c-5 does not exist
@@ -124,10 +124,9 @@ def test_the_many_row_facts_equal_the_one_row_facts(tmp_path):
         assert reads[(a, c)] == facts.field_read(con, a, c)
         assert before[(a, c)] == facts.value_before(con, a, c)
     assert pages[("A", "c-2")]["row_index"] is None and tags[("A", "c-3")] == [] and before[("A", "c-4")] == {}
-    assert (pages[("A", "c-3")]["table_index"], pages[("A", "c-3")]["cells"][0]) == (1, "Acme Corp")
+    assert (pages[("A", "c-3")]["row_index"], pages[("A", "c-3")]["cells"][0]) == (41, "Acme Corp")   # the first of 41, 42, 44
     assert [(t["unit_id"], t["decimals"], t["scale"]) for t in tags[("A", "c-4") ] if t["concept"] == "us-gaap:Tie"] == [
         ("eur", "0", "0"), ("usd", "0", "6"), ("usd", "2", "3")]
-    assert reads[("A", "c-4")]["rate"]["value_filed"] == "2"
     assert len(pages[("A", "c-1")]["headings"]) == 2 and len(tags[("A", "c-1")]) == 2
     assert facts.rows_page(con, []) == {} and facts.rows_tags(con, []) == {}
     con.close()

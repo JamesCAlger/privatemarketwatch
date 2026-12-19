@@ -135,7 +135,12 @@ def _trace(served_dir: Path, request, answer: dict) -> Path:
 
 def serve(request, *, cik, accessions_allowed, baseline_db, filed_dir, served_dir) -> dict:
     """Answers one request from the allow-list, writes request and answer to served_dir/NNN.json, returns the answer."""
-    allowed = None if isinstance(accessions_allowed, (str, bytes)) else list(accessions_allowed)
+    allowed = None
+    if accessions_allowed is not None and not isinstance(accessions_allowed, (str, bytes)):
+        try:
+            allowed = list(accessions_allowed)
+        except TypeError:  # not a collection (a number, say): refused below like a text
+            allowed = None
     if not isinstance(cik, str) or not _CIK.fullmatch(cik):
         why = "the fund's cik must be ten digits"
     elif allowed is None or not all(isinstance(a, str) for a in allowed):

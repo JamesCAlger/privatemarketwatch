@@ -221,3 +221,10 @@ def test_a_failing_answer_is_traced_and_raised(tmp_path):
         requests.serve({"kind": "filing_rows", "accession": "A", "row_from": 1, "row_to": 2}, **common)
     (trace,) = (tmp_path / "served").iterdir()
     assert "error" in json.loads(trace.read_text())["answer"]
+
+
+@pytest.mark.parametrize("allowed", [None, 5])
+def test_accessions_allowed_that_is_not_a_collection_is_refused(tmp_path, allowed):
+    got = requests.serve({"kind": "filing_rows", "accession": "A", "row_from": 40, "row_to": 40},
+                         **_common(tmp_path, accessions_allowed=allowed))
+    assert set(got) == {"refused"}

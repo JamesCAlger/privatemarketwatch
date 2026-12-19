@@ -13,8 +13,9 @@ Refused before any resolution (so nothing is ever opened on the network or throu
 - a ':' anywhere but as a drive letter followed by a slash ('C:foo' is relative to the drive's own working folder; 'a:b' is an
   alternate data stream);
 - a path part ending in '.' or ' ' other than '.' and '..' (Windows drops those characters, so the part names another file).
-A Glob pattern is refused when it holds '..', '{', ':' or '~', a '/' or '\\' right after ',', starts with a slash or a backslash,
-or has a part made only of '.', '*', '?', '[' and ']' that holds a '.' (such a part can match '..').
+A Glob pattern, and Grep's glob when given, is refused when it holds a backslash (patterns use '/' only; an engine that reads '\\'
+as an escape turns '\\.\\.' into '..'), '..', '{', ':' or '~', a '/' right after ',', starts with a slash, or has a part made only
+of '.', '*', '?', '[' and ']' that holds a '.' (such a part can match '..').
 """
 from __future__ import annotations
 
@@ -56,14 +57,20 @@ def _inside(path: str, case_dir: Path, cwd: Path) -> tuple[bool, str]:
     return inside, resolved
 
 
-def _bad_glob(pattern: str) -> bool:
-    """A Glob pattern that could leave the folder (see the module text)."""
+def _glob_problem(pattern) -> str | None:
+    """Why a glob pattern (Glob's pattern, Grep's glob) is refused, or None (see the module text)."""
+    if not isinstance(pattern, str):
+        return "is not text"
+    if "\\" in pattern:
+        # an engine that reads '\' as an escape turns '\.\.' into a literal '..'
+        return "holds a backslash; patterns use '/' only"
     if _CONTROL.search(pattern) or ".." in pattern or any(ch in pattern for ch in "{:~"):
-        return True
-    p = pattern.replace("\\", "/")
-    if p.startswith("/") or ",/" in p:
-        return True
-    return any(part != "**" and _DOT_PART.match(part) and part != "." for part in p.split("/"))
+        return "may leave the case folder"
+    if pattern.startswith("/") or ",/" in pattern:
+        return "may leave the case folder"
+    if any(part != "**" and _DOT_PART.match(part) and part != "." for part in pattern.split("/")):
+        return "may leave the case folder"
+    return None
 
 
 def _check(tool_name, tool_input, case_dir, cwd) -> str | None:
@@ -81,8 +88,14 @@ def _check(tool_name, tool_input, case_dir, cwd) -> str | None:
             return f"refused: the {key} {value!r} holds {why}"
         if tool_name == "Glob":
             pattern = tool_input.get("pattern")
-            if not isinstance(pattern, str) or _bad_glob(pattern):
-                return f"refused: the Glob pattern {pattern!r} may leave the case folder"
+            why = _glob_problem(pattern)
+            if why:
+                return f"refused: the Glob pattern {pattern!r} {why}"
+        if tool_name == "Grep" and "glob" in tool_input:
+            pattern = tool_input["glob"]
+            why = _glob_problem(pattern)
+            if why:
+                return f"refused: the Grep glob {pattern!r} {why}"
         inside, resolved = _inside(value, case_dir, cwd)
         if not inside:
             return f"refused: {resolved} is outside the case folder"
