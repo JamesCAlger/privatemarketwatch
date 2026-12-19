@@ -32,6 +32,18 @@ def test_changed_fields_sees_a_new_value(tmp_path):
     assert facts.changed_fields(base, base, "0000000001") == []
 
 
+def test_rows_fields_gives_every_field_of_each_row_with_dates_as_text(tmp_path):
+    fields = [("A", "c-1", "0000000001", "2026-03-31", "maturity_date", "2030-01-31", None, "2030-01-31", "read", "r", "R1;R2",
+               None)]
+    con = facts.open_db(clearing_db.example_db(tmp_path / "b.duckdb", rows=2, fields=fields))
+    got = facts.rows_fields(con, [("A", "c-1"), ("A", "c-2"), ("A", "nope")])
+    assert sorted(got[("A", "c-1")]) == ["maturity_date", "spread"]
+    assert got[("A", "c-1")]["maturity_date"] == {"value": "2030-01-31", "value_num": None, "value_date": "2030-01-31",
+                                                   "status": "read", "reason": "r", "rule_id": "R1;R2"}
+    assert sorted(got[("A", "c-2")]) == ["spread"] and got[("A", "nope")] == {}
+    assert facts.rows_fields(con, []) == {}
+
+
 def test_row_page_and_location_text(tmp_path):
     con = facts.open_db(_base(tmp_path / "b.duckdb"))
     page = facts.row_page(con, "A", "c-1")

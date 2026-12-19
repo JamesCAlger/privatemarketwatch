@@ -269,6 +269,15 @@ from k join int_position_value_before v on v.accession = k.accession and v.conte
 order by 1, 2, 3, 4
 """
 
+# Every published field of the given rows, with its status, reason and rule (the signature test: question 5 compares a new value
+# with the other fields of its row in the baseline; question 7 reads the trial's rules and reasons of the changed rows).
+Q_ROWS_FIELDS = _KEYS + """
+select o.accession, o.context_id, o.field, o.value, o.value_num, cast(o.value_date as varchar) as value_date, o.status, o.reason,
+       o.rule_id
+from k join int_observation_field o on o.accession = k.accession and o.context_id = k.context_id
+order by 1, 2, 3
+"""
+
 # Q_FINDING_LOCATIONS for given (accession, context_id) rows instead of a finding's rows (gate F9: a fix line's own row is the row
 # set its quote must be about). A pytest pins the two to the same result on the same rows.
 Q_ROWS_LOCATIONS = _KEYS + """
@@ -347,6 +356,7 @@ PARAMS = {
     "Q_ROWS_TAGS": ("list", "list"),
     "Q_ROWS_FIELD_READ": ("list", "list"),
     "Q_ROWS_VALUE_BEFORE": ("list", "list"),
+    "Q_ROWS_FIELDS": ("list", "list"),
     "Q_ROWS_LOCATIONS": ("list", "list"),
     "Q_LOCATION_POSITIONS": ("text",) * 9,
 }
@@ -653,6 +663,16 @@ def rows_value_before(con, keys) -> dict[tuple, dict[str, str]]:
     empty dict (no key for any field), never '(empty)'."""
     got = _grouped(con, Q_ROWS_VALUE_BEFORE, keys)
     return {k: {r["correction_field"]: r["value_before"] for r in got.get(k, [])} for k in sorted({(str(a), str(c)) for a, c in keys})}
+
+
+def rows_fields(con, keys) -> dict[tuple, dict[str, dict]]:
+    """Every published field of many (accession, context_id) keys: key to {field: {value, value_num, value_date (YYYY-MM-DD),
+    status, reason, rule_id}}. A key with no published field has an empty dict."""
+    got = _grouped(con, Q_ROWS_FIELDS, keys)
+    out = {}
+    for k in sorted({(str(a), str(c)) for a, c in keys}):
+        out[k] = {r.pop("field"): r for r in got.get(k, [])}
+    return out
 
 
 def filed_document_rows(parquet_path, row_from, row_to, limit=200) -> list[dict]:

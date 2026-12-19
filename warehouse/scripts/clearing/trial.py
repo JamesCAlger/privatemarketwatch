@@ -16,8 +16,9 @@ tree after BUILD_TIMEOUT_S (events.ClearingError("timeout")). A timing dict whos
 build_failed too, whichever Build returned it.
 
 The fix gates (Task 9) are gates_fix.ALL and the closure gates (Task 10) gates_close.ALL, both run by gates.run_gates. The signature
-test (Task 11) does not exist yet: it is reached only through the stub at the end of this file, which that task replaces. The stub
-never pretends a check passed: it says needs_owner None, and a fund rebuild reads a gate with no result as not passed.
+test (Task 11) is signature.signature_test on a signature.SigContext made from the attempt's FixContext; it runs after the gates
+also when the trial build failed (its questions then answer yes: nothing measured is never a no). Its result is written to
+signature.json in the run record only, never into a case folder. A fund rebuild reads a gate with no result as not passed.
 
 Gate contexts (gates_fix.FixContext), beyond the plan's list:
     f5_scope   F5_ALL_CHANGES in a trial: every changed field of the fund must be declared by the package's lines.
@@ -39,7 +40,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import WAREHOUSE, events, facts, gates, gates_close, gates_fix, package, runs, settings
+from . import WAREHOUSE, events, facts, gates, gates_close, gates_fix, package, runs, settings, signature
 from .gates_fix import BUILD_STEPS, F5_ALL_CHANGES, F5_DECLARED_KEYS
 
 Build = Callable[[str, Path, Path, Path], dict]
@@ -676,8 +677,7 @@ def assert_event_log_clean(batch_id, *, runs_root=None) -> None:
             bdir / events.FILE_NAME, ", ".join("line %d" % b for b in bad)))
 
 
-# --- the gates (Tasks 9 and 10) and the stub Task 11 replaces -------------------------------------------------------------------
-# No stub may claim a pass: the stubbed signature test answers needs_owner None.
+# --- the gates (Tasks 9 and 10) and the signature test (Task 11) --------------------------------------------------------------
 
 def _fix_gates(only=None) -> tuple:
     """gates_fix.ALL, in order; with only, the gates whose id is in only (the fund rebuild asks for F3, then F4 and F5)."""
@@ -712,5 +712,8 @@ def _run_gates(gate_functions, ctx, *, batch_dir, batch_id, cik, finding_id, att
 
 
 def _signature_test(ctx) -> dict:
-    """signature.signature_test (Task 11): no answer."""
-    return {"needs_owner": None}
+    """signature.signature_test on the fix context's package, changes, changed files, fund, databases and settings. A trial that
+    did not build has trial_db None: the questions that need it answer yes (unmeasured)."""
+    sig_ctx = signature.SigContext(pkg=ctx.pkg, changes=ctx.changes, changed_files=list(ctx.changed_files or []), cik=ctx.cik,
+                                   base_db=ctx.base_db, trial_db=ctx.trial_db, settings=ctx.settings)
+    return signature.signature_test(sig_ctx)

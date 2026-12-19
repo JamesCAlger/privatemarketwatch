@@ -138,8 +138,13 @@ def test_a_fix_attempt_writes_its_record_and_its_build_rows(tmp_path):
     # the nine fix gates ran, in order; fake_build's ledger still holds c:x, so F4 fails and nothing reads as cleared
     assert [g["gate"] for g in out["gates"]] == ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"]
     assert {g["gate"]: g["result"] for g in out["gates"]}["F4"] == "fail"
-    # the signature stub (Task 11) never says the owner is not needed
-    assert out["signature"]["needs_owner"] is None
+    # the signature test (Task 11) ran its eight questions; fake_build publishes nothing (no published table rows), so question 6
+    # is unmeasured and answers yes: the owner is needed
+    sig = out["signature"]
+    assert len(sig["answers"]) == 8 and sig["needs_owner"] is True
+    assert {a["question"].split()[0]: a["answer"] for a in sig["answers"]}["Q6"] is True
+    (row,) = [r for r in rows if r["segment"] == "signature"]
+    assert row["outcome"] == "needs_owner"
 
 
 def test_a_failed_trial_build_is_an_error_row_and_no_gate_passes(tmp_path):
@@ -155,6 +160,11 @@ def test_a_failed_trial_build_is_an_error_row_and_no_gate_passes(tmp_path):
     assert results["F3"] == "fail"
     assert all(results[g] == "not_applicable" for g in ("F4", "F5", "F6", "F7", "F8"))
     assert "pass" not in {results[g] for g in ("F3", "F4", "F5", "F6", "F7", "F8")}
+    # no trial database: every question that needs it answers yes (unmeasured), never no
+    answers = {a["question"].split()[0]: a for a in out["signature"]["answers"]}
+    assert out["signature"]["needs_owner"] is True
+    for q in ("Q3", "Q4", "Q5", "Q6", "Q7", "Q8"):
+        assert answers[q]["answer"] is True and "unmeasured" in answers[q]["evidence"], q
 
 
 def test_a_failed_trial_build_is_an_error_row_and_the_attempt_is_recorded(tmp_path):
