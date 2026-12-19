@@ -501,7 +501,7 @@ def test_the_baseline_records_the_locked_hashes_on_disk_and_f2_passes_when_nothi
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     record = tmp_path / "scratch" / "b1" / CIK / "baseline" / trial.LOCKED_RECORD
     assert json.loads(record.read_text(encoding="ascii")) == base["locked"] and base["locked"]
-    assert trial.baseline_locked({k: v for k, v in base.items() if k != "locked"}) == base["locked"]  # read from disk
+    assert trial.locked_record({k: v for k, v in base.items() if k != "locked"}) == (base["locked"], None)  # read from disk
     assert _f2_of_attempt(tmp_path, base)["result"] == "pass"
 
 
@@ -522,7 +522,7 @@ def test_a_baseline_without_a_hash_record_gives_f2_not_applicable(tmp_path):
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     (tmp_path / "scratch" / "b1" / CIK / "baseline" / trial.LOCKED_RECORD).unlink()
     base = {k: v for k, v in base.items() if k != "locked"}
-    assert trial.baseline_locked(base) is None
+    assert trial.locked_record(base) == (None, None)
     f2 = _f2_of_attempt(tmp_path, base)
     assert f2["result"] == "not_applicable" and "locked_before" in f2["evidence"]["why"]
 
@@ -724,7 +724,7 @@ def test_a_good_close_attempt_passes_all_six_gates_on_the_case_folders_draw(tmp_
     assert events.missing(rows, [("gate", g, F_ID, 1) for g in ("C1", "C2", "C3", "C4", "C5", "C6")]) == []
 
 
-def test_a_close_attempt_reads_the_draw_from_the_case_folder_not_the_package(tmp_path):
+def test_a_close_attempt_fails_c3_when_the_case_folders_draw_names_a_row_not_of_the_finding(tmp_path):
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     case = _case(tmp_path, base)
     # a draw file that names a row the finding does not have (edited after the case folder was written)
@@ -755,6 +755,24 @@ def test_an_invalid_close_form_records_no_gate_and_is_not_passed(tmp_path):
     assert out == {"gates": [], "all_passed": False}
     written = json.loads((tmp_path / "runs" / "b1" / F_DIR / "attempt_1" / "gates.json").read_text(encoding="utf-8"))
     assert written["all_passed"] is False and written["form_errors"]
+
+
+def test_an_attempt_on_a_finding_of_another_fund_is_refused_before_writing(tmp_path):
+    other = "0000000002"  # fake_build's findings are all of fund 0000000001
+    base = trial.run_baseline("b1", other, build=fake_build, root=tmp_path / "scratch")
+    case = _case(tmp_path, base)
+    with pytest.raises(ValueError, match="another fund"):
+        trial.run_close_attempt("b1", other, F_ID, 1, _close_of_f_id(tmp_path), base, runs_root=tmp_path / "runs", case_dir=case)
+    with pytest.raises(ValueError, match="another fund"):
+        trial.run_fix_attempt("b1", other, "c:x", 1, _package(tmp_path), base, build=fake_build, root=tmp_path / "scratch",
+                              runs_root=tmp_path / "runs", today="2026-12-18")
+    assert _files(tmp_path / "runs" / "b1" / F_DIR) == [] and _files(tmp_path / "runs" / "b1" / "c__x") == []
+    assert not (tmp_path / "scratch" / "b1" / other / "trial").exists()
+    # the same finding under its own fund is not refused
+    own = trial.run_baseline("b2", CIK, build=fake_build, root=tmp_path / "scratch")
+    out = trial.run_close_attempt("b2", CIK, F_ID, 1, _close_of_f_id(tmp_path), own, runs_root=tmp_path / "runs",
+                                  case_dir=_case(tmp_path, own, name="case2"))
+    assert out["all_passed"] is True and len(out["gates"]) == 6
 
 
 # --- Task 10, amendment 7(a): the baseline's two records of locked hashes -------------------------------------------------------
@@ -796,7 +814,7 @@ def test_f2_fails_an_unreadable_or_wrongly_shaped_disk_record(tmp_path, text, in
     if not in_memory:
         base = {k: v for k, v in base.items() if k != "locked"}
     _, error = trial.locked_record(base)  # never raises
-    assert error and trial.baseline_locked(base) is None
+    assert error
     f2 = _f2_of_attempt(tmp_path, base)  # the attempt is not aborted: F2 has a fail row with the reason
     assert f2["result"] == "fail" and str(_record(tmp_path)) in f2["evidence"]["errors"][0]
 

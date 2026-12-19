@@ -10,7 +10,10 @@ BASELINE build database (read only through facts), the package and C3's draw whe
 
     C1 quote_is_real      the quote's accession is a filing of the finding's rows (and of the finding's fund) and its text, white
                           space runs made one space, is in the text at (accession, where, index)
-    C2 quote_is_about     (accession, where, index) is a printed row, a heading or a linked footnote of a finding row
+    C2 quote_is_about     (accession, where, index) is a printed row, a heading or a linked footnote of a finding row, and of at
+                          least one row that rows_read lists with fits true (else why quote_not_on_a_row_read); the evidence
+                          names the place's kind, the finding rows it belongs to and shared_with_outside, the number of other
+                          positions of the filing it belongs to (a fund-wide footnote is about hundreds of positions)
     C3 drawn_rows_read    every row of C3's draw (rows_to_read.csv of the case folder, written before the agent started) is in
                           rows_read; the draw is checked against the finding's rows first (a stale or edited draw fails)
     C4 rows_fit           every row of rows_read has fits exactly true (the JSON boolean)
@@ -78,9 +81,35 @@ def quote_is_real(con, quote, accessions) -> tuple[bool, dict]:
     return True, evidence
 
 
+LOCATION_ROWS_CAP = 20  # the evidence lists at most this many rows a quoted place belongs to (with the total)
+
+
+def _location(con, place, rows) -> tuple[dict, set]:
+    """(location_evidence, the set of given rows the place belongs to)."""
+    acc, where, index = place
+    keys = {(str(a), str(c)) for a, c in rows}
+    positions = facts.location_positions(con, acc, where, index) if where in ("row", "footnote") else {}
+    mine = sorted((acc, c) for c in positions if (acc, c) in keys)
+    kinds = sorted({k for _, c in mine for k in positions[c]})
+    if where == "text_block":
+        kinds = ["text_block"]
+    evidence = {"kind": kinds or ["none"], "rows_of_place": [list(k) for k in mine[:LOCATION_ROWS_CAP]],
+                "rows_of_place_total": len(mine), "shared_with_outside": sum(1 for c in positions if (acc, c) not in keys)}
+    return evidence, set(mine)
+
+
+def location_evidence(con, place, rows) -> dict:
+    """What the quoted place is, for the evidence: kind (the sorted kinds it has for the given rows: printed_row, heading, footnote;
+    text_block for a text block; none when it belongs to none of them), rows_of_place (the given rows it belongs to, sorted, at most
+    LOCATION_ROWS_CAP, with rows_of_place_total) and shared_with_outside (the number of the filing's other positions it belongs
+    to). One query (facts.location_positions)."""
+    return _location(con, place, rows)[0]
+
+
 def quote_is_about_rows(con, quote, rows) -> tuple[bool, dict]:
     """True when (quote.accession, quote.where, quote.index) is a printed row, a heading or a linked footnote of one of rows
-    ((accession, context_id) pairs, or dicts with those keys): facts.row_locations. No rows: False."""
+    ((accession, context_id) pairs, or dicts with those keys): facts.row_locations. No rows: False. The evidence also says what the
+    place is (location_evidence); that never changes the answer."""
     keys = sorted({(r["accession"], r["context_id"]) if isinstance(r, dict) else (r[0], r[1]) for r in rows})
     place = _place(quote)
     evidence = {"place": list(place), "rows": [list(k) for k in keys]}
@@ -88,6 +117,7 @@ def quote_is_about_rows(con, quote, rows) -> tuple[bool, dict]:
         evidence["why"] = "no rows to be about"
         return False, evidence
     locations = facts.row_locations(con, keys)
+    evidence.update(location_evidence(con, place, keys))
     if place not in locations:
         evidence["why"] = "the place is not a printed row, heading or linked footnote of the rows"
         evidence["locations"] = sorted(list(x) for x in locations)[:50]
@@ -226,10 +256,23 @@ def c2_quote_is_about(ctx) -> GateResult:
     if not isinstance(quote, dict):
         return GateResult("C2", "fail", {"why": "the package has no close quote"})
     place = _place(quote)
-    evidence = {"place": list(place), "finding_locations": len(m.locations)}
+    con = facts.open_db(ctx.base_db)
+    try:
+        located, of_place = _location(con, place, m.rows)
+    finally:
+        con.close()
+    rows, _ = _rows_read(ctx)
+    read_fitting = {_key(r) for r in rows or [] if _key(r) is not None and r.get("fits") is True}
+    on_read = sorted(of_place & read_fitting)
+    evidence = {"place": list(place), "finding_locations": len(m.locations), **located,
+                "rows_read_of_place": _listed(on_read, LOCATION_ROWS_CAP)}
     if place not in m.locations:
         evidence["why"] = "the place is not a printed row, heading or linked footnote of a finding row"
         evidence["locations"] = _listed(m.locations, EVIDENCE_CAP)
+        return GateResult("C2", "fail", evidence)
+    if not on_read:
+        evidence["why"] = "quote_not_on_a_row_read"
+        evidence["detail"] = ("the place belongs only to finding rows that rows_read does not list as read with fits true")
         return GateResult("C2", "fail", evidence)
     return GateResult("C2", "pass", evidence)
 

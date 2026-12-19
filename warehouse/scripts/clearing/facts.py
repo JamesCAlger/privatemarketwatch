@@ -284,6 +284,23 @@ select f.accession, 'footnote', f.footnote_key
 from k join int_position_footnote f on f.accession = k.accession and f.context_id = k.context_id
 """
 
+# Every position that one place of a filing belongs to, and as what: its printed row (printed_row), a heading above it (heading) or
+# a linked footnote (footnote). Headings are stored as row places, so one row place can be a printed row of one position and a
+# heading of others. Parameters: (accession, where, index) three times. A text block belongs to no position.
+Q_LOCATION_POSITIONS = """
+select distinct context_id, kind from (
+    select context_id, 'printed_row' as kind from int_page_position
+    where accession = ? and ? = 'row' and row_index = try_cast(? as integer)
+    union all
+    select context_id, 'heading' from int_position_heading
+    where accession = ? and ? = 'row' and heading_row_index = try_cast(? as integer)
+    union all
+    select context_id, 'footnote' from int_position_footnote
+    where accession = ? and ? = 'footnote' and footnote_key = ?
+) x
+order by 1, 2
+"""
+
 # Read from a filed-layer parquet file, not a build database: check_schema does not run it (the fixture has no such file); a pytest
 # runs it on a small file.
 SQL_FILED_ROWS = """
@@ -331,6 +348,7 @@ PARAMS = {
     "Q_ROWS_FIELD_READ": ("list", "list"),
     "Q_ROWS_VALUE_BEFORE": ("list", "list"),
     "Q_ROWS_LOCATIONS": ("list", "list"),
+    "Q_LOCATION_POSITIONS": ("text",) * 9,
 }
 
 WHERE = {"row": Q_LOCATION_ROW, "footnote": Q_LOCATION_FOOTNOTE, "text_block": Q_LOCATION_TEXT_BLOCK}
@@ -499,6 +517,16 @@ def row_locations(con, keys) -> set[tuple]:
     if not accessions:
         return set()
     return {(a, w, i) for a, w, i in con.execute(Q_ROWS_LOCATIONS, [accessions, contexts]).fetchall()}
+
+
+def location_positions(con, accession, where, index) -> dict[str, set[str]]:
+    """context_id -> the kinds (printed_row, heading, footnote) of every position of the filing that the place (accession, where,
+    index) belongs to. One query whatever the number of positions. A text block, or a place that does not exist, gives {}."""
+    args = [str(accession), str(where), str(index)] * 3
+    out: dict[str, set[str]] = {}
+    for context_id, kind in con.execute(Q_LOCATION_POSITIONS, args).fetchall():
+        out.setdefault(context_id, set()).add(kind)
+    return out
 
 
 def unsure_rules(con, rule_ids) -> set[str]:

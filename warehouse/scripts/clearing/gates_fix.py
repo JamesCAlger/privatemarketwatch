@@ -251,7 +251,7 @@ def f2_locked_files(ctx) -> GateResult:
     if ctx.locked_record_error:
         return GateResult("F2", "fail", {"errors": [ctx.locked_record_error],
                                          "why": "the baseline's record of locked hashes cannot be trusted"})
-    missing =[n for n in ("locked_before", "locked_after") if getattr(ctx, n) is None]
+    missing = [n for n in ("locked_before", "locked_after") if getattr(ctx, n) is None]
     if missing:
         return GateResult("F2", "not_applicable", {"why": "not measured: " + ", ".join(missing) + " missing"})
     errors = []

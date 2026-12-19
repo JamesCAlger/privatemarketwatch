@@ -256,8 +256,8 @@ def _write_json(path, data) -> None:
 
 
 def _baseline_facts(baseline, cik, finding_ids) -> tuple[dict, dict]:
-    """({finding_id: finding}, report_dates) from the baseline database. Raises ValueError when a finding is not in it (and the
-    database's own error when it cannot be opened)."""
+    """({finding_id: finding}, report_dates) from the baseline database. Raises ValueError when a finding is not in it or is a
+    finding of another fund than cik (and the database's own error when it cannot be opened)."""
     con = facts.open_db(baseline["db"])
     try:
         found = {f: facts.finding(con, f) for f in finding_ids}
@@ -267,6 +267,9 @@ def _baseline_facts(baseline, cik, finding_ids) -> tuple[dict, dict]:
     absent = sorted(f for f, v in found.items() if v is None)
     if absent:
         raise ValueError("finding(s) not in the baseline database %s: %s" % (baseline["db"], ", ".join(absent)))
+    other = sorted("%s (fund %s)" % (f, v.get("cik")) for f, v in found.items() if str(v.get("cik")) != str(cik))
+    if other:
+        raise ValueError("finding(s) of another fund than %s in the baseline database: %s" % (cik, ", ".join(other)))
     return found, dates
 
 
@@ -322,13 +325,6 @@ def locked_record(baseline) -> tuple[dict | None, str | None]:
                     path, len(changed), ", ".join(changed[:5]))
     data = memory if memory is not None else disk
     return (dict(data) if data is not None else None), error
-
-
-def baseline_locked(baseline) -> dict | None:
-    """The locked-file hashes of the baseline (locked_record), or None when there is none or the record cannot be trusted. Gate F2
-    is given locked_record's error too, so an untrusted record fails F2 instead of reading as not measured."""
-    data, error = locked_record(baseline)
-    return None if error else data
 
 
 def _run_trial(batch_id, cik, finding_id, attempt, pkg, baseline, *, build, root, runs_root, today) -> dict:
@@ -470,7 +466,12 @@ def run_close_attempt(batch_id, cik, finding_id, attempt, package_path, baseline
     says) and batch_id, so C3 also draws again and compares. Writes package.json and gates.json under runs.attempt_dir.
 
     Returns {"gates": [each gate's result as written], "all_passed": gates.all_passed(...)}; gates.json holds the same two keys
-    and form_errors. all_passed is False when any gate is fail or not_applicable (plan decision 5) and when no gate ran."""
+    and form_errors. all_passed is False when any gate is fail or not_applicable (plan decision 5) and when no gate ran.
+
+    For Part 3's batch runner: these refusals RAISE before anything is written, so no gates.json exists for them: a missing
+    rows_to_read.csv (OSError), a malformed one (ValueError), a used record folder, a missing package file, a finding not in the
+    baseline database or of another fund than cik (ValueError), and a baseline database that cannot be opened (its own error). The
+    runner must catch them and record the attempt as not passed (as for run_fix_attempt), and go on with the batch."""
     rroot = _runs_root(runs_root)
     record = _free(runs.attempt_dir(batch_id, finding_id, attempt, rroot), "an attempt record")
     if not Path(package_path).is_file():

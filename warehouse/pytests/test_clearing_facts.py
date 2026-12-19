@@ -66,6 +66,23 @@ def test_row_locations_equal_the_finding_locations_of_the_same_rows(tmp_path):
     assert facts.row_locations(con, []) == set()
 
 
+def test_location_positions_names_each_positions_kind(tmp_path):
+    path = clearing_db.example_db(tmp_path / "b.duckdb", rows=2)
+    con = clearing_db.duckdb.connect(str(path))
+    con.execute("insert into int_position_heading values ('A', 'c-1', 41, 'Loans')")  # c-2's printed row is c-1's heading
+    con.close()
+    con = facts.open_db(path)
+    try:
+        assert facts.location_positions(con, "A", "row", "40") == {"c-1": {"printed_row"}}
+        assert facts.location_positions(con, "A", "row", "41") == {"c-1": {"heading"}, "c-2": {"printed_row"}}
+        assert facts.location_positions(con, "A", "footnote", "A|7") == {"c-1": {"footnote"}, "c-2": {"footnote"}}
+        assert facts.location_positions(con, "A", "text_block", "1") == {}
+        assert facts.location_positions(con, "A", "row", "x") == {}
+        assert facts.location_positions(con, "Z", "row", "40") == {}
+    finally:
+        con.close()
+
+
 def test_check_schema_finds_a_missing_column(tmp_path):
     path = _base(tmp_path / "b.duckdb")
     assert facts.check_schema(path) == []

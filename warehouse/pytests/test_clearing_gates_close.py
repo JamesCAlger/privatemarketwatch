@@ -236,6 +236,79 @@ def test_c2_fails_a_text_block_and_another_funds_row(tmp_path):
     assert _r(gates_close.c2_quote_is_about, cctx(tmp_path / "b", quote=_quote(accession="Z"))).result == "fail"
 
 
+HEADING = ["insert into int_position_heading values ('A', 'c-1', 39, 'Senior secured loans')",
+           "insert into int_position_heading values ('A', 'c-2', 39, 'Senior secured loans')",
+           "insert into stg_filed_document_row values ('A', 39, 3, ['Senior secured loans'])"]
+NOT_A_FINDING_ROW = f"delete from ledger_finding_row where finding_id = '{F_ID}' and context_id = 'c-2'"
+
+
+def test_c2_fails_a_quote_on_a_finding_row_the_agent_did_not_read(tmp_path):
+    # row 41 is c-2's printed row, c-2 is a finding row, but rows_read lists only c-1
+    c = cctx(tmp_path, drawn=[("A", "c-1")], quote=_quote(index="41"), rows_read=[_row("c-1")])
+    res = _r(gates_close.c2_quote_is_about, c)
+    assert res.result == "fail" and res.evidence["why"] == "quote_not_on_a_row_read"
+    assert res.evidence["rows_of_place"] == [["A", "c-2"]] and res.evidence["kind"] == ["printed_row"]
+
+
+def test_c2_fails_a_quote_on_a_row_read_that_does_not_fit(tmp_path):
+    c = cctx(tmp_path, quote=_quote(index="41"), rows_read=[_row("c-1"), _row("c-2", fits=False)])
+    res = _r(gates_close.c2_quote_is_about, c)
+    assert res.result == "fail" and res.evidence["why"] == "quote_not_on_a_row_read"
+
+
+def test_c2_passes_a_quote_on_the_printed_row_of_a_row_read(tmp_path):
+    c = cctx(tmp_path, drawn=[("A", "c-1")], quote=_quote(index="40"), rows_read=[_row("c-1")])
+    res = _r(gates_close.c2_quote_is_about, c)
+    assert res.result == "pass" and res.evidence["kind"] == ["printed_row"]
+    assert res.evidence["rows_read_of_place"] == [["A", "c-1"]] and res.evidence["shared_with_outside"] == 0
+
+
+def test_c2_passes_a_heading_and_a_footnote_of_a_row_read_and_names_their_kind(tmp_path):
+    db = _db(tmp_path, sql=HEADING)
+    for quote, kind in ((_quote(index="39", text="Senior secured"), "heading"),
+                        (_quote(where="footnote", index="A|7", text="Non-accrual"), "footnote")):
+        c = cctx(tmp_path, db=db, quote=quote, rows_read=[_row("c-1"), _row("c-2")])
+        res = _r(gates_close.c2_quote_is_about, c)
+        assert res.result == "pass" and res.evidence["kind"] == [kind]
+        assert res.evidence["rows_of_place"] == [["A", "c-1"], ["A", "c-2"]] and res.evidence["rows_of_place_total"] == 2
+
+
+def test_c2_counts_the_positions_outside_the_finding_that_share_the_place(tmp_path):
+    # c-2 is no longer a finding row: the heading and the footnote are shared with one position outside the finding
+    db = _db(tmp_path, sql=HEADING + [NOT_A_FINDING_ROW])
+    for quote in (_quote(index="39", text="Senior secured"), _quote(where="footnote", index="A|7", text="Non-accrual")):
+        res = _r(gates_close.c2_quote_is_about, cctx(tmp_path, db=db, drawn=[("A", "c-1")], quote=quote,
+                                                     rows_read=[_row("c-1")]))
+        assert res.result == "pass" and res.evidence["shared_with_outside"] == 1
+        assert res.evidence["rows_of_place"] == [["A", "c-1"]]
+
+
+def test_c2_caps_the_rows_of_a_place_and_gives_the_total(tmp_path):
+    c = cctx(tmp_path, rows=25, drawn=None, quote=_quote(where="footnote", index="A|7", text="Non-accrual"))
+    res = _r(gates_close.c2_quote_is_about, c)
+    assert res.result == "pass" and res.evidence["rows_of_place_total"] == 25
+    assert len(res.evidence["rows_of_place"]) == gates_close.LOCATION_ROWS_CAP
+
+
+def test_c2_names_a_text_block_as_such(tmp_path):
+    res = _r(gates_close.c2_quote_is_about, cctx(tmp_path, quote=_quote(where="text_block", index="1", text="non-accrual")))
+    assert res.result == "fail" and res.evidence["kind"] == ["text_block"]
+
+
+def test_the_quote_check_of_f9_gives_the_place_evidence_and_keeps_its_answer(tmp_path):
+    db = _db(tmp_path, sql=HEADING)
+    con = facts.open_db(db)
+    try:
+        ok, ev = gates_close.quote_is_about_rows(con, _quote(index="39", text="Senior"), [("A", "c-1")])
+        assert ok and ev["kind"] == ["heading"] and ev["shared_with_outside"] == 1  # c-2 shares the heading
+        ok, ev = gates_close.quote_is_about_rows(con, _quote(where="footnote", index="A|7"), [("A", "c-1")])
+        assert ok and ev["kind"] == ["footnote"] and ev["shared_with_outside"] == 1
+        ok, ev = gates_close.quote_is_about_rows(con, _quote(index="41"), [("A", "c-1")])  # c-2's row: still not about c-1
+        assert not ok and ev["kind"] == ["none"] and ev["shared_with_outside"] == 1
+    finally:
+        con.close()
+
+
 # --- C3 -------------------------------------------------------------------------------------------------------------------------
 
 def test_c3_passes_when_every_drawn_row_is_read(tmp_path):
@@ -308,6 +381,22 @@ def test_c3_fails_a_draw_the_case_folder_would_not_make(tmp_path):
     swapped = sorted(drawn[1:] + [left_out[0]])  # a convenient row in place of a drawn one, still 20 finding rows
     rows_read = [_row(c) for _, c in swapped]
     res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, rows=25, db=db, drawn=swapped, rows_read=rows_read, batch_id="b1"))
+    assert res.result == "fail" and any("case folder makes" in e for e in res.evidence["errors"])
+
+
+def test_c3_redraw_agrees_with_a_real_case_folders_rows_to_read(tmp_path):
+    from clearing import trial
+    db = _db(tmp_path, rows=30)
+    case = case_folder.build(db, F_ID, tmp_path / "case", batch_id="b7", settings=settings.load())
+    drawn = trial._drawn(case)  # the file the case folder wrote, read as the trial reads it
+    assert len(drawn) == 20
+    rows_read = [_row(c, accession=a) for a, c in drawn]
+    res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, rows=30, db=db, drawn=drawn, rows_read=rows_read, batch_id="b7"))
+    assert res.result == "pass", res.evidence
+    res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, rows=30, db=db, drawn=drawn, rows_read=rows_read[1:], batch_id="b7"))
+    assert res.result == "fail" and res.evidence["drawn_not_read"] == [list(drawn[0])]
+    # the draw of another batch is another draw: the redraw notices
+    res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, rows=30, db=db, drawn=drawn, rows_read=rows_read, batch_id="b8"))
     assert res.result == "fail" and any("case folder makes" in e for e in res.evidence["errors"])
 
 
