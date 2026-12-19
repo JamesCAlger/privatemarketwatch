@@ -203,6 +203,13 @@ Q_OBSERVATION_COLUMNS = """
 select * from int_observation limit 0
 """
 
+Q_REPORT_DATES = """
+select distinct accession, cast(report_date as varchar) as report_date
+from int_observation
+where cik = ?
+order by 1, 2
+"""
+
 # The case folder's per-row facts for many rows in one query each (row_page, row_tags, field_read and value_before, one row at a
 # time, took about 3 minutes on a finding of 817 rows). The two list parameters are the accessions and the context ids, in pairs;
 # a pytest pins each to the result of its one-row query.
@@ -292,6 +299,7 @@ PARAMS = {
     "Q_FILING_TEXT_BLOCKS": ("text", "text", "limit"),
     "Q_FILING_FOOTNOTES": ("text", "text", "limit"),
     "Q_OBSERVATION_COLUMNS": (),
+    "Q_REPORT_DATES": ("text",),
     "Q_ROWS_POSITION": ("list", "list"),
     "Q_ROWS_CELLS": ("list", "numbers"),
     "Q_ROWS_HEADINGS": ("list", "list"),
@@ -503,6 +511,17 @@ def filing_text(con, accession, contains, limit=20) -> list[dict]:
 def observation_columns(con) -> list[str]:
     """The column names of int_observation, in model order."""
     return [d[0] for d in con.execute(Q_OBSERVATION_COLUMNS).description]
+
+
+def report_dates(con, cik) -> dict[str, str]:
+    """Accession to its report date (YYYY-MM-DD) for every filing of the fund with a published position (int_observation). An
+    accession with two report dates is a ValueError (the converter needs one)."""
+    out: dict[str, str] = {}
+    for accession, date in con.execute(Q_REPORT_DATES, [cik]).fetchall():
+        if accession in out and out[accession] != date:
+            raise ValueError(f"accession {accession} has two report dates: {out[accession]}, {date}")
+        out[accession] = date
+    return out
 
 
 def _pairs(keys) -> tuple[list, list]:

@@ -19,6 +19,12 @@ def test_finding_rows_and_attributes(tmp_path):
     assert facts.finding(con, "nope:x") is None
 
 
+def test_report_dates_of_the_funds_filings_only(tmp_path):
+    con = facts.open_db(clearing_db.example_db(tmp_path / "b.duckdb", rows=2, other_fund=True))
+    assert facts.report_dates(con, "0000000001") == {"A": "2026-03-31"}
+    assert facts.report_dates(con, "0000000009") == {}
+
+
 def test_changed_fields_sees_a_new_value(tmp_path):
     base, trial = _base(tmp_path / "b.duckdb"), _base(tmp_path / "t.duckdb", value="4.5")
     (row,) = facts.changed_fields(base, trial, "0000000001")
