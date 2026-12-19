@@ -109,7 +109,6 @@ def test_a_trial_never_touches_the_repositorys_files(tmp_path, monkeypatch):
     con.close()
 
 
-@pytest.mark.xfail(strict=True, reason="gates arrive in Task 9")
 def test_every_segment_of_a_fix_attempt_has_an_event_row(tmp_path):
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     path = tmp_path / "package.json"
@@ -123,7 +122,6 @@ def test_every_segment_of_a_fix_attempt_has_an_event_row(tmp_path):
 
 
 def test_a_fix_attempt_writes_its_record_and_its_build_rows(tmp_path):
-    # the part of the segment test that holds before the gates exist
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     path = tmp_path / "package.json"
     path.write_text(json.dumps(_fix()), encoding="utf-8")
@@ -134,13 +132,16 @@ def test_a_fix_attempt_writes_its_record_and_its_build_rows(tmp_path):
     assert events.missing(rows, expected) == []
     record = tmp_path / "runs" / "b1" / "c__x" / "attempt_1"
     assert json.loads((record / "package.json").read_text(encoding="utf-8")) == _fix()
-    assert json.loads((record / "gates.json").read_text(encoding="utf-8"))["form_errors"] == []
+    gates_record = json.loads((record / "gates.json").read_text(encoding="utf-8"))
+    assert gates_record["form_errors"] == [] and gates_record["gates"] == out["gates"]
     assert json.loads((record / "signature.json").read_text(encoding="utf-8")) == out["signature"]
-    # the stubs never claim a pass: no gate result, and the signature does not say the owner is not needed
-    assert out["gates"] == [] and out["signature"]["needs_owner"] is None
+    # the nine fix gates ran, in order; fake_build's ledger still holds c:x, so F4 fails and nothing reads as cleared
+    assert [g["gate"] for g in out["gates"]] == ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"]
+    assert {g["gate"]: g["result"] for g in out["gates"]}["F4"] == "fail"
+    # the signature stub (Task 11) never says the owner is not needed
+    assert out["signature"]["needs_owner"] is None
 
 
-@pytest.mark.xfail(strict=True, reason="gates arrive in Task 9")
 def test_a_failed_trial_build_is_an_error_row_and_no_gate_passes(tmp_path):
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     path = tmp_path / "package.json"
@@ -157,7 +158,6 @@ def test_a_failed_trial_build_is_an_error_row_and_no_gate_passes(tmp_path):
 
 
 def test_a_failed_trial_build_is_an_error_row_and_the_attempt_is_recorded(tmp_path):
-    # the part of the failed-build test that holds before the gates exist
     base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
     path = tmp_path / "package.json"
     path.write_text(json.dumps(_fix()), encoding="utf-8")
@@ -168,7 +168,9 @@ def test_a_failed_trial_build_is_an_error_row_and_the_attempt_is_recorded(tmp_pa
     assert (row["outcome"], row["error_class"]) == ("error", "build_failed")
     gates = json.loads((tmp_path / "runs" / "b1" / "c__x" / "attempt_1" / "gates.json").read_text(encoding="utf-8"))
     assert "build_failed" in gates["trial_error"]
-    assert "pass" not in {g["result"] for g in out["gates"]}
+    assert gates["gates"] == out["gates"] and len(out["gates"]) == 9
+    # no gate that reads the trial's build passes (F1, F2 and F9 read the package, the inputs and the baseline: they may)
+    assert "pass" not in {g["result"] for g in out["gates"] if g["gate"] in ("F3", "F4", "F5", "F6", "F7", "F8")}
 
 
 def test_an_invalid_form_is_recorded_and_not_built(tmp_path):
@@ -316,10 +318,50 @@ def test_a_failed_rebuild_counts_as_f3_failing(tmp_path, monkeypatch):
     assert [(r["name"], r["outcome"]) for r in _rebuild_rows(tmp_path)] == [("rebuild_1", "error"), ("rebuild_2", "built")]
 
 
-def test_with_the_gate_stubs_a_rebuild_keeps_nothing(tmp_path):
-    # no gate has run: no package may count as passing
+def test_with_the_real_gates_a_rebuild_whose_finding_stays_keeps_nothing(tmp_path):
+    # fake_build's ledger still holds c:a after its package: F4 fails, and the package is taken out
+    out = _rebuild(tmp_path, ["c:a"])
+    assert out["kept"] == [] and out["taken_out"] == [{"finding_id": "c:a", "why": "F4 fail in rebuild 1"}]
+
+
+def test_a_rebuild_verdict_of_a_gate_that_did_not_run_is_not_a_pass(tmp_path, monkeypatch):
+    # a gate with no result reads 'not run', which takes the package out
+    monkeypatch.setattr(trial, "_run_gates", lambda *a, **kw: [])
     out = _rebuild(tmp_path, ["c:a"])
     assert out["kept"] == [] and out["taken_out"][0]["why"].startswith("F4 not run")
+
+
+def two_row_build(cik, work, corrections_dir, wrappers_dir):
+    """Positions c-1 and c-2 with spread 5.0; each clearing correction sets its row's spread to its value. The ledger holds c:x,
+    c:b and c:c always (c:b's fix never clears it), and c:a only while no correction sets c-1."""
+    work = Path(work)
+    work.mkdir(parents=True)
+    spreads = {r["context_id"]: r["value"] for r in _clearing_rows(corrections_dir)}
+    findings = ["c:x", "c:b", "c:c"] + ([] if "c-1" in spreads else ["c:a"])
+    clearing_db.example_db(work / "scratch.duckdb", rows=2, spreads=spreads, findings=findings)
+    timing = {s: {"seconds": 0.1, "exit": 0} for s in ("load", "seed", "run", "test")}
+    (work / "timing.json").write_text(json.dumps(timing), encoding="utf-8")
+    (work / "target_test").mkdir()
+    (work / "target_test" / "run_results.json").write_text(
+        json.dumps({"results": [{"unique_id": "test.w.t1", "status": "pass", "failures": 0}]}), encoding="utf-8")
+    return timing
+
+
+def test_a_two_package_rebuild_with_the_real_gates(tmp_path):
+    # c:a sets c-1, c:b sets c-2; both builds hold both changes. Each package's F5 passes on its own key while the other's change
+    # is present; c:b's own F4 fails (its finding stays), so c:b alone is taken out and c:a is kept after a second build.
+    base = trial.run_baseline("b1", CIK, build=two_row_build, root=tmp_path / "scratch")
+    out = _rebuild(tmp_path, ["c:a", "c:b"], base=base, build=two_row_build)
+    assert out == {"kept": ["c:a"], "taken_out": [{"finding_id": "c:b", "why": "F4 fail in rebuild 1"}], "builds": 2}
+    rows = {(r["name"], r["finding_id"]): r["outcome"] for r in events.read_events(tmp_path / "runs" / "b1")
+            if r["segment"] == "gate"}
+    assert rows == {("rebuild_1:F3", None): "pass", ("rebuild_1:F4", "c:a"): "pass", ("rebuild_1:F5", "c:a"): "pass",
+                    ("rebuild_1:F4", "c:b"): "fail", ("rebuild_1:F5", "c:b"): "pass",
+                    ("rebuild_2:F3", None): "pass", ("rebuild_2:F4", "c:a"): "pass", ("rebuild_2:F5", "c:a"): "pass"}
+    con = trial.facts.open_db(tmp_path / "scratch" / "b1" / CIK / "rebuild" / "1" / "build" / "scratch.duckdb")
+    assert sorted(con.execute("select context_id, value from int_observation_field").fetchall()) == [("c-1", "4.5"),
+                                                                                                    ("c-2", "4.5")]
+    con.close()
 
 
 # --- fix round 1, item 2: conflicts, apply failures, restart, the log check on every path ---------------------------------------
@@ -423,8 +465,8 @@ def test_a_rebuild_runs_only_f3_f4_f5_and_scopes_f5_to_the_packages_own_keys(tmp
     assert [(c["gates"], c["finding_id"], c["attempt"]) for c in log] == [
         (("F3",), None, None), (("F4", "F5"), "c:a", None), (("F4", "F5"), "c:b", None)]
     for c in log:
-        assert c["ctx"]["f5_scope"] == trial.F5_DECLARED_KEYS
-        assert "locked_before" not in c["ctx"] and "locked_after" not in c["ctx"]  # F2 does not run: nothing to compare
+        assert c["ctx"].f5_scope == trial.F5_DECLARED_KEYS
+        assert c["ctx"].locked_before is None and c["ctx"].locked_after is None  # F2 does not run: nothing to compare
 
 
 def test_a_trial_scopes_f5_to_every_change_and_measures_the_locked_files(tmp_path, monkeypatch):
@@ -436,8 +478,15 @@ def test_a_trial_scopes_f5_to_every_change_and_measures_the_locked_files(tmp_pat
     trial.run_fix_attempt("b1", CIK, "c:x", 1, path, base, build=fake_build, root=tmp_path / "scratch",
                           runs_root=tmp_path / "runs", today="2026-12-18")
     (call,) = log
-    assert call["ctx"]["f5_scope"] == trial.F5_ALL_CHANGES and "locked_before" in call["ctx"]
+    assert call["ctx"].f5_scope == trial.F5_ALL_CHANGES
+    assert call["ctx"].locked_before and call["ctx"].locked_before == call["ctx"].locked_after  # measured, twice
     assert len(call["gates"]) == 9
+
+
+def test_the_f5_scopes_are_the_gates_own():
+    from clearing import gates_fix
+    assert (trial.F5_ALL_CHANGES, trial.F5_DECLARED_KEYS) == (gates_fix.F5_ALL_CHANGES, gates_fix.F5_DECLARED_KEYS)
+    assert trial.BUILD_STEPS is gates_fix.BUILD_STEPS
 
 
 def test_rebuild_gate_rows_are_told_apart_from_the_trials(tmp_path, monkeypatch):
@@ -848,6 +897,60 @@ def test_a_package_that_does_not_load_is_taken_out(tmp_path, monkeypatch):
     assert out["kept"] == ["c:b"] and out["builds"] == 1
     (gone,) = out["taken_out"]
     assert gone["finding_id"] == "c:a" and gone["why"].startswith("apply_failed: package: not JSON")
+
+
+# --- Task 9: a link to the filings that could not be removed -------------------------------------------------------------------
+
+class _Done:
+    returncode = 0
+
+
+def _links_stay(monkeypatch):
+    def refuse(work):
+        raise PermissionError("the link is held open")
+    monkeypatch.setattr(trial, "_remove_links", refuse)
+
+
+def test_a_timeout_whose_link_stays_says_so_in_the_error_detail_and_a_marker_file(tmp_path, monkeypatch):
+    proc = _HungProc()
+    monkeypatch.setattr(trial.subprocess, "Popen", lambda cmd, **kw: proc)
+    monkeypatch.setattr(trial.subprocess, "run", lambda *a, **kw: _Done())
+    if os.name != "nt":
+        monkeypatch.setattr(trial.os, "killpg", lambda *a: None)
+    _links_stay(monkeypatch)
+    work = tmp_path / "w" / "build"
+    with pytest.raises(events.ClearingError) as info:
+        with events.segment(tmp_path / "runs" / "b1", batch_id="b1", segment="trial_build", cik=CIK) as ev:
+            trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
+            ev["outcome"] = "built"
+    assert info.value.error_class == "timeout"
+    assert "WARNING" in info.value.detail and "held open" in info.value.detail and "WARNING" in str(info.value)
+    (row,) = events.read_events(tmp_path / "runs" / "b1")
+    assert row["error_class"] == "timeout" and row["error_detail"].startswith("WARNING: a link under")
+    marker = tmp_path / "w" / ("build" + trial.LINK_LEFT_SUFFIX)
+    text = marker.read_text(encoding="ascii")
+    assert "live link to the source filings" in text and "must not be deleted recursively" in text
+
+
+def test_a_failed_build_whose_link_stays_still_raises_build_failed_with_the_warning(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    _fake_popen(monkeypatch, work, {"load": {"seconds": 1.0, "exit": 3}}, 1)
+    _links_stay(monkeypatch)
+    with pytest.raises(events.ClearingError) as info:
+        trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
+    assert info.value.error_class == "build_failed"
+    assert "load exit 3" in info.value.detail and "WARNING" in info.value.detail
+    assert any("held open" in n for n in info.value.__notes__)
+    assert (tmp_path / ("w" + trial.LINK_LEFT_SUFFIX)).exists()
+
+
+def test_a_good_build_whose_link_stays_is_not_used(tmp_path, monkeypatch):
+    work = tmp_path / "w"
+    _fake_popen(monkeypatch, work, {"load": {"seconds": 1.0, "exit": 0}}, 0)
+    _links_stay(monkeypatch)
+    with pytest.raises(OSError, match="WARNING"):
+        trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r")
+    assert (tmp_path / ("w" + trial.LINK_LEFT_SUFFIX)).exists()
 
 
 def test_settings_are_read_before_anything_is_written(tmp_path, monkeypatch):

@@ -15,11 +15,12 @@ scripts/one_fund_build.py in a subprocess with the .venv's Python (several minut
 tree after BUILD_TIMEOUT_S (events.ClearingError("timeout")). A timing dict whose load, seed or run is missing or did not exit 0 is
 build_failed too, whichever Build returned it.
 
-The gates (Tasks 9 and 10) and the signature test (Task 11) do not exist yet: they are reached only through the stubs at the end of
-this file, which those tasks replace. A stub never pretends a check passed: a stubbed gate run gives no results, the stubbed
-signature test says needs_owner None, and a fund rebuild reads a gate with no result as not passed.
+The fix gates (Task 9) are gates_fix.ALL, run by gates.run_gates. The closure gates (Task 10) and the signature test (Task 11) do not
+exist yet: they are reached only through the stubs at the end of this file, which those tasks replace. A stub never pretends a check
+passed: a stubbed gate run gives no results, the stubbed signature test says needs_owner None, and a fund rebuild reads a gate with
+no result as not passed.
 
-Gate contexts (the fields Task 9's FixContext reads), beyond the plan's list:
+Gate contexts (gates_fix.FixContext), beyond the plan's list:
     f5_scope   F5_ALL_CHANGES in a trial: every changed field of the fund must be declared by the package's lines.
                F5_DECLARED_KEYS in a fund rebuild: the database holds every accepted package's changes, so F5 judges only the
                (accession, context_id, field) keys this package's own lines declare.
@@ -39,7 +40,8 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from . import WAREHOUSE, events, facts, package, runs, settings
+from . import WAREHOUSE, events, facts, gates, gates_fix, package, runs, settings
+from .gates_fix import BUILD_STEPS, F5_ALL_CHANGES, F5_DECLARED_KEYS
 
 Build = Callable[[str, Path, Path, Path], dict]
 
@@ -50,9 +52,8 @@ RUNS_ROOT = runs.RUNS        # runs_root=None
 VENV_PYTHON = WAREHOUSE / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 ONE_FUND_BUILD = WAREHOUSE / "scripts" / "one_fund_build.py"
 BUILD_TIMEOUT_S = 2700  # 45 minutes: a one-fund build takes about 10 (Apollo, 2026-12-19)
-BUILD_STEPS = ("load", "seed", "run")  # a failure of these is build_failed; failing tests are compared by gate F3, not here
-F5_ALL_CHANGES = "all_changes"
-F5_DECLARED_KEYS = "declared_keys"
+# BUILD_STEPS (gates_fix): a failure of load, seed or run is build_failed; failing tests are compared by gate F3, not here
+LINK_LEFT_SUFFIX = ".LINK_LEFT.txt"  # <work>.LINK_LEFT.txt: a link to the filings could not be removed after a build
 REBUILD_GATES = ("F3", "F4", "F5")  # plan decision 22: the only gates a fund rebuild runs
 _OWN_GATES = ("F4", "F5")
 
@@ -116,15 +117,31 @@ def _remove_links(work) -> None:
             _remove_link(entry)
 
 
+def _mark_link_left(work, exc) -> str:
+    """A link under <work>/filed could not be removed: writes the marker file <work>.LINK_LEFT.txt beside the work folder and
+    returns the warning to put into the error raised. Never raises (a marker that cannot be written is said in the warning)."""
+    work = Path(work)
+    marker = work.parent / (work.name + LINK_LEFT_SUFFIX)
+    warning = ("WARNING: a link under %s may still point at the source filings; remove the link itself (rmdir), never its "
+               "contents: %s" % (work / "filed", exc))
+    text = ("%s\n\nThe folder %s holds a live link to the source filings. It must not be deleted recursively (no rmtree, no rd /s, "
+            "no Remove-Item -Recurse): that would delete the filings themselves. Remove the link under %s on its own first "
+            "(rmdir on Windows, unlink elsewhere), then this file.\n" % (warning, work, work / "filed"))
+    try:
+        marker.write_text(text, encoding="ascii", errors="replace")
+        return warning + "; marker " + str(marker)
+    except OSError as werr:
+        return warning + "; the marker file %s could not be written: %s" % (marker, werr)
+
+
 def _end_killed(proc, work) -> str | None:
     """Kills the build's tree and removes the links one_fund_build left under <work>/filed. Never raises (the caller's error stays
-    the one raised); a link that could not be removed is returned as a note to add to that error."""
+    the one raised); a link that could not be removed writes <work>.LINK_LEFT.txt and is returned as a warning for that error."""
     _kill_tree(proc)
     try:
         _remove_links(work)
     except (OSError, ValueError) as exc:
-        return "WARNING: a link under %s may still point at the filings; remove the link itself (rmdir), never its contents: %s" % (
-            Path(work) / "filed", exc)
+        return _mark_link_left(work, exc)
     return None
 
 
@@ -146,22 +163,32 @@ def one_fund_build(cik, work, corrections_dir, wrappers_dir) -> dict:
             code = proc.wait(timeout=BUILD_TIMEOUT_S)
         except subprocess.TimeoutExpired:
             note = _end_killed(proc, work)
-            err = events.ClearingError("timeout", "one_fund_build ran longer than %s s and was killed with its process tree; "
-                                       "log %s" % (BUILD_TIMEOUT_S, log))
-            if note:
-                err.add_note(note)
-            raise err from None
+            detail = "one_fund_build ran longer than %s s and was killed with its process tree; log %s" % (BUILD_TIMEOUT_S, log)
+            if note:  # in the detail itself, first: the event row's error_detail is the detail (cut at 500), not the notes
+                detail = note + "; " + detail
+            raise events.ClearingError("timeout", detail) from None
         except BaseException as exc:
             note = _end_killed(proc, work)
             if note:
                 exc.add_note(note)
             raise
-    _remove_links(work)  # normally already removed by one_fund_build itself
+    link_left = None
+    try:
+        _remove_links(work)  # normally already removed by one_fund_build itself
+    except (OSError, ValueError) as exc:
+        link_left = _mark_link_left(work, exc)
     timing = _timing(work)
     if code:
         failed = [f"{k} exit {v.get('exit')}" for k, v in timing.items() if isinstance(v, dict) and v.get("exit")]
-        raise events.ClearingError("build_failed", "one_fund_build exit %d (%s); log %s"
-                                   % (code, ", ".join(failed) or "no step recorded", log))
+        detail = "one_fund_build exit %d (%s); log %s" % (code, ", ".join(failed) or "no step recorded", log)
+        if link_left:  # the build failure stays the error raised; the link left is attached to it (first: error_detail is cut)
+            detail = link_left + "; " + detail
+        err = events.ClearingError("build_failed", detail)
+        if link_left:
+            err.add_note(link_left)
+        raise err
+    if link_left:  # a build that ended well but left a live link to the filings is not used
+        raise OSError(link_left)
     return timing
 
 
@@ -580,12 +607,12 @@ def assert_event_log_clean(batch_id, *, runs_root=None) -> None:
             bdir / events.FILE_NAME, ", ".join("line %d" % b for b in bad)))
 
 
-# --- stubs: Tasks 9, 10 and 11 replace these ------------------------------------------------------------------------------------
-# None of them may claim a pass. A stubbed gate run has no results; the stubbed signature test answers needs_owner None.
+# --- the gates (Task 9) and the stubs Tasks 10 and 11 replace ----------------------------------------------------------------------
+# No stub may claim a pass. A stubbed gate run has no results; the stubbed signature test answers needs_owner None.
 
 def _fix_gates(only=None) -> tuple:
-    """gates_fix.ALL (Task 9), in order; with only, the gates whose id is in only (the fund rebuild asks for F3, then F4 and F5)."""
-    return ()
+    """gates_fix.ALL, in order; with only, the gates whose id is in only (the fund rebuild asks for F3, then F4 and F5)."""
+    return gates_fix.select(only)
 
 
 def _close_gates() -> tuple:
@@ -594,9 +621,9 @@ def _close_gates() -> tuple:
 
 
 def _fix_context(**fields):
-    """gates_fix.FixContext(**fields) (Task 9). The rebuild gives no locked_before / locked_after (F2 does not run there): the
-    context must not default them to two equal values."""
-    return dict(fields)
+    """gates_fix.FixContext(**fields). The rebuild gives no locked_before / locked_after (F2 does not run there): they stay None,
+    never two equal values, so F2 there reads not_applicable, not pass."""
+    return gates_fix.FixContext(**fields)
 
 
 def _close_context(**fields):
@@ -605,14 +632,14 @@ def _close_context(**fields):
 
 
 def _locked_hashes():
-    """gates_fix.locked_hashes(WAREHOUSE) (Task 9). None: not measured, so it can never equal a measurement."""
-    return None
+    """gates_fix.locked_hashes(WAREHOUSE): the sha256 of every locked file of the repository."""
+    return gates_fix.locked_hashes(WAREHOUSE)
 
 
 def _run_gates(gate_functions, ctx, *, batch_dir, batch_id, cik, finding_id, attempt, name_prefix="") -> list:
-    """gates.run_gates (Task 9): no gate exists yet, so no result. Task 9's run_gates names each gate's event row
-    name_prefix + gate id (the fund rebuild passes "rebuild_<n>:")."""
-    return []
+    """gates.run_gates: one event row per gate, named name_prefix + gate id (the fund rebuild passes "rebuild_<n>:")."""
+    return gates.run_gates(gate_functions, ctx, batch_dir=batch_dir, batch_id=batch_id, cik=cik, finding_id=finding_id,
+                           attempt=attempt, name_prefix=name_prefix)
 
 
 def _signature_test(ctx) -> dict:

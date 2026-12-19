@@ -43,6 +43,21 @@ def test_row_page_and_location_text(tmp_path):
     assert ("A", "footnote", "A|7") in facts.finding_locations(con, F)
 
 
+def test_row_locations_equal_the_finding_locations_of_the_same_rows(tmp_path):
+    path = clearing_db.example_db(tmp_path / "b.duckdb", rows=3)
+    con = clearing_db.duckdb.connect(str(path))
+    con.execute("insert into int_position_heading values ('A', 'c-2', 38, 'First lien debt')")
+    con.execute("delete from ledger_finding_row where context_id = 'c-3'")
+    con.close()
+    con = facts.open_db(path)
+    keys = [(r["accession"], r["context_id"]) for r in facts.finding_rows(con, F)]
+    assert keys == [("A", "c-1"), ("A", "c-2")]
+    assert facts.row_locations(con, keys) == facts.finding_locations(con, F)
+    assert ("A", "row", "38") in facts.row_locations(con, keys) and ("A", "row", "42") not in facts.row_locations(con, keys)
+    assert facts.row_locations(con, [("A", "c-3")]) == {("A", "row", "42"), ("A", "footnote", "A|7")}
+    assert facts.row_locations(con, []) == set()
+
+
 def test_check_schema_finds_a_missing_column(tmp_path):
     path = _base(tmp_path / "b.duckdb")
     assert facts.check_schema(path) == []

@@ -262,6 +262,21 @@ from k join int_position_value_before v on v.accession = k.accession and v.conte
 order by 1, 2, 3, 4
 """
 
+# Q_FINDING_LOCATIONS for given (accession, context_id) rows instead of a finding's rows (gate F9: a fix line's own row is the row
+# set its quote must be about). A pytest pins the two to the same result on the same rows.
+Q_ROWS_LOCATIONS = _KEYS + """
+select p.accession, 'row' as place, cast(p.row_index as varchar) as idx
+from k join int_page_position p on p.accession = k.accession and p.context_id = k.context_id
+where p.row_index is not null
+union
+select h.accession, 'row', cast(h.heading_row_index as varchar)
+from k join int_position_heading h on h.accession = k.accession and h.context_id = k.context_id
+where h.heading_row_index is not null
+union
+select f.accession, 'footnote', f.footnote_key
+from k join int_position_footnote f on f.accession = k.accession and f.context_id = k.context_id
+"""
+
 # Read from a filed-layer parquet file, not a build database: check_schema does not run it (the fixture has no such file); a pytest
 # runs it on a small file.
 SQL_FILED_ROWS = """
@@ -307,6 +322,7 @@ PARAMS = {
     "Q_ROWS_TAGS": ("list", "list"),
     "Q_ROWS_FIELD_READ": ("list", "list"),
     "Q_ROWS_VALUE_BEFORE": ("list", "list"),
+    "Q_ROWS_LOCATIONS": ("list", "list"),
 }
 
 WHERE = {"row": Q_LOCATION_ROW, "footnote": Q_LOCATION_FOOTNOTE, "text_block": Q_LOCATION_TEXT_BLOCK}
@@ -455,6 +471,15 @@ def location_text(con, accession, where, index) -> str | None:
 def finding_locations(con, finding_id) -> set[tuple]:
     """(accession, where, index) of the printed rows, headings (as rows) and linked footnotes of the finding's position rows."""
     return {(a, w, i) for a, w, i in con.execute(Q_FINDING_LOCATIONS, [finding_id]).fetchall()}
+
+
+def row_locations(con, keys) -> set[tuple]:
+    """finding_locations for the given (accession, context_id) rows: (accession, where, index) of their printed rows, headings (as
+    rows) and linked footnotes. No keys: an empty set."""
+    accessions, contexts = _pairs(keys)
+    if not accessions:
+        return set()
+    return {(a, w, i) for a, w, i in con.execute(Q_ROWS_LOCATIONS, [accessions, contexts]).fetchall()}
 
 
 def unsure_rules(con, rule_ids) -> set[str]:
