@@ -6,6 +6,10 @@ Task 9 wrote the two quote checks gate F9 uses; Task 10 adds CloseContext, the g
     quote_is_about_rows(con, quote, rows) -> (ok, evidence)       C2's check
 
 con is a read-only connection to a build database (facts.open_db). A quote is {accession, where, index, text}.
+
+These checks say only that the quote is real text of the filing (of at least QUOTE_MIN_CHARS characters that are not white space)
+and that it is printed with the rows. Whether the quote supports the value a fix declares is NOT checked here: that is signature
+question 3 (Task 11).
 """
 from __future__ import annotations
 
@@ -14,6 +18,7 @@ import re
 from . import facts
 
 _SPACE = re.compile(r"\s+")
+QUOTE_MIN_CHARS = 2  # a quote needs at least this many characters that are not white space ("5%" is allowed, "5" is not)
 
 
 def _squash(text: str) -> str:
@@ -36,8 +41,8 @@ def quote_is_real(con, quote, accessions) -> tuple[bool, dict]:
         evidence["why"] = "the quote's accession is not among the accessions of the rows"
         return False, evidence
     text = _squash(quote.get("text") or "")
-    if not text:
-        evidence["why"] = "the quote has no text"
+    if len(_SPACE.sub("", text)) < QUOTE_MIN_CHARS:
+        evidence["why"] = f"the quote has fewer than {QUOTE_MIN_CHARS} characters that are not white space"
         return False, evidence
     try:
         found = facts.location_text(con, acc, where, index)

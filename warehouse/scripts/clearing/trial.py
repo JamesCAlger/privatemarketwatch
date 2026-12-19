@@ -53,6 +53,7 @@ VENV_PYTHON = WAREHOUSE / ".venv" / ("Scripts/python.exe" if os.name == "nt" els
 ONE_FUND_BUILD = WAREHOUSE / "scripts" / "one_fund_build.py"
 BUILD_TIMEOUT_S = 2700  # 45 minutes: a one-fund build takes about 10 (Apollo, 2026-12-19)
 # BUILD_STEPS (gates_fix): a failure of load, seed or run is build_failed; failing tests are compared by gate F3, not here
+LOCKED_RECORD = "locked_hashes.json"  # <baseline>/locked_hashes.json: the locked files' hashes when the baseline was built
 LINK_LEFT_SUFFIX = ".LINK_LEFT.txt"  # <work>.LINK_LEFT.txt: a link to the filings could not be removed after a build
 REBUILD_GATES = ("F3", "F4", "F5")  # plan decision 22: the only gates a fund rebuild runs
 _OWN_GATES = ("F4", "F5")
@@ -274,16 +275,33 @@ def _baseline_facts(baseline, cik, finding_ids) -> tuple[dict, dict]:
 
 def run_baseline(batch_id, cik, *, build: Build = one_fund_build, root=None, runs_root=None) -> dict:
     """The fund's baseline of the batch, built from fresh copies of the repository's inputs. Refused (ValueError) when it exists.
-    Event row baseline_build. Returns {"work", "inputs", "db", "timing"}."""
+    The hashes of the locked files (gates_fix.locked_hashes) are taken when the baseline is built and written to
+    <baseline>/LOCKED_RECORD beside the build, so a later process reads them too: they are every trial's locked_before (gate F2).
+    Event row baseline_build. Returns {"work", "inputs", "db", "timing", "locked"}."""
     home = _free(_scratch(root, batch_id, cik, "baseline"), "one baseline per batch and fund")
     bdir = runs.batch_dir(batch_id, _runs_root(runs_root))
     with events.segment(bdir, batch_id=batch_id, segment="baseline_build", cik=cik) as ev:
         home.mkdir(parents=True)
+        locked = _locked_hashes()
+        _write_json(home / LOCKED_RECORD, locked)
         inputs = prepare_inputs(home / "inputs")
         work = home / "build"
         timing = _call_build(build, cik, work, inputs)
         ev["outcome"] = "built"
-    return {"work": work, "inputs": inputs, "db": work / "scratch.duckdb", "timing": timing}
+    return {"work": work, "inputs": inputs, "db": work / "scratch.duckdb", "timing": timing, "locked": locked}
+
+
+def baseline_locked(baseline) -> dict | None:
+    """The locked-file hashes recorded when the baseline was built: <baseline>/LOCKED_RECORD (the folder above its build), else the
+    baseline dict's "locked". None when neither holds a record: F2 is then not_applicable, never pass."""
+    data = None
+    if baseline.get("work") is not None:
+        path = Path(baseline["work"]).parent / LOCKED_RECORD
+        if path.is_file():
+            data = json.loads(path.read_text(encoding="ascii"))
+    if data is None:
+        data = baseline.get("locked")
+    return dict(data) if isinstance(data, dict) else None
 
 
 def _run_trial(batch_id, cik, finding_id, attempt, pkg, baseline, *, build, root, runs_root, today) -> dict:
@@ -368,13 +386,13 @@ def run_fix_attempt(batch_id, cik, finding_id, attempt, package_path, baseline, 
     found, _ = _baseline_facts(baseline, cik, [finding_id])
     finding = found[finding_id]
     gate_settings = settings.load()
+    locked_before = baseline_locked(baseline)  # measured when the baseline was built, not now (gate F2's window)
 
     _start_record(record, package_path)
     pkg, form_errors = _load_package(package_path, finding)
     if form_errors:
         _write_json(record / "gates.json", {"form_errors": form_errors, "gates": []})
         return {"gates": [], "signature": None}
-    locked_before = _locked_hashes()
     out = _run_trial(batch_id, cik, finding_id, attempt, pkg, baseline, build=build, root=root, runs_root=rroot, today=today)
     locked_after = _locked_hashes()
     ctx = _fix_context(finding=finding, pkg=pkg, changes=out["changes"], changed_files=out["changed_files"], cik=cik,

@@ -43,6 +43,14 @@ def test_row_page_and_location_text(tmp_path):
     assert ("A", "footnote", "A|7") in facts.finding_locations(con, F)
 
 
+def test_check_findings_gives_each_finding_of_a_check_with_its_rows(tmp_path):
+    con = facts.open_db(clearing_db.example_db(tmp_path / "b.duckdb", rows=2, findings=[("x:1", "int_rate_bound_finding"), "y:1"],
+                                               finding_rows=[("y:1", "c", "A", "c-1")]))
+    assert facts.check_findings(con, "0000000001", "int_rate_bound_finding") == {F: {("A", "c-1"), ("A", "c-2")}, "x:1": set()}
+    assert facts.check_findings(con, "0000000001", "c") == {"y:1": {("A", "c-1")}}
+    assert facts.check_findings(con, "0000000009", "c") == {}
+
+
 def test_row_locations_equal_the_finding_locations_of_the_same_rows(tmp_path):
     path = clearing_db.example_db(tmp_path / "b.duckdb", rows=3)
     con = clearing_db.duckdb.connect(str(path))

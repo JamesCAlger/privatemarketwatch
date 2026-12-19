@@ -409,6 +409,113 @@ def test_a_trial_database_that_is_missing_is_a_failure_not_a_pass(tmp_path):
     assert {r.result for r in results} == {"fail"}
 
 
+# --- fix round 1 (tightenings) ----------------------------------------------------------------------------------------------------
+
+def test_f1_fails_changes_with_no_changed_file_recorded(tmp_path):
+    res = _r(gates_fix.f1_allowed_edits, ctx(tmp_path, changed_files=[]))
+    assert res.result == "fail" and "no changed file" in res.evidence["errors"][0]
+
+
+def test_f1_passes_no_changed_file_when_there_are_no_changes(tmp_path):
+    c = ctx(tmp_path, changed_files=[])
+    c.changes = {"corrections": [], "rule_entries": [], "code_change": None}
+    assert _r(gates_fix.f1_allowed_edits, c).result == "pass"
+
+
+@pytest.mark.parametrize("before, after", [("warn", "fail"), ("fail", "error"), ("warn", "error"), ("pass", "warn"),
+                                           ("fail", "skipped"), ("warn", "missing")])
+def test_f3_fails_any_move_away_from_pass(tmp_path, before, after):
+    base = tuple(BASE_TESTS) + (("test.w.t3", before, 1),)
+    trial = tuple(BASE_TESTS) + (((("test.w.t3", after, 2),) if after != "missing" else ()))
+    c = ctx(tmp_path, trial_tests=trial)
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    res = _r(gates_fix.f3_build_and_tests, c)
+    assert res.result == "fail" and [r["test"] for r in res.evidence["regressed"]] == ["test.w.t3"]
+
+
+@pytest.mark.parametrize("before, after", [("error", "fail"), ("fail", "warn"), ("warn", "pass"), ("error", "pass"),
+                                           ("skipped", "pass"), ("warn", "warn")])
+def test_f3_passes_a_move_towards_pass_or_no_move(tmp_path, before, after):
+    base = tuple(BASE_TESTS) + (("test.w.t3", before, 1),)
+    c = ctx(tmp_path, trial_tests=tuple(BASE_TESTS) + (("test.w.t3", after, 1),))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    assert _r(gates_fix.f3_build_and_tests, c).result == "pass"
+
+
+def test_f3_fails_a_node_that_is_not_a_test_going_to_error(tmp_path):
+    base = tuple(BASE_TESTS) + (("model.w.m1", "success", None),)
+    c = ctx(tmp_path / "a", trial_tests=tuple(BASE_TESTS) + (("model.w.m1", "error", None),))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    assert _r(gates_fix.f3_build_and_tests, c).result == "fail"
+    c = ctx(tmp_path / "b", trial_tests=tuple(BASE_TESTS) + (("model.w.m1", "success", None),))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    assert _r(gates_fix.f3_build_and_tests, c).result == "pass"
+
+
+def test_f4_fails_a_new_finding_of_the_same_check_on_one_of_the_findings_rows(tmp_path):
+    trial = {"findings": [("int_rate_bound_finding:bbbb", "int_rate_bound_finding")],
+             "finding_rows": [("int_rate_bound_finding:bbbb", "int_rate_bound_finding", "A", "c-2")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, trial=trial))
+    assert res.result == "fail" and res.evidence["same_check_same_rows"] == ["int_rate_bound_finding:bbbb"]
+
+
+@pytest.mark.parametrize("new", ["other_check_same_row", "same_check_other_row"])
+def test_f4_passes_a_new_finding_of_another_check_or_on_other_rows(tmp_path, new):
+    check, ctx_id = ("int_other_finding", "c-1") if new == "other_check_same_row" else ("int_rate_bound_finding", "c-9")
+    trial = {"findings": [("x:1", check)], "finding_rows": [("x:1", check, "A", ctx_id)]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, trial=trial))
+    assert res.result == "pass" and res.evidence["new_findings"] == ["x:1"] and res.evidence["same_check_same_rows"] == []
+
+
+def test_f4_fails_a_new_finding_of_the_same_check_when_the_finding_has_no_rows(tmp_path, monkeypatch):
+    real = clearing_db.make
+
+    def without_finding_rows(path, **rows):
+        rows["ledger_finding_row"] = [r for r in rows.get("ledger_finding_row", []) if r[0] != F_ID]
+        return real(path, **rows)
+    monkeypatch.setattr(clearing_db, "make", without_finding_rows)
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path / "a", trial={"findings": [("x:2", "int_rate_bound_finding")]}))
+    assert res.result == "fail" and res.evidence["same_check_new"] == ["x:2"]
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path / "b", trial={"findings": [("x:2", "int_other_finding")]}))
+    assert res.result == "pass" and res.evidence["same_check_new"] == []
+
+
+def test_f6_fails_a_declared_value_whose_new_is_not_empty_going_to_null(tmp_path):
+    res = _r(gates_fix.f6_no_value_lost, ctx(tmp_path, trial={"spreads": {"c-1": None}}))
+    assert res.result == "fail" and res.evidence["lost"][0]["why"] == "not a declared withdrawal"
+
+
+def test_f7_fails_a_field_scaled_ten_times_on_every_date(tmp_path):
+    scaled = [r[:5] + ((str(float(r[5]) * 10), r[6] * 10) if r[4] == "spread" else r[5:7]) + r[7:] for r in base_fields()]
+    res = _r(gates_fix.f7_size, ctx(tmp_path, trial={"value": "50.0", "spreads": {"c-1": "45.0"}, "fields": scaled}))
+    assert res.result == "fail"
+    (march,) = [c for c in res.evidence["checks"] if c["report_date"] == "2026-03-31"]
+    assert march["norm"] == 4.5 and not march["ok"]  # the baseline's norm, not the trial's scaled one
+
+
+def test_f7_fails_an_already_outside_field_made_worse(tmp_path):
+    res = _r(gates_fix.f7_size, ctx(tmp_path, base={"value": "500"}, trial={"value": "500", "spreads": {"c-1": "5000"}}))
+    assert res.result == "fail" and res.evidence["checks"][0]["baseline_outside"]
+
+
+def test_f7_passes_an_already_outside_field_left_at_its_average(tmp_path):
+    res = _r(gates_fix.f7_size, ctx(tmp_path, base={"value": "500"}, trial={"value": "500", "spreads": {"c-1": "400", "c-2": "600"}}))
+    assert res.result == "pass" and res.evidence["checks"][0]["trial_average"] == 500.0
+
+
+def test_f7_lists_a_changed_row_without_a_report_date_as_skipped(tmp_path):
+    fields = base_fields() + [("A", "c-9", CIK, None, "spread", "3.0", 3.0, None, "normalised", None, None, None)]
+    res = _r(gates_fix.f7_size, ctx(tmp_path, trial={"fields": fields}))
+    assert {"field": "spread", "report_date": None, "why": "a changed row with no report date"} in res.evidence["skipped"]
+    assert res.result == "pass"
+
+
+def test_f9_fails_a_one_character_quote(tmp_path):
+    bad = dict(LINE, quote=dict(LINE["quote"], text=" 4 "))
+    res = _r(gates_fix.f9_citation, ctx(tmp_path, lines=[bad]))
+    assert res.result == "fail" and "fewer than 2" in res.evidence["lines"][0]["quote_is_real_evidence"]["why"]
+
+
 # --- the runner ---------------------------------------------------------------------------------------------------------------------
 
 def test_run_gates_runs_all_nine_when_f1_fails_and_writes_nine_rows(tmp_path):

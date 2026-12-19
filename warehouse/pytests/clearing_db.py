@@ -56,13 +56,14 @@ F_ID = "int_rate_bound_finding:aaaa"
 
 
 def example_db(path, value="5.0", rows=1, value_before=True, other_fund=False, *, finding=True, findings=(), fields=(),
-               spreads=None, blocks=(), other_fund_page=False):
+               spreads=None, blocks=(), other_fund_page=False, finding_rows=()):
     """The one-finding database of the clearing pytests: finding F_ID of fund 0000000001 with `rows` position rows c-1..c-<rows>
     (fair values 1..rows), their printed rows 40.., a footnote, a tag and a read for each. other_fund adds a second fund's row.
     value_before=False leaves int_position_value_before empty (a position whose value cannot be known).
 
     For the gate pytests (Task 9): finding=False leaves F_ID out of ledger_finding (its rows and attributes stay); findings adds
-    more finding ids of fund 0000000001; spreads maps a context id to its spread text (None: no value), in place of value; fields
+    more findings of fund 0000000001 (an id, of check 'c', or an (id, check) pair); finding_rows adds ledger_finding_row rows
+    (finding_id, check, accession, context_id); spreads maps a context id to its spread text (None: no value), in place of value; fields
     adds int_observation_field rows (tuples in the table's column order); blocks adds int_block_check rows; other_fund_page adds
     the second fund's filing Z with its row z-1 printed on row 40 as S+450, like A's."""
     idx = range(1, rows + 1)
@@ -73,9 +74,10 @@ def example_db(path, value="5.0", rows=1, value_before=True, other_fund=False, *
         return v, (float(v) if v is not None else None)
     data = dict(
         ledger_finding=([(F_ID, "int_rate_bound_finding", "0000000001", None, "s", "seen")] if finding else [])
-        + [(f, "c", "0000000001", "2026-03-31", "s", "seen") for f in findings],
+        + [((f, "c") if isinstance(f, str) else tuple(f)) + ("0000000001", "2026-03-31", "s", "seen") for f in findings],
         ledger_finding_attribute=[(F_ID, "int_rate_bound_finding", "basis_spread", "g", "disposable_citation")],
-        ledger_finding_row=[(F_ID, "int_rate_bound_finding", "0000000001", "A", f"c-{i}", "2026-03-31") for i in idx],
+        ledger_finding_row=[(F_ID, "int_rate_bound_finding", "0000000001", "A", f"c-{i}", "2026-03-31") for i in idx]
+        + [(f, chk, "0000000001", acc, ctx, "2026-03-31") for f, chk, acc, ctx in finding_rows],
         int_observation_field=[("A", f"c-{i}", "0000000001", "2026-03-31", "spread", *spread(i), None, "normalised",
                                 None, None, None) for i in idx] + list(fields),
         int_block_check=list(blocks),

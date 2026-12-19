@@ -29,6 +29,13 @@ Q_FINDING_IDS = """
 select finding_id from ledger_finding where cik = ?
 """
 
+Q_CHECK_FINDINGS = """
+select f.finding_id, r.accession, r.context_id
+from ledger_finding f
+left join ledger_finding_row r on r.finding_id = f.finding_id
+where f.cik = ? and f."check" = ?
+"""
+
 Q_FINDING_ROWS = """
 select distinct accession, context_id, cast(report_date as varchar) as report_date
 from ledger_finding_row
@@ -291,6 +298,7 @@ PARAMS = {
     "Q_FINDING": ("text",),
     "Q_FINDING_IDS": ("text",),
     "Q_FINDING_ROWS": ("text",),
+    "Q_CHECK_FINDINGS": ("text", "text"),
     "Q_OBSERVATION_ROWS": ("list", "list", "text"),
     "Q_CHANGED_FIELDS": ("text", "text"),
     "Q_PUBLISHED_KEYS": ("text",),
@@ -368,6 +376,17 @@ def finding(con, finding_id) -> dict | None:
 def finding_ids(con, cik) -> set[str]:
     """The ids of every ledger finding of the fund."""
     return {r[0] for r in con.execute(Q_FINDING_IDS, [cik]).fetchall()}
+
+
+def check_findings(con, cik, check) -> dict[str, set[tuple]]:
+    """Every finding of one check for the fund: finding_id to the set of its (accession, context_id) rows (an empty set for a
+    finding with no rows). Gate F4 uses it to see the same problem come back under a new id."""
+    out: dict[str, set[tuple]] = {}
+    for fid, accession, context_id in con.execute(Q_CHECK_FINDINGS, [cik, check]).fetchall():
+        rows = out.setdefault(fid, set())
+        if accession is not None:
+            rows.add((accession, context_id))
+    return out
 
 
 def finding_rows(con, finding_id) -> list[dict]:

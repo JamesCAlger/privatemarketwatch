@@ -28,6 +28,7 @@ says which value it saw.
 from __future__ import annotations
 
 import json
+import math
 import statistics
 import sys
 from dataclasses import dataclass, field
@@ -183,6 +184,23 @@ def _test_results(work) -> dict | None:
     return out
 
 
+# F3's order of run_results statuses, best first: pass > warn > fail > error. 'success' (a node that is not a test; a one-fund
+# build's target_test holds only tests and unit tests, all pass, warn or fail on 2026-12-19) ranks as pass.
+_STATUS_RANK = {"pass": 3, "success": 3, "warn": 2, "fail": 1, "error": 0}
+_PASSING = ("pass", "success")
+
+
+def _status_regressed(base_status, trial_status) -> bool:
+    """A move of one run_results row from the baseline to the trial that is not towards pass. The same status is no move; a move
+    between two ranked statuses regresses when the rank falls; any other move (to skipped, to absent, to or from a status not
+    ranked) regresses unless the trial passes."""
+    if trial_status == base_status:
+        return False
+    if base_status in _STATUS_RANK and trial_status in _STATUS_RANK:
+        return _STATUS_RANK[trial_status] < _STATUS_RANK[base_status]
+    return trial_status not in _PASSING
+
+
 def _files(folder) -> dict[str, Path]:
     folder = Path(folder)
     return {p.relative_to(folder).as_posix(): p for p in sorted(folder.rglob("*")) if p.is_file()}
@@ -201,6 +219,8 @@ def f1_allowed_edits(ctx) -> GateResult:
     if changes is None:
         errors.append("the package did not convert to changes")
         changes = {}
+    if not ctx.changed_files and (changes.get("corrections") or changes.get("rule_entries")):
+        errors.append("the package has changes but no changed file was recorded")
     for f in ctx.changed_files or []:
         if f not in allowed:
             errors.append(f"changed file {f} is not one of {', '.join(sorted(allowed))}")
@@ -275,9 +295,10 @@ def f3_build_and_tests(ctx) -> GateResult:
     if base and trial is not None:
         for uid, (status, failures) in sorted(base.items()):
             t_status, t_failures = trial.get(uid, ("missing", None))
-            if status == "pass" and t_status != "pass":
+            if _status_regressed(status, t_status):
                 regressed.append({"test": uid, "baseline": status, "trial": t_status, "trial_failures": t_failures})
-            elif status != "pass" and t_status == status and t_failures != failures:
+            elif t_status == status and status not in _PASSING and t_failures != failures:
+                # evidence only: a larger count on a test failing in both is for the owner to judge
                 recount.append({"test": uid, "status": status, "baseline_failures": failures, "trial_failures": t_failures})
     evidence = {"errors": errors, "regressed": regressed, "failing_in_both_with_another_count": recount}
     return GateResult("F3", "fail" if (errors or regressed) else "pass", evidence)
@@ -291,19 +312,35 @@ def f4_finding_gone(ctx) -> GateResult:
     b = facts.open_db(ctx.base_db)
     try:
         base_ids = facts.finding_ids(b, ctx.cik)
+        held = facts.finding(b, fid)
+        check = held["check"] if held else None
+        base_same = facts.check_findings(b, ctx.cik, check) if check is not None else {}
     finally:
         b.close()
     t = facts.open_db(ctx.trial_db)
     try:
         trial_ids = facts.finding_ids(t, ctx.cik)
+        trial_same = facts.check_findings(t, ctx.cik, check) if check is not None else {}
     finally:
         t.close()
-    evidence = {"finding_id": fid, "new_findings": sorted(trial_ids - base_ids)}
+    evidence = {"finding_id": fid, "check": check, "new_findings": sorted(trial_ids - base_ids)}
     if fid not in base_ids:
         evidence["why"] = "the finding is not in the baseline's ledger: nothing measured to clear"
         return GateResult("F4", "fail", evidence)
     if fid in trial_ids:
         evidence["why"] = "the finding is still in the trial's ledger"
+        return GateResult("F4", "fail", evidence)
+    # the same problem under a new id (the id hashes key columns): a new finding of the same check on one of the finding's rows
+    target_rows = base_same.get(fid, set())
+    new_same = {f: rows for f, rows in trial_same.items() if f not in base_ids}
+    if target_rows:
+        again = sorted(f for f, rows in new_same.items() if rows & target_rows)
+        evidence["same_check_same_rows"] = again
+    else:  # a finding with no rows: any new finding of its check for the fund may be it under a new id
+        again = sorted(new_same)
+        evidence["same_check_new"] = again
+    if again:
+        evidence["why"] = "a new finding of the same check may be the finding under a new id"
         return GateResult("F4", "fail", evidence)
     return GateResult("F4", "pass", evidence)
 
@@ -356,6 +393,19 @@ def f6_no_value_lost(ctx) -> GateResult:
     return GateResult("F6", "fail" if violations else "pass", evidence)
 
 
+F7_LOG_TOLERANCE = 1e-9  # the trial may be this much further from the norm, on a natural-log scale, and still count as no further
+
+
+def _no_further(value, before, norm) -> bool:
+    """value is no further from norm than before was, comparing |log(x / norm)|. Only defined where all three are positive; else
+    only an unchanged value counts as no further."""
+    if value == before:
+        return True
+    if value > 0 and before > 0 and norm > 0:
+        return abs(math.log(value / norm)) <= abs(math.log(before / norm)) + F7_LOG_TOLERANCE
+    return False
+
+
 @gate("F7")
 def f7_size(ctx) -> GateResult:
     if _trial_failed(ctx):
@@ -372,13 +422,17 @@ def f7_size(ctx) -> GateResult:
         t = facts.open_db(ctx.trial_db)
         for fld in sorted(wanted):
             t_avg, b_avg = facts.field_averages(t, ctx.cik, fld), facts.field_averages(b, ctx.cik, fld)
+            if None in wanted[fld]:
+                skipped.append({"field": fld, "report_date": None, "why": "a changed row with no report date"})
             for date in sorted(d for d in wanted[fld] if d is not None):
                 if not t_avg and not b_avg:
                     skipped.append({"field": fld, "report_date": date, "why": "text field"})
                     continue
-                others = [v for d, v in t_avg.items() if d != date]
+                # the norm is the BASELINE's: a package that scales the field on every date must not move its own yardstick
+                others = [v for d, v in b_avg.items() if d != date]
                 if len(others) < 2:
-                    skipped.append({"field": fld, "report_date": date, "why": "fewer than 2 other report dates"})
+                    skipped.append({"field": fld, "report_date": date,
+                                    "why": "fewer than 2 other report dates in the baseline"})
                     continue
                 if date not in t_avg:
                     skipped.append({"field": fld, "report_date": date, "why": "no trial average on the date (F6 judges a loss)"})
@@ -388,8 +442,11 @@ def f7_size(ctx) -> GateResult:
                 value, before = t_avg[date], b_avg.get(date)
                 inside = lo <= value <= hi
                 before_outside = before is not None and not lo <= before <= hi
+                # the escape for a field already out of band holds only while the trial is no further from the norm
+                escape = before_outside and _no_further(value, before, norm)
                 checks.append({"field": fld, "report_date": date, "trial_average": value, "baseline_average": before,
-                               "norm": norm, "band": [lo, hi], "ok": inside or before_outside})
+                               "norm": norm, "band": [lo, hi], "baseline_outside": before_outside,
+                               "ok": inside or escape})
     finally:
         b.close()
         if t is not None:

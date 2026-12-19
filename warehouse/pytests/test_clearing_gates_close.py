@@ -30,6 +30,21 @@ def test_quote_is_real(tmp_path):
     con.close()
 
 
+def test_a_quote_needs_two_characters_that_are_not_white_space(tmp_path):
+    path = clearing_db.example_db(tmp_path / "b.duckdb")
+    con = clearing_db.duckdb.connect(str(path))
+    con.execute("insert into stg_filed_text_block values ('A', 2, 'The rate is 5% fixed.')")
+    con.close()
+    con = facts.open_db(path)
+    assert gates_close.QUOTE_MIN_CHARS == 2
+    assert gates_close.quote_is_real(con, _quote(where="text_block", index="2", text="5%"), ["A"])[0]
+    assert gates_close.quote_is_real(con, _quote(text="S+"), ["A"])[0]
+    for short in ("5", " 4 ", "S\n"):
+        ok, ev = gates_close.quote_is_real(con, _quote(text=short), ["A"])
+        assert not ok and "fewer than 2" in ev["why"]
+    con.close()
+
+
 def test_quote_is_about_rows(tmp_path):
     con = _con(tmp_path)
     assert gates_close.quote_is_about_rows(con, _quote(), [("A", "c-1")])[0]

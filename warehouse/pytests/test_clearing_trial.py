@@ -483,6 +483,45 @@ def test_a_trial_scopes_f5_to_every_change_and_measures_the_locked_files(tmp_pat
     assert len(call["gates"]) == 9
 
 
+def _f2_of_attempt(tmp_path, base, finding_id="c:x"):
+    path = tmp_path / f"package_{finding_id.replace(':', '_')}.json"
+    path.write_text(json.dumps(_fix(finding_id=finding_id)), encoding="utf-8")
+    out = trial.run_fix_attempt("b1", CIK, finding_id, 1, path, base, build=fake_build, root=tmp_path / "scratch",
+                                runs_root=tmp_path / "runs", today="2026-12-18")
+    (f2,) = [g for g in out["gates"] if g["gate"] == "F2"]
+    return f2
+
+
+def test_the_baseline_records_the_locked_hashes_on_disk_and_f2_passes_when_nothing_changed(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    record = tmp_path / "scratch" / "b1" / CIK / "baseline" / trial.LOCKED_RECORD
+    assert json.loads(record.read_text(encoding="ascii")) == base["locked"] and base["locked"]
+    assert trial.baseline_locked({k: v for k, v in base.items() if k != "locked"}) == base["locked"]  # read from disk
+    assert _f2_of_attempt(tmp_path, base)["result"] == "pass"
+
+
+def test_a_locked_file_changed_between_the_baseline_and_the_trial_fails_f2(tmp_path, monkeypatch):
+    real = trial._locked_hashes
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+
+    def after_an_edit():
+        got = real()
+        got["models/edited_after_the_baseline.sql"] = "0" * 64
+        return got
+    monkeypatch.setattr(trial, "_locked_hashes", after_an_edit)  # every measurement from now on sees the edit
+    f2 = _f2_of_attempt(tmp_path, base)
+    assert f2["result"] == "fail" and f2["evidence"]["locked_changes"] == ["added: models/edited_after_the_baseline.sql"]
+
+
+def test_a_baseline_without_a_hash_record_gives_f2_not_applicable(tmp_path):
+    base = trial.run_baseline("b1", CIK, build=fake_build, root=tmp_path / "scratch")
+    (tmp_path / "scratch" / "b1" / CIK / "baseline" / trial.LOCKED_RECORD).unlink()
+    base = {k: v for k, v in base.items() if k != "locked"}
+    assert trial.baseline_locked(base) is None
+    f2 = _f2_of_attempt(tmp_path, base)
+    assert f2["result"] == "not_applicable" and "locked_before" in f2["evidence"]["why"]
+
+
 def test_the_f5_scopes_are_the_gates_own():
     from clearing import gates_fix
     assert (trial.F5_ALL_CHANGES, trial.F5_DECLARED_KEYS) == (gates_fix.F5_ALL_CHANGES, gates_fix.F5_DECLARED_KEYS)
