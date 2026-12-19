@@ -78,3 +78,39 @@ def test_the_one_output_file_may_be_written(case):
     assert guard.check("Write", {"file_path": "package.json", "content": "{}"}, case, case) is None
     assert guard.check("Edit", {"file_path": str(case / "package.json"), "old_string": "a", "new_string": "b"}, case, case) is None
     assert guard.check("Write", {"file_path": "sub/package.json", "content": "{}"}, case, case)
+    assert guard.check("Write", {"file_path": "../package.json", "content": "{}"}, case, case)
+
+
+def test_a_package_json_that_links_outside_may_not_be_written(case, monkeypatch):
+    target = case.parent / "secret.txt"
+    link = case / "package.json"
+    try:
+        os.symlink(target, link)
+    except OSError:
+        # Windows without the link privilege: stand in for the link by making realpath resolve package.json to the target
+        real = os.path.realpath
+
+        def resolving(p, *args, **kwargs):
+            r = real(p, *args, **kwargs)
+            return str(target) if os.path.normcase(r) == os.path.normcase(real(link)) else r
+        monkeypatch.setattr(guard.os.path, "realpath", resolving)
+    assert guard.check("Write", {"file_path": "package.json", "content": "{}"}, case, case)
+    assert guard.check("Edit", {"file_path": str(link), "old_string": "a", "new_string": "b"}, case, case)
+
+
+def test_grep_and_glob_default_to_the_working_folder(case, tmp_path):
+    assert guard.check("Grep", {"pattern": "x"}, case, case) is None
+    assert guard.check("Grep", {"pattern": "x"}, case, tmp_path)          # working folder outside the case folder
+    assert guard.check("Glob", {"pattern": "*.csv"}, case, tmp_path)
+    assert guard.check("Glob", {"pattern": "*.csv", "path": str(case)}, case, tmp_path) is None
+    assert guard.check("Glob", {"pattern": "*.txt", "path": str(tmp_path)}, case, case)
+
+
+@pytest.mark.parametrize("pattern", ["..\\*.txt", "sub/../../*", "\\\\server\\share\\*", "~/x", "D:*"])
+def test_glob_patterns_that_may_leave_are_refused(case, pattern):
+    assert guard.check("Glob", {"pattern": pattern}, case, case)
+
+
+@pytest.mark.parametrize("tool", ["MultiEdit", "NotebookEdit", "WebSearch", "Agent", "Task", "mcp__x__y", "read"])
+def test_any_other_tool_is_refused(case, tool):
+    assert guard.check(tool, {"file_path": "rows.csv"}, case, case)

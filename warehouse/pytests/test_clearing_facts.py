@@ -93,6 +93,34 @@ def test_changed_fields_with_a_quote_in_the_path(tmp_path):
     assert facts.check_schema(base) == []
 
 
+def test_the_many_row_facts_equal_the_one_row_facts(tmp_path):
+    # the case folder reads rows_page, rows_tags, rows_field_read and rows_value_before; each must give, per key, exactly what
+    # its one-row function gives, including a position not placed, with no tag and with no value before
+    import duckdb
+    path = clearing_db.example_db(tmp_path / "b.duckdb", rows=4)
+    con = duckdb.connect(str(path))
+    con.execute("delete from int_page_position where context_id = 'c-2'")
+    con.execute("delete from stg_filed_fact where context_id = 'c-3'")
+    con.execute("delete from int_position_value_before where context_id = 'c-4'")
+    con.execute("insert into int_position_heading values ('A', 'c-1', 38, 'First lien'), ('A', 'c-1', 37, 'Software')")
+    con.execute("insert into stg_filed_fact values ('A', 'g1', 'us-gaap:Other', 'c-1', 'usd', null, 5.0, '0')")
+    con.close()
+    con = facts.open_db(path)
+    keys = [("A", f"c-{i}") for i in range(1, 6)]   # c-5 does not exist
+    pages, tags = facts.rows_page(con, keys), facts.rows_tags(con, keys)
+    reads, before = facts.rows_field_read(con, keys), facts.rows_value_before(con, keys)
+    assert set(pages) == set(tags) == set(reads) == set(before) == set(keys)
+    for a, c in keys:
+        assert pages[(a, c)] == facts.row_page(con, a, c)
+        assert tags[(a, c)] == facts.row_tags(con, a, c)
+        assert reads[(a, c)] == facts.field_read(con, a, c)
+        assert before[(a, c)] == facts.value_before(con, a, c)
+    assert pages[("A", "c-2")]["row_index"] is None and tags[("A", "c-3")] == [] and before[("A", "c-4")] == {}
+    assert len(pages[("A", "c-1")]["headings"]) == 2 and len(tags[("A", "c-1")]) == 2
+    assert facts.rows_page(con, []) == {} and facts.rows_tags(con, []) == {}
+    con.close()
+
+
 def test_sql_text_doubles_a_quote():
     assert facts.sql_text("C:/a/o'b.duckdb") == "'C:/a/o''b.duckdb'"
 

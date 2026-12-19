@@ -1,17 +1,21 @@
 """The request server of the investigating agent (slice 7 Part 2, spec 6.1 and 6.3). The agent has no other way to more material
 than a request; each request is checked against an allow-list, answered from the fund's own filings and baseline rows, and written
-with its answer to served_dir/NNN.json (the trace).
+with its answer to served_dir/NNN.json (the trace). An in-process function: no socket, no network.
 
     serve(request, *, cik, accessions_allowed, baseline_db, filed_dir, served_dir) -> dict
 
 Kinds (the keys are exactly these, none missing, none extra):
-    filing_rows   accession, row_from, row_to           document rows of one filing (at most 200)
+    filing_rows   accession, row_from, row_to           document rows of one filing, read from the filed layer's
+                                                        cik=<cik>/accession=<a>/document_row.parquet (at most 200)
     filing_text   accession, contains                   text blocks and footnotes holding the text (at most 20)
-    fund_rows     report_date [, issuer_contains]       the fund's observation rows in the baseline build (facts.fund_rows) (at most 200)
-Every refusal is {"refused": "<why>"}. accessions_allowed is all the fund's filings (the folders under filed_dir/cik=<cik>).
+    fund_rows     report_date [, issuer_contains]       the fund's observation rows in the baseline build (at most 200)
+Every refusal is {"refused": "<why>"}. An accession is served only when it is in accessions_allowed (all the fund's filings, not
+only the finding's) and is a folder under filed_dir/cik=<cik>. A request that fails while it is answered is traced with its error
+and the error is raised.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -33,7 +37,15 @@ def _refuse(why: str) -> dict:
     return {"refused": why}
 
 
-def _check(request, cik, accessions_allowed) -> str | None:
+def _whole(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _fund_filing(filed_dir, cik, accession) -> Path:
+    return Path(filed_dir) / f"cik={cik}" / f"accession={accession}"
+
+
+def _check(request, cik, accessions_allowed, filed_dir) -> str | None:
     """Why the request is refused, or None."""
     if not isinstance(request, dict):
         return "the request must be an object"
@@ -45,14 +57,15 @@ def _check(request, cik, accessions_allowed) -> str | None:
     if required - keys:
         return f"missing keys {sorted(required - keys)} for {kind}"
     if keys - required - optional:
-        return f"unknown keys {sorted(keys - required - optional)} for {kind}"
+        return f"unknown keys {sorted(map(str, keys - required - optional))} for {kind}"
     if "accession" in request:
         acc = request["accession"]
-        if not isinstance(acc, str) or not _ACCESSION.match(acc) or acc not in accessions_allowed:
+        if (not isinstance(acc, str) or not _ACCESSION.match(acc) or acc in (".", "..") or acc not in accessions_allowed
+                or not _fund_filing(filed_dir, cik, acc).is_dir()):
             return "that accession is not one of this fund's filings"
     if kind == "filing_rows":
         a, b = request["row_from"], request["row_to"]
-        if not all(isinstance(v, int) and not isinstance(v, bool) for v in (a, b)):
+        if not (_whole(a) and _whole(b)):
             return "row_from and row_to must be whole numbers"
         if b < a:
             return "row_to must not be below row_from"
@@ -60,8 +73,13 @@ def _check(request, cik, accessions_allowed) -> str | None:
         if not isinstance(request["contains"], str) or not request["contains"].strip():
             return "contains must be non-empty text"
     if kind == "fund_rows":
-        if not isinstance(request["report_date"], str) or not _DATE.match(request["report_date"]):
+        date = request["report_date"]
+        if not isinstance(date, str) or not _DATE.match(date):
             return "report_date must be YYYY-MM-DD"
+        try:
+            datetime.date.fromisoformat(date)
+        except ValueError:
+            return "report_date must be a real date"
         if not isinstance(request.get("issuer_contains", ""), str):
             return "issuer_contains must be text"
     return None
@@ -70,7 +88,7 @@ def _check(request, cik, accessions_allowed) -> str | None:
 def _answer(request, cik, baseline_db, filed_dir) -> dict:
     kind = request["kind"]
     if kind == "filing_rows":
-        parquet = Path(filed_dir) / f"cik={cik}" / f"accession={request['accession']}" / "document_row.parquet"
+        parquet = _fund_filing(filed_dir, cik, request["accession"]) / "document_row.parquet"
         if not parquet.is_file():
             return _refuse("that filing has no document rows")
         return {"rows": facts.filed_document_rows(parquet, request["row_from"], request["row_to"], MAX_ROWS)}
@@ -86,13 +104,21 @@ def _answer(request, cik, baseline_db, filed_dir) -> dict:
 def _trace(served_dir: Path, request, answer: dict) -> None:
     served_dir.mkdir(parents=True, exist_ok=True)
     n = 1 + max([int(p.stem) for p in served_dir.glob("[0-9][0-9][0-9].json")] or [0])
-    text = json.dumps({"request": request, "answer": answer}, indent=1, default=str) + "\n"
-    (served_dir / f"{n:03d}.json").write_text(text, encoding="ascii")
+    text = json.dumps({"request": request, "answer": answer}, indent=1, default=str) + "\n"  # ensure_ascii: an ASCII file
+    with open(served_dir / f"{n:03d}.json", "x", encoding="ascii") as fh:  # never overwrites an earlier trace
+        fh.write(text)
 
 
 def serve(request, *, cik, accessions_allowed, baseline_db, filed_dir, served_dir) -> dict:
     """Answers one request from the allow-list, writes request and answer to served_dir/NNN.json, returns the answer."""
-    why = _check(request, cik, accessions_allowed)
-    answer = _refuse(why) if why else _answer(request, cik, baseline_db, filed_dir)
+    why = _check(request, cik, set(accessions_allowed), filed_dir)
+    if why:
+        answer = _refuse(why)
+    else:
+        try:
+            answer = _answer(request, cik, baseline_db, filed_dir)
+        except Exception as exc:
+            _trace(Path(served_dir), request, {"error": f"{type(exc).__name__}: {exc}"})
+            raise
     _trace(Path(served_dir), request, answer)
     return answer

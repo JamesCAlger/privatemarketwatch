@@ -14,7 +14,8 @@ from pathlib import Path
 import duckdb
 
 # --- the queries --------------------------------------------------------------------------------------------------------------
-# PARAMS gives each query's parameter kinds, for check_schema: text, number, limit (a row cap, run with 1) or list (of text).
+# PARAMS gives each query's parameter kinds, for check_schema: text, number, limit (a row cap, run with 1), list (of text) or
+# numbers (a list of whole numbers).
 
 Q_FINDING = """
 select f.finding_id, f."check", f.cik, cast(f.report_date as varchar) as report_date, f.summary, f.seen,
@@ -196,6 +197,61 @@ order by footnote_key, label, text
 limit ?
 """
 
+Q_OBSERVATION_COLUMNS = """
+select * from int_observation limit 0
+"""
+
+# The case folder's per-row facts for many rows in one query each (row_page, row_tags, field_read and value_before, one row at a
+# time, took about 3 minutes on a finding of 817 rows). The two list parameters are the accessions and the context ids, in pairs;
+# a pytest pins each to the result of its one-row query.
+_KEYS = "with k as (select unnest(?::varchar[]) as accession, unnest(?::varchar[]) as context_id)"
+
+Q_ROWS_POSITION = _KEYS + """
+select p.accession, p.context_id, p.table_index, p.row_index
+from k join int_page_position p on p.accession = k.accession and p.context_id = k.context_id
+where p.row_index is not null
+qualify row_number() over (partition by p.accession, p.context_id order by p.row_index, p.table_index) = 1
+"""
+
+Q_ROWS_CELLS = """
+with k as (select unnest(?::varchar[]) as accession, unnest(?::integer[]) as row_index)
+select d.accession, d.row_index, d.cells
+from k join stg_filed_document_row d on d.accession = k.accession and d.row_index = k.row_index
+"""
+
+Q_ROWS_HEADINGS = _KEYS + """
+select distinct h.accession, h.context_id, h.heading_row_index, h.text
+from k join int_position_heading h on h.accession = k.accession and h.context_id = k.context_id
+order by 1, 2, 3, 4
+"""
+
+Q_ROWS_FOOTNOTES = _KEYS + """
+select distinct pf.accession, pf.context_id, pf.footnote_key, fp.label, fp.text
+from k join int_position_footnote pf on pf.accession = k.accession and pf.context_id = k.context_id
+left join int_footnote_printed fp on fp.accession = pf.accession and fp.footnote_key = pf.footnote_key
+order by 1, 2, 3, 4, 5
+"""
+
+Q_ROWS_TAGS = _KEYS + """
+select distinct f.accession, f.context_id, f.concept, f.value_text, cast(f.value_numeric as double) as value_numeric, f.unit_id,
+       f.decimals, p.displayed_text, cast(p.scale as varchar) as scale
+from k join stg_filed_fact f on f.accession = k.accession and f.context_id = k.context_id
+left join stg_filed_fact_placement p on p.accession = f.accession and p.fact_id = f.fact_id
+order by 1, 2, 3, 4, 8, 5, 6, 7, 9
+"""
+
+Q_ROWS_FIELD_READ = _KEYS + """
+select r.accession, r.context_id, r.field, cast(r.value_filed as varchar) as value_filed, r.printed_text, r.unit, r.decimals
+from k join int_field_read r on r.accession = k.accession and r.context_id = k.context_id
+order by 1, 2, 3
+"""
+
+Q_ROWS_VALUE_BEFORE = _KEYS + """
+select v.accession, v.context_id, v.correction_field, v.value_before
+from k join int_position_value_before v on v.accession = k.accession and v.context_id = k.context_id
+order by 1, 2, 3
+"""
+
 # Read from a filed-layer parquet file, not a build database: check_schema does not run it (the fixture has no such file); a pytest
 # runs it on a small file.
 SQL_FILED_ROWS = """
@@ -232,6 +288,14 @@ PARAMS = {
     "Q_FUND_ROWS": ("text", "text", "text", "text", "limit"),
     "Q_FILING_TEXT_BLOCKS": ("text", "text", "limit"),
     "Q_FILING_FOOTNOTES": ("text", "text", "limit"),
+    "Q_OBSERVATION_COLUMNS": (),
+    "Q_ROWS_POSITION": ("list", "list"),
+    "Q_ROWS_CELLS": ("list", "numbers"),
+    "Q_ROWS_HEADINGS": ("list", "list"),
+    "Q_ROWS_FOOTNOTES": ("list", "list"),
+    "Q_ROWS_TAGS": ("list", "list"),
+    "Q_ROWS_FIELD_READ": ("list", "list"),
+    "Q_ROWS_VALUE_BEFORE": ("list", "list"),
 }
 
 WHERE = {"row": Q_LOCATION_ROW, "footnote": Q_LOCATION_FOOTNOTE, "text_block": Q_LOCATION_TEXT_BLOCK}
@@ -433,6 +497,70 @@ def filing_text(con, accession, contains, limit=20) -> list[dict]:
     return out
 
 
+def observation_columns(con) -> list[str]:
+    """The column names of int_observation, in model order."""
+    return [d[0] for d in con.execute(Q_OBSERVATION_COLUMNS).description]
+
+
+def _pairs(keys) -> tuple[list, list]:
+    keys = sorted({(str(a), str(c)) for a, c in keys})
+    return [a for a, _ in keys], [c for _, c in keys]
+
+
+def _grouped(con, sql, keys) -> dict[tuple, list[dict]]:
+    """Result rows of a Q_ROWS_* query grouped by (accession, context_id), with those two columns taken out."""
+    out: dict[tuple, list[dict]] = {}
+    accessions, contexts = _pairs(keys)
+    if not accessions:
+        return out
+    for r in _dicts(con.execute(sql, [accessions, contexts])):
+        out.setdefault((r.pop("accession"), r.pop("context_id")), []).append(r)
+    return out
+
+
+def rows_page(con, keys) -> dict[tuple, dict]:
+    """row_page for many (accession, context_id) keys at once: key to the same dict row_page gives. Every key is in the result."""
+    keys = sorted({(str(a), str(c)) for a, c in keys})
+    placed = {k: v[0] for k, v in _grouped(con, Q_ROWS_POSITION, keys).items()}
+    cells = {}
+    wanted = sorted({(a, p["row_index"]) for (a, _), p in placed.items()})
+    if wanted:
+        for a, i, c in con.execute(Q_ROWS_CELLS, [[w[0] for w in wanted], [int(w[1]) for w in wanted]]).fetchall():
+            cells.setdefault((a, i), list(c) if c is not None else [])
+    headings = _grouped(con, Q_ROWS_HEADINGS, keys)
+    footnotes = _grouped(con, Q_ROWS_FOOTNOTES, keys)
+    out = {}
+    for k in keys:
+        p = placed.get(k, {"table_index": None, "row_index": None})
+        out[k] = {"table_index": p["table_index"], "row_index": p["row_index"],
+                  "cells": cells.get((k[0], p["row_index"]), []) if p["row_index"] is not None else [],
+                  "headings": [{"row_index": h["heading_row_index"], "text": h["text"]} for h in headings.get(k, [])],
+                  "footnotes": footnotes.get(k, [])}
+    return out
+
+
+def rows_tags(con, keys) -> dict[tuple, list[dict]]:
+    """row_tags for many keys at once: key to the same list row_tags gives (an empty list where the context has no tag)."""
+    got = _grouped(con, Q_ROWS_TAGS, keys)
+    return {k: got.get(k, []) for k in sorted({(str(a), str(c)) for a, c in keys})}
+
+
+def rows_field_read(con, keys) -> dict[tuple, dict[str, dict]]:
+    """field_read for many keys at once: key to the same dict field_read gives."""
+    got = _grouped(con, Q_ROWS_FIELD_READ, keys)
+    out = {}
+    for k in sorted({(str(a), str(c)) for a, c in keys}):
+        out[k] = {r.pop("field"): r for r in got.get(k, [])}
+    return out
+
+
+def rows_value_before(con, keys) -> dict[tuple, dict[str, str]]:
+    """value_before for many keys at once: key to the same dict value_before gives. A position whose value is not known has an
+    empty dict (no key for any field), never '(empty)'."""
+    got = _grouped(con, Q_ROWS_VALUE_BEFORE, keys)
+    return {k: {r["correction_field"]: r["value_before"] for r in got.get(k, [])} for k in sorted({(str(a), str(c)) for a, c in keys})}
+
+
 def filed_document_rows(parquet_path, row_from, row_to, limit=200) -> list[dict]:
     """Rows row_from..row_to of a filed-layer document_row parquet file: row_index, table_index, cells (list of text)."""
     con = duckdb.connect()
@@ -452,7 +580,7 @@ def queries() -> dict[str, str]:
 
 def _tables(sql) -> list[str]:
     names = re.findall(r"\b(?:from|join)\s+(?:[bt]\.main\.)?\"?([a-z_][a-z0-9_]*)", sql)
-    return sorted({n for n in names if n not in ("r",)})
+    return sorted({n for n in names if n not in ("r", "k")})  # CTE names, not models
 
 
 def check_schema(db_path) -> list[str]:
@@ -466,7 +594,7 @@ def check_schema(db_path) -> list[str]:
         open_db(db_path).close()
     except Exception as exc:  # noqa: BLE001 - reported, not raised
         return [f"database: {db_path} cannot be opened read-only: {type(exc).__name__}: {exc}".replace("\n", " ")]
-    texts = {"text": "~none~", "number": -1, "limit": 1, "list": ["~none~"]}
+    texts = {"text": "~none~", "number": -1, "limit": 1, "list": ["~none~"], "numbers": [-1]}
     missing = sorted(set(queries()) - set(PARAMS))
     for name in missing:
         errors.append(f"{name}: no entry in PARAMS")

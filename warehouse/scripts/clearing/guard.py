@@ -28,8 +28,8 @@ def _inside(path: str, case_dir: Path, cwd: Path) -> tuple[bool, str]:
 
 
 def _bad_glob(pattern: str) -> bool:
-    """A Glob pattern that could leave the folder: contains '..', or starts with a drive, a slash or a backslash."""
-    if ".." in pattern.replace("\\", "/").split("/") or ".." in pattern:
+    """A Glob pattern that could leave the folder: contains '..', or starts with a drive, a slash, a backslash or '~'."""
+    if ".." in pattern:
         return True
     p = pattern.replace("\\", "/")
     return p.startswith("/") or (len(p) > 1 and p[1] == ":") or p.startswith("~")
@@ -59,7 +59,9 @@ def check(tool_name: str, tool_input: dict, case_dir: Path, cwd: Path) -> str | 
         if not isinstance(value, str) or not value:
             return f"refused: {tool_name} needs a text file_path"
         resolved = os.path.realpath(Path(cwd, value))
-        allowed = os.path.realpath(Path(case_dir, OUTPUT_FILE))
+        # The folder is resolved, the file name is not: a package.json that is itself a link to a file outside resolves elsewhere
+        # and is refused.
+        allowed = os.path.join(os.path.realpath(case_dir), OUTPUT_FILE)
         if os.path.normcase(resolved) != os.path.normcase(allowed):
             return f"refused: {tool_name} may write only {OUTPUT_FILE} in the case folder, not {resolved}"
         return None
