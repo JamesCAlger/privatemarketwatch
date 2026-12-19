@@ -173,6 +173,37 @@ def test_extra_keys_that_clash_with_named_arguments_are_refused_at_once(tmp_path
                 ev[key] = "x"
 
 
+def test_a_caller_set_error_outcome_keeps_its_class_and_detail(tmp_path):
+    with events.segment(tmp_path, batch_id="b1", segment="gate") as ev:
+        ev["outcome"] = "error"
+        ev["error_class"] = "usage_limit"
+        ev["error_detail"] = "limit reached"
+    rows = events.read_events(tmp_path)
+    assert len(rows) == 1
+    assert rows[0]["outcome"] == "error"
+    assert rows[0]["error_class"] == "usage_limit"
+    assert rows[0]["error_detail"] == "limit reached"
+
+
+def test_a_caller_set_error_class_with_a_non_error_outcome_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="error_class"):
+        with events.segment(tmp_path, batch_id="b1", segment="gate") as ev:
+            ev["outcome"] = "ok"
+            ev["error_class"] = "timeout"
+
+
+def test_dict_or_update_and_ior_go_through_the_clash_check(tmp_path):
+    with pytest.raises(ValueError, match="batch_id"):
+        with events.segment(tmp_path, batch_id="b1", segment="gate") as ev:
+            ev |= {"batch_id": "other"}
+    with pytest.raises(ValueError, match="unknown field"):
+        with events.segment(tmp_path, batch_id="b1", segment="gate") as ev:
+            ev.update({"no_such_field": 1})
+    with pytest.raises(ValueError, match="segment"):
+        with events.segment(tmp_path, batch_id="b1", segment="gate") as ev:
+            ev.update(segment="x")
+
+
 def test_a_wall_clock_that_steps_back_does_not_lose_the_row(tmp_path, monkeypatch):
     base = datetime.datetime(2026, 12, 18, 10, 0, 0, tzinfo=datetime.timezone.utc)
     seq = iter([base, base - datetime.timedelta(hours=1), base - datetime.timedelta(hours=2)])

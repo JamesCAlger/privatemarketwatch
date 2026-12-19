@@ -240,6 +240,10 @@ class _Extra(dict):
         for key, value in dict(*a, **k).items():
             self[key] = value
 
+    def __ior__(self, other):
+        self.update(other)
+        return self
+
     def setdefault(self, key, default=None):
         if key not in self:
             self[key] = default
@@ -292,7 +296,7 @@ def segment(batch_dir, *, batch_id, segment, name=None, cik=None, finding_id=Non
     s, e, elapsed = _times()
     if "outcome" not in extra:
         raise ValueError("segment %r: the yielded dict has no outcome" % segment)
-    _write(elapsed, s, e, outcome=extra["outcome"])
+    _write(elapsed, s, e, outcome=extra["outcome"], error_class=extra.get("error_class"), error_detail=extra.get("error_detail"))
 
 
 def read_events_report(batch_dir):
