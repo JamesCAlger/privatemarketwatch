@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from clearing import case_folder, facts, requests, settings  # noqa: E402
+from clearing import case_folder, facts, package, requests, settings  # noqa: E402
 import clearing_db  # noqa: E402
 
 F = "int_rate_bound_finding:aaaa"
@@ -78,7 +78,7 @@ def test_each_file_holds_what_the_brief_lists(tmp_path):
     assert tags["A|c-1"]["field_read"] == {"spread": {"value_filed": "0.0450", "printed_text": "S+450", "unit": "pure",
                                                       "decimals": "4"}}
     assert _csv(out / "rows_to_read.csv") == [{"accession": "A", "context_id": "c-1", "report_date": "2026-03-31"}]
-    assert json.loads((out / "form.json").read_text())["finding_id"] == F
+    assert json.loads((out / "form.json").read_text()) == package.template(F)   # one definition of the form (Task 7)
     readme = (out / "README.txt").read_text()
     assert "`request` is the only way to more material" in readme
     assert readme.count("\n") == 1   # one paragraph

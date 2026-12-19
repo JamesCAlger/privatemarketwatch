@@ -12,7 +12,7 @@ Files written (the whole folder; later tasks depend on these names):
     page.json         "<accession>|<context_id>" -> facts.row_page
     tags.json         "<accession>|<context_id>" -> {"tags": facts.row_tags, "field_read": facts.field_read}
     rows_to_read.csv  accession, context_id, report_date  (C3's draw)
-    form.json         the empty fix package (package.template once Task 7's module exists)
+    form.json         the empty fix package (package.template)
     README.txt        what each file is, and that `request` is the only way to more material
 A finding with no position rows (block layouts, fund-level checks) still gets the folder: the row files hold their header only.
 JSON files are ASCII (non-ASCII text escaped); the CSV files are UTF-8, because they copy printed text exactly.
@@ -21,14 +21,13 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import importlib.util
 import json
 import os
 import random
 import shutil
 from pathlib import Path
 
-from . import WAREHOUSE, facts
+from . import WAREHOUSE, facts, package
 
 REPO = WAREHOUSE.parent
 KEY_COLUMNS = ("accession", "context_id", "report_date")
@@ -74,11 +73,7 @@ def draw(rows: list[dict], fair_values: dict, batch_id: str, finding_id: str, se
 
 
 def _form(finding_id: str) -> dict:
-    """The empty fix package: package.template (Task 7). Until that module exists, the version 1 form of the plan with nothing
-    filled in. An import error inside an existing package module is raised, not hidden."""
-    if importlib.util.find_spec(__package__ + ".package") is None:
-        return {"form_version": 1, "finding_id": finding_id, "outcome": None, "fix": None, "close": None, "notes": ""}
-    from . import package
+    """The empty fix package: package.template, the one definition of the form."""
     return package.template(finding_id)
 
 
