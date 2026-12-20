@@ -25,17 +25,36 @@ change did what it declared, not that the declaration was right. **A cleared fin
    answers yes.
 9. **Judge-test harness.** A judge's case folder (allow-list, no answer in it) and the scoring, with checks so a harness bug
    cannot make judges look better than they are. The judge itself is a plain function in the tests; no model.
+10. **Final review fixes (2026-12-20).** Each one makes a gate or check stricter; none lets through anything it refused before.
+   - Gate F3 now fails when a test that fails in both builds fails on more rows in the trial. Before, that was only noted. A
+     count that cannot be read also fails F3.
+   - Gate F4 now fails when the finding disappears but another finding of the same check, already there before, picks up one of
+     its rows (the problem moved to a neighbour).
+   - Gate F7 no longer passes when a changed number field could not be size-checked (too few other dates, no report date). It
+     then reads "not applicable", which never counts as a pass.
+   - Gate C3 needs the batch id and always draws the rows again; without it C3 fails.
+   - The judge seed `ledger_judge_check` allows one line per check and outcome again, so a check switched off stays off.
+   - The scoring check now also recounts the top-level figures (usable or not, judges, cases, incomplete runs).
+   - A uniqueness test on `int_position_value_before`.
 
 ## What was checked
 
 - **Full build (build):** 2,787 pass, 2 warnings (the two known block warnings), 0 errors, 1,904 seconds. Input pins afterwards: "no input changed". Build history: `build_history/2026-12-20T123731.json`;
   `build_test_change` against the 2026-12-17 build: 0 rows (no test started or stopped failing; none removed).
+- **What that build is.** Its record names the code as `b8a839ae+uncommitted`, not the branch's final commit. Two things were
+  uncommitted while it ran: documents edited during the build, and a change to the Ares production wrapper
+  (`data/overrides/bdc_xbrl_wrappers/0001287750.json`) that sits in this worktree and is not this branch's work. The build read
+  that wrapper. No model, macro, test or seed differed from the commit.
+- **After that build,** the final review fix wave (item 10 above) changed gate code and added tests. It was checked by the
+  pytests, small dbt builds of the changed seed and model, and the CI fixture build, not by a second full build.
 - **Against the build before Part 2** (`target/slice7p2_before.duckdb`): 326 tables compared, 4 differ, each expected: three new
   tables (`ledger_finding_row`, `int_finding_row_older`, `int_position_value_before`) and `ledger_judge_check` (new column; 0 rows).
   Equal: every finding id (439 findings: 366 with rows, 9,662 rows; 73 without), `int_observation_field`, `wh_fact_observation`,
   `fact_observation`, `fact_fund_period`. Equal values show only that nothing moved, not that values are right.
-- **Tests:** `warehouse/pytests` 1,801 passed (22 minutes). CI fixture build passed (2,122 pass, 1 known warning, 0 errors; the
-  38 queries of the facts module all run against it).
+- **Tests:** at the full build, `warehouse/pytests` 1,801 passed (22 minutes) and the CI fixture build passed (2,122 pass, 1
+  known warning, 0 errors; the 38 queries of the facts module all run against it). After the fix wave: 1,836 passed (24
+  minutes; 35 new); fixture build passed (2,124 pass, 1 known warning, 0 errors: the two new uniqueness tests; 38 queries);
+  selective build of the changed seed and model 34 pass; dbt parse and the model map clean.
 - **One-fund build (Apollo):** 387 seconds (load 0.5, seed 28.6, run 172.4, test 185.4); 130 failing tests and 5 warnings, the
   same counts as Part 1 (five-fund pins fail on one fund by design). Against the full build only the models that read across
   funds differ (groups A and B of `slice7_one_fund_build.md`); no tie or order difference is left (group C is gone). It wrote
@@ -63,7 +82,8 @@ change did what it declared, not that the declaration was right. **A cleared fin
 3. **50 findings can never close automatically** (ledger): 8 with rows but no location to quote, 42 disposable with no rows.
    12 more have no printed-row location. They go to you.
 4. **73 findings without position rows** always go to you (block 23, concept set changed 16, equity shares 12, side observation
-   11, page total row 10, correction not applied 1).
+   11, page total row 10, correction not applied 1). The 42 findings with no rows in item 3 are among these 73. Do not add
+   items 3 and 4 together.
 5. **Signature question 5 gap.** Where one cell prints both rates ("11.00% (12.50% PIK)"), an all-in rate set from the PIK rate
    passes without you. A test pins the gap. Fix needs your ruling: match the number at the field's own place in the cell.
 6. **Question 4 keeps the older loose match.** It errs towards asking you; tightening it would stop asking in some cases, so it
@@ -72,7 +92,9 @@ change did what it declared, not that the declaration was right. **A cleared fin
 8. **Widened guard (Task 4).** A test now allows a second reader, `int_position_value_before`. Needs your yes; otherwise that
    model must work without the read (60 positions, 274 values).
 9. **Two rows' label (Task 3).** Two corrections on non-position rows read `applied` in one model and `rejected` in another.
-   Recommended: yes, add `rejected|target_not_position` to the accepted list.
+   Recommended: yes, add `rejected|target_not_position` to the accepted list. That widens a test. No wrong case it would let
+   through was measured: the ledger records only these 2 rows. Not checked: whether a correction on a real position could be
+   wrongly given this label; after the widening, that test would no longer catch it.
 10. **Pins move when corrections apply** (before Part 3's first batch). Recommended: pin the copied store only; warehouse
     corrections get their own measured lines.
 11. **Citations name a schedule row, footnote or text block, not a printed page.** Confirm before Part 3.
@@ -84,11 +106,51 @@ change did what it declared, not that the declaration was right. **A cleared fin
 15. **Judge harness:** error rows sit in `raw.jsonl` as well as `errors.jsonl` (a check keeps them equal); whether a gap between
     the unscored rates of wrong and right cases makes a run unusable (scores now also report the pessimistic bound); whether the
     judge should see the text plain code reads at the cited place instead of the agent's quote; Part 3 must give cases opaque ids.
-16. Smaller: a test failing in both builds with a larger count is evidence only, not an F3 failure; broken event-log lines show
-    in a view, not as a build warning; an attempt cannot replace a stale warehouse correction; `int_correction_value_before`
-    shows the dollar principal as the value before for 202 `principal_fx_status` targets (pre-existing; recommended: null it).
+16. Smaller: broken event-log lines show in a view, not as a build warning.
+17. **The fund rebuild checks less than each trial did** (final review I4). After the trials, all kept packages of a fund are
+    built together once, and only gates F3, F4 and F5 run, with F5 looking only at each package's own fields. F6, F7, F8 and
+    the signature test do not run again. Two packages that each pass alone can together change something nothing checked
+    (for example, two small moves that break a total, or several packages each under the 5 pct size limit). Recommended: the
+    rebuild's changed fields must be among those the kept packages changed in their own trials, and the tie gate F8 runs once
+    over the whole rebuild; otherwise the last package is taken out. To be built with the Part 3 batch runner. Nothing calls
+    the rebuild yet.
+18. **The scoring check only compares the score files with each other** (Task 12). Someone who rewrites all three files
+    together (the raw answers, their hash and the counts) passes it. Recommended: record the raw file's hash and the intended
+    number of runs outside those files, in the batch event log or a committed run record, in Part 3.
+19. **The case-folder CSV files are UTF-8, not ASCII** (Task 6 ruling). Escaping would change printed text the agent must quote
+    exactly. Every reader must open them as UTF-8; a reader that assumes ASCII or cp1252 misreads 314 observation rows.
+20. **A test was narrowed in Task 7.** `int_position_value_before_equals_correction` now compares only fields that have a layer
+    field, the same rule as the model. It no longer compares the 202 `principal_fx_status` correction targets. Why: both
+    models stated the dollar principal under that field, so the test passed on a wrong value; the model now gives that field no
+    row, and a new test requires exactly that. The reviewer judged it does not hide anything; you were told at the time.
+21. **No path of the loop can retire a stale warehouse correction.** An attempt cannot replace one, and a stale correction
+    fails the full build. You decide how stale ones are retired.
+22. **Wrong value before for 202 `principal_fx_status` targets** (pre-existing, outside Part 2). `int_correction_value_before`
+    states the dollar principal as their value before. They all end `deferred|no_companion_column`, so the expected-value check
+    never runs on them. Recommended: null it and widen the new test to cover it.
 
 ## For Part 3
 
 The batch runner must record "finding not in baseline", treat a failed baseline as blocking its fund, never follow a junction
-when cleaning scratch, and stop on any broken event-log line.
+when cleaning scratch, and stop on any broken event-log line. Also:
+
+- **First task:** the parked Task 2 item (item 12): take a judge fix's kind from the check, before any decision is recorded.
+- **Before the first agent run:** the repository check must use the worktree root (today the main checkout counts as "outside
+  the repository", so case and judge folders could land in a tree agents start in); refuse control characters (`\x7f`,
+  Unicode format characters) in paths.
+- **Before the first batch:** a fund with no corrections file must not crash the apply (FileNotFoundError today); one filing
+  with no report date must not block every package of its fund.
+- **Before judge cases are built:** scoring must refuse a case whose origin and truth do not fit together (for example planted
+  and right).
+- An error raised by the path guard counts as a refusal.
+- The agent must not be able to reach `target/scratch`.
+- The case folder and the attempt use the same batch id and settings.
+- A missing signature result on a form error means "not accepted".
+- Record the raw judge file's hash and the intended runs outside the score files (item 18).
+- Build the rebuild check of item 17.
+- Waiting, as the final review triaged them: Task 1 (reversed tie pair, separator); `removed()` sees only kept tests (Task 2);
+  Task 3 false-positive cases and notes wording; Task 4 duplicated base query and circular size test; Task 5 lock edge cases
+  and a retry that duplicates a row; Task 8 runner policies; Task 9 F1 file check, null-date norm, a test present only in the
+  trial; Task 10 C2 minors; Task 11 "Mar 4500" read as a date; Task 12 partial write, `change_from_package`; build code
+  outside the locked files (`readings_loader`, `one_fund_build.py`, `input_pins.py`); a wrapper rule's tolerance not counted
+  by signature question 1. Dropped: Task 2 file-name minors, Task 6 hard links and Grep glob null.

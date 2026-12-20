@@ -216,11 +216,48 @@ def test_locked_hashes_cover_the_locked_files_and_skip_caches(tmp_path):
 
 # --- F3 -------------------------------------------------------------------------------------------------------------------------
 
-def test_f3_passes_and_lists_a_test_failing_in_both_with_another_count(tmp_path):
-    res = _r(gates_fix.f3_build_and_tests, ctx(tmp_path, trial_tests=(("test.w.t1", "pass", 0), ("test.w.t2", "fail", 5))))
+def test_f3_passes_and_lists_a_test_failing_in_both_with_a_lower_count(tmp_path):
+    res = _r(gates_fix.f3_build_and_tests, ctx(tmp_path, trial_tests=(("test.w.t1", "pass", 0), ("test.w.t2", "fail", 2))))
     assert res.result == "pass"
     assert res.evidence["failing_in_both_with_another_count"] == [
-        {"test": "test.w.t2", "status": "fail", "baseline_failures": 3, "trial_failures": 5}]
+        {"test": "test.w.t2", "status": "fail", "baseline_failures": 3, "trial_failures": 2}]
+    assert res.evidence["failing_in_both_with_a_higher_count"] == []
+
+
+# final review I2: a test failing in both builds with a HIGHER count in the trial fails F3 (it was evidence only)
+@pytest.mark.parametrize("status", ["fail", "warn"])
+def test_f3_fails_a_test_failing_in_both_with_a_higher_count(tmp_path, status):
+    base = (("test.w.t1", "pass", 0), ("test.w.t2", status, 3))
+    c = ctx(tmp_path, trial_tests=(("test.w.t1", "pass", 0), ("test.w.t2", status, 43)))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    res = _r(gates_fix.f3_build_and_tests, c)
+    assert res.result == "fail" and res.evidence["regressed"] == []
+    assert res.evidence["failing_in_both_with_a_higher_count"] == [
+        {"test": "test.w.t2", "status": status, "baseline_failures": 3, "trial_failures": 43}]
+
+
+def test_f3_passes_a_test_failing_in_both_with_the_same_count(tmp_path):
+    res = _r(gates_fix.f3_build_and_tests, ctx(tmp_path))  # test.w.t2 fails 3 in both
+    assert res.result == "pass" and res.evidence["failing_in_both_with_a_higher_count"] == []
+    assert res.evidence["failing_in_both_with_an_unreadable_count"] == []
+
+
+@pytest.mark.parametrize("base_n, trial_n", [(None, None), (3, None), (None, 3), (3, "3"), (True, True), (-1, -1)])
+def test_f3_fails_a_test_failing_in_both_whose_count_cannot_be_read(tmp_path, base_n, trial_n):
+    base = (("test.w.t1", "pass", 0), ("test.w.t2", "fail", base_n))
+    c = ctx(tmp_path, trial_tests=(("test.w.t1", "pass", 0), ("test.w.t2", "fail", trial_n)))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    res = _r(gates_fix.f3_build_and_tests, c)
+    assert res.result == "fail"
+    assert [r["test"] for r in res.evidence["failing_in_both_with_an_unreadable_count"]] == ["test.w.t2"]
+    assert "cannot be read" in res.evidence["errors"][0]
+
+
+def test_f3_does_not_read_the_count_of_a_test_passing_in_both(tmp_path):
+    base = (("test.w.t1", "pass", None), ("test.w.t2", "fail", 3))
+    c = ctx(tmp_path, trial_tests=(("test.w.t1", "pass", None), ("test.w.t2", "fail", 3)))
+    (c.base_work / "target_test" / "run_results.json").write_text(json.dumps(_results(*base)), encoding="utf-8")
+    assert _r(gates_fix.f3_build_and_tests, c).result == "pass"
 
 
 def test_f3_fails_a_test_that_passed_in_the_baseline(tmp_path):
@@ -509,6 +546,38 @@ def test_f4_fails_a_new_finding_of_the_same_check_when_the_finding_has_no_rows(t
     assert res.result == "pass" and res.evidence["same_check_new"] == []
 
 
+# final review I1: the problem moved into a sibling finding of the same check that already exists in the baseline
+SIB = "int_rate_bound_finding:sib1"
+
+
+def test_f4_fails_when_a_baseline_finding_of_the_same_check_gains_one_of_the_findings_rows(tmp_path):
+    check = "int_rate_bound_finding"
+    base = {"findings": [(SIB, check)], "finding_rows": [(SIB, check, "A", "c-9")]}
+    trial = {"findings": [(SIB, check)], "finding_rows": [(SIB, check, "A", "c-9"), (SIB, check, "A", "c-2")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, base=base, trial=trial))
+    assert res.result == "fail" and res.evidence["new_findings"] == [] and res.evidence["same_check_same_rows"] == []
+    assert res.evidence["same_check_sibling_gained_rows"] == [
+        {"sibling_finding_id": SIB, "rows": [["A", "c-2"]], "rows_total": 1}]
+    assert "already in the baseline gained" in res.evidence["why"]
+
+
+def test_f4_passes_a_sibling_that_already_held_the_row_in_the_baseline(tmp_path):
+    check = "int_rate_bound_finding"
+    held = {"findings": [(SIB, check)], "finding_rows": [(SIB, check, "A", "c-2")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, base=held, trial=held))
+    assert res.result == "pass" and res.evidence["same_check_sibling_gained_rows"] == []
+
+
+def test_f4_passes_a_baseline_finding_of_another_check_gaining_one_of_the_findings_rows(tmp_path):
+    base = {"findings": [("int_other_finding:o1", "int_other_finding")],
+            "finding_rows": [("int_other_finding:o1", "int_other_finding", "A", "c-9")]}
+    trial = {"findings": [("int_other_finding:o1", "int_other_finding")],
+             "finding_rows": [("int_other_finding:o1", "int_other_finding", "A", "c-9"),
+                              ("int_other_finding:o1", "int_other_finding", "A", "c-1")]}
+    res = _r(gates_fix.f4_finding_gone, ctx(tmp_path, base=base, trial=trial))
+    assert res.result == "pass" and res.evidence["same_check_sibling_gained_rows"] == []
+
+
 def test_f6_fails_a_declared_value_whose_new_is_not_empty_going_to_null(tmp_path):
     res = _r(gates_fix.f6_no_value_lost, ctx(tmp_path, trial={"spreads": {"c-1": None}}))
     assert res.result == "fail" and res.evidence["lost"][0]["why"] == "not a declared withdrawal"
@@ -532,11 +601,54 @@ def test_f7_passes_an_already_outside_field_left_at_its_average(tmp_path):
     assert res.result == "pass" and res.evidence["checks"][0]["trial_average"] == 500.0
 
 
-def test_f7_lists_a_changed_row_without_a_report_date_as_skipped(tmp_path):
+def test_f7_is_not_applicable_with_a_changed_numeric_row_without_a_report_date(tmp_path):
+    # final review I3: was a pass (the spread of 2026-03-31 was checked beside it)
     fields = base_fields() + [("A", "c-9", CIK, None, "spread", "3.0", 3.0, None, "normalised", None, None, None)]
     res = _r(gates_fix.f7_size, ctx(tmp_path, trial={"fields": fields}))
-    assert {"field": "spread", "report_date": None, "why": "a changed row with no report date"} in res.evidence["skipped"]
-    assert res.result == "pass"
+    skip = {"field": "spread", "report_date": None, "why": "a changed row with no report date"}
+    assert skip in res.evidence["skipped"] and res.evidence["unmeasured"] == [skip]
+    assert res.result == "not_applicable" and res.evidence["checks"][0]["ok"]
+
+
+def test_f7_is_not_applicable_when_a_field_with_too_few_dates_changes_beside_a_measured_one(tmp_path):
+    # final review I3: cost has one report date only; the spread beside it is checked and in band. Was a pass.
+    res = _r(gates_fix.f7_size, ctx(tmp_path, trial={"fields": base_fields({("c-1", "cost"): "250.0"})}))
+    assert res.result == "not_applicable"
+    assert res.evidence["unmeasured"] == [{"field": "cost", "report_date": "2026-03-31",
+                                           "why": "fewer than 2 other report dates in the baseline"}]
+    assert [c["field"] for c in res.evidence["checks"]] == ["spread"] and res.evidence["checks"][0]["ok"]
+
+
+def test_f7_still_fails_a_failed_check_beside_an_unmeasured_field(tmp_path):
+    res = _r(gates_fix.f7_size, ctx(tmp_path, trial={"fields": base_fields({("c-1", "cost"): "250.0"}),
+                                                     "spreads": {"c-1": "895"}}))
+    assert res.result == "fail" and res.evidence["unmeasured"]
+
+
+def _rate_history(change=None):
+    """base_fields plus an interest_rate history on three earlier dates (9.0, 9.1, 8.9), so the rate field is measurable."""
+    extra = [_field(acc, f"r-{acc}", date, "interest_rate", v)
+             for acc, date, v in (("H1", "2025-06-30", "9.0"), ("H2", "2025-09-30", "9.1"), ("H3", "2025-12-31", "8.9"))]
+    return base_fields(change) + extra
+
+
+def test_f7_passes_a_measured_change_beside_a_text_field_or_a_loss_f6_judges(tmp_path):
+    text = {"fields": base_fields({("c-1", "interest_rate_kind"): "all_in"})}
+    res = _r(gates_fix.f7_size, ctx(tmp_path / "a", trial=text))
+    assert res.result == "pass" and res.evidence["unmeasured"] == []
+    assert {"field": "interest_rate_kind", "report_date": "2026-03-31", "why": gates_fix.TEXT_FIELD} in res.evidence["skipped"]
+    lost = {"fields": _rate_history({("c-1", "interest_rate"): None, ("c-2", "interest_rate"): None})}
+    res = _r(gates_fix.f7_size, ctx(tmp_path / "b", base={"fields": _rate_history()}, trial=lost))
+    assert res.result == "pass" and res.evidence["unmeasured"] == []
+    assert {"field": "interest_rate", "report_date": "2026-03-31", "why": gates_fix.F6_LOSS} in res.evidence["skipped"]
+
+
+def test_f7_is_not_applicable_when_a_date_loses_its_average_without_a_value_loss(tmp_path):
+    # the rate becomes text on every row of the date: no trial average, but no value is lost, so F6 does not judge it
+    texty = {"fields": _rate_history({("c-1", "interest_rate"): "n/a", ("c-2", "interest_rate"): "n/a"})}
+    res = _r(gates_fix.f7_size, ctx(tmp_path, base={"fields": _rate_history()}, trial=texty))
+    assert res.result == "not_applicable"
+    assert [(u["field"], u["report_date"]) for u in res.evidence["unmeasured"]] == [("interest_rate", "2026-03-31")]
 
 
 def test_f9_fails_a_one_character_quote(tmp_path):

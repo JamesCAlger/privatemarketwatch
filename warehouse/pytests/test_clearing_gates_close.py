@@ -97,8 +97,9 @@ def _pkg(rows=2, quote=None, rows_read=None, cls="as_filed"):
     return pkg
 
 
-def cctx(tmp_path, rows=2, *, db=None, drawn="all", pkg=None, batch_id=None, finding=None, **pkg_kw):
-    """A CloseContext over the example database. drawn='all' draws every finding row (what the case folder draws for at most 20)."""
+def cctx(tmp_path, rows=2, *, db=None, drawn="all", pkg=None, batch_id="b1", finding=None, **pkg_kw):
+    """A CloseContext over the example database. drawn='all' draws every finding row (what the case folder draws for at most 20,
+    whatever the batch_id)."""
     db = db if db is not None else _db(tmp_path, rows=rows)
     if drawn == "all":
         drawn = [("A", f"c-{i}") for i in range(1, rows + 1)]
@@ -345,6 +346,22 @@ def test_c3_fails_a_draw_holding_a_row_that_is_not_the_findings(tmp_path):
     rows_read = [_row("c-1"), _row("c-2"), _row("z-1", accession="Z")]
     res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, drawn=drawn, rows_read=rows_read))
     assert res.result == "fail" and res.evidence["drawn_not_finding_rows"] == [["Z", "z-1"]]
+
+
+# final review M2: C3 never trusts a draw it was handed without drawing it again: batch_id is required
+@pytest.mark.parametrize("batch_id", [None, ""])
+def test_c3_fails_without_a_batch_id_even_on_the_case_folders_own_draw(tmp_path, batch_id):
+    db = _db(tmp_path, rows=25)
+    drawn = _big_draw(db, "b1", 25)  # the true draw of batch b1, every drawn row read
+    rows_read = [_row(c) for _, c in drawn]
+    res = _r(gates_close.c3_drawn_rows_read, cctx(tmp_path, rows=25, db=db, drawn=drawn, rows_read=rows_read,
+                                                  batch_id=batch_id))
+    assert res.result == "fail" and "no batch_id" in res.evidence["why"]
+
+
+def test_a_close_context_needs_a_batch_id_argument(tmp_path):
+    with pytest.raises(TypeError, match="batch_id"):
+        gates_close.CloseContext(finding={"finding_id": F_ID}, pkg=_pkg(), base_db=tmp_path / "x.duckdb", drawn=[])
 
 
 def test_c3_fails_a_draw_of_fewer_than_every_row_when_all_must_be_read(tmp_path):

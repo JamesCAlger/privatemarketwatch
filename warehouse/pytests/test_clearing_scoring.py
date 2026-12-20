@@ -505,6 +505,82 @@ def test_verify_reports_a_changed_recorded_runs(tmp_path):
     assert any("intended runs" in p for p in scoring.verify(tmp_path, CASES, runs=3))
 
 
+# --- final review wave (Task 12 N1): verify recounts the top level too -------------------------------------------------------------
+
+def _unusable_record(tmp_path):
+    """A record with usable false: every case of the train split errors for judge a, so train has no scored run."""
+    def dodges_train(case):
+        if case["case_id"] in ("r1", "w1", "w2"):
+            raise TimeoutError("long material")
+        return answer_key(case)
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": dodges_train, "b": answer_key}, runs=2), runs=2)
+    assert scoring.verify(tmp_path, CASES) == []
+    return tmp_path / "scores.json"
+
+
+def test_recompute_counts_the_top_level_as_score_does(tmp_path):
+    rows = [r for r in scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=2)
+            if not (r["case_id"] == "w1" and r["judge"] == "b" and r["run"] == 2)]
+    s = scoring.write(tmp_path, CASES, rows, runs=2)
+    again = scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
+    for key in scoring.TOP_LEVEL + ("runs",):
+        assert again[key] == s[key], key
+    assert again["incomplete"] == [{"case_id": "w1", "run": 2, "missing_judges": ["b"]}]
+    path = _unusable_record(tmp_path / "u")
+    s = json.loads(path.read_text(encoding="utf-8"))
+    again = scoring.recompute(tmp_path / "u" / "raw.jsonl", CASES, runs=2)
+    assert s["usable"] is False and again["usable"] is False
+    assert again["unusable_reasons"] == s["unusable_reasons"] == ["train: no scored right run", "train: no scored wrong run"]
+
+
+def test_verify_reports_usable_flipped_from_false_to_true(tmp_path):
+    path = _unusable_record(tmp_path)
+    _edit_scores(path, lambda d: d.update(usable=True, unusable_reasons=[]))
+    problems = scoring.verify(tmp_path, CASES)
+    assert any(p.startswith("usable:") for p in problems) and any(p.startswith("unusable_reasons:") for p in problems)
+
+
+def test_verify_reports_usable_written_as_one_not_true(tmp_path):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d.update(usable=1))
+    assert any(p.startswith("usable:") for p in scoring.verify(tmp_path, CASES))
+
+
+@pytest.mark.parametrize("key, mutate", [
+    ("cases", lambda d: d["cases"]["test"].update(wrong=9)),
+    ("judges", lambda d: d.update(judges=["a"])),
+    ("n_judges", lambda d: d.update(n_judges=3)),
+])
+def test_verify_reports_an_edited_top_level_entry(tmp_path, key, mutate):
+    path = _record(tmp_path)
+    _edit_scores(path, mutate)
+    problems = scoring.verify(tmp_path, CASES)
+    assert [p for p in problems if p.startswith(key + ":")], problems
+
+
+def test_verify_reports_incomplete_emptied(tmp_path):
+    rows = [r for r in scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=2)
+            if not (r["case_id"] == "w1" and r["judge"] == "b" and r["run"] == 2)]
+    scoring.write(tmp_path, CASES, rows, runs=2)
+    assert scoring.verify(tmp_path, CASES) == []
+    _edit_scores(tmp_path / "scores.json", lambda d: d.update(incomplete=[]))
+    assert any(p.startswith("incomplete:") for p in scoring.verify(tmp_path, CASES))
+
+
+def test_verify_reports_a_missing_top_level_entry(tmp_path):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d.pop("usable"))
+    assert any(p.startswith("usable:") and "<missing>" in p for p in scoring.verify(tmp_path, CASES))
+
+
+@pytest.mark.parametrize("text", ["[1, 2]\n", "\"scores\"\n", "null\n", "not json\n"])
+def test_verify_reports_a_scores_file_that_is_not_an_object(tmp_path, text):
+    _record(tmp_path)
+    (tmp_path / "scores.json").write_text(text, encoding="utf-8")
+    problems = scoring.verify(tmp_path, CASES)
+    assert len(problems) == 1 and "scores.json is not" in problems[0]
+
+
 # --- the pessimistic bound ---------------------------------------------------------------------------------------------------
 
 def test_the_upper_bound_exceeds_wrong_accepted_by_exactly_the_unscored_wrong_runs(tmp_path):

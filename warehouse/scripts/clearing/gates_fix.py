@@ -8,12 +8,18 @@ Each gate is a function of a FixContext returning a gates.GateResult; gates.run_
     F2 locked_files     the locked files of the repository (LOCKED_GLOBS) are unchanged over the trial, and every input file other
                         than the two of F1 is byte for byte the baseline's; fails when the baseline's hash record is unreadable or
                         its two copies (in memory, on disk) differ (locked_record_error)
-    F3 build_and_tests  load, seed and run exited 0 and no test that passed in the baseline has another status in the trial
-    F4 finding_gone     the finding is not in the trial's ledger (new findings are listed, never failed: spec 2.5)
+    F3 build_and_tests  load, seed and run exited 0, no test moves away from pass between the baseline and the trial, and a test
+                        not passing in both builds has a readable failure count on both sides that does not rise (a lower count is
+                        evidence only; an unreadable count fails, as unmeasured input)
+    F4 finding_gone     the finding is not in the trial's ledger, no new finding of its check sits on one of its rows (or, for a
+                        finding with no rows, no new finding of its check), and no finding of its check already in the baseline
+                        gains one of its rows (the problem moved into a sibling); new findings elsewhere are listed, never failed
+                        (spec 2.5)
     F5 declared_changes the changed fields are the declared ones (scope F5_ALL_CHANGES) or each declared one changed
                         (F5_DECLARED_KEYS), and each declared field's published value is the line's new value
     F6 no_value_lost    no changed field loses its value, except a declared withdrawal whose quote passes F9's check
-    F7 size             each changed numeric field's average on its report date stays within the size band of the other dates
+    F7 size             each changed numeric field's average on its report date stays within the size band of the other dates; a
+                        changed field skipped for any reason but "text field" or a loss F6 judges makes F7 not_applicable
     F8 ties_kept        every block that ties in the baseline ties in the trial
     F9 citation         every line's quote is real (C1) and about the line's own row (C2), on the baseline database
 
@@ -211,6 +217,11 @@ def _status_regressed(base_status, trial_status) -> bool:
     return trial_status not in _PASSING
 
 
+def _count(value) -> bool:
+    """value is a readable failure count: a whole number of 0 or more (a bool is not one)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
 def _files(folder) -> dict[str, Path]:
     folder = Path(folder)
     return {p.relative_to(folder).as_posix(): p for p in sorted(folder.rglob("*")) if p.is_file()}
@@ -304,17 +315,27 @@ def f3_build_and_tests(ctx) -> GateResult:
     trial = _test_results(ctx.trial_work) if ctx.trial_work is not None else None
     if trial is None:
         errors.append("no trial target_test/run_results.json")
-    regressed, recount = [], []
+    regressed, recount, worse, unreadable = [], [], [], []
     if base and trial is not None:
         for uid, (status, failures) in sorted(base.items()):
             t_status, t_failures = trial.get(uid, ("missing", None))
             if _status_regressed(status, t_status):
                 regressed.append({"test": uid, "baseline": status, "trial": t_status, "trial_failures": t_failures})
-            elif t_status == status and status not in _PASSING and t_failures != failures:
-                # evidence only: a larger count on a test failing in both is for the owner to judge
-                recount.append({"test": uid, "status": status, "baseline_failures": failures, "trial_failures": t_failures})
-    evidence = {"errors": errors, "regressed": regressed, "failing_in_both_with_another_count": recount}
-    return GateResult("F3", "fail" if (errors or regressed) else "pass", evidence)
+            elif t_status == status and status not in _PASSING:
+                # a test failing (or not passing) in both builds: its count must be readable on both sides, and may not rise
+                row = {"test": uid, "status": status, "baseline_failures": failures, "trial_failures": t_failures}
+                if not (_count(failures) and _count(t_failures)):
+                    unreadable.append(row)  # not measured: F3 fails on unmeasured input, as it does for a missing results file
+                elif t_failures > failures:
+                    worse.append(row)
+                elif t_failures != failures:
+                    recount.append(row)  # evidence only: a lower count
+    if unreadable:
+        errors.append("%d test(s) not passing in both builds have a failure count that cannot be read: not measured"
+                      % len(unreadable))
+    evidence = {"errors": errors, "regressed": regressed, "failing_in_both_with_a_higher_count": worse,
+                "failing_in_both_with_an_unreadable_count": unreadable, "failing_in_both_with_another_count": recount}
+    return GateResult("F3", "fail" if (errors or regressed or worse) else "pass", evidence)
 
 
 F4_ROWS_CAP = 20  # F4's evidence lists at most this many shared rows per new finding (with the total)
@@ -358,11 +379,25 @@ def f4_finding_gone(ctx) -> GateResult:
              "rows_total": len(new_same[f] & target_rows)} for f in again]
         # evidence only, never a failure: new findings of the check on other rows of the fund
         evidence["same_check_other_rows"] = sorted(f for f, rows in new_same.items() if not rows & target_rows)
+        # the problem moved into a sibling: a finding of the same check already in the baseline gains, in the trial, one of the
+        # finding's rows it did not hold in the baseline (a row it already held is not a gain)
+        gained = {f: (rows - base_same.get(f, set())) & target_rows for f, rows in trial_same.items()
+                  if f in base_ids and f != fid}
+        moved = sorted(f for f, rows in gained.items() if rows)
+        evidence["same_check_sibling_gained_rows"] = [
+            {"sibling_finding_id": f, "rows": _sorted_keys(gained[f])[:F4_ROWS_CAP], "rows_total": len(gained[f])}
+            for f in moved]
     else:  # a finding with no rows: any new finding of its check for the fund may be it under a new id
         again = sorted(new_same)
         evidence["same_check_new"] = again
-    if again:
-        evidence["why"] = "a new finding of the same check may be the finding under a new id"
+        moved = []
+    if again or moved:
+        whys = []
+        if again:
+            whys.append("a new finding of the same check may be the finding under a new id")
+        if moved:
+            whys.append("a finding of the same check already in the baseline gained one of the finding's rows")
+        evidence["why"] = "; ".join(whys)
         return GateResult("F4", "fail", evidence)
     return GateResult("F4", "pass", evidence)
 
@@ -416,6 +451,10 @@ def f6_no_value_lost(ctx) -> GateResult:
 
 
 F7_LOG_TOLERANCE = 1e-9  # the trial may be this much further from the norm, on a natural-log scale, and still count as no further
+# F7's only skip reasons that leave the gate free to pass: a field with no number in either build, and a date where every changed
+# row loses its value (F6 judges that loss). Any other skip makes F7 not_applicable, never pass.
+TEXT_FIELD = "text field"
+F6_LOSS = "no trial average on the date: every changed row there loses its value (F6 judges a loss)"
 
 
 def _no_further(value, before, norm) -> bool:
@@ -436,20 +475,25 @@ def f7_size(ctx) -> GateResult:
     if isinstance(factor, bool) or not isinstance(factor, (int, float)) or not factor > 1:
         return GateResult("F7", "fail", {"errors": [f"settings f7_size_factor {factor!r} is not a number above 1"]})
     wanted: dict[str, set] = {}
+    # (field, report_date) -> True while every changed row there loses its value (before a value, after none): F6 judges those
+    all_lost: dict[tuple, bool] = {}
     for r in _changed(ctx):
         wanted.setdefault(r["field"], set()).add(r["report_date"])
+        lost = r["before"]["value"] is not None and r["after"]["value"] is None
+        all_lost[(r["field"], r["report_date"])] = all_lost.get((r["field"], r["report_date"]), True) and lost
     checks, skipped = [], []
     b, t = facts.open_db(ctx.base_db), None
     try:
         t = facts.open_db(ctx.trial_db)
         for fld in sorted(wanted):
             t_avg, b_avg = facts.field_averages(t, ctx.cik, fld), facts.field_averages(b, ctx.cik, fld)
+            if not t_avg and not b_avg:  # no number on any date in either build
+                for date in sorted(wanted[fld], key=lambda d: (d is not None, d or "")):
+                    skipped.append({"field": fld, "report_date": date, "why": TEXT_FIELD})
+                continue
             if None in wanted[fld]:
                 skipped.append({"field": fld, "report_date": None, "why": "a changed row with no report date"})
             for date in sorted(d for d in wanted[fld] if d is not None):
-                if not t_avg and not b_avg:
-                    skipped.append({"field": fld, "report_date": date, "why": "text field"})
-                    continue
                 # the norm is the BASELINE's: a package that scales the field on every date must not move its own yardstick
                 others = [v for d, v in b_avg.items() if d != date]
                 if len(others) < 2:
@@ -457,7 +501,11 @@ def f7_size(ctx) -> GateResult:
                                     "why": "fewer than 2 other report dates in the baseline"})
                     continue
                 if date not in t_avg:
-                    skipped.append({"field": fld, "report_date": date, "why": "no trial average on the date (F6 judges a loss)"})
+                    if all_lost.get((fld, date)):
+                        skipped.append({"field": fld, "report_date": date, "why": F6_LOSS})
+                    else:
+                        skipped.append({"field": fld, "report_date": date,
+                                        "why": "no trial average on the date and not every changed row there is a loss"})
                     continue
                 norm = statistics.median(others)
                 lo, hi = sorted((norm / factor, norm * factor))
@@ -473,10 +521,18 @@ def f7_size(ctx) -> GateResult:
         b.close()
         if t is not None:
             t.close()
-    evidence = {"checks": checks, "skipped": skipped, "factor": factor}
+    unmeasured = [s for s in skipped if s["why"] not in (TEXT_FIELD, F6_LOSS)]
+    evidence = {"checks": checks, "skipped": skipped, "unmeasured": unmeasured, "factor": factor}
+    if not all(c["ok"] for c in checks):
+        return GateResult("F7", "fail", evidence)
+    if unmeasured:
+        # a changed field whose size was not measured (too few dates, no report date, no trial average without a loss): F7 never
+        # reads as passed on it, even when another field was checked
+        evidence["why"] = "a changed numeric field was not size-checked: see unmeasured"
+        return GateResult("F7", "not_applicable", evidence)
     if not checks:
         return GateResult("F7", "not_applicable", evidence)
-    return GateResult("F7", "pass" if all(c["ok"] for c in checks) else "fail", evidence)
+    return GateResult("F7", "pass", evidence)
 
 
 @gate("F8")

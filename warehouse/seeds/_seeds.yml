@@ -837,7 +837,9 @@ seeds:
       pik_only_coupon, pik_only_margin); precedence orders the sub-rules of one rule (the lowest that matches wins); definition one plain
       sentence; decision the record it comes from. No class word is in a model or a macro: the seed holds them. Nothing is applied unless
       the rule key is in class_value_rule_signed. Test tests/class_value_rule_seed_valid.sql: one row per rule key and field, one
-      precedence per rule key, and every family and category named exists in class_category.
+      precedence per rule key, and every family and category named exists in class_category. Read outside dbt by
+      scripts/clearing/facts.py (the unsure rule keys, signature question 7) and scripts/ledger_status.py (slice 7 Part 2 final
+      review: a seed has no config.meta.outside_readers check, so its readers are named here).
     config:
       column_types:
         rule_key: varchar

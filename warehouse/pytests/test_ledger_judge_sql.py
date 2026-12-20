@@ -78,3 +78,32 @@ def test_judge_check_dates_sql_flags_a_switch_off_that_is_not_after_the_switch_o
                 "('c_before', 'close', '2026-12-20', '2026-12-19', 'q'), ('c_dup', 'fix', '2026-12-20', null, 'q'), ('c_dup', 'fix', '2026-12-20', null, 'q')")
     flagged = {r[0] for r in con.execute(_sql("ledger_judge_check_dates_ordered.sql")).fetchall()}
     assert flagged == {"c_same", "c_before", "c_dup fix 2026-12-20"}
+
+# --- slice 7 Part 2 final review ---------------------------------------------------------------------------------------------------
+
+def test_judge_check_key_sql_flags_a_second_line_for_one_check_and_outcome():
+    # I5: before, a later line could switch a switched-off check on again (only an exact repeat was flagged)
+    con = _db()
+    con.execute("insert into ledger_judge_check values ('c_off', 'close', '2027-02-01', null, 'q'), "
+                "('c_twice', 'fix', '2026-12-20', '2027-01-01', 'q'), ('c_twice', 'fix', '2026-12-25', null, 'q')")
+    flagged = {r[0] for r in con.execute(_sql("ledger_judge_check_key_unique.sql")).fetchall()}
+    assert flagged == {"c_off close", "c_twice fix"}
+    # the dates test alone lets both through: neither is an exact repeat and every switch-off is after its switch-on
+    assert {r[0] for r in con.execute(_sql("ledger_judge_check_dates_ordered.sql")).fetchall()} == set()
+
+
+def test_judge_check_key_sql_passes_one_check_with_both_outcomes():
+    con = _db()  # c_on has a close line and a fix line: one line per (check, outcome)
+    assert con.execute(_sql("ledger_judge_check_key_unique.sql")).fetchall() == []
+
+
+def test_position_value_before_key_sql_flags_a_repeated_key_only():
+    # M1 (a test of the clearing facts' source model, kept here with the other planted-SQL tests)
+    con = duckdb.connect()
+    con.execute("create table int_position_value_before(accession varchar, context_id varchar, correction_field varchar, "
+                "value_before varchar)")
+    con.execute("insert into int_position_value_before values ('A', 'p1', 'cost', '1'), ('A', 'p1', 'cost', '2'), "
+                "('A', null, 'cost', null), ('A', null, 'cost', '(empty)'), ('A', 'p1', 'fair_value', '1'), "
+                "('A', 'p2', 'cost', '1'), ('B', 'p1', 'cost', '1')")
+    flagged = {r[0] for r in con.execute(_sql("int_position_value_before_key_unique.sql")).fetchall()}
+    assert flagged == {"A|p1|cost", "A||cost"}

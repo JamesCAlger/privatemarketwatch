@@ -6,7 +6,7 @@ BASELINE build database (read only through facts), the package and C3's draw whe
 
     quote_is_real(con, quote, accessions) -> (ok, evidence)       C1's check (also gate F9's)
     quote_is_about_rows(con, quote, rows) -> (ok, evidence)       C2's check for given rows (gate F9's)
-    CloseContext(finding, pkg, base_db, drawn, settings, batch_id=None)
+    CloseContext(finding, pkg, base_db, drawn, batch_id, settings)
 
     C1 quote_is_real      the quote's accession is a filing of the finding's rows (and of the finding's fund) and its text, white
                           space runs made one space, is in the text at (accession, where, index)
@@ -15,7 +15,8 @@ BASELINE build database (read only through facts), the package and C3's draw whe
                           names the place's kind, the finding rows it belongs to and shared_with_outside, the number of other
                           positions of the filing it belongs to (a fund-wide footnote is about hundreds of positions)
     C3 drawn_rows_read    every row of C3's draw (rows_to_read.csv of the case folder, written before the agent started) is in
-                          rows_read; the draw is checked against the finding's rows first (a stale or edited draw fails)
+                          rows_read; the draw is checked against the finding's rows first (a stale or edited draw fails), and
+                          drawn again with the batch_id (required: without one C3 fails) and compared
     C4 rows_fit           every row of rows_read has fits exactly true (the JSON boolean)
     C5 kind_and_class     the finding's kind, read from the baseline database, is disposable or disposable_citation, and the
                           class is one of the disposition classes (package.DISPOSITION_CLASSES, read from the seed)
@@ -137,8 +138,9 @@ class CloseContext:
     pkg: dict
     base_db: Path
     drawn: list | None                # (accession, context_id) of the case folder's rows_to_read.csv; None: not read
+    batch_id: str | None              # required: C3 draws again (case_folder.draw) and the draw must be the same; None or
+                                      # empty fails C3 (a draw it was handed is never trusted without drawing it again)
     settings: dict = field(default_factory=dict)
-    batch_id: str | None = None       # given: C3 draws again (case_folder.draw) and the draw must be the same
 
 
 @dataclass
@@ -279,9 +281,11 @@ def c2_quote_is_about(ctx) -> GateResult:
 
 @gate("C3")
 def c3_drawn_rows_read(ctx) -> GateResult:
-    m = _measure(ctx, fair_values=ctx.batch_id is not None)
+    m = _measure(ctx, fair_values=True)
     if m.error:
         return _not_measured("C3", m)
+    if not isinstance(ctx.batch_id, str) or not ctx.batch_id:
+        return GateResult("C3", "fail", {"why": "not measured: no batch_id, so the draw cannot be drawn again and compared"})
     if ctx.drawn is None:
         return GateResult("C3", "fail", {"why": "not measured: the case folder's draw (rows_to_read.csv) was not read"})
     drawn = [tuple(d) for d in ctx.drawn]
@@ -300,11 +304,10 @@ def c3_drawn_rows_read(ctx) -> GateResult:
         errors.append(f"settings c3_read_all_up_to {read_all_up_to!r} is not a whole number")
     elif len(m.rows) <= read_all_up_to and drawn_set != finding_rows:
         errors.append(f"the finding has {len(m.rows)} rows (at most {read_all_up_to}): the draw must be every row")
-    if ctx.batch_id is not None:
-        again = case_folder.draw(m.row_dates, m.fair_values, ctx.batch_id, m.finding["finding_id"], ctx.settings)
-        again_set = {(r["accession"], r["context_id"]) for r in again}
-        if again_set != drawn_set:
-            errors.append("the draw is not the one the case folder makes for this batch and finding")
+    again = case_folder.draw(m.row_dates, m.fair_values, ctx.batch_id, m.finding["finding_id"], ctx.settings)
+    again_set = {(r["accession"], r["context_id"]) for r in again}
+    if again_set != drawn_set:
+        errors.append("the draw is not the one the case folder makes for this batch and finding")
     rows, row_errors = _rows_read(ctx)
     errors += row_errors
     fits_of: dict[tuple, set] = {}

@@ -7,8 +7,11 @@ a "judge" is a plain function passed in, which takes what a judge may see of a c
                                               one raw row per (case, judge, run): RAW_KEYS
     score(cases, raw_rows, *, runs) -> dict   the scores (below); runs = the intended number of runs
     write(out_dir, cases, raw_rows, *, runs)  writes raw.jsonl, errors.jsonl, scores.json; returns the scores
-    recompute(raw_path, cases, *, runs)       every reported count (per split and origin), counted again from raw.jsonl as written
-    verify(out_dir, cases, *, runs=None)      every difference between the files and scores.json; empty = consistent
+    recompute(raw_path, cases, *, runs)       every reported number (per split and origin, and the top level TOP_LEVEL and runs),
+                                              counted again from raw.jsonl as written
+    verify(out_dir, cases, *, runs=None)      every difference between the files and scores.json; empty = consistent. Checks the
+                                              files only against each other: a record rewritten whole (raw, hash and counts
+                                              together) passes; the raw hash must also be recorded outside it (Part 3)
 
 Cases: case_id, split (train | test), truth (right | wrong), origin (owner_confirmed | planted | real_past_mistake), kind
 (fix | close); other keys are allowed. A judge is given a COPY holding only JUDGE_VIEW_KEYS (never truth, split or origin), a
@@ -63,6 +66,8 @@ JUDGE_VIEW_KEYS = ("case_id", "kind", "folder")   # folder: the judge's case fol
 METRICS = ("wrong_runs", "wrong_accepted", "right_runs", "right_refused", "cannot_tell", "disagreements", "unscored",
            "wrong_unscored", "right_unscored")
 FILES = ("raw.jsonl", "errors.jsonl", "scores.json")
+# the top-level entries of scores.json that verify compares with recompute's own count (runs is compared on its own)
+TOP_LEVEL = ("usable", "unusable_reasons", "judges", "n_judges", "cases", "incomplete")
 
 
 # --- answers and judges ----------------------------------------------------------------------------------------------------------
@@ -331,7 +336,9 @@ def _recount_lines(raw_path) -> list:
 
 
 def recompute(raw_path, cases, *, runs) -> dict:
-    """{split: {"wrong_accepted", "right_refused"}} counted directly from raw.jsonl as written; raises ValueError on a broken
+    """Every reported number counted again from raw.jsonl as written, by this code alone (no function score uses): per split, and
+    per origin within each split, every metric of METRICS and wrong_accepted_upper; and the top level usable, unusable_reasons,
+    judges, n_judges, runs, cases and incomplete. Same shape as score's result, without raw_sha256. Raises ValueError on a broken
     line or any row or case score would refuse."""
     known = _recount_cases(cases)
     seen = {}
@@ -399,6 +406,32 @@ def recompute(raw_path, cases, *, runs) -> dict:
                     bucket["wrong_accepted_upper"] += 1
                 if truth == "right" and not every_agree:
                     bucket["right_refused"] += 1
+    # the top level, counted again by this code: judges, n_judges, cases, incomplete, usable and unusable_reasons
+    judge_list = sorted(all_judges)
+    gaps = []
+    for cid in known:
+        for r in range(1, runs + 1):
+            absent = [j for j in judge_list if (cid, j, r) not in seen]   # no row at all (an error row is a row)
+            if absent:
+                gaps.append({"case_id": cid, "run": r, "missing_judges": absent})
+    gaps.sort(key=lambda g: (g["case_id"], g["run"]))
+    per_split = {}
+    for sp in ("train", "test"):
+        per_split[sp] = {"right": 0, "wrong": 0}
+    for split, truth, _origin in known.values():
+        per_split[split][truth] += 1
+    why_not = []
+    for sp in ("train", "test"):
+        for tr in ("right", "wrong"):
+            if result[sp][tr + "_runs"] == 0:
+                why_not.append(sp + ": no scored " + tr + " run")
+    result["usable"] = len(why_not) == 0
+    result["unusable_reasons"] = why_not
+    result["judges"] = judge_list
+    result["n_judges"] = len(judge_list)
+    result["runs"] = runs
+    result["cases"] = per_split
+    result["incomplete"] = gaps
     return result
 
 
@@ -413,7 +446,12 @@ def verify(out_dir, cases, *, runs=None) -> list:
     runs when given), every counted metric (METRICS and wrong_accepted_upper) per split and per origin against recompute, and
     errors.jsonl against the error rows of raw.jsonl. Each difference is named. An empty list means consistent."""
     out = Path(out_dir)
-    scores = json.loads((out / "scores.json").read_text(encoding="utf-8"))
+    try:
+        scores = json.loads((out / "scores.json").read_text(encoding="utf-8"))
+    except ValueError as exc:
+        return ["scores.json is not JSON: %s" % _ascii(exc)]
+    if not isinstance(scores, dict):
+        return ["scores.json is not a JSON object but %s" % type(scores).__name__]
     raw = (out / "raw.jsonl").read_bytes()
     problems = []
     sha = hashlib.sha256(raw).hexdigest()
@@ -438,6 +476,12 @@ def verify(out_dir, cases, *, runs=None) -> list:
                 if _differs(part.get(metric), again[split]["by_origin"][origin][metric]):
                     problems.append("%s %s %s: scores.json %r, recount %r" % (split, origin, metric, part.get(metric),
                                                                               again[split]["by_origin"][origin][metric]))
+    for key in TOP_LEVEL:
+        stored = scores.get(key, "<missing>")
+        # compared as JSON with its types: True is not 1, and a list is compared item by item
+        if json.dumps(stored, sort_keys=True) != json.dumps(again[key], sort_keys=True):
+            problems.append("%s: scores.json %s, recount %s" % (key, _ascii(json.dumps(stored, sort_keys=True)),
+                                                                _ascii(json.dumps(again[key], sort_keys=True))))
     raw_errors = [json.loads(t) for t in raw.decode("utf-8").splitlines() if json.loads(t).get("error_class") is not None]
     try:
         file_errors = [json.loads(t) for t in (out / "errors.jsonl").read_text(encoding="utf-8").splitlines()]
