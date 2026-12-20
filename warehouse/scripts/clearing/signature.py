@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import facts
-from .gates_fix import _key, _plain_key, _sorted_keys
+from .gates_fix import field_key as _key, plain_key as _plain_key, sorted_keys as _sorted_keys
 
 KEY_CAP = 20  # Q6 lists at most this many added and removed published keys (with the totals)
 VALUE_TOLERANCE = 1e-9  # an exact number (a filed tag, a filed value, another field's value) equals within this, relative
@@ -50,10 +50,25 @@ SCALES = (1.0, 0.01, 100.0, 0.001, 1000.0, 1000000.0)
 NUMBER = re.compile(r"\(?-?\$?\d[\d,]*(?:\.\d+)?\)?")
 
 
-def printed_numbers(texts):
+_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+DATE_TEXT = re.compile(
+    r"\b\d{4}-\d{1,2}-\d{1,2}\b"                       # 2030-01-31
+    r"|\b\d{1,2}/\d{1,2}/\d{2,4}\b"                    # 01/31/2030
+    r"|\b%s\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b"     # January 31, 2030
+    r"|\b\d{1,2}\s+%s,?\s+\d{4}\b"                     # 31 January 2030
+    r"|\b%s\s+\d{4}\b" % (_MONTH, _MONTH, _MONTH),     # January 2030
+    re.IGNORECASE)
+
+
+def printed_numbers(texts, strip_dates=True):
+    """(number, half_unit) of each number printed in texts; half_unit is half of the last printed digit (0.5 for "1,250", 0.005 for
+    "4.50"). With strip_dates, a printed date is not read as amounts (its year, month and day are not numbers on the row)."""
     out = []
     for text in texts:
-        for token in NUMBER.findall(text or ""):
+        text = text or ""
+        if strip_dates:
+            text = DATE_TEXT.sub(" ", text)
+        for token in NUMBER.findall(text):
             negative = token.startswith("(") and token.endswith(")") or "-" in token
             digits = token.strip("()$-").replace(",", "")
             value = float(digits)
@@ -63,7 +78,23 @@ def printed_numbers(texts):
 
 
 def is_printed_number(value, texts):
+    """Decision 23: value equals a printed number times one of SCALES within half a printed unit, half of the last printed digit
+    as printed, NOT multiplied by the scale (the plan's code multiplied it). The gap is half_unit * min(scale, 1): a scale
+    under 1 only ever narrows it, so no value matches that the plan's code refused. Printed dates are not read as amounts.
+    Worked: "1,250" matches 1,250,000 (thousands) and 1,250,000.4, not 1,250,400; "1" matches 1,000,000 +- 0.5, not 1,400,000;
+    "12" does not match 11,600."""
     for number, half_unit in printed_numbers(texts):
+        for scale in SCALES:
+            if abs(number * scale - value) <= half_unit * min(scale, 1.0) + 1e-9 * max(1.0, abs(value)):
+                return True
+    return False
+
+
+def is_printed_number_loose(value, texts):
+    """The plan's original match (half unit times the scale, dates read as numbers). Used only where a looser match makes a
+    question answer yes more often (question 4's printed-on-the-row branch): tightening question 3 must not make question 4
+    answer no where it answered yes."""
+    for number, half_unit in printed_numbers(texts, strip_dates=False):
         for scale in SCALES:
             if abs(number * scale - value) <= half_unit * scale + 1e-9 * max(1.0, abs(value)):
                 return True
@@ -235,7 +266,8 @@ def q1_changes_code(ctx):
     if not files and (changes.get("corrections") or changes.get("rule_entries")):
         raise Unmeasured("the package has changes but no changed file was recorded")
     other = sorted(f for f in files if f not in _own_files(ctx.cik))
-    return bool(other), {"code_change": False, "changed_files": files, "outside_the_funds_two_files": other}
+    return bool(other), {"code_change": False, "changed_files": files, "outside_the_funds_two_files": other,
+                         "rule_entries": len(changes.get("rule_entries") or [])}
 
 
 _TEN_DIGITS = re.compile(r"(?<!\d)\d{10}(?!\d)")
@@ -294,10 +326,11 @@ def _printed_sources(page, tags, reads) -> tuple[list, list]:
     return [t for t in texts if t], [n for n in numbers if n is not None]
 
 
-def _printed(kind_value, texts, numbers) -> bool:
+def _printed(kind_value, texts, numbers, loose=False) -> bool:
     kind, v = kind_value
     if kind == "number":
-        return is_printed_number(v, texts) or equals_exact(v, numbers)
+        match = is_printed_number_loose if loose else is_printed_number
+        return match(v, texts) or equals_exact(v, numbers)
     return is_printed_text(v, texts)
 
 
@@ -348,7 +381,7 @@ def q4_empties_filed(ctx):
             unmeasured.append(dict(item, why="the field has no read on its row"))
         elif read.get("value_filed") is not None or (read.get("printed_text") or "").strip():
             filed.append(dict(item, value_filed=read.get("value_filed"), printed_text=read.get("printed_text")))
-        elif _printed(new_value(r["before"]), *_printed_sources(pages[k], tags[k], reads[k])):
+        elif _printed(new_value(r["before"]), *_printed_sources(pages[k], tags[k], reads[k]), loose=True):
             # beyond the plan: the read holds nothing, but the value emptied is printed on its row (a value read from the page)
             filed.append(dict(item, value_filed=None, printed_text=None, printed_on_the_row=True))
         else:

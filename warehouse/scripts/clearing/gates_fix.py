@@ -141,6 +141,12 @@ def _sorted_keys(keys) -> list[list]:
     return sorted((_plain_key(k) for k in keys), key=lambda k: [("" if x is None else x) for x in k])
 
 
+#: public names of the key helpers above (same functions), for other modules such as signature.py
+field_key = _key
+plain_key = _plain_key
+sorted_keys = _sorted_keys
+
+
 def _changed(ctx) -> list[dict]:
     return facts.changed_fields(ctx.base_db, ctx.trial_db, ctx.cik)
 

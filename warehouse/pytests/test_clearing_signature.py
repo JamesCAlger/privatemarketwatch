@@ -199,12 +199,22 @@ def test_q1_yes_on_a_code_change(tmp_path):
 
 def test_q1_yes_on_a_changed_file_outside_the_funds_two(tmp_path):
     ctx = apollo_ctx(tmp_path, changed_files=[f"corrections/{CIK}.csv", "models/x.sql"])
-    assert signature.q1_changes_code(ctx)["evidence"]["outside_the_funds_two_files"] == ["models/x.sql"]
+    got = signature.q1_changes_code(ctx)
+    assert got["answer"] is True
+    assert got["evidence"]["outside_the_funds_two_files"] == ["models/x.sql"]
 
 
 def test_q1_no_on_the_funds_corrections_and_wrapper(tmp_path):
     ctx = apollo_ctx(tmp_path, changed_files=[f"corrections/{CIK}.csv", f"wrappers/{CIK}.json"])
-    assert signature.q1_changes_code(ctx)["answer"] is False
+    got = signature.q1_changes_code(ctx)
+    assert got["answer"] is False and got["evidence"]["rule_entries"] == 0
+
+
+def test_q1_evidence_counts_the_rule_entries(tmp_path):
+    ctx = apollo_ctx(tmp_path, rule_entries=[{"rule": "x", "accession": "A"}, {"rule": "y", "accession": "A"}],
+                     changed_files=[f"corrections/{CIK}.csv", f"wrappers/{CIK}.json"])
+    got = signature.q1_changes_code(ctx)
+    assert got["answer"] is False and got["evidence"]["rule_entries"] == 2
 
 
 def test_q1_unmeasured_without_changes_or_changed_files(tmp_path):
@@ -347,19 +357,78 @@ def test_is_printed_number_refuses(texts, value):
 
 
 @pytest.mark.parametrize("texts, value", [
-    (["0.005"], 5.0),                # only under the scale 1000
-    (["0.005"], 4.75),               # the half unit 0.0005 times 1000 is 0.5: 4.5 to 5.5 all match
-    (["5"], 5.4),                    # a whole number matches within 0.5
-    (["1"], 1400000.0),              # a footnote mark or count of 1 matches 0.5 to 1.5 million under the scale 1,000,000
-    (["12"], 11600.0),               # 12 times 1000 within 500
-    (["2030-01-31"], 2030400.0),     # a year printed in a date, times 1000, within 500
-    (["2030-01-31"], -31.0),         # a date's day read as a negative number
+    (["0.005"], 5.0),                # a tag-style 0.005 in a thousands column: 5, exact
+    (["5"], 5.4),                    # a whole number matches within half its last digit
+    (["1,250"], 1250000.0),          # thousands: exactly the printed number times the scale
+    (["1"], 1000000.0),              # millions
 ])
-def test_q3_known_false_matches_listed_for_the_owner(texts, value):
-    """Not endorsed: the given match counts these as printed. They are listed in the task report under "question 3 false
-    matches" for the owner; the code is used as given."""
+def test_q3_true_matches_still_printed(texts, value):
     assert signature.is_printed_number(value, texts) is True
 
+
+@pytest.mark.parametrize("texts, value", [
+    (["0.005"], 4.75),               # the half unit is 0.0005, not 0.0005 times 1000
+    (["0.005"], 4.5),
+    (["1"], 1400000.0),              # half a printed unit of "1" is 0.5, not 0.5 million
+    (["1"], 600000.0),
+    (["12"], 11600.0),               # 12 thousand is 12,000; 11,600 is 400 away
+    (["1,250"], 1250400.0),          # 400 away from 1,250,000 is not within 0.5
+    (["2030-01-31"], 2030400.0),     # the year of a printed date is not an amount
+    (["2030-01-31"], 2030.0),
+    (["2030-01-31"], -31.0),         # nor is a date's day
+    (["January 31, 2030"], 31000.0),
+    (["01/31/2030"], 31.0),
+])
+def test_q3_decision_23_false_matches_now_answer_not_printed(texts, value):
+    """Decision 23: half a printed unit is half the last printed digit as printed, not multiplied by the scale; dates are not
+    amounts. These were false matches under the plan's code (they answered 'printed', so no owner signature); now they answer
+    'not printed' (yes, the owner signs)."""
+    assert signature.is_printed_number(value, texts) is False
+
+
+def test_q3_a_date_does_not_hide_the_other_numbers_of_the_cell():
+    assert signature.is_printed_number(4.5, ["S+450 matures 2030-01-31"]) is True
+    assert signature.is_printed_number(1250.0, ["1,250 due 01/31/2030"]) is True
+
+
+def test_q3_the_looser_match_is_kept_for_question_4_only():
+    assert signature.is_printed_number_loose(11600.0, ["12"]) is True
+    assert signature.is_printed_number(11600.0, ["12"]) is False
+
+
+def test_q3_yes_on_a_value_only_the_old_half_unit_matched(tmp_path):
+    base = apollo()
+    base["cells"]["c-1"] = ["HealthEdge", "12"]
+    base["tags"] = {}
+    base["reads"] = {"c-1": {"spread": (None, None)}}
+    ctx = make_ctx(tmp_path, base, {"fields": {("c-1", "spread"): "11600"}}, lines=[APOLLO_LINE])
+    assert signature.q3_not_printed(ctx)["answer"] is True
+
+
+def test_q3_no_on_an_exact_multiple_in_a_thousands_column(tmp_path):
+    base = apollo()
+    base["fields"][("c-1", "principal_amount")] = "1.0"
+    base["cells"]["c-1"] = ["HealthEdge", "1,250"]
+    ctx = make_ctx(tmp_path, base, {"fields": {("c-1", "principal_amount"): "1250000"}},
+                   lines=[line("principal_amount", "1.0", "1250000")])
+    assert signature.q3_not_printed(ctx)["answer"] is False
+
+
+def test_q5_known_gap_a_cell_holding_both_rates_passes_without_the_owner(tmp_path):
+    """KNOWN GAP, waiting for the owner's ruling (not fixed here): when the field's own printed text is one cell holding both
+    rates ("11.00% (12.50% PIK)"), the error 'all-in rate set from the PIK rate' finds 12.5 printed in its own read, so questions
+    3 and 5 answer no and the package needs no signature. This pins today's behaviour."""
+    base = {
+        "fields": {("c-1", "interest_rate"): "11.0", ("c-1", "pik_rate"): "12.5", ("c-1", "fair_value"): "1.0",
+                   ("c-9", "fair_value"): "999.0"},
+        "published": {"c-1": 1.0, "c-9": 999.0},
+        "cells": {"c-1": ["Acme", "11.00% (12.50% PIK)"]},
+        "reads": {"c-1": {"interest_rate_tag": ("0.11", "11.00% (12.50% PIK)"), "pik_rate": ("0.125", "12.50% PIK")}},
+    }
+    ctx = make_ctx(tmp_path, base, {"fields": {("c-1", "interest_rate"): "12.5"}}, lines=[line("interest_rate", "11.0", "12.5")])
+    got = answers(ctx)
+    assert got["Q3"]["answer"] is False and got["Q5"]["answer"] is False
+    assert signature.signature_test(ctx)["needs_owner"] is False
 
 # --- amendment 2: status-only changes ---------------------------------------------------------------------------------------------
 
