@@ -1160,3 +1160,32 @@ build of the same fund: against the full build the models named in `docs/slice7_
 `docs/slice7_before_after.py <before> <after>` explains each differing table (columns that changed) and runs the four checks
 (observation values outside correction-id columns, published values, finding ids, decisions); its output for Part 1 is
 `docs/slice7_before_after_output.txt`. The account is `docs/slice7_part1_account.md`.
+
+## Clearing loop (slice 7 Part 2)
+
+The plain-code foundations of the ledger-clearing loop, in `scripts/clearing/`. Nothing here calls a model, records a decision or
+clears a finding; no command runs the loop yet (that is Part 3). Spec `docs/2026-12-18-slice-7-part2-spec.md` (sections 1 to 3
+built), plan `docs/2026-12-18-slice-7-part2-plan.md`, account `docs/slice7_part2_account.md`.
+
+| Module | What it does |
+|---|---|
+| `facts.py` | every query the loop makes against a build database; the rest read builds only through it |
+| `settings.py`, `settings.json` | the loop's thresholds (locked by gate F2: changing one is a gate change) |
+| `runs.py` | where a batch keeps its run record (`runs/`) and its scratch builds (`target/scratch/`) |
+| `events.py` | the event log: one JSON line per step of an attempt, one writer |
+| `case_folder.py` | builds the investigating agent's case folder for one finding from the fund's baseline build |
+| `guard.py` | the path guard: the agent may read only its case folder and write only `package.json` |
+| `requests.py` | answers the agent's requests for more material from an allow-list, and keeps the trace |
+| `package.py` | the fix package: form, validator, converter to warehouse corrections and wrapper rule entries |
+| `trial.py` | the fund's baseline build and each attempt's trial build, from copies of the corrections and wrappers |
+| `gates.py`, `gates_fix.py`, `gates_close.py` | the gate runner, fix gates F1 to F9, closure gates C1 to C6 |
+| `signature.py` | eight yes/no questions; any yes sends the package to the owner |
+| `judge_case.py`, `scoring.py` | a judge's case folder (allow-list) and the scoring of a judge test, with its harness checks |
+
+Two commands a person runs, from `warehouse/`:
+
+1. `.venv\Scripts\python.exe -m pytest -q pytests` (the loop's tests are the `test_clearing_*` files; `-k clearing` runs only them).
+2. `.venv\Scripts\python.exe ci\run_fixture_build.py --work <empty folder>`: the CI fixture build, including the facts contract step
+   (every query of `facts.py` runs against the fixture build).
+
+The real-data pieces (`trial.run_baseline`, a trial) call `scripts\one_fund_build.py`; a one-fund build takes about 6 to 11 minutes (Apollo 387 s on 2026-12-20).

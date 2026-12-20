@@ -5,7 +5,8 @@ Written 2026-12-18 from the owner's decisions in the design session of that day.
 differ, this document is the later decision and section 11 lists the corrections to make in the main spec.
 
 Status: sections 1 to 3 and 5 to 9 are agreed. **Section 4 has one open gap that must be discussed with the owner before
-any hill-climbing starts** (section 4.8). Nothing in this document is built.
+any hill-climbing starts** (section 4.8). Built (2026-12-20, branch `warehouse-slice-7-part2`): sections 1 to 3 (plan
+`2026-12-18-slice-7-part2-plan.md`, account `slice7_part2_account.md`). Sections 4 and 5 are not built.
 
 Marks: OWNER = decided by the owner on 2026-12-18. PROPOSED = the agent's proposal, not yet confirmed.
 
@@ -101,7 +102,9 @@ The fifteen gates of main spec 3.1 and 3.2 (F1 to F9, C1 to C6), unchanged in me
 - **All gates run even after one fails,** so the agent gets every failure at once.
 - Each gate has at least one case that must pass and one that must fail, run in CI on the fixture. A gate with no failing
   case is not switched on.
-- A new finding in the trial build is not a failure; it is listed for the judges.
+- A new finding in the trial build is not a failure; it is listed for the judges. **Amended in the build (Task 9 ruling,
+  a tightening):** one exception. Gate F4 fails when the trial has a new finding of the same check that shares a row with
+  the target finding (the finding re-appears under a new id). Every other new finding is listed, not failed.
 
 ### 2.6 Retries and escalation
 
