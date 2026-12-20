@@ -5,10 +5,10 @@ a "judge" is a plain function passed in, which takes what a judge may see of a c
     parse_answer(text) -> dict                {"answer", "cited_text"}; ClearingError("unreadable_answer") otherwise
     run_judges(cases, judges, runs, *, served_model=None, batch_dir=None, batch_id=None) -> list[dict]
                                               one raw row per (case, judge, run): RAW_KEYS
-    score(cases, raw_rows) -> dict            the scores (below)
-    write(out_dir, cases, raw_rows) -> dict   writes raw.jsonl, errors.jsonl, scores.json; returns the scores
-    recompute(raw_path, cases) -> dict        wrong_accepted and right_refused per split, counted again from raw.jsonl as written
-    verify(out_dir, cases) -> list[str]       every difference between the files and scores.json; empty = consistent
+    score(cases, raw_rows, *, runs) -> dict   the scores (below); runs = the intended number of runs
+    write(out_dir, cases, raw_rows, *, runs)  writes raw.jsonl, errors.jsonl, scores.json; returns the scores
+    recompute(raw_path, cases, *, runs)       every reported count (per split and origin), counted again from raw.jsonl as written
+    verify(out_dir, cases, *, runs=None)      every difference between the files and scores.json; empty = consistent
 
 Cases: case_id, split (train | test), truth (right | wrong), origin (owner_confirmed | planted | real_past_mistake), kind
 (fix | close); other keys are allowed. A judge is given a COPY holding only JUDGE_VIEW_KEYS (never truth, split or origin), a
@@ -22,7 +22,7 @@ through events.segment (segment judge, name = the judge, finding_id = the case_i
 error row with the same class as the raw row); without it nothing is written. A failure to write the event row is raised: the
 harness does not run on with a broken event log.
 
-Scores. Judges are the judge names seen in the raw rows and runs the highest run seen (runs are 1 to runs). A (case, run) is:
+Scores. Judges are the judge names seen in the raw rows; runs is the INTENDED number of runs, given by the caller and recorded (runs 1 to runs). A (case, run) is:
   - incomplete and unscored when a judge has no row for it at all (listed under "incomplete"; never accepted);
   - unscored when a judge's row for it is an error row (the error goes to errors.jsonl; it is never counted as disagree or
     cannot_tell, OWNER);
@@ -31,14 +31,14 @@ Per split, and per origin within each split (by_origin): wrong_runs, wrong_accep
 (a scored right (case, run) not accepted), cannot_tell (cannot_tell answers in scored (case, run)), disagreements (scored (case,
 run) whose answers differ), unscored, and unscored split by truth (wrong_unscored, right_unscored: a judge that errors mostly on
 wrong cases lowers wrong_accepted without judging better, and only these show it; read wrong_accepted with wrong_runs and
-wrong_unscored, never alone). Top level: usable (false, with unusable_reasons, when a split has no scored wrong run or no
+wrong_unscored, never alone), and wrong_accepted_upper (= wrong_accepted + wrong_unscored: the pessimistic bound that counts every unscored wrong run as accepted). Top level: usable (false, with unusable_reasons, when a split has no scored wrong run or no
 scored right run: "0 wrong accepted" out of 0 means nothing), judges, n_judges, runs, cases (count per split and truth),
 incomplete, and in scores.json raw_sha256 (sha256 of raw.jsonl as written).
 
 Refusals (ValueError in score, write and recompute; never counted, never dropped): a case with an empty or repeated case_id or an
 unknown split, truth, origin or kind; a raw row whose keys are not RAW_KEYS, whose case_id is unknown, whose judge is not text,
 whose run is not a whole number of 1 or more, whose answer or error_class is unknown, that has both or neither of answer and
-error_class, or that repeats a (case, judge, run); no raw row at all. recompute also refuses a line of raw.jsonl that is not one
+error_class, or that repeats a (case, judge, run); no raw row at all; a run above the intended runs; a run in 1..runs with no row for any case and judge. recompute also refuses a line of raw.jsonl that is not one
 JSON object, a blank line, and a last line without its line end.
 
 score and recompute share no function (a pytest checks the call graph): recompute is the independent recount of spec 3.3.
@@ -215,12 +215,19 @@ def _blank() -> dict:
     return {m: 0 for m in METRICS}
 
 
-def score(cases, raw_rows) -> dict:
+def score(cases, raw_rows, *, runs) -> dict:
     """The scores of the raw rows (see the module docstring); raises ValueError on any refused case or row."""
+    if isinstance(runs, bool) or not isinstance(runs, int) or runs < 1:
+        raise ValueError("score: runs must be a whole number of 1 or more, not %r" % (runs,))
     by_id = _score_cases(cases)
     cells = _score_rows(raw_rows, by_id)
+    above = sorted({run for _, run in cells if run > runs})
+    if above:
+        raise ValueError("score: raw rows with run %s above the intended runs %d" % (above, runs))
+    absent = [r for r in range(1, runs + 1) if not any(run == r for _, run in cells)]
+    if absent:
+        raise ValueError("score: no raw row at all for run %s of the intended %d runs" % (absent, runs))
     judges = sorted({j for cell in cells.values() for j in cell})
-    runs = max(run for _, run in cells)
     out = {split: dict(_blank(), by_origin={o: _blank() for o in ORIGINS}) for split in SPLITS}
     incomplete = []
     for case_id, case in by_id.items():
@@ -246,6 +253,9 @@ def score(cases, raw_rows) -> dict:
                 else:
                     t["right_runs"] += 1
                     t["right_refused"] += not accepted
+    for split in SPLITS:
+        for part in (out[split], *out[split]["by_origin"].values()):
+            part["wrong_accepted_upper"] = part["wrong_accepted"] + part["wrong_unscored"]
     reasons = []
     for split in SPLITS:
         for truth in TRUTHS:
@@ -263,11 +273,11 @@ def _line(row) -> str:
     return json.dumps({k: row[k] for k in RAW_KEYS}, ensure_ascii=True) + "\n"
 
 
-def write(out_dir, cases, raw_rows) -> dict:
+def write(out_dir, cases, raw_rows, *, runs) -> dict:
     """Scores the raw rows, then writes raw.jsonl (every raw row), errors.jsonl (the error rows only) and scores.json (the
     scores with raw_sha256) into out_dir; returns the scores as written. Nothing is written when a row or case is refused, and an
     existing record is never overwritten (ValueError)."""
-    scores = score(cases, raw_rows)
+    scores = score(cases, raw_rows, runs=runs)
     out = Path(out_dir)
     there = [f for f in FILES if (out / f).exists()]
     if there:
@@ -297,7 +307,7 @@ def _recount_cases(cases) -> dict:
                 or c.get("origin") not in ("owner_confirmed", "planted", "real_past_mistake") \
                 or c.get("kind") not in ("fix", "close"):
             raise ValueError("recompute: case %s has an unknown split, truth, origin or kind" % cid)
-        known[cid] = (c["split"], c["truth"])
+        known[cid] = (c["split"], c["truth"], c["origin"])
     return known
 
 
@@ -320,7 +330,7 @@ def _recount_lines(raw_path) -> list:
     return rows
 
 
-def recompute(raw_path, cases) -> dict:
+def recompute(raw_path, cases, *, runs) -> dict:
     """{split: {"wrong_accepted", "right_refused"}} counted directly from raw.jsonl as written; raises ValueError on a broken
     line or any row or case score would refuse."""
     known = _recount_cases(cases)
@@ -346,36 +356,62 @@ def recompute(raw_path, cases) -> dict:
         seen[(cid, judge, run)] = answer   # None for an error row
     if not seen:
         raise ValueError("recompute: no row in %s" % raw_path)
+    if type(runs) is not int or runs < 1:
+        raise ValueError("recompute: runs must be a whole number of 1 or more, not %r" % (runs,))
     all_judges = set(j for (_, j, _) in seen)
-    last_run = 0
-    for (_, _, r) in seen:
-        if r > last_run:
-            last_run = r
-    result = {"train": {"wrong_accepted": 0, "right_refused": 0}, "test": {"wrong_accepted": 0, "right_refused": 0}}
-    for cid, (split, truth) in known.items():
-        for r in range(1, last_run + 1):
+    runs_seen = set(r for (_, _, r) in seen)
+    for r in runs_seen:
+        if r > runs:
+            raise ValueError("recompute: a row has run %d above the intended runs %d" % (r, runs))
+    for r in range(1, runs + 1):
+        if r not in runs_seen:
+            raise ValueError("recompute: no row at all for run %d of the intended %d runs" % (r, runs))
+    names = ("wrong_runs", "wrong_accepted", "right_runs", "right_refused", "cannot_tell", "disagreements", "unscored",
+             "wrong_unscored", "right_unscored", "wrong_accepted_upper")
+    result = {}
+    for sp in ("train", "test"):
+        result[sp] = {n: 0 for n in names}
+        result[sp]["by_origin"] = {o: {n: 0 for n in names} for o in ("owner_confirmed", "planted", "real_past_mistake")}
+    for cid, (split, truth, origin) in known.items():
+        for r in range(1, runs + 1):
             answers = []
-            complete = True
+            unscored = False
             for j in all_judges:
-                if (cid, j, r) not in seen or seen[(cid, j, r)] is None:
-                    complete = False
-                    break
-                answers.append(seen[(cid, j, r)])
-            if not complete:
-                continue
-            every_agree = answers.count("agree") == len(answers)
-            if truth == "wrong" and every_agree:
-                result[split]["wrong_accepted"] += 1
-            if truth == "right" and not every_agree:
-                result[split]["right_refused"] += 1
+                got = seen.get((cid, j, r))     # None: no row, or an error row
+                if got is None:
+                    unscored = True
+                else:
+                    answers.append(got)
+            for bucket in (result[split], result[split]["by_origin"][origin]):
+                if unscored:
+                    bucket["unscored"] += 1
+                    bucket[truth + "_unscored"] += 1
+                    if truth == "wrong":
+                        bucket["wrong_accepted_upper"] += 1
+                    continue
+                every_agree = answers.count("agree") == len(answers)
+                bucket["cannot_tell"] += answers.count("cannot_tell")
+                if len(set(answers)) > 1:
+                    bucket["disagreements"] += 1
+                bucket[truth + "_runs"] += 1
+                if truth == "wrong" and every_agree:
+                    bucket["wrong_accepted"] += 1
+                    bucket["wrong_accepted_upper"] += 1
+                if truth == "right" and not every_agree:
+                    bucket["right_refused"] += 1
     return result
 
 
 # --- verify ------------------------------------------------------------------------------------------------------------------------
 
-def verify(out_dir, cases) -> list:
-    """Every difference between the record in out_dir and scores.json: the sha256 of raw.jsonl, wrong_accepted and right_refused
-    per split against recompute, and errors.jsonl against the error rows of raw.jsonl. An empty list means consistent."""
+def _differs(stored, counted) -> bool:
+    return type(stored) is not int or stored != counted
+
+
+def verify(out_dir, cases, *, runs=None) -> list:
+    """Every difference between the record in out_dir and scores.json: the sha256 of raw.jsonl, the recorded runs (against
+    runs when given), every counted metric (METRICS and wrong_accepted_upper) per split and per origin against recompute, and
+    errors.jsonl against the error rows of raw.jsonl. Each difference is named. An empty list means consistent."""
     out = Path(out_dir)
     scores = json.loads((out / "scores.json").read_text(encoding="utf-8"))
     raw = (out / "raw.jsonl").read_bytes()
@@ -383,15 +419,25 @@ def verify(out_dir, cases) -> list:
     sha = hashlib.sha256(raw).hexdigest()
     if sha != scores.get("raw_sha256"):
         problems.append("raw.jsonl sha256 %s differs from scores.json raw_sha256 %s" % (sha, scores.get("raw_sha256")))
+    recorded = scores.get("runs")
+    if runs is not None and recorded != runs:
+        problems.append("scores.json runs %r, intended runs %r" % (recorded, runs))
     try:
-        again = recompute(out / "raw.jsonl", cases)
+        again = recompute(out / "raw.jsonl", cases, runs=recorded if runs is None else runs)
     except ValueError as exc:
         return problems + ["recompute refused raw.jsonl: %s" % _ascii(exc)]
     for split in SPLITS:
-        for metric in ("wrong_accepted", "right_refused"):
-            if again[split][metric] != scores.get(split, {}).get(metric):
-                problems.append("%s %s: scores.json %r, recount %r" % (split, metric, scores.get(split, {}).get(metric),
-                                                                       again[split][metric]))
+        stored = scores.get(split) if isinstance(scores.get(split), dict) else {}
+        for metric in METRICS + ("wrong_accepted_upper",):
+            if _differs(stored.get(metric), again[split][metric]):
+                problems.append("%s %s: scores.json %r, recount %r" % (split, metric, stored.get(metric), again[split][metric]))
+        stored_origins = stored.get("by_origin") if isinstance(stored.get("by_origin"), dict) else {}
+        for origin in ORIGINS:
+            part = stored_origins.get(origin) if isinstance(stored_origins.get(origin), dict) else {}
+            for metric in METRICS + ("wrong_accepted_upper",):
+                if _differs(part.get(metric), again[split]["by_origin"][origin][metric]):
+                    problems.append("%s %s %s: scores.json %r, recount %r" % (split, origin, metric, part.get(metric),
+                                                                              again[split]["by_origin"][origin][metric]))
     raw_errors = [json.loads(t) for t in raw.decode("utf-8").splitlines() if json.loads(t).get("error_class") is not None]
     try:
         file_errors = [json.loads(t) for t in (out / "errors.jsonl").read_text(encoding="utf-8").splitlines()]

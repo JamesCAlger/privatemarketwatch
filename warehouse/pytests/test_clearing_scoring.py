@@ -49,19 +49,19 @@ def unreadable(case):
 # --- the five checks of spec 3.3 (brief, verbatim but for the read_text encoding) --------------------------------------------
 
 def test_a_judge_that_always_agrees_accepts_every_wrong_case(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=5))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=5), runs=5)
     for split in ("train", "test"):
         assert s[split]["wrong_accepted"] == s[split]["wrong_runs"] > 0
 
 
 def test_a_judge_that_always_disagrees_refuses_every_right_case(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_disagree, "b": always_agree}, runs=5))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_disagree, "b": always_agree}, runs=5), runs=5)
     for split in ("train", "test"):
         assert s[split]["right_refused"] == s[split]["right_runs"] > 0
 
 
 def test_the_answer_key_scores_perfectly(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=5))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=5), runs=5)
     for split in ("train", "test"):
         assert s[split]["wrong_accepted"] == 0 and s[split]["right_refused"] == 0
 
@@ -69,7 +69,7 @@ def test_the_answer_key_scores_perfectly(tmp_path):
 @pytest.mark.parametrize("bad, error_class", [(times_out, "timeout"), (unreadable, "unreadable_answer")])
 def test_a_failing_judge_lands_in_the_error_file_never_in_the_scores(tmp_path, bad, error_class):
     raw = scoring.run_judges(CASES, {"a": bad, "b": answer_key}, runs=5)
-    s = scoring.write(tmp_path, CASES, raw)
+    s = scoring.write(tmp_path, CASES, raw, runs=5)
     errors = [json.loads(l) for l in (tmp_path / "errors.jsonl").read_text(encoding="utf-8").splitlines()]
     assert len(errors) == 30 and {e["error_class"] for e in errors} == {error_class}
     for split in ("train", "test"):
@@ -79,21 +79,22 @@ def test_a_failing_judge_lands_in_the_error_file_never_in_the_scores(tmp_path, b
 
 def test_the_reported_numbers_equal_a_recount_from_the_raw_rows(tmp_path):
     raw = scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=5)
-    s = scoring.write(tmp_path, CASES, raw)
-    again = scoring.recompute(tmp_path / "raw.jsonl", CASES)
+    s = scoring.write(tmp_path, CASES, raw, runs=5)
+    again = scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=5)
     for split in ("train", "test"):
-        assert again[split] == {"wrong_accepted": s[split]["wrong_accepted"], "right_refused": s[split]["right_refused"]}
+        assert again[split] == {k: v for k, v in s[split].items() if k in again[split]}
+        assert set(again[split]) == set(scoring.METRICS) | {"wrong_accepted_upper", "by_origin"}
 
 
 def test_real_past_mistakes_are_reported_apart(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=1))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=1), runs=1)
     assert s["test"]["by_origin"]["real_past_mistake"]["wrong_accepted"] == 1
 
 
 # --- exact counts ----------------------------------------------------------------------------------------------------------
 
 def test_counts_are_exact_for_known_judges(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=5))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=5), runs=5)
     # train: 1 right, 2 wrong; test: 1 right, 2 wrong. a refuses every wrong case; b accepts all; they differ on wrong cases.
     assert s["train"] == {**s["train"], "wrong_runs": 10, "wrong_accepted": 0, "right_runs": 5, "right_refused": 0,
                           "cannot_tell": 0, "disagreements": 10, "unscored": 0}
@@ -106,7 +107,7 @@ def test_counts_are_exact_for_known_judges(tmp_path):
 def test_cannot_tell_is_counted_and_never_accepted(tmp_path):
     def unsure(case):
         return reply("cannot_tell")
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": unsure, "b": always_agree}, runs=2))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": unsure, "b": always_agree}, runs=2), runs=2)
     for split in ("train", "test"):
         assert s[split]["wrong_accepted"] == 0 and s[split]["right_refused"] == s[split]["right_runs"] == 2
         assert s[split]["cannot_tell"] == 6
@@ -118,7 +119,7 @@ def test_one_errored_judge_on_one_run_drops_only_that_case_run(tmp_path):
             raise events.ClearingError("usage_limit", "paused")
         return reply("agree")
     raw = scoring.run_judges(CASES, {"a": flaky, "b": always_agree}, runs=3)
-    s = scoring.write(tmp_path, CASES, raw)
+    s = scoring.write(tmp_path, CASES, raw, runs=3)
     assert s["train"]["unscored"] == 3 and s["train"]["wrong_runs"] == 3 and s["train"]["wrong_accepted"] == 3
     errors = [json.loads(l) for l in (tmp_path / "errors.jsonl").read_text(encoding="utf-8").splitlines()]
     assert {(e["case_id"], e["error_class"]) for e in errors} == {("w1", "usage_limit")}
@@ -200,7 +201,7 @@ def test_non_ascii_cited_text_round_trips(tmp_path):
 
     def judge(case):
         return json.dumps({"answer": "agree", "cited_text": text}, ensure_ascii=False)
-    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": judge}, runs=1))
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": judge}, runs=1), runs=1)
     data = (tmp_path / "raw.jsonl").read_bytes()
     assert data.isascii()
     assert {json.loads(l)["cited_text"] for l in data.decode("ascii").splitlines()} == {text}
@@ -232,13 +233,13 @@ def test_a_bad_raw_row_is_refused_by_score_write_and_recompute(tmp_path, mutate)
     rows = _raw()
     mutate(rows)
     with pytest.raises(ValueError):
-        scoring.score(CASES, rows)
+        scoring.score(CASES, rows, runs=2)
     with pytest.raises(ValueError):
-        scoring.write(tmp_path / "w", CASES, rows)
+        scoring.write(tmp_path / "w", CASES, rows, runs=2)
     assert not (tmp_path / "w" / "raw.jsonl").exists()
     _write_raw(tmp_path / "raw.jsonl", rows)
     with pytest.raises(ValueError):
-        scoring.recompute(tmp_path / "raw.jsonl", CASES)
+        scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
 
 
 @pytest.mark.parametrize("key, value", [("split", "dev"), ("truth", "maybe"), ("origin", "guess"), ("kind", "both"),
@@ -248,21 +249,21 @@ def test_a_bad_case_is_refused_by_score_write_and_recompute(tmp_path, key, value
     cases = copy.deepcopy(CASES)
     cases[0][key] = value
     with pytest.raises(ValueError):
-        scoring.score(cases, rows)
+        scoring.score(cases, rows, runs=2)
     with pytest.raises(ValueError):
-        scoring.write(tmp_path / "w", cases, rows)
+        scoring.write(tmp_path / "w", cases, rows, runs=2)
     _write_raw(tmp_path / "raw.jsonl", rows)
     with pytest.raises(ValueError):
-        scoring.recompute(tmp_path / "raw.jsonl", cases)
+        scoring.recompute(tmp_path / "raw.jsonl", cases, runs=2)
 
 
 def test_a_duplicate_case_id_is_refused(tmp_path):
     cases = CASES + [dict(CASES[0])]
     with pytest.raises(ValueError):
-        scoring.score(cases, _raw())
+        scoring.score(cases, _raw(), runs=2)
     _write_raw(tmp_path / "raw.jsonl", _raw())
     with pytest.raises(ValueError):
-        scoring.recompute(tmp_path / "raw.jsonl", cases)
+        scoring.recompute(tmp_path / "raw.jsonl", cases, runs=2)
 
 
 @pytest.mark.parametrize("broken", ['{"case_id": "r1"', "not json", "", "[1, 2]"])
@@ -272,20 +273,20 @@ def test_recompute_raises_on_a_broken_line(tmp_path, broken):
     lines.insert(3, broken)
     (tmp_path / "raw.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
     with pytest.raises(ValueError):
-        scoring.recompute(tmp_path / "raw.jsonl", CASES)
+        scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
 
 
 def test_recompute_raises_on_a_last_line_without_its_end(tmp_path):
     rows = _raw()
     (tmp_path / "raw.jsonl").write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
     with pytest.raises(ValueError):
-        scoring.recompute(tmp_path / "raw.jsonl", CASES)
+        scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
 
 
 def test_write_refuses_to_overwrite_a_record(tmp_path):
-    scoring.write(tmp_path, CASES, _raw())
+    scoring.write(tmp_path, CASES, _raw(), runs=2)
     with pytest.raises(ValueError):
-        scoring.write(tmp_path, CASES, _raw())
+        scoring.write(tmp_path, CASES, _raw(), runs=2)
 
 
 # --- a missing row is incomplete, never accepted -----------------------------------------------------------------------------
@@ -293,17 +294,17 @@ def test_write_refuses_to_overwrite_a_record(tmp_path):
 def test_a_missing_judge_row_is_unscored_and_listed_never_accepted(tmp_path):
     rows = scoring.run_judges(CASES, {"a": always_agree, "b": always_agree}, runs=2)
     rows = [r for r in rows if not (r["case_id"] == "w1" and r["judge"] == "b" and r["run"] == 2)]
-    s = scoring.write(tmp_path, CASES, rows)
+    s = scoring.write(tmp_path, CASES, rows, runs=2)
     assert s["train"]["wrong_runs"] == 3 and s["train"]["wrong_accepted"] == 3 and s["train"]["unscored"] == 1
     assert s["incomplete"] == [{"case_id": "w1", "run": 2, "missing_judges": ["b"]}]
-    again = scoring.recompute(tmp_path / "raw.jsonl", CASES)
+    again = scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
     assert again["train"]["wrong_accepted"] == 3
     assert scoring.verify(tmp_path, CASES) == []
 
 
 def test_a_case_with_no_row_at_all_is_incomplete(tmp_path):
     rows = [r for r in _raw() if r["case_id"] != "w4"]
-    s = scoring.write(tmp_path, CASES, rows)
+    s = scoring.write(tmp_path, CASES, rows, runs=2)
     assert {(i["case_id"], i["run"]) for i in s["incomplete"]} == {("w4", 1), ("w4", 2)}
     assert s["test"]["by_origin"]["real_past_mistake"]["wrong_runs"] == 0
     assert s["test"]["by_origin"]["real_past_mistake"]["unscored"] == 2
@@ -315,7 +316,7 @@ def test_errors_on_wrong_cases_only_are_visible_as_wrong_unscored(tmp_path):
         if case["case_id"] in ("w1", "w3"):
             raise TimeoutError("long material")
         return reply("agree")
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": dodges, "b": always_agree}, runs=2))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": dodges, "b": always_agree}, runs=2), runs=2)
     assert s["train"]["wrong_accepted"] == 2 and s["train"]["wrong_runs"] == 2
     assert s["train"]["wrong_unscored"] == 2 and s["train"]["right_unscored"] == 0
     assert s["test"]["by_origin"]["planted"]["wrong_unscored"] == 2
@@ -324,14 +325,14 @@ def test_errors_on_wrong_cases_only_are_visible_as_wrong_unscored(tmp_path):
 
 def test_no_rows_at_all_is_refused():
     with pytest.raises(ValueError):
-        scoring.score(CASES, [])
+        scoring.score(CASES, [], runs=1)
 
 
 # --- usable ------------------------------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("bad", [times_out, unreadable])
 def test_a_run_where_a_judge_always_errored_is_not_usable(tmp_path, bad):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": bad, "b": answer_key}, runs=5))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": bad, "b": answer_key}, runs=5), runs=5)
     for split in ("train", "test"):
         assert s[split]["wrong_accepted"] == 0 and s[split]["wrong_runs"] == 0
     assert s["usable"] is False and s["unusable_reasons"]
@@ -339,14 +340,14 @@ def test_a_run_where_a_judge_always_errored_is_not_usable(tmp_path, bad):
 
 def test_a_split_without_right_cases_is_not_usable(tmp_path):
     cases = [c for c in CASES if c["case_id"] != "r2"]
-    s = scoring.write(tmp_path, cases, scoring.run_judges(cases, {"a": answer_key}, runs=1))
+    s = scoring.write(tmp_path, cases, scoring.run_judges(cases, {"a": answer_key}, runs=1), runs=1)
     assert s["usable"] is False and any("test" in r and "right" in r for r in s["unusable_reasons"])
 
 
 # --- the record: what scores.json states, and verify ---------------------------------------------------------------------------
 
 def test_scores_record_the_judges_runs_counts_and_the_raw_hash(tmp_path):
-    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"b": answer_key, "a": always_agree}, runs=3))
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"b": answer_key, "a": always_agree}, runs=3), runs=3)
     on_disk = json.loads((tmp_path / "scores.json").read_text(encoding="utf-8"))
     assert on_disk == s
     assert s["judges"] == ["a", "b"] and s["n_judges"] == 2 and s["runs"] == 3
@@ -356,7 +357,7 @@ def test_scores_record_the_judges_runs_counts_and_the_raw_hash(tmp_path):
 
 
 def test_verify_reports_an_answer_edited_after_write(tmp_path):
-    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=2))
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=2), runs=2)
     path = tmp_path / "raw.jsonl"
     lines = path.read_text(encoding="utf-8").splitlines()
     for i, line in enumerate(lines):
@@ -374,7 +375,7 @@ def test_verify_reports_an_answer_edited_after_write(tmp_path):
 
 
 def test_verify_reports_a_hash_change_alone(tmp_path):
-    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=1))
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": answer_key, "b": answer_key}, runs=1), runs=1)
     path = tmp_path / "raw.jsonl"
     path.write_bytes(path.read_bytes().replace(b'"cited_text": "x"', b'"cited_text": "y"', 1))
     problems = scoring.verify(tmp_path, CASES)
@@ -382,7 +383,7 @@ def test_verify_reports_a_hash_change_alone(tmp_path):
 
 
 def test_verify_reports_an_edited_error_file(tmp_path):
-    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": times_out, "b": answer_key}, runs=1))
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": times_out, "b": answer_key}, runs=1), runs=1)
     path = tmp_path / "errors.jsonl"
     path.write_text("\n".join(path.read_text(encoding="utf-8").splitlines()[1:]) + "\n", encoding="utf-8")
     assert any("errors.jsonl" in p for p in scoring.verify(tmp_path, CASES))
@@ -438,3 +439,146 @@ def test_a_batch_dir_needs_a_batch_id(tmp_path):
 def test_an_unknown_served_model_judge_is_refused():
     with pytest.raises(ValueError):
         scoring.run_judges(CASES, {"a": answer_key}, runs=1, served_model={"z": "m"})
+
+
+# --- fix round 1: verify recounts every reported number -------------------------------------------------------------------------
+
+def _record(tmp_path, judges=None, runs=2):
+    judges = judges or {"a": answer_key, "b": always_agree}
+    scoring.write(tmp_path, CASES, scoring.run_judges(CASES, judges, runs=runs), runs=runs)
+    assert scoring.verify(tmp_path, CASES) == []
+    return tmp_path / "scores.json"
+
+
+def _edit_scores(path, mutate):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    mutate(data)
+    path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
+def test_verify_reports_wrong_runs_inflated_in_scores_json(tmp_path):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d["train"].update(wrong_runs=d["train"]["wrong_runs"] + 10))
+    problems = scoring.verify(tmp_path, CASES)
+    assert any("train wrong_runs" in p for p in problems)
+
+
+def test_verify_reports_an_acceptance_moved_between_origins(tmp_path):
+    path = _record(tmp_path, {"a": always_agree, "b": always_agree})
+
+    def move(d):
+        d["test"]["by_origin"]["real_past_mistake"]["wrong_accepted"] -= 2
+        d["test"]["by_origin"]["planted"]["wrong_accepted"] += 2
+    _edit_scores(path, move)
+    problems = scoring.verify(tmp_path, CASES)
+    assert any("test real_past_mistake wrong_accepted" in p for p in problems)
+    assert any("test planted wrong_accepted" in p for p in problems)
+    assert not any(p.startswith("test wrong_accepted") for p in problems)   # the split total is unchanged
+
+
+def test_verify_reports_a_changed_unscored_count(tmp_path):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d["test"]["by_origin"]["planted"].update(wrong_unscored=3))
+    assert any("test planted wrong_unscored" in p for p in scoring.verify(tmp_path, CASES))
+    _edit_scores(path, lambda d: d["test"]["by_origin"]["planted"].update(wrong_unscored=0, unscored=4))
+    assert any("test planted unscored" in p for p in scoring.verify(tmp_path, CASES))
+
+
+@pytest.mark.parametrize("metric", list(scoring.METRICS) + ["wrong_accepted_upper"])
+def test_verify_names_every_metric_edited_in_a_split_and_in_an_origin(tmp_path, metric):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d["train"].update({metric: d["train"][metric] + 1}))
+    assert any(p.startswith("train %s:" % metric) for p in scoring.verify(tmp_path, CASES))
+    _record_clean = json.loads(path.read_text(encoding="utf-8"))
+    _record_clean["train"][metric] -= 1
+    _record_clean["test"]["by_origin"]["planted"][metric] += 1
+    path.write_text(json.dumps(_record_clean), encoding="utf-8")
+    assert any(p.startswith("test planted %s:" % metric) for p in scoring.verify(tmp_path, CASES))
+
+
+def test_verify_reports_a_changed_recorded_runs(tmp_path):
+    path = _record(tmp_path)
+    _edit_scores(path, lambda d: d.update(runs=3))
+    assert scoring.verify(tmp_path, CASES)   # recompute refuses: no row for run 3
+    _edit_scores(path, lambda d: d.update(runs=2))
+    assert scoring.verify(tmp_path, CASES) == []
+    assert any("intended runs" in p for p in scoring.verify(tmp_path, CASES, runs=3))
+
+
+# --- the pessimistic bound ---------------------------------------------------------------------------------------------------
+
+def test_the_upper_bound_exceeds_wrong_accepted_by_exactly_the_unscored_wrong_runs(tmp_path):
+    def dodges(case):
+        if case["case_id"] in ("w1", "w3", "w4"):
+            raise TimeoutError("long material")
+        return reply("agree")
+    s = scoring.write(tmp_path, CASES, scoring.run_judges(CASES, {"a": dodges, "b": always_agree}, runs=2), runs=2)
+    for split in SPLITS_:
+        assert s[split]["wrong_accepted_upper"] == s[split]["wrong_accepted"] + s[split]["wrong_unscored"]
+    assert s["train"]["wrong_accepted"] == 2 and s["train"]["wrong_unscored"] == 2 and s["train"]["wrong_accepted_upper"] == 4
+    assert s["test"]["wrong_accepted"] == 0 and s["test"]["wrong_unscored"] == 4 and s["test"]["wrong_accepted_upper"] == 4
+    assert s["test"]["by_origin"]["real_past_mistake"]["wrong_accepted_upper"] == 2
+    assert s["test"]["by_origin"]["owner_confirmed"]["wrong_accepted_upper"] == 0
+    again = scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=2)
+    assert again["test"]["wrong_accepted_upper"] == 4 and again["train"]["wrong_accepted_upper"] == 4
+    assert scoring.verify(tmp_path, CASES) == []
+    _edit_scores(tmp_path / "scores.json", lambda d: d["test"].update(wrong_accepted_upper=0))
+    assert any("test wrong_accepted_upper" in p for p in scoring.verify(tmp_path, CASES))
+
+
+SPLITS_ = ("train", "test")
+
+
+# --- the intended number of runs ---------------------------------------------------------------------------------------------
+
+def _cannot_score_or_write_or_recompute(tmp_path, rows, runs):
+    with pytest.raises(ValueError):
+        scoring.score(CASES, rows, runs=runs)
+    with pytest.raises(ValueError):
+        scoring.write(tmp_path / "w", CASES, rows, runs=runs)
+    assert not (tmp_path / "w" / "raw.jsonl").exists()
+    _write_raw(tmp_path / "raw.jsonl", rows)
+    with pytest.raises(ValueError):
+        scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=runs)
+
+
+def test_a_wholly_missing_middle_run_is_refused(tmp_path):
+    rows = scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=3)
+    _cannot_score_or_write_or_recompute(tmp_path, [r for r in rows if r["run"] != 2], 3)
+
+
+def test_a_wholly_missing_last_run_is_refused(tmp_path):
+    rows = scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=3)
+    _cannot_score_or_write_or_recompute(tmp_path, [r for r in rows if r["run"] != 3], 3)
+
+
+def test_a_run_above_the_intended_runs_is_refused(tmp_path):
+    rows = scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=3)
+    _cannot_score_or_write_or_recompute(tmp_path, rows, 2)
+
+
+def test_a_partly_missing_run_stays_incomplete_not_refused(tmp_path):
+    rows = scoring.run_judges(CASES, {"a": answer_key, "b": always_agree}, runs=3)
+    rows = [r for r in rows if not (r["run"] == 2 and r["judge"] == "b" and r["case_id"] != "r1")]
+    s = scoring.write(tmp_path, CASES, rows, runs=3)
+    assert s["runs"] == 3 and len(s["incomplete"]) == 5
+    assert scoring.verify(tmp_path, CASES) == []
+
+
+@pytest.mark.parametrize("bad", [0, -1, True, 2.0, "2", None])
+def test_a_bad_intended_runs_is_refused(tmp_path, bad):
+    rows = _raw()
+    with pytest.raises(ValueError):
+        scoring.score(CASES, rows, runs=bad)
+    with pytest.raises(ValueError):
+        scoring.write(tmp_path / "w", CASES, rows, runs=bad)
+    _write_raw(tmp_path / "raw.jsonl", rows)
+    with pytest.raises(ValueError):
+        scoring.recompute(tmp_path / "raw.jsonl", CASES, runs=bad)
+
+
+def test_the_intended_runs_are_required_and_recorded(tmp_path):
+    with pytest.raises(TypeError):
+        scoring.score(CASES, _raw())
+    s = scoring.write(tmp_path, CASES, _raw(), runs=2)
+    assert s["runs"] == 2 and json.loads((tmp_path / "scores.json").read_text(encoding="utf-8"))["runs"] == 2
