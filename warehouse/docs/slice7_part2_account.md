@@ -129,6 +129,18 @@ change did what it declared, not that the declaration was right. **A cleared fin
     states the dollar principal as their value before. They all end `deferred|no_companion_column`, so the expected-value check
     never runs on them. Recommended: null it and widen the new test to cover it.
 
+23. **The decision recorder does not yet refuse a repeated judge line** (re-review of the final fixes). The new build test
+    refuses two lines for one check and outcome. `record_decision.py` reads the seed file directly and would let the later
+    line switch a check back on before any build runs the test. No path today: the seed is empty. Must be closed before you
+    add the first seed line or Part 3 records a judge decision.
+24. **The judge seed now allows one line per check and outcome.** A second, dated line for the same pair is refused. If you
+    want dated lines (switch a check off from a date, on again later), say so and the test changes with your approval.
+25. **Gate F4 does not catch a problem that moves to a different check.** It catches a move into a finding of the same check.
+    A finding that appears under another check is listed for the judges, not failed (spec 2.5). Nothing ties a fix line to
+    the finding's own rows either. Recommended: decide with the F5 options of item 1.
+26. **Gate F3 can block a whole fund.** A test that errors or is skipped in both builds has no count, so F3 fails every trial
+    of that fund. This is the safe direction. Today's one-fund builds hold no such test (final fix report).
+
 ## For Part 3
 
 The batch runner must record "finding not in baseline", treat a failed baseline as blocking its fund, never follow a junction
