@@ -47,6 +47,15 @@
 {%- endmacro %}
 
 
+-- The finding id of one check, over a relation alias holding cik and the entry's keys: the first 16 hex characters of
+-- md5(check | cik | each key as text). check_draft_finding and ledger_finding_row (slice 7 Part 2 Task 4) both use it, so the
+-- rows of a finding carry the finding's own id.
+{% macro check_draft_finding_id(check, alias) -%}
+{%- set keys = check_draft_entry(check)['keys'] -%}
+left(md5('{{ check }}|' || {{ alias }}.cik{% for k in keys %} || '|' || coalesce(cast({{ alias }}.{{ k }} as varchar), ''){% endfor %}), 16)
+{%- endmacro %}
+
+
 -- The finding of one check over its detail model (int_<check>_finding): one row per cik and keys.
 --   finding_id          the first 16 hex characters of md5(check | cik | each key as text). No accession, row number or count enters
 --                       it; a date key enters as YYYY-MM-DD (a DATE cast to text).
@@ -55,7 +64,8 @@
 --   first_report_date, latest_report_date  the first and latest report date with a detail row
 --   fair_value_latest   fair value of the detail rows on latest_report_date; fair_value_all summed over every date. Size orders the
 --                       queue; it is not a measure of error and would never be part of seen or of the id.
---   example             the detail's example text on its latest row
+--   example             the detail's example text on its latest row; on a tie of date and row the largest example text (slice 7 Part 2:
+--                       a one-fund build gives the same text as the full build)
 -- detail: the check's detail model, passed as ref('int_<check>_detail') by the caller so that the model's own text names what it reads.
 {% macro check_draft_finding(check, detail) -%}
 {%- set e = check_draft_entry(check) -%}
@@ -75,7 +85,7 @@ with d as (
 )
 
 select
-    left(md5('{{ check }}|' || d.cik{% for k in keys %} || '|' || coalesce(cast(d.{{ k }} as varchar), ''){% endfor %}), 16) as finding_id
+    {{ check_draft_finding_id(check, 'd') }} as finding_id
     , d.cik
     {%- for k in keys %}
     , d.{{ k }}
@@ -91,7 +101,8 @@ select
     , any_value(l.latest_report_date) as latest_report_date
     , coalesce(sum(d.fair_value) filter (where d.report_date = l.latest_report_date), 0) as fair_value_latest
     , coalesce(sum(d.fair_value), 0) as fair_value_all
-    , max_by(d.example, cast(d.report_date as varchar) || '|' || coalesce(d.accession, '') || '|' || coalesce(d.context_id, '')) as example
+    , max_by(d.example, cast(d.report_date as varchar) || '|' || coalesce(d.accession, '') || '|' || coalesce(d.context_id, '')
+             || '|' || coalesce(d.example, '')) as example
 from d
 join latest l on l.cik = d.cik{% for k in keys %} and l.{{ k }} is not distinct from d.{{ k }}{% endfor %}
 left join grp g on g.group_id = d.group_id

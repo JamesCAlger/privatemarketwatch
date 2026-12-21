@@ -111,7 +111,7 @@ def test_b2_cash_replacement_requires_complete_screened_leaf(tmp_path, manual_ra
                         [manual_rate])
         con.execute("""
             create view stg_correction as
-                select *, null::varchar value_unit, null::varchar expected_value from corrections;
+                select *, null::varchar value_unit, null::varchar expected_value, null::varchar accession, null::varchar context_id from corrections;
             create view int_correction_target as
                 select c.correction_id, c.store, 'value' as kind, '1' cik, 'A' accession, 'b1' context_id, c.field,
                        m.layer_field, m.step, 'context' key_resolution, 1 target_count, 'position' target_role,

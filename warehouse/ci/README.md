@@ -26,6 +26,7 @@ In CI: `python ci/run_fixture_build.py --work "$RUNNER_TEMP/warehouse_ci"` (from
 | 6 | `dbt run --empty --select cmp_row_set cmp_excluded_quarter` | same |
 | 7 | `dbt test --select test_type:unit path:tests/baseline_production_wrapper_changed.sql path:tests/baseline_wrapper_copy_changed_since_load.sql path:tests/baseline_correction_store_changed_since_load.sql` | same |
 | 8 | (text slice L task L10) a second build: the parser and the loader again into `second/`, then `dbt build --select +int_text_name_finding` without tests on a new database file; the script compares the sorted `finding_id` lists of the two databases and fails if they differ or are empty | `second/` |
+| 9 | (slice 7 Part 2 Task 4) clearing facts: every query of `scripts/clearing/facts.py` (`facts.check_schema`) runs against the first build's `ci.duckdb` with arguments that match nothing; the step fails on any error, printing each. It checks that the models and columns the clearing loop reads exist, not what they mean | nothing |
 
 Step 8 (text slice L task L10): the name finding ids across two builds of the fixture. An id is the first 16 hex
 characters of the md5 of the fund, the constraint and the keys of the page rule and the label rule, and a rule key
@@ -180,6 +181,13 @@ step 7 tests them, and a full `dbt.ps1 build` rebuilds them with the project's v
 
   Shown to bite: with c-3's expected cash leg changed from 7.0 to 7.1, step 5 ends
   `FAIL 1 ci_fixture_expected_rates`.
+- `tests/ci_fixture_expected_clearing_events.sql` (slice 7 Part 2 Task 5): the clearing event log views over two fixture batch
+  folders under `fixture/runs/` (vars `clearing_events_enabled` true and `clearing_events_dir`): `b-fixture/events.jsonl` (8 lines
+  written by `scripts/clearing/events.py`) and `b-broken/events.jsonl` (one good line and one broken line). Expects 8 event rows in
+  b-fixture (9 in all), one broken line counted by the view `clearing_event_bad_line`, the `trial_build` summary (2 events, failure rate
+  0.5, 120 s waiting) and the two findings summaries. Fails on purpose if the views are off. Because dbt only warns about a test whose
+  ref names a missing model and drops it, `ci/run_fixture_build.py` has a must-run guard (`MUST_RUN`, `assert_tests_ran`): the build
+  exits 1 unless `ci_fixture_expected_clearing_events` is in the build's run_results with status pass.
 - `tests/ci_fixture_expected_corrections.sql` (slice 5 Task 6): the outcome of every fixture correction
   (`int_correction_application`: outcome, reason, step, value after), the two contexts corrections make
   positions (`int_row_corrected`) and the corrected values that show each mechanism (`int_field_corrected`).

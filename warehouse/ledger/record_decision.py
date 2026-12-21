@@ -31,8 +31,10 @@ An agent harness (task T9) must fix --by to agent:<run id> itself and never let 
 check's check:<name> likewise comes from the harness that runs the check, not from an argument a person types.
 
 judges:<run id> (two agreeing judges; the harness sets it) may record only a disposition or a fix_recorded, only for a
-check switched on in seed ledger_judge_check on the decision's date, and may not close a finding whose kind is not
-disposable or disposable_citation (build() refuses it; tests/ledger_judge_disposition_kind.sql catches a line written by hand).
+(check, outcome) pair switched on in seed ledger_judge_check on the decision's date (outcome close for a disposition, fix
+for a fix_recorded), may not close a finding whose kind is not disposable or disposable_citation, and may not record a fix
+on a finding whose kind is not fix_only or disposable_citation (build() refuses both;
+tests/ledger_judge_disposition_kind.sql catches a line written by hand).
 append() takes the store folder and the hash list as required arguments (no defaults): the real store is reached only
 through main(). pytests/test_ledger.py fails when any other script imports this module, outside the CI fixture
 generator and the CI runner.
@@ -61,6 +63,9 @@ FIELDS = ("finding_id", "check", "cik", "kind", "class", "fix_ref", "by", "at", 
 LINE_KEYS = frozenset(FIELDS) | {"decision_id"}
 BY = re.compile(r"owner|(agent|check|judges):[A-Za-z0-9._-]+")
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# A judges decision kind and the outcome of seed ledger_judge_check it needs; the finding kinds on which judges may record a fix.
+JUDGE_OUTCOME = {"disposition": "close", "fix_recorded": "fix"}
+JUDGE_FIX_KINDS = ("fix_only", "disposable_citation")
 
 
 def _seed_column(name: str, column: str, seeds: Path = SEEDS) -> list[str]:
@@ -82,11 +87,14 @@ def content_hash(decision: dict) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def judge_checks(at: str, seeds: Path = SEEDS) -> list[str]:
-    """The checks whose findings two agreeing judges may close on a date (seed ledger_judge_check; the owner adds a line)."""
+def judge_checks(at: str, seeds: Path = SEEDS) -> list[tuple[str, str]]:
+    """The (check, outcome) pairs two agreeing judges may record on a date, outcome close (a disposition) or fix (a
+    fix_recorded) (seed ledger_judge_check; the owner adds a line)."""
     with open(seeds / "ledger_judge_check.csv", encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
     for r in rows:
+        if r["outcome"] not in ("fix", "close"):
+            raise ValueError("ledger_judge_check: outcome of %s must be fix or close: %r" % (r["check"], r["outcome"]))
         for column in ("switched_on", "switched_off"):
             value = r[column]
             if column == "switched_off" and not value:
@@ -99,13 +107,13 @@ def judge_checks(at: str, seeds: Path = SEEDS) -> list[str]:
                 raise ValueError("ledger_judge_check: %s of %s is not a date YYYY-MM-DD: %r" % (column, r["check"], value))
         if r["switched_off"] and r["switched_off"] <= r["switched_on"]:
             raise ValueError("ledger_judge_check: switched_off of %s must be after switched_on" % r["check"])
-    return [r["check"] for r in rows
+    return [(r["check"], r["outcome"]) for r in rows
             if r["switched_on"] <= at and (not r["switched_off"] or at < r["switched_off"])]
 
 
-def validate(decision: dict, kind_list: list[str], class_list: list[str], judge_list: list[str] | None = None) -> list[str]:
+def validate(decision: dict, kind_list: list[str], class_list: list[str], judge_list: list[tuple[str, str]] | None = None) -> list[str]:
     """The contract's rules on one decision (without the finding lookup). An empty list means valid. judge_list is the
-    checks judges may close on the decision's date; None reads it from the seed."""
+    (check, outcome) pairs judges may record on the decision's date; None reads it from the seed."""
     errs = []
     kind = decision.get("kind")
     cls = decision.get("class")
@@ -131,8 +139,9 @@ def validate(decision: dict, kind_list: list[str], class_list: list[str], judge_
     if by.startswith("judges:"):
         if kind not in ("disposition", "fix_recorded"):
             errs.append("judges may only record a disposition or a fix_recorded")
-        if decision.get("check") not in (judge_checks(decision.get("at") or "") if judge_list is None else judge_list):
-            errs.append("judges are not switched on for this check")
+        pair = (decision.get("check"), JUDGE_OUTCOME.get(kind))
+        if kind in JUDGE_OUTCOME and pair not in (judge_checks(decision.get("at") or "") if judge_list is None else judge_list):
+            errs.append("judges are not switched on for this check and outcome")
     at = decision.get("at") or ""
     try:
         if not DATE.fullmatch(at):
@@ -269,6 +278,8 @@ def build(finding_id: str, kind: str, by: str, reason: str, finding: dict | None
         raise ValueError("nothing recorded: finding %s is not in the last build's ledger_finding" % finding_id)
     if by.startswith("judges:") and kind == "disposition" and finding.get("kind") not in ("disposable", "disposable_citation"):
         raise ValueError("nothing recorded: judges may not close a finding of kind %s" % finding.get("kind"))
+    if by.startswith("judges:") and kind == "fix_recorded" and finding.get("kind") not in JUDGE_FIX_KINDS:
+        raise ValueError("nothing recorded: judges may not record a fix on a finding of kind %s" % finding.get("kind"))
     if kind == "disposition" and finding.get("kind") not in ("disposable", "disposable_citation", "owner"):
         raise ValueError("nothing recorded: disposition not allowed for finding kind %s" % finding.get("kind"))
     return {"finding_id": finding_id, "check": finding["check"], "cik": finding["cik"], "kind": kind, "class": cls,

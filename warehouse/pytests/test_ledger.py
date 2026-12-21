@@ -419,16 +419,17 @@ def judged(judge_list, **over):
 
 
 def test_judges_may_close_a_finding_of_a_switched_on_check():
-    assert judged([CHECK]) == []
-    assert judged([CHECK], kind="fix_recorded", fix_ref="abc123", **{"class": None}) == []
+    assert judged([(CHECK, "close")]) == []
+    assert judged([(CHECK, "fix")], kind="fix_recorded", fix_ref="abc123", **{"class": None}) == []
+    assert judged([(CHECK, "fix")]) == ["judges are not switched on for this check and outcome"]
 
 
 def test_judges_are_refused_for_a_check_not_switched_on():
-    assert judged([]) == ["judges are not switched on for this check"]
+    assert judged([]) == ["judges are not switched on for this check and outcome"]
 
 
 def test_judges_may_not_request_a_check_repair():
-    errs = judged([CHECK], kind="check_repair_request", **{"class": None})
+    errs = judged([(CHECK, "close")], kind="check_repair_request", **{"class": None})
     assert errs == ["judges may only record a disposition or a fix_recorded"]
 
 
@@ -441,10 +442,10 @@ def test_judges_may_not_close_an_owner_finding():
 
 def test_switched_on_and_off_dates(tmp_path):
     (tmp_path / "ledger_judge_check.csv").write_text(
-        "check,switched_on,switched_off,evidence\na,2026-12-20,,q\nb,2026-12-20,2027-01-10,q\n", encoding="utf-8")
+        "check,outcome,switched_on,switched_off,evidence\na,close,2026-12-20,,q\nb,fix,2026-12-20,2027-01-10,q\n", encoding="utf-8")
     assert rd.judge_checks("2026-12-19", tmp_path) == []
-    assert rd.judge_checks("2027-01-09", tmp_path) == ["a", "b"]
-    assert rd.judge_checks("2027-01-10", tmp_path) == ["a"]
+    assert rd.judge_checks("2027-01-09", tmp_path) == [("a", "close"), ("b", "fix")]
+    assert rd.judge_checks("2027-01-10", tmp_path) == [("a", "close")]
 
 
 def test_no_check_is_switched_on_yet():
@@ -456,7 +457,7 @@ def _judge_seeds(tmp_path, rows):
     folder.mkdir()
     for name in ("ledger_decision_kind.csv", "ledger_disposition_class.csv"):
         (folder / name).write_bytes((rd.SEEDS / name).read_bytes())
-    (folder / "ledger_judge_check.csv").write_text("check,switched_on,switched_off,evidence\n" + rows, encoding="utf-8")
+    (folder / "ledger_judge_check.csv").write_text("check,outcome,switched_on,switched_off,evidence\n" + rows, encoding="utf-8")
     return folder
 
 
@@ -474,22 +475,60 @@ def test_verify_reads_the_judge_seed_it_is_given(tmp_path):
     for sub in ("on", "off", "early"):
         (tmp_path / sub).mkdir()
     folder, hashes = _judge_store(tmp_path)
-    seeds_on = _judge_seeds(tmp_path / "on", CHECK + ",2026-12-20,,q\n")
+    seeds_on = _judge_seeds(tmp_path / "on", CHECK + ",close,2026-12-20,,q\n")
     seeds_off = _judge_seeds(tmp_path / "off", "")
-    seeds_early = _judge_seeds(tmp_path / "early", CHECK + ",2026-12-22,,q\n")
+    seeds_early = _judge_seeds(tmp_path / "early", CHECK + ",close,2026-12-22,,q\n")
     assert rd.verify(folder, hashes, seeds_on) == []
     assert any("judges are not switched on" in p for p in rd.verify(folder, hashes, seeds_off))
     assert any("judges are not switched on" in p for p in rd.verify(folder, hashes, seeds_early))
 
 
 @pytest.mark.parametrize("rows, message", [
-    ("a,2026-12-2,,q\n", "switched_on"),
-    ("a,2026-12-20,2027-1-10,q\n", "switched_off"),
-    ("a,2026-12-20,2026-12-20,q\n", "after switched_on"),
-    ("a,2026-12-20,2026-12-19,q\n", "after switched_on"),
-    ("a,2026-13-45,,q\n", "switched_on"),
+    ("a,close,2026-12-2,,q\n", "switched_on"),
+    ("a,close,2026-12-20,2027-1-10,q\n", "switched_off"),
+    ("a,close,2026-12-20,2026-12-20,q\n", "after switched_on"),
+    ("a,close,2026-12-20,2026-12-19,q\n", "after switched_on"),
+    ("a,close,2026-13-45,,q\n", "switched_on"),
 ])
 def test_judge_seed_dates_must_be_dates_in_order(tmp_path, rows, message):
-    (tmp_path / "ledger_judge_check.csv").write_text("check,switched_on,switched_off,evidence\n" + rows, encoding="utf-8")
+    (tmp_path / "ledger_judge_check.csv").write_text("check,outcome,switched_on,switched_off,evidence\n" + rows, encoding="utf-8")
     with pytest.raises(ValueError, match=message):
         rd.judge_checks("2027-01-01", tmp_path)
+
+
+def _judge_seeds_lines(tmp_path, lines):
+    seeds = tmp_path / "seeds"
+    seeds.mkdir()
+    for name in ("ledger_decision_kind.csv", "ledger_disposition_class.csv"):
+        (seeds / name).write_text((rd.SEEDS / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (seeds / "ledger_judge_check.csv").write_text("check,outcome,switched_on,switched_off,evidence\n" + "".join(lines),
+                                                  encoding="utf-8")
+    return seeds
+
+
+def test_judge_switch_is_per_check_and_outcome(tmp_path):
+    seeds = _judge_seeds_lines(tmp_path, ["int_rate_bound_finding,close,2026-12-01,,owner 2026-12-01\n"])
+    assert rd.judge_checks("2026-12-02", seeds) == [("int_rate_bound_finding", "close")]
+    d = {"finding_id": "int_rate_bound_finding:x", "check": "int_rate_bound_finding", "cik": "0000000001", "kind": "fix_recorded",
+         "class": None, "fix_ref": "abc", "by": "judges:r1", "at": "2026-12-02", "seen": "s", "evidence": None, "reason": "r"}
+    errs = rd.validate(d, rd.kinds(seeds), rd.classes(seeds), rd.judge_checks("2026-12-02", seeds))
+    assert "judges are not switched on for this check and outcome" in errs
+    d.update(kind="disposition", fix_ref=None, **{"class": "as_filed"}, evidence="page")
+    assert rd.validate(d, rd.kinds(seeds), rd.classes(seeds), rd.judge_checks("2026-12-02", seeds)) == []
+
+
+def test_an_unknown_outcome_in_the_seed_is_refused(tmp_path):
+    seeds = _judge_seeds_lines(tmp_path, ["c,maybe,2026-12-01,,e\n"])
+    with pytest.raises(ValueError, match="outcome"):
+        rd.judge_checks("2026-12-02", seeds)
+
+
+@pytest.mark.parametrize("kind, allowed", [("fix_only", True), ("disposable_citation", True), ("disposable", False),
+                                           ("owner", False), ("to_confirm", False)])
+def test_judges_fix_is_limited_by_finding_kind(kind, allowed):
+    finding = {"check": "c", "cik": "0000000001", "seen": "s", "kind": kind}
+    if allowed:
+        assert rd.build("c:x", "fix_recorded", "judges:r1", "r", finding, fix_ref="abc")["kind"] == "fix_recorded"
+    else:
+        with pytest.raises(ValueError, match="judges may not record a fix"):
+            rd.build("c:x", "fix_recorded", "judges:r1", "r", finding, fix_ref="abc")

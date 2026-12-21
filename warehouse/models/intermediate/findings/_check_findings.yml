@@ -444,6 +444,29 @@ models:
       - name: finding_id
         data_tests: [unique, not_null]
 
+  - name: int_finding_row_older
+    config:
+      meta:
+        kind: finding_detail
+    description: >
+      Slice 7 Part 2 Task 4 (2026-12-18). The position rows of every finding of the eight older finding sources sized on their rows
+      (text rate, text class, class constraints, text name, names after corrections, industry, maturity page, row coverage), one row
+      per check, finding and position row. The row lists moved verbatim out of int_finding_size_older, which reads them from here;
+      ledger_finding_row lists them under the ledger's finding id. Block and printed total row findings are not here.
+    columns:
+      - name: check
+        quote: true
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['int_text_name_finding', 'int_name_corrected_finding', 'int_text_class_finding', 'int_text_class_constraint_finding',
+                         'int_text_rate_finding', 'int_industry_finding', 'int_maturity_page_finding', 'int_row_coverage_finding']
+      - name: finding_id
+        data_tests: [not_null]
+      - name: accession
+        data_tests: [not_null]
+
   - name: int_finding_size_older
     config:
       meta:
@@ -1068,3 +1091,23 @@ unit_tests:
         - {context_id: b1, group_id: marked_not_in_table, fair_value: 7.0}
         - {context_id: h2, group_id: marked_not_in_table, fair_value: 3.5}
         - {context_id: n1, group_id: undrawn_note_positive_value, fair_value: 3.0}
+
+  - name: check_draft_finding_example_tie
+    description: >
+      Slice 7 Part 2 Task 1. Two detail rows of one finding share report date, accession and context (null): the example is the larger
+      text, whatever the row order. FALSE POSITIVE: a later report date still wins over a larger text.
+    model: int_concept_set_changed_finding
+    given:
+      - input: ref('int_concept_set_changed_detail')
+        rows:
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: g, concept_local: B, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'b example'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: g, concept_local: A, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'a example'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-06-30', prior_report_date: '2025-03-31', group_id: h, concept_local: A, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'a later'}
+          - {accession: null, context_id: null, cik: '0000000001', report_date: '2025-03-31', prior_report_date: '2024-12-31', group_id: h, concept_local: Z, change: added, concept_positions: 1, concept_fair_value: 1, positions: 1, fair_value: 1, example: 'z earlier'}
+      - input: ref('check_group')
+        rows: []
+    expect:
+      rows:
+        - {group_id: g, report_date: '2025-03-31', example: 'b example'}
+        - {group_id: h, report_date: '2025-06-30', example: 'a later'}
+        - {group_id: h, report_date: '2025-03-31', example: 'z earlier'}

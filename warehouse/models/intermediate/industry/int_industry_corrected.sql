@@ -11,12 +11,14 @@
 --                          industry_text
 --   industry_filled        after corrections: the correction's value where applied (none today), else the read's industry_filled
 --   industry_text_read, industry_filled_read  the read (int_industry_read) before any industry correction
---   correction_id          the industry correction of this position (the lowest id where several with one key exist; two with
---                          different keys are a screen conflict and none reaches here); null where none
+--   correction_id          the industry correction of this position: one whose outcome is not rejected first, then the lowest id
+--                          (Part 2 Task 3 fix round 1: a rejected correction never hides a valid one; where all are rejected, the
+--                          lowest id); correction_value and correction_outcome are that correction's; null where none
 --   correction_count       how many industry corrections of the position reach int_correction_industry (0 where none)
 --   correction_value       the correction's typed value
 --   correction_outcome     reproduced (no_op reproduced_by_read), held (no_op held_for_owner), absent (no_op already_absent),
---                          applied (none today); null where the position has no correction
+--                          rejected (a rejected correction: a conflict or an old value that is not the read's), applied (none today);
+--                          null where the position has no correction
 --   differs_from_read      industry_text is distinct from industry_text_read (false on every row today)
 --   industry_rule_id, industry_filled_rule_id  slice 6 S2 follow-up (2026-12-14): the rule that gave industry_text and industry_filled
 --                          (int_industry_read, same names); null where an applied correction sets the value (correction_id names it).
@@ -39,10 +41,12 @@ with rd as (
     select
         accession
         , context_id
-        , min(correction_id) as correction_id
+        -- a correction whose outcome is not rejected is picked first, then the lowest id (fix round 1: a stale rejected correction
+        -- with a lower id must not hide a valid one)
+        , arg_min(correction_id, (split_part(outcome_key, '|', 1) = 'rejected', correction_id)) as correction_id
         , count(*) as correction_count
-        , arg_min(value_after, correction_id) as value_after
-        , arg_min(outcome_key, correction_id) as outcome_key
+        , arg_min(value_after, (split_part(outcome_key, '|', 1) = 'rejected', correction_id)) as value_after
+        , arg_min(outcome_key, (split_part(outcome_key, '|', 1) = 'rejected', correction_id)) as outcome_key
     from {{ ref('int_correction_industry') }}
     group by 1, 2
 )
@@ -71,6 +75,8 @@ with rd as (
             when c.outcome_key = 'no_op|held_for_owner' then 'held'
             when c.outcome_key = 'no_op|value_not_an_industry' then 'not_an_industry'
             when c.outcome_key = 'no_op|already_absent' then 'absent'
+            -- Part 2 Task 3 (notes item 8): a rejected correction (conflict, expected_value_differs) is not a held one
+            when split_part(c.outcome_key, '|', 1) = 'rejected' then 'rejected'
           end as correction_outcome
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_rule_id end as industry_rule_id
         , case when split_part(c.outcome_key, '|', 1) = 'applied' then null else r.industry_filled_rule_id end

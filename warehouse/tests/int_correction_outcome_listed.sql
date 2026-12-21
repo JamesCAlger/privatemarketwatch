@@ -7,6 +7,7 @@
 -- Text slice I task I6: added no_op held_for_owner (an industry correction the printed industry does not reproduce: owner answer 5,
 -- listed with both values and applied to nothing until the owner reads the list).
 -- PR 42 review fix 2 (2026-12-18): added rejected rate_replacement_incomplete (ceiling 0; no warehouse rate correction exists today).
+-- Part 2 Task 3 (notes item 9): added rejected b2_rate_replacement_incomplete (the B2 store's own all-or-nothing rule; named, ceiling 0).
 with listed as (
     select * from (values
         ('applied', ''),
@@ -31,7 +32,8 @@ with listed as (
         -- owner rulings 2026-12-09: an industry correction whose value is a text the fund's rules list as not an industry
         ('no_op', 'value_not_an_industry'),
         -- PR 42 review fix 2 (2026-12-18): the other half of a new (warehouse) rate and kind pair on one row failed the screen
-        ('rejected', 'rate_replacement_incomplete')
+        ('rejected', 'rate_replacement_incomplete'),
+        ('rejected', 'b2_rate_replacement_incomplete')
     ) t(outcome, reason)
 )
 

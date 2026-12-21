@@ -2,6 +2,7 @@
  "built_at": "2026-12-02T10:00:00.000000Z",
  "commit": "fixture",
  "readings": {"inputs": {}, "loader_version": "fixture", "tables": {}},
+ "removed": ["test.warehouse.t2"],
  "seconds": 61,
  "tests": [
   {"count": 8, "status": "pass", "test_id": "test.warehouse.t1"},

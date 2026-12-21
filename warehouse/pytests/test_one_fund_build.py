@@ -69,3 +69,53 @@ def test_a_failed_timing_write_is_raised_when_nothing_else_failed(tmp_path):
     with pytest.raises(OSError):
         ofb._finish(link, work, {}, failed=False)
     assert not link.exists()
+
+
+def _recorded_build(tmp_path, monkeypatch, extra):
+    """Runs ofb.main with _run recording each command (no process starts) and returns {step name: command}."""
+    (tmp_path / "wh" / "data" / "filed" / "cik=0000000001").mkdir(parents=True)
+    monkeypatch.setattr(ofb, "WAREHOUSE", tmp_path / "wh")
+    monkeypatch.setattr(ofb, "_link", lambda source, target: None)
+    monkeypatch.setattr(ofb, "_unlink", lambda target: None)
+    work = tmp_path / "w"
+    seen = {}
+
+    def run(name, cmd, cwd, env, timing, may_fail=False):
+        seen[name] = [str(c) for c in cmd]
+        timing[name] = {"seconds": 0.0, "exit": 0}
+        if name == "test":
+            (work / "target_test").mkdir()
+            (work / "target_test" / "run_results.json").write_text("{}")
+
+    monkeypatch.setattr(ofb, "_run", run)
+    assert ofb.main(["--cik", "0000000001", "--work", str(work)] + extra) == 0
+    return seen
+
+
+def _vars(cmd):
+    return json.loads(cmd[cmd.index("--vars") + 1])
+
+
+def test_input_folders_go_to_the_loader_and_to_dbt(tmp_path, monkeypatch):
+    c, r = tmp_path / "c", tmp_path / "r"
+    c.mkdir()
+    r.mkdir()
+    seen = _recorded_build(tmp_path, monkeypatch, ["--corrections-dir", str(c), "--wrappers-dir", str(r)])
+    load = seen["load"]
+    assert load[load.index("--corrections") + 1] == str(c.resolve())
+    assert load[load.index("--wrappers") + 1] == str(r.resolve())
+    for step in ("seed", "run", "test"):
+        v = _vars(seen[step])
+        assert (v["corrections_dir"], v["wrappers_dir"]) == (c.resolve().as_posix(), r.resolve().as_posix())
+
+
+def test_without_input_folders_nothing_changes(tmp_path, monkeypatch):
+    seen = _recorded_build(tmp_path, monkeypatch, [])
+    assert "--corrections" not in seen["load"] and "--wrappers" not in seen["load"]
+    for step in ("seed", "run", "test"):
+        assert not {"corrections_dir", "wrappers_dir"} & set(_vars(seen[step]))
+
+
+def test_a_missing_input_folder_is_refused(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="not a folder"):
+        _recorded_build(tmp_path, monkeypatch, ["--corrections-dir", str(tmp_path / "nope")])

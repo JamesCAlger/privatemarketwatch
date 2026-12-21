@@ -56,6 +56,8 @@ BUILD_SELECT = [
     "path:models/ledger", "path:tests/ledger_finding_models_listed.sql",
     # slice 7 Task 6: the build history view and its expectation (the expectation reads no model while the view is off)
     "path:tests/ci_fixture_expected_build_change.sql",
+    # slice 7 Part 2 Task 5: the clearing event log views (path:models/ledger above) and their expectation (reads no model while off)
+    "path:tests/ci_fixture_expected_clearing_events.sql",
     "path:tests/int_source_row_text_patterns.sql", "path:tests/concept_release_unmatched_fixture.sql",
     "path:tests/concept_rule_namespace_gaps_fixture.sql", "path:tests/filed_one_filing_row_per_folder.sql",
 ]
@@ -108,6 +110,20 @@ def _run(name, cmd, cwd, env):
     if result.returncode != 0:
         print(f"== {name} FAILED (exit {result.returncode})", flush=True)
         sys.exit(result.returncode)
+
+
+# Tests that must appear in the build's run_results with status pass. dbt only WARNS about a test whose ref names a model that does not
+# exist and drops the test from the build, so a deleted or renamed model would leave the build green with the test unrun.
+MUST_RUN = ["test.warehouse.ci_fixture_expected_clearing_events"]
+
+
+def assert_tests_ran(run_results_path, unique_ids=MUST_RUN):
+    """Exit with a message unless every unique_id is in the run_results file with status pass."""
+    results = {r["unique_id"]: r["status"] for r in json.loads(Path(run_results_path).read_text(encoding="utf-8"))["results"]}
+    bad = {u: results.get(u, "not run") for u in unique_ids if results.get(u) != "pass"}
+    if bad:
+        print(f"== tests that must run and pass did not: {bad}", flush=True)
+        sys.exit(1)
 
 
 def _dbt():
@@ -212,6 +228,9 @@ def main(argv=None):
         # slice 7 Task 6: the build history view, over the fixture's two history files (tests/ci_fixture_expected_build_change.sql)
         "build_history_enabled": True,
         "build_history_dir": (FIXTURE / "build_history").as_posix(),
+        # slice 7 Part 2 Task 5: the clearing event log views, over the fixture's one batch folder (tests/ci_fixture_expected_clearing_events.sql)
+        "clearing_events_enabled": True,
+        "clearing_events_dir": (FIXTURE / "runs").as_posix(),
         # text slice L task L10: the unparsed-label ceiling per fund (tests/int_label_unparsed_fund_ceiling.sql). The project's var holds
         # the five funds' measured ceilings; the fixture's third fund has one label that is unparsed on purpose (head_brand_not_found:
         # c-3, its brand is not the printed brand). A command-line var replaces the whole var, so the five are not listed here.
@@ -274,6 +293,7 @@ def main(argv=None):
     _run("dbt run (unit-test input views)", [dbt, "run", "--select", *UNIT_TEST_INPUTS, *common], WAREHOUSE, env)
     _run("dbt build (fixture selection)", [dbt, "build", "--select", *BUILD_SELECT, "--exclude", *BUILD_EXCLUDE,
                                            "--indirect-selection", "cautious", *common], WAREHOUSE, env)
+    assert_tests_ran(work / "target" / "run_results.json")
     _run("dbt run --empty (inputs of the cmp_amount unit test)", [dbt, "run", "--empty", "--select",
                                                                    *EMPTY_UNIT_TEST_INPUTS, *common], WAREHOUSE, env)
     _run("dbt test (unit tests, wrapper drift)", [dbt, "test", "--select", *TEST_SELECT, *common], WAREHOUSE, env)
@@ -368,6 +388,17 @@ def main(argv=None):
             sys.exit(1)
         note = "" if second_ids else " (no fixture rows)"
         print(f"== {model} ids identical across two builds: {len(second_ids)} ids{note}", flush=True)
+    # (f) slice 7 Part 2 Task 4: clearing facts. Every query of scripts/clearing/facts.py runs against the first build's database
+    # with arguments that match nothing (facts.check_schema), so a model or column the clearing loop reads that is renamed or
+    # dropped fails here. It checks that the columns exist, not what they mean.
+    sys.path.insert(0, str(WAREHOUSE / "scripts"))
+    from clearing import facts
+    errors = facts.check_schema(work / "ci.duckdb")
+    for error in errors:
+        print(f"== clearing facts: {error}", flush=True)
+    if errors:
+        sys.exit(1)
+    print(f"== clearing facts: {len(facts.queries())} queries run against the fixture database", flush=True)
     print("== fixture build passed", flush=True)
     return 0
 

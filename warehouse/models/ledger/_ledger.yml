@@ -29,6 +29,7 @@ models:
         outside_readers:
           - ci/fixture/ledger/make_fixture_store.py
           - ledger/record_decision.py
+          - scripts/clearing/facts.py
           - scripts/totals/record_block_proposals.py
     description: >
       Every finding of every finding model (macro ledger_finding_sources), one row per finding_id = check || ':' || the
@@ -45,6 +46,34 @@ models:
       - name: cik
         data_tests: [not_null]
       - name: seen
+        data_tests: [not_null]
+
+  - name: ledger_finding_row
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
+    description: >
+      Slice 7 Part 2 Task 4 (2026-12-18). The position rows of every ledger finding, one row per (finding_id, accession, context_id),
+      under the ledger's finding id (check || ':' || the model's own id). Restated from the same detail models and keys as the finding
+      models (macro check_draft_finding_id, the S5 id expressions, int_finding_row_older). A finding with no position rows has no row:
+      block findings (their keys do not identify one block), layouts, printed total rows, fund-level concept changes and side
+      observations. Read by scripts/clearing/facts.py (case folder, closure gates, signature test). Test
+      ledger_finding_row_matches_size: every row names a produced finding and a finding sized on its rows lists as many positions.
+    columns:
+      - name: finding_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('ledger_finding')
+                field: finding_id
+      - name: check
+        quote: true
+        data_tests: [not_null]
+      - name: accession
+        data_tests: [not_null]
+      - name: context_id
         data_tests: [not_null]
 
   - name: ledger_finding_size
@@ -139,7 +168,7 @@ models:
   - name: ledger_finding_attribute
     config:
       meta:
-        outside_readers: [ledger/record_decision.py]
+        outside_readers: [ledger/record_decision.py, scripts/clearing/facts.py]
     description: >
       Slice 6 S9. What the queue shows of each ledger finding besides state and size: field, reason_or_group and kind, from the optional
       display keys of macro ledger_finding_sources. One row per ledger finding (tests/ledger_queue_one_per_finding.sql). Kind controls disposition eligibility.
@@ -170,7 +199,7 @@ models:
     description: >
       Slice 7 Task 6. The tests whose result changed between the last two full builds (spec section 11). One row per test whose
       status or count differs, with the two build times, status and count before and after, and change (started: clean before;
-      stopped: clean after; moved: otherwise; not_run: skipped after, as a failure above it kept it from running; run_again: skipped before, not after). The rows are tests and any model or seed whose status was error, fail or skipped. Read from the history files scripts/record_build.py writes after a full build (var
+      stopped: clean after; removed: clean after and listed in the later build's removed list (the test no longer exists, it was not fixed); moved: otherwise; not_run: skipped after, as a failure above it kept it from running; run_again: skipped before, not after). The rows are tests and any model or seed whose status was error, fail or skipped. Read from the history files scripts/record_build.py writes after a full build (var
       build_history_dir). A view, so it shows the last build as soon as its file is written. Switched off in the project (var
       build_history_enabled false) until the folder holds a file; on in the CI fixture (tests/ci_fixture_expected_build_change.sql).
       Read by no model and not a ledger finding source.
@@ -182,7 +211,38 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['started', 'stopped', 'moved', 'not_run', 'run_again']
+                values: ['started', 'stopped', 'moved', 'not_run', 'run_again', 'removed']
+
+  - name: clearing_event
+    description: >
+      Slice 7 Part 2 Task 5. The event log of the clearing loop (spec 3.2): one row per segment per attempt, read from the files
+      scripts/clearing/events.py writes (<clearing_events_dir>/<batch>/events.jsonl). A view, so a batch's rows show as soon as
+      written. A broken line is skipped (see clearing_event_bad_line). seconds_waiting is null when not measured: unknown, not 0.
+      Switched off in the project (var clearing_events_enabled false) until a batch has written a file; on in the CI
+      fixture (tests/ci_fixture_expected_clearing_events.sql). Read by no model and not a ledger finding source.
+    columns:
+      - name: event_id
+        data_tests: [not_null]
+      - name: segment
+        data_tests: [not_null]
+      - name: outcome
+        data_tests: [not_null]
+
+  - name: clearing_event_bad_line
+    description: >
+      Slice 7 Part 2 Task 5 fix round 1. Per event file: lines, the rows clearing_event read from it and the difference (bad_lines).
+      A writer killed mid-line leaves a broken line; clearing_event skips it and this view makes the skip visible
+      (query bad_lines > 0; the CI fixture expects exactly one, in ci/fixture/runs/b-broken). Off with clearing_event; read by no model; not a ledger finding source.
+
+  - name: clearing_event_segment_summary
+    description: >
+      Slice 7 Part 2 Task 5. Per segment and name: event count, working and waiting seconds (waiting sums the events where it was measured; events_waiting_measured counts them), cost and token sums, failure rate
+      (fail or error) and error count. Off with clearing_event; read by no model; not a ledger finding source.
+
+  - name: clearing_event_finding_summary
+    description: >
+      Slice 7 Part 2 Task 5. Per batch and finding: working and waiting seconds, cost, attempts, and the last segment and outcome
+      by end time. Events with no finding are not here. Off with clearing_event; read by no model; not a ledger finding source.
 
 unit_tests:
   - name: ledger_queue_next_step

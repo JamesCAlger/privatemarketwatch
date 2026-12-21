@@ -5,6 +5,8 @@ models:
   - name: int_observation_field
     config:
       meta:
+        outside_readers:
+          - scripts/clearing/facts.py
         kind: pipeline
     description: >
       Every published value in one shape (slice 6 S2): one row per published position (int_row_corrected is_published) and field of
@@ -50,6 +52,7 @@ models:
       meta:
         kind: pipeline
         outside_readers:
+          - scripts/clearing/facts.py
           - scripts/ledger_status.py
     description: >
       One row per published position (slice 6 S2), one column per field of macro observation_fields, values only and typed: a pure pivot

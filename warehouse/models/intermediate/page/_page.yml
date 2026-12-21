@@ -9,6 +9,7 @@ models:
       meta:
         kind: pipeline
         outside_readers:
+          - scripts/clearing/facts.py
           - scripts/totals/export_block_bundles.py
     description: >
       One row per position of int_source_row (published or not): the printed row of the fair-value fact int_field_read
@@ -269,6 +270,7 @@ models:
       meta:
         kind: pipeline
         outside_readers:
+          - scripts/clearing/facts.py
           - scripts/text/export_class_bundles.py
     description: >
       For each position with a printed row and each heading level 0 to 3 (fix round 2), the nearest heading above it at

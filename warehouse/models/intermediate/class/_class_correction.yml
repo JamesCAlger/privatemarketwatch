@@ -242,7 +242,8 @@ unit_tests:
       roll-up is LOAN) and a2 a valid one on the same field: a1 rejected expected_value_differs, a2 applied. b1 and b2 two valid warehouse
       corrections that disagree: both rejected conflict. c1 'LOAN' and c2 'OTHER', two copied corrections on one field: both rejected
       conflict (moved from the screen's test). FALSE POSITIVE: d1 'First  Lien' and d2 'First Lien' differ in white space only (no
-      conflict, both decided on their own: reproduced).
+      conflict, both decided on their own: reproduced). Part 2 Task 3 (notes item 7): g1 and g2 two warehouse corrections that disagree
+      on a context that is not a position after corrections: both rejected target_not_position, not conflict.
     model: int_correction_class
     given:
       - input: ref('int_correction_screen')
@@ -258,7 +259,9 @@ unit_tests:
             ('c1', 'row_corrections', 'p3', 'asset_category', 'LOAN', null::varchar),
             ('c2', 'row_corrections_by_context', 'p3', 'asset_category', 'OTHER', null),
             ('d1', 'row_corrections', 'p4', 'lien_position', 'First  Lien', null),
-            ('d2', 'row_corrections_by_context', 'p4', 'lien_position', 'First Lien', null)
+            ('d2', 'row_corrections_by_context', 'p4', 'lien_position', 'First Lien', null),
+            ('g1', 'warehouse', 'np1', 'asset_category', 'OTHER', 'LOAN'),
+            ('g2', 'warehouse', 'np1', 'asset_category', 'EQUITY', 'LOAN')
           ) t(id, st, ctx, fr, val, ev)
       - input: ref('class_prod_value')
         format: sql
@@ -305,6 +308,8 @@ unit_tests:
         - {correction_id: c2, outcome_key: "rejected|conflict"}
         - {correction_id: d1, outcome_key: "no_op|reproduced_by_read"}
         - {correction_id: d2, outcome_key: "no_op|reproduced_by_read"}
+        - {correction_id: g1, outcome_key: "rejected|target_not_position"}
+        - {correction_id: g2, outcome_key: "rejected|target_not_position"}
 
   - name: int_class_position_issuer_kind_correction
     description: >

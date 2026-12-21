@@ -39,6 +39,10 @@ models:
                 to: ref('stg_filed_filing')
                 field: accession
   - name: stg_filed_fact
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
     description: Thin view over the filed-layer table. Composite keys are tested in tests/filed_*_key_unique.sql.
     columns:
       - name: accession
@@ -49,6 +53,10 @@ models:
                 to: ref('stg_filed_filing')
                 field: accession
   - name: stg_filed_document_row
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
     description: Thin view over the filed-layer table. Composite keys are tested in tests/filed_*_key_unique.sql.
     columns:
       - name: accession
@@ -63,6 +71,10 @@ models:
       - name: cell_rowspans
         description: rowspan of each cell, same rule as cell_colspans.
   - name: stg_filed_fact_placement
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
     description: Thin view over the filed-layer table. Composite keys are tested in tests/filed_*_key_unique.sql.
     columns:
       - name: accession
@@ -97,6 +109,10 @@ models:
       - name: in_table
         description: The footnote sits inside a table.
   - name: stg_filed_text_block
+    config:
+      meta:
+        outside_readers:
+          - scripts/clearing/facts.py
     description: Thin view over the filed-layer table text_block (parser version 4). The prose outside tables, one row per p, div or li with text, in document order. The printed footnote lists are here, tagged or not. Keys tested in tests/filed_text_block_*.sql.
     columns:
       - name: accession

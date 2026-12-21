@@ -166,3 +166,12 @@ def test_the_manager_brand_comparison_names_each_differing_cik():
     seed = [("0000000001", "A"), ("0000000002", "X"), ("0000000004", "D")]
     assert mb.differences(wanted, seed) == ["only in the mapping: 0000000003 'C'", "only in the seed: 0000000004 'D'",
                                             "brand differs: 0000000002 mapping 'B' seed 'X'"]
+
+
+def test_a_failing_test_that_is_gone_is_removed():
+    previous = {"tests": [{"test_id": "test.w.gone", "status": "fail", "count": 2},
+                          {"test_id": "test.w.still", "status": "fail", "count": 1}]}
+    run = _run(("test.w.still", "fail", 1), ("model.w.m", "success", None))
+    assert rb.removed(run, previous) == ["test.w.gone"]
+    assert rb.removed(run, None) == []
+    assert rb.summary(run, "abc", {}, previous)["removed"] == ["test.w.gone"]
