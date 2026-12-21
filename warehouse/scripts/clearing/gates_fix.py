@@ -404,7 +404,7 @@ def f4_finding_gone(ctx) -> GateResult:
     return GateResult("F4", "pass", evidence)
 
 
-# Gate F5's linked keys (owner ruling 2026-12-21, account item 1, option 1). int_observation_field publishes a currency or an FX
+# Gate F5's linked keys (owner ruling 2026-12-21, account item 1, option 1). The published field table publishes a currency or an FX
 # rate as its own field, copied from the amount row it sits on, with that row's status: principal_amount_currency and cost_currency
 # from the principal_amount and cost rows, principal_fx_rate from the principal_amount_usd row. A correction of either side of a
 # pair therefore moves the other side's status (to corrected or withdrawn) on the same row, its value unchanged. The pairs are the
