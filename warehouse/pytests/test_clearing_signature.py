@@ -414,21 +414,65 @@ def test_q3_no_on_an_exact_multiple_in_a_thousands_column(tmp_path):
     assert signature.q3_not_printed(ctx)["answer"] is False
 
 
-def test_q5_known_gap_a_cell_holding_both_rates_passes_without_the_owner(tmp_path):
-    """KNOWN GAP, waiting for the owner's ruling (not fixed here): when the field's own printed text is one cell holding both
-    rates ("11.00% (12.50% PIK)"), the error 'all-in rate set from the PIK rate' finds 12.5 printed in its own read, so questions
-    3 and 5 answer no and the package needs no signature. This pins today's behaviour."""
-    base = {
-        "fields": {("c-1", "interest_rate"): "11.0", ("c-1", "pik_rate"): "12.5", ("c-1", "fair_value"): "1.0",
-                   ("c-9", "fair_value"): "999.0"},
+BOTH_RATES = "11.00% (12.50% PIK)"
+
+
+def _both_rates_base(interest_rate="11.0", tag=("0.11", BOTH_RATES), extra=None):
+    fields = {("c-1", "interest_rate"): interest_rate, ("c-1", "pik_rate"): "12.5", ("c-1", "fair_value"): "1.0",
+              ("c-9", "fair_value"): "999.0"}
+    fields.update(extra or {})
+    return {
+        "fields": fields,
         "published": {"c-1": 1.0, "c-9": 999.0},
-        "cells": {"c-1": ["Acme", "11.00% (12.50% PIK)"]},
-        "reads": {"c-1": {"interest_rate_tag": ("0.11", "11.00% (12.50% PIK)"), "pik_rate": ("0.125", "12.50% PIK")}},
+        "cells": {"c-1": ["Acme", BOTH_RATES]},
+        "reads": {"c-1": {"interest_rate_tag": tag, "pik_rate": ("0.125", "12.50% PIK")}},
     }
-    ctx = make_ctx(tmp_path, base, {"fields": {("c-1", "interest_rate"): "12.5"}}, lines=[line("interest_rate", "11.0", "12.5")])
+
+
+def test_q5_a_cell_holding_both_rates_the_all_in_rate_set_from_the_pik_rate_needs_the_owner(tmp_path):
+    """Owner ruling 2026-12-21 (account item 5; it was a known gap pinned the other way): when the field's own printed text is one
+    cell holding both rates ("11.00% (12.50% PIK)"), only the number at the field's own place (11.00, the one its filed 0.11
+    reads as) shows a value for the all-in rate. The error 'all-in rate set from the PIK rate' (12.5) now answers yes on question
+    5 and needs the owner. Question 3 still answers no: 12.5 is printed on the row."""
+    ctx = make_ctx(tmp_path, _both_rates_base(), {"fields": {("c-1", "interest_rate"): "12.5"}},
+                   lines=[line("interest_rate", "11.0", "12.5")])
     got = answers(ctx)
-    assert got["Q3"]["answer"] is False and got["Q5"]["answer"] is False
-    assert signature.signature_test(ctx)["needs_owner"] is False
+    assert got["Q3"]["answer"] is False
+    assert got["Q5"]["answer"] is True
+    hit = got["Q5"]["evidence"]["filled_from"][0]
+    assert hit["equals_baseline_of"] == ["pik_rate"] and hit["own_place"] == ["11.00"]
+    assert signature.signature_test(ctx)["needs_owner"] is True
+
+
+def test_q5_a_cell_holding_both_rates_the_all_in_rate_set_from_the_all_in_number_answers_no(tmp_path):
+    """False-positive case: the all-in rate set to 11.0, the number at its own place in the same cell, answers no on question 5,
+    though 11.0 is also another field's value on the row (the cash leg)."""
+    base = _both_rates_base(interest_rate="10.0", extra={("c-1", "interest_rate_cash"): "11.0"})
+    got = signature.q5_other_field(make_ctx(tmp_path, base, {"fields": {("c-1", "interest_rate"): "11.0"}},
+                                            lines=[line("interest_rate", "10.0", "11.0")]))
+    assert got["answer"] is False and got["evidence"]["filled_from"] == []
+
+
+def test_q5_a_cell_holding_both_rates_with_no_filed_value_cannot_place_the_field_and_answers_yes(tmp_path):
+    """Never no on what could not be measured: with no filed value the field's own number in a two-number cell is not known."""
+    base = _both_rates_base(interest_rate="10.0", tag=(None, BOTH_RATES), extra={("c-1", "interest_rate_cash"): "11.0"})
+    got = signature.q5_other_field(make_ctx(tmp_path, base, {"fields": {("c-1", "interest_rate"): "11.0"}},
+                                            lines=[line("interest_rate", "10.0", "11.0")]))
+    assert got["answer"] is True and got["evidence"]["filled_from"][0]["own_place"] == []
+
+
+@pytest.mark.parametrize("printed, filed, want", [
+    (BOTH_RATES, 0.11, ["11.00"]),
+    (BOTH_RATES, 0.125, ["(12.50"]),
+    (BOTH_RATES, None, []),
+    (BOTH_RATES, 0.2, []),
+    ("12.50%", None, ["12.50%"]),
+    ("12.50% due 01/31/2030", None, ["12.50% due 01/31/2030"]),
+    ("", 0.11, []),
+    (None, 0.11, []),
+])
+def test_q5_own_place(printed, filed, want):
+    assert signature.own_place(printed, filed) == want
 
 # --- amendment 2: status-only changes ---------------------------------------------------------------------------------------------
 

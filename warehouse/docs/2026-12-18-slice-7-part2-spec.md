@@ -134,6 +134,12 @@ The fifteen gates of main spec 3.1 and 3.2 (F1 to F9, C1 to C6), unchanged in me
 - First test cases from past rulings: all-in rate set from the PIK rate (R2a, R3a) and principal emptied (R1, R4) must say
   "needs the owner"; reading a spread a column prints for one fund must not.
 - The 5 pct of fair value threshold is a setting, not a constant in code.
+- **Question 5, amended by the owner's ruling of 2026-12-21 (account item 5).** Some pages print both rates in one cell,
+  for example "11.00% (12.50% PIK)". Question 5 now reads only the number at the field's own place in that cell: the number
+  the field's filed value reads as (a filed 0.11 reads as the printed 11.00). So an all-in rate set to 12.5 from the PIK
+  rate in such a cell answers yes and goes to the owner; an all-in rate set to 11.0, the all-in number, still answers no.
+  Where the field's own place cannot be found (no filed value, or no number it reads as), nothing in the cell counts as
+  showing the value, so the question answers yes. A question still never answers no on input it could not measure.
 
 ### 3.2 The event log (OWNER)
 

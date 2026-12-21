@@ -94,6 +94,12 @@ change did what it declared, not that the declaration was right. **A cleared fin
    items 3 and 4 together.
 5. **Signature question 5 gap.** Where one cell prints both rates ("11.00% (12.50% PIK)"), an all-in rate set from the PIK rate
    passes without you. A test pins the gap. Fix needs your ruling: match the number at the field's own place in the cell.
+   **Ruled 2026-12-21 and built.** Question 5 now reads only the number at the field's own place: the number its filed value
+   reads as (filed 0.11 is the printed 11.00). That case now comes to you; the test was rewritten to that result. Setting
+   the all-in rate to 11.0 from the same cell still answers no (new test). Where the own place cannot be found (no filed
+   value, or no number it reads as, in a cell with two or more numbers), the answer is yes. This can also add yes answers
+   on other cells that print two numbers (for example a spread and a floor) when the filed value does not match either; it
+   never turns a yes into a no.
 6. **Question 4 keeps the older loose match.** It errs towards asking you; tightening it would stop asking in some cases, so it
    waits for you.
 7. **Question 3 now follows decision 23** (told, not asked): half the last printed digit, not scaled up; dates not read as amounts.

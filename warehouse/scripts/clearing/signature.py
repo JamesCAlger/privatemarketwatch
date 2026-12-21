@@ -18,7 +18,9 @@ fix through without the owner; a wrong yes only costs the owner's time. So when 
     Q4 q4_empties_filed     a value is emptied whose field read holds a filed value or a printed text (beyond the plan: or whose
                             value is printed on its row by question 3's test); a field with no read is unmeasured
     Q5 q5_other_field       a new value equals the baseline value of another field of its row and the field's own read does not
-                            show it (the all-in rate set from the PIK rate)
+                            show it (the all-in rate set from the PIK rate); a number counts as shown only at the field's own
+                            place in its printed text (own_place; owner ruling 2026-12-21), so "11.00% (12.50% PIK)" shows 11 for
+                            the all-in rate, not 12.5
     Q6 q6_published_moved   published rows are added or removed, or a report date's published fair value moves by more than the
                             setting fund_value_tolerance (an amount, not a share)
     Q7 q7_unsure            a changed row rests on a rule or reason marked unsure, or the package cites a ruling of the setting
@@ -88,6 +90,23 @@ def is_printed_number(value, texts):
             if abs(number * scale - value) <= half_unit * min(scale, 1.0) + 1e-9 * max(1.0, abs(value)):
                 return True
     return False
+
+
+def own_place(printed_text, value_filed) -> list[str]:
+    """The printed text at a field's own place in its read's printed text (owner ruling 2026-12-21, account item 5), as a list of
+    texts for is_printed_number. One cell can print two rates ("11.00% (12.50% PIK)"); the field's own number is the one its
+    filed value reads as (0.11 reads as 11.00 in percent). A text with at most one number (dates not counted) is the field's own
+    whole, as before. A text with more than one number and no filed value, or no number the filed value reads as, gives no
+    place ([]): the field's own number is not known, so nothing there counts as showing a value (the question then answers
+    yes, never no, on what it could not place)."""
+    if not printed_text:
+        return []
+    tokens = NUMBER.findall(DATE_TEXT.sub(" ", printed_text))
+    if len(tokens) <= 1:
+        return [printed_text]
+    if value_filed is None:
+        return []
+    return [t for t in tokens if is_printed_number(value_filed, [t])]
 
 
 def is_printed_number_loose(value, texts):
@@ -426,15 +445,24 @@ def q5_other_field(ctx):
         if not sources:
             continue
         read = _own_read(reads[k], r["field"])
-        own = False
+        own, place = False, None
         if read is not None:
-            texts = [read.get("printed_text")] if read.get("printed_text") else []
-            numbers = [_number(read.get("value_filed"))] if _number(read.get("value_filed")) is not None else []
-            own = _printed(kv, texts, numbers) or (kv[0] == "text" and is_printed_text(kv[1], [read.get("value_filed")]))
+            filed = _number(read.get("value_filed"))
+            numbers = [filed] if filed is not None else []
+            if kv[0] == "number":
+                # owner ruling 2026-12-21 (account item 5): the number at the field's own place in its printed text
+                place = own_place(read.get("printed_text"), filed)
+                own = is_printed_number(kv[1], place) or equals_exact(kv[1], numbers)
+            else:
+                texts = [read.get("printed_text")] if read.get("printed_text") else []
+                own = _printed(kv, texts, numbers) or is_printed_text(kv[1], [read.get("value_filed")])
         if not own:
-            hits.append({"key": _plain_key(_key(r)), "value": kv[1], "equals_baseline_of": sources,
-                         "own_read": None if read is None else {"value_filed": read.get("value_filed"),
-                                                                "printed_text": read.get("printed_text")}})
+            hit = {"key": _plain_key(_key(r)), "value": kv[1], "equals_baseline_of": sources,
+                   "own_read": None if read is None else {"value_filed": read.get("value_filed"),
+                                                          "printed_text": read.get("printed_text")}}
+            if place is not None:
+                hit["own_place"] = place
+            hits.append(hit)
     evidence = {"filled_from": hits, "status_only": status_only}
     if unmeasured:
         evidence["unmeasured"] = unmeasured
