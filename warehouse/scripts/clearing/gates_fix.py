@@ -16,7 +16,9 @@ Each gate is a function of a FixContext returning a gates.GateResult; gates.run_
                         gains one of its rows (the problem moved into a sibling); new findings elsewhere are listed, never failed
                         (spec 2.5)
     F5 declared_changes the changed fields are the declared ones (scope F5_ALL_CHANGES) or each declared one changed
-                        (F5_DECLARED_KEYS), and each declared field's published value is the line's new value
+                        (F5_DECLARED_KEYS), and each declared field's published value is the line's new value. In a trial an
+                        undeclared change passes only as a linked sibling's status-only move on the declared key's row
+                        (F5_LINKED_KEYS, owner ruling 2026-12-21); the evidence lists each one
     F6 no_value_lost    no changed field loses its value, except a declared withdrawal whose quote passes F9's check
     F7 size             each changed numeric field's average on its report date stays within the size band of the other dates; a
                         changed field skipped for any reason but "text field" or a loss F6 judges makes F7 not_applicable
@@ -402,6 +404,50 @@ def f4_finding_gone(ctx) -> GateResult:
     return GateResult("F4", "pass", evidence)
 
 
+# Gate F5's linked keys (owner ruling 2026-12-21, account item 1, option 1). int_observation_field publishes a currency or an FX
+# rate as its own field, copied from the amount row it sits on, with that row's status: principal_amount_currency and cost_currency
+# from the principal_amount and cost rows, principal_fx_rate from the principal_amount_usd row. A correction of either side of a
+# pair therefore moves the other side's status (to corrected or withdrawn) on the same row, its value unchanged. The pairs are the
+# seed correction_field rows at step companion whose layer field is a currency or an FX rate (test ties the two), both ways round.
+# An undeclared key may change in a trial (scope F5_ALL_CHANGES) only when linked_status_move finds it allowed. Not listed, and so
+# still failing F5 when they move undeclared: the rate fields (interest_rate, pik_rate, interest_rate_kind, interest_rate_cash,
+# spread; a corrected rate input derives other legs again, which move in value: not ruled) and maturity_precision (a corrected
+# maturity sets the precision to 'day', a move in value where the page gave a month).
+F5_LINKED_KEYS: dict[str, tuple[str, ...]] = {
+    "principal_amount": ("principal_amount_currency",),
+    "principal_amount_currency": ("principal_amount",),
+    "cost": ("cost_currency",),
+    "cost_currency": ("cost",),
+    "principal_amount_usd": ("principal_fx_rate",),
+    "principal_fx_rate": ("principal_amount_usd",),
+}
+
+
+def linked_status_move(key, changed, declared) -> dict | None:
+    """The evidence that the undeclared changed key (accession, context_id, field) is an allowed linked move, else None. All must
+    hold for one declared key: the key's field is listed in F5_LINKED_KEYS as a sibling of the declared key's field; the two are
+    on the same row (same accession and context_id); the declared key itself changed in the trial; the key's value, number and
+    date are the same in both builds, its status is set on both sides and differs (a status-only move); and its new status
+    equals the declared key's new status."""
+    row = changed.get(key)
+    if row is None:
+        return None
+    before, after = row["before"], row["after"]
+    if any(before[c] != after[c] for c in ("value", "value_num", "value_date")):
+        return None  # its value moved: never allowed undeclared
+    if before["status"] is None or after["status"] is None or before["status"] == after["status"]:
+        return None  # a row on one side only, or no status to compare: not a measured status-only move
+    accession, context_id, fld = key
+    for dfield, siblings in F5_LINKED_KEYS.items():
+        dkey = (accession, context_id, dfield)
+        if fld not in siblings or dkey not in declared or dkey not in changed:
+            continue
+        if changed[dkey]["after"]["status"] == after["status"]:
+            return {"key": _plain_key(key), "declared_key": _plain_key(dkey), "status_before": before["status"],
+                    "status_after": after["status"]}
+    return None
+
+
 @gate("F5")
 def f5_declared_changes(ctx) -> GateResult:
     if _trial_failed(ctx):
@@ -420,8 +466,19 @@ def f5_declared_changes(ctx) -> GateResult:
     evidence = {"scope": ctx.f5_scope, "declared": _sorted_keys(declared), "not_changed": _sorted_keys(not_changed),
                 "wrong_value": wrong, "errors": errors}
     if ctx.f5_scope == F5_ALL_CHANGES:
-        evidence["undeclared"] = _sorted_keys(other)
-        bad = bool(errors or not_changed or wrong or other)
+        # owner ruling 2026-12-21 (item 1, option 1): an undeclared change is allowed only as a linked sibling's status-only move
+        allowed, undeclared = [], []
+        for k in other:
+            link = linked_status_move(k, changed, declared)
+            if link is None:
+                undeclared.append(k)
+            else:
+                allowed.append(link)
+        evidence["linked_keys"] = {f: list(s) for f, s in sorted(F5_LINKED_KEYS.items())}
+        evidence["linked_status_only"] = sorted(
+            allowed, key=lambda a: [("" if x is None else x) for x in a["key"] + a["declared_key"]])
+        evidence["undeclared"] = _sorted_keys(undeclared)
+        bad = bool(errors or not_changed or wrong or undeclared)
     else:
         evidence["other_changes_ignored"] = len(other)  # another accepted package's changes in a fund rebuild
         bad = bool(errors or not_changed or wrong)

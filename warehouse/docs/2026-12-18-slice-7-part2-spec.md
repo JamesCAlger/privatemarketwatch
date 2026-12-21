@@ -105,6 +105,17 @@ The fifteen gates of main spec 3.1 and 3.2 (F1 to F9, C1 to C6), unchanged in me
 - A new finding in the trial build is not a failure; it is listed for the judges. **Amended in the build (Task 9 ruling,
   a tightening):** one exception. Gate F4 fails when the trial has a new finding of the same check that shares a row with
   the target finding (the finding re-appears under a new id). Every other new finding is listed, not failed.
+- **Gate F5, amended by the owner's ruling of 2026-12-21 (account item 1, option 1; a loosening the owner approved for
+  this one shape).** F5 fails when a field changed that the package did not declare, with one exception. Some published
+  fields are copies taken from another field's row: the currency of a principal or a cost, and the FX rate of the dollar
+  principal. When a fix corrects one side, the other side's status moves with it (for example to "corrected") while its
+  value stays the same. Such a move is allowed only when all of these hold: the pair is on a fixed, tested list (principal
+  and its currency, cost and its currency, dollar principal and its FX rate, each both ways round); it is on the same row
+  as the declared field; only the status moved (value, number and date unchanged); and its new status is the same as the
+  declared field's new status. Anything else still fails. F5's evidence lists each allowed move. Still failing, as before:
+  the three rate fields (all-in rate, PIK rate, rate kind), because a corrected rate makes other rate legs move in value
+  (not ruled); and a maturity fix where the page gave a month, because the precision moves from month to day, a move in
+  value. The fund rebuild's F5 is unchanged (it judges only each package's own fields).
 
 ### 2.6 Retries and escalation
 

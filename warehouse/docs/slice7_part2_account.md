@@ -76,6 +76,14 @@ change did what it declared, not that the declaration was right. **A cleared fin
    row's status moves), all-in rate, PIK rate, rate kind (a derived leg moves); maturity where the page gave month only. Only fair
    value, shares and spread pass. Four options. Recommended: option 1, a fixed tested list of linked keys whose status may move
    with the declared key, status only, same row.
+   **Ruled 2026-12-21 (option 1) and built.** The list holds three pairs, each both ways round: principal and its currency,
+   cost and its currency, dollar principal and its FX rate. Measured on the 2026-12-20 build: on every applied correction of
+   these six fields (13 to 290 per field) the other side of the pair moved in status only, with the same new status, unless it
+   had its own correction. A linked move must be on the same row, status only, with the declared field's new status;
+   anything else still fails. So six fields now pass F5 when correct. Still failing, and going to you: the all-in rate,
+   PIK rate and rate kind (other rate legs move in value; not ruled), and a maturity fix where the page gave a month (the
+   precision moves from month to day, a move in value; 24,396 page maturities are month-precision). No maturity
+   correction is applied in today's stores, so that last point comes from the model code, not from a measured case.
 2. **The gates are necessary, not sufficient.** A confident wrong closure that quotes a real 2-character fragment passes all six
    closure gates. Four tightenings are candidates (quote from the printed row only; quote holds the field's printed text; each
    read row's note holds a fragment of that row; a higher quote minimum). Recommended: measure each on the 90 cases first.

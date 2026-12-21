@@ -327,6 +327,133 @@ def test_f5_in_a_rebuild_judges_only_the_packages_own_keys(tmp_path):
     assert res.result == "fail"
 
 
+# --- F5 linked keys (owner ruling 2026-12-21, account item 1, option 1) -----------------------------------------------------------
+
+def _sf(ctx_id, field, value, status, num=True):
+    """An int_observation_field row of filing A with a status; num=False keeps value_num empty (a currency)."""
+    n = float(value) if (num and value is not None) else None
+    return ("A", ctx_id, CIK, "2026-03-31", field, value, n, None, status, None, None, None)
+
+
+# (correction field of the line, its observation field, old, new, sibling observation field, sibling value, sibling is a number)
+LINKS = [
+    ("principal_amount", "principal_amount", "100.0", "90.0", "principal_amount_currency", "EUR", False),
+    ("principal_amount_currency", "principal_amount_currency", "EUR", "GBP", "principal_amount", "100.0", True),
+    ("cost", "cost", "100.0", "90.0", "cost_currency", "USD", False),
+    ("cost_currency", "cost_currency", "USD", "EUR", "cost", "100.0", True),
+    ("principal_amount_usd", "principal_amount_usd", "110.0", "120.0", "principal_fx_rate", "1.1", True),
+    ("principal_fx_rate_to_usd", "principal_fx_rate", "1.1", "1.2", "principal_amount_usd", "110.0", True),
+]
+
+
+def _link_ctx(tmp_path, link, *, sibling_ctx="c-1", sibling_after=None, sibling_status="corrected", declared_status="corrected",
+              extra_base=(), extra_trial=()):
+    cf, obs, old, new, sib, sib_value, sib_num = link
+    d_num = obs not in ("principal_amount_currency", "cost_currency")
+    base = [_sf("c-1", obs, old, "normalised", num=d_num), _sf(sibling_ctx, sib, sib_value, "normalised", num=sib_num),
+            *extra_base]
+    trial = [_sf("c-1", obs, new or None, declared_status, num=d_num),
+             _sf(sibling_ctx, sib, sib_value if sibling_after is None else sibling_after, sibling_status, num=sib_num),
+             *extra_trial]
+    line = dict(LINE, field=cf, old=old, new=new)
+    return ctx(tmp_path, lines=[line], base={"fields": base}, trial={"fields": trial, "spreads": {}})
+
+
+@pytest.mark.parametrize("link", LINKS, ids=[ln[0] for ln in LINKS])
+def test_f5_passes_a_linked_siblings_status_only_move_on_the_same_row(tmp_path, link):
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, link))
+    assert res.result == "pass", res.evidence
+    assert res.evidence["undeclared"] == []
+    assert res.evidence["linked_status_only"] == [
+        {"key": ["A", "c-1", link[4]], "declared_key": ["A", "c-1", link[1]], "status_before": "normalised",
+         "status_after": "corrected"}]
+    assert res.evidence["linked_keys"] == {f: list(s) for f, s in sorted(gates_fix.F5_LINKED_KEYS.items())}
+
+
+def test_f5_passes_a_linked_status_only_move_to_withdrawn_with_a_withdrawn_declared_key(tmp_path):
+    link = ("principal_amount", "principal_amount", "100.0", "", "principal_amount_currency", "EUR", False)
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, link, sibling_status="withdrawn", declared_status="withdrawn"))
+    assert res.result == "pass", res.evidence
+
+
+def test_f5_fails_a_linked_sibling_on_another_row(tmp_path):
+    # the currency of c-2 moves in status while the line corrects c-1's principal
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, LINKS[0], sibling_ctx="c-2"))
+    assert res.result == "fail"
+    assert res.evidence["undeclared"] == [["A", "c-2", "principal_amount_currency"]]
+    assert res.evidence["linked_status_only"] == []
+
+
+@pytest.mark.parametrize("link", LINKS, ids=[ln[0] for ln in LINKS])
+def test_f5_fails_a_linked_sibling_whose_value_also_moved(tmp_path, link):
+    moved = "JPY" if not link[6] else "777.0"
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, link, sibling_after=moved))
+    assert res.result == "fail"
+    assert res.evidence["undeclared"] == [["A", "c-1", link[4]]]
+
+
+def test_f5_fails_a_linked_sibling_whose_new_status_differs_from_the_declared_keys(tmp_path):
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, LINKS[0], sibling_status="withdrawn"))
+    assert res.result == "fail" and res.evidence["undeclared"] == [["A", "c-1", "principal_amount_currency"]]
+
+
+def test_f5_fails_a_linked_sibling_present_on_one_side_only(tmp_path):
+    cf, obs, old, new, sib, sib_value, _ = LINKS[0]
+    c = ctx(tmp_path, lines=[dict(LINE, field=cf, old=old, new=new)],
+            base={"fields": [_sf("c-1", obs, old, "normalised")]},
+            trial={"fields": [_sf("c-1", obs, new, "corrected"), _sf("c-1", sib, sib_value, "corrected", num=False)],
+                   "spreads": {}})
+    res = _r(gates_fix.f5_declared_changes, c)
+    assert res.result == "fail" and res.evidence["undeclared"] == [["A", "c-1", sib]]
+
+
+def test_f5_fails_an_unlisted_key_with_a_status_only_move(tmp_path):
+    # the shares of the principal's row move in status only, with the declared key's new status: shares is not a listed sibling
+    res = _r(gates_fix.f5_declared_changes, _link_ctx(tmp_path, LINKS[0], extra_base=[_sf("c-1", "shares", "10.0", "normalised")],
+                                                      extra_trial=[_sf("c-1", "shares", "10.0", "corrected")]))
+    assert res.result == "fail" and res.evidence["undeclared"] == [["A", "c-1", "shares"]]
+    assert [a["key"] for a in res.evidence["linked_status_only"]] == [["A", "c-1", "principal_amount_currency"]]
+
+
+def test_f5_fails_a_rate_fix_whose_derived_legs_move(tmp_path):
+    # not ruled: the all-in rate corrected, its cash leg derived again (a move in value) and its kind's status moving with it
+    base = [_sf("c-1", "interest_rate", "9.0", "normalised"), _sf("c-1", "interest_rate_cash", "9.0", "normalised"),
+            _sf("c-1", "interest_rate_kind", "all_in", "normalised", num=False)]
+    trial = [_sf("c-1", "interest_rate", "11.0", "corrected"), _sf("c-1", "interest_rate_cash", "8.0", "corrected"),
+             _sf("c-1", "interest_rate_kind", "all_in", "corrected", num=False)]
+    line = dict(LINE, field="interest_rate", old="9.0", new="11.0")
+    res = _r(gates_fix.f5_declared_changes, ctx(tmp_path, lines=[line], base={"fields": base},
+                                                trial={"fields": trial, "spreads": {}}))
+    assert res.result == "fail"
+    assert res.evidence["undeclared"] == [["A", "c-1", "interest_rate_cash"], ["A", "c-1", "interest_rate_kind"]]
+    assert res.evidence["linked_status_only"] == []
+
+
+@pytest.mark.parametrize("field", ["interest_rate", "pik_rate", "interest_rate_kind", "interest_rate_cash", "spread",
+                                   "maturity_date", "maturity_precision", "fair_value", "shares"])
+def test_f5_lists_no_link_for_rate_maturity_or_other_fields(field):
+    assert field not in gates_fix.F5_LINKED_KEYS
+    assert all(field not in s for s in gates_fix.F5_LINKED_KEYS.values())
+
+
+def test_f5_linked_keys_are_the_seeds_currency_and_fx_companions_both_ways():
+    """F5_LINKED_KEYS is exactly the seed correction_field's companion rows whose layer field is a currency or an FX rate (the
+    columns int_observation_field publishes as fields of their own, with the amount row's status), mapped to observation fields
+    through package.WAREHOUSE_FIELDS, each pair both ways round."""
+    import csv
+    seed = Path(__file__).resolve().parents[1] / "seeds" / "correction_field.csv"
+    with open(seed, encoding="utf-8", newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["step"] == "companion" and r["layer_field"] in ("currency", "fx_rate")
+                and "warehouse" in r["store_pattern"].split("|")]
+    want: dict[str, set] = {}
+    for r in rows:
+        own, amount = package.WAREHOUSE_FIELDS[r["correction_field"]], package.WAREHOUSE_FIELDS[r["companion_of"]]
+        want.setdefault(own, set()).add(amount)
+        want.setdefault(amount, set()).add(own)
+    assert {f: set(s) for f, s in gates_fix.F5_LINKED_KEYS.items()} == want
+    assert len(rows) == 3
+
+
 def test_f5_compares_numbers_as_numbers_and_an_empty_new_as_no_value(tmp_path):
     assert gates_fix._same("4.5", "4.50") and gates_fix._same("4.5", "4.5000000000001")
     assert not gates_fix._same("4.5", "4.51") and not gates_fix._same(None, "4.5")
