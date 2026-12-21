@@ -866,7 +866,8 @@ def test_the_default_build_command(tmp_path, monkeypatch):
     _fake_popen(monkeypatch, work, {"load": {"seconds": 1.0, "exit": 0}}, 0, seen)
     assert trial.one_fund_build(CIK, work, tmp_path / "c", tmp_path / "r") == {"load": {"seconds": 1.0, "exit": 0}}
     cmd = seen["cmd"]
-    assert cmd[0] == str(trial.VENV_PYTHON) and cmd[1].endswith("one_fund_build.py")
+    assert cmd[0] == (str(trial.VENV_PYTHON) if trial.VENV_PYTHON.is_file() else sys.executable)
+    assert cmd[1].endswith("one_fund_build.py")
     assert cmd[cmd.index("--corrections-dir") + 1] == str(tmp_path / "c")
     assert cmd[cmd.index("--wrappers-dir") + 1] == str(tmp_path / "r")
     assert cmd[cmd.index("--work") + 1] == str(work)
@@ -906,6 +907,7 @@ def test_a_build_that_runs_too_long_is_killed_with_its_whole_tree(tmp_path, monk
     import time
     script = tmp_path / "hanging_build.py"
     script.write_text(_HANGING_BUILD, encoding="ascii")
+    monkeypatch.setattr(trial, "VENV_PYTHON", tmp_path / "missing-python")
     monkeypatch.setattr(trial, "ONE_FUND_BUILD", script)
     monkeypatch.setattr(trial, "BUILD_TIMEOUT_S", 8)
     work = tmp_path / "w" / "build"

@@ -235,7 +235,7 @@ def _rule_entry(entry, where, errors) -> None:
     if "parameter" in entry and not isinstance(entry["parameter"], (str, dict)):
         errors.append(f"{where}.parameter: must be text or an object")
     for k in ("action", "target"):
-        if entry.get(k) in GENERATOR_ACTIONS:
+        if isinstance(entry.get(k), str) and entry[k] in GENERATOR_ACTIONS:
             errors.append(f"{where}.{k}: {entry[k]} is written by a generator from its reviewed source; propose a code_change")
     for k in ("valid_from", "valid_to"):
         if isinstance(entry.get(k), str) and entry[k] and not _DATE.fullmatch(entry[k]):
@@ -255,7 +255,9 @@ def _line(line, where, n_rules, errors) -> None:
         if isinstance(line.get(k), str) and line[k] != line[k].strip():
             errors.append(f"{where}.{k}: has leading or trailing whitespace")
     field = line.get("field")
-    if field in EXCLUDED_FIELDS:
+    if not isinstance(field, str):
+        errors.append(f"{where}.field: must be text")
+    elif field in EXCLUDED_FIELDS:
         errors.append(f"{where}.field: {field} cannot be set by a line ({EXCLUDED_FIELDS[field]}); a fix for it goes in "
                       "code_change")
     elif field not in WAREHOUSE_FIELDS:
@@ -301,7 +303,7 @@ def _fix(fix, errors) -> None:
 def _close(close, errors) -> None:
     if not _keys(close, CLOSE_KEYS, "close", errors):
         return
-    if close.get("class") not in DISPOSITION_CLASSES:
+    if not isinstance(close.get("class"), str) or close["class"] not in DISPOSITION_CLASSES:
         errors.append(f"close.class: {close.get('class')!r} is not one of {', '.join(sorted(DISPOSITION_CLASSES))}")
     if "quote" in close:
         _quote(close["quote"], "close.quote", errors)

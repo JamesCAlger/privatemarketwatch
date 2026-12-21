@@ -1182,6 +1182,10 @@ built), plan `docs/2026-12-18-slice-7-part2-plan.md`, account `docs/slice7_part2
 | `signature.py` | eight yes/no questions; any yes sends the package to the owner |
 | `judge_case.py`, `scoring.py` | a judge's case folder (allow-list) and the scoring of a judge test, with its harness checks |
 
+For `scoring.score`, `write`, `recompute` and `verify`, pass `expected_judges=tuple(judges)` from the experiment configuration
+and `runs` from the same plan. Keep that configuration independent of the results. An unexpected judge or a judge missing
+from every case invalidates the record. A missing response on one case leaves that case and run unscored.
+
 Two commands a person runs, from `warehouse/`:
 
 1. `.venv\Scripts\python.exe -m pytest -q pytests` (the loop's tests are the `test_clearing_*` files; `-k clearing` runs only them).

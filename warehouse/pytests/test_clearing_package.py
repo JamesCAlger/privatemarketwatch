@@ -124,6 +124,19 @@ def test_the_empty_template_is_not_a_valid_answer():
 
 # the four outcomes
 
+@pytest.mark.parametrize("bad", [[], {}])
+def test_container_values_return_field_errors_instead_of_raising(bad):
+    pkg = _close()
+    pkg["close"]["class"] = bad
+    _refused(pkg, "close.class")
+    pkg = _fix()
+    pkg["fix"]["lines"][0]["field"] = bad
+    pkg["fix"]["rule_entries"] = [dict(RULE, action=bad, target=bad)]
+    errors = _errors(pkg)
+    for key in ("lines[0].field", "rule_entries[0].action", "rule_entries[0].target"):
+        assert any(f"fix.{key}:" in error for error in errors)
+
+
 def test_a_valid_close_passes():
     assert _errors(_close()) == []
 

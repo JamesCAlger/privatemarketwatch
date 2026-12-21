@@ -11,7 +11,7 @@ own folders, and never into target/warehouse.duckdb:
 
 A build is a callable Build(cik, work, corrections_dir, wrappers_dir) -> timing dict that raises
 events.ClearingError("build_failed", ...) when the load, seed or run fails; the default, one_fund_build, runs
-scripts/one_fund_build.py in a subprocess with the .venv's Python (several minutes for a large fund), killed with its whole process
+scripts/one_fund_build.py with the warehouse .venv's Python or the active interpreter in CI, killed with its whole process
 tree after BUILD_TIMEOUT_S (events.ClearingError("timeout")). A timing dict whose load, seed or run is missing or did not exit 0 is
 build_failed too, whichever Build returned it.
 
@@ -155,7 +155,8 @@ def one_fund_build(cik, work, corrections_dir, wrappers_dir) -> dict:
     work = Path(work)
     work.parent.mkdir(parents=True, exist_ok=True)
     log = work.parent / (work.name + ".log")
-    cmd = [VENV_PYTHON, ONE_FUND_BUILD, "--cik", str(cik), "--work", work, "--corrections-dir", corrections_dir,
+    python = VENV_PYTHON if VENV_PYTHON.is_file() else sys.executable
+    cmd = [python, ONE_FUND_BUILD, "--cik", str(cik), "--work", work, "--corrections-dir", corrections_dir,
            "--wrappers-dir", wrappers_dir]
     group = {} if os.name == "nt" else {"start_new_session": True}
     with open(log, "w", encoding="utf-8") as out:

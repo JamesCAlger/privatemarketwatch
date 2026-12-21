@@ -5,11 +5,11 @@ a "judge" is a plain function passed in, which takes what a judge may see of a c
     parse_answer(text) -> dict                {"answer", "cited_text"}; ClearingError("unreadable_answer") otherwise
     run_judges(cases, judges, runs, *, served_model=None, batch_dir=None, batch_id=None) -> list[dict]
                                               one raw row per (case, judge, run): RAW_KEYS
-    score(cases, raw_rows, *, runs) -> dict   the scores (below); runs = the intended number of runs
-    write(out_dir, cases, raw_rows, *, runs)  writes raw.jsonl, errors.jsonl, scores.json; returns the scores
-    recompute(raw_path, cases, *, runs)       every reported number (per split and origin, and the top level TOP_LEVEL and runs),
+    score(cases, raw_rows, *, runs, expected_judges) -> dict   the scores (below)
+    write(out_dir, cases, raw_rows, *, runs, expected_judges)  writes raw.jsonl, errors.jsonl, scores.json; returns the scores
+    recompute(raw_path, cases, *, runs, expected_judges)       every reported number (per split and origin, and the top level TOP_LEVEL and runs),
                                               counted again from raw.jsonl as written
-    verify(out_dir, cases, *, runs=None)      every difference between the files and scores.json; empty = consistent. Checks the
+    verify(out_dir, cases, *, expected_judges, runs=None)      every difference between the files and scores.json; empty = consistent. Checks the
                                               files only against each other: a record rewritten whole (raw, hash and counts
                                               together) passes; the raw hash must also be recorded outside it (Part 3)
 
@@ -25,7 +25,8 @@ through events.segment (segment judge, name = the judge, finding_id = the case_i
 error row with the same class as the raw row); without it nothing is written. A failure to write the event row is raised: the
 harness does not run on with a broken event log.
 
-Scores. Judges are the judge names seen in the raw rows; runs is the INTENDED number of runs, given by the caller and recorded (runs 1 to runs). A (case, run) is:
+Scores. Supply expected_judges as a list or tuple of names from the experiment configuration, independently of the raw rows
+and scores. A wholly absent or unexpected judge invalidates the record. runs is the intended run count. A (case, run) is:
   - incomplete and unscored when a judge has no row for it at all (listed under "incomplete"; never accepted);
   - unscored when a judge's row for it is an error row (the error goes to errors.jsonl; it is never counted as disagree or
     cannot_tell, OWNER);
@@ -220,7 +221,7 @@ def _blank() -> dict:
     return {m: 0 for m in METRICS}
 
 
-def score(cases, raw_rows, *, runs) -> dict:
+def score(cases, raw_rows, *, runs, expected_judges) -> dict:
     """The scores of the raw rows (see the module docstring); raises ValueError on any refused case or row."""
     if isinstance(runs, bool) or not isinstance(runs, int) or runs < 1:
         raise ValueError("score: runs must be a whole number of 1 or more, not %r" % (runs,))
@@ -232,7 +233,14 @@ def score(cases, raw_rows, *, runs) -> dict:
     absent = [r for r in range(1, runs + 1) if not any(run == r for _, run in cells)]
     if absent:
         raise ValueError("score: no raw row at all for run %s of the intended %d runs" % (absent, runs))
-    judges = sorted({j for cell in cells.values() for j in cell})
+    if (not isinstance(expected_judges, (list, tuple)) or not expected_judges
+            or not all(isinstance(j, str) and j.strip() for j in expected_judges)
+            or len(set(expected_judges)) != len(expected_judges)):
+        raise ValueError("score: expected_judges must list distinct nonblank judge names")
+    judges = sorted(expected_judges)
+    observed = sorted({j for cell in cells.values() for j in cell})
+    if observed != judges:
+        raise ValueError(f"score: expected judges {judges}, found {observed}")
     out = {split: dict(_blank(), by_origin={o: _blank() for o in ORIGINS}) for split in SPLITS}
     incomplete = []
     for case_id, case in by_id.items():
@@ -278,11 +286,11 @@ def _line(row) -> str:
     return json.dumps({k: row[k] for k in RAW_KEYS}, ensure_ascii=True) + "\n"
 
 
-def write(out_dir, cases, raw_rows, *, runs) -> dict:
+def write(out_dir, cases, raw_rows, *, runs, expected_judges) -> dict:
     """Scores the raw rows, then writes raw.jsonl (every raw row), errors.jsonl (the error rows only) and scores.json (the
     scores with raw_sha256) into out_dir; returns the scores as written. Nothing is written when a row or case is refused, and an
     existing record is never overwritten (ValueError)."""
-    scores = score(cases, raw_rows, runs=runs)
+    scores = score(cases, raw_rows, runs=runs, expected_judges=expected_judges)
     out = Path(out_dir)
     there = [f for f in FILES if (out / f).exists()]
     if there:
@@ -335,7 +343,7 @@ def _recount_lines(raw_path) -> list:
     return rows
 
 
-def recompute(raw_path, cases, *, runs) -> dict:
+def recompute(raw_path, cases, *, runs, expected_judges) -> dict:
     """Every reported number counted again from raw.jsonl as written, by this code alone (no function score uses): per split, and
     per origin within each split, every metric of METRICS and wrong_accepted_upper; and the top level usable, unusable_reasons,
     judges, n_judges, runs, cases and incomplete. Same shape as score's result, without raw_sha256. Raises ValueError on a broken
@@ -365,7 +373,16 @@ def recompute(raw_path, cases, *, runs) -> dict:
         raise ValueError("recompute: no row in %s" % raw_path)
     if type(runs) is not int or runs < 1:
         raise ValueError("recompute: runs must be a whole number of 1 or more, not %r" % (runs,))
-    all_judges = set(j for (_, j, _) in seen)
+    if not isinstance(expected_judges, (tuple, list)) or not expected_judges:
+        raise ValueError("recompute: expected_judges must be a nonempty list or tuple")
+    all_judges = set()
+    for name in expected_judges:
+        if not isinstance(name, str) or not name.strip() or name in all_judges:
+            raise ValueError(f"recompute: invalid or duplicate judge {name!r}")
+        all_judges.add(name)
+    recorded_judges = {j for _, j, _ in seen}
+    if recorded_judges != all_judges:
+        raise ValueError(f"recompute: expected judges {sorted(all_judges)}, found {sorted(recorded_judges)}")
     runs_seen = set(r for (_, _, r) in seen)
     for r in runs_seen:
         if r > runs:
@@ -441,7 +458,7 @@ def _differs(stored, counted) -> bool:
     return type(stored) is not int or stored != counted
 
 
-def verify(out_dir, cases, *, runs=None) -> list:
+def verify(out_dir, cases, *, expected_judges, runs=None) -> list:
     """Every difference between the record in out_dir and scores.json: the sha256 of raw.jsonl, the recorded runs (against
     runs when given), every counted metric (METRICS and wrong_accepted_upper) per split and per origin against recompute, and
     errors.jsonl against the error rows of raw.jsonl. Each difference is named. An empty list means consistent."""
@@ -461,7 +478,7 @@ def verify(out_dir, cases, *, runs=None) -> list:
     if runs is not None and recorded != runs:
         problems.append("scores.json runs %r, intended runs %r" % (recorded, runs))
     try:
-        again = recompute(out / "raw.jsonl", cases, runs=recorded if runs is None else runs)
+        again = recompute(out / "raw.jsonl", cases, runs=recorded if runs is None else runs, expected_judges=expected_judges)
     except ValueError as exc:
         return problems + ["recompute refused raw.jsonl: %s" % _ascii(exc)]
     for split in SPLITS:
