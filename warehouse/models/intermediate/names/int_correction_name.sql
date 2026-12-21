@@ -51,10 +51,10 @@
 --                                    correction is not this class
 --   applied   (reason empty)         any other: the correction differs from the read value, or the read has none
 --   The corrected value of every applied row can differ from the page (int_name_corrected lists each one).
--- outcome_key on a rejected application (final fix wave, F8): int_correction_application can reject a correction this model decided
--- (reason target_not_position: 2 on 2026-11-28, the target context is not a position after corrections). This model, which does not see
--- the position set, still shows applied| for those 2. Not a value error: int_name_corrected takes only applications with outcome applied,
--- so neither sets a name; read the application's outcome, not this key, for what was applied.
+--   rejected  target_not_position    the target is not a position after corrections (int_row_corrected), decided FIRST, as
+--                                    int_correction_application, int_correction_class and int_correction_industry decide it (owner
+--                                    ruling 2026-12-21, account item 9: before it, 2 such targets read applied| here and rejected in
+--                                    the application; now both models give them this label)
 -- Several targets of one correction (a label text that names several contexts of the filing): each is decided on its own
 -- context, as production sets every matching row (pipeline/unified_holdings.py lines 2399-2405 and 2452).
 -- Agreement with the read or the label is consistency, not correctness: they and a typed correction can all be wrong, and no page was
@@ -116,14 +116,20 @@ with target as (
     left join after_page ap on ap.accession = t.accession and ap.context_id = t.context_id and ap.field = t.field_row
 )
 
+, position_after as (
+    select distinct accession, context_id from {{ ref('int_row_corrected') }}
+)
+
 , compared as (
     select
-        *
-        , case when read_value is not null and value_norm is not null and not is_withdrawal
-               then {{ name_difference('read_value', 'value_norm') }} end as difference_kind
-        , label_value is not null and value_norm is not null and not is_withdrawal
-          and {{ name_difference('label_value', 'value_norm') }} = 'agree' as agrees_with_label
-    from joined
+        j.*
+        , case when j.read_value is not null and j.value_norm is not null and not j.is_withdrawal
+               then {{ name_difference('j.read_value', 'j.value_norm') }} end as difference_kind
+        , j.label_value is not null and j.value_norm is not null and not j.is_withdrawal
+          and {{ name_difference('j.label_value', 'j.value_norm') }} = 'agree' as agrees_with_label
+        , pa.accession is not null as is_position_after
+    from joined j
+    left join position_after pa on pa.accession = j.accession and pa.context_id = j.context_id
 )
 
 , decided as (
@@ -147,6 +153,7 @@ select
     , page_rule_no_instrument
     , difference_kind
     , case
+        when not is_position_after then 'rejected|target_not_position'
         -- a null read_value (nothing read, or an instrument the page rule withholds) is the warehouse's value: no text. There is no undecided state to tell apart.
         when store = 'warehouse' and coalesce(read_value, '(empty)') is distinct from expected_value
             then 'rejected|expected_value_differs'

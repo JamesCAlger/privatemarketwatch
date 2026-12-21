@@ -13,7 +13,8 @@ models:
       outcome|reason: no_op|reproduced_by_read (the read already gives the corrected value; consistency, not a reason to retire it:
       49 of 549 rest on a checked read, 500 on untested page reads only), applied| (the correction
       differs from the read or the read has none), applied|instrument_withheld (the read withholds the instrument of the position),
-      no_op|already_absent and applied| for withdrawals. int_correction_application takes its outcomes from here. The read does not
+      no_op|already_absent and applied| for withdrawals, rejected|target_not_position for a target that is not a position after
+      corrections (decided first, as the application does; owner ruling 2026-12-21). int_correction_application takes its outcomes from here. The read does not
       read this model (pytest test_text_models_no_production.py).
     columns:
       - name: correction_id
@@ -30,7 +31,9 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'applied|page_rule_gives_no_instrument', 'applied|label_text_over_page', 'rejected|value_is_only_a_mark', 'no_op|already_absent', 'rejected|expected_value_differs', 'rejected|conflict']
+                # rejected|target_not_position: owner ruling 2026-12-21 (Part 2 account item 9); test
+                # int_correction_name_target_not_position_off_position keeps it to targets that are not a position
+                values: ['no_op|reproduced_by_read', 'applied|', 'applied|instrument_withheld', 'applied|page_rule_gives_no_instrument', 'applied|label_text_over_page', 'rejected|value_is_only_a_mark', 'no_op|already_absent', 'rejected|expected_value_differs', 'rejected|conflict', 'rejected|target_not_position']
       - name: difference_kind
         data_tests:
           - accepted_values:
@@ -255,8 +258,9 @@ unit_tests:
       an instrument on one position (different fields, no conflict). f1 'Acme X' and f2 'Acme X (1)' on one position: a conflict (the
       key collapses white space but does not strip footnote marks; conservative, moved from the screen's test). Part 2 Task 3 (notes item 7):
       g1 and g2 two warehouse issuers that disagree on a context int_row_corrected does not hold as a position: both rejected
-      target_not_position, not conflict (the label of a correction on a non-position is the application's, which decides it first). FALSE POSITIVE h1: a single
-      warehouse issuer on another non-position context, no conflict: it keeps its own label (applied), only a conflict is relabelled.
+      target_not_position, not conflict (the label of a correction on a non-position is the application's, which decides it first).
+      h1: a single warehouse issuer on another non-position context, no conflict: rejected target_not_position too (owner ruling
+      2026-12-21, account item 9; it read applied before). FALSE POSITIVES: a1 to f2 sit on positions and none gets that label.
     model: int_correction_name
     given:
       - input: ref('page_name_mark_pattern')
@@ -330,7 +334,7 @@ unit_tests:
         - {correction_id: f2, outcome_key: "rejected|conflict"}
         - {correction_id: g1, outcome_key: "rejected|target_not_position"}
         - {correction_id: g2, outcome_key: "rejected|target_not_position"}
-        - {correction_id: h1, outcome_key: "applied|"}
+        - {correction_id: h1, outcome_key: "rejected|target_not_position"}
 
   - name: int_name_corrected_values
     description: >

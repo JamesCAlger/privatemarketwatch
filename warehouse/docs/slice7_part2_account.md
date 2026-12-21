@@ -109,6 +109,12 @@ change did what it declared, not that the declaration was right. **A cleared fin
    Recommended: yes, add `rejected|target_not_position` to the accepted list. That widens a test. No wrong case it would let
    through was measured: the ledger records only these 2 rows. Not checked: whether a correction on a real position could be
    wrongly given this label; after the widening, that test would no longer catch it.
+   **Ruled 2026-12-21 and built.** The name model now gives a correction whose target is not a position the label
+   `rejected|target_not_position` first, as the other models do, and the accepted list holds that label (nothing else was
+   widened). On the 2026-12-20 build plus a rebuild of that one model: the 2 rows moved from applied to that label; the
+   name model and the application model now agree on every row (629 of 629). The gap noted above is closed by a new test
+   (`int_correction_name_target_not_position_off_position`): it fails if a correction on a real position gets this label,
+   or if one on a non-position does not.
 10. **Pins move when corrections apply** (before Part 3's first batch). Recommended: pin the copied store only; warehouse
     corrections get their own measured lines.
 11. **Citations name a schedule row, footnote or text block, not a printed page.** Confirm before Part 3.

@@ -13,7 +13,9 @@
       context_id of the positions after corrections (int_row_corrected; its presence there is the application's own test, so the models
       agree). A conflict on a context that is no position is labelled 'rejected|target_not_position', the label the application gives
       that target (Part 2 Task 3, notes item 7). ONLY a would-be conflict is relabelled: every other row on a non-position keeps the
-      outcome its model gave it (owner ruling 2026-12-18: no real row may change label). A row rejected expected_value_differs keeps that
+      outcome its model gave it (owner ruling 2026-12-18: no real row may change label). Since the owner's ruling of 2026-12-21 (Part 2
+      account item 9) all three callers label a non-position target rejected|target_not_position themselves, first, so this branch
+      changes no row of theirs today; it stays as a guard. A row rejected expected_value_differs keeps that
       outcome and does not count. Every other outcome gives way to the conflict, as when the screen decided it before any of them. -#}
 {% macro text_correction_conflict_key(step, value='s.value', is_withdrawal='s.is_withdrawal') -%}
 case when {{ is_withdrawal }} then '<withdrawn>'
