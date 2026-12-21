@@ -143,11 +143,21 @@ change did what it declared, not that the declaration was right. **A cleared fin
     field, the same rule as the model. It no longer compares the 202 `principal_fx_status` correction targets. Why: both
     models stated the dollar principal under that field, so the test passed on a wrong value; the model now gives that field no
     row, and a new test requires exactly that. The reviewer judged it does not hide anything; you were told at the time.
+    Since item 22 was built (2026-12-21) the test compares those 202 targets again.
 21. **No path of the loop can retire a stale warehouse correction.** An attempt cannot replace one, and a stale correction
     fails the full build. You decide how stale ones are retired.
 22. **Wrong value before for 202 `principal_fx_status` targets** (pre-existing, outside Part 2). `int_correction_value_before`
     states the dollar principal as their value before. They all end `deferred|no_companion_column`, so the expected-value check
     never runs on them. Recommended: null it and widen the new test to cover it.
+    **Ruled 2026-12-21 and built.** `int_correction_value_before` now states no value (empty) for a target whose field has no
+    layer field; on the 2026-12-20 build plus a rebuild of that one model, that is exactly the 202 `principal_fx_status`
+    targets and nothing else. Tests: the Task 7 test (`int_position_value_before_fields_have_a_layer_field`) now also fails if
+    `int_correction_value_before` states a value for such a target; the test narrowed in item 20
+    (`int_position_value_before_equals_correction`) compares these 202 targets again (both models now give no value); a new
+    unit-test case shows the old wrong value is gone. One test had to change with the ruling: the plain "value before is never
+    empty" test on `int_correction_value_before` became `int_correction_value_before_not_null_where_layered`, which still
+    requires a value on every other target. Nothing downstream moves: the screen never compares these 202 (they have no column
+    to set), and all 202 still end `deferred|no_companion_column` (106 and 96 in the two copied stores).
 
 23. **The decision recorder does not yet refuse a repeated judge line** (re-review of the final fixes). The new build test
     refuses two lines for one check and outcome. `record_decision.py` reads the seed file directly and would let the later

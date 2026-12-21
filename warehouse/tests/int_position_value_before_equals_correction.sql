@@ -9,11 +9,13 @@
 -- layer field; principal_fx_status (202 targets on 2026-12-18) has none, and both models had stated the dollar principal under it, so
 -- the two agreed on a wrong value. Those targets are no longer compared (the model gives them no row). One row per correction target
 -- that differs. Ceiling 0, error.
+-- Owner ruling 2026-12-21 (account item 22): int_correction_value_before now states no value (null) for those targets, the same as
+-- int_position_value_before (no row), so they are compared again: the layer-field condition of Task 7 is removed and both sides must
+-- be null for them.
 with warehouse_field as (
     select distinct correction_field
     from {{ ref('correction_field') }}
     where regexp_full_match('warehouse', store_pattern) and step in ('filed', 'converted', 'reading_input', 'companion')
-        and layer_field <> ''
 )
 
 select

@@ -71,14 +71,16 @@ models:
       the printed rate. Names, classes and industries are compared in their own models. A filed position is read from
       int_field_normalised, a target context that is not a filed position from int_correction_value_before_read; neither
       has a correction model upstream. The value equals the application's value_before
-      (tests/int_correction_value_before_equals_application.sql).
+      (tests/int_correction_value_before_equals_application.sql). A target whose field names no layer field
+      (principal_fx_status) has value_before null: this layer holds no such value (owner ruling 2026-12-21, slice 7 Part 2
+      account item 22; it stated the dollar principal before).
     columns:
       - name: correction_id
         data_tests:
           - not_null
-      - name: value_before
-        data_tests:
-          - not_null
+      # value_before: not null on every target whose field names a layer field (tests/int_correction_value_before_not_null_where_layered.sql,
+      # which replaced the generic not_null on 2026-12-21: the ruling of item 22 makes it null where no layer field is named, and
+      # tests/int_position_value_before_fields_have_a_layer_field.sql requires exactly that)
 
   - name: int_correction_value_before_read
     config:
@@ -840,7 +842,9 @@ unit_tests:
       unit when the row holds none (EUR from iso4217:EUR); v3 a maturity date (as text); v4 a rate kind (read on the interest rate row);
       v5 an FX rate companion (of the dollar principal); v6 a field with nothing read ('(empty)'); v7 a context that is not a filed
       position but holds a value in another field (read by int_correction_value_before_read: 55.0); v8 a target context with no source
-      row (null, not '(empty)'); v9 a correction at step class and v10 one with no context have no row.
+      row (null, not '(empty)'); v9 a correction at step class and v10 one with no context have no row. v11 (owner ruling 2026-12-21,
+      account item 22) a principal_fx_status target, whose field names no layer field, on k5 where the dollar principal is 12.5: null,
+      not the dollar principal.
     model: int_correction_value_before
     given:
       - input: ref('int_correction_target')
@@ -857,7 +861,8 @@ unit_tests:
             ('v7', 'k7', 'cost', 'cost', 'converted'),
             ('v8', 'k8', 'cost', 'cost', 'converted'),
             ('v9', 'k1', 'asset_category', 'asset_category', 'class'),
-            ('v10', null, 'cost', 'cost', 'converted')
+            ('v10', null, 'cost', 'cost', 'converted'),
+            ('v11', 'k5', 'principal_fx_status', '', 'companion')
           ) t(id, ctx, field, lf, step)
       - input: ref('correction_field')
         rows:
@@ -866,6 +871,7 @@ unit_tests:
           - {correction_field: interest_rate_kind, store_pattern: "warehouse", layer_field: rate_kind, step: reading_input, companion_of: ""}
           - {correction_field: principal_amount_currency, store_pattern: "warehouse", layer_field: currency, step: companion, companion_of: principal_amount}
           - {correction_field: principal_fx_rate_to_usd, store_pattern: "warehouse", layer_field: fx_rate, step: companion, companion_of: principal_amount_usd}
+          - {correction_field: principal_fx_status, store_pattern: "warehouse", layer_field: "", step: companion, companion_of: principal_amount_usd}
           - {correction_field: asset_category, store_pattern: "warehouse", layer_field: asset_category, step: class, companion_of: ""}
       - input: ref('int_source_row')
         format: sql
@@ -903,6 +909,7 @@ unit_tests:
         - {correction_id: v6, value_before: "(empty)"}
         - {correction_id: v7, value_before: "55.0"}
         - {correction_id: v8, value_before: null}
+        - {correction_id: v11, value_before: null}
 
   - name: int_row_corrected_row_rules
     description: >
